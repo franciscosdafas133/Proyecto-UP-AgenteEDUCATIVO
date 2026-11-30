@@ -1,7 +1,9 @@
 """Token de acceso para Vertex AI.
 
-En el servidor no hay gcloud: el token sale de una cuenta de servicio cuyo JSON
-llega como secreto (nunca en git):
+En el servidor no hay gcloud: el token sale de un JSON de credenciales que llega
+como secreto (nunca en git). Acepta cuenta de servicio y también el ADC de
+usuario de `gcloud auth application-default login` ("type": "authorized_user",
+con client_id, client_secret y refresh_token):
   - GOOGLE_APPLICATION_CREDENTIALS: ruta al archivo JSON (p. ej. /etc/secrets/sa.json)
   - GCP_SA_JSON: el JSON completo en una variable de entorno
 Si no hay ninguno, se usa `gcloud auth application-default print-access-token`
@@ -27,13 +29,13 @@ def _service_account():
     path = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
     if not raw and not (path and os.path.isfile(path)):
         return None
-    from google.oauth2 import service_account
+    import google.auth
 
     if raw:
         info = json.loads(raw)
-        _creds = service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
+        _creds, _ = google.auth.load_credentials_from_dict(info, scopes=SCOPES)
     else:
-        _creds = service_account.Credentials.from_service_account_file(path, scopes=SCOPES)
+        _creds, _ = google.auth.load_credentials_from_file(path, scopes=SCOPES)
     return _creds
 
 
