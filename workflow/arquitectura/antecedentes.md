@@ -3,7 +3,7 @@
 > Depende de: arquitectura/producto  
 > Dependen de este: arquitectura/sistema, tareas de arquitectura
 
-Revisado el 2026-11-07. Copia de trabajo en el proyecto desde 2026-11-13: `codigo/hipporag/`, fijada al commit `d5c8329`. Origen y exclusiones en `codigo/hipporag/ORIGEN.md`.
+Revisado el 2026-11-07. El código se leyó en una copia temporal; no se copió nada al proyecto.
 
 ## 1. El código oficial de HippoRAG 2
 
@@ -60,7 +60,7 @@ El repositorio trae además funciones que el paper no describe: servidor MCP, ba
 ### Lo que el código espera
 
 - **Entrada:** `index(docs)` recibe una lista de textos o de objetos `Chunk(content, source_id, metadata)`. El `metadata` se guarda y `retrieve()` lo devuelve con cada pasaje. Esto sirve para la trazabilidad (REQ-04).
-- **El código no divide el texto:** su preprocesador por defecto convierte cada documento en un solo pasaje. Lo que le entregamos es el pasaje que se indexa. No se reescribe para volverlo autocontenido (REQ-03).
+- **El código no divide el texto:** su preprocesador por defecto convierte cada documento en un solo pasaje. Lo que le entregamos **es** el pasaje que se indexa, así que la segmentación es enteramente responsabilidad nuestra (REQ-02, REQ-03).
 - **El título forma parte del pasaje:** el script del paper arma cada pasaje como `title + "\n" + text`. El título lo lee el LLM al extraer triples y entra en el embedding.
 - **Identidad por contenido:** el id de cada pasaje es un hash de su texto. Dos pasajes idénticos se funden en uno, y cambiar una sola letra crea un pasaje nuevo.
 - **Costo:** al indexar se hacen 2 llamadas al LLM por pasaje (NER y triples); en cada consulta, 1 llamada (el filtro).
@@ -69,12 +69,12 @@ El repositorio trae además funciones que el paper no describe: servidor MCP, ba
 
 Hay que resolverlas antes de preparar el corpus.
 
-1. **No se convierten viñetas, tablas ni imágenes en prosa.** Reescribirlas antes de indexar mete texto que la fuente no dice. El paper no lo hace. El pasaje queda como salió de la extracción.
+1. **¿Quién convierte viñetas, tablas e imágenes en prosa?** Si lo hace un LLM, puede introducir contenido que no está en la fuente **antes** de indexar. Eso rompe la trazabilidad y la regla de no alucinar, y el paper no lo cubre. Hay tres opciones: lo hace una persona, lo hace un LLM con revisión humana, o solo se transforma el formato sin reescribir.
 2. **¿Qué va en el `title`?** Forma parte de lo que el LLM convierte en triples. Puede ser el nombre del tema (como en los datos del paper, que son títulos de Wikipedia) o una ruta del tipo "Curso › Unidad › Tema". Esto afecta qué nodos aparecen en el grafo.
 3. **Versiones del corpus:** como el id es el hash del texto, corregir un pasaje lo convierte en otro. Hay que definir cómo se corrige el material sin desordenar el índice ni el conjunto de evaluación.
 4. **El conjunto de evaluación depende del corpus final:** las preguntas apuntan a pasajes concretos, así que se arma después de fijar los pasajes, no antes.
 5. **Fórmulas en LaTeX:** no está claro qué triples saca el LLM de una fórmula. Conviene probarlo con una muestra antes de procesar todo.
-6. **Terminología:** el paper no pide un glosario que reescriba los pasajes. La sigla y el término en español se encuentran por el grafo, si ambos quedaron extraídos del texto.
+6. **Terminología:** para usar los términos de forma consistente (REQ-03) hace falta un glosario por curso, con la forma en español, la forma en inglés y la sigla. ¿Quién lo mantiene?
 7. **Contenido repetido en varias fuentes:** el mismo concepto aparece en diapositivas, separatas y libro con distinta redacción. El código solo funde los duplicados exactos. ¿Se indexa todo o se elige una versión?
 8. **Derechos:** ¿qué libros se pueden incluir? (pendiente desde ASK-02)
 9. **Muestra piloto:** ¿con qué curso y cuántos documentos probamos primero, antes de procesar el corpus completo?
