@@ -1,0 +1,180 @@
+{
+  "qa_top_k": 5,
+  "items": {
+    "L01": [
+      "material-nivelacion-2026-1:p12:0009",
+      "material-nivelacion-2026-1:p16:0013",
+      "material-nivelacion-2026-1:p13:0010",
+      "material-nivelacion-2026-1:p14:0011",
+      "material-nivelacion-2026-1:p18:0016"
+    ],
+    "L02": [
+      "material-nivelacion-2026-1:p12:0009",
+      "material-nivelacion-2026-1:p16:0013",
+      "material-nivelacion-2026-1:p18:0016",
+      "material-nivelacion-2026-1:p13:0010",
+      "material-nivelacion-2026-1:p14:0011"
+    ],
+    "L03": [
+      "material-nivelacion-2026-1:p33:0030",
+      "material-nivelacion-2026-1:p34:0031",
+      "material-nivelacion-2026-1:p43:0043",
+      "material-nivelacion-2026-1:p14:0011",
+      "material-nivelacion-2026-1:p48:0049"
+    ],
+    "L04": [
+      "material-nivelacion-2026-1:p20:0018",
+      "material-nivelacion-2026-1:p25:0023",
+      "material-nivelacion-2026-1:p37:0035",
+      "material-nivelacion-2026-1:p33:0030",
+      "material-nivelacion-2026-1:p22:0020"
+    ],
+    "L05": [
+      "material-nivelacion-2026-1:p25:0023",
+      "material-nivelacion-2026-1:p20:0018",
+      "material-nivelacion-2026-1:p26:0024",
+      "material-nivelacion-2026-1:p99:0105",
+      "material-nivelacion-2026-1:p33:0030"
+    ],
+    "L06": [
+      "material-nivelacion-2026-1:p33:0030",
+      "material-nivelacion-2026-1:p34:0031",
+      "material-nivelacion-2026-1:p36:0034",
+      "material-nivelacion-2026-1:p35:0032",
+      "material-nivelacion-2026-1:p159:0186"
+    ],
+    "L07": [
+      "material-nivelacion-2026-1:p34:0031",
+      "material-nivelacion-2026-1:p72:0075",
+      "material-nivelacion-2026-1:p33:0030",
+      "material-nivelacion-2026-1:p14:0011",
+      "material-nivelacion-2026-1:p35:0032"
+    ],
+    "L08": [
+      "material-nivelacion-2026-1:p37:0035",
+      "material-nivelacion-2026-1:p158:0185",
+      "material-nivelacion-2026-1:p39:0037",
+      "material-nivelacion-2026-1:p38:0036",
+      "material-nivelacion-2026-1:p33:0030"
+    ],
+    "L09": [
+      "material-nivelacion-2026-1:p43:0043",
+      "material-nivelacion-2026-1:p46:0046",
+      "material-nivelacion-2026-1:p47:0048",
+      "material-nivelacion-2026-1:p48:0049",
+      "material-nivelacion-2026-1:p44:0044"
+    ],
+    "L10": [
+      "material-nivelacion-2026-1:p51:0052",
+      "material-nivelacion-2026-1:p58:0062",
+      "material-nivelacion-2026-1:p57:0060",
+      "material-nivelacion-2026-1:p56:0058",
+      "material-nivelacion-2026-1:p57:0061"
+    ],
+    "L11": [
+      "material-nivelacion-2026-1:p68:0070",
+      "material-nivelacion-2026-1:p65:0068",
+      "material-nivelacion-2026-1:p67:0069",
+      "material-nivelacion-2026-1:p69:0071",
+      "material-nivelacion-2026-1:p163:0190"
+    ],
+    "L12": [
+      "material-nivelacion-2026-1:p70:0072",
+      "material-nivelacion-2026-1:p111:0116",
+      "material-nivelacion-2026-1:p72:0075",
+      "material-nivelacion-2026-1:p71:0074",
+      "material-nivelacion-2026-1:p5:0001"
+    ],
+    "L13": [
+      "material-nivelacion-2026-1:p71:0074",
+      "material-nivelacion-2026-1:p15:0012",
+      "material-nivelacion-2026-1:p76:0080",
+      "material-nivelacion-2026-1:p46:0047",
+      "material-nivelacion-2026-1:p44:0044"
+    ],
+    "L14": [
+      "material-nivelacion-2026-1:p81:0086",
+      "material-nivelacion-2026-1:p89:0095",
+      "material-nivelacion-2026-1:p80:0085",
+      "material-nivelacion-2026-1:p82:0087",
+      "material-nivelacion-2026-1:p88:0093"
+    ],
+    "L15": [
+      "material-nivelacion-2026-1:p5:0001",
+      "material-nivelacion-2026-1:p93:0099",
+      "material-nivelacion-2026-1:p90:0096",
+      "material-nivelacion-2026-1:p7:0004",
+      "material-nivelacion-2026-1:p91:0097"
+    ],
+    "L16": [
+      "material-nivelacion-2026-1:p90:0096",
+      "material-nivelacion-2026-1:p92:0098",
+      "material-nivelacion-2026-1:p5:0001",
+      "material-nivelacion-2026-1:p100:0106",
+      "material-nivelacion-2026-1:p167:0194"
+    ],
+    "L17": [
+      "material-nivelacion-2026-1:p34:0031",
+      "material-nivelacion-2026-1:p104:0109",
+      "material-nivelacion-2026-1:p108:0113",
+      "material-nivelacion-2026-1:p105:0110",
+      "material-nivelacion-2026-1:p107:0112"
+    ],
+    "L18": [
+      "material-nivelacion-2026-1:p105:0110",
+      "material-nivelacion-2026-1:p104:0109",
+      "material-nivelacion-2026-1:p108:0113",
+      "material-nivelacion-2026-1:p107:0112",
+      "material-nivelacion-2026-1:p112:0117"
+    ],
+    "L19": [
+      "material-nivelacion-2026-1:p110:0115",
+      "material-nivelacion-2026-1:p112:0117",
+      "material-nivelacion-2026-1:p111:0116",
+      "material-nivelacion-2026-1:p105:0110",
+      "material-nivelacion-2026-1:p44:0044"
+    ],
+    "L20": [
+      "material-nivelacion-2026-1:p115:0119",
+      "material-nivelacion-2026-1:p58:0063",
+      "material-nivelacion-2026-1:p118:0122",
+      "material-nivelacion-2026-1:p116:0120",
+      "material-nivelacion-2026-1:p117:0121"
+    ],
+    "L21": [
+      "material-nivelacion-2026-1:p120:0124",
+      "material-nivelacion-2026-1:p121:0125",
+      "material-nivelacion-2026-1:p123:0127",
+      "material-nivelacion-2026-1:p126:0130",
+      "material-nivelacion-2026-1:p124:0128"
+    ],
+    "L22": [
+      "material-nivelacion-2026-1:p121:0125",
+      "material-nivelacion-2026-1:p120:0124",
+      "material-nivelacion-2026-1:p126:0130",
+      "material-nivelacion-2026-1:p125:0129",
+      "material-nivelacion-2026-1:p123:0127"
+    ],
+    "L23": [
+      "material-nivelacion-2026-1:p131:0138",
+      "material-nivelacion-2026-1:p132:0139",
+      "material-nivelacion-2026-1:p133:0140",
+      "material-nivelacion-2026-1:p7:0004",
+      "material-nivelacion-2026-1:p88:0093"
+    ],
+    "L24": [
+      "material-nivelacion-2026-1:p56:0059",
+      "material-nivelacion-2026-1:p46:0047",
+      "material-nivelacion-2026-1:p157:0184",
+      "material-nivelacion-2026-1:p6:0002",
+      "material-nivelacion-2026-1:p109:0114"
+    ],
+    "L25": [
+      "material-nivelacion-2026-1:p88:0093",
+      "material-nivelacion-2026-1:p142:0158",
+      "material-nivelacion-2026-1:p46:0047",
+      "material-nivelacion-2026-1:p112:0117",
+      "material-nivelacion-2026-1:p18:0015"
+    ]
+  }
+}

@@ -51,31 +51,17 @@ Tomados del texto del usuario sobre la preparación del corpus (ASK-02 / NOTE-02
 Es una etapa externa a HippoRAG 2. Convierte fuentes heterogéneas (PDF digital o escaneado, diapositivas, libros, transcripciones) en pasajes de texto plano UTF-8 con los campos `title`, `text` e `idx`. Tiene cuatro pasos:
 
 1. extracción del texto, según el tipo de archivo;
-2. limpieza;
-3. segmentación en pasajes;
-4. registro de la procedencia.
+2. registro de la procedencia.
+
+El texto no se reescribe. El preprocesador del paper convierte cada documento en un solo pasaje: lo que se entrega a `index(docs)` es el pasaje, armado como `título` + salto de línea + `texto`.
 
 ## REQ-03
 
-**Reglas de calidad de pasaje**
+**Sin reescritura del pasaje**
 
-Cada pasaje debe cumplir estas reglas:
+Queda retirada la regla que pedía pasajes autocontenidos, de un solo tema, de 100 a 300 palabras, y la conversión de viñetas, tablas, fórmulas e imágenes a prosa.
 
-- **Autocontenido:** empieza indicando su tema y no depende de pronombres ni de referencias a otras partes del documento.
-- **Extensión:** entre 100 y 300 palabras, sobre un solo tema y sin cortar ideas.
-- **Prosa completa:**
-  - las viñetas se convierten en oraciones;
-  - las tablas, en texto o markdown;
-  - las fórmulas, en LaTeX con una explicación verbal;
-  - las imágenes, en una descripción.
-- **Terminología consistente:** las siglas se desarrollan en su primera mención.
-- **Texto limpio:** sin encabezados, pies de página, numeración ni errores de OCR.
-
-Además, en el corpus:
-
-- se excluye el relleno: índices, bibliografía y diapositivas sin contenido académico;
-- se evita el solapamiento excesivo entre pasajes;
-- no hay pasajes duplicados.
+Esa reescritura no está en el paper. Cambia el texto antes de extraer los triples y le quita al grafo el trabajo de unir pasajes que se citan entre sí. El pasaje indexado es el texto extraído de la fuente.
 
 ## REQ-05
 
@@ -103,5 +89,5 @@ Es un conjunto propio de preguntas en español, cada una con sus pasajes de sopo
 |---|---|---|---|
 | ESC-01 | Se pregunta por un tema del curso → se recuperan los pasajes correctos, con su fuente y su camino de indexación | propuesto | REQ-04, REQ-08 |
 | ESC-02 | La pregunta exige unir información de varios pasajes o documentos → el grafo los conecta y los recupera todos | propuesto | REQ-08 |
-| ESC-03 | La pregunta usa un término en inglés o una sigla → se recupera el mismo concepto que aparece en español | propuesto | REQ-03, REQ-05 |
+| ESC-03 | La pregunta usa un término en inglés o una sigla → se recupera el mismo concepto que aparece en español | propuesto | REQ-05 |
 | ESC-04 | La pregunta no tiene respuesta en el corpus → el recuperador indica que no hay soporte | propuesto | REQ-07 |

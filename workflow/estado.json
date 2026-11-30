@@ -1,7 +1,7 @@
 {
   "contrato_version": "0.1.0",
   "paquete_version": "0.1.0-rc1",
-  "actualizado": "2026-11-07T18:24:38Z",
+  "actualizado": "2026-11-29T23:52:48Z",
   "actividad": {
     "id": "descubrir",
     "nombre": "Descubrir (idea → preguntas)",
@@ -20,9 +20,985 @@
       "comprobacion": null,
       "bloqueo": null,
       "descubrimiento": true
+    },
+    "TASK-02": {
+      "id": "TASK-02",
+      "titulo": "Reconocer el código y el flujo que corre en codigo/hipporag",
+      "estado": "verificada",
+      "depende_de": [],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-01",
+        "EVID-02"
+      ],
+      "comprobacion": "Mapa del camino index→rag_qa con desvíos, contrastado con flujo-de-trabajo-ingles/hipporag2-flujo.png",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-03": {
+      "id": "TASK-03",
+      "titulo": "Reconocer cada parte significativa del código en codigo/hipporag",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-02"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-03"
+      ],
+      "comprobacion": "Inventario módulo/archivo/función del camino, con marca de texto en inglés o sin idioma",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-04": {
+      "id": "TASK-04",
+      "titulo": "Contrastar funciones principales con cambios-de-adaptacion",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-03"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-04",
+        "EVID-05"
+      ],
+      "comprobacion": "Tabla de contraste: cada cambio de adaptación apunta a archivo/función reales en codigo/hipporag, o anota el hueco",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-05": {
+      "id": "TASK-05",
+      "titulo": "Linea base de adaptacion-espanol antes de traducir",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-04"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-06",
+        "EVID-11"
+      ],
+      "comprobacion": "invariantes.py en verde y src identico al original ingles salvo ORIGEN",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-06": {
+      "id": "TASK-06",
+      "titulo": "NER y triples en espanol juntos en adaptacion-espanol",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-05"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-07"
+      ],
+      "comprobacion": "ner.py y triple_extraction.py en espanol, claves y huecos intactos, invariantes en verde",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-07": {
+      "id": "TASK-07",
+      "titulo": "Filtro en espanol sin editar rerank.py",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-06"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-08",
+        "EVID-12"
+      ],
+      "comprobacion": "JSON espanol con marcadores intactos; rerank.py identico al original",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-08": {
+      "id": "TASK-08",
+      "titulo": "Traducir solo query_to_fact y query_to_passage",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-07"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-09",
+        "EVID-13"
+      ],
+      "comprobacion": "linking.py solo cambia esas dos frases; NVEmbedV2.py identico",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-09": {
+      "id": "TASK-09",
+      "titulo": "Lectura en espanol con etiquetas y split a la vez",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-08"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-10",
+        "EVID-14"
+      ],
+      "comprobacion": "Plantilla, etiquetas de HippoRAG.py y split usan la misma palabra; qa_top_k sigue en 5",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-10": {
+      "id": "TASK-10",
+      "titulo": "Diff de no-rotura contra el original en ingles",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-09"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-15"
+      ],
+      "comprobacion": "no-rotura.md y diff solo en archivos permitidos; grafo, PPR y parser intactos",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-11": {
+      "id": "TASK-11",
+      "titulo": "Extraer el PDF de nivelacion sin reescribir",
+      "estado": "verificada",
+      "depende_de": [],
+      "enlaces": [
+        "REQ-02"
+      ],
+      "evidencia": [
+        "EVID-16"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_extraccion.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-12": {
+      "id": "TASK-12",
+      "titulo": "Cortar el texto en pasajes con titulo y source_id",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-11"
+      ],
+      "enlaces": [
+        "REQ-02",
+        "REQ-03"
+      ],
+      "evidencia": [
+        "EVID-17"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_pasajes.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-13": {
+      "id": "TASK-13",
+      "titulo": "Elegir 20 pasajes de muestra",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-12"
+      ],
+      "enlaces": [
+        "REQ-03"
+      ],
+      "evidencia": [
+        "EVID-18"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_muestra.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-14": {
+      "id": "TASK-14",
+      "titulo": "Conectar Gemini Flash solo para la muestra",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-13"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-19"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_ping.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-15": {
+      "id": "TASK-15",
+      "titulo": "Correr NER y triples de Flash sobre la muestra",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-14"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-20"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-16": {
+      "id": "TASK-16",
+      "titulo": "Juzgar si Flash alcanza para la extraccion",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-15"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-21"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_informe.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-17": {
+      "id": "TASK-17",
+      "titulo": "Congelar el corpus que entra al grafo",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-16"
+      ],
+      "enlaces": [
+        "REQ-02",
+        "REQ-04"
+      ],
+      "evidencia": [
+        "EVID-22"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_corpus_grafo.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-18": {
+      "id": "TASK-18",
+      "titulo": "OpenIE de todo el corpus con Flash",
+      "estado": "bloqueada",
+      "depende_de": [
+        "TASK-17"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_corpus.py",
+      "bloqueo": "bloqueo-01",
+      "motivo_bloqueo": "Demasiado grande: OpenIE se parte en cinco lotes secuenciales"
+    },
+    "TASK-19": {
+      "id": "TASK-19",
+      "titulo": "Armar el grafo de hechos sin embeddings",
+      "estado": "bloqueada",
+      "depende_de": [
+        "TASK-18"
+      ],
+      "enlaces": [
+        "REQ-04",
+        "REQ-05"
+      ],
+      "evidencia": [],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_grafo.py",
+      "bloqueo": "bloqueo-02",
+      "motivo_bloqueo": "El grafo del paper incluye embeddings y sinonimia; esta tarea los dejaba fuera"
+    },
+    "TASK-20": {
+      "id": "TASK-20",
+      "titulo": "Informe del grafo antes de embeddings",
+      "estado": "bloqueada",
+      "depende_de": [
+        "TASK-19"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_informe_grafo.py",
+      "bloqueo": "bloqueo-03",
+      "motivo_bloqueo": "El informe corresponde al grafo completo, no a un grafo sin vectores"
+    },
+    "TASK-21": {
+      "id": "TASK-21",
+      "titulo": "OpenIE lote 1 a 40",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-17"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-23",
+        "EVID-28"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_lote.py 1 40",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-22": {
+      "id": "TASK-22",
+      "titulo": "OpenIE lote 41 a 80",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-21"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-24",
+        "EVID-29"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_lote.py 41 80",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-23": {
+      "id": "TASK-23",
+      "titulo": "OpenIE lote 81 a 120",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-22"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-25",
+        "EVID-30"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_lote.py 81 120",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-24": {
+      "id": "TASK-24",
+      "titulo": "OpenIE lote 121 a 160",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-23"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-26",
+        "EVID-31"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_lote.py 121 160",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-25": {
+      "id": "TASK-25",
+      "titulo": "OpenIE lote 161 a 194",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-24"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-27"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_lote.py 161 194",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-26": {
+      "id": "TASK-26",
+      "titulo": "Unir los cinco lotes de OpenIE",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-25"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-32"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_openie_completo.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-27": {
+      "id": "TASK-27",
+      "titulo": "Nodos de frase y aristas de relacion",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-26"
+      ],
+      "enlaces": [
+        "REQ-04",
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-33"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_aristas_relacion.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-28": {
+      "id": "TASK-28",
+      "titulo": "Nodos de pasaje y aristas de contexto",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-27"
+      ],
+      "enlaces": [
+        "REQ-04"
+      ],
+      "evidencia": [
+        "EVID-34"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_aristas_contexto.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-29": {
+      "id": "TASK-29",
+      "titulo": "Embeddings de pasajes, frases y triples",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-28"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-35"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_embeddings.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-30": {
+      "id": "TASK-30",
+      "titulo": "Aristas de sinonimia con umbral 0.8",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-29"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-36"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_sinonimia.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-31": {
+      "id": "TASK-31",
+      "titulo": "Guardar el grafo completo del paper",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-30"
+      ],
+      "enlaces": [
+        "REQ-04",
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-37"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_grafo_completo.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-32": {
+      "id": "TASK-32",
+      "titulo": "Informe de indexacion; recuperacion pendiente",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-31"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-38"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_informe_indexacion.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-33": {
+      "id": "TASK-33",
+      "titulo": "Preguntas de evaluacion con pasajes de soporte",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-32"
+      ],
+      "enlaces": [
+        "REQ-06"
+      ],
+      "evidencia": [
+        "EVID-39"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_preguntas.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-34": {
+      "id": "TASK-34",
+      "titulo": "Vectores de cada pregunta hacia hechos y pasajes",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-33"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-40"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_vectores_pregunta.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-35": {
+      "id": "TASK-35",
+      "titulo": "Cinco triples mas parecidos a la pregunta",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-34"
+      ],
+      "enlaces": [
+        "REQ-08"
+      ],
+      "evidencia": [
+        "EVID-41"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_triples_candidatos.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-36": {
+      "id": "TASK-36",
+      "titulo": "Filtrar los triples sin inventar hechos",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-35"
+      ],
+      "enlaces": [
+        "REQ-05",
+        "REQ-07"
+      ],
+      "evidencia": [
+        "EVID-42"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_filtro_hechos.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-37": {
+      "id": "TASK-37",
+      "titulo": "Semillas de frase y peso de pasaje",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-36"
+      ],
+      "enlaces": [
+        "REQ-08"
+      ],
+      "evidencia": [
+        "EVID-43"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_semillas.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-38": {
+      "id": "TASK-38",
+      "titulo": "PageRank con amortiguacion 0.5",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-37"
+      ],
+      "enlaces": [
+        "REQ-08"
+      ],
+      "evidencia": [
+        "EVID-44"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_ppr.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-39": {
+      "id": "TASK-39",
+      "titulo": "Devolver cinco pasajes con su fuente",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-38"
+      ],
+      "enlaces": [
+        "REQ-04",
+        "REQ-07"
+      ],
+      "evidencia": [
+        "EVID-45"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_recuperacion.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-40": {
+      "id": "TASK-40",
+      "titulo": "Informe de aciertos de la recuperacion",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-39"
+      ],
+      "enlaces": [
+        "REQ-06",
+        "REQ-08"
+      ],
+      "evidencia": [
+        "EVID-46"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_informe_recuperacion.py",
+      "bloqueo": null,
+      "depurar_intentos": 0
+    },
+    "TASK-41": {
+      "id": "TASK-41",
+      "titulo": "Mensaje de lectura con los cinco pasajes",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-40"
+      ],
+      "enlaces": [
+        "REQ-05",
+        "REQ-07"
+      ],
+      "evidencia": [],
+      "comprobacion": "Dividida (varios_resultados_verificables) en TASK-45, TASK-46, TASK-47, TASK-48, TASK-49, TASK-50, TASK-51, TASK-52, TASK-53. El qa del paper son pasos distintos y cada uno se comprueba solo",
+      "bloqueo": null,
+      "cerrado_por_hijas": true,
+      "hijas": [
+        "TASK-45",
+        "TASK-46",
+        "TASK-47",
+        "TASK-48",
+        "TASK-49",
+        "TASK-50",
+        "TASK-51",
+        "TASK-52",
+        "TASK-53"
+      ]
+    },
+    "TASK-42": {
+      "id": "TASK-42",
+      "titulo": "Lectura cruda de los pasajes recuperados",
+      "estado": "bloqueada",
+      "depende_de": [
+        "TASK-41"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_lectura_cruda.py",
+      "bloqueo": "bloqueo-04",
+      "motivo_bloqueo": "La lectura cruda se parte: primero una pregunta y despues el resto"
+    },
+    "TASK-43": {
+      "id": "TASK-43",
+      "titulo": "Cortar la respuesta en Respuesta:",
+      "estado": "bloqueada",
+      "depende_de": [
+        "TASK-42"
+      ],
+      "enlaces": [
+        "REQ-07"
+      ],
+      "evidencia": [],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_respuesta.py",
+      "bloqueo": "bloqueo-05",
+      "motivo_bloqueo": "El corte en Respuesta queda en la cadena menuda del qa"
+    },
+    "TASK-44": {
+      "id": "TASK-44",
+      "titulo": "Comparar la respuesta corta con la cita del material",
+      "estado": "bloqueada",
+      "depende_de": [
+        "TASK-43"
+      ],
+      "enlaces": [
+        "REQ-06",
+        "REQ-08"
+      ],
+      "evidencia": [],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_informe_lectura_qa.py",
+      "bloqueo": "bloqueo-06",
+      "motivo_bloqueo": "La comparacion con la cita queda en la cadena menuda del qa"
+    },
+    "TASK-45": {
+      "id": "TASK-45",
+      "titulo": "Cinco pasajes de la lectura",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-40"
+      ],
+      "enlaces": [
+        "REQ-07"
+      ],
+      "evidencia": [
+        "EVID-47"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_pasajes_cinco.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-46": {
+      "id": "TASK-46",
+      "titulo": "Bloque de pasajes bajo Titulo",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-45"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-48"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_bloque_titulo.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-47": {
+      "id": "TASK-47",
+      "titulo": "Cierre con Pregunta y Pensamiento",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-46"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-49"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_prompt_usuario.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-48": {
+      "id": "TASK-48",
+      "titulo": "Mensaje completo con la plantilla",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-47"
+      ],
+      "enlaces": [
+        "REQ-05",
+        "REQ-07"
+      ],
+      "evidencia": [
+        "EVID-50"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_mensaje_lectura.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-49": {
+      "id": "TASK-49",
+      "titulo": "Lectura de la primera pregunta",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-48"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-51"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_lectura_una.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-50": {
+      "id": "TASK-50",
+      "titulo": "Lectura del resto de preguntas",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-49"
+      ],
+      "enlaces": [
+        "REQ-05"
+      ],
+      "evidencia": [
+        "EVID-52"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_lectura_cruda.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-51": {
+      "id": "TASK-51",
+      "titulo": "Corte de la respuesta corta",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-50"
+      ],
+      "enlaces": [
+        "REQ-07"
+      ],
+      "evidencia": [
+        "EVID-53"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_respuesta.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-52": {
+      "id": "TASK-52",
+      "titulo": "Marca de acierto por la cita",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-51"
+      ],
+      "enlaces": [
+        "REQ-06",
+        "REQ-08"
+      ],
+      "evidencia": [
+        "EVID-54"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_aciertos_lectura.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
+    },
+    "TASK-53": {
+      "id": "TASK-53",
+      "titulo": "Informe de la respuesta corta",
+      "estado": "verificada",
+      "depende_de": [
+        "TASK-52"
+      ],
+      "enlaces": [
+        "REQ-06",
+        "REQ-08"
+      ],
+      "evidencia": [
+        "EVID-55"
+      ],
+      "comprobacion": "python3 workflow/arquitectura/material/tareas/comprobar_informe_lectura_qa.py",
+      "bloqueo": null,
+      "padre": "TASK-41",
+      "paralelo": false,
+      "simulacion": false,
+      "depurar_intentos": 0
     }
   },
-  "bloqueos": [],
+  "bloqueos": [
+    {
+      "id": "bloqueo-01",
+      "motivo": "Demasiado grande: OpenIE se parte en cinco lotes secuenciales",
+      "afecta": [
+        "TASK-18"
+      ],
+      "marca": null
+    },
+    {
+      "id": "bloqueo-02",
+      "motivo": "El grafo del paper incluye embeddings y sinonimia; esta tarea los dejaba fuera",
+      "afecta": [
+        "TASK-19"
+      ],
+      "marca": null
+    },
+    {
+      "id": "bloqueo-03",
+      "motivo": "El informe corresponde al grafo completo, no a un grafo sin vectores",
+      "afecta": [
+        "TASK-20"
+      ],
+      "marca": null
+    },
+    {
+      "id": "bloqueo-04",
+      "motivo": "La lectura cruda se parte: primero una pregunta y despues el resto",
+      "afecta": [
+        "TASK-42"
+      ],
+      "marca": null
+    },
+    {
+      "id": "bloqueo-05",
+      "motivo": "El corte en Respuesta queda en la cadena menuda del qa",
+      "afecta": [
+        "TASK-43"
+      ],
+      "marca": null
+    },
+    {
+      "id": "bloqueo-06",
+      "motivo": "La comparacion con la cita queda en la cadena menuda del qa",
+      "afecta": [
+        "TASK-44"
+      ],
+      "marca": null
+    }
+  ],
   "siguiente_preparada": null,
   "idea_inicial": "Agente educativo disruptivo: una infraestructura de recuperación de conocimiento tipo HippoRAG 2 que recupera correctame",
   "entrega_actual": "E01",

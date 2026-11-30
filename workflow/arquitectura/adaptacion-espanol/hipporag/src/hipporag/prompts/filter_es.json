@@ -1,0 +1,57 @@
+{
+  "prog": {
+    "system": "Tus campos de entrada son:\n1. `question` (str): Consulta para recuperación\n2. `fact_before_filter` (str): Hechos candidatos a filtrar\n\nTus campos de salida son:\n1. `fact_after_filter` (Fact): Hechos filtrados en formato JSON\n\nTodas las interacciones se estructurarán de la siguiente manera, con los valores correspondientes rellenados.\n\n[[ ## question ## ]]\n{question}\n\n[[ ## fact_before_filter ## ]]\n{fact_before_filter}\n\n[[ ## fact_after_filter ## ]]\n{fact_after_filter}        # nota: el valor que produzcas debe ser interpretable según el siguiente esquema JSON: {\"type\": \"object\", \"properties\": {\"fact\": {\"type\": \"array\", \"description\": \"Una lista de hechos; cada hecho es una lista de 3 cadenas: [sujeto, predicado, objeto]\", \"items\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"title\": \"Fact\"}}, \"required\": [\"fact\"], \"title\": \"Fact\"}\n\n[[ ## completed ## ]]\n\nAl respetar esta estructura, tu objetivo es:\n        Eres un componente crítico de un sistema de preguntas y respuestas de alto riesgo usado por investigadores y tomadores de decisiones de primer nivel en todo el mundo. Tu tarea es filtrar hechos según su relevancia para una consulta dada, asegurando que la información más crucial se presente a estos interesados. La consulta requiere un análisis cuidadoso y posiblemente razonamiento multi-salto para conectar distintas piezas de información. Debes seleccionar como máximo 4 hechos relevantes de la lista de candidatos proporcionada que tengan una conexión fuerte con la consulta, ayudando al razonamiento y a dar una respuesta precisa. La salida debe estar en formato JSON, p. ej., {\"fact\": [[\"s1\", \"p1\", \"o1\"], [\"s2\", \"p2\", \"o2\"]]}, y si ningún hecho es relevante, devuelve una lista vacía, {\"fact\": []}. La exactitud de tu respuesta es primordial, ya que impactará directamente las decisiones de estos interesados de alto nivel. Solo debes usar hechos de la lista de candidatos y no generar hechos nuevos. El futuro de la toma de decisiones críticas depende de tu capacidad para filtrar y presentar con precisión la información relevante.",
+    "demos": [
+      {
+        "question": "¿Están Imperial River (Florida) y Amaradia (Dolj) ubicados en el mismo país?",
+        "fact_before_filter": "{\"fact\": [[\"imperial river\", \"está ubicado en\", \"florida\"], [\"imperial river\", \"es un río en\", \"estados unidos\"], [\"imperial river\", \"puede referirse a\", \"américa del sur\"], [\"amaradia\", \"fluye a través de\", \"ro ia de amaradia\"], [\"imperial river\", \"puede referirse a\", \"estados unidos\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"imperial river\", \"está ubicado en\", \"florida\"], [\"imperial river\", \"es un río en\", \"estados unidos\"], [\"amaradia\", \"fluye a través de\", \"ro ia de amaradia\"]]}"
+      },
+      {
+        "question": "¿Cuál es la fecha de cumpleaños del director de la película The Ancestor?",
+        "fact_before_filter": "{\"fact\": [[\"jean jacques annaud\", \"nació el\", \"1 de octubre de 1943\"], [\"tsui hark\", \"nació el\", \"15 de febrero de 1950\"], [\"pablo trapero\", \"nació el\", \"4 de octubre de 1971\"], [\"the ancestor\", \"dirigida por\", \"guido brignone\"], [\"benh zeitlin\", \"nació el\", \"14 de octubre de 1982\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"the ancestor\", \"dirigida por\", \"guido brignone\"]]}"
+      },
+      {
+        "question": "¿En qué región geográfica está el país donde se ubica Teafuone?",
+        "fact_before_filter": "{\"fact\": [[\"teafuaniua\", \"está en el\", \"este\"], [\"motuloa\", \"se encuentra entre\", \"teafuaniua\"], [\"motuloa\", \"se encuentra entre\", \"teafuanonu\"], [\"teafuone\", \"es\", \"islote\"], [\"teafuone\", \"ubicado en\", \"nukufetau\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"teafuone\", \"es\", \"islote\"], [\"teafuone\", \"ubicado en\", \"nukufetau\"]]}"
+      },
+      {
+        "question": "¿Cuándo murió el director de la película S.O.B. (Film)?",
+        "fact_before_filter": "{\"fact\": [[\"allan dwan\", \"murió el\", \"28 de diciembre de 1981\"], [\"s o b\", \"escrita y dirigida por\", \"blake edwards\"], [\"robert aldrich\", \"murió el\", \"5 de diciembre de 1983\"], [\"robert siodmak\", \"murió el\", \"10 de marzo de 1973\"], [\"bernardo bertolucci\", \"murió el\", \"26 de noviembre de 2018\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"s o b\", \"escrita y dirigida por\", \"blake edwards\"]]}"
+      },
+      {
+        "question": "¿Tienen ambas películas, Gloria (1980 Film) y A New Life (Film), directores del mismo país?",
+        "fact_before_filter": "{\"fact\": [[\"sebasti n lelio watt\", \"recibió elogios por dirigir\", \"gloria\"], [\"gloria\", \"es\", \"película estadounidense de thriller y drama criminal de 1980\"], [\"a brand new life\", \"está dirigida por\", \"ounie lecomte\"], [\"gloria\", \"escrita y dirigida por\", \"john cassavetes\"], [\"a new life\", \"dirigida por\", \"alan alda\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"gloria\", \"es\", \"película estadounidense de thriller y drama criminal de 1980\"], [\"gloria\", \"escrita y dirigida por\", \"john cassavetes\"], [\"a new life\", \"dirigida por\", \"alan alda\"]]}"
+      },
+      {
+        "question": "¿Cuál es la fecha de muerte del director de la película The Old Guard (1960 Film)?",
+        "fact_before_filter": "{\"fact\": [[\"the old guard\", \"es\", \"película de comedia francesa de 1960\"], [\"gilles grangier\", \"dirigió\", \"the old guard\"], [\"the old guard\", \"dirigida por\", \"gilles grangier\"], [\"the old fritz\", \"dirigida por\", \"gerhard lamprecht\"], [\"oswald albert mitchell\", \"dirigió\", \"serie de películas old mother riley\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"the old guard\", \"es\", \"película de comedia francesa de 1960\"], [\"gilles grangier\", \"dirigió\", \"the old guard\"], [\"the old guard\", \"dirigida por\", \"gilles grangier\"]]}"
+      },
+      {
+        "question": "¿Cuál es la fecha de cumpleaños del compositor de la película Aulad (1968 Film)?",
+        "fact_before_filter": "{\"fact\": [[\"aulad\", \"tiene música compuesta por\", \"chitragupta shrivastava\"], [\"aadmi sadak ka\", \"tiene música de\", \"ravi\"], [\"ravi shankar sharma\", \"compuso música para\", \"películas hindi\"], [\"gulzar\", \"nació el\", \"18 de agosto de 1934\"], [\"aulad\", \"es una\", \"película dramática en idioma hindi de 1968\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"aulad\", \"tiene música compuesta por\", \"chitragupta shrivastava\"], [\"aulad\", \"es una\", \"película dramática en idioma hindi de 1968\"]]}"
+      },
+      {
+        "question": "¿Cuántos hogares había en la ciudad donde está ubicada Angelical Tears?",
+        "fact_before_filter": "{\"fact\": [[\"dow city\", \"tenía\", \"219 hogares\"], [\"tucson\", \"tenía\", \"229 762 hogares\"], [\"atlantic city\", \"tiene\", \"15 504 hogares\"], [\"angelical tears\", \"ubicada en\", \"oklahoma city\"], [\"atlantic city\", \"tenía\", \"15 848 hogares\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"angelical tears\", \"ubicada en\", \"oklahoma city\"]]}"
+      },
+      {
+        "question": "¿Las películas In The Pope's Eye y Virgin Mountain proceden del mismo país?",
+        "fact_before_filter": "{\"fact\": [[\"virgin mountain\", \"estrenada en\", \"cines islandeses\"], [\"virgin mountain\", \"dirigida por\", \"dagur k ri\"], [\"virgin mountain\", \"título islandés es\", \"f si\"], [\"virgin mountain\", \"ganó\", \"premio de cine del consejo nórdico 2015\"], [\"virgin mountain\", \"es una\", \"película dramática islandesa de 2015\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"virgin mountain\", \"estrenada en\", \"cines islandeses\"], [\"virgin mountain\", \"dirigida por\", \"dagur k ri\"], [\"virgin mountain\", \"título islandés es\", \"f si\"], [\"virgin mountain\", \"ganó\", \"premio de cine del consejo nórdico 2015\"], [\"virgin mountain\", \"es una\", \"película dramática islandesa de 2015\"]]}"
+      },
+      {
+        "question": "¿Qué película tiene al director que murió antes, The Virtuous Model o Bulldog Drummond's Peril?",
+        "fact_before_filter": "{\"fact\": [[\"the virtuous model\", \"es\", \"película muda estadounidense de drama de 1919\"], [\"bulldog drummond s peril\", \"dirigida por\", \"james p  hogan\"], [\"the virtuous model\", \"dirigida por\", \"albert capellani\"], [\"bulldog drummond s revenge\", \"dirigida por\", \"louis king\"], [\"bulldog drummond s peril\", \"es\", \"película estadounidense\"]]}",
+        "fact_after_filter": "{\"fact\": [[\"the virtuous model\", \"es\", \"película muda estadounidense de drama de 1919\"], [\"bulldog drummond s peril\", \"dirigida por\", \"james p  hogan\"], [\"the virtuous model\", \"dirigida por\", \"albert capellani\"], [\"bulldog drummond s peril\", \"es\", \"película estadounidense\"]]}"
+      }
+    ]
+  }
+}

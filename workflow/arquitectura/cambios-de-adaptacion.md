@@ -2,7 +2,11 @@
 
 Qué pasa si el recuperador se adapta al español. No aprueba AD-1, AD-2 ni AD-3: en `producto.md` siguen **por aprobar**.
 
-El detalle de cada frase, y de lo que el código tiene que seguir buscando igual, está en `../flujo-de-trabajo/hipporag2-espanol.md`. El recorrido es el de `../flujo-de-trabajo/hipporag2-flujo.png`.
+El reconocimiento sobre el flujo original está en `../flujo-de-trabajo-ingles/hipporag2-espanol.md`. El recorrido original es `../flujo-de-trabajo-ingles/hipporag2-flujo.png`.
+
+La propuesta ya colocada en el recorrido adaptado está en `../flujo-de-trabajo-espanol/hipporag2-flujo.png` y el detalle paso a paso en `../flujo-de-trabajo-espanol/adaptacion-detalle.md`.
+
+La carpeta de trabajo para aplicar la adaptación (conocimiento de las tareas + código editable) es `adaptacion-espanol/`. El original en inglés queda en `codigo/hipporag/`.
 
 ## Qué se obtiene
 

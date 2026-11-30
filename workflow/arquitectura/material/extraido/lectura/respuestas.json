@@ -1,0 +1,105 @@
+{
+  "split": "Respuesta:",
+  "items": {
+    "L01": {
+      "respuesta": "Llevan tilde cuando terminan en vocal, o en las consonantes -n o -s (excepto cuando la -s está precedida de otra consonante).",
+      "sin_etiqueta": false
+    },
+    "L02": {
+      "respuesta": "Sí, las palabras esdrújulas siempre llevan tilde.",
+      "sin_etiqueta": false
+    },
+    "L03": {
+      "respuesta": "«el» es un artículo y «él» es un pronombre personal.",
+      "sin_etiqueta": false
+    },
+    "L04": {
+      "respuesta": "Una palabra con la que se designan los objetos materiales e ideales de la realidad pensándolos con conceptos independientes.",
+      "sin_etiqueta": false
+    },
+    "L05": {
+      "respuesta": "Con conceptos dependientes.",
+      "sin_etiqueta": false
+    },
+    "L06": {
+      "respuesta": "El artículo femenino «el» se coloca delante de sustantivos femeninos singulares que comienzan con «a-» tónica (incluso si se escribe con «h-» inicial).",
+      "sin_etiqueta": false
+    },
+    "L07": {
+      "respuesta": "Las contracciones que forma el artículo «el» con las preposiciones «a» y «de» son «al» y «del».",
+      "sin_etiqueta": true
+    },
+    "L08": {
+      "respuesta": "No, el adverbio es invariable y carece de accidentes gramaticales de género y número.",
+      "sin_etiqueta": false
+    },
+    "L09": {
+      "respuesta": "Palabras sin contenido léxico, cuya significación es ocasional.",
+      "sin_etiqueta": false
+    },
+    "L10": {
+      "respuesta": "persona, número, tiempo, modo y aspecto.",
+      "sin_etiqueta": false
+    },
+    "L11": {
+      "respuesta": "No, el gerundio no puede expresar una acción posterior a la del verbo principal.",
+      "sin_etiqueta": false
+    },
+    "L12": {
+      "respuesta": "conjunciones y preposiciones.",
+      "sin_etiqueta": false
+    },
+    "L13": {
+      "respuesta": "Es un sustantivo sinónimo de ‘motivo’.",
+      "sin_etiqueta": false
+    },
+    "L14": {
+      "respuesta": "No, por regla general es un error, excepto cuando el sujeto presenta elementos explicativos o una enumeración terminada en \"etc.\".",
+      "sin_etiqueta": false
+    },
+    "L15": {
+      "respuesta": "Es aquella que presenta un solo verbo conjugado.",
+      "sin_etiqueta": false
+    },
+    "L16": {
+      "respuesta": "Es una oración en la que no es posible realizar la distinción entre sujeto y predicado.",
+      "sin_etiqueta": false
+    },
+    "L17": {
+      "respuesta": "lo, la, los, las.",
+      "sin_etiqueta": false
+    },
+    "L18": {
+      "respuesta": "con la preposición a.",
+      "sin_etiqueta": false
+    },
+    "L19": {
+      "respuesta": "Indica alguna circunstancia semántica (como locativa, temporal, modal, cuantitativa, entre otras) respecto del verbo.",
+      "sin_etiqueta": false
+    },
+    "L20": {
+      "respuesta": "ser, estar y parecer.",
+      "sin_etiqueta": false
+    },
+    "L21": {
+      "respuesta": "Se forma con el verbo auxiliar SER o ESTAR más el PARTICIPIO del verbo principal.",
+      "sin_etiqueta": false
+    },
+    "L22": {
+      "respuesta": "Se forma con la partícula \"SE\" (marca de pasiva) más un verbo en voz activa.",
+      "sin_etiqueta": false
+    },
+    "L23": {
+      "respuesta": "Las partes de un correo electrónico formal son: asunto preciso, fórmula de saludo, cuerpo del correo, despedida y firma.",
+      "sin_etiqueta": false
+    },
+    "L24": {
+      "respuesta": "El material proporcionado no contiene información sobre la mitosis celular.",
+      "sin_etiqueta": false
+    },
+    "L25": {
+      "respuesta": "El material no menciona una fórmula química explícita, solo indica que una molécula de agua se compone de dos elementos: hidrógeno y oxígeno.",
+      "sin_etiqueta": false
+    }
+  }
+}
