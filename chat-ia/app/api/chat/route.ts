@@ -2,12 +2,17 @@
 // trae los pasajes del material y Pluma Académica escribe con ese estilo.
 
 import { spawn } from "node:child_process";
+import path from "node:path";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+// Ruta relativa a la raíz del repositorio. Next corre con cwd = chat-ia, así que
+// el script queda en ../workflow/... dentro del mismo artefacto desplegado.
+// PLUMA_SCRIPT permite apuntar a otra ruta sin tocar el código.
 const RESPONDER =
-  "/home/doomf/Documents/Proyecto_UP_Agente_Educativo/workflow/arquitectura/material/responder_pluma.py";
+  process.env.PLUMA_SCRIPT ??
+  path.resolve(process.cwd(), "..", "workflow/arquitectura/material/responder_pluma.py");
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 

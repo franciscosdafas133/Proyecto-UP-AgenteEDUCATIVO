@@ -11,6 +11,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from credencial_gcp import access_token
+
 ROOT = Path(__file__).resolve().parent
 CORPUS = ROOT / "extraido" / "corpus-grafo.jsonl"
 OPENIE = ROOT / "extraido" / "openie-corpus.json"
@@ -25,9 +27,7 @@ BATCH = 16
 
 
 def token() -> str:
-    return subprocess.check_output(
-        ["gcloud", "auth", "application-default", "print-access-token"], text=True
-    ).strip()
+    return access_token()
 
 
 def embed_batch(access: str, texts: list[str]) -> tuple[str, list[list[float]]]:

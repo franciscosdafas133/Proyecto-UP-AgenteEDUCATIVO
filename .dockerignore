@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+.git
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*credentials*.json
+**/*service-account*.json
+**/*serviceAccount*.json
+**/sa.json
+01_HippoRAG2_ICML2025.pdf
+**/__pycache__

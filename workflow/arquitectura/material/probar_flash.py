@@ -8,6 +8,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from credencial_gcp import access_token
+
 ROOT = Path(__file__).resolve().parent
 MUESTRA = ROOT / "extraido" / "muestra-20.jsonl"
 OUT = ROOT / "extraido" / "muestra-openie.json"
@@ -33,15 +35,7 @@ TRIPLE_SYSTEM = (
 
 
 def token() -> str:
-    env = os.environ.copy()
-    r = subprocess.run(
-        ["gcloud", "auth", "application-default", "print-access-token"],
-        check=True,
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    return r.stdout.strip()
+    return access_token()
 
 
 def generate(access: str, system: str, user: str) -> str:
