@@ -1,0 +1,47 @@
+{
+  "max_facts": 4,
+  "model": "gemini-3.5-flash",
+  "items": {
+    "P01": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p5:0001#3",
+        "material-nivelacion-2026-1:p5:0001#2"
+      ]
+    },
+    "P02": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p6:0002#1",
+        "material-nivelacion-2026-1:p6:0002#0"
+      ]
+    },
+    "P03": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p8:0005#0",
+        "material-nivelacion-2026-1:p8:0005#1"
+      ]
+    },
+    "P04": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p7:0004#1"
+      ]
+    },
+    "P05": {
+      "fact_ids": []
+    },
+    "P06": {
+      "fact_ids": []
+    },
+    "P07": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p6:0002#1",
+        "material-nivelacion-2026-1:p6:0002#0"
+      ]
+    },
+    "P08": {
+      "fact_ids": []
+    },
+    "P09": {
+      "fact_ids": []
+    }
+  }
+}

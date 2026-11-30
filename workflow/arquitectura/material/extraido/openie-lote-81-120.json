@@ -1,0 +1,1363 @@
+{
+  "model": "gemini-3.5-flash",
+  "rango": [
+    81,
+    120
+  ],
+  "items": [
+    {
+      "id": "material-nivelacion-2026-1:p77:0081",
+      "page": 77,
+      "source_id": "material-nivelacion-2026-1#p77",
+      "ok": true,
+      "named_entities": [
+        "Parkinson",
+        "Londres",
+        "Caribe colombiano",
+        "Tierra del Fuego",
+        "Real Madrid",
+        "Barcelona",
+        "Twitter",
+        "Zoom"
+      ],
+      "triples": [
+        [
+          "La enfermedad de Parkinson",
+          "fue observada en",
+          "Londres"
+        ],
+        [
+          "Real Madrid",
+          "versus",
+          "Barcelona"
+        ],
+        [
+          "El partido Real Madrid versus Barcelona",
+          "seguir vía",
+          "Twitter"
+        ],
+        [
+          "expertos",
+          "asesorarán personalmente a través de",
+          "Zoom"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p77:0082",
+      "page": 77,
+      "source_id": "material-nivelacion-2026-1#p77",
+      "ok": true,
+      "named_entities": [
+        "Al fondo hay sitio"
+      ],
+      "triples": [
+        [
+          "las relaciones de poder",
+          "en",
+          "Al fondo hay sitio"
+        ],
+        [
+          "La harina",
+          "se derramó delante del",
+          "horno"
+        ],
+        [
+          "La harina",
+          "se derramó detrás del",
+          "caño"
+        ],
+        [
+          "La harina",
+          "se derramó en torno de la",
+          "refrigeradora"
+        ],
+        [
+          "La harina",
+          "se derramó en medio de la",
+          "cocina"
+        ],
+        [
+          "La harina",
+          "se derramó sobre la base de la",
+          "nueva lámpara"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p78:0083",
+      "page": 78,
+      "source_id": "material-nivelacion-2026-1#p78",
+      "ok": true,
+      "named_entities": [],
+      "triples": [
+        [
+          "Nivelación en lenguaje",
+          "página",
+          "78"
+        ],
+        [
+          "La encuesta",
+          "arrojó",
+          "resultados"
+        ],
+        [
+          "La campaña presidencial",
+          "cuestiona",
+          "las prácticas ambientales del sector minero"
+        ],
+        [
+          "El remedio",
+          "conlleva a",
+          "esos peligros"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p79:0084",
+      "page": 79,
+      "source_id": "material-nivelacion-2026-1#p79",
+      "ok": true,
+      "named_entities": [
+        "Ferrari"
+      ],
+      "triples": [
+        [
+          "el Ferrari",
+          "es muy distinto con",
+          "otros vehículos"
+        ],
+        [
+          "El inversionista con sus socios",
+          "han depositado",
+          "el dinero"
+        ],
+        [
+          "Tu método",
+          "es diferente del",
+          "estudio constante"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p80:0085",
+      "page": 80,
+      "source_id": "material-nivelacion-2026-1#p80",
+      "ok": true,
+      "named_entities": [
+        "Díaz",
+        "José",
+        "Roberto",
+        "Carlos",
+        "Carranza",
+        "Raúl"
+      ],
+      "triples": [
+        [
+          "José",
+          "es el primo de",
+          "Roberto"
+        ],
+        [
+          "José",
+          "falleció",
+          "esta mañana"
+        ],
+        [
+          "el profesor Carranza",
+          "dictará",
+          "un seminario en la universidad"
+        ],
+        [
+          "Raúl",
+          "ha ido a explorar",
+          "toda la zona"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p81:0086",
+      "page": 81,
+      "source_id": "material-nivelacion-2026-1#p81",
+      "ok": true,
+      "named_entities": [
+        "Vargas Llosa",
+        "Juan",
+        "Raúl",
+        "Pedro"
+      ],
+      "triples": [
+        [
+          "Los libros",
+          "de",
+          "Vargas Llosa"
+        ],
+        [
+          "Juan, Raúl, Pedro",
+          "me visitaron",
+          "anoche"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p82:0087",
+      "page": 82,
+      "source_id": "material-nivelacion-2026-1#p82",
+      "ok": true,
+      "named_entities": [
+        "Rodolfo",
+        "María Alejandra",
+        "Camilo",
+        "Medicina",
+        "Derecho"
+      ],
+      "triples": [
+        [
+          "Rodolfo",
+          "no le interesan",
+          "las películas"
+        ],
+        [
+          "Rodolfo",
+          "no le interesan",
+          "las series"
+        ],
+        [
+          "Rodolfo",
+          "no le interesan",
+          "los libros"
+        ],
+        [
+          "Rodolfo",
+          "no le interesan",
+          "los museos"
+        ],
+        [
+          "María Alejandra",
+          "prepárate para",
+          "la llegada de tu padre"
+        ],
+        [
+          "las hermanas de Camilo",
+          "compraron",
+          "lo que necesitaban"
+        ],
+        [
+          "Su hijo mayor",
+          "estudia",
+          "Medicina"
+        ],
+        [
+          "el menor",
+          "estudia",
+          "Derecho"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p83:0088",
+      "page": 83,
+      "source_id": "material-nivelacion-2026-1#p83",
+      "ok": true,
+      "named_entities": [
+        "Semana Santa",
+        "PBI"
+      ],
+      "triples": [
+        [
+          "los fieles del pueblo",
+          "se reúnen durante las fiestas de",
+          "Semana Santa"
+        ],
+        [
+          "El gobierno",
+          "ha anunciado una reducción del crecimiento del",
+          "PBI"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p83:0089",
+      "page": 83,
+      "source_id": "material-nivelacion-2026-1#p83",
+      "ok": true,
+      "named_entities": [
+        "Nivelación en lenguaje"
+      ],
+      "triples": [
+        [
+          "Nivelación en lenguaje",
+          "página",
+          "83"
+        ],
+        [
+          "Los vigilantes",
+          "se sumaron a",
+          "la huelga general de trabajadores"
+        ],
+        [
+          "los encargados de la limpieza",
+          "se sumaron a",
+          "la huelga general de trabajadores"
+        ],
+        [
+          "los de mantenimiento",
+          "se sumaron a",
+          "la huelga general de trabajadores"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p85:0090",
+      "page": 85,
+      "source_id": "material-nivelacion-2026-1#p85",
+      "ok": true,
+      "named_entities": [
+        "Juan",
+        "Historia",
+        "Renzo",
+        "Filosofía",
+        "Literatura",
+        "Chile",
+        "Perú",
+        "Bolivia",
+        "Argentina",
+        "Nietzsche"
+      ],
+      "triples": [
+        [
+          "Juan",
+          "estudió",
+          "Historia"
+        ],
+        [
+          "Renzo",
+          "estudió",
+          "Filosofía"
+        ],
+        [
+          "Chile",
+          "limita con",
+          "Perú"
+        ],
+        [
+          "Chile",
+          "limita con",
+          "Bolivia"
+        ],
+        [
+          "Chile",
+          "limita con",
+          "Argentina"
+        ],
+        [
+          "Nietzsche",
+          "afirmó",
+          "«En el afán sistemático, hay una falta de honestidad»"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p86:0091",
+      "page": 86,
+      "source_id": "material-nivelacion-2026-1#p86",
+      "ok": true,
+      "named_entities": [
+        "García",
+        "Blackboard",
+        "Rómulo",
+        "Giuliana",
+        "Carla",
+        "Alberto",
+        "Camila",
+        "Roma",
+        "Milán",
+        "Venecia",
+        "Florencia",
+        "Navidad",
+        "Carlos",
+        "Helena",
+        "José Reyes"
+      ],
+      "triples": [
+        [
+          "Rómulo",
+          "es finalista del",
+          "concurso"
+        ],
+        [
+          "Giuliana",
+          "es finalista del",
+          "concurso"
+        ],
+        [
+          "Carla",
+          "es finalista del",
+          "concurso"
+        ],
+        [
+          "Alberto",
+          "es finalista del",
+          "concurso"
+        ],
+        [
+          "Camila",
+          "es finalista del",
+          "concurso"
+        ],
+        [
+          "Roma",
+          "es una de las",
+          "ciudades italianas"
+        ],
+        [
+          "Milán",
+          "es una de las",
+          "ciudades italianas"
+        ],
+        [
+          "Venecia",
+          "es una de las",
+          "ciudades italianas"
+        ],
+        [
+          "Florencia",
+          "es una de las",
+          "ciudades italianas"
+        ],
+        [
+          "García",
+          "es",
+          "profesor"
+        ],
+        [
+          "lecturas",
+          "se han subido al",
+          "Blackboard"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p87:0092",
+      "page": 87,
+      "source_id": "material-nivelacion-2026-1#p87",
+      "ok": true,
+      "named_entities": [
+        "Luna",
+        "Ana",
+        "Pedro",
+        "Raúl",
+        "Escrituras"
+      ],
+      "triples": [
+        [
+          "La Luna",
+          "ilumina",
+          "el valle"
+        ],
+        [
+          "Ana",
+          "es",
+          "mi abuela"
+        ],
+        [
+          "Pedro",
+          "es",
+          "mi tío"
+        ],
+        [
+          "Raúl",
+          "es",
+          "mi primo lejano"
+        ],
+        [
+          "El modelo ptolemaico del universo",
+          "era compatible con",
+          "las Escrituras"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p88:0093",
+      "page": 88,
+      "source_id": "material-nivelacion-2026-1#p88",
+      "ok": true,
+      "named_entities": [
+        "Pérez",
+        "García Castro",
+        "Sunat",
+        "Pancho",
+        "Matemáticas",
+        "Lenguaje",
+        "Informática",
+        "Dante",
+        "Pablo"
+      ],
+      "triples": [
+        [
+          "Pérez",
+          "es",
+          "profesora"
+        ],
+        [
+          "Sunat",
+          "ha evaluado las contribuciones de",
+          "García Castro"
+        ],
+        [
+          "Matemáticas",
+          "es un",
+          "curso"
+        ],
+        [
+          "Lenguaje",
+          "es un",
+          "curso"
+        ],
+        [
+          "Informática",
+          "es un",
+          "curso"
+        ],
+        [
+          "Dante",
+          "es",
+          "el poeta florentino"
+        ],
+        [
+          "Dante",
+          "entró en",
+          "la vida política"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p88:0094",
+      "page": 88,
+      "source_id": "material-nivelacion-2026-1#p88",
+      "ok": true,
+      "named_entities": [
+        "Delfos"
+      ],
+      "triples": [
+        [
+          "la máxima «Conócete a ti mismo»",
+          "corona",
+          "el templo de Delfos"
+        ],
+        [
+          "Nuestro curso",
+          "abarca",
+          "gramática normativa y redacción"
+        ],
+        [
+          "La gramática que estudiamos en este curso",
+          "es",
+          "un modelo teórico"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p89:0095",
+      "page": 89,
+      "source_id": "material-nivelacion-2026-1#p89",
+      "ok": true,
+      "named_entities": [
+        "Pablo",
+        "Inglaterra",
+        "María",
+        "Pedro",
+        "Hipólito Martínez",
+        "Teodoro de la Mata",
+        "Emiliano Justo",
+        "Rosa Moscoso"
+      ],
+      "triples": [
+        [
+          "Pablo",
+          "se mudó a",
+          "Inglaterra"
+        ],
+        [
+          "Las carreras de autos",
+          "eran la afición de",
+          "María"
+        ],
+        [
+          "Hipólito Martínez",
+          "es",
+          "El párroco del pueblo"
+        ],
+        [
+          "Teodoro de la Mata",
+          "es",
+          "el alcalde"
+        ],
+        [
+          "Emiliano Justo",
+          "es",
+          "el prefecto"
+        ],
+        [
+          "Rosa Moscoso",
+          "es",
+          "la representante de los estudiantes"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p90:0096",
+      "page": 90,
+      "source_id": "material-nivelacion-2026-1#p90",
+      "ok": true,
+      "named_entities": [
+        "José",
+        "Ricardo"
+      ],
+      "triples": [
+        [
+          "José",
+          "llegó",
+          "más temprano que lo usual"
+        ],
+        [
+          "Ricardo",
+          "venga",
+          "mañana"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p91:0097",
+      "page": 91,
+      "source_id": "material-nivelacion-2026-1#p91",
+      "ok": true,
+      "named_entities": [
+        "Nivelación en lenguaje"
+      ],
+      "triples": [
+        [
+          "Nivelación en lenguaje",
+          "contiene",
+          "DEFINICIÓN DE PROPOSICIÓN"
+        ],
+        [
+          "Nivelación en lenguaje",
+          "contiene",
+          "DEFINICIÓN DE LOCUCIÓN"
+        ],
+        [
+          "Nivelación en lenguaje",
+          "contiene",
+          "TIPOS DE ORACIÓN COMPUESTA"
+        ],
+        [
+          "La proposición",
+          "es",
+          "una unidad de sentido sin autonomía sintáctica"
+        ],
+        [
+          "La proposición",
+          "forma parte de",
+          "una oración compuesta"
+        ],
+        [
+          "La locución",
+          "es",
+          "una construcción estable y fija"
+        ],
+        [
+          "La locución",
+          "funciona como",
+          "una categoría gramatical"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p92:0098",
+      "page": 92,
+      "source_id": "material-nivelacion-2026-1#p92",
+      "ok": true,
+      "named_entities": [
+        "Ricardo"
+      ],
+      "triples": [
+        [
+          "Ricardo",
+          "no ha dicho hasta ahora",
+          "qué sucedió aquella vez"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p93:0099",
+      "page": 93,
+      "source_id": "material-nivelacion-2026-1#p93",
+      "ok": true,
+      "named_entities": [
+        "Pilar",
+        "Augusto",
+        "Juan"
+      ],
+      "triples": [
+        [
+          "Pilar",
+          "le encantaba",
+          "salir a pasear con sus amigas todos los sábados"
+        ],
+        [
+          "Augusto",
+          "escribió",
+          "un libro sobre economía"
+        ],
+        [
+          "Juan",
+          "publicó",
+          "un artículo sobre historia"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p94:0100",
+      "page": 94,
+      "source_id": "material-nivelacion-2026-1#p94",
+      "ok": true,
+      "named_entities": [
+        "Mozart",
+        "Víctor",
+        "Tatiana",
+        "Estado",
+        "Vladivostok"
+      ],
+      "triples": [
+        [
+          "Yo",
+          "escucho a",
+          "Mozart"
+        ],
+        [
+          "Víctor",
+          "no tenía",
+          "hambre"
+        ],
+        [
+          "Tatiana",
+          "me ha prestado",
+          "su bicicleta"
+        ],
+        [
+          "el Estado",
+          "no regula",
+          "la explotación de los recursos"
+        ],
+        [
+          "Los viajeros",
+          "se dirigían a",
+          "Vladivostok"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p95:0101",
+      "page": 95,
+      "source_id": "material-nivelacion-2026-1#p95",
+      "ok": true,
+      "named_entities": [
+        "España",
+        "Jorge",
+        "García",
+        "Glasvinda"
+      ],
+      "triples": [
+        [
+          "Jorge",
+          "es",
+          "el cuñado de mi hermana"
+        ],
+        [
+          "Jorge",
+          "era",
+          "una persona muy culta"
+        ],
+        [
+          "Jorge",
+          "llegó",
+          "triste y algo decaído"
+        ],
+        [
+          "la hija del doctor García",
+          "trabaja",
+          "acá"
+        ],
+        [
+          "Glasvinda",
+          "es",
+          "la bisabuela"
+        ],
+        [
+          "la receta del ají de gallina",
+          "es de",
+          "la bisabuela Glasvinda"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p96:0102",
+      "page": 96,
+      "source_id": "material-nivelacion-2026-1#p96",
+      "ok": true,
+      "named_entities": [
+        "Ryunosuke Akutagawa",
+        "En el bosque"
+      ],
+      "triples": [
+        [
+          "Ryunosuke Akutagawa",
+          "es autor de",
+          "En el bosque"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p97:0103",
+      "page": 97,
+      "source_id": "material-nivelacion-2026-1#p97",
+      "ok": true,
+      "named_entities": [
+        "Iquitos",
+        "avenida Arequipa"
+      ],
+      "triples": [
+        [
+          "mucho calor",
+          "hizo el mes pasado en",
+          "Iquitos"
+        ],
+        [
+          "un aparatoso accidente automovilístico",
+          "ocurrió en",
+          "avenida Arequipa"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p98:0104",
+      "page": 98,
+      "source_id": "material-nivelacion-2026-1#p98",
+      "ok": true,
+      "named_entities": [
+        "María José",
+        "Chilca",
+        "Olimpíadas",
+        "Universidad del Pacífico"
+      ],
+      "triples": [
+        [
+          "María José",
+          "habrá contado",
+          "su versión"
+        ],
+        [
+          "esas extrañas luces",
+          "en",
+          "Chilca"
+        ],
+        [
+          "Atleta peruano",
+          "venció en",
+          "las Olimpíadas"
+        ],
+        [
+          "la Universidad del Pacífico",
+          "es",
+          "bastante exigente"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p99:0105",
+      "page": 99,
+      "source_id": "material-nivelacion-2026-1#p99",
+      "ok": true,
+      "named_entities": [
+        "Mario",
+        "Ricardo",
+        "Municipalidad"
+      ],
+      "triples": [
+        [
+          "Mario",
+          "resolvió",
+          "ese problema"
+        ],
+        [
+          "las hermanas",
+          "de",
+          "Ricardo"
+        ],
+        [
+          "una multa",
+          "impuesta por",
+          "la Municipalidad"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p100:0106",
+      "page": 100,
+      "source_id": "material-nivelacion-2026-1#p100",
+      "ok": true,
+      "named_entities": [
+        "Amazonas",
+        "Úrsula Garcés",
+        "Torrejón"
+      ],
+      "triples": [
+        [
+          "El río Amazonas",
+          "es",
+          "el más caudaloso del mundo"
+        ],
+        [
+          "Úrsula Garcés",
+          "es",
+          "la esposa del cartero"
+        ],
+        [
+          "Úrsula Garcés",
+          "no halló",
+          "su escondite"
+        ],
+        [
+          "Torrejón",
+          "es",
+          "alcalde"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p101:0107",
+      "page": 101,
+      "source_id": "material-nivelacion-2026-1#p101",
+      "ok": true,
+      "named_entities": [
+        "Amaranta Buendía",
+        "Rogelio García",
+        "Victoria Pacheco",
+        "Ica",
+        "DOS",
+        "Lucía"
+      ],
+      "triples": [
+        [
+          "Amaranta Buendía",
+          "nació a las",
+          "dos de la madrugada"
+        ],
+        [
+          "Rogelio García",
+          "llegó del",
+          "extranjero"
+        ],
+        [
+          "Victoria Pacheco",
+          "llegó del",
+          "extranjero"
+        ],
+        [
+          "El algodón más fino",
+          "es cultivado en",
+          "Ica"
+        ],
+        [
+          "esta vieja computadora",
+          "tiene sistema",
+          "DOS"
+        ],
+        [
+          "Doña Lucía",
+          "es la dueña de",
+          "la tienda"
+        ],
+        [
+          "Doña Lucía",
+          "no sabía",
+          "sumar correctamente"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p102:0108",
+      "page": 102,
+      "source_id": "material-nivelacion-2026-1#p102",
+      "ok": true,
+      "named_entities": [
+        "Museo de Arte Contemporáneo",
+        "Jonás",
+        "Fabricio"
+      ],
+      "triples": [
+        [
+          "La visita del lunes al Museo de Arte Contemporáneo",
+          "ha sido cancelada",
+          "abruptamente"
+        ],
+        [
+          "El auto de mi tío más viejo, Jonás",
+          "se averió",
+          "antes de salir de viaje"
+        ],
+        [
+          "Fabricio con su abogado",
+          "han venido a",
+          "la reunión de hoy"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p104:0109",
+      "page": 104,
+      "source_id": "material-nivelacion-2026-1#p104",
+      "ok": true,
+      "named_entities": [
+        "Sergio",
+        "Ricardo"
+      ],
+      "triples": [
+        [
+          "Sergio",
+          "compró",
+          "flores"
+        ],
+        [
+          "Sergio",
+          "compró",
+          "un ramo de bellas flores"
+        ],
+        [
+          "Sergio",
+          "quiere comprar",
+          "en la florería"
+        ],
+        [
+          "Ricardo y otros",
+          "felicitaron",
+          "a ti"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p105:0110",
+      "page": 105,
+      "source_id": "material-nivelacion-2026-1#p105",
+      "ok": true,
+      "named_entities": [
+        "Sergio",
+        "María"
+      ],
+      "triples": [
+        [
+          "Sergio",
+          "compró flores a",
+          "María"
+        ],
+        [
+          "Sergio",
+          "le compró flores a",
+          "María"
+        ],
+        [
+          "Sergio",
+          "le compró flores para",
+          "María"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p106:0111",
+      "page": 106,
+      "source_id": "material-nivelacion-2026-1#p106",
+      "ok": true,
+      "named_entities": [
+        "Juan",
+        "Perú",
+        "Internet"
+      ],
+      "triples": [
+        [
+          "la devoción de Juan por el estudio",
+          "causaba",
+          "mucho asombro"
+        ],
+        [
+          "El partido de Perú",
+          "lo he visto por",
+          "Internet"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p107:0112",
+      "page": 107,
+      "source_id": "material-nivelacion-2026-1#p107",
+      "ok": true,
+      "named_entities": [
+        "Estado",
+        "Inglaterra",
+        "Francia",
+        "Serenazgo",
+        "Mario",
+        "París",
+        "Natalia",
+        "Octavio",
+        "José García",
+        "Armendáriz",
+        "Aída"
+      ],
+      "triples": [
+        [
+          "Inglaterra",
+          "declaró la guerra a",
+          "Francia"
+        ],
+        [
+          "El muy educado niño",
+          "hijo de",
+          "Natalia"
+        ],
+        [
+          "El muy educado niño",
+          "hijo de",
+          "Octavio"
+        ],
+        [
+          "Mi tío Mario",
+          "ha escrito desde",
+          "París"
+        ],
+        [
+          "José García",
+          "es",
+          "el gerente general"
+        ],
+        [
+          "Aída",
+          "conseguirá las entradas para",
+          "sus hijas"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p108:0113",
+      "page": 108,
+      "source_id": "material-nivelacion-2026-1#p108",
+      "ok": true,
+      "named_entities": [
+        "Kenia",
+        "Consuelo"
+      ],
+      "triples": [
+        [
+          "El velocista",
+          "de",
+          "Kenia"
+        ],
+        [
+          "doña Consuelo",
+          "había anticipado",
+          "su opinión"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p109:0114",
+      "page": 109,
+      "source_id": "material-nivelacion-2026-1#p109",
+      "ok": true,
+      "named_entities": [
+        "Chat GPT",
+        "OpenAI",
+        "Jorge Bossio",
+        "Innovación Educativa"
+      ],
+      "triples": [
+        [
+          "OpenAI",
+          "defiende el carácter positivo de",
+          "la herramienta"
+        ],
+        [
+          "textos",
+          "elaborados por",
+          "Chat GPT"
+        ],
+        [
+          "Jorge Bossio",
+          "es autor de",
+          "Chat GPT ¿una amenaza para la educación?"
+        ],
+        [
+          "Chat GPT ¿una amenaza para la educación?",
+          "se publicó en",
+          "Innovación Educativa"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p110:0115",
+      "page": 110,
+      "source_id": "material-nivelacion-2026-1#p110",
+      "ok": true,
+      "named_entities": [
+        "Juan",
+        "María",
+        "Ana"
+      ],
+      "triples": [
+        [
+          "Juan",
+          "compró",
+          "la mesa"
+        ],
+        [
+          "María",
+          "respondía",
+          "apresuradamente"
+        ],
+        [
+          "Ana",
+          "estudia",
+          "con un amigo"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p111:0116",
+      "page": 111,
+      "source_id": "material-nivelacion-2026-1#p111",
+      "ok": true,
+      "named_entities": [
+        "Juan"
+      ],
+      "triples": [
+        [
+          "Juan",
+          "haya logrado",
+          "su cometido"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p112:0117",
+      "page": 112,
+      "source_id": "material-nivelacion-2026-1#p112",
+      "ok": true,
+      "named_entities": [
+        "Lucía"
+      ],
+      "triples": [
+        [
+          "Lucía",
+          "entregó",
+          "su parte del trabajo"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p113:0118",
+      "page": 113,
+      "source_id": "material-nivelacion-2026-1#p113",
+      "ok": true,
+      "named_entities": [
+        "Ministerio de Cultura",
+        "Bach",
+        "Beatles",
+        "Horacio",
+        "Irak",
+        "Juan Carlos",
+        "Calderón de la Barca"
+      ],
+      "triples": [
+        [
+          "El Ministerio de Cultura",
+          "ha programado",
+          "el concierto de Bach"
+        ],
+        [
+          "el concierto",
+          "de",
+          "Bach"
+        ],
+        [
+          "esos LP",
+          "de",
+          "los Beatles"
+        ],
+        [
+          "varios de nosotros",
+          "le hablamos a",
+          "Horacio"
+        ],
+        [
+          "las noticias",
+          "sobre",
+          "Irak"
+        ],
+        [
+          "Juan Carlos",
+          "había pagado",
+          "toda la deuda"
+        ],
+        [
+          "esa obra",
+          "de",
+          "Calderón de la Barca"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p115:0119",
+      "page": 115,
+      "source_id": "material-nivelacion-2026-1#p115",
+      "ok": true,
+      "named_entities": [
+        "José"
+      ],
+      "triples": [
+        [
+          "Nosotros",
+          "creíamos más inteligente a",
+          "José"
+        ]
+      ]
+    },
+    {
+      "id": "material-nivelacion-2026-1:p116:0120",
+      "page": 116,
+      "source_id": "material-nivelacion-2026-1#p116",
+      "ok": true,
+      "named_entities": [
+        "Mónica",
+        "Karen",
+        "Abel"
+      ],
+      "triples": [
+        [
+          "el peinado del novio de Karen",
+          "le habrá parecido horroroso a",
+          "Mónica"
+        ],
+        [
+          "el novio",
+          "de",
+          "Karen"
+        ],
+        [
+          "Abel",
+          "se ponía furioso",
+          "consigo mismo"
+        ]
+      ]
+    }
+  ]
+}

@@ -15,6 +15,8 @@ Punto de entrada para cualquier agente o persona que trabaje en la capa de arqui
 |---|---|
 | Método | `../../01_HippoRAG2_ICML2025.pdf` (Gutiérrez et al., ICML 2025) |
 | Código de referencia | https://github.com/OSU-NLP-Group/HippoRAG, commit `d5c8329` |
+| Copia original (inglés) | `codigo/hipporag/` (ver `codigo/README.md`) |
+| Adaptación al español | `adaptacion-espanol/` (conocimiento + copia editable) |
 | Estado del workflow | `../estado.json` y `../relaciones.json` (no se editan a mano) |
 
 ## Documentos y orden de lectura
@@ -47,15 +49,26 @@ cronograma.md   ── plan de 7 días: qué se hace cada día y su puerta de sa
 | ¿Qué estamos construyendo y qué no? | `producto.md` |
 | ¿Se puede cambiar X del método? | `producto.md` → Limitante y Adaptaciones |
 | ¿Qué valor tiene un hiperparámetro? | `producto.md` → Hiperparámetros del paper |
-| ¿Qué archivo del repo implementa el paso Y? | `antecedentes.md` §1 |
+| ¿Dónde está la copia del código oficial? | `codigo/hipporag/` |
+| ¿Qué archivo del código se toca para el idioma? | `codigo/partes-idioma.md` |
+| ¿Qué archivo del repo implementa el paso Y? | `antecedentes.md` §1 y `codigo/hipporag/src/hipporag/` |
 | ¿Qué hay que modificar para el español? | `antecedentes.md` §2 |
+| ¿Qué entrega la adaptación al español y qué falta aprobar? | `cambios-de-adaptacion.md` |
 | ¿Cómo se prepara y entra el material? | `antecedentes.md` §3 y `requisitos.md` (REQ-02, REQ-03) |
 | ¿Qué debe cumplir el recuperador? | `requisitos.md` |
 | ¿Cómo funciona el método, paso a paso? | `sistema.md` |
+| ¿Cuál es el flujo del paper, en inglés? | `../flujo-de-trabajo-ingles/hipporag2-proceso.json`, `.mmd` y `.png` |
+| ¿Cómo corre el código original, parte por parte? | `../flujo-de-trabajo-ingles/hipporag2-flujo.png` y `.mmd` |
+| ¿Qué texto del flujo en inglés se puede pasar al español? | `../flujo-de-trabajo-ingles/hipporag2-espanol.md` |
+| ¿Cuál es la frase exacta de una herramienta en inglés? | `../flujo-de-trabajo-ingles/hipporag2-herramientas.json` |
+| ¿Qué función implementa cada paso? | `../flujo-de-trabajo-ingles/hipporag2-codigo.json` |
+| ¿Cómo queda el flujo ya adaptado al español? | `../flujo-de-trabajo-espanol/hipporag2-flujo.png` y `adaptacion-detalle.md` |
 | ¿Cómo se rastrea un resultado hasta su fuente? | `sistema.md` → Trazabilidad |
 | ¿Dónde puede aparecer una alucinación? | `sistema.md` → Dónde puede aparecer una alucinación |
 | ¿Cómo sé que un requisito se cumple? | `verificacion.md` |
 | ¿Qué toca hoy y qué falta para avanzar? | `cronograma.md` |
+| ¿Cuáles son las tareas de revisión del código? | `codigo/tareas/` (TASK-02 → TASK-03 → TASK-04). Índice: `tareas.md` |
+| ¿Dónde se adapta el código al español? | `adaptacion-espanol/` (tareas en `adaptacion-espanol/tareas/`, TASK-05 → TASK-10) |
 | ¿Qué preguntas siguen abiertas? | `../descubrimiento.md` y la sección Pendientes de cada documento |
 
 ## Al cambiar un documento

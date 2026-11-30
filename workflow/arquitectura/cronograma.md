@@ -98,7 +98,7 @@ Lectura completa del paper hecha el 2026-11-07. Con este mapa se reparten los d�
 | 3 | Ejecutar el ejemplo oficial **en inglés y sin cambios** (`reproduce/dataset/sample`) de punta a punta | 2 h |
 | 4 | Revisar lo que produjo: triples por pasaje, aristas de sinonimia, semillas, pasajes devueltos | 1 h |
 
-**En paralelo (equipo):** preparar un **corpus piloto** en español de un solo tema del curso (unos 30–50 pasajes que cumplan REQ-03) y entre 15 y 20 preguntas de evaluación, cada una con sus pasajes de soporte. Las preguntas se escriben **después** de fijar los pasajes.
+**En paralelo (equipo):** preparar un corpus piloto en español con el texto extraído, sin reescribirlo, y entre 15 y 20 preguntas de evaluación, cada una con sus pasajes de soporte. Las preguntas se escriben después de fijar los pasajes.
 
 **Entregable:** el original corriendo, con una línea base en inglés que sirve de referencia.
 
