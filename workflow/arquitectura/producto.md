@@ -62,7 +62,7 @@ Usar el código oficial como base, fijado a una versión exacta, y aplicar encim
 
 Lo que sí construimos nosotros es lo que el paper deja fuera:
 
-- la extracción del texto, sin reescribirlo (REQ-02, REQ-03);
+- la preparación del corpus (REQ-02, REQ-03);
 - el registro de procedencia (REQ-04);
 - los prompts en español (AD-2);
 - el conjunto de evaluación en español (REQ-06).

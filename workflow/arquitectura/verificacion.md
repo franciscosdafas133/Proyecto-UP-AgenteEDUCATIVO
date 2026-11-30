@@ -10,5 +10,6 @@
 | CHECK-03 | REQ-08 | Lo recuperado coincide con los pasajes de soporte del conjunto de evaluación. Métrica y umbral: ASK-07; el paper usa *passage recall@5* | auto |
 | CHECK-04 | REQ-09 | Todo pasaje del corpus está en el grafo | auto |
 | CHECK-05 | REQ-09 | Los triples están respaldados por su pasaje (revisión de una muestra) | manual |
-| CHECK-06 | REQ-02, REQ-03 | Cada pasaje es el texto extraído, en UTF-8, con `title`, `text` e `idx`, sin reescritura | auto |
+| CHECK-06 | REQ-02, REQ-03 | Los pasajes cumplen el formato y las reglas medibles: UTF-8, `title`/`text`/`idx`, 100–300 palabras, sin duplicados ni relleno | auto |
+| CHECK-07 | REQ-03 | Los pasajes son autocontenidos y tratan un solo tema (revisión de una muestra) | manual |
 | CHECK-08 | REQ-05 | Las tildes y la ñ se conservan de punta a punta, y el índice rechaza consultas hechas con otros modelos | auto |
