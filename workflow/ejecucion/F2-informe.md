@@ -1,5 +1,5 @@
 # Fase 2 — Informe del ejecutor (ronda 1)
-Rama: fase-2 · Commit final: se anota al cerrar este informe · PR: se abre contra `main`
+Rama: fase-2 · Commit final: df3c0e3 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
 
 ## Resumen
 La fase mide la recuperación con 30 preguntas y deja el chat en búsqueda por pasajes (DPR). Ninguna variante con grafo mejora la cobertura del conjunto difícil: ya está en 9/9 con DPR. El umbral de sinonimia del experimento queda en 0,95. Pluma explica un concepto, da una pista en un ejercicio y cita la fuente que usó. Quedan dos revisiones humanas: 10 preguntas y 20 pares de sinonimia.
