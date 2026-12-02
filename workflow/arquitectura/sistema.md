@@ -35,7 +35,7 @@ Funciona en dos fases.
 
 | # | Componente | Responsabilidad | Cubre |
 |---|---|---|---|
-| C1 | Preparación del corpus | Extraer, limpiar y segmentar las fuentes en pasajes; registrar su procedencia. Es externo a HippoRAG 2 | REQ-02, REQ-03 |
+| C1 | Preparación del corpus | Extraer el texto y registrar su procedencia. No reescribe el pasaje. Es externo a HippoRAG 2 | REQ-02, REQ-03 |
 | C2 | Registro de trazabilidad | Guardar la fuente de cada pasaje (curso, unidad, archivo, página) y el camino de indexación (pasaje → triples → nodos) | REQ-04, REQ-09 |
 | C3 | Indexador | Hacer OpenIE con el LLM; construir el grafo con nodos de frase y de pasaje, y aristas de relación, de sinonimia y de contexto | REQ-05, REQ-09 |
 | C4 | Recuperador | Comparar la pregunta con los triples, aplicar el filtro, fijar las semillas, ejecutar PPR y ordenar los pasajes; devolver cada resultado con su trazabilidad | REQ-04, REQ-07, REQ-08 |

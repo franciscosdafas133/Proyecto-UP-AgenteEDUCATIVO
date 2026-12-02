@@ -1,0 +1,311 @@
+{
+  "qa_top_k": 5,
+  "items": {
+    "P01": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p5:0001",
+          "source_id": "material-nivelacion-2026-1#p5",
+          "page": 5,
+          "score": 0.006951
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p93:0099",
+          "source_id": "material-nivelacion-2026-1#p93",
+          "page": 93,
+          "score": 0.003342
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p90:0096",
+          "source_id": "material-nivelacion-2026-1#p90",
+          "page": 90,
+          "score": 0.003257
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p11:0008",
+          "source_id": "material-nivelacion-2026-1#p11",
+          "page": 11,
+          "score": 0.002872
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p91:0097",
+          "source_id": "material-nivelacion-2026-1#p91",
+          "page": 91,
+          "score": 0.002867
+        }
+      ]
+    },
+    "P02": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p6:0002",
+          "source_id": "material-nivelacion-2026-1#p6",
+          "page": 6,
+          "score": 0.035243
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p6:0003",
+          "source_id": "material-nivelacion-2026-1#p6",
+          "page": 6,
+          "score": 0.005461
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p8:0005",
+          "source_id": "material-nivelacion-2026-1#p8",
+          "page": 8,
+          "score": 0.004631
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p9:0006",
+          "source_id": "material-nivelacion-2026-1#p9",
+          "page": 9,
+          "score": 0.00415
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p134:0142",
+          "source_id": "material-nivelacion-2026-1#p134",
+          "page": 134,
+          "score": 0.003925
+        }
+      ]
+    },
+    "P03": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p8:0005",
+          "source_id": "material-nivelacion-2026-1#p8",
+          "page": 8,
+          "score": 0.019558
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p6:0003",
+          "source_id": "material-nivelacion-2026-1#p6",
+          "page": 6,
+          "score": 0.005727
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p9:0006",
+          "source_id": "material-nivelacion-2026-1#p9",
+          "page": 9,
+          "score": 0.003736
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p134:0141",
+          "source_id": "material-nivelacion-2026-1#p134",
+          "page": 134,
+          "score": 0.003318
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p6:0002",
+          "source_id": "material-nivelacion-2026-1#p6",
+          "page": 6,
+          "score": 0.003155
+        }
+      ]
+    },
+    "P04": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p7:0004",
+          "source_id": "material-nivelacion-2026-1#p7",
+          "page": 7,
+          "score": 0.015749
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p5:0001",
+          "source_id": "material-nivelacion-2026-1#p5",
+          "page": 5,
+          "score": 0.004041
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p8:0005",
+          "source_id": "material-nivelacion-2026-1#p8",
+          "page": 8,
+          "score": 0.00404
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p48:0049",
+          "source_id": "material-nivelacion-2026-1#p48",
+          "page": 48,
+          "score": 0.0037
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p69:0071",
+          "source_id": "material-nivelacion-2026-1#p69",
+          "page": 69,
+          "score": 0.003603
+        }
+      ]
+    },
+    "P05": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p134:0141",
+          "source_id": "material-nivelacion-2026-1#p134",
+          "page": 134,
+          "score": 0.729905
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p10:0007",
+          "source_id": "material-nivelacion-2026-1#p10",
+          "page": 10,
+          "score": 0.701503
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p134:0142",
+          "source_id": "material-nivelacion-2026-1#p134",
+          "page": 134,
+          "score": 0.679742
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p11:0008",
+          "source_id": "material-nivelacion-2026-1#p11",
+          "page": 11,
+          "score": 0.629925
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p8:0005",
+          "source_id": "material-nivelacion-2026-1#p8",
+          "page": 8,
+          "score": 0.615379
+        }
+      ]
+    },
+    "P06": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p14:0011",
+          "source_id": "material-nivelacion-2026-1#p14",
+          "page": 14,
+          "score": 0.730315
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p12:0009",
+          "source_id": "material-nivelacion-2026-1#p12",
+          "page": 12,
+          "score": 0.714637
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p16:0013",
+          "source_id": "material-nivelacion-2026-1#p16",
+          "page": 16,
+          "score": 0.689569
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p13:0010",
+          "source_id": "material-nivelacion-2026-1#p13",
+          "page": 13,
+          "score": 0.689146
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p18:0016",
+          "source_id": "material-nivelacion-2026-1#p18",
+          "page": 18,
+          "score": 0.677005
+        }
+      ]
+    },
+    "P07": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p6:0002",
+          "source_id": "material-nivelacion-2026-1#p6",
+          "page": 6,
+          "score": 0.034743
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p6:0003",
+          "source_id": "material-nivelacion-2026-1#p6",
+          "page": 6,
+          "score": 0.005617
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p8:0005",
+          "source_id": "material-nivelacion-2026-1#p8",
+          "page": 8,
+          "score": 0.00512
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p9:0006",
+          "source_id": "material-nivelacion-2026-1#p9",
+          "page": 9,
+          "score": 0.004667
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p134:0141",
+          "source_id": "material-nivelacion-2026-1#p134",
+          "page": 134,
+          "score": 0.00399
+        }
+      ]
+    },
+    "P08": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p5:0001",
+          "source_id": "material-nivelacion-2026-1#p5",
+          "page": 5,
+          "score": 0.724834
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p7:0004",
+          "source_id": "material-nivelacion-2026-1#p7",
+          "page": 7,
+          "score": 0.720263
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p89:0095",
+          "source_id": "material-nivelacion-2026-1#p89",
+          "page": 89,
+          "score": 0.705572
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0093",
+          "source_id": "material-nivelacion-2026-1#p88",
+          "page": 88,
+          "score": 0.699436
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p86:0091",
+          "source_id": "material-nivelacion-2026-1#p86",
+          "page": 86,
+          "score": 0.694638
+        }
+      ]
+    },
+    "P09": {
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p157:0184",
+          "source_id": "material-nivelacion-2026-1#p157",
+          "page": 157,
+          "score": 0.635149
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "source_id": "material-nivelacion-2026-1#p46",
+          "page": 46,
+          "score": 0.630197
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p145:0162",
+          "source_id": "material-nivelacion-2026-1#p145",
+          "page": 145,
+          "score": 0.625563
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p56:0059",
+          "source_id": "material-nivelacion-2026-1#p56",
+          "page": 56,
+          "score": 0.621589
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p125:0129",
+          "source_id": "material-nivelacion-2026-1#p125",
+          "page": 125,
+          "score": 0.621147
+        }
+      ]
+    }
+  }
+}

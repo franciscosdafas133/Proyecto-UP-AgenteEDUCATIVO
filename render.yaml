@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: pluma-academica
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://bxgwvmskmznemtfguzrk.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_4okGobrVFyPXSa5KoP5fCA_62mc9ktl
+      - key: RAE_API_KEY
+        sync: false
+      - key: GCP_SA_JSON
+        sync: false
+      - key: SUPABASE_URL
+        value: https://bxgwvmskmznemtfguzrk.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+  - type: cron
+    name: pluma-etiquetar
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    schedule: "0 8 * * *"
+    dockerCommand: python3 /app/workflow/arquitectura/material/etiquetar.py
+    envVars:
+      - key: GCP_SA_JSON
+        sync: false
+      - key: SUPABASE_URL
+        value: https://bxgwvmskmznemtfguzrk.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false

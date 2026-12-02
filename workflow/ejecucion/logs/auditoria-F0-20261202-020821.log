@@ -1,0 +1,37 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 0 queda **aprobada con pendientes humanos** en la ronda 3 (commit `6ceb249`). No hay hallazgos bloqueantes ni mayores, así que se puede hacer merge del PR #3.
+
+**Hallazgos de la ronda 2:** se cerraron todos.
+- **Informe:** ahora es un relato único y coherente, sin las afirmaciones falsas de la ronda anterior.
+- **Rol:** el cliente ya no puede cambiarlo. Un `UPDATE` responde 400, y un `INSERT` o un `DELETE` responden 403. La base fija el rol al crear el perfil. Hay 0 docentes fuera de la lista blanca.
+- **Compilación:** la CI de GitHub sobre `6ceb249` instala desde cero, pasa `tsc --noEmit` y completa el build. Leí el log de esa corrida.
+
+**Criterios de cierre:**
+
+| Tarea | Dictamen |
+|---|---|
+| 0.1 | CUMPLE, según la CI |
+| 0.2 | CUMPLE |
+| 0.3 | CUMPLE |
+| 0.4 | BLOQUEADO hasta después del merge |
+| 0.5 | No verificable aquí, sin credenciales de Supabase; el SQL y la evidencia del ejecutor son coherentes |
+| 0.6 | CUMPLE en código y evidencia; no la pude contrastar contra la base |
+
+**Lo que no pude reproducir en local:** `npm ci` vuelve a fallar con `EPERM` dentro de OneDrive, así que `tsc` y `build` no corren aquí. Mi intento fallido pudo dejar `chat-ia/node_modules` aún más incompleto; hay que restaurarlo antes de seguir trabajando en local. Los `comprobar_*.py` sin red dan los mismos resultados que en rondas anteriores; solo falla `comprobar_grafo.py`, una de las dos comprobaciones obsoletas ya asignadas a la tarea 1.7.
+
+**Lo que queda pendiente:**
+- **Render en `main` (H-07b):** el criterio 0.4 solo puede cumplirse después del merge. Lo hace el ejecutor: pasar el servicio a `main`, desplegar el SHA del merge, crear el cron y anotar la evidencia. Hasta entonces, la Fase 1 no puede cerrarse.
+- **Acceso del docente a textos (tarea 1.2):** las reglas de acceso de Supabase todavía permiten que un docente lea los textos de los alumnos por la API. Como no hay confirmación de correo, alguien podría registrarse con un correo de la lista de docentes que aún no tenga cuenta. Hoy el riesgo es latente: no hay alumnos reales y esta fase no lo introdujo. En 1.2 hay que cerrarlo antes de asignar el rol por dominio.
+- **Cuatro hallazgos menores**, opcionales:
+  - el rollback de `cerrar_rol_cliente` no devuelve los permisos a `anon`;
+  - falta probar un registro nuevo después del cambio y pegar las políticas literales;
+  - los logs del ejecutor están en UTF-16 y git los trata como binarios;
+  - la CI no compila `scripts/`.
+
+También actualicé la columna "Auditoría" de la Fase 0 en `estado-fases.md`. No hice commit.
+
+DICTAMEN: APROBADA CON PENDIENTES HUMANOS
+ARCHIVO: workflow/ejecucion/F0-auditoria-3.md

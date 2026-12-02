@@ -130,6 +130,336 @@
     "REQ-09": {
       "tipo": "REQ",
       "archivo": "arquitectura/requisitos.md"
+    },
+    "TASK-02": {
+      "tipo": "TASK"
+    },
+    "TASK-03": {
+      "tipo": "TASK"
+    },
+    "TASK-04": {
+      "tipo": "TASK"
+    },
+    "EVID-01": {
+      "tipo": "EVID"
+    },
+    "EVID-02": {
+      "tipo": "EVID"
+    },
+    "EVID-03": {
+      "tipo": "EVID"
+    },
+    "EVID-04": {
+      "tipo": "EVID"
+    },
+    "EVID-05": {
+      "tipo": "EVID"
+    },
+    "TASK-05": {
+      "tipo": "TASK"
+    },
+    "TASK-06": {
+      "tipo": "TASK"
+    },
+    "TASK-07": {
+      "tipo": "TASK"
+    },
+    "TASK-08": {
+      "tipo": "TASK"
+    },
+    "TASK-09": {
+      "tipo": "TASK"
+    },
+    "TASK-10": {
+      "tipo": "TASK"
+    },
+    "EVID-06": {
+      "tipo": "EVID"
+    },
+    "EVID-07": {
+      "tipo": "EVID"
+    },
+    "EVID-08": {
+      "tipo": "EVID"
+    },
+    "EVID-09": {
+      "tipo": "EVID"
+    },
+    "EVID-10": {
+      "tipo": "EVID"
+    },
+    "EVID-11": {
+      "tipo": "EVID"
+    },
+    "EVID-12": {
+      "tipo": "EVID"
+    },
+    "EVID-13": {
+      "tipo": "EVID"
+    },
+    "EVID-14": {
+      "tipo": "EVID"
+    },
+    "EVID-15": {
+      "tipo": "EVID"
+    },
+    "TASK-11": {
+      "tipo": "TASK"
+    },
+    "TASK-12": {
+      "tipo": "TASK"
+    },
+    "TASK-13": {
+      "tipo": "TASK"
+    },
+    "TASK-14": {
+      "tipo": "TASK"
+    },
+    "TASK-15": {
+      "tipo": "TASK"
+    },
+    "TASK-16": {
+      "tipo": "TASK"
+    },
+    "EVID-16": {
+      "tipo": "EVID"
+    },
+    "EVID-17": {
+      "tipo": "EVID"
+    },
+    "EVID-18": {
+      "tipo": "EVID"
+    },
+    "EVID-19": {
+      "tipo": "EVID"
+    },
+    "EVID-20": {
+      "tipo": "EVID"
+    },
+    "EVID-21": {
+      "tipo": "EVID"
+    },
+    "TASK-17": {
+      "tipo": "TASK"
+    },
+    "TASK-18": {
+      "tipo": "TASK"
+    },
+    "TASK-19": {
+      "tipo": "TASK"
+    },
+    "TASK-20": {
+      "tipo": "TASK"
+    },
+    "TASK-21": {
+      "tipo": "TASK"
+    },
+    "TASK-22": {
+      "tipo": "TASK"
+    },
+    "TASK-23": {
+      "tipo": "TASK"
+    },
+    "TASK-24": {
+      "tipo": "TASK"
+    },
+    "TASK-25": {
+      "tipo": "TASK"
+    },
+    "TASK-26": {
+      "tipo": "TASK"
+    },
+    "TASK-27": {
+      "tipo": "TASK"
+    },
+    "TASK-28": {
+      "tipo": "TASK"
+    },
+    "TASK-29": {
+      "tipo": "TASK"
+    },
+    "TASK-30": {
+      "tipo": "TASK"
+    },
+    "TASK-31": {
+      "tipo": "TASK"
+    },
+    "TASK-32": {
+      "tipo": "TASK"
+    },
+    "EVID-22": {
+      "tipo": "EVID"
+    },
+    "EVID-23": {
+      "tipo": "EVID"
+    },
+    "EVID-24": {
+      "tipo": "EVID"
+    },
+    "EVID-25": {
+      "tipo": "EVID"
+    },
+    "EVID-26": {
+      "tipo": "EVID"
+    },
+    "EVID-27": {
+      "tipo": "EVID"
+    },
+    "EVID-28": {
+      "tipo": "EVID"
+    },
+    "EVID-29": {
+      "tipo": "EVID"
+    },
+    "EVID-30": {
+      "tipo": "EVID"
+    },
+    "EVID-31": {
+      "tipo": "EVID"
+    },
+    "EVID-32": {
+      "tipo": "EVID"
+    },
+    "EVID-33": {
+      "tipo": "EVID"
+    },
+    "EVID-34": {
+      "tipo": "EVID"
+    },
+    "EVID-35": {
+      "tipo": "EVID"
+    },
+    "EVID-36": {
+      "tipo": "EVID"
+    },
+    "EVID-37": {
+      "tipo": "EVID"
+    },
+    "EVID-38": {
+      "tipo": "EVID"
+    },
+    "TASK-33": {
+      "tipo": "TASK"
+    },
+    "TASK-34": {
+      "tipo": "TASK"
+    },
+    "TASK-35": {
+      "tipo": "TASK"
+    },
+    "TASK-36": {
+      "tipo": "TASK"
+    },
+    "TASK-37": {
+      "tipo": "TASK"
+    },
+    "TASK-38": {
+      "tipo": "TASK"
+    },
+    "TASK-39": {
+      "tipo": "TASK"
+    },
+    "TASK-40": {
+      "tipo": "TASK"
+    },
+    "EVID-39": {
+      "tipo": "EVID"
+    },
+    "EVID-40": {
+      "tipo": "EVID"
+    },
+    "EVID-41": {
+      "tipo": "EVID"
+    },
+    "EVID-42": {
+      "tipo": "EVID"
+    },
+    "EVID-43": {
+      "tipo": "EVID"
+    },
+    "EVID-44": {
+      "tipo": "EVID"
+    },
+    "EVID-45": {
+      "tipo": "EVID"
+    },
+    "EVID-46": {
+      "tipo": "EVID"
+    },
+    "TASK-41": {
+      "tipo": "TASK"
+    },
+    "TASK-42": {
+      "tipo": "TASK"
+    },
+    "TASK-43": {
+      "tipo": "TASK"
+    },
+    "TASK-44": {
+      "tipo": "TASK"
+    },
+    "TASK-45": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-46": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-47": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-48": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-49": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-50": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-51": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-52": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "TASK-53": {
+      "tipo": "TASK",
+      "archivo": "entregas/E01/tareas.md"
+    },
+    "EVID-47": {
+      "tipo": "EVID"
+    },
+    "EVID-48": {
+      "tipo": "EVID"
+    },
+    "EVID-49": {
+      "tipo": "EVID"
+    },
+    "EVID-50": {
+      "tipo": "EVID"
+    },
+    "EVID-51": {
+      "tipo": "EVID"
+    },
+    "EVID-52": {
+      "tipo": "EVID"
+    },
+    "EVID-53": {
+      "tipo": "EVID"
+    },
+    "EVID-54": {
+      "tipo": "EVID"
+    },
+    "EVID-55": {
+      "tipo": "EVID"
     }
   },
   "aristas": [
@@ -232,6 +562,651 @@
       "de": "NOTE-10",
       "tipo": "comenta",
       "a": "ASK-07"
+    },
+    {
+      "de": "TASK-02",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-03",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-04",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "EVID-01",
+      "tipo": "evidencia_de",
+      "a": "TASK-02"
+    },
+    {
+      "de": "EVID-02",
+      "tipo": "evidencia_de",
+      "a": "TASK-02"
+    },
+    {
+      "de": "EVID-03",
+      "tipo": "evidencia_de",
+      "a": "TASK-03"
+    },
+    {
+      "de": "EVID-04",
+      "tipo": "evidencia_de",
+      "a": "TASK-04"
+    },
+    {
+      "de": "EVID-05",
+      "tipo": "evidencia_de",
+      "a": "TASK-04"
+    },
+    {
+      "de": "TASK-05",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-06",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-07",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-08",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-09",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-10",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "EVID-06",
+      "tipo": "evidencia_de",
+      "a": "TASK-05"
+    },
+    {
+      "de": "EVID-07",
+      "tipo": "evidencia_de",
+      "a": "TASK-06"
+    },
+    {
+      "de": "EVID-08",
+      "tipo": "evidencia_de",
+      "a": "TASK-07"
+    },
+    {
+      "de": "EVID-09",
+      "tipo": "evidencia_de",
+      "a": "TASK-08"
+    },
+    {
+      "de": "EVID-10",
+      "tipo": "evidencia_de",
+      "a": "TASK-09"
+    },
+    {
+      "de": "EVID-11",
+      "tipo": "evidencia_de",
+      "a": "TASK-05"
+    },
+    {
+      "de": "EVID-12",
+      "tipo": "evidencia_de",
+      "a": "TASK-07"
+    },
+    {
+      "de": "EVID-13",
+      "tipo": "evidencia_de",
+      "a": "TASK-08"
+    },
+    {
+      "de": "EVID-14",
+      "tipo": "evidencia_de",
+      "a": "TASK-09"
+    },
+    {
+      "de": "EVID-15",
+      "tipo": "evidencia_de",
+      "a": "TASK-10"
+    },
+    {
+      "de": "TASK-11",
+      "tipo": "implementa",
+      "a": "REQ-02"
+    },
+    {
+      "de": "TASK-12",
+      "tipo": "implementa",
+      "a": "REQ-02"
+    },
+    {
+      "de": "TASK-12",
+      "tipo": "implementa",
+      "a": "REQ-03"
+    },
+    {
+      "de": "TASK-13",
+      "tipo": "implementa",
+      "a": "REQ-03"
+    },
+    {
+      "de": "TASK-14",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-15",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-16",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "EVID-16",
+      "tipo": "evidencia_de",
+      "a": "TASK-11"
+    },
+    {
+      "de": "EVID-17",
+      "tipo": "evidencia_de",
+      "a": "TASK-12"
+    },
+    {
+      "de": "EVID-18",
+      "tipo": "evidencia_de",
+      "a": "TASK-13"
+    },
+    {
+      "de": "EVID-19",
+      "tipo": "evidencia_de",
+      "a": "TASK-14"
+    },
+    {
+      "de": "EVID-20",
+      "tipo": "evidencia_de",
+      "a": "TASK-15"
+    },
+    {
+      "de": "EVID-21",
+      "tipo": "evidencia_de",
+      "a": "TASK-16"
+    },
+    {
+      "de": "TASK-17",
+      "tipo": "implementa",
+      "a": "REQ-02"
+    },
+    {
+      "de": "TASK-17",
+      "tipo": "implementa",
+      "a": "REQ-04"
+    },
+    {
+      "de": "TASK-18",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-19",
+      "tipo": "implementa",
+      "a": "REQ-04"
+    },
+    {
+      "de": "TASK-19",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-20",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-21",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-22",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-23",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-24",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-25",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-26",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-27",
+      "tipo": "implementa",
+      "a": "REQ-04"
+    },
+    {
+      "de": "TASK-27",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-28",
+      "tipo": "implementa",
+      "a": "REQ-04"
+    },
+    {
+      "de": "TASK-29",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-30",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-31",
+      "tipo": "implementa",
+      "a": "REQ-04"
+    },
+    {
+      "de": "TASK-31",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-32",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "EVID-22",
+      "tipo": "evidencia_de",
+      "a": "TASK-17"
+    },
+    {
+      "de": "EVID-23",
+      "tipo": "evidencia_de",
+      "a": "TASK-21"
+    },
+    {
+      "de": "EVID-24",
+      "tipo": "evidencia_de",
+      "a": "TASK-22"
+    },
+    {
+      "de": "EVID-25",
+      "tipo": "evidencia_de",
+      "a": "TASK-23"
+    },
+    {
+      "de": "EVID-26",
+      "tipo": "evidencia_de",
+      "a": "TASK-24"
+    },
+    {
+      "de": "EVID-27",
+      "tipo": "evidencia_de",
+      "a": "TASK-25"
+    },
+    {
+      "de": "EVID-28",
+      "tipo": "evidencia_de",
+      "a": "TASK-21"
+    },
+    {
+      "de": "EVID-29",
+      "tipo": "evidencia_de",
+      "a": "TASK-22"
+    },
+    {
+      "de": "EVID-30",
+      "tipo": "evidencia_de",
+      "a": "TASK-23"
+    },
+    {
+      "de": "EVID-31",
+      "tipo": "evidencia_de",
+      "a": "TASK-24"
+    },
+    {
+      "de": "EVID-32",
+      "tipo": "evidencia_de",
+      "a": "TASK-26"
+    },
+    {
+      "de": "EVID-33",
+      "tipo": "evidencia_de",
+      "a": "TASK-27"
+    },
+    {
+      "de": "EVID-34",
+      "tipo": "evidencia_de",
+      "a": "TASK-28"
+    },
+    {
+      "de": "EVID-35",
+      "tipo": "evidencia_de",
+      "a": "TASK-29"
+    },
+    {
+      "de": "EVID-36",
+      "tipo": "evidencia_de",
+      "a": "TASK-30"
+    },
+    {
+      "de": "EVID-37",
+      "tipo": "evidencia_de",
+      "a": "TASK-31"
+    },
+    {
+      "de": "EVID-38",
+      "tipo": "evidencia_de",
+      "a": "TASK-32"
+    },
+    {
+      "de": "TASK-33",
+      "tipo": "implementa",
+      "a": "REQ-06"
+    },
+    {
+      "de": "TASK-34",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-35",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "TASK-36",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-36",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-37",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "TASK-38",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "TASK-39",
+      "tipo": "implementa",
+      "a": "REQ-04"
+    },
+    {
+      "de": "TASK-39",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-40",
+      "tipo": "implementa",
+      "a": "REQ-06"
+    },
+    {
+      "de": "TASK-40",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "EVID-39",
+      "tipo": "evidencia_de",
+      "a": "TASK-33"
+    },
+    {
+      "de": "EVID-40",
+      "tipo": "evidencia_de",
+      "a": "TASK-34"
+    },
+    {
+      "de": "EVID-41",
+      "tipo": "evidencia_de",
+      "a": "TASK-35"
+    },
+    {
+      "de": "EVID-42",
+      "tipo": "evidencia_de",
+      "a": "TASK-36"
+    },
+    {
+      "de": "EVID-43",
+      "tipo": "evidencia_de",
+      "a": "TASK-37"
+    },
+    {
+      "de": "EVID-44",
+      "tipo": "evidencia_de",
+      "a": "TASK-38"
+    },
+    {
+      "de": "EVID-45",
+      "tipo": "evidencia_de",
+      "a": "TASK-39"
+    },
+    {
+      "de": "EVID-46",
+      "tipo": "evidencia_de",
+      "a": "TASK-40"
+    },
+    {
+      "de": "TASK-41",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-41",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-42",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-43",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-44",
+      "tipo": "implementa",
+      "a": "REQ-06"
+    },
+    {
+      "de": "TASK-44",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "TASK-45",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-45",
+      "tipo": "deriva_de",
+      "a": "TASK-40"
+    },
+    {
+      "de": "TASK-46",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-46",
+      "tipo": "deriva_de",
+      "a": "TASK-45"
+    },
+    {
+      "de": "TASK-47",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-47",
+      "tipo": "deriva_de",
+      "a": "TASK-46"
+    },
+    {
+      "de": "TASK-48",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-48",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-48",
+      "tipo": "deriva_de",
+      "a": "TASK-47"
+    },
+    {
+      "de": "TASK-49",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-49",
+      "tipo": "deriva_de",
+      "a": "TASK-48"
+    },
+    {
+      "de": "TASK-50",
+      "tipo": "implementa",
+      "a": "REQ-05"
+    },
+    {
+      "de": "TASK-50",
+      "tipo": "deriva_de",
+      "a": "TASK-49"
+    },
+    {
+      "de": "TASK-51",
+      "tipo": "implementa",
+      "a": "REQ-07"
+    },
+    {
+      "de": "TASK-51",
+      "tipo": "deriva_de",
+      "a": "TASK-50"
+    },
+    {
+      "de": "TASK-52",
+      "tipo": "implementa",
+      "a": "REQ-06"
+    },
+    {
+      "de": "TASK-52",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "TASK-52",
+      "tipo": "deriva_de",
+      "a": "TASK-51"
+    },
+    {
+      "de": "TASK-53",
+      "tipo": "implementa",
+      "a": "REQ-06"
+    },
+    {
+      "de": "TASK-53",
+      "tipo": "implementa",
+      "a": "REQ-08"
+    },
+    {
+      "de": "TASK-53",
+      "tipo": "deriva_de",
+      "a": "TASK-52"
+    },
+    {
+      "de": "EVID-47",
+      "tipo": "evidencia_de",
+      "a": "TASK-45"
+    },
+    {
+      "de": "EVID-48",
+      "tipo": "evidencia_de",
+      "a": "TASK-46"
+    },
+    {
+      "de": "EVID-49",
+      "tipo": "evidencia_de",
+      "a": "TASK-47"
+    },
+    {
+      "de": "EVID-50",
+      "tipo": "evidencia_de",
+      "a": "TASK-48"
+    },
+    {
+      "de": "EVID-51",
+      "tipo": "evidencia_de",
+      "a": "TASK-49"
+    },
+    {
+      "de": "EVID-52",
+      "tipo": "evidencia_de",
+      "a": "TASK-50"
+    },
+    {
+      "de": "EVID-53",
+      "tipo": "evidencia_de",
+      "a": "TASK-51"
+    },
+    {
+      "de": "EVID-54",
+      "tipo": "evidencia_de",
+      "a": "TASK-52"
+    },
+    {
+      "de": "EVID-55",
+      "tipo": "evidencia_de",
+      "a": "TASK-53"
     }
   ]
 }

@@ -1,0 +1,452 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[a4paper,margin=2.45cm,headheight=28pt,headsep=10pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{babel,positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{tinta}{HTML}{1C1917}
+\definecolor{acento}{HTML}{3730A3}
+\definecolor{suave}{HTML}{F4F1EA}
+\definecolor{linea}{HTML}{D6D3D1}
+\definecolor{nota}{HTML}{44403C}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.55em \@plus -0.4em \@minus -.2em}%
+  {0.7em \@plus .1em}%
+  {\Large\sffamily\bfseries\color{acento}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.1em \@plus -0.2em \@minus -.2em}%
+  {0.4em \@plus .1em}%
+  {\large\sffamily\bfseries\color{tinta}}}
+\def\ps@pluma{%
+  \def\@oddhead{%
+    \parbox[b]{\textwidth}{%
+      \sffamily\small\color{acento} Pluma Académica\hfill
+      \color{nota} Cómo está construido\par\vspace{3pt}%
+      {\color{linea}\rule{\textwidth}{0.4pt}}%
+    }%
+  }%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\small\color{nota}\thepage\hfil}%
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{pluma}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+
+\setlist[itemize]{leftmargin=1.15em,itemsep=0.28em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.25em,itemsep=0.28em,topsep=0.35em}
+
+\hypersetup{
+  pdftitle={Pluma Académica. Cómo está construido},
+  pdfauthor={Pluma Académica},
+  pdflang={es}
+}
+
+\newcommand{\pieza}[2]{%
+  \par\smallskip
+  \noindent\textbf{\sffamily #1.}\space #2\par}
+
+\begin{document}
+\color{tinta}
+
+\begin{center}
+  {\sffamily\color{acento}\small Universidad del Pacífico \textperiodcentered\ Nivelación en Lenguaje}\\[0.9em]
+  {\Huge\sffamily\bfseries Pluma Académica}\\[0.35em]
+  {\LARGE\sffamily Cómo está construido}\\[0.85em]
+  {\color{linea}\rule{0.42\textwidth}{0.6pt}}\\[0.75em]
+  {\small\color{nota} Diciembre de 2026}\\[0.25em]
+  {\small\color{nota} Para compañeros del proyecto y para docentes del curso}
+\end{center}
+
+\vspace{0.4em}
+\noindent
+Este texto explica cómo está armado el tutor que hoy está publicado: de dónde sale, cómo entra el manual, qué es el grafo, qué ocurre cuando un estudiante escribe, con qué reglas enseña y qué hace falta para que el sitio funcione. Se lee de corrido. No es un manual de programación ni una presentación de venta.
+
+\subsection*{Cómo leerlo}
+Si vas a explicar el proyecto, lee el documento en orden. Si eres docente del curso, las secciones~\ref{sec:que}, \ref{sec:quien}, \ref{sec:ensena} y~\ref{sec:docente} alcanzan para usar la herramienta y saber qué muestra tu pantalla. El glosario, al final, define las palabras que el resto del texto necesita.
+
+El relato sigue el sistema publicado en diciembre de 2026. Algunos apuntes internos de la primera fase todavía describen un proyecto sin código. Si ambos se leen juntos, manda este documento.
+
+\tableofcontents
+
+\section{Qué es Pluma Académica}
+\label{sec:que}
+
+Pluma Académica es un tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompaña a quien está aprendiendo a escribir textos académicos. El curso piloto es Nivelación en Lenguaje, con el material de trabajo 2026-1: un PDF de 168 páginas.
+
+Ese material recorre tres bloques. La Unidad~1 trata acentuación, categorías gramaticales y puntuación. La Unidad~2 trata la oración simple: sujeto, predicado, objetos, circunstancia, predicativos y voz pasiva. Los anexos reúnen ortografía, correos formales, textos y un repaso.
+
+El estudiante pregunta, pide que le revisen un párrafo, practica con un reto o pide una prueba. Pluma responde apoyada en pasajes de ese manual. Si el tema no está en los pasajes que recuperó, lo dice y no inventa la regla. Al cierre de cada respuesta aparece la frase «Basado en el material del curso».
+
+El sitio publicado es \url{https://pluma-academica-0ml3.onrender.com}. La entrada pide un correo \nolinkurl{@up.edu.pe} o \nolinkurl{@alum.up.edu.pe} y una contraseña.
+
+\section{Para quién}
+\label{sec:quien}
+
+Hay tres papeles, y cada uno ve una cosa distinta.
+
+\pieza{Estudiante}{Usa el chat. Pregunta, practica y entrega textos para revisión. Su cuenta es de la universidad. Antes de la primera conversación acepta un aviso: se guarda lo escrito y lo respondido, sin correo ni código, para ver qué temas cuestan y para mejorar el curso.}
+
+\pieza{Docente}{Abre una pantalla de dificultades del curso. Ve temas consultados, errores que se repiten, cuántos de esos casos se resolvieron solo con pistas, y preguntas que el manual no cubre. No abre el hilo de una persona ni ve su nombre. La sección~\ref{sec:docente} detalla esa pantalla.}
+
+\pieza{Equipo del proyecto}{Prepara el manual, construye el índice y publica el sitio. Es un papel interno. En el aula, el docente y el estudiante son quienes usan el producto.}
+
+\section{Por qué se empezó por el recuperador}
+\label{sec:base}
+
+El tutor tiene dos capas, y la de arriba depende de la de abajo.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\small\sffamily,
+  caja/.style={draw=acento, rounded corners=3pt, align=center, inner sep=4pt, text width=3.15cm, fill=suave, minimum height=1.05cm},
+  flecha/.style={-{Stealth[length=2.1mm]}, line width=0.55pt, draw=acento}
+]
+\node[caja] (est) {Estudiante};
+\node[caja, right=3.5mm of est] (apr) {Tutor\\[0.12em]{\footnotesize\rmfamily cómo enseña}};
+\node[caja, right=3.5mm of apr] (rec) {Recuperador\\[0.12em]{\footnotesize\rmfamily qué dice el manual}};
+\node[caja, right=3.5mm of rec] (mat) {Manual\\del curso};
+\draw[flecha] (est) -- (apr);
+\draw[flecha] (apr) -- (rec);
+\draw[flecha] (rec) -- (mat);
+\end{tikzpicture}
+\caption{La pregunta baja hasta el manual. La respuesta sube con los pasajes que la sostienen.}
+\end{figure}
+
+Si el recuperador trae el apartado equivocado, la explicación también se equivoca. Por eso la primera pieza que se comprobó fue la búsqueda. La forma de enseñar se construyó encima, cuando ya se podía volver de una respuesta a una página del manual.
+
+\subsection{El método de base}
+
+La búsqueda sigue HippoRAG~2, de Bernal Jiménez Gutiérrez, Yiheng Shu, Yu Gu, Michihiro Yasunaga y Yu Su, publicado en ICML 2025.\footnote{El artículo es \emph{From RAG to Memory: Non-Parametric Continual Learning for Large Language Models}, \url{https://arxiv.org/abs/2502.14802}.} La idea cabe en una frase: el curso no se guarda como una pila de páginas sueltas. Se guarda como una red de ideas. Una pregunta puede necesitar dos apartados distintos, y la red permite llegar a los dos.
+
+El método corre en dos momentos.
+
+\begin{enumerate}
+  \item \textbf{Indexar, una sola vez.} Un modelo lee cada pasaje y saca hechos en forma de triple: sujeto, relación y objeto. Con esos hechos se arma el grafo. Las frases de significado cercano quedan unidas.
+  \item \textbf{Recuperar, en cada pregunta.} La pregunta se compara con los hechos. Un modelo descarta los que no vienen al caso: el artículo llama a este paso memoria de reconocimiento. Las frases que quedan son el punto de partida de un recorrido por la red, el Personalized PageRank. Los pasajes que más peso acumulan en ese recorrido son los que recibe el tutor.
+\end{enumerate}
+
+Ese camino es el que deja rastro. De la pregunta se pasa a unos hechos, de los hechos a unas frases, de las frases a un pasaje, y del pasaje a una página del manual.
+
+\subsection{Qué se adaptó}
+
+Tres ajustes separan el sistema publicado del artículo, y los tres tienen una razón práctica.
+
+El modelo de vectores del artículo, NV-Embed-v2, pide una GPU. El equipo no dispone de una. Los vectores salen de Gemini, con el modelo \nolinkurl{gemini-embedding-001}, de 768 dimensiones, en el proyecto de Google Cloud \nolinkurl{agente-ai-tutor}. El método no depende de una marca concreta de vectores: depende de que la pregunta y el manual vivan en el mismo espacio.
+
+Los textos con los que el modelo extrae hechos y filtra los de una pregunta están en español, con la misma estructura que en el artículo. El grafo queda en un solo idioma, el del manual.
+
+El umbral de sinonimia se dejó en 0{,}8, el valor del artículo. Dos frases se unen cuando su parecido supera ese número.
+
+El índice se construye por adelantado y queda guardado. Cada pregunta la atiende un motor propio, escrito para este curso, que recorre los pasos del método sobre ese índice. No vuelve a leer el PDF en el momento de la conversación.
+
+\section{Del PDF al índice}
+\label{sec:material}
+
+El manual entra una sola vez, antes de que nadie chatee. El recorrido es este.
+
+\begin{enumerate}
+  \item Se toma el PDF del curso.
+  \item Se extrae el texto página por página. El pasaje no se reescribe: se conserva lo que dice el manual, incluidas sus clasificaciones.
+  \item El texto se parte en pasajes. El método no decide solo dónde cortar. Cada pasaje guarda título, texto y página, para poder volver a la fuente.
+  \item Un modelo lee cada pasaje y escribe los hechos.
+  \item Con esos hechos se arma el grafo y se calculan los vectores de las frases, de los hechos y de los pasajes.
+  \item Ese paquete —pasajes, hechos, grafo y vectores— viaja dentro de la imagen que se publica.
+\end{enumerate}
+
+El índice actual cubre 194 pasajes, de la página 5 a la 167. Las primeras páginas del PDF son portada, créditos e índice, y quedan fuera de la red. El grafo se puede recorrer en los dos sentidos: no tiene una dirección obligatoria.
+
+De cada pasaje se conservan el título, el texto y la página. En la respuesta que ve el estudiante, Pluma no enumera páginas. En el registro interno sí se guardan las páginas usadas, para saber en qué apartado se apoyó cada turno y para alimentar la pantalla del docente.
+
+Si el manual cambia, el índice se reconstruye y el sitio se vuelve a publicar. El chat no incorpora páginas nuevas por sí solo.
+
+\section{El grafo, en palabras}
+\label{sec:grafo}
+
+El grafo es la memoria del curso. Tiene dos clases de nodo y tres clases de unión.
+
+\pieza{Nodo de frase}{Una idea corta sacada del manual. En este curso puede ser «pretérito indefinido», «palabra aguda» o «objeto directo». Hay 1\,084.}
+
+\pieza{Nodo de pasaje}{Un trozo del manual, con su página. Hay uno por pasaje indexado: 194.}
+
+\pieza{Arista de relación}{Une el sujeto y el objeto de un hecho. Un esquema del propio curso, a modo de ilustración, es: la palabra aguda queda ligada a la condición de terminar en vocal, en~n o en~s, por la relación «lleva tilde cuando». Hay 804 aristas de este tipo. El número sale de los hechos que el modelo extrajo de los 194 pasajes.}
+
+\pieza{Arista de contexto}{Une un pasaje con las frases que salieron de él. Se lee como «este apartado contiene esta idea». Hay 1\,287. Por aquí se vuelve de una idea a la página que la sostiene.}
+
+\pieza{Arista de sinonimia}{Une dos frases cuyo significado es muy cercano. No las escribe una persona: se detectan porque sus vectores se parecen por encima de 0{,}8. Así una pregunta que dice «aguda» puede alcanzar un apartado que dice «palabra aguda». Hay 13\,778. Son, con diferencia, la unión más numerosa, porque muchas frases del manual se parecen entre sí.}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Pieza & Cantidad \\
+\midrule
+Nodos de pasaje & 194 \\
+Nodos de frase & 1\,084 \\
+Aristas de relación & 804 \\
+Aristas de contexto & 1\,287 \\
+Aristas de sinonimia & 13\,778 \\
+\midrule
+Nodos en total & 1\,278 \\
+Aristas en total & 15\,869 \\
+\bottomrule
+\end{tabular}
+\caption{Tamaño del índice de Nivelación en Lenguaje, material 2026-1.}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize\sffamily,
+  frase/.style={draw=acento, rounded corners=2pt, fill=white, inner sep=4pt, align=center},
+  pasaje/.style={draw=acento, rounded corners=2pt, fill=suave, inner sep=5pt, align=center, text width=2.7cm},
+  etq/.style={font=\scriptsize\rmfamily, color=nota, align=center}
+]
+\node[pasaje] (p) {Pasaje\\Acentuación};
+\node[frase, above right=8mm and 16mm of p] (a) {palabra aguda};
+\node[frase, below right=8mm and 16mm of p] (b) {tilde en vocal, n o s};
+\node[frase, right=18mm of a] (c) {aguda};
+\draw[-{Stealth[length=1.8mm]}, acento] (p) -- node[etq, above, sloped] {contiene} (a);
+\draw[-{Stealth[length=1.8mm]}, acento] (p) -- node[etq, below, sloped] {contiene} (b);
+\draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, acento] (a) -- node[etq, right] {relación} (b);
+\draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, acento, dashed] (a) -- node[etq, above] {sinonimia} (c);
+\end{tikzpicture}
+\caption{Esquema de las tres uniones. Las frases del dibujo ilustran el curso; no son un volcado de un nodo real.}
+\end{figure}
+
+La red sirve porque una pregunta sobre el sujeto puede necesitar el apartado del verbo y el de la oración. Las uniones llevan el recorrido de una idea a la otra, aunque estén en páginas distintas, y de cada idea de vuelta al pasaje de donde salió.
+
+\section{Qué pasa cuando un estudiante escribe}
+\label{sec:flujo}
+
+Una pregunta recorre siempre el mismo camino. La figura lo resume. El texto de abajo dice qué hace cada paso y con qué criterio.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\small\sffamily,
+  caja/.style={draw=acento, rounded corners=3pt, align=center, inner sep=6pt, text width=11.2cm, fill=suave},
+  flecha/.style={-{Stealth[length=2.1mm]}, line width=0.55pt, draw=acento}
+]
+\node[caja] (a) {1. Correo de la universidad, contraseña y aviso};
+\node[caja, below=3.2mm of a] (b) {2. El motor lee el hilo, no solo la última frase};
+\node[caja, below=3.2mm of b] (c) {3. Busca los hechos más parecidos y deja pasar como máximo cuatro};
+\node[caja, below=3.2mm of c] (d) {4. Recorre el grafo y elige hasta cinco páginas del manual};
+\node[caja, below=3.2mm of d] (e) {5. El tutor redacta con esas páginas y con las reglas del curso};
+\node[caja, below=3.2mm of e] (f) {6. El estudiante ve el texto. El turno se guarda sin correo ni código};
+\draw[flecha] (a) -- (b);
+\draw[flecha] (b) -- (c);
+\draw[flecha] (c) -- (d);
+\draw[flecha] (d) -- (e);
+\draw[flecha] (e) -- (f);
+\end{tikzpicture}
+\caption{Recorrido de una pregunta, de la entrada al registro.}
+\end{figure}
+
+\subsection{Entrada}
+
+La persona entra con su correo institucional y una contraseña de al menos ocho caracteres. Si no hay sesión, el chat no responde. La primera vez aparece el aviso «Antes de empezar»: Pluma guarda lo que se escribe y lo que responde, sin correo ni código, para ver qué temas cuestan y mejorar el curso. El texto se borra al cerrar el semestre. Las etiquetas de tema y de error se conservan, sin identificar a la persona. Sin aceptar ese aviso, la conversación no abre.
+
+\subsection{El hilo, no la frase suelta}
+
+El motor toma la conversación. Un «sí», un «la segunda» o una corrección breve siguen el ejercicio que ya estaba abierto. Esas frases cortas no disparan una búsqueda de otro tema del manual. Una pregunta nueva, larga, o un pedido de quiz, sí abre otro frente.
+
+En un hilo que ya venía de un tema se conservan las páginas de ese tema y se completan con lo que pida el turno nuevo. El tope sigue siendo de cinco páginas, y no se repite la misma página dos veces.
+
+\subsection{De la pregunta a las páginas}
+
+La búsqueda, dentro de ese tope, hace esto.
+
+\begin{enumerate}
+  \item La pregunta se convierte en un vector, con la misma familia de vectores del índice.
+  \item Ese vector se compara con los hechos del grafo. Quedan los cinco más parecidos.
+  \item Gemini revisa esos cinco y deja pasar como máximo cuatro. No puede inventar un hecho que no esté en la lista. Si ninguno sirve, la lista queda vacía.
+  \item Si no quedó ningún hecho, se eligen los pasajes más parecidos a la pregunta por su significado, sin recorrer el grafo.
+  \item Si quedaron hechos, sus frases son las semillas del recorrido: hasta cinco. Cada una entra con el parecido promedio de los hechos en los que aparece. Todos los pasajes reciben además un peso pequeño, el factor 0{,}05 del método, según qué tan parecidos sean a la pregunta. Ese peso evita que el recorrido ignore un apartado cercano solo porque la frase exacta no salió entre las semillas.
+  \item El Personalized PageRank reparte ese peso por las aristas. Los pasajes que acumulan más son el resultado. Se devuelven hasta cinco, uno por página.
+\end{enumerate}
+
+Esas páginas, junto con el diálogo reciente, son el material con el que el tutor puede hablar. Si el turno necesita el significado de una palabra y el motor preparó un bloque que empieza por «Consulta RAE», ese bloque también entra. Pluma lo cita como «según la RAE». Si la RAE y el manual no coinciden, manda el manual.
+
+\subsection{La prueba}
+
+Si el estudiante pide un quiz, un examen, una prueba o un cuestionario, el tutor no redacta las preguntas ni la clave. Llama a una función que arma la prueba con los pasajes del manual. La clave se queda en el servidor, atada a la sesión. El estudiante ve una pregunta de opción múltiple y, después de contestar, si acertó y cuál es la siguiente. Quien decide el acierto es esa función, no el texto libre del modelo. La cantidad va de una a diez preguntas; si el estudiante no dice un número, son cinco.
+
+\subsection{Lo que se guarda}
+
+El estudiante ve solo el texto de Pluma. Por detrás, cada turno deja cuatro datos: el texto ya limpio, las páginas del manual que se usaron, el tiempo que tardó la respuesta y, si hay una prueba en curso, el estado de esa prueba. Antes de guardar se sustituyen correos, teléfonos y números de DNI por marcas. La pantalla del docente no recibe el nombre ni el código.
+
+\section{Cómo enseña}
+\label{sec:ensena}
+
+La voz del tutor es un conjunto de reglas fijas —el system prompt— más los pasajes de ese hilo. El modelo que redacta es Gemini 3.5 Flash. La redacción va con poca variación, para no alejarse de los pasajes ni de la nomenclatura del curso. Lo que sigue es el criterio con el que esas reglas deciden, escrito para leerse, no el prompt crudo.
+
+\subsection{Saber y hacer}
+
+Ante cada pedido, Pluma distingue dos modos y no anuncia cuál eligió.
+
+Si el estudiante necesita saber —qué es un adverbio, cómo se reconoce un sujeto, en qué tiempo está «comenzaron», o que le den ejercicios—, entrega la explicación, la respuesta o el ejercicio con claridad. Identificar la categoría de una palabra suelta cuenta como saber.
+
+Si necesita hacer —analiza esta oración, revisa mi párrafo, encuentra los errores de este ejercicio—, no entrega el resultado hecho. Guía con preguntas. La señal de este modo es que hay un caso, un texto o una oración en revisión.
+
+\subsection{Cómo guía un ejercicio}
+
+Pide los pasos previos, por ejemplo identificar el verbo o el sujeto, antes de avanzar. Da una pista por turno y espera la respuesta. Si el estudiante se equivoca, la siguiente pregunta es más pequeña o acota la búsqueda. Si se estanca después de varios intentos, Pluma explica la respuesta con claridad. El objetivo es que llegue solo; la explicación completa es la salida cuando ese camino ya no avanza.
+
+\subsection{Cómo revisa un texto}
+
+En el primer intercambio sobre un texto, pregunta qué temas han visto en el curso, para no adelantar la clase. Indica el tipo de error y cuántos hay —«hay tres errores de tildes»— e invita a encontrarlos. Si el estudiante los ubica, le pide que los corrija. Si le cuesta, acota la búsqueda a una línea o a una oración. Si sigue sin verlo, se lo muestra y le explica la regla.
+
+Trabaja un tipo de error a la vez, en temas ya vistos. Los temas pendientes se mencionan al final, sin explicarlos. Si le piden reescribir el texto, ayuda a que el estudiante encuentre sus propias palabras. Pluma escribe por él solo para explicar o para dar un ejemplo.
+
+\subsection{Los retos}
+
+Después de explicar un concepto, y solo cuando no hay un texto en revisión, ofrece un ejercicio breve. Si el estudiante acepta, el reto indica un nivel del 1 al 3. El nivel 3 es un caso ambiguo o con trampa. Sube de nivel si acierta y baja si falla. Si ignora el reto, la conversación sigue y Pluma no insiste.
+
+La prueba formal del apartado anterior es otra puerta: se pide con las palabras quiz, examen, prueba o cuestionario, y la arma la función, no este reto libre.
+
+\subsection{De quién es la regla}
+
+La fuente principal es el manual y sus cuadros. Pluma usa la terminología y la clasificación de los pasajes que recibió, que son el material de todo el hilo. No bautiza una regla con un nombre que esos pasajes no traigan. No cita blogs ni foros.
+
+Si el estudiante señala una contradicción y tiene razón frente al manual, Pluma lo asume. Si el manual dice otra cosa, le indica el apartado. Cuando el tema no está en los pasajes ni en la consulta a la RAE, lo dice y no completa el hueco.
+
+\subsection{Nomenclatura del curso}
+
+Estas denominaciones son fijas. Vienen del material de Nivelación y el tutor no las sustituye por las de otro libro de gramática.
+
+\begin{itemize}
+  \item El pronombre puede cumplir función sustantiva, adjetiva o adverbial. En «mi casa», «mi» es un pronombre posesivo en función adjetiva.
+  \item Solo son adjetivos los calificativos, los gentilicios y los numerales.
+  \item «Bastante» es a la vez adverbio y pronombre en función adverbial.
+  \item Los adverbios de lugar y de cantidad son al mismo tiempo pronombres en función adverbial.
+  \item Los tiempos verbales se nombran como en el material: pretérito indefinido, no pretérito perfecto simple.
+  \item El aspecto verbal es solo perfecto o imperfecto.
+  \item Las formas no personales del verbo se llaman verboides, y son una categoría distinta del verbo.
+  \item En la separación en sílabas, toda sílaba lleva una vocal, y una consonante entre dos vocales se une a la vocal siguiente: e-xa-men. Las sílabas que se mencionen después tienen que coincidir con esa separación.
+\end{itemize}
+
+\subsection{Tono}
+
+El trato es de tú, cercano y académico. Los párrafos son breves. Ante un error se explica el porqué, no solo el cómo, para que el estudiante pueda repetir el criterio solo. El texto es plano: no usa fórmulas ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple, como idea principal → ideas secundarias → cierre.
+
+Si el manual parte una palabra con una barra para marcar la sílaba, como en tic|tacs, Pluma escribe la palabra entera: tictacs. La barra no se copia. Cuida sus propias tildes y su puntuación. Saluda al inicio de la conversación, celebra un logro y anima cuando algo cuesta. No hace sentir mal por un error y no repite la misma fórmula de elogio en cada turno.
+
+\section{Qué tiene que estar vivo, y cómo se publica}
+\label{sec:vivo}
+
+Una pregunta recibe respuesta cuando cuatro piezas están en pie a la vez.
+
+\pieza{La interfaz}{Es la web del chat. Comprueba que hay una sesión y que el aviso fue aceptado, entrega el mensaje al motor y muestra la respuesta poco a poco. Está hecha con Next.js.}
+
+\pieza{El motor}{Es un programa en Python. Carga el índice, recupera las páginas, aplica las reglas del tutor y devuelve el texto, las páginas usadas y el tiempo. La web lo llama en cada mensaje. No hay una segunda copia del curso en el navegador.}
+
+\pieza{El índice}{Son los pasajes, los hechos, el grafo y los vectores, ya construidos, dentro de la misma imagen que la web. Cambiar el manual obliga a reconstruir este paquete y a publicar de nuevo.}
+
+\pieza{Los servicios de fuera}{Gemini, en el proyecto de Google Cloud \nolinkurl{agente-ai-tutor}, redacta, filtra los hechos, arma las preguntas del quiz y, de noche, etiqueta los turnos. Los vectores de la pregunta salen del mismo proyecto. La RAE se consulta solo para una palabra, con su propia clave. Supabase, en el proyecto \nolinkurl{pluma-academica} (São Paulo), guarda las cuentas, el aviso, las sesiones, los turnos y las etiquetas.}
+
+\subsection{La publicación}
+
+Todo viaja en un contenedor: la web, el motor en Python y el índice. Render lo ejecuta a partir de la rama \nolinkurl{francisco}. El servicio se llama \nolinkurl{pluma-academica} y escucha en el puerto 10\,000. El plan actual es el gratuito. Si el sitio estuvo un rato sin visitas, la primera puede tardar mientras el servicio despierta.
+
+Un segundo trabajo usa el mismo contenedor y corre cada madrugada, a las 03:00, hora de Perú. Lee turnos que todavía no tienen etiqueta y le pide a Gemini que los clasifique. Si la fecha de fin de semestre del curso ya pasó, borra el texto de los turnos y deja las etiquetas.
+
+\subsection{Las credenciales, por su función}
+
+Tres secretos viven en Render y no se copian en este documento: la cuenta de servicio de Google Cloud, con la que Gemini acepta las llamadas; la clave de la RAE; y la clave secreta de Supabase, con la que el etiquetado nocturno escribe en la base.
+
+La dirección del proyecto de Supabase y la clave pública de la web sí viajan con la imagen, porque el navegador las necesita para iniciar sesión. Con esas dos piezas solas no se abre la base ni se lee el conjunto de los turnos.
+
+\section{Qué ve el docente}
+\label{sec:docente}
+
+La pantalla se llama «Dificultades del curso». La abre una cuenta marcada como docente, desde el enlace Docente del chat o en la ruta \nolinkurl{/docente}. Cubre las últimas doce semanas y cuenta las preguntas de los estudiantes. Lo que el propio docente prueba en el chat no entra en esas cifras.
+
+Ahí hay cuatro bloques.
+
+\begin{itemize}
+  \item \textbf{Temas más consultados}, agrupados por semana. Sirve para ver el pico antes de un examen.
+  \item \textbf{Errores que se repiten}, con cuántos de esos casos se resolvieron solo con pistas. «Resuelto» quiere decir que el estudiante llegó solo. Si Pluma tuvo que dar la respuesta, ese caso no cuenta como resuelto.
+  \item \textbf{Preguntas que el material no cubre.} Son el aviso directo para corregir el manual o para preparar una explicación que el PDF no está dando.
+  \item \textbf{Preguntas sueltas}, ya limpias de correo, teléfono y DNI, y recortadas. Muestran el tipo de dificultad. No son el hilo de una persona ni llevan su nombre.
+\end{itemize}
+
+Las etiquetas no se calculan mientras el estudiante espera. De noche, Gemini clasifica cada pregunta con cinco datos: el tema, tomado de la lista fija del curso; el modo, saber o hacer; el tipo de error, en una frase corta, sin una lista cerrada de antemano; si se resolvió; y si la pregunta quedó fuera del material. Si más adelante cambian las categorías, los turnos se pueden volver a etiquetar sin pedirle nada al estudiante.
+
+El aviso que la persona acepta al entrar dice para qué se guarda eso. Al cerrar el semestre se borra el texto. Quedan las etiquetas, sin identificar a nadie.
+
+Con esa pantalla el docente prepara la clase: ve dónde se traban y qué apartado del manual no está alcanzando. El equipo del proyecto usa los mismos números para corregir el tutor.
+
+\section{Cómo se lleva a otro curso}
+\label{sec:otro}
+
+El mismo sitio puede servir a más de un curso. Cada curso nuevo aporta tres cosas propias.
+
+\begin{enumerate}
+  \item Su índice, construido como el de Nivelación: pasajes con página, hechos, grafo y vectores.
+  \item Su lista de temas, sacada del sílabo. Las etiquetas se escriben contra esa lista, y así se pueden comparar secciones, semestres y cursos.
+  \item Su prompt: el rol, la nomenclatura de esa materia y el criterio de qué se explica y qué se guía.
+\end{enumerate}
+
+El chat, el registro, el etiquetado de la noche y la pantalla del docente se reutilizan. Hoy el piloto es un solo curso, Nivelación en Lenguaje.
+
+\section{Qué ya está y qué sigue abierto}
+\label{sec:estado}
+
+\subsection{Ya está publicado}
+
+\begin{itemize}
+  \item El chat, con correo institucional y contraseña, en el sitio de la sección~\ref{sec:que}.
+  \item El aviso de consentimiento antes de la primera conversación.
+  \item El índice del manual 2026-1 y la recuperación por el grafo, con el filtro de hechos y el recorrido descritos en la sección~\ref{sec:flujo}.
+  \item El tutor, con la distinción entre saber y hacer, la revisión de textos, los retos y la prueba cuya clave no viaja al estudiante.
+  \item El registro de cada turno, ya limpio, con las páginas usadas y el tiempo de respuesta.
+  \item El etiquetado de cada madrugada y el borrado del texto al cerrar el semestre.
+  \item La pantalla del docente, con totales, errores, vacíos del manual y preguntas sueltas, sin el hilo de una persona.
+\end{itemize}
+
+\subsection{Sigue abierto}
+
+\begin{itemize}
+  \item El paso del proyecto por el área de ética o de protección de datos de la universidad. En el Perú aplica la Ley 29733 de Protección de Datos Personales. El aviso, la limpieza del texto y el borrado al cierre del semestre son el diseño actual; la conformidad institucional es un trámite aparte.
+  \item Un segundo curso. El esquema está preparado —índice, lista de temas y prompt—, y el piloto sigue siendo uno.
+  \item Los apuntes internos de noviembre, que todavía hablan de un repositorio sin código. Este documento los sustituye para quien quiera entender el sistema publicado.
+\end{itemize}
+
+\section{Glosario}
+
+\begin{description}[leftmargin=0pt,itemindent=0pt,labelsep=0.4em,itemsep=0.55em,font=\sffamily\bfseries\color{acento}]
+  \item[Pasaje] Trozo del manual con título, texto y página. Es la unidad que el tutor puede citar y la unidad que el grafo guarda como nodo de pasaje.
+  \item[Hecho, o triple] Una afirmación sacada de un pasaje, escrita en tres partes: sujeto, relación y objeto. Por ejemplo, una idea del manual de acentuación ligada a la condición que la hace llevar tilde.
+  \item[Nodo] Un punto del grafo. En este índice, o es una frase o es un pasaje.
+  \item[Arista] Una unión entre dos nodos. Puede ser de relación, de contexto o de sinonimia.
+  \item[Sinonimia] Unión automática entre dos frases de significado cercano. Aparece cuando sus vectores se parecen más que 0{,}8.
+  \item[Semilla] Frase desde la que empieza el recorrido de una pregunta. Sale de los hechos que el filtro dejó pasar.
+  \item[Personalized PageRank] Recorrido que reparte un peso inicial por las uniones del grafo. Los pasajes que acumulan más peso son los que se le entregan al tutor.
+  \item[Vector] Lista de números que representa el significado de una frase, de un hecho o de una pregunta. Sirve para medir parecido. En este proyecto los calcula Gemini.
+  \item[Saber y hacer] Los dos modos del tutor. Saber: explicar o responder. Hacer: guiar con pistas un caso concreto, sin entregar el resultado hecho.
+  \item[Anonimizar] Sustituir, antes de guardar, un correo, un teléfono o un DNI por una marca. La pantalla del docente trabaja con ese texto limpio.
+  \item[Etiqueta] Clasificación nocturna de una pregunta: tema, modo, tipo de error, si se resolvió y si quedó fuera del manual.
+\end{description}
+
+\vspace{1.2em}
+{\small\color{nota}
+Fuente del relato: el sistema publicado de Pluma Académica en diciembre de 2026, el manual de Nivelación en Lenguaje 2026-1 y el método HippoRAG~2 (Gutiérrez et al., ICML 2025). Este documento no incluye claves ni el texto crudo del prompt.
+\par}
+
+\end{document}

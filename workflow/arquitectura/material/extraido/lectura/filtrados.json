@@ -1,0 +1,99 @@
+{
+  "max_facts": 4,
+  "model": "gemini-3.5-flash",
+  "items": {
+    "L01": {
+      "fact_ids": []
+    },
+    "L02": {
+      "fact_ids": []
+    },
+    "L03": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p34:0031#1",
+        "material-nivelacion-2026-1:p33:0030#4",
+        "material-nivelacion-2026-1:p43:0043#3"
+      ]
+    },
+    "L04": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p20:0018#0"
+      ]
+    },
+    "L05": {
+      "fact_ids": []
+    },
+    "L06": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p33:0030#4"
+      ]
+    },
+    "L07": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p34:0031#1"
+      ]
+    },
+    "L08": {
+      "fact_ids": []
+    },
+    "L09": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p43:0043#0"
+      ]
+    },
+    "L10": {
+      "fact_ids": []
+    },
+    "L11": {
+      "fact_ids": []
+    },
+    "L12": {
+      "fact_ids": []
+    },
+    "L13": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p71:0074#3"
+      ]
+    },
+    "L14": {
+      "fact_ids": []
+    },
+    "L15": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p5:0001#3"
+      ]
+    },
+    "L16": {
+      "fact_ids": []
+    },
+    "L17": {
+      "fact_ids": [
+        "material-nivelacion-2026-1:p34:0031#2"
+      ]
+    },
+    "L18": {
+      "fact_ids": []
+    },
+    "L19": {
+      "fact_ids": []
+    },
+    "L20": {
+      "fact_ids": []
+    },
+    "L21": {
+      "fact_ids": []
+    },
+    "L22": {
+      "fact_ids": []
+    },
+    "L23": {
+      "fact_ids": []
+    },
+    "L24": {
+      "fact_ids": []
+    },
+    "L25": {
+      "fact_ids": []
+    }
+  }
+}
