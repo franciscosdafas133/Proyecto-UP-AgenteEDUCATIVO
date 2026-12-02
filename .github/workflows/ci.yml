@@ -3,14 +3,11 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, fase-0]
+    branches: [main]
 
 jobs:
   compilar:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: chat-ia
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +15,32 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: chat-ia/package-lock.json
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Node
+        working-directory: chat-ia
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run lint
+          npm test
+          npm run build
+      - name: Python sin red
+        run: |
+          set -e
+          for f in workflow/arquitectura/material/tareas/comprobar_*.py; do
+            if [ "$(basename "$f")" = "comprobar_openie_lote.py" ]; then
+              python "$f" 1 40
+              python "$f" 41 80
+              python "$f" 81 120
+              python "$f" 121 160
+              python "$f" 161 194
+            else
+              python "$f"
+            fi
+          done
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
