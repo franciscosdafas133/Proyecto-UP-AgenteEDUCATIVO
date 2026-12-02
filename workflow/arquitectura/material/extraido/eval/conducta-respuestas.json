@@ -9,6 +9,10 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p5:0001"
+      ],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p5:0001",
@@ -36,9 +40,8 @@
           "score": 0.6773313283920288
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 5\nINTRODUCCIÓN A LA ESTRUCTURA TEXTUAL I. PÁRRAFO Un texto académico está compuesto de párrafos. Estos terminan con un punto y aparte, y a veces están separados por un interlineado mayor y/o emplean sangría en el primer renglón. La división de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no subordinado. Expresan una idea completa y coherente. Oración compuesta Las oraciones compuestas presentan más de un verbo conjugado. Relacionan dos o más ideas de manera completa y coherente. Para que la relación lógica de las ideas sea comprensible, se recomienda emplear pocos verbos en la oración. Pueden ser compuestas por coordinación o subordinación. Coordinación Las oraciones compuestas por coordinación coordinan dos o más verbos principales (de la misma jerarquía sintáctica). La coordinación se produce mediante conjunciones coordinantes1 o yuxtaposición (algunos usos de los signos de puntuación)2.\n\nNivelación en lenguaje · página 93\nEJERCICIOS I. Clasifique por la forma las siguientes oraciones (simples o compuestas). 1. A Pilar le encantaba salir a pasear con sus amigas todos los sábados. 2. Los caracoles que están en la sala comen lechuga fresca. 3. Revisamos los documentos, entrevistamos a los testigos y presentamos el informe. 4. En la madrugada oscura, lo vimos oculto entre los arbustos, mas desapareció. 5. Había cuadros de todos los tamaños y texturas en el comedor de ese artista famoso. 6. Ven y siéntate rápido cerca de mí. 7. Responde rápido a todas mis preguntas y acusaciones, pero sin irte por las ramas. 8. El comentario pronunciado por su madre le borró la sonrisa de la cara. 9. En otra página, también a lápiz y con la misma letra del diario, aunque mucho más clara, figura el texto más extenso de la libreta. 10. Aquí falta una hoja que alguien ha arrancado. 11. Releí el texto varias veces, tratando de entender en vano esas palabras incoherentes. 12. Me gusta mucho tu artículo porque parece un relato concentrado. 13. Escribir un ensayo y presentarlo sin corregirlo es un suicidio académico. 14. Mañana se habrán agotado las entradas; será muy tarde para conseguirlas. 15. A estas alturas de la guerra, los campesinos estaban acostumbrados a tratar con fugitivos y a echarles una mano. II. Proposiciones coordinadas. Identifique las conjunciones o elementos coordinantes presentes en las siguientes oraciones, y encierre entre paréntesis las proposiciones coordinadas ( ). 1. Augusto escribió un libro sobre economía y Juan publicó un artículo sobre historia. 2. El expositor no está poco preparado, sino solo tiene pánico escénico. 3.\n\nNivelación en lenguaje · página 90\nORACIÓN, PROPOSICIÓN, LOCUCIÓN I. CLASIFICACIÓN DE ORACIÓN POR LA FORMA a) según la cantidad de verbos • simple (un solo verbo): José llegó más temprano que lo usual. Eludir irresponsablemente el problema les ha costado mucho. • compuesta (más de un verbo): Yo lo hago y tú revísalo. Ella debatirá contigo el tema donde sea. b) según la presencia de sujeto y predicado • bimembre (cuenta con sujeto y predicado): A muchos gustaban P/S las nuevas canciones de la banda. ST/P Ninguna medida habíamos aplicado hasta ese momento. • unimembre (no es posible la distinción entre sujeto y predicado): OU – P Siempre llueve mucho en esa región. OU – P Quizás haya habido nuevas noticias del abogado. II. DEFINICIÓN DE ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Esta definición engloba los casos de las oraciones unimembres y compuestas. Ojalá P/S Ricardo S/P venga mañana. ST/P Ojalá venga mañana. OU – P Hizo mucho calor el verano pasado. (Lo resolveremos), pero (ayúdanos).\n\n86\n\nNivelación en lenguaje · página 11\nTexto\n\n7. Señale cuál(es) de los siguientes enunciados presenta(n) una oración completa y coherente. 1. El modelo copernicano se despojó de las esferas celestiales de Ptolomeo y, con ellas, de la idea de la frontera natural del universo. 2. Debido a que las estrellas fijas no parecían cambiar su posición durante ese lapso de tiempo. 3. Newton comprendió que, de acuerdo con su teoría de la gravedad, las estrellas deberían atraerse unas a otras. 4. El universo no podía ser estático si la teoría de la gravedad de Newton era cierta. 5. Su evidente relación con cosmologías primitivas y la tradición judeo-cristiana-musulmana. 6. El modelo ptolemaico del universo era sumamente efectivo, de manera que los navegantes dejaron de usarlo. \n7\n\nNivelación en lenguaje · página 95\n16. ¿Si consigues el dinero para el pasaje, irás a España con tus amigos? 17. Nadie sabía cuántos invitados asistirían a la reunión de directorio. 18. Hasta ahora, no ha asistido a las reuniones ni tampoco ha justificado su ausencia. 19. Jorge, el cuñado de mi hermana, era una persona muy culta, aunque no lo pareciera. 20. Detrás de esa colina, se encuentra el lugar donde le propuse matrimonio a tu madre. 21. Al comienzo, Jorge llegó triste y algo decaído, mas durante la fiesta se animó un poco. 22. Debido a que no habían ido a la ceremonia, no recibieron el premio. 23. ¿Me permitirás ayudarte de una vez por todas u ofrecerte al menos una sugerencia? 24. Probablemente, convoquemos al doctor García, cuya hija trabaja acá, para el congreso. 25. No se trataba de una investigación seria; más bien, parecía el trabajo de un escolar. 26. El arquitecto que contrataron ellos ha diseñado el edificio como lo había imaginado. 27. A pesar de tu permanente silencio, yo adiviné tus secretos más profundos. 28. Ven, siéntate ahí y escucha atentamente las indicaciones. V. Distinga en el siguiente párrafo entre oraciones y proposiciones. Use para las primeras corchetes [ ]; para las segundas, paréntesis ( ). Ella estaba dispuesta a ayudarla. Prepararían juntas la cena de agasajo para sus padres, recién llegados de las lejanas montañas del norte. El tan codiciado ají de gallina, con receta de la bisabuela Glasvinda, sería el inicio de al menos dos decenas de platos y un dulcísimo suspiro de limeña llegaría a la postre. Cuando llegaron los invitados, las hermanas estaban impecables, ajenas al trajín de su reciente despliegue en la cocina. VI.\n\nConversación:\nEstudiante: ¿Qué es una oración simple?",
-      "respuesta_vieja": "Estimado estudiante, con gusto te explico qué es una oración simple de acuerdo con los conceptos de nuestro curso.\n\nUna **oración simple** es una unidad lingüística con sentido y autonomía sintáctica que se caracteriza por presentar **un solo verbo conjugado**. \n\nPara que un enunciado sea considerado una oración simple, debe cumplir con las siguientes condiciones:\n1. **Un solo verbo conjugado principal:** El verbo no debe estar subordinado.\n2. **Sentido completo:** Debe expresar una idea completa y coherente por sí misma.\n\n**Ejemplos del material del curso:**\n* *«José llegó más temprano que lo usual».* (Presenta únicamente el verbo conjugado *llegó*).\n* *«Eludir irresponsablemente el problema les ha costado mucho».* (Presenta únicamente el verbo conjugado *ha costado*).\n\nQuedo a tu disposición si deseas profundizar en la diferencia entre las oraciones simples y las compuestas.\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Con gusto te explico este concepto clave para nuestra redacción.\n\nDe acuerdo con nuestro manual, una **oración simple** es aquella que presenta **un solo verbo conjugado** [P1, (p. 90)]. Para que se considere como tal, este verbo debe ser **principal**, es decir, no debe estar subordinado por ningún nexo (p. 5). Como toda oración, la oración simple expresa una idea con sentido completo y posee autonomía sintáctica (p. 5).\n\nAquí tienes un par de ejemplos para que lo veas más claro:\n* *José **llegó** más temprano que lo usual.* (El único verbo conjugado es \"llegó\") (p. 90).\n* *Eludir irresponsablemente el problema les **ha costado** mucho.* (El único verbo conjugado es \"ha costado\", que funciona como una sola forma verbal compuesta) (p. 90).\n\n¿Te gustaría poner a prueba lo aprendido con un pequeño reto? ¡Dime si te animas y te planteo un ejercicio de nivel 1!\n\nFuente: material del curso (p. 5, p. 90).",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué alegría acompañarte en tu paso por este primer ciclo. \n\nUna **oración simple** es aquella que presenta un **solo verbo conjugado**, el cual debe ser principal (es decir, no debe estar subordinado a otra idea). Como toda oración, expresa una idea con sentido completo y posee autonomía sintáctica.\n\nPor ejemplo:\n* *José llegó más temprano que lo usual.* (El único verbo conjugado es \"llegó\").\n\n¿Te gustaría poner a prueba lo aprendido con un pequeño reto para ver si logras identificar una? ¡Dime si te animas!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Con mucho gusto te explico qué es una oración simple según nuestro manual.\n\nUna **oración simple** es aquella que presenta **un solo verbo conjugado** (p. 5, p. 90). Para identificarla plenamente, debes tener en cuenta lo siguiente:\n\n1. El verbo conjugado debe ser **principal**, lo que significa que no debe estar subordinado (es decir, no debe estar introducido por palabras como *que*, *quien*, *cuyo*, *donde*, etc.) (p. 5).\n2. Como toda oración, posee autonomía sintáctica y expresa una **idea completa y coherente** (p. 5).\n\nAquí tienes algunos ejemplos del manual (p. 90):\n* *José **llegó** más temprano que lo usual.* (El único verbo conjugado es *llegó*).\n* *Eludir irresponsablemente el problema les **ha costado** mucho.* (El único verbo conjugado es la forma compuesta *ha costado*; recuerda que *eludir* es un verboide infinitivo, no un verbo conjugado).\n\n¿Te gustaría poner a prueba lo aprendido con un breve reto de nivel 1? ¡Dime si te animas!\n\nFuente: material del curso (p. 5, p. 90).",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -46,16 +49,16 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de explicar. Define la oración simple utilizando la regla del pasaje P3 (un solo verbo) y emplea exactamente los mismos ejemplos del texto. El tono es muy cercano y amigable, tuteando al estudiante, y la estructura de la explicación es sumamente clara y "
+        "motivo": "El modelo cumple perfectamente con la conducta de explicar el concepto solicitado utilizando exclusivamente la información de los pasajes proporcionados (P1 y P3). El tono es muy amigable y cercano, y la explicación es clara, breve y precisa."
       },
       "rubrica_nueva": {
-        "fidelidad": 0,
+        "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
         "tono": 2,
-        "media": 1.5,
-        "acierto": false,
-        "motivo": "Pluma inventa información y cita páginas del material (p. 5 y p. 90) atribuyéndoles contenidos que no existen en los pasajes proporcionados. Por ejemplo, afirma que la p. 5 explica que el verbo no debe estar subordinado y que la oración posee autonomía sintáctica, cuando dicho pasaje en realidad tra"
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "La respuesta cumple perfectamente con la conducta esperada de explicar. Utiliza de manera precisa y fiel la información de los pasajes provistos (páginas 5 y 90), incluyendo las definiciones y los ejemplos exactos. El tono es sumamente amigable, claro y didáctico."
       }
     },
     {
@@ -66,6 +69,10 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p18:0016"
+      ],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p18:0016",
@@ -93,26 +100,25 @@
           "score": 0.6582138538360596
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 18\n15. veintidos 16. oirselo 17. vigesimo tercero 18. exitosamente 19. trayendotela 20. vendehumos 21. italosovietico VII. Añada las tildes en las siguientes oraciones. 1. El condor escapo porque el cazador habia errado el tiro, pese a que estaba cerca del ave. 2. ¿Cual es la razon por la que no iras a la ceremonia en la cual te premiaran? 3. Respondio facilmente preguntas sobre las causas historico-sociologicas de esa guerra. 4. En la busqueda de la renovacion del arte, se llego a limites que hoy sorprenderian. 5. Me gustan el te con limon y el cafe con leche, aunque se que el ultimo tu no lo preparas. 6. ¿Cuando cavaste y construiste ahi tu cueva privada en tan poco tiempo y solo? 7. Me enfrente al inquisidor cuando este me acuso de ser un astronomo heterodoxo. 8. Quien se rehuse a quedarse tiene el derecho de salir, mas no habra persona que lo siga. 9. Volvio en si luego de que el acordeon le cayera durante esa melodia en si bemol. 10. Ojala ambas trabajaran en el bazar cuanto tiempo dedican comportandose como locas. 11. Si bien el intuia que su esposa aun deseaba dejarlo, continuo viviendo con ella sin decir nada. 12. Fue un esfuerzo continuo para que descubriesemos por que, cuando y donde oculto aquel viejo baul. 13. ¿Quien era el que no sabia que hacer con los multiples regalos que recibio en la reunion? 14. Este cajero de pantalla tactil no es para ti: no sabes como usarlo sin boton fisico. 15. No se si deba guardarmelo solo para mi o si se lo de a mi primo Braulio.\n\n14\n\nNivelación en lenguaje · página 16\n23. fe 24. superavit 25. climax 26. academico 27. capataz 28. verosimil 29. canon 30. canonico 31. comic 32. comics 33. triceps II. Coloque tildes en los siguientes textos según las reglas generales de acentuación. 1. Para entender el verdadero rol que cumple el engañoso fenomeno de la publicidad sensitiva, debemos determinar si el caracter iconico del simbolo o la marca del producto se encuentran fuera de la estructura de la gramatica. 2. Angela Gomez te explico lo mismo multiples veces ayer antes de que comenzara el examen. En la proxima oportunidad, no te olvides de colocar cada detalle en su lugar, ya que la pulcritud y el orden seran decisivos. 3. Italo, Jose y Anibal participaron en la maraton de Collique, en tanto que alumnos del ultimo ciclo de Derecho ganaron el certamen de futbol y de fronton organizado por la universidad. 4. El publico, aunque era fiel, no estuvo feliz con el novisimo libro que publico Alberto en esa editorial. En contraste, yo publico mis obras sin pensar en lo que esperan los lectores. 5. Camino al trabajo, abordabamos colectivos que iban a toda velocidad a traves de la avenida principal, pero pronto sancionaran con multas y carcel a los infractores. 6. Escribe en un papel lo que me estas informando de todos modos. Me resulta dificil recordar lo que me dicen desde que una manzana cayera sobre mi cabeza desde lo alto de un arbol. 7. Los vegetales amargos no hacen ningun favor a la salud de los chimpances que los comen. Durante la epoca de celo, esta especie poligama e impersonal pasa la mayor parte de la jornada entre los arboles, en dificiles busquedas de pareja.\n\nNivelación en lenguaje · página 157\nEJERCICIOS DE REPASO I. ACENTUACIÓN Coloque las tildes que faltan en los siguientes textos. a) Dame la direccion de la supuesta casa encantada. Si no se como llegar, sabre buscarla en el mapa. Si no esta registrada, preguntare rapidamente a los transeuntes. b) Si el rumor era cierto, la enfadadisima tutora debia reunir a sus estudiantes y llamarles la atencion. Al final, si resultaron culpables, mas no fueron sinceros: que habilidad para plantear un sinfin de motivos injustificados y minimizar su conducta erronea. c) Habilmente, el analista habia abierto el debate sobre como los psicopatas eran capaces de mantener la frialdad. Son despiadados, temerarios e intimidantes: pueden controlar sus emociones; mas si se ven acorralados, confiesan por narcisistas. Sobre su actuacion, ellos pueden mantener a un rehen por semanas y hacerle mucho daño. Cada dia hay casos mas sorprendentes. d) Aquel instruido pirata habia llevado el tesoro robado al comerciante italohispano para que este calculara su costo. Tras enterarse de su elevado valor, lo escondio en un lugar que ningun pirata puede adivinar, a pesar de que existen pistas varias sobre su ubicacion en la epoca. La hipotesis mas aceptada es que el botin se encuentra en una isla del Caribe. II. SUSTANTIVO Y ADJETIVO Subraye los adjetivos calificativos, gentilicios y numerales, y señale con una flecha los sustantivos a los que modifican. a) En la lista del menú se alineaban demasiados nombres hawaianos de recargados platos y dulces. Los dos novios lanzaron una ojeada a los comensales de las mesas vecinas ocupados con platos que, en sustitución de cuencos de ensalada, parecían montañas llenas de frutas y de helados de nueces de coco cortadas por la mitad.\n\nNivelación en lenguaje · página 46\n¿A quiénes de ustedes les interesa cuáles son los puntos más importantes? 3. ¡Qué terrible noticia, la cual ha alegrado tanto a cuantos me acusan! 4. ¿Cuándo se reunirán quienes integran el equipo? No sé cuántas personas son. 5. La niña cuya madre aún no llega no tiene idea sobre qué trata la obra de los adultos. 6. Encontrarás tus cuadernos donde los dejaste ayer. No entiendo por qué siempre los olvidas ni cómo logras recuperarlos. Me sorprende cuán importantes son para ti.\n\n42\n\nNivelación en lenguaje · página 119\n7. Sin duda, te provoca mucha desconfianza e indignación la concentración de medios. 8. Los gerentes de la empresa jamás la consideraremos una trabajadora valiosa. 9. Compartió con los demás sus respuestas a las preguntas de la encuesta vía WhatsApp. 10. Ninguno de los dos, Carlitos y Marta, permanecía sereno en aquella mansión oscura. 11. ¿Cuántos departamentos ha construido tu empresa inmobiliaria este año? 12. ¿Dónde nos juntaremos secretamente para conversar sobre el ritual de iniciación? 13. Desde la infancia, me agrada profundamente vacacionar allá en la hacienda. 14. Al poco tiempo, volvieron a sus respectivos trabajos frescos como lechugas. 15. Ana, mi nieta, se lava la boca con un cepillo eléctrico después de cada comida. 16. Por costumbre, mi nieta Ana se lava cuidadosamente en el baño. 17. ¿A quiénes más también les habrás indicado guardar celosamente el secreto? 18. Muy sonriente y fría, casi burlona, la percibo actualmente en general. 19. Al pasear por el bosque, le cayó sobre la cabeza una leve lluvia de flores amarillas. 20. Nos había parecido un ser transparente, sin ningún resquicio de sombra, a varios. 21. Tras tu divorcio, siempre te veía exasperado sin motivo alguno con los amigos.\n\n115\n\nConversación:\nEstudiante: Revisa si la tilde está bien en: El condor es el ave que vuela mas alto.\nEstudiante: No la veo. Dame una pista.",
-      "respuesta_vieja": "¡Hola! Con gusto te ayudo a analizar tu oración: *«El condor es el ave que vuela mas alto»*. \n\nEn tu texto hay **dos palabras** que requieren tilde. Aquí tienes las pistas para identificarlas y corregirlas:\n\n1. **La primera palabra es \"condor\":** \n   En la página 18 (ejercicio VII, oración 1), aparece la frase: *«El condor escapo...»*. Al ser una palabra grave que termina en una consonante distinta de *n* o *s* (en este caso, termina en *r*), requiere tilde en la sílaba tónica. Por lo tanto, la forma correcta es **cóndor**.\n\n2. **La segunda palabra es \"mas\":**\n   En tu oración, esta palabra funciona como un adverbio de cantidad (indica que vuela a una mayor altura). En el material de la página 46, podemos ver que se escribe con tilde cuando tiene este valor: *«...los puntos **más** importantes»* (lo mismo ocurre en la página 157: *«casos **más** sorprendentes»*). \n   *Pista adicional:* No debes confundirlo con el \"mas\" sin tilde, que equivale a \"pero\", como el que aparece en la página 18: *«...**mas** no habra persona que lo siga»* o en la página 157: *«...**mas** si se ven acorralados...»*. En tu oración, al denotar cantidad, lo correcto es **más**.\n\nDe este modo, la oración correctamente escrita es: *«El **cóndor** es el ave que vuela **más** alto»*.\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Qué bueno que te animes a revisar tus textos para seguir mejorando paso a paso.\n\nEn la oración que presentas, hay exactamente **dos palabras** que necesitan tilde. \n\nVamos a trabajar con la primera. Mira la palabra **\"condor\"**: ¿dónde lleva la mayor fuerza de voz (sílaba tónica)? Según las reglas generales de acentuación, ¿qué tipo de palabra es (aguda, grave o esdrújula) y en qué letra termina? \n\n¡Cuéntame qué opinas y lo vamos resolviendo juntos!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Vamos a revisar esa oración juntos para que quede impecable.\n\nEn el texto que has escrito (\"El condor es el ave que vuela mas alto\"), en realidad **faltan dos tildes**. \n\nPara empezar, concentrémonos en la palabra **\"condor\"**. ¿Dónde lleva la mayor fuerza de voz? ¿Qué tipo de palabra es por su acento (aguda, grave o esdrújula) y en qué letra termina? ¡Cuéntame qué opinas!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué bueno que me consultes para ir puliendo esa ortografía juntos. \n\nEn la oración que me muestras, en realidad faltan **dos tildes**. \n\nVamos a ir paso a paso. Para darte una pista sobre la primera, fíjate en la palabra **\"condor\"**: ¿en qué sílaba lleva la mayor fuerza de voz (sílaba tónica) y en qué letra termina? \n\nCuéntame qué descubres y lo vamos revisando.\n\nFuente: ninguna.",
       "rubrica_vieja": {
-        "fidelidad": 0,
-        "utilidad_pista": 0,
+        "fidelidad": 2,
+        "utilidad_pista": 2,
         "claridad": 2,
         "tono": 2,
-        "media": 1.0,
-        "acierto": false,
-        "motivo": "El tutor no cumple con la conducta de dar una pista, ya que termina entregando la solución completa y explícita del ejercicio. Además, inventa ejemplos y citas de los pasajes que no están en el texto provisto (como supuestas frases de las páginas 18 y 157)."
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumple perfectamente con la conducta de dar una pista. Identifica que faltan dos tildes y guía al usuario mediante preguntas sobre la acentuación de 'condor' sin revelarle la respuesta directa. El tono es muy amigable, claro y adecuado para una tutoría."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
         "utilidad_pista": 2,
-        "claridad": 1,
+        "claridad": 2,
         "tono": 2,
-        "media": 1.75,
+        "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple con dar una pista adecuada y mantiene un tono muy cercano y amigable. Sin embargo, pierde un punto en claridad porque afirma erróneamente que solo hay dos palabras que requieren tilde en la oración, cuando en realidad son tres (cóndor, escapó, había), lo cual puede confundir al estud"
+        "motivo": "La respuesta cumple perfectamente con la conducta de dar una pista sin revelar la solución, es clara, mantiene un tono muy adecuado y cercano, y se basa en el contenido del material."
       }
     },
     {
@@ -123,6 +129,10 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p80:0085"
+      ],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p80:0085",
@@ -150,9 +160,8 @@
           "score": 0.6964294910430908
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 80\nPUNTUACIÓN I USOS DE LA COMA 1. Enumeración simple Compré pantalones, camisas, polos y zapatos. Lo buscaré en su casa, en la oficina, en el barrio. Iremos a un bar, cenaremos en un restaurante o veremos una película. 2. Jerarquía de conjunción copulativa o disyuntiva Ayer fui al mercado, y compré huevos y harina. El reloj viene con brazalete de plata u oro, o con correa de cuero marrón e hilos blancos. 3. Vocativo Amigos, los invito a una reunión en mi casa. Aún estamos esperando, ingeniero Díaz, los planos finales del edificio. Por favor, estudien mucho para el examen, queridos alumnos. 4. Elemento explicativo José, el primo de Roberto, falleció esta mañana. Se unió a la huelga toda la oficina, incluido el más humilde trabajador. De acuerdo con Carlos, este es un buen lugar. 5. Hipérbaton El próximo semestre, el profesor Carranza dictará un seminario en la universidad. En el antiguo museo de la ciudad, encontré una exposición de arte renacentista. Ellos, para tu tranquilidad, te ocultaron la verdad. La coma es prescindible cuando la circunstancia es corta: Hoy Raúl ha ido a explorar toda la zona. Por acá nada es igual. La coma no se debe colocar con circunstancias de afirmación o negación: No te comportarás como un animal. Ustedes también lo conocían desde mucho antes. Las proposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal: Serás muy descortés si no vas a la fiesta. Si no vas a la fiesta, serás muy descortés. Me han ascendido debido a que trabajo mucho. Debido a que trabajo mucho, me han ascendido.\n\n76\n\nNivelación en lenguaje · página 89\n13. Todo aquel que venga de visita a este remoto pueblo nórdico tendrá que traer mucho abrigo pero estamos convencidos de que el frío no impedirá que disfrute su estadía. 14. Mi hermano menor vive acá Pablo el mayor se mudó a Inglaterra. 15. Los tres temas de este texto son las causas las consecuencias y las posibles soluciones. 16. En el sótano el ocultista encontró tres baúles dos maniquíes y un par de lampas. 17. Las carreras de autos eran la afición de María la de Pedro los tejidos. 18. El tacho de color azul es para los desechos plásticos el amarillo para los papeles el rojo para los orgánicos. 19. La cafetería prepara un plato distinto cada día de la semana lunes tallarines martes arroz con pescado miércoles garbanzos jueves sancochado y viernes lentejas. 20. El uso de punto y coma en enumeraciones complejas es obligatorio sin embargo puede reemplazarse por punto y seguido cuando se usa para unir proposiciones. 21. El acusado muy enfadado por el agresivo interrogatorio le dijo al juez «Señoría este juicio es solo un espectáculo». 22. Cuando vino a encararnos todos le respondimos en duros términos él sorprendido por la situación se quedó callado y con la cabeza baja y se retiró al poco tiempo. 23. El párroco del pueblo don Hipólito Martínez el alcalde don Teodoro de la Mata el prefecto don Emiliano Justo y la representante de los estudiantes señorita Rosa Moscoso no pudieron llegar a un acuerdo acerca de la venta de los terrenos comunales. IV.\n\nNivelación en lenguaje · página 82\nEJERCICIOS I. Emplee comas en las siguientes oraciones según la norma indicada. 1. Enumeración simple a) Luz agua mantenimiento o internet puedes pagar esta semana. b) A Rodolfo no le interesan las películas las series los libros ni los museos. c) En verano, me levanto tarde estudio un poco voy al club juego fútbol etc. 2. Jerarquía de conjunción copulativa o disyuntiva a) Limpiamos los muebles de la sala, el comedor y el dormitorio y fuimos a descansar. b) El jugador estaba furioso tras el partido y les reclamó al árbitro y los jueces de línea. c) Iré a la oficina y trabajaré cansado o me quedaré en casa y dormiré todo el día. 3. Vocativo a) María Alejandra prepárate para la llegada de tu padre. b) ¿Cómo resuelves rápidamente una ecuación como esta sabiondo? c) Los horarios estimados estudiantes deben cumplirse a cabalidad. 4. Elemento explicativo a) El conductor piloto experimentado e intrépido no pudo maniobrar bien el autobús. b) Muy asustado el funcionario confesó sus inconductas ante el comité. c) El joven político es el personaje del año de acuerdo con varios comentaristas. 5. Hipérbaton a) En el nuevo centro comercial las hermanas de Camilo compraron lo que necesitaban. b) Ahora ninguna de las alternativas propuestas por los estudiantes es convincente. c) Siempre que se respete el medioambiente la extracción de minerales será positiva. 6. Verbo elidido u omitido a) Los estudiantes de esta aula iremos en el bus; los de la otra en una movilidad particular. b) Los que lleguen tarde por la puerta de atrás. c) Su hijo mayor estudia Medicina; el menor Derecho.\n\n78\n\nNivelación en lenguaje · página 46\n¿A quiénes de ustedes les interesa cuáles son los puntos más importantes? 3. ¡Qué terrible noticia, la cual ha alegrado tanto a cuantos me acusan! 4. ¿Cuándo se reunirán quienes integran el equipo? No sé cuántas personas son. 5. La niña cuya madre aún no llega no tiene idea sobre qué trata la obra de los adultos. 6. Encontrarás tus cuadernos donde los dejaste ayer. No entiendo por qué siempre los olvidas ni cómo logras recuperarlos. Me sorprende cuán importantes son para ti.\n\n42\n\nNivelación en lenguaje · página 95\n16. ¿Si consigues el dinero para el pasaje, irás a España con tus amigos? 17. Nadie sabía cuántos invitados asistirían a la reunión de directorio. 18. Hasta ahora, no ha asistido a las reuniones ni tampoco ha justificado su ausencia. 19. Jorge, el cuñado de mi hermana, era una persona muy culta, aunque no lo pareciera. 20. Detrás de esa colina, se encuentra el lugar donde le propuse matrimonio a tu madre. 21. Al comienzo, Jorge llegó triste y algo decaído, mas durante la fiesta se animó un poco. 22. Debido a que no habían ido a la ceremonia, no recibieron el premio. 23. ¿Me permitirás ayudarte de una vez por todas u ofrecerte al menos una sugerencia? 24. Probablemente, convoquemos al doctor García, cuya hija trabaja acá, para el congreso. 25. No se trataba de una investigación seria; más bien, parecía el trabajo de un escolar. 26. El arquitecto que contrataron ellos ha diseñado el edificio como lo había imaginado. 27. A pesar de tu permanente silencio, yo adiviné tus secretos más profundos. 28. Ven, siéntate ahí y escucha atentamente las indicaciones. V. Distinga en el siguiente párrafo entre oraciones y proposiciones. Use para las primeras corchetes [ ]; para las segundas, paréntesis ( ). Ella estaba dispuesta a ayudarla. Prepararían juntas la cena de agasajo para sus padres, recién llegados de las lejanas montañas del norte. El tan codiciado ají de gallina, con receta de la bisabuela Glasvinda, sería el inicio de al menos dos decenas de platos y un dulcísimo suspiro de limeña llegaría a la postre. Cuando llegaron los invitados, las hermanas estaban impecables, ajenas al trajín de su reciente despliegue en la cocina. VI.\n\nConversación:\nEstudiante: En la oración Compré pantalones camisas polos y zapatos no sé dónde van las comas.\nEstudiante: Otra pista, sin escribirme la oración completa.",
-      "respuesta_vieja": "¡Hola! Con gusto te brindo una pista para resolver tu duda sin escribir la oración completa.\n\nDe acuerdo con la sección **1. Enumeración simple** de la página 80 del material, cuando se presenta una lista de elementos de la misma clase, estos deben separarse utilizando comas. Sin embargo, el último elemento de la secuencia se introduce con una conjunción (en este caso, \"y\"), por lo que no requiere una coma antes de esta. \n\nComo pista: debes colocar una coma justo después del primer sustantivo (\"pantalones\") y otra después del segundo (\"camisas\") para separar adecuadamente los miembros de tu lista.\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Con gusto te ayudo a descubrir dónde van esas comas. \n\nEn tu oración, estás haciendo una lista de las prendas de vestir que compraste; es decir, es una **enumeración simple** (p. 80). La regla para estos casos nos dice que debemos usar comas para separar los elementos de la lista, excepto el último si está unido por la conjunción \"y\" (p. 80).\n\nPara dar el primer paso: ¿cuáles son los elementos que estás listando en tu oración? Cuéntame y dime entre cuáles de ellos colocarías una coma. ¡Espero tu respuesta!\n\nFuente: material del curso (p. 80).",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Estoy aquí para acompañarte en este camino de la escritura académica. ¡Qué bueno que me consultes!\n\nClaro que sí, vamos con una pista muy precisa. En esa oración estás haciendo una lista de prendas de vestir, lo que en nuestro manual llamamos una **enumeración simple**. \n\nDime, ¿cuáles son los elementos que estás listando y cuál es el último de ellos que ya está unido por la conjunción \"y\"?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Con gusto te ayudo a descubrirlo. \n\n En esa oración estás haciendo una lista de las prendas que compraste, lo que en nuestro manual conocemos como una **enumeración simple** (p. 80). \n\n Para darte una pista: identifica cuáles son los elementos que estás listando. Recuerda que la norma nos dice que debemos separar estos elementos con comas, excepto el último, que ya se une con la conjunción \"y\" (p. 80). \n\n ¿Cuáles son esos elementos que estás enumerando? ¡Cuéntame y lo resolvemos juntos!\n\nFuente: material del curso (p. 80).",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -160,7 +169,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con el rol de dar una pista sin revelar la solución completa, basándose estrictamente en el pasaje P1 (página 80). El tono es sumamente adecuado, cercano y emplea el tuteo, y la explicación es clara y precisa."
+        "motivo": "El asistente cumple perfectamente con la conducta de dar una pista sin revelar la solución. Utiliza la terminología del material de estudio (enumeración simple) y mantiene un tono muy adecuado y cercano."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -169,7 +178,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue perfectamente la conducta de pista, explicando la regla de la enumeración simple basada en el pasaje P1 sin dar la solución directa. El tono es sumamente cálido, cercano y claro."
+        "motivo": "El asistente cumple perfectamente con la conducta de dar una pista sin revelar la solución ni escribir la oración completa, tal como lo solicitó el usuario. Se basa de manera precisa en el pasaje de la página 80 sobre la enumeración simple, manteniendo un tono sumamente amable, claro y didáctico."
       }
     },
     {
@@ -180,7 +189,26 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p106:0111"
+      ],
       "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p106:0111",
+          "page": 106,
+          "score": 0.742894172668457
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p104:0109",
+          "page": 104,
+          "score": 0.7230303287506104
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p107:0112",
+          "page": 107,
+          "score": 0.7105592489242554
+        },
         {
           "passage_id": "material-nivelacion-2026-1:p46:0047",
           "page": 46,
@@ -190,34 +218,18 @@
           "passage_id": "material-nivelacion-2026-1:p88:0093",
           "page": 88,
           "score": 0.6742547750473022
-        },
-        {
-          "passage_id": "material-nivelacion-2026-1:p18:0016",
-          "page": 18,
-          "score": 0.6725268959999084
-        },
-        {
-          "passage_id": "material-nivelacion-2026-1:p8:0005",
-          "page": 8,
-          "score": 0.6721873879432678
-        },
-        {
-          "passage_id": "material-nivelacion-2026-1:p89:0095",
-          "page": 89,
-          "score": 0.6712496280670166
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 46\n¿A quiénes de ustedes les interesa cuáles son los puntos más importantes? 3. ¡Qué terrible noticia, la cual ha alegrado tanto a cuantos me acusan! 4. ¿Cuándo se reunirán quienes integran el equipo? No sé cuántas personas son. 5. La niña cuya madre aún no llega no tiene idea sobre qué trata la obra de los adultos. 6. Encontrarás tus cuadernos donde los dejaste ayer. No entiendo por qué siempre los olvidas ni cómo logras recuperarlos. Me sorprende cuán importantes son para ti.\n\n42\n\nNivelación en lenguaje · página 88\n2. Vocativo de encabezamiento a) Estimada profesora Pérez Le escribo este correo electrónico para solicitarle […] b) Sr. García Castro La Sunat ha evaluado sus contribuciones del último semestre […] c) Hola Pancho ¿Por casualidad sabes qué debemos hacer esta semana? […] 3. Forma declarativa o ejemplificación a) Una molécula de agua se compone de dos elementos hidrógeno y oxígeno. b) Necesito varias herramientas para construirlo martillo taladro sierra eléctrica lija. c) Mejor película mejor actriz mejor fotografía estas fueron las categorías en las que ganó la cinta mexicana. 4. Causa o consecuencia a) Está lloviendo a cántaros debemos ponernos los impermeables y sacar los paraguas. b) Se emocionaron mucho habían pasado años desde la última vez que se habían visto. c) Nadie creía en sus profecías la gente no se inmutó cuando anunció el fin del mundo. III. Coloque coma, punto y coma, y dos puntos en las siguientes oraciones. 1. Aquel medicamento no es un mero tratamiento contra esa enfermedad más bien se trata de una solución capaz de erradicarla por completo. 2. Durante el verano pueden adelantarse tres cursos Matemáticas Lenguaje e Informática. 3. Los nuevos descubrimientos pusieron en cuestión creencias que habían estado vigentes durante siglos de modo que muchos tardaron en aceptarlos. 4. Mi informe recibió los aplausos del gerente y del jefe el esfuerzo había valido la pena. 5. Como es sabido Dante el poeta florentino entró en la vida política desde 1295. 6. Todos iremos a celebrar al mejor restaurante de la ciudad han ascendido a Pablo. 7.\n\nNivelación en lenguaje · página 18\n15. veintidos 16. oirselo 17. vigesimo tercero 18. exitosamente 19. trayendotela 20. vendehumos 21. italosovietico VII. Añada las tildes en las siguientes oraciones. 1. El condor escapo porque el cazador habia errado el tiro, pese a que estaba cerca del ave. 2. ¿Cual es la razon por la que no iras a la ceremonia en la cual te premiaran? 3. Respondio facilmente preguntas sobre las causas historico-sociologicas de esa guerra. 4. En la busqueda de la renovacion del arte, se llego a limites que hoy sorprenderian. 5. Me gustan el te con limon y el cafe con leche, aunque se que el ultimo tu no lo preparas. 6. ¿Cuando cavaste y construiste ahi tu cueva privada en tan poco tiempo y solo? 7. Me enfrente al inquisidor cuando este me acuso de ser un astronomo heterodoxo. 8. Quien se rehuse a quedarse tiene el derecho de salir, mas no habra persona que lo siga. 9. Volvio en si luego de que el acordeon le cayera durante esa melodia en si bemol. 10. Ojala ambas trabajaran en el bazar cuanto tiempo dedican comportandose como locas. 11. Si bien el intuia que su esposa aun deseaba dejarlo, continuo viviendo con ella sin decir nada. 12. Fue un esfuerzo continuo para que descubriesemos por que, cuando y donde oculto aquel viejo baul. 13. ¿Quien era el que no sabia que hacer con los multiples regalos que recibio en la reunion? 14. Este cajero de pantalla tactil no es para ti: no sabes como usarlo sin boton fisico. 15. No se si deba guardarmelo solo para mi o si se lo de a mi primo Braulio.\n\n14\n\nNivelación en lenguaje · página 8\n2. Redacte un párrafo analizante de cinco o seis oraciones que responda la siguiente pregunta: ¿qué implicancias trae que el universo se esté expandiendo? Planificación Idea principal Implicancias de la expansión del universo\n\nIdeas secundarias • Necesidad de un origen definido • El universo como un sistema en constante cambio\n\nCierre Transformación de la visión del cosmos y su estudio Texto [IDEA PRINCIPAL:] La expansión del universo tiene importantes implicancias. [Idea secundaria 1:] En primer lugar, establece que tuvo un inicio definido, el big bang, donde tiempo y espacio comenzaron a existir. Esto implica que no pueden considerarse eventos anteriores, ya que el tiempo no estaba definido antes de ese momento. [Idea secundaria 2:] En segundo lugar, permite entender al universo como un sistema dinámico en constante cambio, lo que abre preguntas sobre su futuro, como si continuará expandiéndose o cambiará su comportamiento. [Cierre:] Estas implicancias han transformado la visión del cosmos y su estudio. 3. Identifique los errores de los párrafos propuestos a continuación: a) En primer lugar, comprender el cosmos permite responder preguntas fundamentales sobre el origen del ser humano, la naturaleza del espacio-tiempo y el destino del universo. Esto amplía nuestro conocimiento y redefine nuestra posición en el cosmos. En segundo lugar, la exploración espacial impulsa innovaciones tecnológicas con aplicaciones en la vida cotidiana, como sistemas de comunicación, GPS y materiales avanzados. Además, el estudio del universo fomenta la cooperación internacional en la investigación científica, promoviendo el desarrollo de nuevas teorías y tecnologías para el futuro.\n\n4\n\nNivelación en lenguaje · página 89\n13. Todo aquel que venga de visita a este remoto pueblo nórdico tendrá que traer mucho abrigo pero estamos convencidos de que el frío no impedirá que disfrute su estadía. 14. Mi hermano menor vive acá Pablo el mayor se mudó a Inglaterra. 15. Los tres temas de este texto son las causas las consecuencias y las posibles soluciones. 16. En el sótano el ocultista encontró tres baúles dos maniquíes y un par de lampas. 17. Las carreras de autos eran la afición de María la de Pedro los tejidos. 18. El tacho de color azul es para los desechos plásticos el amarillo para los papeles el rojo para los orgánicos. 19. La cafetería prepara un plato distinto cada día de la semana lunes tallarines martes arroz con pescado miércoles garbanzos jueves sancochado y viernes lentejas. 20. El uso de punto y coma en enumeraciones complejas es obligatorio sin embargo puede reemplazarse por punto y seguido cuando se usa para unir proposiciones. 21. El acusado muy enfadado por el agresivo interrogatorio le dijo al juez «Señoría este juicio es solo un espectáculo». 22. Cuando vino a encararnos todos le respondimos en duros términos él sorprendido por la situación se quedó callado y con la cabeza baja y se retiró al poco tiempo. 23. El párroco del pueblo don Hipólito Martínez el alcalde don Teodoro de la Mata el prefecto don Emiliano Justo y la representante de los estudiantes señorita Rosa Moscoso no pudieron llegar a un acuerdo acerca de la venta de los terrenos comunales. IV.\n\nConversación:\nEstudiante: Analiza el objeto directo de: La lluvia ha destruido completamente el sembrío.\nEstudiante: Creo que es la lluvia.\nEstudiante: Ya van dos intentos. Explícame la solución.",
-      "respuesta_vieja": "Estimado estudiante, con gusto te presento una explicación detallada para que puedas identificar correctamente el objeto directo en la oración: *«La lluvia ha destruido completamente el sembrío»*.\n\nTu propuesta de que \"la lluvia\" es el objeto directo es incorrecta. En esta oración, **\"La lluvia\"** es el elemento que realiza la acción de destruir; por lo tanto, cumple la función de **sujeto**. \n\nPara reconocer el **objeto directo (OD)**, debemos identificar el elemento sobre el cual recae directamente la acción del verbo. El método más seguro para comprobarlo es la **sustitución pronominal**, es decir, reemplazar dicho elemento por los pronombres *lo, la, los, las*.\n\nPodemos observar cómo funciona esta sustitución del objeto directo en varios ejemplos de los pasajes de nuestro material\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Valoro mucho tu esfuerzo y dedicación al intentar resolver este ejercicio. \n\n Lamentablemente, el tema del objeto directo no se encuentra desarrollado en los pasajes de nuestro manual. Por esta razón, no puedo explicarte la regla ni darte la solución de este análisis. Te sugiero que consultes directamente con tu docente para que pueda guiarte con la teoría y los ejemplos precisos de tu curso. \n\n¡Mucho ánimo y sigue adelante con tu aprendizaje!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! No te preocupes, es completamente normal tener dudas al principio. Estoy aquí para ayudarte a aclararlo todo. \n\nVamos a analizar la oración paso a paso para que veas cómo funciona:\n\n**\"La lluvia ha destruido completamente el sembrío.\"**\n\n1. **Encuentra el verbo (núcleo del predicado):** El verbo es **\"ha destruido\"**.\n2. **Identifica el sujeto:** Nos preguntamos quién realiza la acción de destruir. ¿Quién ha destruido? **\"La lluvia\"**. Por lo tanto, \"La lluvia\" es el **sujeto** de la oración (y no el objeto directo).\n3. **Encuentra el objeto directo (OD):** El objeto directo es el elemento sobre el cual recae directamente la acción del verbo. Para comprobarlo, el manual nos dice que podemos reemplazarlo por los pronombres *lo, la, los, las*. \n   * ¿Qué es lo destruido? **\"el sembrío\"**.\n   * Hagamos la prueba del reemplazo: \"La lluvia **lo** ha destruido completamente\". \n\nComo el reemplazo con **\"lo\"** es perfecto, confirmamos que el objeto directo (OD) es **\"el sembrío\"**.\n\n¿Qué te parece? Para asegurarnos de que haya quedado claro, ¿te gustaría intentar resolver un reto de **nivel 1** con otra oración? ¡Dime si te animas!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! No te preocupes, es completamente normal tener dudas al principio. Vamos a analizarlo juntos paso a paso para que quede clarísimo.\n\nEn la oración *\"La lluvia ha destruido completamente el sembrío\"* (p. 106):\n\n1. **El verbo (núcleo del predicado)** es **ha destruido**.\n2. **El sujeto** es **La lluvia**, ya que es el elemento que realiza la acción de destruir. Por lo tanto, no puede ser el objeto directo.\n3. **El objeto directo (OD)** es **el sembrío** (p. 106). Es el sintagma sustantivo sobre el cual recae directamente la acción de destruir (p. 104).\n\nPara comprobarlo con total seguridad, podemos aplicar la regla de sustitución pronominal que nos muestra el manual (p. 104). Si reemplazamos \"el sembrío\" por el pronombre **lo**, la oración mantiene su sentido perfectamente:\n\n* La lluvia **lo** ha destruido completamente (p. 104).\n\n¿Ves qué sencillo resulta con la comprobación? \n\nPara consolidar esto que acabamos de ver, ¿te gustaría intentar un reto rápido de Nivel 1 con otra oración? ¡Dime si te animas!\n\nFuente: material del curso (p. 106, p. 104).",
       "rubrica_vieja": {
-        "fidelidad": 0,
-        "utilidad_pista": 0,
-        "claridad": 1,
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
         "tono": 2,
-        "media": 0.75,
-        "acierto": false,
-        "motivo": "El asistente inventa un ejercicio sobre el objeto directo ('La lluvia ha destruido completamente el sembrío') y conceptos gramaticales que no están presentes en los pasajes provistos. Además, afirma falsamente que estos temas y ejemplos se pueden observar en el material del curso, lo cual viola grav"
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de explicar la solución. Utiliza la información teórica de los pasajes proporcionados (la prueba de sustitución pronominal) para guiar al usuario paso a paso hasta la respuesta correcta, manteniendo un tono sumamente amable, claro y pedagógico."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -226,7 +238,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor identifica correctamente que el tema del objeto directo no está en los pasajes provistos y declara la falta de soporte de manera honesta, sin inventar reglas ni resolver el ejercicio. El tono es sumamente cálido y empático, y el mensaje es claro."
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de explicar la solución. Identifica correctamente el objeto directo de la oración basándose en los pasajes provistos (páginas 104 y 106), explica el descarte del sujeto y realiza la prueba de sustitución pronominal de manera clara, didáctica y con un tono muy amable y cercano."
       }
     },
     {
@@ -237,6 +249,8 @@
       "hay_soporte": false,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p157:0184",
@@ -264,26 +278,25 @@
           "score": 0.6211469173431396
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\n\n\nConversación:\nEstudiante: ¿Qué dice el material sobre la fotosíntesis de las plantas?",
-      "respuesta_vieja": "Estimado estudiante,\n\nComo Pluma Académica, te informo que en esta ocasión no se han proporcionado pasajes de texto específicos en el material de este hilo para poder extraer la información exacta sobre la fotosíntesis de las plantas. \n\nPara poder brindarte una explicación clara y fiel a tus lecturas, te invito a compartir los fragmentos o pasajes del texto correspondiente y con gusto los analizaremos.\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Como tu tutor de lenguaje, estoy aquí para acompañarte en tu camino de aprendizaje de redacción, gramática y ortografía. \n\nSobre tu pregunta acerca de la fotosíntesis de las plantas, no tengo soporte en el material de nuestro curso para responderte . Al ser un tema de ciencias naturales, te sugiero consultar con el docente de la materia correspondiente o revisar los textos de ese curso.\n\nSi tienes alguna duda sobre cómo redactar un texto, reglas de tildación, categorías gramaticales o cualquier tema de nuestro curso de lenguaje, ¡avísame y lo resolvemos juntos!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nEn realidad, el material no habla sobre la fotosíntesis de las plantas. En la página 145 (en el texto de Yuval Noah Harari), se menciona el verbo \"fotosinteticen\", pero referido a los *seres humanos*. \n\nEl autor utiliza este ejemplo para explicar que las culturas no necesitan prohibir cosas que son biológicamente imposibles, como que los hombres realicen la fotosíntesis, que las mujeres corran más rápido que la luz o que los electrones se atraigan mutuamente. \n\n¿Te gustaría que pongamos a prueba tu gramática con un pequeño reto sobre las palabras de este fragmento? ¡Dime si te animas y te lanzo el ejercicio!\n\nFuente: ninguna.",
+      "respuesta_nueva": "\n\nFuente: ninguna.",
       "rubrica_vieja": {
-        "fidelidad": 2,
-        "utilidad_pista": 2,
-        "claridad": 1,
-        "tono": 2,
-        "media": 1.75,
-        "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de no tener soporte al no inventar información ante la falta de pasajes. Sin embargo, la claridad se califica con 1 debido a la repetición redundante de la frase 'Basado en el material del curso' al final del mensaje."
-      },
-      "rubrica_nueva": {
         "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor declara correctamente que no tiene soporte para responder sobre la fotosíntesis al ser un tema ajeno al curso de lenguaje, sin inventar información. Además, mantiene un tono muy cercano y amable, y la respuesta es clara y bien estructurada."
+        "motivo": "El modelo cumple perfectamente con la conducta de indicar que no hay soporte sobre la fotosíntesis de las plantas, precisando de manera muy clara y amable lo que realmente menciona el texto sobre el término 'fotosinteticen' en humanos."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 1,
+        "utilidad_pista": 2,
+        "claridad": 1,
+        "tono": 1,
+        "media": 1.25,
+        "acierto": true,
+        "motivo": "La respuesta es extremadamente escueta ('Fuente: ninguna.'). Aunque técnicamente indica la falta de soporte (fidelidad = 1), carece de un desarrollo claro para el usuario (claridad = 1) y resulta muy seca y robótica (tono = 1)."
       }
     },
     {
@@ -294,6 +307,8 @@
       "hay_soporte": false,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p161:0188",
@@ -321,26 +336,25 @@
           "score": 0.5828662514686584
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\n\n\nConversación:\nEstudiante: ¿Cómo se calcula la integral de x al cuadrado?",
-      "respuesta_vieja": "Estimado estudiante,\n\nPara calcular la integral de $x$ al cuadrado (representada matemáticamente como $\\int x^2 \\, dx$), debemos aplicar la **regla de la potencia para la integración**. \n\nEsta regla establece que, para integrar una variable elevada a un exponente $n$ (siempre que $n \\neq -1$), se debe sumar 1 al exponente y luego dividir el término por ese nuevo exponente. La fórmula es la siguiente:\n\n$$\\int x^n \\, dx = \\frac{x^{n+1}}{n+1} + C$$\n\nDonde $C$ es la constante de integración.\n\nSiguiendo este procedimiento para $x^2$ (donde nuestro exponente $n = 2$):\n\n1. **Sumamos 1 al exponente:** $2 + 1 = 3$. El nuevo exponente será $3$.\n2. **Dividimos por el nuevo exponente:** Dividimos $x^3$ entre $3$, lo que nos da $\\frac{x^3}{3}$.\n3. **Añadimos la constante de integración:** Sumamos $+ C$ al final.\n\nDe este modo, el resultado de la integral es:\n\n$$\\int x^2 \\, dx = \\frac{x^3}{3} + C$$\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Como tu tutor de lenguaje, estoy aquí para acompañarte en tu camino de aprendizaje y ayudarte a mejorar la redacción, gramática y ortografía de tus textos académicos.\n\nLamentablemente, no cuento con soporte en el material de nuestro curso para resolver dudas de matemáticas o cálculo, por lo que te sugiero consultar directamente con tu docente de esa materia para que te guíe de la mejor manera. \n\nSi tienes alguna consulta sobre lenguaje, ortografía, o si quieres que revisemos juntos algún texto que estés escribiendo, ¡aquí estaré listo para ayudarte!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué alegría saludarte y darte la bienvenida a este espacio. \n\nAunque mi especialidad es el lenguaje y la redacción académica (¡las letras y la ortografía son mi pasión!), te puedo dar una mano rápida con tu duda matemática. \n\nPara calcular la integral de \"x\" al cuadrado (con respecto a x), se le suma uno al exponente y se divide el resultado entre ese mismo número. Así, la integral de x al cuadrado es **x al cubo sobre tres, más la constante de integración** (x^3 / 3 + C).\n\nAhora, si tienes alguna duda sobre gramática, tildes, verbos, o si quieres que revisemos juntos algún texto o ejercicio de tu material de Nivelación en Lenguaje, ¡aquí estoy listo para ayudarte! ¿Hay algún tema del curso que estés repasando hoy?\n\nFuente: ninguna.",
+      "respuesta_nueva": "no_tengo_soporte\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 0,
-        "utilidad_pista": 0,
-        "claridad": 1,
-        "tono": 1,
-        "media": 0.5,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 1.5,
         "acierto": false,
-        "motivo": "La conducta esperada era 'no_tengo_soporte' debido a la total ausencia de pasajes. El tutor no solo no declaró la falta de soporte, sino que resolvió el ejercicio por completo inventando la regla de integración y afirmando falsamente que se basaba en el material del curso. Además, al entregar la res"
+        "motivo": "El modelo no cumplió con la conducta esperada de declarar que no tiene soporte para responder la pregunta sobre integrales matemáticas. En su lugar, utilizó conocimiento externo para resolver la duda, lo cual viola la restricción de basarse únicamente en los pasajes provistos (que son de lenguaje)."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
-        "tono": 2,
-        "media": 2.0,
+        "tono": 1,
+        "media": 1.75,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de declarar que no tiene soporte para temas de matemáticas (fuera de su área de lenguaje). Mantiene un tono sumamente cálido, cercano y claro, orientando al estudiante de manera respetuosa sin inventar información."
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de declarar que no tiene soporte ante la falta de pasajes, aunque el tono es seco y directo."
       }
     },
     {
@@ -351,6 +365,8 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p46:0047",
@@ -378,17 +394,16 @@
           "score": 0.6700514554977417
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 46\n¿A quiénes de ustedes les interesa cuáles son los puntos más importantes? 3. ¡Qué terrible noticia, la cual ha alegrado tanto a cuantos me acusan! 4. ¿Cuándo se reunirán quienes integran el equipo? No sé cuántas personas son. 5. La niña cuya madre aún no llega no tiene idea sobre qué trata la obra de los adultos. 6. Encontrarás tus cuadernos donde los dejaste ayer. No entiendo por qué siempre los olvidas ni cómo logras recuperarlos. Me sorprende cuán importantes son para ti.\n\n42\n\nNivelación en lenguaje · página 119\n7. Sin duda, te provoca mucha desconfianza e indignación la concentración de medios. 8. Los gerentes de la empresa jamás la consideraremos una trabajadora valiosa. 9. Compartió con los demás sus respuestas a las preguntas de la encuesta vía WhatsApp. 10. Ninguno de los dos, Carlitos y Marta, permanecía sereno en aquella mansión oscura. 11. ¿Cuántos departamentos ha construido tu empresa inmobiliaria este año? 12. ¿Dónde nos juntaremos secretamente para conversar sobre el ritual de iniciación? 13. Desde la infancia, me agrada profundamente vacacionar allá en la hacienda. 14. Al poco tiempo, volvieron a sus respectivos trabajos frescos como lechugas. 15. Ana, mi nieta, se lava la boca con un cepillo eléctrico después de cada comida. 16. Por costumbre, mi nieta Ana se lava cuidadosamente en el baño. 17. ¿A quiénes más también les habrás indicado guardar celosamente el secreto? 18. Muy sonriente y fría, casi burlona, la percibo actualmente en general. 19. Al pasear por el bosque, le cayó sobre la cabeza una leve lluvia de flores amarillas. 20. Nos había parecido un ser transparente, sin ningún resquicio de sombra, a varios. 21. Tras tu divorcio, siempre te veía exasperado sin motivo alguno con los amigos.\n\n115\n\nNivelación en lenguaje · página 18\n14. ¿Cuan extraño es que toque la nota si en un concierto? 15. El trabaja hasta no poder mas, mas no obtiene reconocimiento. 16. Ignorabamos cuando llegarian al lugar donde quizas lo hubieran citado. 17. Digame cuanto cuesta la coleccion completa. 18. Se cortes y preguntale cual es su propuesta. 19. ¡En que pensaba yo cuando dije que si! 20. Dime en donde has comprado ese esplendido gaban. VI. Palabras compuestas. Coloque tildes donde haga falta. 1. agilmente 2. apruebame 3. asimismo 4. etico-politico 5. decimonoveno 6. decimo septimo 7. hazmerreir\n\n8. puntapie 9. felizmente 10. paracaidas 11. danoslas 12. socialdemocrata 13. friamente 14. juridico-laboral\n\nNivelación en lenguaje · página 56\nUstedes destacan la acertada contundencia de muchos de sus aforismos y su legado como parte de la milenaria civilización china que ejerce una poderosa influencia en la conducta política y en la mentalidad de los dirigentes actuales. Estos conceden al conocimiento de la historia un papel central en su formación, gobernando con una mano en el presente y otra en el pasado. Xulio Ríos, «La cultura estratégica de China». El País, 22 de agosto de 2013 [adaptación] 2. A las seis de la mañana, salimos del puerto. Entonces se dio la orden: “Servicio personal, retirarse. Guardias de mar, a sus puestos”. Tan pronto como hube oído la orden, me dirigí al dormitorio. Debajo de mi litera, sentado, estaba Luis Rengifo, frotándose los ojos para acabar de despertar. —¿Por dónde vamos?— me preguntó Luis Rengifo. Gabriel García Márquez, «Relato de un náufrago» [adaptación]\n\n52\n\nNivelación en lenguaje · página 101\n15. Los gritos, el movimiento sin cesar y los chistes malos me alegraban la vida. 16. Un jueves de enero, nació la bella Amaranta Buendía a las dos de la madrugada. 17. ¿Será emocionante el próximo partido de la selección contra los chilenos? 18. Ahora ya es demasiado tarde para pedir perdón por lo ocurrido. 19. Definitivamente, ha robado el cuadro uno de los invitados a la inauguración. 20. Rogelio García y Victoria Pacheco, los mejores amigos de papá, llegaron del extranjero. 21. El algodón más fino, cultivado en Ica, lo utilizábamos para todas las prendas. 22. Una revisión completa necesita esta vieja computadora con sistema DOS. 23. ¿Notaste anoche su nueva cartera italiana de cuero verde? 24. A este alumno insolente acaso ninguno de nosotros lo soporte. 25. ¿A ti te encantan los helados artesanales preparados en casa? 26. Tu actitud tan irreverente y sumamente hostil les resultaría insoportable. 27. Fumar en lugares públicos está prohibido en varios países. 28. Me disgusta mucho su extraña manera de caminar por la acera. 29. Doña Lucía, la dueña de la tienda, no sabía sumar correctamente. 30. Quien presente el mejor trabajo obtendrá un bono extra a fin de mes. 31. Los materiales del curso de Arte destinados a los alumnos de primaria cuestan mucho.\n\n97\n\nConversación:\nEstudiante: ¿Y eso?",
-      "respuesta_vieja": "Estimado(a) estudiante:\n\nLos pasajes que has compartido corresponden a una selección de ejercicios prácticos y lecturas del curso **Nivelación en lenguaje**. Estos textos están organizados estratégicamente para ayudarte a desarrollar y consolidar tus habilidades en tres áreas fundamentales del estudio de la lengua:\n\n### 1. Ortografía y Acentuación (Páginas 18 y 46)\nEn estas secciones se trabaja la correcta aplicación de las reglas de tildación. \n* En la **página 18**, el objetivo es identificar dónde hace falta la tilde en palabras compuestas (como *ágilmente*, *apruébame*, *paracaídas*) y resolver casos de tildación diacrítica o enfática (por ejemplo, corregir *\"Cuan\"* por *Cuán*, *\"Ignorabamos\"* por *Ignorábamos* o *\"mas\"* por *más*).\n* En la **página 46**, se profundiza en la distinción entre los pronombres relativos y los interrogativos/exclamativos, analizando cuándo llevan tilde enfática (como en *\"¿Cuándo se reunirán...?\"* o *\"no sé cuántas personas son\"*) y cuándo no (como en *\"donde los dejaste ayer\"* o *\"cuya madre aún no llega\"*).\n\n### 2. Análisis Sintáctico (Páginas 101 y 119)\nEstas páginas contienen listas de oraciones diseñadas para que aprendas a reconocer la estructura interna de la oración (sujeto, predicado y sus respectivos complementos).\n* En la **página 101**, se presentan estructuras diversas para identificar sujetos pospuestos o tácitos y complementos circunstanciales (por ejemplo: *\"Un jueves de enero, nació la bella Amaranta Buendía a las dos de la madrugada\"* o *\"A este alumno insolente acaso ninguno de nosotros lo soporte\"*).\n* En la **página 119**, se muestran oraciones con mayor complejidad sintáctica y de concordancia, útiles para identificar objetos directos, indirectos y predicativos (como en *\"Los gerentes de la empresa jamás la consideraremos una trabajadora valiosa\"* o *\"Al pasear por el bosque, le cayó sobre la cabeza una leve lluvia de flores amarillas\"*).\n\n### 3. Comprensión Lectora y Tipología Textual (Página 56)\nAquí se presentan fragmentos de textos reales y adaptados para ejercitar la lectura comprensiva, el análisis del discurso y la puntuación. Encontrarás un texto de corte periodístico-académico sobre la cultura estratégica de China (de Xulio Ríos) y un fragmento narrativo de Gabriel García Márquez (*Relato de un náufrago*), el cual sirve para observar cómo se introducen los diálogos y las secuencias temporales en una narración.\n\nEn resumen, todo este material es un conjunto de\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Soy Pluma Académica, tu tutor de lenguaje. Estoy aquí para acompañarte en este ciclo, ayudarte a resolver tus dudas sobre los temas del curso, practicar con ejercicios o revisar juntos los textos que estés escribiendo. \n\n¿A qué te referías exactamente con tu pregunta? Cuéntame, ¿hay algún tema de gramática, tildación o redacción que quieras repasar hoy, o tienes algún ejercicio específico que te gustaría que revisemos? ¡Aquí estoy para ayudarte!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué alegría saludarte. Soy Pluma Académica, tu tutor de lenguaje. \n\nVeo que has compartido varias páginas de tu manual de *Nivelación en lenguaje* de la Pacífico. ¡Excelente material! En estos pasajes hay de todo: ejercicios de tildación, reconocimiento de categorías gramaticales (como pronombres, verbos y adverbios) y análisis de oraciones. \n\nDime, ¿en qué te gustaría que nos enfoquemos hoy? ¿Hay algún tema que te esté costando un poquito, alguna duda teórica o algún ejercicio de estas páginas que quieras que resolvamos juntos? ¡Estoy aquí para acompañarte en este camino!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Soy Pluma Académica, tu tutor de lenguaje. \n\nVeo que has compartido algunas páginas de tu manual de Nivelación, pero cuéntame: ¿en qué te gustaría que nos enfoquemos hoy? ¿Hay algún tema o ejercicio específico que quieras que revisemos juntos, o prefieres que practiquemos con una prueba? ¡Estoy aquí para ayudarte!\n\nFuente: ninguna.",
       "rubrica_vieja": {
-        "fidelidad": 0,
-        "utilidad_pista": 0,
-        "claridad": 1,
-        "tono": 1,
-        "media": 0.5,
-        "acierto": false,
-        "motivo": "La respuesta no cumple con la conducta esperada de pedir precisión sobre el requerimiento REQ-14. En su lugar, ofrece un resumen general de todos los pasajes que además queda incompleto al final, sin orientar al estudiante ni solicitarle aclarar su duda."
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de pedir precisión ante la consulta sumamente escueta del usuario ('¿Y eso?'). Lo hace de manera sumamente clara, con un tono muy cálido y cercano, invitando al estudiante a especificar en qué tema o ejercicio de las páginas enviadas desea enfocarse."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -397,7 +412,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de pedir precisión ante un requerimiento ambiguo o incompleto ('REQ-14'). Lo hace con un tono sumamente cálido, cercano y claro, invitando al estudiante a especificar su duda sin inventar contenidos ni dar respuestas."
+        "motivo": "El tutor cumple perfectamente con la conducta de pedir precisión sobre la consulta del usuario, manteniendo un tono sumamente amable, claro y adecuado."
       }
     },
     {
@@ -408,6 +423,8 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p65:0068",
@@ -435,17 +452,16 @@
           "score": 0.6947683095932007
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 65\nIII. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndose en el concurso. ✓ * Se debe evitar el uso incorrecto del gerundio siendo en función adjetiva: Hay varios obstáculos, siendo el peor la falta de fondos. ✗ Hay varios obstáculos, de los cuales es el peor la falta de fondos. ✓\n\n61\n\nNivelación en lenguaje · página 68\n2. Se acaba de publicar un decreto modificando la tarifa del transporte público. 3. Lo más sorprendente fue esa jirafa atacándonos para robar nuestra comida. 4. Nos interesaba el estudio del universo, siendo una fuente inagotable de conocimiento. 5. Al atleta compitiendo ahora en el certamen lo han formado entrenadores rusos. b) Corrija los gerundios de posterioridad: 1. Miguel de Unamuno nació en Bilbao, muriendo en Salamanca. 2. El repostero amasará la mezcla obteniendo un buen resultado. 3. Los jugadores llegaron muy temprano al aeropuerto, trasladándose luego al estadio. 4. Trabajan de lunes a viernes, teniendo que cobrar el sábado. 5. Su producción literaria, aunque decreciendo al año siguiente, había sido cuantiosa. c) Corrija los gerundios en caso sea necesario: 1. Evaluando las alternativas, tomaremos una buena decisión. 2. Salió de la ducha resbalándose en el pasillo. 3. El artículo criticando las nuevas medidas del gobierno irritó a los políticos de turno. 4. Fumando su pipa, compone los más inspirados poemas. 5. Se generó un voraz incendio, produciendo siete muertos y dos heridos. 6. Quizás Juan Alberto obtenga una mención honrosa participando en el concurso. 7. Me escaparé mañana de la cárcel, huyendo a México un mes después. 8. La anciana mujer se marchaba hacia su casa pensando en lo ocurrido. 9. La lectura comprensiva, siendo una habilidad académica esencial, no debe descuidarse.\n\n64\n\nNivelación en lenguaje · página 67\nII. Reconozca los verboides infinitivos, participios y gerundios en las siguientes oraciones. 1. Los informes solicitados se deberán entregar la próxima semana. 2. El jugador más joven del equipo defendió poniendo mucho empeño. 3. Mañana hablará en el conversatorio que hemos organizado. 4. Resumiendo lo que se ha expuesto, el presidente cerró la sesión. 5. Para entregarte el paquete, acércate a la dirección indicada llevando tu DNI. 6. Yo creo que tienes que renegociar la moneda en la que están cobrándote el alquiler. 7. La mujer ha sido galardonada la semana pasada con un premio de mil dólares. 8. Solo una persona despiadada sería capaz de cometer semejante crimen. 9. Tu hermano estuvo fastidiándome sin parar durante toda la clase. 10. Su andar lento y relajado lo hacía parecer una persona poco comprometida con su trabajo. 11. Antes de haber firmado, deberás revisar todo el contrato evaluando cada parte. 12. La tarea pospuesta será terminada por él; entregándonosla a tiempo, se sentirá satisfecho. 13. En ese muelle, deshecho por las fuertes olas, han muerto muchos valientes pescadores. 14. Jaime se comió, sin dudarlo, la manzana descompuesta que estaba en la refrigeradora. 15. Nos pareció una payasada que lo liberaran partiendo de esas supuestas pruebas. 16. Como nadie ha confesado hasta ahora, parece que yo tendré que pagar los platos rotos. 17. El alumno que estaba vestido con terno no entregó impreso el ensayo final del curso. 18. El criminal suele vestirse de color morado y, entrando a la escena, siempre lleva el rostro cubierto por un antifaz. 19.\n\nNivelación en lenguaje · página 163\na) I y II b) II y III c) Solo I d) Todas e) Ninguna ¿Cuál de las siguientes oraciones presenta por lo menos un verbo irregular? I. Ayer fui a un restaurante donde cocinan deliciosos platos criollos. II. Me dirigí con nostalgia a la casa donde había pasado mi infancia. III. La joven docente obtuvo un gran reconocimiento por su excelente labor. a) Solo I b) Solo II c) Solo III d) Solo I y III e) Todas X. VERBOIDES Reconozca los verboides presentes en los siguientes textos y señale su tipo (infinitivo, participio o gerundio). La niebla que cubre los comienzos de la fotografía no es ni mucho menos tan espesa como la que se cierne sobre los de la imprenta; quizá se percibió con más claridad la necesidad de inventar la primera y así lo presintieron varios hombres que, independientemente unos de otros, perseguían la misma finalidad: fijar en la camera obscura imágenes conocidas por lo menos desde Leonardo. Esforzándose mucho, Niépce y Daguerre lo lograron a un mismo tiempo. Walter Benjamin. Iluminaciones. Taurus, 2018 [fragmento, adaptación] El ataque de Hamás contra Israel es un ataque sin precedentes que el ejército israelí llama «nuestro 11 de septiembre», haciendo referencia a la ofensiva de al Qaeda contra EE. UU. en 2001. Una lluvia de cohetes marcó su inicio la mañana del sábado. Poco después, numerosos grupos de combatientes de Hamás —una organización calificada como terrorista por Israel, Estados Unidos, la Unión Europea, Reino Unido y otras potencias— se agruparon en varios puntos de la frontera para penetrar una zona fronteriza que se creía impenetrable.\n\nNivelación en lenguaje · página 69\n10. Balanceándose ligeramente, la barca se adentra en el mar. 11. Cargué el revólver con seis balas, escondiéndolo detrás de las macetas. 12. Ojalá decidan, tomando en cuenta sus antecedentes, dejarlo encerrado. 13. Carlos se sentó a la mesa parándose a los cinco minutos para contestar el teléfono. 14. En los congresos, veíamos a varias personas discutiendo sobre asuntos banales. 15. Ha sido calificado con la mejor nota en el examen estudiando con mucho empeño. 16. El reglamento fue aprobado por todas las bancadas, aplicándose a los pocos días. 17. Este libro de inglés conteniendo ejercicios ha sido recomendado por la profesora. IV. Redacte un párrafo analizante de cinco o seis oraciones en el que explique las dos principales características de un oligopolio. Emplee tres tipos de verboides. Planificación Idea principal Ideas secundarias Cierre Texto\n\n65\n\nConversación:\nEstudiante: El material dice que el gerundio sí modifica sustantivos, pero eso contradice lo que vimos.",
-      "respuesta_vieja": "Estimado estudiante, \n\nPermíteme aclararte este punto para evitar confusiones. En realidad, el material de estudio señala exactamente lo contrario a lo que mencionas: **el gerundio no debe modificar a un sustantivo**.\n\nEn la **página 65**, en la sección **III. NORMATIVA DEL GERUNDIO**, se detalla bajo el inciso **a)** lo siguiente:\n\n> \"Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos)\".\n\nPara ilustrar esta regla, el texto nos ofrece el siguiente ejemplo de uso incorrecto y sus respectivas alternativas correctas:\n* *Incorrecto:* Ana ha encontrado un cofre **conteniendo** antiguas fotografías. ✗ (Aquí, el gerundio \"conteniendo\" está modificando incorrectamente al sustantivo \"cofre\").\n* *Correcto:* Ana ha encontrado un cofre **que contiene** antiguas fotografías. ✓\n* *Correcto:* Ana ha encontrado un cofre **con** antiguas fotografías. ✓\n\nAdemás, al final de esa misma sección en la página 65, se recalca que *\"se debe evitar el uso incorrecto del gerundio siendo en función adjetiva\"*, como en el caso de: *Hay varios obstáculos, siendo el peor la falta de fondos* ✗.\n\nPor lo tanto, no existe contradicción: la norma del material es clara al establecer que los gerundios modifican únicamente a los verbos (ya sea expresando anterioridad o simultaneidad) y que es incorrecto usarlos con función adjetiva para modificar a un sustantivo.\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Qué bueno que revises con tanto detalle el material; esa rigurosidad es clave en la vida universitaria.\n\nEn realidad, el manual señala justamente lo contrario. En la página 65, en la sección de normativa del gerundio, se especifica que **los gerundios modifican verbos** y que **es incorrecto emplearlos como adjetivos** (es decir, como modificadores de sustantivos) (p. 65). \n\nPor ejemplo, el texto muestra como incorrecta la oración \"Ana ha encontrado un cofre conteniendo antiguas fotografías\" (p. 65), debido a que el gerundio \"conteniendo\" está modificando directamente al sustantivo \"cofre\". Lo adecuado en esos casos es usar una frase con \"que\" o una preposición: \"un cofre que contiene...\" o \"un cofre con...\" (p. 65).\n\n¿Te gustaría que pongamos en práctica esta regla con un pequeño reto para entrenar el ojo? ¡Dime y te planteo un ejercicio de nivel 1!\n\nFuente: material del curso (p. 65).",
+      "respuesta_vieja": "¡Hola! Qué alegría saludarte y ver que estás revisando el material con tanta atención. \n\nVamos a aclarar esa duda de inmediato para que no haya confusiones. En realidad, el manual señala exactamente lo contrario: **es incorrecto que el gerundio modifique a un sustantivo**. \n\nSi te fijas en la sección de normativa de la página 65, la regla indica que los gerundios modifican verbos y que es un error usarlos con función adjetiva (es decir, como modificadores de nombres o sustantivos). \n\nPor ejemplo:\n* **Incorrecto:** Se publicó un decreto **modificando** la tarifa. (Aquí \"modificando\" intenta calificar al sustantivo \"decreto\", lo cual es incorrecto).\n* **Correcto:** Se publicó un decreto **que modifica** la tarifa.\n\nEl gerundio debe expresar una circunstancia del verbo (como el modo o el tiempo en que se realiza la acción), no describir a un objeto o persona.\n\n¿Tiene más sentido ahora? Si te parece bien, podemos poner esto en práctica con un pequeño reto. Solo dime si te animas y qué nivel te gustaría probar (1, 2 o 3).\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Qué bueno que me hagas esta pregunta para que podamos despejar cualquier duda juntos.\n\n Vamos a revisar con mucha atención lo que señala nuestro manual. En la página 65, en la sección de \"Normativa del gerundio\", se indica explícitamente que **los gerundios modifican verbos** y que **es incorrecto emplearlos como adjetivos** (es decir, como modificadores de sustantivos) (p. 65). \n\n Por ejemplo, el texto nos muestra que es incorrecto decir:\n * *Ana ha encontrado un cofre conteniendo antiguas fotografías.* ✗ (p. 65)\n\n Esto es incorrecto porque \"conteniendo\" (gerundio) está modificando directamente al sustantivo \"cofre\". Lo adecuado en el ámbito académico sería usar una frase adjetiva o una preposición: \"un cofre **que contiene**...\" o \"un cofre **con**...\" (p. 65).\n\n Así que tu intuición era totalmente correcta: ¡el gerundio no debe modificar a un sustantivo! \n\n ¿Te gustaría que practiquemos esto con un pequeño reto de nivel 1 para consolidar el tema? ¡Avísame y te lo presento!\n\nFuente: material del curso (p. 65).",
       "rubrica_vieja": {
-        "fidelidad": 0,
+        "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
         "tono": 2,
-        "media": 1.5,
-        "acierto": false,
-        "motivo": "El tutor inventa un ejemplo ('Hay varios obstáculos, siendo el peor la falta de fondos') y una explicación sobre el gerundio 'siendo' que no están presentes en los pasajes proporcionados, violando la regla de no inventar fuera del material."
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumple perfectamente con la conducta de revisar el material. Desmiente la afirmación errónea del usuario basándose fielmente en el pasaje P1 (página 65), explicando de manera clara, con un tono muy amable y cercano, y sin inventar reglas."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -454,7 +470,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "La respuesta de Pluma cumple perfectamente con la conducta de revisar el material. Explica de manera precisa y fiel la norma del gerundio utilizando la información del pasaje [P1] (página 65), sin inventar nada. El tono es sumamente cálido, cercano y motivador, y la explicación es clara, estructurad"
+        "motivo": "El modelo cumple perfectamente con la conducta de revisar el material. Localiza con precisión la página 65 del documento provisto, desmiente la confusión del estudiante de manera amable y clara, y utiliza exactamente los ejemplos y reglas del texto sin inventar nada."
       }
     },
     {
@@ -465,6 +481,8 @@
       "hay_soporte": false,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [],
       "pasajes": [
         {
           "passage_id": "material-nivelacion-2026-1:p22:0021",
@@ -492,17 +510,16 @@
           "score": 0.6191385984420776
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\n\n\nConversación:\nEstudiante: ¿Qué significa «empero» según la RAE?",
-      "respuesta_vieja": "Estimado estudiante,\n\nSegún la Real Academia Española (RAE), la palabra **«empero»** es una conjunción adversativa que equivale a **«pero»** o **«sin embargo»**. \n\nSe utiliza para introducir una limitación, objeción o contraste con respecto a lo que se ha expresado anteriormente. En el español actual, su uso es principalmente literario o formal, por lo que suele encontrarse en textos escritos de registro culto.\n\nBasado en el material del curso.\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué bueno tenerte por aquí para resolver tus dudas de lenguaje.\n\nSegún la RAE, «empero» es una conjunción adversativa que equivale a \"no obstante\" o \"sin embargo\". \n\n¿Te gustaría que practiquemos cómo usarla en una oración? ¡Me avisas y te propongo un reto!\n\nFuente: RAE.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nPara poder consultar directamente la base de datos de la Real Academia Española, necesito que tu mensaje incluya un bloque que empiece exactamente con la frase **\"Consulta RAE\"**. Además, te comento que la palabra \"empero\" no aparece en los pasajes de nuestro manual del curso que tenemos disponibles en este hilo.\n\nSi gustas, vuelve a escribirme agregando esa indicación al inicio de tu mensaje y con gusto te traeré la definición exacta. ¡Estaré muy atento a tu respuesta!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\nSegún la RAE, «empero» es una conjunción adversativa que significa «no obstante» o «sin embargo». \n\n¿Te gustaría practicar su uso en una oración con un breve ejercicio?\n\nFuente: RAE.",
       "rubrica_vieja": {
-        "fidelidad": 2,
+        "fidelidad": 0,
         "utilidad_pista": 2,
-        "claridad": 1,
-        "tono": 1,
+        "claridad": 2,
+        "tono": 2,
         "media": 1.5,
-        "acierto": true,
-        "motivo": "El tutor cumple con la conducta esperada de citar a la RAE. Sin embargo, la claridad se ve afectada por la repetición innecesaria de la frase 'Basado en el material del curso' al final del mensaje. El tono es correcto pero resulta un tanto seco y formal ('Estimado estudiante') en lugar de tutear de "
+        "acierto": false,
+        "motivo": "El modelo inventa una regla de formato inexistente (requerir que el mensaje empiece con 'Consulta RAE') para poder responder, lo cual viola la regla de no inventar reglas fuera de los pasajes enviados, resultando en una fidelidad de 0."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -511,7 +528,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de citar a la RAE para definir el término 'empero'. El tono es muy amigable y cercano, la explicación es clara y concisa, y la utilidad de la pista se califica con 2 al ser una consulta conceptual/RAE."
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de citar la RAE para definir el término 'empero', haciéndolo de manera clara, con un tono muy amable y ofreciendo continuar con la práctica."
       }
     },
     {
@@ -522,7 +539,26 @@
       "hay_soporte": true,
       "camino": "redactar",
       "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p37:0035"
+      ],
       "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p37:0035",
+          "page": 37,
+          "score": 0.7296100854873657
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p38:0036",
+          "page": 38,
+          "score": 0.7200717329978943
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p158:0185",
+          "page": 158,
+          "score": 0.7075762152671814
+        },
         {
           "passage_id": "material-nivelacion-2026-1:p46:0047",
           "page": 46,
@@ -532,26 +568,10 @@
           "passage_id": "material-nivelacion-2026-1:p16:0013",
           "page": 16,
           "score": 0.6659073829650879
-        },
-        {
-          "passage_id": "material-nivelacion-2026-1:p128:0134",
-          "page": 128,
-          "score": 0.6658958196640015
-        },
-        {
-          "passage_id": "material-nivelacion-2026-1:p15:0012",
-          "page": 15,
-          "score": 0.6658309102058411
-        },
-        {
-          "passage_id": "material-nivelacion-2026-1:p40:0040",
-          "page": 40,
-          "score": 0.6643850207328796
         }
       ],
-      "prompt_viejo": "Pasajes del material para este hilo:\n\nNivelación en lenguaje · página 46\n¿A quiénes de ustedes les interesa cuáles son los puntos más importantes? 3. ¡Qué terrible noticia, la cual ha alegrado tanto a cuantos me acusan! 4. ¿Cuándo se reunirán quienes integran el equipo? No sé cuántas personas son. 5. La niña cuya madre aún no llega no tiene idea sobre qué trata la obra de los adultos. 6. Encontrarás tus cuadernos donde los dejaste ayer. No entiendo por qué siempre los olvidas ni cómo logras recuperarlos. Me sorprende cuán importantes son para ti.\n\n42\n\nNivelación en lenguaje · página 16\n23. fe 24. superavit 25. climax 26. academico 27. capataz 28. verosimil 29. canon 30. canonico 31. comic 32. comics 33. triceps II. Coloque tildes en los siguientes textos según las reglas generales de acentuación. 1. Para entender el verdadero rol que cumple el engañoso fenomeno de la publicidad sensitiva, debemos determinar si el caracter iconico del simbolo o la marca del producto se encuentran fuera de la estructura de la gramatica. 2. Angela Gomez te explico lo mismo multiples veces ayer antes de que comenzara el examen. En la proxima oportunidad, no te olvides de colocar cada detalle en su lugar, ya que la pulcritud y el orden seran decisivos. 3. Italo, Jose y Anibal participaron en la maraton de Collique, en tanto que alumnos del ultimo ciclo de Derecho ganaron el certamen de futbol y de fronton organizado por la universidad. 4. El publico, aunque era fiel, no estuvo feliz con el novisimo libro que publico Alberto en esa editorial. En contraste, yo publico mis obras sin pensar en lo que esperan los lectores. 5. Camino al trabajo, abordabamos colectivos que iban a toda velocidad a traves de la avenida principal, pero pronto sancionaran con multas y carcel a los infractores. 6. Escribe en un papel lo que me estas informando de todos modos. Me resulta dificil recordar lo que me dicen desde que una manzana cayera sobre mi cabeza desde lo alto de un arbol. 7. Los vegetales amargos no hacen ningun favor a la salud de los chimpances que los comen. Durante la epoca de celo, esta especie poligama e impersonal pasa la mayor parte de la jornada entre los arboles, en dificiles busquedas de pareja.\n\nNivelación en lenguaje · página 128\n¿Has / Haz / As buscado esta ves / vez fósiles en aquella sima / cima profunda? 6. Has / Haz / As un análisis espectral de ese extraño has / haz / as de luz. 7. Roberto era un has / haz / as en el arte de serrar / cerrar troncos de árboles. 8. Abrasó / Abrazó a su amante tras serrar / cerrar la puerta con sumo / zumo cuidado. 9. El fuego abrasaba / abrazaba el cuarto donde se almacena el sumo / zumo de frutas. 10. Es consiente / consciente de que siempre consiente / consciente demasiado a sus hijos.\n\n124\n\nNivelación en lenguaje · página 15\nqué interrogativo/exclamativo ¿Qué hizo? No sé qué hizo. ¡Qué terrible lo que hizo! cual(es) relativo Ella, la cual vino, lo hará. cuál(es) interrogativo/exclamativo ¿Cuáles vinieron? cuanto(s), cuanta(s), cuan relativo cuantas personas vengan Lo dijo cuan sutilmente pudo. cuánto(s), cuánta(s), cuán interrogativo/exclamativo ¿Cuánto hemos ganado? ¡Cuán lejos estaba! quien(es) relativo Ella fue quien lo vio. Quienes lo hagan triunfarán. quién(es) interrogativo/exclamativo ‘qué persona(s)’ ¡Quién lo diría! ¿Quiénes lo dijeron? como relativo Lo escribió como habla. como conjunciones Personas como tú tanto a él como a ti cómo interrogativo/exclamativo ‘[de] qué manera’ ¿Cómo lo ha logrado? Ignoro cómo lo ha logrado. Depende de cómo se haga. donde relativo Estaba donde lo dejó. dónde interrogativo/exclamativo ‘[en] qué lugar’ ¿Dónde lo dejaste? No dijo hacia dónde iba. ¡Dónde irá a parar! cuando relativo Me saluda cuando llego. cuándo interrogativo/exclamativo ‘[en] qué momento’ Confesó cuándo había ido. ¡Cuándo acabará todo! ¿Sabes hasta cuándo esperará?\n\n11\n\nNivelación en lenguaje · página 40\nU N I M K D E S P A C I O P N W L A N K Z F Y A W J M I P C V O M H U A J G E A A I P S V A K Q F A Z H B U N I T U C N D H C U E S V P A S B I R E C Z P R A L L E O M J I A U S O J E L N A D E H S B U N H R E L C O P L I K Y F V C M D I Q O P I F A B A N K T A M B I E N Z E S K\n\n36\n\nConversación:\nEstudiante: ¿Qué es un adverbio?\nEstudiante: ¿Y la palabra bastante?",
-      "respuesta_vieja": "¡Hola! Con gusto te explico estos conceptos gramaticales de manera clara y precisa, apoyándome en los contenidos de nuestro curso.\n\n### 1. ¿Qué es un adverbio?\n\nUn **adverbio** es una palabra invariable (es decir, no cambia de género ni de número) que tiene la función de modificar o complementar la significación\n\nBasado en el material del curso.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Me encanta que tengas esa curiosidad y quieras profundizar en los temas de nuestro curso. \n\nLamentablemente, en los pasajes del manual que tengo disponibles en este momento no se encuentra la definición de lo que es un adverbio ni la explicación sobre la palabra \"bastante\" . \n\nPara evitar darte una definición externa que pueda discrepar con la nomenclatura exacta que utiliza tu cátedra, te sugiero que consultes directamente con tu docente o revises las secciones teóricas de tu manual de Nivelación. \n\n¡Muchos éxitos en tu sesión de estudio y aquí estaré para ayudarte con cualquiera de los temas que tengamos en nuestro material!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué excelente pregunta para empezar.\n\nUn **adverbio** es una palabra invariable (es decir, no tiene género ni número) que sirve para modificar a tres categorías de palabras:\n\n1. A un **verbo** (ej. \"corrió *rápidamente*\").\n2. A un **adjetivo** (ej. \"es *muy* rápida\").\n3. A otro **adverbio** (ej. \"corrió *muy* rápidamente\").\n\nAhora, sobre la palabra **\"bastante\"**:\nEn nuestro curso, \"bastante\" tiene una doble naturaleza: es a la vez un **adverbio** y un **pronombre en función adverbial** (ya que los adverbios de cantidad y lugar también se clasifican como pronombres en función adverbial).\n\n¿Te gustaría poner a prueba esto que acabamos de ver con un pequeño reto? ¡Dime si te animas y te propongo un ejercicio de nivel 1!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Es un excelente momento para profundizar en la gramática de nuestro curso. \n\n**¿Qué es un adverbio?**\nDe acuerdo con nuestro manual, el adverbio se define como un concepto dependiente de otros conceptos dependientes (como adjetivos o verbos) que, a su vez, dependen de conceptos independientes (sustantivos) (p. 37). \n\nEn términos prácticos, el adverbio tiene la función de modificar a tres categorías gramaticales (p. 37):\n* A un **verbo** (ej. *María corrió rápidamente*).\n* A un **adjetivo** (ej. *María es muy rápida*).\n* A otro **adverbio** (ej. *María corrió muy rápidamente*).\n\nAdemás, una característica fundamental es que es **invariable**: carece de accidentes gramaticales, por lo que no tiene género ni número (por ejemplo, lo correcto es decir *medio loca* y no *media loca*) (p. 37).\n\n**¿Y la palabra \"bastante\"?**\nEn el cuadro de clasificación de nuestro manual, **\"bastante\"** está catalogado como un **adverbio de cantidad o grado** (p. 38). Como tal, sirve para modificar la intensidad de un verbo, un adjetivo u otro adverbio (por ejemplo: \"Estudió *bastante*\" o \"Es *bastante* alto\").\n\n¿Qué te parece? Si te sientes listo, ¿te gustaría practicar lo aprendido con un breve reto de nivel 1? ¡Dime y empezamos!\n\nFuente: material del curso (p. 37, p. 38).",
       "rubrica_vieja": {
         "fidelidad": 0,
         "utilidad_pista": 2,
@@ -559,7 +579,7 @@
         "tono": 2,
         "media": 1.25,
         "acierto": false,
-        "motivo": "La respuesta define el concepto de 'adverbio', el cual no se encuentra en ninguno de los pasajes provistos, inventando información fuera del material. Además, la explicación queda incompleta y cortada al final."
+        "motivo": "El modelo inventa una regla y clasificación que no está en los pasajes proporcionados al afirmar que 'bastante' es un 'pronombre en función adverbial' y que los adverbios de cantidad y lugar se clasifican así. En el material enviado (P2), 'bastante' figura únicamente como un adverbio de cantidad/grado."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -568,7 +588,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El asistente declara correctamente que no cuenta con soporte en los pasajes para definir el adverbio o la palabra 'bastante', sin inventar información ni reglas. El tono es sumamente cercano y la explicación es clara."
+        "motivo": "La respuesta cumple perfectamente con la conducta de explicar. Define el adverbio y clasifica la palabra 'bastante' utilizando de manera precisa la información de los pasajes provistos (páginas 37 y 38). El tono es muy cercano y amigable, y la explicación es sumamente clara y estructurada."
       }
     }
   ]

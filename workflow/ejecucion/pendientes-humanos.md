@@ -62,6 +62,8 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 
 - [ ] **H-14 · Revisar estas 10 preguntas** de `workflow/arquitectura/material/extraido/eval/preguntas-v1.jsonl`: E01, E06, E13, E15, E16, E18, E21, E23, E25 y E26. En cada una, mirar si la consulta, los `soporte`, las `anclas` y la `conducta_esperada` corresponden al material. Dejar la nota en este archivo.
 - [ ] **H-15 · Confirmar 20 pares** de `pares-sinonimia.jsonl` (los 20 primeros). La columna `etiqueta` queda para una persona del curso: `valida`, `dudosa` o `no`. El umbral 0,95 no depende de esas etiquetas.
+- [ ] **H-16 · Aprobar UMBRAL_SOPORTE y DEC-25.** Mirar la distribución en `decisiones.md` (sección UMBRAL_SOPORTE) y decidir si 0,67 queda. Aprobar o rechazar DEC-25 (criterio de 2.5 cuando D1 es c). Anotar aquí.
+- [ ] **H-17 · Revisar las 10 respuestas** de `conducta-respuestas.json` con la conversación y el pasaje esperado. Marcar acierto/fallo por REQ-10 a REQ-16.
 
 ## Nunca autónomo
 

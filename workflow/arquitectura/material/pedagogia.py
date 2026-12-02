@@ -125,20 +125,34 @@ def prompt_viejo(messages: list[dict], pasajes: list[dict]) -> str:
     )
 
 
+def marcadores_pasaje(texto: str) -> set[int]:
+    """Acepta [P1], [P 2], [P1, P3], [P1][P3]."""
+
+    citados: set[int] = set()
+    for bloque in re.findall(r"\[([^\[\]]*?\bP\s*\d+[^\[\]]*?)\]", texto, flags=re.I):
+        for n in re.findall(r"P\s*(\d+)", bloque, flags=re.I):
+            citados.add(int(n))
+    return citados
+
+
+def declara_sin_soporte(texto: str) -> bool:
+    return bool(re.search(r"\[\s*SIN[_\s-]?SOPORTE\s*\]", texto, flags=re.I))
+
+
 def fuente_de(texto: str, pasajes: list[dict], uso_rae: bool) -> str:
     """Lista los pasajes marcados con [P#]. [SIN_SOPORTE] solo cuenta si no hay [P#]."""
 
-    citados = {int(n) for n in re.findall(r"\[P(\d+)\]", texto)}
+    citados = marcadores_pasaje(texto)
     usados = [pasaje for i, pasaje in enumerate(pasajes, start=1) if i in citados]
-    solo_sin = "[SIN_SOPORTE]" in texto and not usados
+    solo_sin = declara_sin_soporte(texto) and not usados
     if usados and uso_rae:
         paginas = ", ".join(f"p. {p['page']}" for p in usados)
-        if "[SIN_SOPORTE]" in texto:
+        if declara_sin_soporte(texto):
             return f"Fuente: material del curso ({paginas}) y RAE; sin soporte para el resto."
         return f"Fuente: material del curso ({paginas}) y RAE."
     if usados:
         paginas = ", ".join(f"p. {p['page']}" for p in usados)
-        if "[SIN_SOPORTE]" in texto:
+        if declara_sin_soporte(texto):
             return f"Fuente: material del curso ({paginas}); sin soporte para el resto."
         return f"Fuente: material del curso ({paginas})."
     if solo_sin:

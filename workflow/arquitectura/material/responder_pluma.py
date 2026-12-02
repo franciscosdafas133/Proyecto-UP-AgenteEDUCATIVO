@@ -19,7 +19,7 @@ import numpy as np
 import config
 import quiz
 from correr_ppr import pagerank, unit
-from pedagogia import contenidos_api, decidir_conducta, fuente_de
+from pedagogia import contenidos_api, decidir_conducta, fuente_de, marcadores_pasaje
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
@@ -116,18 +116,20 @@ def es_seguimiento(texto: str) -> bool:
         return False
     if len(limpio) >= 180:
         return False
+    if re.search(
+        r"\b(no la veo|no lo veo|expl[ií]cam|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos)\b",
+        limpio,
+        re.I,
+    ):
+        return True
+    if re.match(r"^¿?\s*y\b", limpio, re.I) and len(limpio) < 80:
+        return True
     if re.match(
         r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza)\b)",
         limpio,
         re.I,
     ):
         return False
-    if re.search(
-        r"\b(no la veo|no lo veo|expl[ií]cam|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma)\b",
-        limpio,
-        re.I,
-    ):
-        return True
     return len(limpio) < 40 and "?" not in limpio
 
 
@@ -465,17 +467,22 @@ def texto_visible(texto: str, pasajes: list[dict] | None = None) -> str:
             trozo = trozo.replace(latex, flecha)
         return re.sub(r"\\[a-zA-Z]+", "", trozo)
 
-    def cita(match: re.Match[str]) -> str:
-        n = int(match.group(1))
-        if pasajes and 1 <= n <= len(pasajes):
-            return f"(p. {pasajes[n - 1]['page']})"
-        return ""
+    def cita_bloque(match: re.Match[str]) -> str:
+        nums = sorted(marcadores_pasaje(match.group(0)))
+        if not nums or not pasajes:
+            return ""
+        paginas = []
+        for n in nums:
+            if 1 <= n <= len(pasajes):
+                paginas.append(f"p. {pasajes[n - 1]['page']}")
+        return f"({', '.join(paginas)})" if paginas else ""
 
     texto = re.sub(r"\$([^$]+)\$", lambda m: limpia(m.group(1)), texto)
     texto = limpia(texto)
-    texto = re.sub(r"\[P(\d+)\]", cita, texto)
-    texto = re.sub(r"\[SIN_SOPORTE\]", "", texto, flags=re.I)
+    texto = re.sub(r"\[([^\[\]]*?\bP\s*\d+[^\[\]]*?)\]", cita_bloque, texto, flags=re.I)
+    texto = re.sub(r"\[\s*SIN[_\s-]?SOPORTE\s*\]", "", texto, flags=re.I)
     texto = re.sub(r"[ \t]{2,}", " ", texto)
+    texto = re.sub(r" +([.,;:])", r"\1", texto)
     # La barra del manual marca la sílaba: tic|tacs se lee tictacs.
     return re.sub(r"(?<=\w)\|(?=\w)", "", texto).strip()
 

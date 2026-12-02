@@ -78,13 +78,13 @@ El prefijo `Instruct:/Query:` no empeora el recall@5 (sigue en 1,0 con y sin pre
 
 `SEMANTIC_SIMILARITY` en las entidades tampoco mejora la cobertura. En 0,80 genera 71048 aristas. No se adopta. Las entidades siguen con `RETRIEVAL_DOCUMENT`.
 
-## UMBRAL_SOPORTE (D4.4) · 2026-12-02 · `DECIDIDA`
+## UMBRAL_SOPORTE (D4.4) · 2026-12-02 · `PROPUESTA`
 Coseno máximo DPR (prefijo Instruct/Query, caché de `preguntas-v1` y `preguntas-v2`):
-- fuera del material: 0,597–0,635
-- con soporte: 0,703–0,804
+- fuera del material (consulta): 0,597–0,635
+- con soporte (consulta): 0,703–0,804
+- anclas reales de varios turnos tras corregir `es_seguimiento`: deben alinearse con el primer turno
 
-Se fija **0,67** (margen ~0,03 bajo el mínimo con soporte y ~0,03 sobre el máximo fuera).
-Queda en `config.UMBRAL_SOPORTE`. La prueba `tareas/comprobar_soporte.py` lo ancla sin red.
+Valor provisional **0,67** en `config.UMBRAL_SOPORTE`. Falta aprobación humana (H-16).
 
 ## DEC-25 — Criterio de cobertura de 2.5 cuando D1 es (c) · `PROPUESTA`
 Con D1 en opción (c) no hay «variante de índice promovida» al chat. Se propone:

@@ -54,6 +54,11 @@ def main() -> None:
     assert FRASE_FIJA in cerrar_viejo("texto")
     limpio = responder_pluma.texto_visible("La tilde [P1] importa [SIN_SOPORTE].", pasajes)
     assert "[P1]" not in limpio and "[SIN_SOPORTE]" not in limpio and "p. 5" in limpio
+    lista = "Una oración simple [P1, P3]."
+    tres = [{"page": 5}, {"page": 93}, {"page": 90}]
+    assert "p. 5" in fuente_de(lista, tres, False) and "p. 90" in fuente_de(lista, tres, False)
+    assert "[P1" not in responder_pluma.texto_visible(lista, tres)
+    assert fuente_de("Sin material [sin_soporte]", pasajes, False).endswith("Fuente: ninguna.")
     corpus = {f"p{i}": {"page": i, "title": "t", "text": "x"} for i in range(1, 8)}
     corpus["p1b"] = {"page": 1, "title": "t", "text": "y"}
     ids = ["p1", "p1b", "p2", "p3", "p4", "p5", "p6"]
@@ -67,17 +72,22 @@ def main() -> None:
         items = [i for i in data["items"] if i.get("camino") == "redactar" and i.get("juez") == "llm"]
         assert len(items) >= 10
         aciertos = 0
+        por_req = {}
         for item in items:
             assert item["politica"] is not None
+            assert item.get("viejo") == "pluma_main"
             assert "hay_soporte" in item
             assert FRASE_FIJA not in (item.get("respuesta_nueva") or "")
+            ok = bool(item.get("rubrica_nueva", {}).get("acierto"))
+            por_req[item["req"]] = ok
             if item["conducta_esperada"] == "no_tengo_soporte":
                 assert item["politica"] == "no_tengo_soporte"
                 assert item["hay_soporte"] is False
-                assert item["rubrica_nueva"]["acierto"], item["id"]
-            if item.get("rubrica_nueva", {}).get("acierto"):
+                assert ok, item["id"]
+            if ok:
                 aciertos += 1
-        assert aciertos >= 6, aciertos
+        for req in (f"REQ-{n}" for n in range(10, 17)):
+            assert req in por_req and por_req[req], req
         print(f"conducta {len(filas)} medicion {len(items)} aciertos {aciertos}/{len(items)}")
     else:
         print(f"conducta {len(filas)}")
