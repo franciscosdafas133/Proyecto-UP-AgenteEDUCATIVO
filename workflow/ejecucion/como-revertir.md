@@ -67,4 +67,5 @@ git push --force-with-lease origin main
 | 0.1 | ae42799 | — | — | — |
 | 0.2 | 04a6c76 | — | Los `.pyc` siguen en disco; solo salen del índice. `git checkout ae42799 -- workflow/arquitectura/material/__pycache__` los vuelve a versionar. | — |
 | 0.3 | 504108d | — | El PDF de la raíz no estaba en git. Era idéntico a `workflow/arquitectura/material/fuente/material-nivelacion-2026-1.pdf` (sha256 `7B2256BCA445C5C0B475BB23CC6BC81EF1859C1AE8B74893FA81FB19F95C2789`, 9757596 bytes). Para restaurarlo, copiar ese archivo a la raíz. | — |
-| 0.4 | commit `0.4: Dejar el despliegue en main` | — | — | En `render.yaml`, las dos ramas vuelven a `francisco` si se revierte el commit. El valor anterior en el dashboard no se pudo leer (no hay `RENDER_API_KEY`). |
+| 0.4 | 3d24cdf | — | — | En `render.yaml`, las dos ramas vuelven a `francisco` si se revierte el commit. El valor anterior en el dashboard no se pudo leer (no hay `RENDER_API_KEY`). |
+| 0.5 | commit `0.5: Corregir sesiones de docentes mal marcadas` | — | `workflow/ejecucion/sql/0.5-restaurar.sql`: 0 IDs. El volcado `npx supabase db dump --remote=bxgwvmskmznemtfguzrk` falló porque no hay Docker (`docker: command not found`). La tabla `sesiones` tenía 0 filas antes y después. | — |

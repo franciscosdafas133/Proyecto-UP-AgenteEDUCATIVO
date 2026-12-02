@@ -15,8 +15,8 @@
 | 0.1 | HECHA | ae42799 | `npx tsc --noEmit` pasa (antes: 2 TS2339). `npm run build` pasa. |
 | 0.2 | HECHA | 04a6c76 | `git ls-files` ya no tiene `.pyc` (había 6). |
 | 0.3 | HECHA | 504108d | El PDF de la raíz tenía el mismo sha256 que `material/fuente/material-nivelacion-2026-1.pdf` y se borró. Se versiona el `.tex`. |
-| 0.4 | HECHA | este commit | `render.yaml` queda en `branch: main`. El dashboard de Render sigue pendiente (H-07b). |
-| 0.5 | PENDIENTE | | |
+| 0.4 | HECHA | 3d24cdf | `render.yaml` queda en `branch: main`. El dashboard de Render sigue pendiente (H-07b). |
+| 0.5 | HECHA | este commit | Select antes y después: 0 filas. El update no cambió ninguna sesión. |
 | 0.6 | PENDIENTE | | Cuentas demo y de prueba (DEC-09) |
 | 1.1 | PENDIENTE | | |
 | 1.2 | PENDIENTE | | |
