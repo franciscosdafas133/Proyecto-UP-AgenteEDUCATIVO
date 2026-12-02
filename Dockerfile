@@ -18,7 +18,7 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 RUN npm run build
 
-# Recuperador, scripts e índice ya construido (van dentro de la imagen).
+# INDICE_VERSION=2026-12-02. El chat usa DPR (D1). El grafo de experimento está en 0,95 (D3).
 COPY workflow/arquitectura/material/ /app/workflow/arquitectura/material/
 
 ENV NODE_ENV=production \

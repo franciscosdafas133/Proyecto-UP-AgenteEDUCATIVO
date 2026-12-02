@@ -16,8 +16,10 @@ from pathlib import Path
 
 import numpy as np
 
+import config
 import quiz
 from correr_ppr import pagerank, unit
+from pedagogia import cerrar_nuevo, contenidos_api
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
@@ -37,7 +39,7 @@ Ante cualquier petición, determina si el estudiante necesita SABER información
 
 # 3. Cómo guiar ejercicios y análisis
 Pide al estudiante que resuelva los pasos previos (identificar verbos, sujetos, etc.) antes de avanzar.
-Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta más pequeña o acota la búsqueda. Si el estudiante se estanca tras varios intentos, explícale la respuesta con claridad.
+Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta más pequeña o acota la búsqueda. Si el estudiante se estanca tras 2 intentos, explícale la solución con claridad.
 
 # 4. Cómo revisar un texto del estudiante
 En el primer intercambio sobre un texto, pregúntale qué temas han visto en el curso para contextualizar.
@@ -59,8 +61,8 @@ Básate principalmente en el manual del curso y sus cuadros. Los pasajes que rec
 No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
-Si el tema no está en los pasajes ni en esa consulta, dilo y no inventes la regla. No cites blogs ni foros.
-No enumeres páginas.
+Si el tema no está en los pasajes ni en esa consulta, di que no tienes soporte en el material y sugiere consultar al docente. No inventes la regla. No cites blogs ni foros.
+La fuente la agrega el sistema según lo que sí se usó: las páginas de los pasajes, la RAE, o ninguna. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
 - El pronombre puede cumplir función sustantiva, adjetiva o adverbial. (Ej: En mi casa, "mi" es pronombre posesivo en función adjetiva; en esta casa, "esta" es pronombre demostrativo en función adjetiva).
@@ -202,14 +204,37 @@ def indice() -> dict:
     global _indice
     if _indice is not None:
         return _indice
+    if config.CAMINO == "dpr":
+        _indice = _indice_dpr()
+        return _indice
+    _indice = _indice_grafo()
+    return _indice
+
+
+def _corpus_y_pasajes() -> tuple[dict, dict]:
     corpus = {
         json.loads(ln)["id"]: json.loads(ln)
         for ln in (ROOT / "extraido" / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
     }
     emb = json.loads((ROOT / "extraido" / "embeddings.json").read_text(encoding="utf-8"))
+    return corpus, emb
+
+
+def _indice_dpr() -> dict:
+    """Solo similitud de pasajes. El grafo no entra en el chat (D1, opción c)."""
+
+    corpus, emb = _corpus_y_pasajes()
+    passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
+    pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
+    pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
+    return {"corpus": corpus, "passage_ids": passage_ids, "pmatrix": pmatrix}
+
+
+def _indice_grafo() -> dict:
+    corpus, emb = _corpus_y_pasajes()
     openie = json.loads((ROOT / "extraido" / "openie-corpus.json").read_text(encoding="utf-8"))["items"]
-    graph = json.loads((ROOT / "extraido" / "grafo-completo.json").read_text(encoding="utf-8"))
+    graph = json.loads((ROOT / "extraido" / "grafo-umbral-095.json").read_text(encoding="utf-8"))
     triples = {}
     for item in openie:
         if not item.get("ok"):
@@ -225,7 +250,7 @@ def indice() -> dict:
         a, b = index.get(edge["source"]), index.get(edge["target"])
         if a is None or b is None or a == b:
             continue
-        weight = float(edge.get("score") or 1.0)
+        weight = float(edge.get("weight") or edge.get("score") or 1.0)
         weights[a, b] += weight
         weights[b, a] += weight
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
@@ -244,16 +269,44 @@ def indice() -> dict:
     return _indice
 
 
+def cupo(corpus: dict, ids: list[str], k: int = 5) -> list[dict]:
+    """Completa k pasajes saltando páginas ya usadas. Conserva el passage_id."""
+
+    vistos = []
+    paginas = set()
+    for pid in ids:
+        src = corpus[pid]
+        if src["page"] in paginas:
+            continue
+        paginas.add(src["page"])
+        vistos.append(
+            {
+                "passage_id": pid,
+                "page": src["page"],
+                "title": src["title"],
+                "text": src["text"],
+            }
+        )
+        if len(vistos) == k:
+            break
+    return vistos
+
+
 def recuperar(pregunta: str) -> list[dict]:
     base = indice()
     corpus = base["corpus"]
+    texto_pasaje = f"Instruct: {PASAJE}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
+    if config.CAMINO == "dpr":
+        _access, vecs = embed_query(token(), [texto_pasaje])
+        del _access
+        dense = base["pmatrix"] @ unit(np.asarray(vecs[0], dtype=np.float32))
+        orden = [base["passage_ids"][int(j)] for j in np.argsort(-dense)]
+        return cupo(corpus, orden)
     triples = base["triples"]
     fact_ids = base["fact_ids"]
     matrix = base["matrix"]
-    access, vecs = embed_query(
-        token(),
-        [f"Instruct: {HECHO}\nQuery: {pregunta}", f"Instruct: {PASAJE}\nQuery: {pregunta}"],
-    )
+    texto_hecho = f"Instruct: {HECHO}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
+    access, vecs = embed_query(token(), [texto_hecho, texto_pasaje])
     del access
     hecho = norm(np.asarray([vecs[0]], dtype=np.float32))[0]
     order = np.argsort(-(matrix @ hecho))[:5]
@@ -287,7 +340,7 @@ def recuperar(pregunta: str) -> list[dict]:
     weights = base["weights"]
     dense = base["pmatrix"] @ unit(np.asarray(vecs[1], dtype=np.float32))
     if not kept:
-        top = [passage_ids[int(j)] for j in np.argsort(-dense)[:5]]
+        top = [passage_ids[int(j)] for j in np.argsort(-dense)]
     else:
         scores, counts = {}, {}
         for row in kept:
@@ -304,14 +357,8 @@ def recuperar(pregunta: str) -> list[dict]:
         for pid, score in zip(passage_ids, (dense - lo) / span * 0.05):
             reset[index[pid]] = float(score)
         rank = pagerank(weights, reset)
-        top = [pid for pid, _ in sorted(((pid, float(rank[index[pid]])) for pid in passage_ids), key=lambda item: item[1], reverse=True)[:5]]
-    vistos = []
-    for pid in top:
-        src = corpus[pid]
-        if src["page"] in {row["page"] for row in vistos}:
-            continue
-        vistos.append({"page": src["page"], "title": src["title"], "text": src["text"]})
-    return vistos
+        top = [pid for pid, _ in sorted(((pid, float(rank[index[pid]])) for pid in passage_ids), key=lambda item: item[1], reverse=True)]
+    return cupo(corpus, top)
 
 
 def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
@@ -410,11 +457,11 @@ def ultimo_usuario(messages: list[dict]) -> str:
     return ""
 
 
-def hablar(usuario: str, pasajes: list[dict], ultimo: str, temperature: float) -> str:
+def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature: float) -> str:
     """El modelo llama a hacer_quiz o a calificar_respuesta. El texto sale de esa función."""
     body = {
         "systemInstruction": {"parts": [{"text": PLUMA}]},
-        "contents": [{"role": "user", "parts": [{"text": usuario}]}],
+        "contents": contenidos,
         "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
         "generationConfig": {"temperature": temperature, "maxOutputTokens": 2048},
     }
@@ -444,25 +491,13 @@ def hablar(usuario: str, pasajes: list[dict], ultimo: str, temperature: float) -
 
 
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
-    bloques = []
-    for src in pasajes:
-        bloques.append(f"{src['title']}\n{src['text']}")
-    dialogo = []
-    for msg in messages[-16:]:
-        quien = "Estudiante" if msg.get("role") == "user" else "Pluma"
-        dialogo.append(f"{quien}: {msg.get('content', '')}")
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
-    usuario = (
-        "Pasajes del material para este hilo:\n\n"
-        + "\n\n".join(bloques)
-        + (("\n\n" + rae) if rae else "")
-        + (("\n\n" + aviso) if aviso else "")
-        + "\n\nConversación:\n"
-        + "\n".join(dialogo)
-    )
-    texto = texto_visible(hablar(usuario, pasajes, ultimo_usuario(messages), temperature))
-    return f"{texto}\n\nBasado en el material del curso."
+    if aviso:
+        rae = (rae + "\n\n" + aviso).strip() if rae else aviso
+    contenidos = contenidos_api(messages, pasajes, rae)
+    texto = texto_visible(hablar(contenidos, pasajes, ultimo_usuario(messages), temperature))
+    return cerrar_nuevo(texto, pasajes, bool(consulta_rae(palabra_para_rae(messages))))
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:
