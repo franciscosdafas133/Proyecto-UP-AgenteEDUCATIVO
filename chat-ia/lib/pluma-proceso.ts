@@ -60,10 +60,12 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
     }, plazoMs());
     child.on("error", (err) => finish(null, err.message));
     child.stdout?.on("data", (chunk: Buffer) => {
-      if (stdout.length < TOPE_STDOUT) stdout += chunk.toString();
+      const queda = TOPE_STDOUT - stdout.length;
+      if (queda > 0) stdout += chunk.toString().slice(0, queda);
     });
     child.stderr?.on("data", (chunk: Buffer) => {
-      if (stderr.length < 8_000) stderr += chunk.toString();
+      const queda = 8_000 - stderr.length;
+      if (queda > 0) stderr += chunk.toString().slice(0, queda);
     });
     signal.addEventListener("abort", alAbortar);
     if (signal.aborted) child.kill("SIGKILL");

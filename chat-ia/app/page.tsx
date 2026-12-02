@@ -8,6 +8,6 @@ export default async function Home() {
   if (!user) redirect("/login");
   if (perfil?.rol === "docente") redirect("/docente");
   const avisoVigente = perfil?.consentimiento_en && perfil.consentimiento_version === VERSION_AVISO;
-  if (!avisoVigente) return <Consentimiento />;
+  if (!avisoVigente) return <Consentimiento usuarioId={user.id} />;
   return <Chat usuarioId={user.id} />;
 }

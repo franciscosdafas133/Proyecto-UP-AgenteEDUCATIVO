@@ -28,6 +28,25 @@ describe("validarCuerpo", () => {
   it("acepta un mensaje del alumno", () => {
     const resultado = validarCuerpo({ messages: [alumno("¿Qué es un hiato?")] });
     expect(resultado.ok).toBe(true);
+    if (resultado.ok) expect(resultado.regenerar).toBe(false);
+  });
+
+  it("rechaza un texto que solo cabe porque se recortan los espacios", () => {
+    expect(validarCuerpo({ messages: [alumno(`${" ".repeat(4001)}a`)] }).ok).toBe(false);
+  });
+
+  it("rechaza un espacio de ancho cero", () => {
+    expect(validarCuerpo({ messages: [alumno("hola\u200B")] }).ok).toBe(false);
+  });
+
+  it("rechaza regenerar si no es booleano", () => {
+    expect(validarCuerpo({ messages: [alumno("hola")], regenerar: "true" }).ok).toBe(false);
+  });
+
+  it("acepta regenerar en true", () => {
+    const resultado = validarCuerpo({ messages: [alumno("hola")], regenerar: true });
+    expect(resultado.ok).toBe(true);
+    if (resultado.ok) expect(resultado.regenerar).toBe(true);
   });
 });
 

@@ -1,0 +1,28 @@
+import type { Conversation, Message } from "@/lib/types";
+
+function mensajeValido(m: unknown): m is Message {
+  if (!m || typeof m !== "object") return false;
+  const fila = m as Message;
+  return typeof fila.id === "string"
+    && (fila.role === "user" || fila.role === "assistant")
+    && typeof fila.content === "string"
+    && typeof fila.createdAt === "number";
+}
+
+export function leerConversaciones(raw: string): Conversation[] {
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return data.filter((item): item is Conversation => {
+      if (!item || typeof item !== "object") return false;
+      const fila = item as Conversation;
+      return typeof fila.id === "string"
+        && typeof fila.title === "string"
+        && typeof fila.updatedAt === "number"
+        && Array.isArray(fila.messages)
+        && fila.messages.every(mensajeValido);
+    });
+  } catch {
+    return [];
+  }
+}

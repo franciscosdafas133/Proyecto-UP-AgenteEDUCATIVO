@@ -1,7 +1,8 @@
 import path from "node:path";
 import { anonimizar } from "@/lib/anonimizar";
 import { armarHistorial } from "@/lib/historial";
-import { cupoSuperado, validarCuerpo, type MensajeValido } from "@/lib/validar";
+import { VERSION_AVISO } from "@/lib/perfil";
+import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
@@ -30,20 +31,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const OCUPADA = "Pluma está ocupada, intenta en unos segundos";
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
-  const { data: perfil, error: errorPerfil } = await supabase
-    .from("perfiles")
-    .select("consentimiento_en, rol, es_demo")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (errorPerfil) {
-    console.error("chat perfil", errorPerfil.code);
-    return new Response("No se pudo abrir el chat", { status: 500 });
-  }
-  if (!perfil?.consentimiento_en) return new Response("Falta aceptar el aviso", { status: 403 });
-
   let body: unknown;
   try {
     body = await req.json();
@@ -53,21 +40,25 @@ export async function POST(req: Request) {
   const validado = validarCuerpo(body);
   if (!validado.ok) return new Response("Cuerpo inválido", { status: 400 });
 
-  const escritura = crearServicio() ?? supabase;
-  const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count, error: errorCupo } = await escritura
-    .from("uso_chat")
-    .select("id", { count: "exact", head: true })
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
+  const { data: perfil, error: errorPerfil } = await supabase
+    .from("perfiles")
+    .select("consentimiento_en, consentimiento_version, rol, es_demo")
     .eq("user_id", user.id)
-    .gte("creado", desde);
-  if (errorCupo) {
-    console.error("chat cupo", errorCupo.code);
+    .maybeSingle();
+  if (errorPerfil) {
+    console.error("chat perfil", errorPerfil.code);
     return new Response("No se pudo abrir el chat", { status: 500 });
   }
-  if (cupoSuperado(count ?? 0)) return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
+  if (!perfil?.consentimiento_en || perfil.consentimiento_version !== VERSION_AVISO) {
+    return new Response("Falta aceptar el aviso", { status: 403 });
+  }
   if (!tomarCupo()) return new Response(OCUPADA, { status: 429 });
 
   try {
+    const escritura = crearServicio() ?? supabase;
     const { data: curso, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
     if (errorCurso || !curso) return new Response("No hay curso configurado", { status: 500 });
 
@@ -106,15 +97,23 @@ export async function POST(req: Request) {
       .limit(19);
     if (errorPrevios) console.error("chat historial", errorPrevios.code);
     const ultimo = validado.messages.at(-1)!;
-    const regenerar = Boolean((body as { regenerar?: boolean }).regenerar);
+    const regenerar = validado.regenerar;
     const historial: MensajeValido[] = armarHistorial(previos ?? [], ultimo.content, regenerar);
+    if (regenerar && (historial.at(-1)?.role !== "user" || historial.at(-1)?.content !== anonimizar(ultimo.content))) {
+      return new Response("No hay una respuesta que regenerar", { status: 400 });
+    }
+
+    const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
+    if (errorReserva) {
+      console.error("chat cupo", errorReserva.code);
+      return new Response("No se pudo abrir el chat", { status: 500 });
+    }
+    if (reservado !== true) return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
 
     const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
     if (errorPrueba) console.error("chat leer_prueba", errorPrueba.code);
 
     return await responder(historial, req.signal, sesionId, estadoDe(prueba), async (respuesta) => {
-      const marca = await escritura.from("uso_chat").insert({ user_id: user.id });
-      if (marca.error) console.error("chat uso", marca.error.code);
       if (!regenerar) {
         const usuario = await escritura.from("turnos").insert({
           sesion_id: sesionId,
@@ -159,7 +158,7 @@ async function responder(
   if (salida.errorArranque) console.error("chat arranque", salida.errorArranque);
   if (signal.aborted) return new Response(null, { status: 499 });
   if (salida.code !== 0 || !salida.stdout.trim()) {
-    console.error("chat python", salida.code, salida.stderr.replace(/\s+/g, " ").slice(0, 300));
+    console.error("chat python", salida.code);
     return new Response(mensajeAlumno(salida.code), { status: 500 });
   }
   let data: Respuesta;

@@ -16,9 +16,10 @@ export function anonimizar(texto: string): string {
       return NOMBRES.includes(palabra.toLocaleLowerCase("es")) ? "[nombre]" : palabra;
     },
   );
-  salida = salida.replace(/\b(?:tel[eé]fono|fijo|celular|ll[aá]mame al)\s*:?\s*(?:\+?51[\s-]?)?\d(?:[\s-]?\d){6,8}\b/gi, "[telefono]");
-  salida = salida.replace(/\+?(?:51[\s-]?)?9(?:[\s-]?\d){8}\b/g, "[telefono]");
-  salida = salida.replace(/\b(?:dni|documento)(?:\s+\p{L}+){0,3}\s*:?\s*\d{2}[.\s]?\d{3}[.\s]?\d{3}\b/giu, "[dni]");
+  salida = salida.replace(/\b(?:tel[eé]fono|fijo|celular|ll[aá]mame al)(?:\s+\p{L}+){0,4}\s*:?\s*(?:\(\s*0\d\s*\)\s*)?(?:\+?51[\s-]?)?\d(?:[\s-]?\d){6,8}\b/giu, "[telefono]");
+  salida = salida.replace(/(?<!\d)\+?(?:51[\s-]?)?9(?:[\s-]?\d){8}(?!\d)/g, "[telefono]");
+  salida = salida.replace(/\b(?:dni|documento)(?:\s+\p{L}+){0,3}\s*:?\s*\d{2}[.\s-]?\d{3}[.\s-]?\d{3}\b/giu, "[dni]");
   salida = salida.replace(/\b000\d{6}\b/g, "[codigo]");
+  salida = salida.replace(/\b(?:c[oó]digo)(?:\s+\p{L}+){0,2}\s+\d{8}\b/giu, (todo) => todo.replace(/\d{8}$/, "[codigo]"));
   return salida;
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function Consentimiento() {
+export default function Consentimiento({ usuarioId }: { usuarioId: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -21,6 +21,11 @@ export default function Consentimiento() {
   };
 
   const rechazar = () => {
+    try {
+      localStorage.removeItem(`chat-ia:conversations:${usuarioId}`);
+    } catch {
+      /* el navegador puede negar el almacén */
+    }
     const form = document.createElement("form");
     form.method = "post";
     form.action = "/auth/salir";

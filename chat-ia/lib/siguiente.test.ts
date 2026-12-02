@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { siguienteSeguro } from "./siguiente";
+import { siguienteSeguro, urlInterna } from "./siguiente";
 
 describe("siguienteSeguro", () => {
   it("deja pasar una ruta interna", () => {
@@ -34,5 +34,16 @@ describe("siguienteSeguro", () => {
   it("rechaza %2F%2Fevil.com", () => {
     expect(siguienteSeguro("//evil.com")).toBe("/");
     expect(siguienteSeguro("/%2F%2Fevil.com")).toBe("/");
+  });
+
+  it("rechaza una ruta relativa y un destino que se normaliza a otro origen", () => {
+    expect(siguienteSeguro("docente")).toBe("/");
+    const entradas = ["/foo/..//evil.com", "/..//evil.com", "///evil.com", "/\\/evil.com"];
+    for (const entrada of entradas) {
+      const ruta = siguienteSeguro(entrada);
+      expect(ruta.startsWith("//")).toBe(false);
+      const destino = urlInterna(entrada, "https://pluma.local");
+      expect(destino.origin).toBe("https://pluma.local");
+    }
   });
 });

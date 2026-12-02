@@ -13,6 +13,16 @@ describe("armarHistorial", () => {
     expect(historial[0]?.content).toBe("t3");
   });
 
+  it("un reintento sin historial conserva la pregunta nueva", () => {
+    expect(armarHistorial([], "Pregunta nueva", false)).toEqual([
+      { role: "user", content: "Pregunta nueva" },
+    ]);
+  });
+
+  it("regenerar sin turnos guardados no inventa la pregunta anterior", () => {
+    expect(armarHistorial([], "Pregunta nueva", true)).toEqual([]);
+  });
+
   it("regenerar no repite la pregunta ni deja la respuesta anterior", () => {
     const previos = [
       { rol: "assistant", texto_anonimizado: "respuesta" },

@@ -27,7 +27,23 @@ export default function Sidebar(p: Props) {
     const antes = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.current?.querySelector("button")?.focus();
     const cerrar = (evento: KeyboardEvent) => {
-      if (evento.key === "Escape") cerrarMenu.current();
+      if (evento.key === "Escape") {
+        cerrarMenu.current();
+        return;
+      }
+      if (evento.key !== "Tab" || !panel.current) return;
+      const foco = [...panel.current.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")]
+        .filter((nodo) => !nodo.hasAttribute("disabled"));
+      if (!foco.length) return;
+      const primero = foco[0];
+      const ultimo = foco[foco.length - 1];
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primero.focus();
+      }
     };
     document.addEventListener("keydown", cerrar);
     return () => {
@@ -44,7 +60,9 @@ export default function Sidebar(p: Props) {
       )}
       <aside
         ref={panel}
-        aria-modal={p.open || undefined}
+        role={p.open ? "dialog" : undefined}
+        aria-modal={p.open ? true : undefined}
+        aria-label={p.open ? "Menú de conversaciones" : undefined}
         className={`fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 transition-transform dark:border-zinc-800 dark:bg-zinc-900 md:static md:flex md:translate-x-0 ${
           p.open ? "translate-x-0" : "-translate-x-full max-md:hidden"
         }`}

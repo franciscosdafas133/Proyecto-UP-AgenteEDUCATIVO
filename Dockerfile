@@ -6,7 +6,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY requirements-servidor.txt /app/requirements-servidor.txt
-RUN pip3 install --no-cache-dir --break-system-packages -r /app/requirements-servidor.txt
+RUN pip3 install --no-cache-dir --break-system-packages --require-hashes -r /app/requirements-servidor.txt
 
 WORKDIR /app/chat-ia
 COPY chat-ia/package.json chat-ia/package-lock.json ./

@@ -77,12 +77,25 @@ def clasificar(texto: str, respuesta: str, temas: list[str]) -> dict:
     return json.loads(raw)
 
 
+def borrar_textos_si_cerro(hoy: date, cursos, llamar) -> int:
+    """Anula los textos en la misma transacción que escribe el registro.
+
+    Si el semestre sigue abierto, no llama a la base. Si la llamada falla o no
+    devuelve un entero, la excepción sale: no se informa un borrado de cero filas.
+    """
+    if not cursos or hoy.isoformat() <= str(cursos[0].get("fin_semestre") or ""):
+        return 0
+    resultado = llamar("POST", "rpc/borrar_textos_semestre", {})
+    if isinstance(resultado, list):
+        resultado = resultado[0] if resultado else None
+    if not isinstance(resultado, int) or resultado < 0:
+        raise RuntimeError("borrado sin registro")
+    return resultado
+
+
 def main() -> None:
     cursos = rest("GET", "cursos?select=fin_semestre&limit=1")
-    if cursos and date.today().isoformat() > cursos[0]["fin_semestre"]:
-        pendientes = rest("GET", "turnos?select=id&texto_anonimizado=not.is.null") or []
-        rest("PATCH", "turnos?texto_anonimizado=not.is.null", {"texto_anonimizado": None})
-        rest("POST", "borrados", {"filas": len(pendientes), "motivo": "semestre"})
+    borrar_textos_si_cerro(date.today(), cursos or [], rest)
     temas_filas = rest("GET", "temas?select=id,unidad,tema") or []
     temas = {f"{fila['unidad']} · {fila['tema']}": fila["id"] for fila in temas_filas}
     turnos = rest(

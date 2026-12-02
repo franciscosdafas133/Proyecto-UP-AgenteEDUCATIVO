@@ -2,30 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
+import { leerConversaciones } from "@/lib/conversaciones";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
 import { MenuIcon, SparkIcon } from "./icons";
 
 const STORAGE_KEY = "chat-ia:conversations";
-
-function leerConversaciones(raw: string): Conversation[] {
-  try {
-    const data: unknown = JSON.parse(raw);
-    if (!Array.isArray(data)) return [];
-    return data.filter((item): item is Conversation => {
-      if (!item || typeof item !== "object") return false;
-      const fila = item as Conversation;
-      return typeof fila.id === "string"
-        && typeof fila.title === "string"
-        && Array.isArray(fila.messages)
-        && fila.messages.every((m) =>
-          (m.role === "user" || m.role === "assistant") && typeof m.content === "string");
-    });
-  } catch {
-    return [];
-  }
-}
 
 const SUGGESTIONS = [
   "¿Qué es una oración simple?",
@@ -107,6 +90,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     updateConv(convId, (c) => ({ ...c, messages: [...history, assistant], updatedAt: Date.now() }));
     setStreamingId(assistant.id);
     setError(null);
+    setAnuncio("");
     stickToBottom.current = true;
 
     const controller = new AbortController();
@@ -146,7 +130,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           messages: c.messages.map((m) => (m.id === assistant.id ? { ...m, interrumpido: true } : m)),
         }));
       } else {
-        setError("No se pudo obtener respuesta");
+        const texto = e instanceof Error ? e.message : "";
+        const aviso = texto.startsWith("Llegaste") || texto.startsWith("Pluma está ocupada")
+          ? texto
+          : "No se pudo obtener respuesta";
+        setError(aviso);
         updateConv(convId, (c) => ({
           ...c,
           messages: c.messages.filter((m) => !(m.id === assistant.id && m.content === "")),
@@ -187,6 +175,13 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
     if (msgs.length) streamReply(active.id, msgs, active.sesionId, true);
+  };
+
+  const reintentar = () => {
+    if (!active) return;
+    const msgs = [...active.messages];
+    while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId, false);
   };
 
   const stop = () => abortRef.current?.abort();
@@ -245,7 +240,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               className="text-zinc-500"
               onClick={async () => {
                 if (!window.confirm("¿Borrar tus conversaciones guardadas?")) return;
-                await fetch("/api/cuenta/borrar", { method: "POST" });
+                const res = await fetch("/api/cuenta/borrar", { method: "POST" });
+                if (!res.ok) {
+                  setError("No se pudieron borrar tus datos. Siguen guardados.");
+                  return;
+                }
                 localStorage.removeItem(storageKey);
                 const form = document.createElement("form");
                 form.method = "post";
@@ -289,7 +288,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               {error && (
                 <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                   {error}{" "}
-                  <button onClick={regenerate} className="font-medium underline">Reintentar</button>
+                  <button onClick={reintentar} className="font-medium underline">Reintentar</button>
                 </div>
               )}
               <div ref={bottomRef} />
