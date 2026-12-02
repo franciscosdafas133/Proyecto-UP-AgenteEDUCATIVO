@@ -126,18 +126,20 @@ def es_seguimiento(texto: str) -> bool:
     if re.search(r"qu[eé]\s+es\s+lo\s+que\b", limpio, re.I):
         return True
     if re.search(
-        r"\b(no la veo|no lo veo|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos|soluci)\b",
+        r"\b(no la veo|no lo veo|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos)\b",
         limpio,
         re.I,
     ):
         return True
-    if re.search(r"\bexpl[ií]cam", limpio, re.I) and re.search(
-        r"\b(soluci|intent|pista|error|coma|tilde)\b", limpio, re.I
-    ):
-        return True
-    # Cambio de tema: «¿qué es X?» / «explícame qué es X» / «¿Y la fotosíntesis?»
+    if re.search(r"\bexpl[ií]cam", limpio, re.I):
+        # «Explícame la solución / mejor / melo» sigue el ejercicio.
+        if re.search(r"\b(soluci|intent|pista|error|coma|tilde|mejor|melo|mela)\b", limpio, re.I) or len(limpio) < 35:
+            return True
+        # «Explícame qué es X» / «Explícame la fotosíntesis» abre tema.
+        return False
+    # Cambio de tema: «¿qué es X?» / «¿Y la fotosíntesis?»
     if re.search(
-        r"(?:^¿?\s*(?:y\s+)?|(?:expl[ií]cam\w*\s+))qu[eé]\s+(es|son)\b|^definici[oó]n\b",
+        r"(?:^¿?\s*(?:y\s+)?)qu[eé]\s+(es|son)\b|^definici[oó]n\b",
         limpio,
         re.I,
     ):
@@ -149,9 +151,6 @@ def es_seguimiento(texto: str) -> bool:
             re.I,
         ):
             return True
-        # «¿Y la fotosíntesis?» / «¿Y una integral?» sin ancla al ejercicio.
-        return False
-    if re.search(r"\bexpl[ií]cam", limpio, re.I):
         return False
     if re.match(
         r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza)\b)",
@@ -591,7 +590,7 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     if solo_etiqueta or not bajo:
         if politica == "no_tengo_soporte" or declara_sin_soporte(crudo) or not pasajes:
             return FRASE_SIN_SOPORTE
-        return visible or "No pude completar la respuesta; reformula tu pregunta, por favor."
+        return "No pude completar la respuesta; reformula tu pregunta, por favor."
     return visible
 
 

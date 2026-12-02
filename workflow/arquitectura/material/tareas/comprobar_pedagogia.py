@@ -99,7 +99,22 @@ def main() -> None:
     assert responder_pluma.es_seguimiento("¿Y la palabra bastante?")
     assert responder_pluma.es_seguimiento("¿Y qué es lo que está mal?")
     assert responder_pluma.es_seguimiento("Ya van dos intentos. Explícame la solución.")
+    assert responder_pluma.es_seguimiento("Explícame la solución.")
+    assert responder_pluma.es_seguimiento("Explícamelo")
+    assert responder_pluma.es_seguimiento("Explícame mejor")
     assert responder_pluma.es_seguimiento("Creo que es la lluvia.")
+    # Con pasajes, una etiqueta suelta no llega al alumno.
+    original = responder_pluma.hablar
+    try:
+        responder_pluma.hablar = lambda c, p, u, t: "explicar"
+        texto = responder_pluma.redactar(
+            [{"role": "user", "content": "¿Qué es un adverbio?"}],
+            [{"passage_id": "x", "page": 1, "title": "t", "text": "adv", "score": 0.8}],
+        )
+        assert "explicar" not in texto.split("Fuente:")[0].casefold().split()
+        assert "No pude completar" in texto or "soporte" in texto.casefold()
+    finally:
+        responder_pluma.hablar = original
     assert (
         responder_pluma.ancla_del_hilo(["¿Qué es un adverbio?", "¿Y qué es la fotosíntesis?"])
         == "¿Y qué es la fotosíntesis?"
