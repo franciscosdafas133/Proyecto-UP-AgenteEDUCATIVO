@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Reconstruye el grafo desde el OpenIE y los embeddings ya guardados.
+"""Reconstruye el índice. Por defecto solo rearma el grafo con el umbral de config.
 
-Dos corridas seguidas dan el mismo sha256. No llama a la red.
-El corpus OpenIE actual se extrajo sin el ejemplo few-shot (AD-2).
+`python run_indexacion.py --desde-cero` escribe un manifiesto con los hashes de
+entrada (páginas, corpus, OpenIE, embeddings) y rearma el grafo 0,95. No llama a
+la red: la segmentación, el OpenIE y los embeddings se reusan si ya están en
+`extraido/`. Regenerarlos exige Vertex y se documenta en el manifiesto.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
+import config
 from entidades import clave, conservar
 
 ROOT = Path(__file__).resolve().parent
@@ -26,7 +30,13 @@ def _unit(matrix: np.ndarray) -> np.ndarray:
     return matrix / normas
 
 
-def reconstruir(destino: Path, umbral: float = 0.8, vectores_entidad: dict | None = None) -> str:
+def sha_de(ruta: Path) -> str:
+    return hashlib.sha256(ruta.read_bytes()).hexdigest()
+
+
+def reconstruir(destino: Path, umbral: float | None = None, vectores_entidad: dict | None = None) -> str:
+    if umbral is None:
+        umbral = config.UMBRAL_SINONIMIA
     openie = json.loads((EXTRA / "openie-corpus.json").read_text(encoding="utf-8"))
     emb = json.loads((EXTRA / "embeddings.json").read_text(encoding="utf-8"))
     corpus = {
@@ -129,8 +139,8 @@ def reconstruir(destino: Path, umbral: float = 0.8, vectores_entidad: dict | Non
     grafo = {
         "directed": False,
         "synonymy_threshold": umbral,
-        "llm_model": "gemini-3.5-flash",
-        "embedding_model": emb.get("model"),
+        "llm_model": config.MODELO_LLM,
+        "embedding_model": emb.get("model") or config.MODELO_EMBED,
         "alias": {key: alias[key] for key in sorted(alias)},
         "nodes": [nodos[key] for key in sorted(nodos)],
         "edges": aristas,
@@ -141,11 +151,52 @@ def reconstruir(destino: Path, umbral: float = 0.8, vectores_entidad: dict | Non
     return hashlib.sha256(crudo).hexdigest()
 
 
-def main() -> None:
-    import sys
+def manifiesto_desde_cero(destino: Path, digest: str, umbral: float) -> dict:
+    entradas = {
+        "paginas": sha_de(EXTRA / "paginas.jsonl"),
+        "corpus": sha_de(EXTRA / "corpus-grafo.jsonl"),
+        "openie": sha_de(EXTRA / "openie-corpus.json"),
+        "embeddings": sha_de(EXTRA / "embeddings.json"),
+    }
+    return {
+        "umbral": umbral,
+        "proyecto": config.PROYECTO,
+        "modelo_embed": config.MODELO_EMBED,
+        "dimensiones": config.DIMENSIONES,
+        "modelo_llm": config.MODELO_LLM,
+        "indice_version": config.INDICE_VERSION,
+        "entradas": entradas,
+        "grafo": digest,
+        "grafo_archivo": destino.name,
+        "red": "no se llamó: segmentación, openie y embeddings ya estaban en caché",
+        "pasos": [
+            "segmentar (caché por hash de paginas.jsonl)",
+            "openie (caché)",
+            "embeddings (caché)",
+            "grafo",
+        ],
+        "nota": (
+            "grafo-completo.json es el artefacto histórico de la línea base y no "
+            "se regenera aquí. El experimento 0,95 vive en grafo-umbral-095.json."
+        ),
+    }
 
-    umbral = float(sys.argv[1]) if len(sys.argv) > 1 else 0.8
-    destino = EXTRA / "grafo-reconstruido.json"
+
+def main() -> None:
+    umbral = config.UMBRAL_SINONIMIA
+    args = [a for a in sys.argv[1:] if a]
+    if args and not args[0].startswith("--"):
+        umbral = float(args[0])
+    destino = EXTRA / "grafo-umbral-095.json"
+    if "--desde-cero" in args:
+        digest = reconstruir(destino, umbral)
+        manifiesto = manifiesto_desde_cero(destino, digest, umbral)
+        (EXTRA / "eval" / "manifiesto-indice.json").write_text(
+            json.dumps(manifiesto, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        print(f"hash {digest} umbral {umbral}")
+        return
     digest = reconstruir(destino, umbral)
     print(f"hash {digest} umbral {umbral}")
 

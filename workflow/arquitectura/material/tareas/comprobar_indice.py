@@ -17,9 +17,13 @@ def main() -> None:
     assert conservar("que")
     assert not conservar("a")
     uno = Path(tempfile.mkdtemp()) / "grafo.json"
+    digest = reconstruir(uno, 0.95)
     dos = Path(tempfile.mkdtemp()) / "grafo.json"
-    assert reconstruir(uno, 0.95) == reconstruir(dos, 0.95)
+    assert digest == reconstruir(dos, 0.95)
     assert uno.read_bytes() == dos.read_bytes()
+    oficial = Path(__file__).resolve().parent.parent / "extraido" / "grafo-umbral-095.json"
+    import hashlib
+    assert digest == hashlib.sha256(oficial.read_bytes()).hexdigest()
     print(f"hash estable {uno.stat().st_size} bytes")
 
 

@@ -126,14 +126,23 @@ def prompt_viejo(messages: list[dict], pasajes: list[dict]) -> str:
 
 
 def fuente_de(texto: str, pasajes: list[dict], uso_rae: bool) -> str:
-    sin_material = bool(
+    """Lista solo los pasajes que el modelo marcó, o ninguna si declara que no hay soporte."""
+
+    sin_material = "[SIN_SOPORTE]" in texto or bool(
         re.search(
-            r"no (tengo|hay) soporte|no (est[aá]|figura|aparece) en el material",
+            r"no (tengo|hay) soporte|no (est[aá]|figura|aparece|trata|cubre|lo cubre) en el material|"
+            r"no (trata|cubre) ese tema|no lo cubre el material|no encuentro eso|no tengo informaci[oó]n",
             texto,
             re.I,
         )
     )
-    usados = [] if sin_material else pasajes
+    citados = {int(n) for n in re.findall(r"\[P(\d+)\]", texto)}
+    if sin_material:
+        usados = []
+    elif citados:
+        usados = [pasaje for i, pasaje in enumerate(pasajes, start=1) if i in citados]
+    else:
+        usados = []
     if usados and uso_rae:
         paginas = ", ".join(f"p. {p['page']}" for p in usados)
         return f"Fuente: material del curso ({paginas}) y RAE."

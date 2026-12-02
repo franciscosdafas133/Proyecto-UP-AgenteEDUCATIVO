@@ -126,39 +126,71 @@ def metricas_de(fila: dict, ranking: list[dict], recorte: list[dict], usa_grafo:
     }
 
 
-def evaluar_variante(nombre: str, indice: dict, sin_red: bool) -> dict:
+def unir_hilo(anclados: list[dict], extra: list[dict], mismo: bool) -> list[dict]:
+    """Igual que pasajes_del_hilo: tres del ancla y completa hasta cinco."""
+
+    if mismo:
+        return anclados[:5]
+    salida = list(anclados[:3])
+    paginas = {item["page"] for item in salida}
+    for grupo in (extra, anclados[3:]):
+        for pasaje in grupo:
+            if len(salida) >= 5:
+                return salida
+            if pasaje["page"] in paginas:
+                continue
+            salida.append(pasaje)
+            paginas.add(pasaje["page"])
+    return salida
+
+
+def evaluar_variante(nombre: str, indice: dict, sin_red: bool, ruta_preguntas: Path = PREGUNTAS) -> dict:
     cfg = VARIANTES[nombre]
     cache_vec = leer_json(CACHE_VEC)
     cache_fil = leer_json(CACHE_FIL)
     acceso = ["" if sin_red else token()]
-    filas = []
-    for fila in preguntas():
-        inicio = time.perf_counter()
-        consulta = fila["consulta"]
-        vec_pasaje = vector(texto_embed(consulta, PASAJE, cfg["prefijo"]), cache_vec, acceso, sin_red)
+    banco = [json.loads(ln) for ln in ruta_preguntas.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+    def rankear(texto: str) -> tuple[list[dict], list[dict], bool]:
+        vec_pasaje = vector(texto_embed(texto, PASAJE, cfg["prefijo"]), cache_vec, acceso, sin_red)
         if cfg["filtro"] is None:
             ranking = ranking_dpr(indice, np.asarray(vec_pasaje, dtype=np.float32))
-            usa_grafo = False
-        else:
-            vec_hecho = vector(texto_embed(consulta, HECHO, cfg["prefijo"]), cache_vec, acceso, sin_red)
-            candidatos = candidatos_hechos(
+            return ranking, recortar_paginas(ranking, indice["paginas"], k=5, llenar=True), False
+        vec_hecho = vector(texto_embed(texto, HECHO, cfg["prefijo"]), cache_vec, acceso, sin_red)
+        candidatos = candidatos_hechos(
+            indice,
+            np.asarray(vec_hecho, dtype=np.float32),
+            normalizar=cfg["normalizar"],
+        )
+        kept = filtrar(cfg["filtro"], texto, candidatos, cache_fil, acceso, sin_red)
+        if kept:
+            ranking = ranking_grafo(
                 indice,
-                np.asarray(vec_hecho, dtype=np.float32),
-                normalizar=cfg["normalizar"],
+                np.asarray(vec_pasaje, dtype=np.float32),
+                kept,
+                motor=cfg["motor"],
+                dividir_pasajes=cfg["dividir"],
             )
-            kept = filtrar(cfg["filtro"], consulta, candidatos, cache_fil, acceso, sin_red)
-            usa_grafo = bool(kept)
-            if kept:
-                ranking = ranking_grafo(
-                    indice,
-                    np.asarray(vec_pasaje, dtype=np.float32),
-                    kept,
-                    motor=cfg["motor"],
-                    dividir_pasajes=cfg["dividir"],
-                )
-            else:
-                ranking = ranking_dpr(indice, np.asarray(vec_pasaje, dtype=np.float32))
+        else:
+            ranking = ranking_dpr(indice, np.asarray(vec_pasaje, dtype=np.float32))
         recorte = recortar_paginas(ranking, indice["paginas"], k=5, llenar=cfg["llenar"])
+        return ranking, recorte, bool(kept)
+
+    filas = []
+    for fila in banco:
+        inicio = time.perf_counter()
+        ranking, recorte, usa_grafo = rankear(fila["consulta"])
+        usuarios = [m.get("content", "") for m in fila.get("mensajes") or [] if m.get("role") == "user"]
+        if fila.get("tipo") == "varios_turnos" and len(usuarios) >= 2:
+            from responder_pluma import ancla_del_hilo
+
+            ancla = ancla_del_hilo(usuarios)
+            _, anclados, _ = rankear(ancla)
+            if usuarios[-1] == ancla:
+                recorte = anclados
+            else:
+                _, extra, _ = rankear(usuarios[-1])
+                recorte = unir_hilo(anclados, extra, False)
         filas.append(metricas_de(fila, ranking, recorte, usa_grafo, (time.perf_counter() - inicio) * 1000))
         print(f"{nombre} {fila['id']} grafo={filas[-1]['usa_grafo']} recorte={len(filas[-1]['tras_recorte'])}", flush=True)
     return {
@@ -174,20 +206,17 @@ def evaluar_variante(nombre: str, indice: dict, sin_red: bool) -> dict:
     }
 
 
-def indice_hash() -> dict:
-    extra = ROOT / "extraido"
-    return {
-        "embeddings": sha_archivo(extra / "embeddings.json"),
-        "grafo": sha_archivo(extra / "grafo-completo.json"),
-    }
-
-
-def congelar(nombre: str, resultado: dict) -> None:
+def congelar(nombre: str, resultado: dict, grafo: Path) -> None:
     base = leer_json(LINEA)
+    base.pop("indice", None)
     base.setdefault("variantes", {})
     base["fecha"] = "2026-12-02"
-    base["indice"] = indice_hash()
     base["variantes"][nombre] = {
+        "indice": {
+            "embeddings": sha_archivo(ROOT / "extraido" / "embeddings.json"),
+            "grafo": sha_archivo(grafo),
+            "grafo_archivo": grafo.name,
+        },
         "resumen": resultado["resumen"],
         "ranking_10": {fila["id"]: fila["ranking_10"] for fila in resultado["filas"]},
         "tras_recorte": {fila["id"]: fila["tras_recorte"] for fila in resultado["filas"]},
@@ -196,11 +225,14 @@ def congelar(nombre: str, resultado: dict) -> None:
     guardar_json(LINEA, base)
 
 
-def comprobar(nombre: str, resultado: dict) -> None:
+def comprobar(nombre: str, resultado: dict, grafo: Path) -> None:
     base = leer_json(LINEA)
     guardado = base.get("variantes", {}).get(nombre)
     if not guardado:
         raise SystemExit(f"no hay línea base para {nombre}")
+    declarado = guardado.get("indice", {}).get("grafo")
+    if declarado and declarado != sha_archivo(grafo):
+        raise SystemExit(f"{nombre}: el grafo {grafo.name} no es el de la línea base")
     for fila in resultado["filas"]:
         if fila["ranking_10"] != guardado["ranking_10"][fila["id"]]:
             raise SystemExit(f"{nombre} {fila['id']}: el top 10 no coincide con la línea base")
@@ -215,20 +247,36 @@ def main() -> None:
     parser.add_argument("--congelar", action="store_true")
     parser.add_argument("--comprobar", action="store_true")
     parser.add_argument("--sin-red", action="store_true")
+    parser.add_argument("--grafo", default="")
+    parser.add_argument("--preguntas", default="")
     args = parser.parse_args()
-    from motor_busqueda import cargar
+    from motor_busqueda import aplicar_grafo, cargar
 
-    indice = cargar(ROOT)
-    resultado = evaluar_variante(args.variante, indice, args.sin_red)
-    salida = EVAL / "corridas" / f"{args.variante}.json"
-    guardar_json(salida, resultado)
+    def resolver(pedido: str, defecto: Path) -> Path:
+        if not pedido:
+            return defecto
+        camino = Path(pedido)
+        if camino.is_file():
+            return camino.resolve()
+        junto = ROOT / pedido
+        if junto.is_file():
+            return junto.resolve()
+        raise SystemExit(f"no está {pedido}")
+
+    grafo = resolver(args.grafo, ROOT / "extraido" / "grafo-completo.json")
+    ruta = resolver(args.preguntas, PREGUNTAS)
+    indice = aplicar_grafo(cargar(ROOT), grafo)
+    resultado = evaluar_variante(args.variante, indice, args.sin_red, ruta)
+    if not args.comprobar:
+        salida = EVAL / "corridas" / f"{args.variante}.json"
+        guardar_json(salida, resultado)
     resumen = resultado["resumen"]
     print(json.dumps({"variante": args.variante, "directa": resumen["directa"], "dificil": resumen["dificil"]}, ensure_ascii=False))
     if args.congelar:
-        congelar(args.variante, resultado)
+        congelar(args.variante, resultado, grafo)
         print(f"congelada {LINEA}")
     if args.comprobar:
-        comprobar(args.variante, resultado)
+        comprobar(args.variante, resultado, grafo)
 
 
 if __name__ == "__main__":

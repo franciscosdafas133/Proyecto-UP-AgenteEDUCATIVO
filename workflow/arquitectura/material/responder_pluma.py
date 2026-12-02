@@ -19,7 +19,7 @@ import numpy as np
 import config
 import quiz
 from correr_ppr import pagerank, unit
-from pedagogia import cerrar_nuevo, contenidos_api
+from pedagogia import cerrar_nuevo, contenidos_api, decidir_conducta
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
@@ -62,7 +62,7 @@ No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
 Si el tema no está en los pasajes ni en esa consulta, di que no tienes soporte en el material y sugiere consultar al docente. No inventes la regla. No cites blogs ni foros.
-La fuente la agrega el sistema según lo que sí se usó: las páginas de los pasajes, la RAE, o ninguna. No escribas tú la frase "Basado en el material del curso."
+La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2], con el número del bloque. Si el material no cubre la pregunta, escribe [SIN_SOPORTE] y no inventes la regla. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
 - El pronombre puede cumplir función sustantiva, adjetiva o adverbial. (Ej: En mi casa, "mi" es pronombre posesivo en función adjetiva; en esta casa, "esta" es pronombre demostrativo en función adjetiva).
@@ -269,7 +269,7 @@ def _indice_grafo() -> dict:
     return _indice
 
 
-def cupo(corpus: dict, ids: list[str], k: int = 5) -> list[dict]:
+def cupo(corpus: dict, ids: list[str], scores: dict[str, float] | None = None, k: int = 5) -> list[dict]:
     """Completa k pasajes saltando páginas ya usadas. Conserva el passage_id."""
 
     vistos = []
@@ -285,11 +285,18 @@ def cupo(corpus: dict, ids: list[str], k: int = 5) -> list[dict]:
                 "page": src["page"],
                 "title": src["title"],
                 "text": src["text"],
+                "score": float((scores or {}).get(pid, 0.0)),
             }
         )
         if len(vistos) == k:
             break
     return vistos
+
+
+def hay_soporte(pasajes: list[dict]) -> bool:
+    if not pasajes:
+        return False
+    return max(float(p.get("score") or 0.0) for p in pasajes) >= config.UMBRAL_SOPORTE
 
 
 def recuperar(pregunta: str) -> list[dict]:
@@ -301,7 +308,8 @@ def recuperar(pregunta: str) -> list[dict]:
         del _access
         dense = base["pmatrix"] @ unit(np.asarray(vecs[0], dtype=np.float32))
         orden = [base["passage_ids"][int(j)] for j in np.argsort(-dense)]
-        return cupo(corpus, orden)
+        puntajes = {base["passage_ids"][int(j)]: float(dense[int(j)]) for j in range(len(base["passage_ids"]))}
+        return cupo(corpus, orden, puntajes)
     triples = base["triples"]
     fact_ids = base["fact_ids"]
     matrix = base["matrix"]
@@ -358,7 +366,8 @@ def recuperar(pregunta: str) -> list[dict]:
             reset[index[pid]] = float(score)
         rank = pagerank(weights, reset)
         top = [pid for pid, _ in sorted(((pid, float(rank[index[pid]])) for pid in passage_ids), key=lambda item: item[1], reverse=True)]
-    return cupo(corpus, top)
+    puntajes = {pid: float(dense[i]) for i, pid in enumerate(passage_ids)}
+    return cupo(corpus, top, puntajes)
 
 
 def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
@@ -386,22 +395,27 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
 
 
 def pedir(body: dict) -> dict:
-    req = urllib.request.Request(
-        LLM_URL,
-        data=json.dumps(body).encode(),
-        headers={
-            "Authorization": f"Bearer {token()}",
-            "Content-Type": "application/json",
-            "x-goog-user-project": "agente-ai-tutor",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            return json.loads(resp.read().decode())
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode()[:400]
-        raise SystemExit(f"HTTP {exc.code}: {detail}") from exc
+    ultimo = ""
+    for intento in range(6):
+        req = urllib.request.Request(
+            LLM_URL,
+            data=json.dumps(body).encode(),
+            headers={
+                "Authorization": f"Bearer {token()}",
+                "Content-Type": "application/json",
+                "x-goog-user-project": "agente-ai-tutor",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as exc:
+            ultimo = exc.read().decode()[:400]
+            if exc.code != 429 or intento == 5:
+                raise SystemExit(f"HTTP {exc.code}: {ultimo}") from exc
+            time.sleep(8 * (intento + 1))
+    raise SystemExit(f"HTTP 429: {ultimo}")
 
 
 def generar(
@@ -493,11 +507,16 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
-    if aviso:
-        rae = (rae + "\n\n" + aviso).strip() if rae else aviso
-    contenidos = contenidos_api(messages, pasajes, rae)
-    texto = texto_visible(hablar(contenidos, pasajes, ultimo_usuario(messages), temperature))
-    return cerrar_nuevo(texto, pasajes, bool(consulta_rae(palabra_para_rae(messages))))
+    soporte = hay_soporte(pasajes) if any("score" in p for p in pasajes) else bool(pasajes)
+    politica = decidir_conducta(messages, soporte)
+    contenidos = contenidos_api(messages, pasajes if soporte else [], rae)
+    if contenidos and contenidos[-1]["role"] == "user":
+        extra = f"Política de este turno: {politica}."
+        if aviso:
+            extra = (extra + "\n" + aviso).strip()
+        contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
+    texto = texto_visible(hablar(contenidos, pasajes if soporte else [], ultimo_usuario(messages), temperature))
+    return cerrar_nuevo(texto, pasajes if soporte else [], bool(rae))
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:

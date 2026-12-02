@@ -60,8 +60,8 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 
 ## Revisiones diferidas (no bloquean el avance; se hacen al final de la Fase 2)
 
-- [ ] **H-14 · Revisar 10 preguntas** de `workflow/arquitectura/material/extraido/eval/preguntas-v1.jsonl` (hay 30; basta con revisar 10).
-- [ ] **H-15 · Revisar 20 de los 100 pares** de `workflow/arquitectura/material/extraido/eval/pares-sinonimia.jsonl`. La columna `etiqueta` está vacía a propósito: la pone una persona del curso, no el modelo.
+- [ ] **H-14 · Revisar estas 10 preguntas** de `workflow/arquitectura/material/extraido/eval/preguntas-v1.jsonl`: E01, E06, E13, E15, E16, E18, E21, E23, E25 y E26. En cada una, mirar si la consulta, los `soporte`, las `anclas` y la `conducta_esperada` corresponden al material. Dejar la nota en este archivo.
+- [ ] **H-15 · Confirmar 20 pares** de `pares-sinonimia.jsonl` (los 20 primeros). La columna `etiqueta` queda para una persona del curso: `valida`, `dudosa` o `no`. El umbral 0,95 no depende de esas etiquetas.
 
 ## Nunca autónomo
 

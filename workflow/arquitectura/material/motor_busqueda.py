@@ -59,6 +59,21 @@ def conteo_pasajes(items: list[dict]) -> dict[str, int]:
     return cuentas
 
 
+def aplicar_grafo(indice: dict, ruta: Path) -> dict:
+    """Sustituye pesos y alias por los de un grafo guardado. Los pasajes no cambian."""
+
+    grafo = json.loads(ruta.read_text(encoding="utf-8"))
+    nombres = [nodo["id"] for nodo in grafo["nodes"]]
+    pesos, aristas = _agregar_aristas(nombres, grafo["edges"])
+    nuevo = dict(indice)
+    nuevo["names"] = nombres
+    nuevo["index"] = {nombre: i for i, nombre in enumerate(nombres)}
+    nuevo["weights"] = pesos.astype(np.float32)
+    nuevo["aristas"] = aristas
+    nuevo["alias"] = grafo.get("alias") or {}
+    return nuevo
+
+
 def cargar(root: Path | None = None) -> dict:
     base = root or ROOT
     extra = base / "extraido"

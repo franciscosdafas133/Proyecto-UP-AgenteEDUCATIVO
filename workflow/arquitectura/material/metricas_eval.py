@@ -13,6 +13,35 @@ def tokens(texto: str) -> list[str]:
     return [t for t in limpio.split() if t]
 
 
+def texto_plano(texto: str) -> str:
+    return " ".join(tokens(texto))
+
+
+def contiene_cita(cita: str, respuesta: str) -> bool:
+    plana = texto_plano(cita)
+    return bool(plana) and plana in texto_plano(respuesta)
+
+
+def recall_cita(cita: str, respuesta: str) -> float:
+    esperados = tokens(cita)
+    if not esperados:
+        return 1.0
+    dichos = Counter(tokens(respuesta))
+    cuenta = Counter(esperados)
+    aciertos = sum(min(cuenta[token], dichos[token]) for token in cuenta)
+    return aciertos / len(esperados)
+
+
+def acierto_respuesta(cita: str, respuesta: str) -> bool:
+    """La contención literal cuenta. El F1 no castiga una respuesta más larga."""
+
+    if contiene_cita(cita, respuesta):
+        return True
+    if recall_cita(cita, respuesta) >= 0.8:
+        return True
+    return f1_normalizado(cita, respuesta) >= 0.5
+
+
 def f1_normalizado(cita: str, respuesta: str) -> float:
     """F1 de bolsas de palabras, sin puntuación ni mayúsculas."""
 

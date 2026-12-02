@@ -14,7 +14,8 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 
 ### Resultado D1 · 2026-12-02 · opción (c)
 
-Cobertura de todos los apoyos en el top 5, sobre `preguntas-v1.jsonl` (9 difíciles, 16 directas):
+Cobertura de todos los apoyos en el top 5, sobre `preguntas-v1.jsonl` (9 difíciles, 16 directas),
+todas con `grafo-completo.json` (`b4d6beaf8523…`):
 
 | Variante | Difícil | Directas | Cae a DPR |
 |---|---|---|---|
@@ -22,9 +23,21 @@ Cobertura de todos los apoyos en el top 5, sobre `preguntas-v1.jsonl` (9 difíci
 | actual | 9/9 | 16/16 | 20/30 |
 | filtro_ejemplos | 9/9 | 16/16 | 14/30 |
 | filtro_ids | 9/9 | 16/16 | 18/30 |
-| ppr_paper | 8/9 | 16/16 | 14/30 |
+| ppr_paper | 9/9 | 16/16 | 14/30 |
 
-Ninguna variante con grafo mejora el conjunto difícil en 2 o más preguntas. El chat queda en DPR. El grafo se conserva como experimento en `grafo-umbral-095.json`.
+Ninguna variante con grafo mejora el conjunto difícil en 2 o más preguntas (todas empatan 9/9). El chat queda en DPR. El grafo se conserva como experimento en `grafo-umbral-095.json`. La cifra `ppr_paper 8/9` de una corrida previa pertenecía al grafo 0,95 y no se usa.
+
+### Confirmación D1 sobre `preguntas-v2.jsonl` · 2026-12-02
+
+Seis ejercicios reales de dos pasajes (+ 3 directas + 1 fuera). Cobertura top 5:
+
+| Variante | Difícil | Directas |
+|---|---|---|
+| dpr | 5/6 | 3/3 |
+| actual | 5/6 | 3/3 |
+| ppr_paper | 5/6 | 3/3 |
+
+El conjunto sí discrimina (DPR ya no está en 9/9), pero el grafo no gana por ≥2. Se mantiene la opción (c). Detalle en `extraido/eval/d1-v2.json`.
 
 ### Filtro de hechos (tarea 2.2)
 
