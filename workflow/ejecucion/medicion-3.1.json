@@ -1,0 +1,27 @@
+{
+  "fecha": "2026-12-02",
+  "mock": "PLUMA_MOCK=1",
+  "concurrencia": 10,
+  "proceso": {
+    "arranque_s": 3.551,
+    "latencia_p50_s": 7.712,
+    "latencia_p95_s": 7.726,
+    "latencia_mediana_s": 7.712,
+    "rss_min": 6701056,
+    "rss_max": 176791552,
+    "rss_muestras": 1519,
+    "peticiones": 10
+  },
+  "servidor": {
+    "arranque_s": 1.186,
+    "latencia_p50_s": 0.009,
+    "latencia_p95_s": 0.01,
+    "latencia_mediana_s": 0.009,
+    "rss_min": 63569920,
+    "rss_max": 64516096,
+    "rss_muestras": 2,
+    "peticiones": 10
+  },
+  "mediana_baja": true,
+  "memoria_estable": true
+}

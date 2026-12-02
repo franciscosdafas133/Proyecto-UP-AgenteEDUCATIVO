@@ -4,6 +4,7 @@ import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
+import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
 
@@ -138,8 +139,8 @@ export async function POST(req: Request) {
       if (!reutiliza && respuesta.prueba) {
         const guardada = await supabase.rpc("guardar_prueba", {
           p_sesion: sesionId,
-          p_estado: anonimizarDatos(respuesta.prueba),
-          p_version: versionDe(prueba),
+          p_estado: anonimizarDatos(respuesta.prueba) as Json,
+          p_version: versionDe(prueba) ?? undefined,
         });
         if (guardada.error) {
           console.error("chat guardar_prueba", guardada.error.code);

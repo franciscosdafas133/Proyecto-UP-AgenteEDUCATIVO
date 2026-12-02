@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Proceso persistente: el índice se carga una vez y Next habla por HTTP local.
+
+No usa FastAPI: la biblioteca estándar evita rehacer el lock con hashes de pip.
+El contrato es el mismo: índice en memoria, timeout en el cliente, health y reinicio.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import responder_pluma
+
+
+def rss_propio() -> int:
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        class Contadores(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        acceso = 0x0400 | 0x0010
+        nucleo = ctypes.windll.kernel32
+        proceso = nucleo.OpenProcess(acceso, False, os.getpid())
+        contadores = Contadores()
+        contadores.cb = ctypes.sizeof(contadores)
+        ctypes.windll.psapi.GetProcessMemoryInfo(proceso, ctypes.byref(contadores), contadores.cb)
+        nucleo.CloseHandle(proceso)
+        return int(contadores.WorkingSetSize)
+    with open("/proc/self/status", encoding="utf-8") as estado:
+        for linea in estado:
+            if linea.startswith("VmRSS:"):
+                return int(linea.split()[1]) * 1024
+    return 0
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt: str, *args) -> None:
+        del fmt, args
+
+    def _json(self, codigo: int, cuerpo: dict) -> None:
+        datos = json.dumps(cuerpo, ensure_ascii=False).encode()
+        self.send_response(codigo)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(datos)))
+        self.end_headers()
+        self.wfile.write(datos)
+
+    def do_GET(self) -> None:
+        if self.path.split("?", 1)[0] != "/health":
+            self._json(404, {"ok": False})
+            return
+        self._json(200, {"ok": True, "rss": rss_propio()})
+
+    def do_POST(self) -> None:
+        camino = self.path.split("?", 1)[0]
+        largo = int(self.headers.get("Content-Length") or "0")
+        if largo < 0 or largo > 1_000_000:
+            self._json(413, {"ok": False})
+            return
+        try:
+            data = json.loads(self.rfile.read(largo).decode() or "{}")
+        except json.JSONDecodeError:
+            self._json(400, {"ok": False})
+            return
+        try:
+            if camino == "/v1/responder":
+                eventos = list(responder_pluma.fluir(data))
+                fin = next(evento for evento in eventos if evento.get("tipo") == "fin")
+                self._json(200, fin)
+                return
+            if camino == "/v1/flujo":
+                generador = responder_pluma.fluir(data)
+                primero = next(generador)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+                self.wfile.write((json.dumps(primero, ensure_ascii=False) + "\n").encode())
+                self.wfile.flush()
+                for evento in generador:
+                    self.wfile.write((json.dumps(evento, ensure_ascii=False) + "\n").encode())
+                    self.wfile.flush()
+                return
+        except (SystemExit, KeyError, TypeError, StopIteration):
+            sys.stderr.write("servidor error\n")
+            self._json(500, {"ok": False})
+            return
+        self._json(404, {"ok": False})
+
+
+def main() -> None:
+    responder_pluma.indice()
+    sys.stderr.write("indice cargado\n")
+    puerto = int(os.environ.get("PLUMA_PUERTO") or "0")
+    servidor = ThreadingHTTPServer(("127.0.0.1", puerto), Handler)
+    asignado = int(servidor.server_address[1])
+    sys.stdout.write(f"PUERTO {asignado}\n")
+    sys.stdout.flush()
+    servidor.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

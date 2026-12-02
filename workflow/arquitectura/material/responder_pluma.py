@@ -4,6 +4,7 @@
 La búsqueda usa los últimos mensajes del estudiante, no solo el último. La salida es el texto que ve el estudiante.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -27,6 +28,7 @@ LLM_URL = (
     "https://aiplatform.googleapis.com/v1/projects/agente-ai-tutor/locations/global/"
     "publishers/google/models/gemini-3.5-flash:generateContent"
 )
+STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
 PLUMA = """# 1. Rol e Identidad
 Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
@@ -250,11 +252,17 @@ def recuperar(pregunta: str) -> list[dict]:
     triples = base["triples"]
     fact_ids = base["fact_ids"]
     matrix = base["matrix"]
-    access, vecs = embed_query(
-        token(),
-        [f"Instruct: {HECHO}\nQuery: {pregunta}", f"Instruct: {PASAJE}\nQuery: {pregunta}"],
-    )
-    del access
+    if os.environ.get("PLUMA_MOCK") == "1":
+        dim = int(base["matrix"].shape[1])
+        semilla = int(hashlib.sha256(pregunta.encode()).hexdigest()[:8], 16)
+        rng = np.random.default_rng(semilla)
+        vecs = [rng.standard_normal(dim).astype(np.float32), rng.standard_normal(dim).astype(np.float32)]
+    else:
+        _access, vecs = embed_query(
+            token(),
+            [f"Instruct: {HECHO}\nQuery: {pregunta}", f"Instruct: {PASAJE}\nQuery: {pregunta}"],
+        )
+        del _access
     hecho = norm(np.asarray([vecs[0]], dtype=np.float32))[0]
     order = np.argsort(-(matrix @ hecho))[:5]
     candidatos = [
@@ -338,15 +346,23 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     return salida
 
 
+def _cabeceras() -> dict:
+    return {
+        "Authorization": f"Bearer {token()}",
+        "Content-Type": "application/json",
+        "x-goog-user-project": "agente-ai-tutor",
+    }
+
+
 def pedir(body: dict) -> dict:
+    if os.environ.get("PLUMA_MOCK") == "1":
+        mime = (body.get("generationConfig") or {}).get("responseMimeType")
+        contenido = '{"fact": []}' if mime == "application/json" else "El adverbio modifica al verbo."
+        return {"candidates": [{"content": {"parts": [{"text": contenido}]}}]}
     req = urllib.request.Request(
         LLM_URL,
         data=json.dumps(body).encode(),
-        headers={
-            "Authorization": f"Bearer {token()}",
-            "Content-Type": "application/json",
-            "x-goog-user-project": "agente-ai-tutor",
-        },
+        headers=_cabeceras(),
         method="POST",
     )
     try:
@@ -443,17 +459,15 @@ def hablar(usuario: str, pasajes: list[dict], ultimo: str, temperature: float) -
     return "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
 
 
-def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
-    bloques = []
-    for src in pasajes:
-        bloques.append(f"{src['title']}\n{src['text']}")
+def armar_usuario(messages: list[dict], pasajes: list[dict]) -> str:
+    bloques = [f"{src['title']}\n{src['text']}" for src in pasajes]
     dialogo = []
     for msg in messages[-16:]:
         quien = "Estudiante" if msg.get("role") == "user" else "Pluma"
         dialogo.append(f"{quien}: {msg.get('content', '')}")
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
-    usuario = (
+    return (
         "Pasajes del material para este hilo:\n\n"
         + "\n\n".join(bloques)
         + (("\n\n" + rae) if rae else "")
@@ -461,8 +475,116 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
         + "\n\nConversación:\n"
         + "\n".join(dialogo)
     )
+
+
+def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
+    usuario = armar_usuario(messages, pasajes)
     texto = texto_visible(hablar(usuario, pasajes, ultimo_usuario(messages), temperature))
     return f"{texto}\n\nBasado en el material del curso."
+
+
+def pedir_flujo(body: dict):
+    """Lee streamGenerateContent. En mock no hay red."""
+    if os.environ.get("PLUMA_MOCK") == "1":
+        yield {"text": "El adverbio modifica al verbo. "}
+        yield {"text": "Mira el ejemplo del material."}
+        return
+    req = urllib.request.Request(
+        STREAM_URL + "?alt=sse",
+        data=json.dumps(body).encode(),
+        headers=_cabeceras(),
+        method="POST",
+    )
+    try:
+        respuesta = urllib.request.urlopen(req, timeout=90)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode()[:400]
+        raise SystemExit(f"HTTP {exc.code}: {detail}") from exc
+    with respuesta:
+        for raw in respuesta:
+            linea = raw.decode("utf-8", errors="replace").strip()
+            if not linea.startswith("data:"):
+                continue
+            dato = linea[5:].strip()
+            if not dato or dato == "[DONE]":
+                continue
+            payload = json.loads(dato)
+            partes = (payload.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+            for parte in partes:
+                if parte.get("text"):
+                    yield {"text": parte["text"]}
+                if parte.get("functionCall"):
+                    yield {"functionCall": parte["functionCall"]}
+
+
+def hablar_flujo(usuario: str, pasajes: list[dict], ultimo: str, temperature: float):
+    body = {
+        "systemInstruction": {"parts": [{"text": PLUMA}]},
+        "contents": [{"role": "user", "parts": [{"text": usuario}]}],
+        "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": 2048},
+    }
+    llamada = None
+    emitio = False
+    for parte in pedir_flujo(body):
+        if parte.get("functionCall") and llamada is None:
+            llamada = parte["functionCall"]
+        elif parte.get("text") and llamada is None:
+            emitio = True
+            yield parte["text"]
+    if llamada:
+        args = llamada.get("args") or {}
+        if isinstance(args, str):
+            args = json.loads(args)
+        yield quiz.ejecutar(
+            llamada.get("name") or "",
+            args,
+            pasajes,
+            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
+        )
+        return
+    if emitio:
+        return
+    if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", ultimo, re.I):
+        yield quiz.hacer(
+            pasajes,
+            ultimo,
+            5,
+            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
+        )
+        return
+    if quiz.parece_respuesta(ultimo):
+        yield quiz.calificar(ultimo)
+
+
+def fluir(data: dict):
+    """Emite trozos de texto y, al final, la respuesta completa."""
+    inicio = time.perf_counter()
+    messages = data.get("messages") or []
+    if not mensajes_usuario(messages):
+        raise SystemExit("no hay pregunta")
+    if "prueba" in data:
+        quiz.fijar_estado(data.get("prueba"))
+    pasajes = pasajes_del_hilo(messages)
+    usuario = armar_usuario(messages, pasajes)
+    partes: list[str] = []
+    for trozo in hablar_flujo(usuario, pasajes, ultimo_usuario(messages), 0.3):
+        visible = texto_visible(trozo)
+        if not visible:
+            continue
+        partes.append(visible)
+        yield {"tipo": "trozo", "texto": visible}
+    cierre = "\n\nBasado en el material del curso."
+    yield {"tipo": "trozo", "texto": cierre}
+    salida = {
+        "tipo": "fin",
+        "texto": f"{''.join(partes).strip()}{cierre}",
+        "pasajes": [{"page": int(p["page"]), "title": p["title"]} for p in pasajes],
+        "latencia_ms": int((time.perf_counter() - inicio) * 1000),
+    }
+    if "prueba" in data:
+        salida["prueba"] = quiz.estado_memoria()
+    yield salida
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:
