@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Estado local de la CLI de Supabase
+supabase/.temp/
+
 # Cachés y estados locales
 __pycache__/
 *.pyc

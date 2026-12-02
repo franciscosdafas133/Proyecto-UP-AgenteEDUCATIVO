@@ -31,7 +31,7 @@ export const CUENTAS: Cuenta[] = [
     passKey: "PRUEBA_ALUMNO_PASS",
     demo: false,
     docente: false,
-    destinos: ["staging"],
+    destinos: ["staging", "produccion"],
   },
   {
     email: "prueba@up.edu.pe",
@@ -39,7 +39,7 @@ export const CUENTAS: Cuenta[] = [
     passKey: "PRUEBA_DOCENTE_PASS",
     demo: false,
     docente: true,
-    destinos: ["staging"],
+    destinos: ["staging", "produccion"],
   },
 ];
 

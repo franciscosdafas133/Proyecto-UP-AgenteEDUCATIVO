@@ -72,3 +72,8 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - La tarea 0.5 se ejecuta en producción, como autoriza DEC-08. Las demás migraciones se escriben en git y solo se aplican a producción cuando la fase quede APROBADA.
 - Render de staging no se pudo comprobar: no está `RENDER_API_KEY` y no hay CLI de Render.
 - La migración `es_demo` de la tarea 0.6 se aplicó en producción antes de aprobar la fase, porque DEC-09 exige marcar ahí la cuenta demo y no hay otro proyecto. Es aditiva (`default false`). El ciclo aplicar → revertir → aplicar se hizo en esa base el 2026-12-02. El rollback está en `supabase/rollback/20261202120000_es_demo.sql`.
+
+## DEC-11 — Un solo proyecto de Supabase · `TOMADA POR EL EJECUTOR` · 2026-12-02
+- El responsable indicó que los demás proyectos quedaron pausados y que lo que haya que hacer en Supabase se hace en **este** proyecto: `pluma-academica` (`bxgwvmskmznemtfguzrk`).
+- No se crea `pluma-staging`. CEUP y el resto figuran `INACTIVE`. El único `ACTIVE_HEALTHY` es Pluma.
+- Las cuentas de prueba de la tarea 0.6 (`prueba@alum.up.edu.pe` y `prueba@up.edu.pe`) se crean aquí, junto con la demo.

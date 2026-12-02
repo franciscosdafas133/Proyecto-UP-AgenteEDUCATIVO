@@ -35,7 +35,7 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 - [ ] **H-05b · Reautenticar gcloud** (`gcloud auth login`) para poder listar el presupuesto de Vertex.
 - [ ] **H-06b · Instalar Docker**, si la tarea 1.6 debe demostrar `docker build` en esta máquina.
 - [ ] **H-07b · Confirmar en el dashboard de Render** la rama `main`, el `healthCheckPath` y el cron, o dejar `RENDER_API_KEY` disponible sin commitearla. La tarea 0.4 deja el manifiesto en `branch: main`; el dashboard hay que confirmarlo aparte.
-- [ ] **H-08b · Proyecto de staging.** El alta de `pluma-staging` fue rechazada por el límite de 2 proyectos activos del plan gratuito. Hace falta pausar un proyecto que no sea Pluma, subir de plan, o indicar otro proyecto de staging. No se pausó CEUP ni producción. Cuando exista `.env.staging` con `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SECRET_KEY`, correr `node --experimental-strip-types scripts/crear_cuentas.ts staging`. Faltan ahí `demo@alum.up.edu.pe`, `prueba@alum.up.edu.pe` y `prueba@up.edu.pe`, y una pregunta de prueba con la demo. En producción la demo ya existe.
+- [x] **H-08b · Proyecto de staging.** El responsable indicó el 2026-12-02 que los demás proyectos están pausados y que Supabase se usa solo en `pluma-academica`. No se crea otro proyecto (DEC-11). Las tres cuentas quedaron en ese proyecto.
 
 ## Lo que hace Cursor (antes eran pendientes humanos)
 
