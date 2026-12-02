@@ -42,6 +42,8 @@ jobs:
               python "$f"
             fi
           done
+      - name: Adaptación de HippoRAG declarada
+        run: python workflow/arquitectura/adaptacion-espanol/comprobar_adaptacion.py
       - name: gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:

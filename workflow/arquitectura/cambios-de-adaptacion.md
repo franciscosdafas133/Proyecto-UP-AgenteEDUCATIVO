@@ -1,6 +1,10 @@
 # Cambios de adaptación
 
-Qué pasa si el recuperador se adapta al español. No aprueba AD-1, AD-2 ni AD-3: en `producto.md` siguen **por aprobar**.
+adaptacion-sha256: c9e4785fc64a5bcb534da174568f8e3aea5d012940ddd3906d8d28b43d82e38d
+
+El upstream está fijado a `d5c8329422e0a0b834a15874545cb6a74b4f9b26`. `comprobar_adaptacion.py` recalcula el diff entre `codigo/hipporag` y `adaptacion-espanol/hipporag` y falla si este marcador no coincide. Así la CI rechaza un diff no declarado.
+
+Qué cambia al adaptar el recuperador al español. AD-1 está aprobada (D3). AD-2 es el diff declarado debajo. AD-3 se elige con la regla D3; el grafo sigue en 0,8 hasta esa medición.
 
 El reconocimiento sobre el flujo original está en `../flujo-de-trabajo-ingles/hipporag2-espanol.md`. El recorrido original es `../flujo-de-trabajo-ingles/hipporag2-flujo.png`.
 
