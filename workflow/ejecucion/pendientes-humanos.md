@@ -4,7 +4,7 @@
 
 La fase quedó **APROBADA CON PENDIENTES HUMANOS**. No hay otro bloqueo de código.
 
-- **H-07b, a medias.** El 2026-12-02 el ejecutor pasó `srv-dc7oa2t9fdbs73bqrob0` a `main` y desplegó `ab7ed2b` (`dep-dc7sat49v7es73fdlne0`, live). `GET /` responde 307 y `GET /login` responde 200 en `https://pluma-academica-0ml3.onrender.com`. El cron de Render no se crea en el plan gratuito (`invalid plan: free`). DEC-12 lo sustituye por `.github/workflows/etiquetar.yml` y `borrar_textos_semestre()`. Falta cargar los secretos `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en GitHub; hasta eso no hay una corrida programada.
+- **H-07b, a medias.** El 2026-12-02 el ejecutor pasó `srv-dc7oa2t9fdbs73bqrob0` a `main` y desplegó `ab7ed2b` (`dep-dc7sat49v7es73fdlne0`, live). `GET /` responde 307 y `GET /login` responde 200 en `https://pluma-academica-0ml3.onrender.com`. El cron de Render no se crea en el plan gratuito. DEC-13 cancela el borrado de fin de semestre, así que ese cron ya no hace falta para la retención.
 - No impiden seguir con la Fase 1: **H-01b** (admin de GitHub, tarea 1.7), **H-05b** (reautenticar gcloud) y **H-06b** (Docker, tarea 1.6).
 
 **Actualización del 2026-12-02:** el responsable declara que Cursor tiene acceso a todo: GitHub, Supabase (staging y producción), GCP, Docker, Render y los archivos `.env`.

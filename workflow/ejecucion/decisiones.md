@@ -15,7 +15,7 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 ## D2 — Política de datos · `DECIDIDA`
 - **Aprobación:** el responsable declara que la política de datos está aprobada por la universidad (2026-12-02).
 - **Qué ve el docente:** solo agregados, con un **k mínimo de 5** alumnos por grupo. "Preguntas sueltas" se oculta.
-- **Retención:** el texto de las conversaciones se borra al cerrar el semestre, con un registro de cada borrado.
+- **Retención:** no hay borrado automático al cerrar el semestre. Lo decidió el responsable el 2026-12-02 (DEC-13). El alumno sí puede borrar sus propios datos.
 - **Envío a Vertex:** se envía el texto necesario para responder. Lo que se guarda es lo anonimizado.
 - **Para el alumno:** el aviso describe lo que pasa de verdad, tiene versión y ofrece revocar el consentimiento y pedir el borrado de sus datos.
 - `workflow/privacidad.md` documenta todo esto y queda como `APROBADO` con esta referencia.
@@ -43,7 +43,7 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - **Cuenta:** `demo@alum.up.edu.pe`, con rol `alumno`, creada por Cursor en **staging y en producción**. Sirve para mostrar Pluma sin usar la cuenta de un alumno real.
 - **Consentimiento:** se crea con el consentimiento ya aceptado (versión vigente), para que la demo entre directo al chat.
 - **Fuera de las métricas:** `perfiles.es_demo = true`, y sus sesiones se guardan con `de_demo = true`. La vista docente y la analítica la excluyen, igual que las sesiones de docentes.
-- **Datos:** sus conversaciones se borran con el ciclo normal de retención.
+- **Datos:** no se borran solos al cerrar el semestre (DEC-13). Se borran solo si el alumno usa «Borrar mis datos». Rotar la contraseña no las toca.
 - **Uso y protección:**
   - la cuota de 60 mensajes por hora también se le aplica;
   - la contraseña se guarda solo en los `.env` locales, con la clave `DEMO_ALUMNO_PASS`;
@@ -79,8 +79,12 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - Las cuentas de prueba de la tarea 0.6 (`prueba@alum.up.edu.pe` y `prueba@up.edu.pe`) se crean aquí, junto con la demo.
 - El 2026-12-02 se confirmó que `prueba@alum.up.edu.pe` podía hacer `PATCH {"rol":"docente"}` y la API respondía 200. No había docentes fuera de `privado.docentes_correo` (conteo 0). Se aplicaron en este proyecto, antes de aprobar la fase, `proteger_rol` (rollback `supabase/rollback/20261202133000_proteger_rol.sql`) y `cerrar_rol_cliente` (rollback `supabase/rollback/20261202141000_cerrar_rol_cliente.sql`). La segunda quita `INSERT` y `DELETE` a `authenticated` y fija el rol al insertar según la lista blanca.
 
-## DEC-12 — Retención sin cron de pago · `TOMADA POR EL EJECUTOR` · 2026-12-02
+## DEC-12 — Retención sin cron de pago · `SUSTITUIDA POR DEC-13` · 2026-12-02
 - Render gratuito rechaza crear `pluma-etiquetar` (`invalid plan: free`). No se contrata un plan de pago.
-- El borrado del semestre queda en `public.borrar_textos_semestre()`: anula el texto y escribe `borrados` en la misma transacción. Si no hay filas, no inserta un registro de cero.
-- Lo dispara `.github/workflows/etiquetar.yml`, a las 08:00 UTC, con `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en los secretos del repositorio. Esos secretos todavía no están cargados: hasta entonces el job no puede ejecutarse.
+- El borrado automático que describía esta decisión ya no aplica.
+
+## DEC-13 — Sin borrado de fin de semestre · `DECIDIDA` · 2026-12-02
+- El responsable indicó que no va a haber borrado de fin de semestre. Esta decisión manda sobre el punto de retención de D2 y sobre DEC-12.
+- El texto anonimizado se conserva. No se programa ni se ejecuta `borrar_textos_semestre`.
+- «Borrar mis datos» sigue disponible: borra solo la cuenta de quien lo pide.
 

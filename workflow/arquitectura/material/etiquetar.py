@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Clasifica turnos sin etiqueta y borra el texto cuando el semestre ya cerró.
+"""Clasifica turnos sin etiqueta.
 
 Habla con Supabase por HTTPS. Necesita SUPABASE_URL y SUPABASE_SECRET_KEY
 (la clave secreta del proyecto, no la publicable) y la cuenta de Vertex.
+No borra textos al cerrar el semestre (DEC-13).
 """
 
 import json
@@ -10,7 +11,6 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date
 
 from credencial_gcp import access_token
 
@@ -77,25 +77,7 @@ def clasificar(texto: str, respuesta: str, temas: list[str]) -> dict:
     return json.loads(raw)
 
 
-def borrar_textos_si_cerro(hoy: date, cursos, llamar) -> int:
-    """Anula los textos en la misma transacción que escribe el registro.
-
-    Si el semestre sigue abierto, no llama a la base. Si la llamada falla o no
-    devuelve un entero, la excepción sale: no se informa un borrado de cero filas.
-    """
-    if not cursos or hoy.isoformat() <= str(cursos[0].get("fin_semestre") or ""):
-        return 0
-    resultado = llamar("POST", "rpc/borrar_textos_semestre", {})
-    if isinstance(resultado, list):
-        resultado = resultado[0] if resultado else None
-    if not isinstance(resultado, int) or resultado < 0:
-        raise RuntimeError("borrado sin registro")
-    return resultado
-
-
 def main() -> None:
-    cursos = rest("GET", "cursos?select=fin_semestre&limit=1")
-    borrar_textos_si_cerro(date.today(), cursos or [], rest)
     temas_filas = rest("GET", "temas?select=id,unidad,tema") or []
     temas = {f"{fila['unidad']} · {fila['tema']}": fila["id"] for fila in temas_filas}
     turnos = rest(

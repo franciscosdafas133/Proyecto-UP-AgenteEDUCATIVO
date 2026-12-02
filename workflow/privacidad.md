@@ -15,7 +15,7 @@ Para responder y para que el docente vea agregados del curso (temas y conteos), 
 
 ## Por cuánto tiempo
 
-El texto de las conversaciones se borra al cerrar el semestre. Cada borrado queda en la tabla `borrados`, con la fecha y el número de filas.
+No hay borrado automático al cerrar el semestre (DEC-13). El texto anonimizado se conserva. El alumno puede borrarlo cuando quiera, desde «Borrar mis datos».
 
 ## Quién accede
 
@@ -25,4 +25,4 @@ El texto de las conversaciones se borra al cerrar el semestre. Cada borrado qued
 
 ## Revocar y borrar
 
-El aviso describe el envío a Vertex y tiene versión. Si la versión cambia, se vuelve a pedir. «No acepto» cierra la sesión. «Borrar mis datos» llama a `borrar_mis_datos`, borra las conversaciones de esa cuenta y limpia el navegador. El script nocturno, al pasar la fecha de fin de semestre, borra el texto y anota el número de filas en `borrados`. En el plan gratuito de Render ese script no tiene cron; la vía prevista es una acción programada de GitHub.
+El aviso describe el envío a Vertex y tiene versión. Si la versión cambia, se vuelve a pedir. «No acepto» cierra la sesión y limpia el historial de esa cuenta en el navegador. «Borrar mis datos» llama a `borrar_mis_datos`, borra las conversaciones de esa cuenta y limpia el navegador.
