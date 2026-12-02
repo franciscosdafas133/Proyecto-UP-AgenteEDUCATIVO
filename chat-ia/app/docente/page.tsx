@@ -49,8 +49,9 @@ export default async function Docente() {
   desde.setDate(desde.getDate() - 84);
   const { data } = await supabase
     .from("turnos")
-    .select("id, rol, texto_anonimizado, creado, etiquetas(tipo_error, resuelto, fuera_material, temas(unidad, tema)), sesiones!inner(de_docente)")
+    .select("id, rol, texto_anonimizado, creado, etiquetas(tipo_error, resuelto, fuera_material, temas(unidad, tema)), sesiones!inner(de_docente, de_demo)")
     .eq("sesiones.de_docente", false)
+    .eq("sesiones.de_demo", false)
     .gte("creado", desde.toISOString())
     .order("creado", { ascending: false })
     .limit(500);
@@ -86,7 +87,7 @@ export default async function Docente() {
       </div>
       <p className="mt-2 text-sm text-zinc-500">
         Totales de las últimas 12 semanas. No se muestra quién preguntó ni el hilo de una persona.
-        Los chats de las cuentas docente no entran en estas cifras.
+        Los chats de las cuentas docente y de demostración no entran en estas cifras.
       </p>
 
       <section className="mt-8">

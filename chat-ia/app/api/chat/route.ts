@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
   const { data: perfil } = await supabase
     .from("perfiles")
-    .select("consentimiento_en, rol")
+    .select("consentimiento_en, rol, es_demo")
     .eq("user_id", user.id)
     .maybeSingle();
   if (!perfil?.consentimiento_en) return new Response("Falta aceptar el aviso", { status: 403 });
@@ -67,6 +67,7 @@ export async function POST(req: Request) {
       user_id: user.id,
       curso_id: curso.id,
       de_docente: perfil?.rol === "docente",
+      de_demo: perfil?.es_demo === true,
     });
     if (error) {
       sesionId = crypto.randomUUID();
@@ -75,6 +76,7 @@ export async function POST(req: Request) {
         user_id: user.id,
         curso_id: curso.id,
         de_docente: perfil?.rol === "docente",
+      de_demo: perfil?.es_demo === true,
       });
       if (retry.error) return new Response(retry.error.message, { status: 500 });
     }

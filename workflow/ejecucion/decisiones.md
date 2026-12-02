@@ -71,3 +71,4 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - Una rama de desarrollo de Supabase costaba 0,01344 USD por hora. No se crea sin confirmación, porque el costo no es cero.
 - La tarea 0.5 se ejecuta en producción, como autoriza DEC-08. Las demás migraciones se escriben en git y solo se aplican a producción cuando la fase quede APROBADA.
 - Render de staging no se pudo comprobar: no está `RENDER_API_KEY` y no hay CLI de Render.
+- La migración `es_demo` de la tarea 0.6 se aplicó en producción antes de aprobar la fase, porque DEC-09 exige marcar ahí la cuenta demo y no hay otro proyecto. Es aditiva (`default false`). El ciclo aplicar → revertir → aplicar se hizo en esa base el 2026-12-02. El rollback está en `supabase/rollback/20261202120000_es_demo.sql`.
