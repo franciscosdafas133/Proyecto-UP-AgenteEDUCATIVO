@@ -26,4 +26,5 @@ ENV NODE_ENV=production \
     PYTHONUNBUFFERED=1 \
     PLUMA_SCRIPT=/app/workflow/arquitectura/material/responder_pluma.py
 EXPOSE 10000
+USER node
 CMD ["sh", "-c", "exec npx next start -H 0.0.0.0 -p ${PORT:-10000}"]

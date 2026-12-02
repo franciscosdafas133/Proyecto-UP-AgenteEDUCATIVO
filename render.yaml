@@ -6,7 +6,7 @@ services:
     dockerContext: .
     branch: main
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: NEXT_PUBLIC_SUPABASE_URL
         value: https://bxgwvmskmznemtfguzrk.supabase.co
