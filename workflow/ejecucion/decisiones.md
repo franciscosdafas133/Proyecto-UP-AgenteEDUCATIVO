@@ -90,5 +90,12 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 ## DEC-14 — El alumno no borra sus datos · `DECIDIDA` · 2026-12-02
 - El responsable indicó que el alumno no puede borrar sus propios datos. Esta decisión manda sobre el botón «Borrar mis datos» y sobre la última frase de DEC-13.
 - No hay botón ni ruta. `borrar_mis_datos()` rechaza la llamada y `authenticated` no puede ejecutarla.
-- Salir y «No acepto» solo cierran la sesión y quitan la copia del navegador.
+- Salir y «No acepto» solo cierran la sesión y quitan la copia del navegador. El menú ya no ofrece quitar una conversación.
+
+## DEC-15 — Prueba de la imagen sin un segundo Render · `DECIDIDA` · 2026-12-02
+- Docker Desktop queda instalado en la máquina del proyecto. La imagen se construye y se arranca aquí.
+- No se crea un servicio de staging en Render. El único servicio web sigue siendo `pluma-academica`, y el de datos sigue siendo un solo proyecto (DEC-11).
+- El criterio de staging de la tarea 1.6 se cumple con `docker build`, `docker run` y `GET /api/health` en local. El sitio público no cambia de commit hasta el merge de esta fase.
+- Proteger `main` sigue en manos del dueño del repositorio (H-01b). Eso no abre el piloto.
+
 
