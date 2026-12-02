@@ -27,6 +27,9 @@ todas con `grafo-completo.json` (`b4d6beaf8523…`):
 
 Ninguna variante con grafo mejora el conjunto difícil en 2 o más preguntas (todas empatan 9/9). El chat queda en DPR. El grafo se conserva como experimento en `grafo-umbral-095.json`. La cifra `ppr_paper 8/9` de una corrida previa pertenecía al grafo 0,95 y no se usa.
 
+### Actualización de línea base · 2026-12-02 (tras A2.3.1)
+Se volvió a congelar las 7 variantes con `grafo-completo.json` porque `es_seguimiento` cambió el ancla de E23 y E24. Con el ancla correcto, la cobertura tras el recorte en directas sube de 14/16 a 16/16 en las variantes con cupo. D1 (c) no cambia.
+
 ### Confirmación D1 sobre `preguntas-v2.jsonl` · 2026-12-02
 
 Seis ejercicios reales de dos pasajes (+ 3 directas + 1 fuera). Cobertura top 5:

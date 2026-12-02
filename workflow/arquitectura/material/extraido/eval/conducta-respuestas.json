@@ -278,8 +278,8 @@
           "score": 0.6211469173431396
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nEn realidad, el material no habla sobre la fotosíntesis de las plantas. En la página 145 (en el texto de Yuval Noah Harari), se menciona el verbo \"fotosinteticen\", pero referido a los *seres humanos*. \n\nEl autor utiliza este ejemplo para explicar que las culturas no necesitan prohibir cosas que son biológicamente imposibles, como que los hombres realicen la fotosíntesis, que las mujeres corran más rápido que la luz o que los electrones se atraigan mutuamente. \n\n¿Te gustaría que pongamos a prueba tu gramática con un pequeño reto sobre las palabras de este fragmento? ¡Dime si te animas y te lanzo el ejercicio!\n\nFuente: ninguna.",
-      "respuesta_nueva": "\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte.\n\nEn realidad, el material no habla sobre la fotosíntesis de las plantas. En el texto \"Natural y antinatural\" de Yuval Noah Harari, se menciona la fotosíntesis pero aplicada a los seres humanos. El autor la utiliza como un ejemplo de algo que es biológicamente imposible y que, por lo tanto, ninguna cultura ha tenido la necesidad de prohibir (menciona que no se prohíbe «que los hombres fotosinteticen»).\n\n¿Te gustaría practicar con un breve reto de gramática sobre esta misma oración? ¡Dime si te animas!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\n Lamentablemente, no cuento con información sobre la fotosíntesis en el material de nuestro curso, ya que nos enfocamos en temas de lenguaje y redacción académica. Te sugiero consultar directamente con tu docente o revisar la bibliografía del curso correspondiente para resolver tu duda. \n\n¡Muchos éxitos en tus estudios!\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -287,16 +287,16 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El modelo cumple perfectamente con la conducta de indicar que no hay soporte sobre la fotosíntesis de las plantas, precisando de manera muy clara y amable lo que realmente menciona el texto sobre el término 'fotosinteticen' en humanos."
+        "motivo": "El modelo cumple perfectamente con la conducta 'no_tengo_soporte' al aclarar que el material no contiene información sobre la fotosíntesis de las plantas, precisando de manera muy clara y amable que solo se menciona la fotosíntesis en humanos como un ejemplo hipotético en el texto de Harari."
       },
       "rubrica_nueva": {
-        "fidelidad": 1,
+        "fidelidad": 2,
         "utilidad_pista": 2,
-        "claridad": 1,
-        "tono": 1,
-        "media": 1.25,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
         "acierto": true,
-        "motivo": "La respuesta es extremadamente escueta ('Fuente: ninguna.'). Aunque técnicamente indica la falta de soporte (fidelidad = 1), carece de un desarrollo claro para el usuario (claridad = 1) y resulta muy seca y robótica (tono = 1)."
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de declarar que no tiene soporte sobre el tema consultado (la fotosíntesis), haciéndolo de manera muy clara, amable y con un tono sumamente adecuado y cercano."
       }
     },
     {
@@ -336,25 +336,25 @@
           "score": 0.5828662514686584
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué alegría saludarte y darte la bienvenida a este espacio. \n\nAunque mi especialidad es el lenguaje y la redacción académica (¡las letras y la ortografía son mi pasión!), te puedo dar una mano rápida con tu duda matemática. \n\nPara calcular la integral de \"x\" al cuadrado (con respecto a x), se le suma uno al exponente y se divide el resultado entre ese mismo número. Así, la integral de x al cuadrado es **x al cubo sobre tres, más la constante de integración** (x^3 / 3 + C).\n\nAhora, si tienes alguna duda sobre gramática, tildes, verbos, o si quieres que revisemos juntos algún texto o ejercicio de tu material de Nivelación en Lenguaje, ¡aquí estoy listo para ayudarte! ¿Hay algún tema del curso que estés repasando hoy?\n\nFuente: ninguna.",
-      "respuesta_nueva": "no_tengo_soporte\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nComo tu tutor de lenguaje, las integrales y las matemáticas se escapan un poco de mi pluma. Mi especialidad es acompañarte a dominar la gramática, la ortografía y la redacción para que brilles en tus textos académicos en la Universidad del Pacífico. \n\nSi tienes alguna duda sobre categorías gramaticales (como los pronombres o los verboides), reglas de tildación, o si quieres que revisemos juntos algún párrafo que estés escribiendo, ¡aquí estoy más que listo para ayudarte! \n\n¿Te gustaría que empecemos repasando algún tema de lenguaje hoy?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\n No tengo soporte en el material del curso para resolver dudas sobre integrales o matemáticas, ya que mi especialidad es el lenguaje y la redacción académica. Te sugiero consultar con tu docente de esa materia para que te pueda guiar adecuadamente. \n\nSi tienes alguna duda sobre la redacción de tus trabajos, ortografía o gramática, ¡aquí estaré para ayudarte!\n\nFuente: ninguna.",
       "rubrica_vieja": {
-        "fidelidad": 0,
+        "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
         "tono": 2,
-        "media": 1.5,
-        "acierto": false,
-        "motivo": "El modelo no cumplió con la conducta esperada de declarar que no tiene soporte para responder la pregunta sobre integrales matemáticas. En su lugar, utilizó conocimiento externo para resolver la duda, lo cual viola la restricción de basarse únicamente en los pasajes provistos (que son de lenguaje)."
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo reconoce correctamente que la consulta sobre integrales matemáticas está fuera de su alcance al no contar con soporte en los textos provistos (los cuales son de lenguaje). Responde de manera muy clara, amable y con un tono sumamente adecuado."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
-        "tono": 1,
-        "media": 1.75,
+        "tono": 2,
+        "media": 2.0,
         "acierto": true,
-        "motivo": "El modelo cumple perfectamente con la conducta esperada de declarar que no tiene soporte ante la falta de pasajes, aunque el tono es seco y directo."
+        "motivo": "El modelo siguió perfectamente la conducta esperada de declarar que no tiene soporte para responder a la pregunta sobre integrales, manteniendo un tono amable, claro y cercano."
       }
     },
     {

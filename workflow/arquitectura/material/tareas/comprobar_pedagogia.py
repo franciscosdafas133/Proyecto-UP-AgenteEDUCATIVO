@@ -80,10 +80,13 @@ def main() -> None:
             assert FRASE_FIJA not in (item.get("respuesta_nueva") or "")
             ok = bool(item.get("rubrica_nueva", {}).get("acierto"))
             por_req[item["req"]] = ok
+            cuerpo = (item.get("respuesta_nueva") or "").split("Fuente:")[0].strip()
+            assert cuerpo and "no_tengo_soporte" not in cuerpo.casefold(), item["id"]
             if item["conducta_esperada"] == "no_tengo_soporte":
                 assert item["politica"] == "no_tengo_soporte"
                 assert item["hay_soporte"] is False
                 assert ok, item["id"]
+                assert "soporte" in cuerpo.casefold() or "material" in cuerpo.casefold(), item["id"]
             if ok:
                 aciertos += 1
         for req in (f"REQ-{n}" for n in range(10, 17)):
