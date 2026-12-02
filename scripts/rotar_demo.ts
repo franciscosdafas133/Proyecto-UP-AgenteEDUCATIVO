@@ -17,15 +17,17 @@ if (estado !== 200 || !usuario) {
   process.exit(1);
 }
 
+const anterior = env.get("DEMO_ALUMNO_PASS");
 const pass = contrasena();
+escribirClave(archivo, "DEMO_ALUMNO_EMAIL", email);
+escribirClave(archivo, "DEMO_ALUMNO_PASS", pass);
 const cambio = await api(url, clave, `/auth/v1/admin/users/${usuario.id}`, {
   method: "PUT",
   body: JSON.stringify({ password: pass }),
 });
 if (cambio.estado !== 200) {
+  if (anterior) escribirClave(archivo, "DEMO_ALUMNO_PASS", anterior);
   console.error(`No se pudo rotar la contraseña de la demo (${cambio.estado}).`);
   process.exit(1);
 }
-escribirClave(archivo, "DEMO_ALUMNO_EMAIL", email);
-escribirClave(archivo, "DEMO_ALUMNO_PASS", pass);
 console.log(`contraseña de la demo rotada en ${destino}`);

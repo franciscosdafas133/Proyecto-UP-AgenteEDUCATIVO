@@ -2,10 +2,10 @@
 -- de_demo se copia del perfil en cada sesión, para que el cliente no pueda ocultarse.
 
 alter table public.perfiles
-  add column es_demo boolean not null default false;
+  add column if not exists es_demo boolean not null default false;
 
 alter table public.sesiones
-  add column de_demo boolean not null default false;
+  add column if not exists de_demo boolean not null default false;
 
 create or replace function privado.proteger_es_demo()
 returns trigger

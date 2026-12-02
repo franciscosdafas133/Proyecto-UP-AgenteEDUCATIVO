@@ -76,7 +76,7 @@ export async function POST(req: Request) {
         user_id: user.id,
         curso_id: curso.id,
         de_docente: perfil?.rol === "docente",
-      de_demo: perfil?.es_demo === true,
+        de_demo: perfil?.es_demo === true,
       });
       if (retry.error) return new Response(retry.error.message, { status: 500 });
     }

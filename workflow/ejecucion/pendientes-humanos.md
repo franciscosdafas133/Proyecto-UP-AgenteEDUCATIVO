@@ -27,7 +27,7 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 | H-05 | PARCIAL | `gcloud auth application-default print-access-token` obtuvo token (no se imprime). La cuenta de usuario `jr.mendozaf@up.edu.pe` no puede listar presupuestos: `gcloud billing accounts list` → `Reauthentication failed. cannot prompt during non-interactive execution.` Proyecto ADC: `researchassistant01`. |
 | H-06 | FALLO | `docker` no está en el PATH. `where.exe docker` no encontró el ejecutable. |
 | H-07 | OK | La sesión local de Render responde `GET /v1/services` sin imprimir credenciales. Hay un solo servicio: `pluma-academica` (`srv-dc7oa2t9fdbs73bqrob0`), rama `francisco`, health `/`, despliegue en vivo del commit `59d863a`. No existe el cron `pluma-etiquetar` ni un servicio de staging. |
-| H-08 | FALLO | No existe `.env.staging` ni `.env.produccion`. En la raíz, `.env` solo tiene el nombre `RAE_API_KEY`. `chat-ia/.env.local` solo tiene `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. No se imprimen valores. |
+| H-08 | PARCIAL | No hay `.env.staging`: solo se usa `pluma-academica` (DEC-11). `.env.produccion` existe y no se versiona. No se imprimen valores. |
 
 ### Sigue en manos de una persona
 
