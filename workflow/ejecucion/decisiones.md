@@ -97,6 +97,18 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - Un alumno sigue sin poder leer los turnos de otro. Solo entra quien tiene rol docente, por `conversaciones_docente` y `hilo_docente`.
 
 
+## DEC-17 — Base de la fase 3 · `TOMADA POR EL EJECUTOR` · 2026-12-02
+- La fase 1 no está en `main` y la fase 2 no empezó. `fase-3` incluye el arreglo `0c8b967` de la fase 1 y, desde ahí, el trabajo de esta fase. El tag `fase-3-inicio` queda en `2432ada` y no se mueve.
+- El servidor persistente usa la biblioteca estándar de Python. No se añade FastAPI: `requirements-servidor.txt` exige hashes y el contrato (índice en memoria, HTTP local, timeout, health y reinicio) no depende del framework.
+
+## DEC-18 — Archivos de más de 5 MB · `TOMADA POR EL EJECUTOR` · 2026-12-02
+- `embeddings.json` y `embeddings-parcial.jsonl` salen del índice. El parcial se borra del disco: duplicaba al otro.
+- El PDF del material también pasa de 5 MB. DEC-07 permite versionarlo, pero el cierre de la tarea 3.3 pide que `git ls-files` no tenga archivos de más de 5 MB. Se deja de versionar, sigue en disco y su sha256 queda en el manifiesto.
+
+## DEC-19 — Plan de verificación · `TOMADA POR EL EJECUTOR` · 2026-12-02
+- `workflow/arquitectura/verificacion.md` queda aprobado como plan de comprobación.
+- ASK-07 sigue abierta: no se inventa el umbral numérico. Lo mide la fase 2.
+
 ## DEC-15 — Prueba de la imagen sin un segundo Render · `DECIDIDA` · 2026-12-02
 - Docker Desktop queda instalado en la máquina del proyecto. La imagen se construye y se arranca aquí.
 - No se crea un servicio de staging en Render. El único servicio web sigue siendo `pluma-academica`, y el de datos sigue siendo un solo proyecto (DEC-11).
