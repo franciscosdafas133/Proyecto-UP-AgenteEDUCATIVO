@@ -348,3 +348,14 @@
 {"ts": "2026-11-29T23:52:48Z", "tipo": "tarea.transicion", "actor": "validador", "sujeto": "TASK-41", "de": "bloqueada", "a": "en_revision", "detalle": {"accion": "hijas_verificadas", "hijas": ["TASK-45", "TASK-46", "TASK-47", "TASK-48", "TASK-49", "TASK-50", "TASK-51", "TASK-52", "TASK-53"]}}
 {"ts": "2026-11-29T23:52:48Z", "tipo": "tarea.transicion", "actor": "validador", "sujeto": "TASK-41", "de": "en_revision", "a": "verificada", "detalle": {"accion": "hijas_verificadas", "hijas": ["TASK-45", "TASK-46", "TASK-47", "TASK-48", "TASK-49", "TASK-50", "TASK-51", "TASK-52", "TASK-53"]}}
 {"ts": "2026-11-29T23:52:48Z", "tipo": "tarea.transicion", "actor": "usuario", "sujeto": "TASK-53", "de": "en_revision", "a": "verificada", "detalle": {"evidencia": ["EVID-55"]}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.anadir", "actor": "agente", "sujeto": "E02", "de": null, "a": "abierta", "detalle": {"fase": "3.5"}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-01", "de": "abierta", "a": "cerrada", "detalle": {"decision": "DEC-05"}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-03", "de": "aplazada", "a": "cerrada", "detalle": {}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-04", "de": "aplazada", "a": "cerrada", "detalle": {}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-05", "de": "aplazada", "a": "cerrada", "detalle": {}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-06", "de": "aplazada", "a": "cerrada", "detalle": {}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-08", "de": "aplazada", "a": "cerrada", "detalle": {}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "nota.cerrar", "actor": "agente", "sujeto": "ASK-09", "de": "aplazada", "a": "cerrada", "detalle": {}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "tarea.transicion", "actor": "agente", "sujeto": "TASK-18", "de": "bloqueada", "a": "obsoleta", "detalle": {"reemplazo": "TASK-21"}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "tarea.transicion", "actor": "agente", "sujeto": "TASK-19", "de": "bloqueada", "a": "obsoleta", "detalle": {"reemplazo": "TASK-21"}}
+{"ts": "2026-12-02T09:30:00Z", "tipo": "tarea.transicion", "actor": "agente", "sujeto": "TASK-20", "de": "bloqueada", "a": "obsoleta", "detalle": {"reemplazo": "TASK-21"}}

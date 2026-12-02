@@ -1,53 +1,44 @@
 # Producto
 
 > Depende de: —  
-> Dependen de este: descubrimiento, arquitectura/, aprendizaje/, entregas/
+> Dependen de este: descubrimiento, arquitectura/, aprendizaje/, entregas/  
+> Estado: vigente al 2026-12-02. Las decisiones están en `ejecucion/decisiones.md`.
 
 ## Qué es
 
-Un agente educativo que ayuda al alumno a aprender mejor los temas de su curso. Responde preguntas, pero no da la respuesta de forma fácil: con la capa de aprendizaje le enseña cómo se conectan las ideas.
+Pluma Académica es el tutor de Nivelación en Lenguaje de la Universidad del Pacífico. Recupera pasajes del material (capa de arquitectura, estilo HippoRAG 2) y responde con el criterio del curso (capa de aprendizaje).
 
-Antes de construir esa capa hay que tener bien resuelta la **capa de recuperación de conocimiento**, porque es la base de todo lo demás. Elegimos HippoRAG 2 para esa capa por dos razones:
-
-- **Trazabilidad:** se puede ver de qué fuente viene cada conocimiento y cómo fue indexado.
-- **Evitar alucinaciones:** el agente se apoya en lo que recupera de las fuentes, no en lo que inventa.
-
-Fuente: usuario, 2026-11-07.
+- **Trazabilidad:** la respuesta se apoya en pasajes con página.
+- **No inventar la regla:** si el material no cubre el tema, Pluma lo dice (D4).
 
 ## Capas
 
-| Capa | Carpeta | Qué es | Cuándo |
+| Capa | Carpeta | Qué es | Estado al 2026-12-02 |
 |---|---|---|---|
-| **Arquitectura** (recuperador) | [arquitectura/](arquitectura/) | Recuperador de conocimiento basado en HippoRAG 2: indexa las fuentes y recupera lo que se pregunta, con trazabilidad | **Ahora**: es el foco de las próximas semanas |
-| **Aprendizaje** | [aprendizaje/](aprendizaje/) | Métodos de enseñanza (socrático, conexión de ideas) sobre lo recuperado | Después de la arquitectura |
-
-Las tareas se separan por capa.
+| Arquitectura | [arquitectura/](arquitectura/) | Índice, grafo y recuperación | En uso en el chat. La evaluación formal es la fase 2. |
+| Aprendizaje | [aprendizaje/](aprendizaje/) | Cuándo explicar, cuándo dar una pista, tono y fuentes | Activa en `responder_pluma.py`. La política es D4. |
+| App | `../chat-ia/` | Ingreso, chat, consentimiento y vista docente | Desplegada en Render |
 
 ```text
- Alumno ─pregunta─▶ [Aprendizaje] ─consulta─▶ [Arquitectura: HippoRAG 2] ─▶ Corpus indexado
-        ◀─guía──── [Aprendizaje] ◀─pasajes + trazabilidad─
+ Alumno ─pregunta─▶ chat ─▶ recuperador ─▶ material del curso
+        ◀─respuesta─ chat ◀─pasajes─
+ Docente ─agregados (k ≥ 5) y, en la demo, sala de conversaciones─▶
 ```
 
-## Usuarios (REQ-01)
+## Usuarios
 
-- **Alumnos:** son los únicos usuarios del producto (ASK-01).
-- **Equipo del proyecto:** construye y cura el corpus en la etapa inicial. Es un rol interno, no un usuario del producto (ASK-01).
-
-## Objetivo inmediato
-
-Comprobar que el recuperador **indexa bien** el conocimiento de las fuentes y **recupera bien** lo que se le pide.
+- **Alumnos** (`@alum.up.edu.pe`): chat y consentimiento. No borran sus datos (DEC-14).
+- **Docentes** (`@up.edu.pe`): agregados con k mínimo 5. En la demo, sala de conversaciones (DEC-16). El rol lo asigna la base, no el cliente (DEC-05).
+- **Equipo:** cura el material y opera el despliegue. No es un usuario del chat.
 
 ## Fuera de alcance
 
-- Interfaz para que los docentes carguen material; por ahora lo hace el equipo (ASK-01).
-- (pendiente: confirmar con el usuario qué más no es el producto)
-
-## Restricciones
-
-- (pendiente: el usuario aún no ha definido las limitaciones)
+- Que el docente suba material desde la app.
+- Borrar textos al cerrar el semestre (DEC-13).
+- Abrir el piloto a alumnos reales: lo decide el responsable cuando la fase 1 quede aprobada.
 
 ## Afirmaciones
 
 | Id | Texto | Estado | Procedencia |
 |---|---|---|---|
-| OBJ-01 | Agente educativo cuya base es un recuperador trazable (HippoRAG 2), sobre el que una capa de aprendizaje enseña a conectar ideas | hipotesis | idea inicial y aclaración del usuario (2026-11-07) |
+| OBJ-01 | Tutor con recuperador trazable y una capa que explica o guía según D4 | vigente | usuario, 2026-11-07; actualizado 2026-12-02 |

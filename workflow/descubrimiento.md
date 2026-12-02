@@ -1,43 +1,34 @@
 # Descubrimiento
 
 > Depende de: producto  
-> Dependen de este: arquitectura/requisitos, aprendizaje/requisitos
+> Estado al 2026-12-02. Lo que sigue abierto está marcado. El resto se cierra con la decisión citada.
 
-## Áreas (R03)
+| Área | Estado | Qué quedó | Decisión o evidencia |
+|---|---|---|---|
+| Quién lo usa | Cerrada | Alumnos y docentes, con dominios distintos | DEC-05, ASK-01 |
+| Datos | Cerrada | Material de Nivelación 2026-1. Textos anonimizados. Sin borrado de fin de semestre | DEC-07, DEC-13, ASK-02 |
+| Otras apps y claves | Cerrada | Supabase, Vertex y la RAE. No hay WhatsApp ni pagos | ASK-03 |
+| Cosas que tardan | Cerrada | La indexación es offline. El chat tiene cuota de 60 mensajes por hora. No hay cron en el plan gratuito | DEC-06, DEC-12, ASK-04 |
+| Choques | Cerrada | El quiz guarda una versión para no pisar dos escrituras | migración de la fase 1, ASK-05 |
+| Camino feliz | Cerrada | Entrar, aceptar el aviso, preguntar, salir. El docente abre agregados | ASK-06 |
+| Cómo sabemos que está bien | Abierta | Falta el umbral numérico del conjunto de evaluación | ASK-07, fase 2 |
+| Dónde se usa | Cerrada | Web en Render, además del entorno local | ASK-08 |
+| Después de publicar | Cerrada | Repo privado, claves fuera de git, sin borrado automático | DEC-07, DEC-13, ASK-09 |
 
-Para cada área: ¿aplica? · qué se sabe · qué falta · cómo averiguarlo.
+## Preguntas
 
-| Área | Aplica | Se sabe | Falta | Cómo averiguarlo | Pregunta |
-|---|---|---|---|---|---|
-| Quién lo usa | sí | Solo alumnos; el equipo cura el corpus al inicio | — | Resuelto con el usuario | ASK-01 |
-| Datos | sí | Material académico del curso → pasajes UTF-8 (title/text/idx); reglas de pasaje; metadatos externos; corpus en español con términos en inglés | Nombre de curso(s) y universidad; si entran libros y transcripciones; tamaño real del corpus | Preguntar al usuario (NOTE-03) | ASK-02 |
-| Otras apps y claves | ? | — | Proveedor de LLM/embeddings, credenciales, inicio de sesión | Aplazada hasta tener el recuperador | ASK-03 |
-| Cosas que tardan | ? | Indexar (OpenIE con LLM sobre todo el corpus) es un proceso largo | Si se reindexa automáticamente | Aplazada hasta tener el recuperador | ASK-04 |
-| Choques | ? | — | — | Aplazada hasta tener el recuperador | ASK-05 |
-| Camino feliz | ? | — | Recorrido del alumno en la capa de enseñanza | Aplazada hasta tener el recuperador | ASK-06 |
-| Cómo sabemos que está bien | sí | Conjunto propio de preguntas de evaluación en español | Métrica y umbral de aceptación | Aplazada hasta tener el recuperador | ASK-07 |
-| Dónde se usa | ? | — | Local o web | Aplazada hasta tener el recuperador | ASK-08 |
-| Después de publicar | ? | Cambiar LLM o embeddings obliga a reconstruir el grafo | Costos, copias, reindexado | Aplazada hasta tener el recuperador | ASK-09 |
-
-## Preguntas abiertas
-
-- **ASK-01** (Quién lo usa): ¿Quién va a usar esto (dueño, cliente, empleado) y qué puede hacer cada uno?
-- **ASK-02** (Datos): ¿Qué información guarda y qué pasa si se pierde o se borra?
-- **ASK-03** (Otras apps y claves): ¿Habla con WhatsApp, pagos u otras apps, o necesita contraseñas?
-- **ASK-04** (Cosas que tardan): ¿Hay algo que tarde o corra solo (mensajes, reportes)?
-- **ASK-05** (Choques): ¿Pueden dos personas pelearse por el mismo turno o el mismo dato?
-- **ASK-06** (Camino feliz): ¿Cuál es el camino más corto para que el usuario termine lo que quiere?
-- **ASK-07** (Cómo sabemos que está bien): ¿Cómo sabremos que una versión funciona bien?
-- **ASK-08** (Dónde se usa): ¿Lo usarán solo en el local o también por internet?
-- **ASK-09** (Después de publicar): ¿Qué hay que cuidar después (copias de seguridad, avisos, costos)?
-
-## Estado de las preguntas
-
-- ASK-01, ASK-02: resueltas (NOTE-01, NOTE-02). Queda un pendiente en ASK-02 (NOTE-03).
-- ASK-03 a ASK-09: aplazadas por el usuario el 2026-11-07 hasta tener el recuperador.
+- **ASK-01** Cerrada el 2026-12-02. La usan alumnos y docentes. El equipo no es usuario del producto.
+- **ASK-02** Cerrada. El curso es Nivelación en Lenguaje (UP). El material puede estar en el repo (DEC-07); los embeddings grandes no.
+- **ASK-03** Cerrada. Integraciones: Supabase Auth, Vertex (Gemini y embeddings) y la API de la RAE.
+- **ASK-04** Cerrada. Lo lento es indexar y, en cada arranque, cargar el índice. El chat ya no recarga el índice por pregunta (tarea 3.1).
+- **ASK-05** Cerrada. `guardar_prueba` recibe la versión del estado.
+- **ASK-06** Cerrada. Camino: `/login` → consentimiento → `/` → salir. Docente: `/docente`.
+- **ASK-07** Abierta. El paper usa passage recall@5. El umbral de aceptación de Pluma lo fija la fase 2.
+- **ASK-08** Cerrada. Se usa por internet en Render y en local.
+- **ASK-09** Cerrada. No hay borrado de fin de semestre. Las claves viven en el entorno, no en git.
 
 ## Hipótesis
 
 | Id | Texto | Estado | Procedencia |
 |---|---|---|---|
-| OBJ-01 | La calidad del aprendizaje depende primero de recuperar bien el conocimiento; la capa socrática va encima | hipotesis | idea inicial del usuario |
+| OBJ-01 | La respuesta depende de recuperar pasajes del material y de la política D4 | vigente | usuario, 2026-11-07; actualizado 2026-12-02 |

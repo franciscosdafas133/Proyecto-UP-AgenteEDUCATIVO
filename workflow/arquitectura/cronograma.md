@@ -1,8 +1,8 @@
 # Cronograma — Arquitectura (7 días)
 
 > Depende de: producto, antecedentes, requisitos, sistema, verificacion  
-> Estado: aprobado por el usuario (2026-11-07). Fecha de inicio: (por definir)  
-> Versión compartible: [documento del cronograma](https://claude.ai/artifact/1HUavyedVxkH4fWefTTrwW). Si se cambia algo, actualizar ambos.
+> Estado: el plan de 7 días se cumplió como lectura y adaptación entre el 2026-11-07 y el 2026-11-29.  
+> Fechas de la corrección (reales, no estimadas): fase 0 cerrada el 2026-12-02; fases 1 a 3 en curso ese mismo día. El piloto lo abre el responsable; no tiene fecha.
 
 **Objetivo de la semana:** tener el recuperador HippoRAG 2 funcionando en español, fiel al paper, y una medición de si **indexa bien** y **recupera bien**.
 
