@@ -1,0 +1,6 @@
+Las 75 pruebas y el arranque de la imagen pasaron. La fase queda rechazada por la vulnerabilidad crítica de Next.js, el fallo de cancelación que termina Node, los defectos de privacidad y del quiz, y la CI en rojo. Los permisos efectivos de Supabase y el recorrido móvil quedaron sin verificar.
+
+El dictamen incluye el escalamiento de ronda 3. Actualicé únicamente la columna Auditoría de Fase 1 en `estado-fases.md`.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F1-auditoria-3.md
