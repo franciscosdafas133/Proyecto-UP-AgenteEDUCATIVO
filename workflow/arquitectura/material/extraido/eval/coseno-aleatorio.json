@@ -1,0 +1,9 @@
+{
+  "n": 2000,
+  "min": 0.5954,
+  "p50": 0.717,
+  "p90": 0.7668,
+  "max": 0.8752,
+  "task_type_entidades": "RETRIEVAL_DOCUMENT",
+  "task_type_alterno": "SEMANTIC_SIMILARITY no mejora la cobertura (9/9 y 16/16) y en 0,80 dispara las aristas a 71048. No se adopta."
+}

@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Dos vectores por pregunta, con las instrucciones de enlace en español."""
-
-import json
-import time
-from pathlib import Path
-
-#!/usr/bin/env python3
-"""Dos vectores por pregunta, con las instrucciones de enlace en español."""
+"""Vectores de pregunta con gemini-embedding-001. Una sola definición."""
 
 import json
 import time
@@ -14,19 +7,24 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from calcular_embeddings import URL, token
+import config
+from calcular_embeddings import token
 
 ROOT = Path(__file__).resolve().parent
 PREG = ROOT / "extraido" / "preguntas.jsonl"
 OUT = ROOT / "extraido" / "vectores-pregunta.json"
 HECHO = "Dada una pregunta, recupera hechos en tripletes relevantes que coincidan con esta pregunta."
 PASAJE = "Dada una pregunta, recupera documentos relevantes que mejor respondan a la pregunta."
+URL = (
+    "https://us-central1-aiplatform.googleapis.com/v1/projects/"
+    f"{config.PROYECTO}/locations/us-central1/publishers/google/models/{config.MODELO_EMBED}:predict"
+)
 
 
-def embed_query(access: str, texts: list[str]) -> tuple[str, list[list[float]]]:
+def embed_query(access: str, texts: list[str], task_type: str = "RETRIEVAL_QUERY") -> tuple[str, list[list[float]]]:
     body = {
-        "instances": [{"content": text[:8000], "task_type": "RETRIEVAL_QUERY"} for text in texts],
-        "parameters": {"outputDimensionality": 768},
+        "instances": [{"content": text[:8000], "task_type": task_type} for text in texts],
+        "parameters": {"outputDimensionality": config.DIMENSIONES},
     }
     delay = 4
     for _ in range(6):
@@ -36,7 +34,7 @@ def embed_query(access: str, texts: list[str]) -> tuple[str, list[list[float]]]:
             headers={
                 "Authorization": f"Bearer {access}",
                 "Content-Type": "application/json",
-                "x-goog-user-project": "agente-ai-tutor",
+                "x-goog-user-project": config.PROYECTO,
             },
             method="POST",
         )
@@ -54,12 +52,6 @@ def embed_query(access: str, texts: list[str]) -> tuple[str, list[list[float]]]:
         delay = min(delay * 2, 40)
         access = token()
     raise SystemExit("reintentos de la pregunta agotados")
-
-ROOT = Path(__file__).resolve().parent
-PREG = ROOT / "extraido" / "preguntas.jsonl"
-OUT = ROOT / "extraido" / "vectores-pregunta.json"
-HECHO = "Dada una pregunta, recupera hechos en tripletes relevantes que coincidan con esta pregunta."
-PASAJE = "Dada una pregunta, recupera documentos relevantes que mejor respondan a la pregunta."
 
 
 def main() -> None:
@@ -81,7 +73,7 @@ def main() -> None:
     for (qid, kind), vec in zip(keys, vectors):
         items.setdefault(qid, {})[kind] = vec
     OUT.write_text(
-        json.dumps({"model": "gemini-embedding-001", "items": items}, ensure_ascii=False),
+        json.dumps({"model": config.MODELO_EMBED, "items": items}, ensure_ascii=False),
         encoding="utf-8",
     )
     print(f"vectores {len(items)}")

@@ -45,7 +45,9 @@ def one(access: str, passage: str) -> tuple[str, list, list]:
         access,
         "Tu tarea es construir triples a partir del párrafo y de la lista de entidades. "
         'Responde solo con un objeto JSON {"triples": [["sujeto", "relación", "objeto"], ...]}. '
-        "Cada triple usa texto del párrafo. No inventes hechos.",
+        "Cada triple usa texto del párrafo. No inventes hechos.\n"
+        "Ejemplo: del párrafo «La oración simple presenta un solo verbo conjugado.» "
+        'sale {"triples": [["oración simple", "presenta", "un solo verbo conjugado"]]}.',
         "Párrafo:\n```\n" + passage + "\n```\n\n" + json.dumps({"named_entities": entities}, ensure_ascii=False),
     )
     triples = parse_json(tri_raw).get("triples") or []

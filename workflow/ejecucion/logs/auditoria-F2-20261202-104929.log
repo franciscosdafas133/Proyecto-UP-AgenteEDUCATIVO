@@ -1,0 +1,23 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 2 queda **RECHAZADA** en la ronda 7. El dictamen está en `workflow/ejecucion/F2-auditoria-7.md` y en `estado-fases.md` cambié solo la columna «Auditoría».
+
+No pude reproducir la batería. Después de los dos primeros comandos `git`, el entorno me negó Bash, así que no corrí `npm ci`, `tsc`, `build`, `evaluar.py` ni ningún `comprobar_*.py`. En el dictamen figuran como NO VERIFICABLE AQUÍ. Lo que digo sobre la conducta del código sale de leer el commit 4aa1979, y cada hallazgo trae el comando que lo reproduce.
+
+**Lo que esta ronda sí cierra:** se quitó el piso de 0,64. Ahora hay una sola regla: si el soporte no llega a 0,67, no se envían pasajes al modelo. Eso elimina la atribución contradictoria de la ronda anterior.
+
+**Lo que hace rechazar la fase:**
+- **Regresión (BLOQUEANTE):** «Explícame la solución.», «Explícamelo» y «Explícame mejor» dejan de contar como seguimiento del ejercicio. El alumno que pide la solución tras dos intentos (REQ-12) probablemente reciba «No tengo soporte». La regla que debía atrapar «solución» nunca coincide con la palabra real. Además, siguen rotos 2 de los 5 casos que pidió la auditoría 6.
+- **Informe (BLOQUEANTE):** falta la tabla por instrucción y falta la salida literal de la batería. El «12/12» reutiliza 10 mediciones de una ronda anterior: solo se midieron C11 y C12.
+- **Cambio de tema (MAYOR):** la política sigue sin mirar el soporte del propio turno. La regla nueva hace que «¿Qué es lo que hace la clorofila?» herede el soporte del tema anterior, y «Ahora háblame de la Revolución francesa» sigue sin corregirse.
+- **Respaldo (MAYOR):** cuando hay pasajes, el alumno sigue viendo «explicar» o «Política de este turno: explicar.». La prueba solo cubre el caso sin pasajes.
+- **Medición (MAYOR):** en C11 y C12 Pluma dice que no tiene material sobre el adverbio, que sí está en el curso (p. 37). El juez lo califica como acierto. El juez y la nueva medición de las 12 conversaciones siguen sin hacerse.
+
+La sección «Escalamiento» repite la recomendación de la ronda 6, que no se aplicó: hacer merge de 2.1 a 2.5 y llevar 2.6 a una rama aparte, con la regla del seguimiento decidida por una persona.
+
+No hice commit; el ejecutor commitea el dictamen.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-7.md

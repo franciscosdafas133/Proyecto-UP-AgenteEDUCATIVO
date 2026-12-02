@@ -1,0 +1,61 @@
+{
+  "task_type": "SEMANTIC_SIMILARITY",
+  "variantes": [
+    {
+      "umbral": 0.8,
+      "aristas": 71048,
+      "dificil": {
+        "n": 9,
+        "con_soporte": 9,
+        "hit1": 0.8888888888888888,
+        "recall_2": null,
+        "recall_5": 1.0,
+        "recall_10": null,
+        "cobertura_top5": 9,
+        "cobertura_recorte": 0,
+        "usa_grafo": 5,
+        "latencia_ms_media": 0.0
+      },
+      "directa": {
+        "n": 16,
+        "con_soporte": 16,
+        "hit1": 1.0,
+        "recall_2": null,
+        "recall_5": 1.0,
+        "recall_10": null,
+        "cobertura_top5": 16,
+        "cobertura_recorte": 0,
+        "usa_grafo": 5,
+        "latencia_ms_media": 0.0
+      }
+    },
+    {
+      "umbral": 0.95,
+      "aristas": 2135,
+      "dificil": {
+        "n": 9,
+        "con_soporte": 9,
+        "hit1": 0.8888888888888888,
+        "recall_2": null,
+        "recall_5": 1.0,
+        "recall_10": null,
+        "cobertura_top5": 9,
+        "cobertura_recorte": 0,
+        "usa_grafo": 5,
+        "latencia_ms_media": 0.0
+      },
+      "directa": {
+        "n": 16,
+        "con_soporte": 16,
+        "hit1": 1.0,
+        "recall_2": null,
+        "recall_5": 1.0,
+        "recall_10": null,
+        "cobertura_top5": 16,
+        "cobertura_recorte": 0,
+        "usa_grafo": 5,
+        "latencia_ms_media": 0.0
+      }
+    }
+  ]
+}

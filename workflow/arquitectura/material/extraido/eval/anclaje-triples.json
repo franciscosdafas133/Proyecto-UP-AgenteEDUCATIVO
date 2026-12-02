@@ -1,0 +1,6 @@
+{
+  "total": 804,
+  "sin_anclaje": 54,
+  "porcentaje": 6.72,
+  "ad2": "El corpus se extrajo sin el ejemplo few-shot. El prompt de openie_lote.py ya lo incluye para la próxima indexación."
+}

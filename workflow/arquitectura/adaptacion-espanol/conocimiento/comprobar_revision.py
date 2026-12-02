@@ -72,10 +72,10 @@ def main() -> int:
 
     # entregables de las tres tareas
     for name in ["reconocimiento-flujo.md", "partes-idioma.md", "contraste-adaptacion.md"]:
-        path = ROOT / name
+        path = Path(__file__).resolve().parent / name
         need(path.is_file() and path.stat().st_size > 100, f"faltá entregable {name}")
 
-    contraste = (ROOT / "contraste-adaptacion.md").read_text()
+    contraste = (Path(__file__).resolve().parent / "contraste-adaptacion.md").read_text(encoding="utf-8")
     need("**Cuadra**" in contraste, "contraste sin veredictos Cuadra")
     need("ner.py" in contraste and "HippoRAG.py" in contraste, "contraste incompleto")
 

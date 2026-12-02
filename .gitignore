@@ -2,6 +2,23 @@
 .env
 .env.*
 !.env.example
+
+# Estado local de la CLI de Supabase
+supabase/.temp/
+
+# Cachés y estados locales
+__pycache__/
+*.pyc
+tsconfig.tsbuildinfo
+**/extraido/quiz-activo.json
+**/extraido/prueba-agente.json
+
+# Respaldos de la base de datos (pueden contener datos de alumnos)
+respaldos/
+
+# PDF compilado de la documentación; se versiona el .tex
+documentacion/*.pdf
+
 *.pem
 *credentials*.json
 *service-account*.json

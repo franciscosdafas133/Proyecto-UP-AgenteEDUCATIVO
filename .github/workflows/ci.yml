@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --redact --exit-code 1 --config .gitleaks.toml
+          rm -f gitleaks
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chat-ia/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Node
+        working-directory: chat-ia
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run lint
+          npm test
+          npm run build
+      - name: Python sin red
+        run: |
+          set -e
+          for f in workflow/arquitectura/material/tareas/comprobar_*.py; do
+            if [ "$(basename "$f")" = "comprobar_openie_lote.py" ]; then
+              python "$f" 1 40
+              python "$f" 41 80
+              python "$f" 81 120
+              python "$f" 121 160
+              python "$f" 161 194
+            else
+              python "$f"
+            fi
+          done

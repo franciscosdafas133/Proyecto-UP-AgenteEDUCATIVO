@@ -44,16 +44,17 @@ export default function Composer({ onSend, onStop, isStreaming }: Props) {
               submit();
             }
           }}
+          aria-label="Mensaje para Pluma"
           placeholder="Escribe un mensaje…"
           className="scroll-thin max-h-[200px] flex-1 resize-none bg-transparent px-3 py-2 outline-none placeholder:text-zinc-400"
         />
         {isStreaming ? (
-          <button onClick={onStop} title="Detener"
+          <button onClick={onStop} title="Detener" aria-label="Detener"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
             <StopIcon className="h-3.5 w-3.5" />
           </button>
         ) : (
-          <button onClick={submit} disabled={!value.trim()} title="Enviar"
+          <button onClick={submit} disabled={!value.trim()} title="Enviar" aria-label="Enviar"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white transition disabled:opacity-30 dark:bg-white dark:text-zinc-900">
             <SendIcon />
           </button>

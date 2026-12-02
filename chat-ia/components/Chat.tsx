@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
+import { leerConversaciones } from "@/lib/conversaciones";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
@@ -16,9 +17,10 @@ const SUGGESTIONS = [
   "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
 ];
 
-export default function Chat({ docente = false }: { docente?: boolean }) {
+export default function Chat({ usuarioId }: { usuarioId: string }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [anuncio, setAnuncio] = useState("");
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -30,29 +32,34 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
+  const storageKey = `${STORAGE_KEY}:${usuarioId}`;
+
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? [];
 
-  /* ---------- Persistencia en localStorage ---------- */
+  /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(storageKey);
       if (saved) {
-        const list: Conversation[] = JSON.parse(saved);
+        const list = leerConversaciones(saved);
         setConversations(list);
         if (list.length) setActiveId([...list].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+      } else {
+        setConversations([]);
+        setActiveId(null);
       }
     } catch {}
     setDark(document.documentElement.classList.contains("dark"));
     setLoaded(true);
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+      localStorage.setItem(storageKey, JSON.stringify(conversations));
     } catch {}
-  }, [conversations, loaded]);
+  }, [conversations, loaded, storageKey]);
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
@@ -78,11 +85,12 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
     }));
 
   /* ---------- Llamada al backend con streaming ---------- */
-  const streamReply = async (convId: string, history: Message[], sesionId?: string) => {
+  const streamReply = async (convId: string, history: Message[], sesionId?: string, regenerar = false) => {
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({ ...c, messages: [...history, assistant], updatedAt: Date.now() }));
     setStreamingId(assistant.id);
     setError(null);
+    setAnuncio("");
     stickToBottom.current = true;
 
     const controller = new AbortController();
@@ -94,13 +102,26 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: history.map(({ role, content }) => ({ role, content })),
+          messages: [{ role: "user", content: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.content ?? "" }],
           sesionId,
+          regenerar,
+          turnoId: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.turnoId,
         }),
       });
-      if (!res.ok || !res.body) throw new Error((await res.text()) || `Error ${res.status}`);
+      if (!res.ok || !res.body) {
+        if (res.status === 429) throw new Error((await res.text()) || "Pluma está ocupada, intenta en unos segundos");
+        throw new Error("No se pudo obtener respuesta");
+      }
       const nuevaSesion = res.headers.get("x-sesion-id");
-      if (nuevaSesion) updateConv(convId, (c) => ({ ...c, sesionId: nuevaSesion }));
+      const turnoId = res.headers.get("x-turno-id");
+      const preguntaId = history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.id;
+      if (nuevaSesion || turnoId) {
+        updateConv(convId, (c) => ({
+          ...c,
+          sesionId: nuevaSesion ?? c.sesionId,
+          messages: c.messages.map((m) => (turnoId && m.id === preguntaId ? { ...m, turnoId } : m)),
+        }));
+      }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -109,18 +130,30 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
         if (done) break;
         appendToMessage(convId, assistant.id, decoder.decode(value, { stream: true }));
       }
+      appendToMessage(convId, assistant.id, decoder.decode());
+      setAnuncio("Pluma respondió");
     } catch (e) {
-      if ((e as Error).name !== "AbortError") {
-        setError((e as Error).message || "No se pudo obtener respuesta");
-        // Quita la burbuja vacía si falló antes de recibir texto
+      if ((e as Error).name === "AbortError") {
+        updateConv(convId, (c) => ({
+          ...c,
+          messages: c.messages.map((m) => (m.id === assistant.id ? { ...m, interrumpido: true } : m)),
+        }));
+      } else {
+        const texto = e instanceof Error ? e.message : "";
+        const aviso = texto.startsWith("Llegaste") || texto.startsWith("Pluma está ocupada")
+          ? texto
+          : "No se pudo obtener respuesta";
+        setError(aviso);
         updateConv(convId, (c) => ({
           ...c,
           messages: c.messages.filter((m) => !(m.id === assistant.id && m.content === "")),
         }));
       }
     } finally {
-      setStreamingId(null);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setStreamingId((actual) => (actual === assistant.id ? null : actual));
+      }
     }
   };
 
@@ -150,7 +183,14 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
     if (!active) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
-    if (msgs.length) streamReply(active.id, msgs, active.sesionId);
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId, true);
+  };
+
+  const reintentar = () => {
+    if (!active) return;
+    const msgs = [...active.messages];
+    while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId, false);
   };
 
   const stop = () => abortRef.current?.abort();
@@ -160,11 +200,6 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
     setActiveId(null);
     setError(null);
     setSidebarOpen(false);
-  };
-
-  const deleteChat = (id: string) => {
-    if (id === activeId) newChat();
-    setConversations((prev) => prev.filter((c) => c.id !== id));
   };
 
   const toggleTheme = () => {
@@ -192,22 +227,34 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
           setSidebarOpen(false);
         }}
         onNew={newChat}
-        onDelete={deleteChat}
         onToggleTheme={toggleTheme}
         onClose={() => setSidebarOpen(false)}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-zinc-200 px-4 dark:border-zinc-800">
-          <button onClick={() => setSidebarOpen(true)} className="rounded-md p-1.5 md:hidden" title="Menú">
+          <button onClick={() => setSidebarOpen(true)} className="rounded-md p-1.5 md:hidden" title="Menú" aria-label="Abrir menú">
             <MenuIcon className="h-5 w-5" />
           </button>
           <h1 className="truncate font-semibold">{active?.title ?? "Pluma Académica"}</h1>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            {docente && <a href="/docente" className="text-indigo-600">Docente</a>}
-            <form action="/auth/salir" method="post">
-              <button className="text-zinc-500">Salir</button>
-            </form>
+            <button
+              className="text-zinc-500"
+              onClick={() => {
+                try {
+                  localStorage.removeItem(storageKey);
+                } catch {
+                  /* el navegador puede negar el almacén */
+                }
+                const form = document.createElement("form");
+                form.method = "post";
+                form.action = "/auth/salir";
+                document.body.append(form);
+                form.submit();
+              }}
+            >
+              Salir
+            </button>
           </div>
         </header>
 
@@ -226,9 +273,9 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
                 />
               ))}
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                   {error}{" "}
-                  <button onClick={regenerate} className="font-medium underline">Reintentar</button>
+                  <button onClick={reintentar} className="font-medium underline">Reintentar</button>
                 </div>
               )}
               <div ref={bottomRef} />
@@ -237,6 +284,7 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
         </div>
 
         <Composer onSend={send} onStop={stop} isStreaming={isStreaming} />
+        <p className="sr-only" aria-live="polite">{anuncio}</p>
       </main>
     </div>
   );

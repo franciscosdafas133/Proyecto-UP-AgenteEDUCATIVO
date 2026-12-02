@@ -1,0 +1,3 @@
+-- Vuelve a permitir actualizar una prueba sin versión, como en 20261202193000.
+-- El cuerpo completo está en esa migración. Esta reversión solo marca el retroceso:
+-- volver a aplicar 20261202193000_fase1_auditoria2.sql restaura la rama p_version nula.

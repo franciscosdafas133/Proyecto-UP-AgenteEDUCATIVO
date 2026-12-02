@@ -1,0 +1,90 @@
+import { spawn, type ChildProcess } from "node:child_process";
+
+const MAXIMO = 2;
+let enCurso = 0;
+
+export function tomarCupo(): boolean {
+  if (enCurso >= MAXIMO) return false;
+  enCurso += 1;
+  return true;
+}
+
+export function soltarCupo(): void {
+  enCurso = Math.max(0, enCurso - 1);
+}
+
+export function plazoMs(): number {
+  const pedido = Number(process.env.PLUMA_PLAZO_MS ?? 100_000);
+  return Number.isFinite(pedido) && pedido > 0 ? pedido : 100_000;
+}
+
+const TOPE_STDOUT = 1_000_000;
+
+export type SalidaPython = {
+  code: number | null;
+  stdout: string;
+  stderr: string;
+  errorArranque?: string;
+};
+
+export function ejecutarPython(script: string, entrada: string, signal: AbortSignal): Promise<SalidaPython> {
+  if (signal.aborted) {
+    return Promise.resolve({ code: null, stdout: "", stderr: "", errorArranque: "abortado" });
+  }
+  const python = process.env.PLUMA_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
+  return new Promise((resolve) => {
+    let child: ChildProcess;
+    try {
+      child = spawn(python, [script], { stdio: ["pipe", "pipe", "pipe"] });
+    } catch (err) {
+      resolve({
+        code: null,
+        stdout: "",
+        stderr: "",
+        errorArranque: err instanceof Error ? err.message : "arranque",
+      });
+      return;
+    }
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const finish = (code: number | null, errorArranque?: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal.removeEventListener("abort", alAbortar);
+      resolve({ code, stdout, stderr, errorArranque });
+    };
+    const alAbortar = () => {
+      child.stdin?.destroy();
+      child.kill("SIGKILL");
+    };
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+    }, plazoMs());
+    child.on("error", (err) => finish(null, err.message));
+    child.stdout?.on("data", (chunk: Buffer) => {
+      const queda = TOPE_STDOUT - stdout.length;
+      if (queda > 0) stdout += chunk.toString().slice(0, queda);
+    });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      const queda = 8_000 - stderr.length;
+      if (queda > 0) stderr += chunk.toString().slice(0, queda);
+    });
+    signal.addEventListener("abort", alAbortar);
+    child.stdin?.on("error", () => {});
+    if (signal.aborted) {
+      child.stdin?.destroy();
+      child.kill("SIGKILL");
+    } else {
+      child.stdin?.write(entrada);
+      child.stdin?.end();
+    }
+    child.on("close", (code) => finish(code));
+  });
+}
+
+export function mensajeAlumno(codigo: number | null): string {
+  if (codigo === null) return "Pluma no pudo empezar. Inténtalo otra vez.";
+  return "Pluma no pudo responder. Inténtalo otra vez.";
+}

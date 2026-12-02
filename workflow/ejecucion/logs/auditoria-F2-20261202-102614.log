@@ -1,0 +1,32 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La auditoría de la ronda 4 de la Fase 2 está **RECHAZADA**: hay 2 hallazgos bloqueantes, 3 mayores y 3 menores. Escribí el dictamen en `workflow/ejecucion/F2-auditoria-4.md` y actualicé la columna «Auditoría» de `estado-fases.md` a «ronda 4 · RECHAZADA». No hice commits.
+
+**Lo que esta ronda cerró bien:**
+- **La conversación de varios turnos:** Pluma ya reconoce «explícame» y las preguntas que empiezan por «¿Y…?». En los cinco casos de prueba (E21–E25), el pasaje esperado llega al tutor. Lo comprobé sustituyendo la búsqueda por la caché y llamando a la función real.
+- **Las citas de páginas:** ya se leen bien `[P1, P3]`, `[P 2]` y `[sin_soporte]`.
+
+**Bloqueantes:**
+- **Ya no se reproduce la línea base:** el arreglo de la conversación cambió el resultado de E23 y E24, y nadie volvió a congelar la línea base. `python evaluar.py --variante actual --comprobar ...` termina con `actual E23: el recorte no coincide con la línea base`, y fallan las 7 variantes. Es el comando del propio «Cómo verificar» del informe, así que «Línea base 7/7» es falso.
+- **Sin material, el alumno no recibe una respuesta útil:**
+  - en el caso C05, la respuesta es vacía: solo «Fuente: ninguna.»;
+  - en el C06, el alumno lee la etiqueta interna `no_tengo_soporte`;
+  - la causa es la instrucción del prompt «responde solo eso» (`responder_pluma.py:65`), y nada controla que quede texto visible;
+  - el juez automático aprueba los dos casos, así que el «10/10» del informe es inexacto.
+
+**Mayores:**
+- **La medición todavía puede aprobar fallos:**
+  - la comprobación «por requisito» se queda solo con el último caso de cada uno: si C01 falla, REQ-10 sigue en verde porque C10 lo pisa (lo verifiqué);
+  - nada exige que la respuesta tenga contenido;
+  - al prompt viejo no se le pasa el bloque RAE que `main` sí enviaba, así que su «7/10» está sesgado en C09.
+- **El umbral de soporte sigue sin calibrarse:** no se agregaron preguntas fuera del material pero cercanas al tema. En la propia medición, «¿Y eso?», que no tiene contenido, supera el umbral (0,713), por encima del caso real con soporte más bajo (0,703).
+- **La regla de seguimiento quedó demasiado amplia:** «¿Y qué es la fotosíntesis?» o «Explícame qué es una integral», dichas tras otro tema, heredan el material del tema anterior, y el servidor le ordena a Pluma «explicar». La respuesta del modelo en ese caso no la pude comprobar sin red.
+
+No pude ejecutar `npx tsc --noEmit` como comando suelto porque el modo no interactivo lo denegó. Los tipos sí se comprueban dentro de `npm run build`, que pasó. `run_indexacion.py --desde-cero` y `docker build` quedan sin verificar: el primero reescribe archivos versionados y aquí no hay Docker.
+
+Como es la cuarta ronda rechazada, incluí una sección de escalamiento. Recomienda exigir la salida literal de todas las comprobaciones antes de cada informe y cerrar la conducta de Pluma con la revisión humana H-17, no con el juez automático.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-4.md

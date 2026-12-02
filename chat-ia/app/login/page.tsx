@@ -32,13 +32,18 @@ export default function LoginPage() {
     setEnviando(true);
     setAviso("");
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email: limpio, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: limpio, password });
     setEnviando(false);
-    if (error) {
+    if (error || !data.user) {
       setAviso("Correo o contraseña incorrectos. Si aún no tienes cuenta, créala.");
       return;
     }
-    router.push("/");
+    const { data: perfil } = await supabase
+      .from("perfiles")
+      .select("rol")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    router.push(perfil?.rol === "docente" ? "/docente" : "/");
     router.refresh();
   };
 
@@ -59,7 +64,7 @@ export default function LoginPage() {
       router.refresh();
       return;
     }
-    setAviso("La cuenta quedó creada, pero Supabase todavía pide confirmar el correo. Apaga Confirm email en Authentication y vuelve a crearla.");
+    setAviso("No se pudo crear la cuenta. Usa tu correo de la universidad.");
   };
 
   return (

@@ -16,16 +16,24 @@ from pathlib import Path
 
 import numpy as np
 
+import config
 import quiz
 from correr_ppr import pagerank, unit
+from pedagogia import (
+    contenidos_api,
+    decidir_conducta,
+    declara_sin_soporte,
+    fuente_de,
+    marcadores_pasaje,
+)
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
 
 ROOT = Path(__file__).resolve().parent
 LLM_URL = (
-    "https://aiplatform.googleapis.com/v1/projects/agente-ai-tutor/locations/global/"
-    "publishers/google/models/gemini-3.5-flash:generateContent"
+    f"https://aiplatform.googleapis.com/v1/projects/{config.PROYECTO}/locations/global/"
+    f"publishers/google/models/{config.MODELO_LLM}:generateContent"
 )
 PLUMA = """# 1. Rol e Identidad
 Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
@@ -37,7 +45,7 @@ Ante cualquier petición, determina si el estudiante necesita SABER información
 
 # 3. Cómo guiar ejercicios y análisis
 Pide al estudiante que resuelva los pasos previos (identificar verbos, sujetos, etc.) antes de avanzar.
-Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta más pequeña o acota la búsqueda. Si el estudiante se estanca tras varios intentos, explícale la respuesta con claridad.
+Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta más pequeña o acota la búsqueda. Si el estudiante se estanca tras 2 intentos, explícale la solución con claridad.
 
 # 4. Cómo revisar un texto del estudiante
 En el primer intercambio sobre un texto, pregúntale qué temas han visto en el curso para contextualizar.
@@ -59,18 +67,20 @@ Básate principalmente en el manual del curso y sus cuadros. Los pasajes que rec
 No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
-Si el tema no está en los pasajes ni en esa consulta, dilo y no inventes la regla. No cites blogs ni foros.
-No enumeres páginas.
+Si el tema no está en los pasajes ni en esa consulta, escribe [SIN_SOPORTE], di en español que no tienes soporte en el material del curso, sugiere consultar al docente y no des la respuesta ni la regla. No inventes. No cites blogs ni foros.
+Si la política del turno es no_tengo_soporte, escribe una frase clara al alumno (nunca dejes la respuesta vacía ni escribas el nombre de la política). Ejemplo: «No tengo soporte en el material del curso para eso; consulta con tu docente.» No completes con conocimiento general.
+La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2]. No mezcles [P#] con inventos. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
-- El pronombre puede cumplir función sustantiva, adjetiva o adverbial. (Ej: En mi casa, "mi" es pronombre posesivo en función adjetiva; en esta casa, "esta" es pronombre demostrativo en función adjetiva).
+Solo aplica una de estas convenciones si aparece en los pasajes de <<<MATERIAL>>>. Si no está escrita ahí, no la uses ni la inventes.
+- El pronombre puede cumplir función sustantiva, adjetiva o adverbial.
 - Solo son adjetivos los calificativos, gentilicios y numerales.
-- "Bastante" es a la vez adverbio y pronombre en función adverbial.
-- Los adverbios de lugar y cantidad son al mismo tiempo pronombres en función adverbial.
-- Usa los nombres de los tiempos verbales del material (ej. pretérito indefinido, no pretérito perfecto simple).
-- El aspecto verbal es solo perfecto o imperfecto (no uses otras denominaciones).
-- Las formas no personales del verbo se llaman verboides (es una categoría distinta al verbo).
-- Separación en sílabas: toda sílaba necesita una vocal, y una consonante entre dos vocales se une a la vocal siguiente (ej. e-xa-men, no ex-a-men). Asegúrate de que las sílabas que menciones después coincidan con tu separación.
+- "Bastante" es a la vez adverbio y pronombre en función adverbial (solo si el pasaje lo dice).
+- Los adverbios de lugar y cantidad pueden ser pronombres en función adverbial (solo si el pasaje lo dice).
+- Usa los nombres de los tiempos verbales del material (ej. pretérito indefinido).
+- El aspecto verbal es solo perfecto o imperfecto.
+- Las formas no personales del verbo se llaman verboides.
+- Separación en sílabas: toda sílaba necesita una vocal; una consonante entre dos vocales se une a la siguiente.
 
 # 8. Tono y Estilo de Respuesta
 Sé conciso y conversacional. Prioriza la claridad con párrafos breves. Explica siempre el "porqué" de un error, no solo el "cómo", para desarrollar su autonomía.
@@ -106,25 +116,69 @@ def mensajes_usuario(messages: list[dict]) -> list[str]:
 
 
 def es_seguimiento(texto: str) -> bool:
-    """Un turno corto que sigue el ejercicio no abre otro tema del manual."""
+    """Deixis o intento corto sobre el ejercicio; no abre otro tema del manual."""
     limpio = texto.strip()
+    if not limpio:
+        return False
     if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", limpio, re.I):
         return False
     if len(limpio) >= 180:
         return False
-    if re.match(
-        r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza)\b)",
-        limpio,
-        re.I,
-    ):
+
+    # «Explícame la solución / mejor / melo» sigue; «Explícame qué es X» abre tema.
+    if re.search(r"\bexpl[ií]cam", limpio, re.I):
+        if re.search(
+            r"soluci\w*|intent\w*|pista|error|coma|tilde|mejor|melo|mela|por\s+qu[eé]\s+est",
+            limpio,
+            re.I,
+        ):
+            return True
+        if re.search(r"expl[ií]came(?:lo|la)?\.?\s*$", limpio, re.I):
+            return True
         return False
+
+    # Deixis: «qué es eso / lo siguiente / lo que está mal»
+    if re.search(r"qu[eé]\s+es\s+(eso|aquello)\b", limpio, re.I):
+        return True
+    if re.search(r"qu[eé]\s+es\s+lo\s+(siguiente|anterior)\b", limpio, re.I):
+        return True
     if re.search(
-        r"\b(no la veo|no lo veo|expl[ií]cam|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma)\b",
+        r"qu[eé]\s+es\s+lo\s+que\s+(est[aá]|anda|falla|no|me\s+falta)\b",
         limpio,
         re.I,
     ):
         return True
+
+    if re.search(
+        r"\b(no la veo|no lo veo|otra pista|ya intent|no s[eé]|d[ií]melo|"
+        r"el error|esa coma|la coma|dos intentos|la tilde|la palabra|"
+        r"lo anterior|el gerundio)\b",
+        limpio,
+        re.I,
+    ):
+        return True
+
+    # Pregunta nueva (con o sin «¿Y…?»): no hereda el ancla.
+    if re.search(
+        r"(?:^¿?\s*(?:y\s+)?)(?:qu[eé]\s+(es|son|significa)|c[oó]mo\s+funciona|"
+        r"cu[aá]l\s+es|definici[oó]n)\b",
+        limpio,
+        re.I,
+    ):
+        return False
+    if re.match(r"^¿?\s*y\b", limpio, re.I) and len(limpio) < 80:
+        return False
+    if re.match(
+        r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza|ahora)\b)",
+        limpio,
+        re.I,
+    ):
+        return False
+    # Intento corto del alumno: «Creo que es la lluvia.»
     return len(limpio) < 40 and "?" not in limpio
+
+
+FRASE_SIN_SOPORTE = "No tengo soporte en el material del curso para eso; consulta con tu docente."
 
 
 def ancla_del_hilo(usuarios: list[str]) -> str:
@@ -202,14 +256,37 @@ def indice() -> dict:
     global _indice
     if _indice is not None:
         return _indice
+    if config.CAMINO == "dpr":
+        _indice = _indice_dpr()
+        return _indice
+    _indice = _indice_grafo()
+    return _indice
+
+
+def _corpus_y_pasajes() -> tuple[dict, dict]:
     corpus = {
         json.loads(ln)["id"]: json.loads(ln)
         for ln in (ROOT / "extraido" / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
     }
     emb = json.loads((ROOT / "extraido" / "embeddings.json").read_text(encoding="utf-8"))
+    return corpus, emb
+
+
+def _indice_dpr() -> dict:
+    """Solo similitud de pasajes. El grafo no entra en el chat (D1, opción c)."""
+
+    corpus, emb = _corpus_y_pasajes()
+    passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
+    pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
+    pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
+    return {"corpus": corpus, "passage_ids": passage_ids, "pmatrix": pmatrix}
+
+
+def _indice_grafo() -> dict:
+    corpus, emb = _corpus_y_pasajes()
     openie = json.loads((ROOT / "extraido" / "openie-corpus.json").read_text(encoding="utf-8"))["items"]
-    graph = json.loads((ROOT / "extraido" / "grafo-completo.json").read_text(encoding="utf-8"))
+    graph = json.loads((ROOT / "extraido" / "grafo-umbral-095.json").read_text(encoding="utf-8"))
     triples = {}
     for item in openie:
         if not item.get("ok"):
@@ -225,7 +302,7 @@ def indice() -> dict:
         a, b = index.get(edge["source"]), index.get(edge["target"])
         if a is None or b is None or a == b:
             continue
-        weight = float(edge.get("score") or 1.0)
+        weight = float(edge.get("weight") or edge.get("score") or 1.0)
         weights[a, b] += weight
         weights[b, a] += weight
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
@@ -244,16 +321,52 @@ def indice() -> dict:
     return _indice
 
 
+def cupo(corpus: dict, ids: list[str], scores: dict[str, float] | None = None, k: int = 5) -> list[dict]:
+    """Completa k pasajes saltando páginas ya usadas. Conserva el passage_id."""
+
+    vistos = []
+    paginas = set()
+    for pid in ids:
+        src = corpus[pid]
+        if src["page"] in paginas:
+            continue
+        paginas.add(src["page"])
+        vistos.append(
+            {
+                "passage_id": pid,
+                "page": src["page"],
+                "title": src["title"],
+                "text": src["text"],
+                "score": float((scores or {}).get(pid, 0.0)),
+            }
+        )
+        if len(vistos) == k:
+            break
+    return vistos
+
+
+def hay_soporte(pasajes: list[dict]) -> bool:
+    if not pasajes:
+        return False
+    return max(float(p.get("score") or 0.0) for p in pasajes) >= config.UMBRAL_SOPORTE
+
+
 def recuperar(pregunta: str) -> list[dict]:
     base = indice()
     corpus = base["corpus"]
+    texto_pasaje = f"Instruct: {PASAJE}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
+    if config.CAMINO == "dpr":
+        _access, vecs = embed_query(token(), [texto_pasaje])
+        del _access
+        dense = base["pmatrix"] @ unit(np.asarray(vecs[0], dtype=np.float32))
+        orden = [base["passage_ids"][int(j)] for j in np.argsort(-dense)]
+        puntajes = {base["passage_ids"][int(j)]: float(dense[int(j)]) for j in range(len(base["passage_ids"]))}
+        return cupo(corpus, orden, puntajes)
     triples = base["triples"]
     fact_ids = base["fact_ids"]
     matrix = base["matrix"]
-    access, vecs = embed_query(
-        token(),
-        [f"Instruct: {HECHO}\nQuery: {pregunta}", f"Instruct: {PASAJE}\nQuery: {pregunta}"],
-    )
+    texto_hecho = f"Instruct: {HECHO}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
+    access, vecs = embed_query(token(), [texto_hecho, texto_pasaje])
     del access
     hecho = norm(np.asarray([vecs[0]], dtype=np.float32))[0]
     order = np.argsort(-(matrix @ hecho))[:5]
@@ -287,7 +400,7 @@ def recuperar(pregunta: str) -> list[dict]:
     weights = base["weights"]
     dense = base["pmatrix"] @ unit(np.asarray(vecs[1], dtype=np.float32))
     if not kept:
-        top = [passage_ids[int(j)] for j in np.argsort(-dense)[:5]]
+        top = [passage_ids[int(j)] for j in np.argsort(-dense)]
     else:
         scores, counts = {}, {}
         for row in kept:
@@ -304,14 +417,9 @@ def recuperar(pregunta: str) -> list[dict]:
         for pid, score in zip(passage_ids, (dense - lo) / span * 0.05):
             reset[index[pid]] = float(score)
         rank = pagerank(weights, reset)
-        top = [pid for pid, _ in sorted(((pid, float(rank[index[pid]])) for pid in passage_ids), key=lambda item: item[1], reverse=True)[:5]]
-    vistos = []
-    for pid in top:
-        src = corpus[pid]
-        if src["page"] in {row["page"] for row in vistos}:
-            continue
-        vistos.append({"page": src["page"], "title": src["title"], "text": src["text"]})
-    return vistos
+        top = [pid for pid, _ in sorted(((pid, float(rank[index[pid]])) for pid in passage_ids), key=lambda item: item[1], reverse=True)]
+    puntajes = {pid: float(dense[i]) for i, pid in enumerate(passage_ids)}
+    return cupo(corpus, top, puntajes)
 
 
 def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
@@ -338,23 +446,33 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     return salida
 
 
-def pedir(body: dict) -> dict:
-    req = urllib.request.Request(
-        LLM_URL,
-        data=json.dumps(body).encode(),
-        headers={
-            "Authorization": f"Bearer {token()}",
-            "Content-Type": "application/json",
-            "x-goog-user-project": "agente-ai-tutor",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            return json.loads(resp.read().decode())
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode()[:400]
-        raise SystemExit(f"HTTP {exc.code}: {detail}") from exc
+def pedir(body: dict, reintentos: int | None = None) -> dict:
+    """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
+
+    if reintentos is None:
+        reintentos = int(os.environ.get("PLUMA_REINTENTOS", "0"))
+    ultimo = ""
+    intentos = max(1, reintentos + 1)
+    for intento in range(intentos):
+        req = urllib.request.Request(
+            LLM_URL,
+            data=json.dumps(body).encode(),
+            headers={
+                "Authorization": f"Bearer {token()}",
+                "Content-Type": "application/json",
+                "x-goog-user-project": config.PROYECTO,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as exc:
+            ultimo = exc.read().decode()[:400]
+            if exc.code != 429 or intento >= intentos - 1:
+                raise SystemExit(f"HTTP {exc.code}: {ultimo}") from exc
+            time.sleep(min(8 * (intento + 1), 20))
+    raise SystemExit(f"HTTP 429: {ultimo}")
 
 
 def generar(
@@ -389,18 +507,32 @@ _FLECHAS = (
 )
 
 
-def texto_visible(texto: str) -> str:
-    """El chat no dibuja LaTeX. $\\rightarrow$ se ve como texto crudo."""
+def texto_visible(texto: str, pasajes: list[dict] | None = None) -> str:
+    """El chat no dibuja LaTeX ni los marcadores internos [P#] / [SIN_SOPORTE]."""
 
     def limpia(trozo: str) -> str:
         for latex, flecha in _FLECHAS:
             trozo = trozo.replace(latex, flecha)
         return re.sub(r"\\[a-zA-Z]+", "", trozo)
 
+    def cita_bloque(match: re.Match[str]) -> str:
+        nums = sorted(marcadores_pasaje(match.group(0)))
+        if not nums or not pasajes:
+            return ""
+        paginas = []
+        for n in nums:
+            if 1 <= n <= len(pasajes):
+                paginas.append(f"p. {pasajes[n - 1]['page']}")
+        return f"({', '.join(paginas)})" if paginas else ""
+
     texto = re.sub(r"\$([^$]+)\$", lambda m: limpia(m.group(1)), texto)
     texto = limpia(texto)
+    texto = re.sub(r"\[([^\[\]]*?\bP\s*\d+[^\[\]]*?)\]", cita_bloque, texto, flags=re.I)
+    texto = re.sub(r"\[\s*SIN[_\s-]?SOPORTE\s*\]", "", texto, flags=re.I)
+    texto = re.sub(r"[ \t]{2,}", " ", texto)
+    texto = re.sub(r" +([.,;:])", r"\1", texto)
     # La barra del manual marca la sílaba: tic|tacs se lee tictacs.
-    return re.sub(r"(?<=\w)\|(?=\w)", "", texto)
+    return re.sub(r"(?<=\w)\|(?=\w)", "", texto).strip()
 
 
 def ultimo_usuario(messages: list[dict]) -> str:
@@ -410,11 +542,11 @@ def ultimo_usuario(messages: list[dict]) -> str:
     return ""
 
 
-def hablar(usuario: str, pasajes: list[dict], ultimo: str, temperature: float) -> str:
+def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature: float) -> str:
     """El modelo llama a hacer_quiz o a calificar_respuesta. El texto sale de esa función."""
     body = {
         "systemInstruction": {"parts": [{"text": PLUMA}]},
-        "contents": [{"role": "user", "parts": [{"text": usuario}]}],
+        "contents": contenidos,
         "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
         "generationConfig": {"temperature": temperature, "maxOutputTokens": 2048},
     }
@@ -443,26 +575,86 @@ def hablar(usuario: str, pasajes: list[dict], ultimo: str, temperature: float) -
     return "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
 
 
+def _fold(texto: str) -> str:
+    import unicodedata
+
+    plano = "".join(
+        c for c in unicodedata.normalize("NFD", texto.casefold()) if unicodedata.category(c) != "Mn"
+    )
+    plano = plano.replace("_", " ")
+    plano = re.sub(r"[^\w\s]", " ", plano)
+    return re.sub(r"\s+", " ", plano).strip()
+
+
+def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
+    """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
+
+    # Sin soporte: frase fija del servidor (no del modelo).
+    if politica == "no_tengo_soporte":
+        return FRASE_SIN_SOPORTE
+    lineas = [
+        ln
+        for ln in (crudo or "").splitlines()
+        if not _fold(ln).startswith("politica de este turno")
+    ]
+    visible = texto_visible("\n".join(lineas).strip(), pasajes)
+    bajo = _fold(visible)
+    etiquetas = {
+        "",
+        "no tengo soporte",
+        "sin soporte",
+        "pista",
+        "explicar",
+        "explicar solucion",
+        "pedir precision",
+        "revisar material",
+        "citar rae",
+        _fold(politica),
+    }
+    solo_etiqueta = bajo in etiquetas or bajo.startswith("politica de este turno")
+    if solo_etiqueta or not bajo or declara_sin_soporte(crudo):
+        if declara_sin_soporte(crudo) or not pasajes:
+            return FRASE_SIN_SOPORTE
+        return "No pude completar la respuesta; reformula tu pregunta, por favor."
+    return visible
+
+
+def soporte_para_politica(messages: list[dict], pasajes: list[dict]) -> tuple[bool, list[dict]]:
+    """La política usa el soporte del turno actual; el ancla solo aporta en seguimientos."""
+
+    usuarios = mensajes_usuario(messages)
+    if not usuarios:
+        return False, []
+    actual = usuarios[-1]
+    if es_seguimiento(actual) and len(usuarios) > 1:
+        materiales = list(pasajes)
+        ok = hay_soporte(materiales) if any("score" in p for p in materiales) else bool(materiales)
+        return ok, materiales
+    propios = list(pasajes) if len(usuarios) == 1 else recuperar(actual)
+    ok = hay_soporte(propios) if any("score" in p for p in propios) else bool(propios)
+    return ok, propios
+
+
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
-    bloques = []
-    for src in pasajes:
-        bloques.append(f"{src['title']}\n{src['text']}")
-    dialogo = []
-    for msg in messages[-16:]:
-        quien = "Estudiante" if msg.get("role") == "user" else "Pluma"
-        dialogo.append(f"{quien}: {msg.get('content', '')}")
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
-    usuario = (
-        "Pasajes del material para este hilo:\n\n"
-        + "\n\n".join(bloques)
-        + (("\n\n" + rae) if rae else "")
-        + (("\n\n" + aviso) if aviso else "")
-        + "\n\nConversación:\n"
-        + "\n".join(dialogo)
-    )
-    texto = texto_visible(hablar(usuario, pasajes, ultimo_usuario(messages), temperature))
-    return f"{texto}\n\nBasado en el material del curso."
+    soporte, materiales = soporte_para_politica(messages, pasajes)
+    politica = decidir_conducta(messages, soporte)
+    contenidos = contenidos_api(messages, materiales if soporte else [], rae)
+    if contenidos and contenidos[-1]["role"] == "user":
+        extra = f"Política de este turno: {politica}."
+        if aviso:
+            extra = (extra + "\n" + aviso).strip()
+        contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
+    usados = materiales if soporte else []
+    crudo = hablar(contenidos, usados, ultimo_usuario(messages), temperature)
+    cuerpo = cuerpo_seguro(crudo, usados, politica)
+    cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, bool(rae))
+    if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
+        cierre = "Fuente: ninguna."
+    elif rae and "RAE" not in cierre and politica != "no_tengo_soporte":
+        cierre = fuente_de(cuerpo, usados, True)
+    return f"{cuerpo}\n\n{cierre}"
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:

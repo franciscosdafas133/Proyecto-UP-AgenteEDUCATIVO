@@ -1,0 +1,142 @@
+{
+  "largas": [
+    {
+      "entidad": "Hechiceras, beatas y expósitas. Mujeres y poder inquisitorial en Lima",
+      "caracteres": 69,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "Pacto Internacional de Derechos Económicos, Sociales y Culturales",
+      "caracteres": 65,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "TEXTO 15 MIRADAS CRUZADAS SOBRE LA RELACIÓN ENTRE ESCRITURA E IMAGEN",
+      "caracteres": 68,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "TEXTO 19 ¿CÓMO REDUNDA LA ENSEÑANZA DE LA MORFOSINTAXIS EN UNA BUENA REDACCIÓN?",
+      "caracteres": 79,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "al menos dos causas por las que la vida en el bosque es más tranquila que en la ciudad",
+      "caracteres": 86,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "cinco beneficios educativos que tiene el uso de cuadernos de papel para los estudiantes",
+      "caracteres": 87,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "conjunción subordinante de interrogación de estilo indirecto + adverbio",
+      "caracteres": 71,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "cualidades, alguna particularidad del sustantivo al que modifican",
+      "caracteres": 65,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "es moralmente inaceptable mantener animales en cautiverio y hacerlos sufrir en nombre de la ciencia",
+      "caracteres": 99,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "la toma de notas sin pantalla puede ayudar a los estudiantes a organizar sus pensamientos de mejor manera",
+      "caracteres": 105,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "les asigna mayor responsabilidad para encontrar, adaptar y ceñirse a un método que funcione mejor para ellos",
+      "caracteres": 108,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "referente de identidades, creencias, usos, costumbres, valores o ideas",
+      "caracteres": 70,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "si dejan de hacerlo, estariamos renunciando a avances medicos en el futuro",
+      "caracteres": 74,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "un fascinante volumen sobre la herencia de los clásicos grecolatinos",
+      "caracteres": 68,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "un has / haz / as en el arte de serrar / cerrar troncos de árboles",
+      "caracteres": 66,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    },
+    {
+      "entidad": "una unidad lingüística con sentido y con autonomía sintáctica",
+      "caracteres": 61,
+      "decision": "conservar",
+      "motivo": "Es un título o una definición del material, no el encabezado repetido."
+    }
+  ],
+  "pronombres": [
+    {
+      "entidad": "Ella",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "Nosotros",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "Yo",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "me",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "nosotros",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "quienes",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "sí",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "te",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "yo",
+      "decision": "conservar"
+    },
+    {
+      "entidad": "Él",
+      "decision": "conservar"
+    }
+  ]
+}

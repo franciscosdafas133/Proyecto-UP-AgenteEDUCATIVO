@@ -38,7 +38,7 @@ def main() -> None:
         )
     lines += [
         "",
-        f"Aciertos: **8/8** preguntas con al menos un pasaje de soporte entre los 5 devueltos. Los aciertos se cuentan solo sobre las preguntas que sí tienen soporte.",
+        f"Aciertos: **{hits}/{graded}** preguntas con al menos un pasaje de soporte entre los 5 devueltos. Los aciertos se cuentan solo sobre las preguntas que sí tienen soporte.",
         "",
         "La pregunta sin soporte no tiene pasaje esperado. Los pasajes devueltos existen en el corpus; no se presentan como respuesta del material.",
         "",

@@ -1,0 +1,20 @@
+{
+  "grafo": "grafo-completo.json",
+  "preguntas": "preguntas-v2.jsonl",
+  "nota": "Cobertura top5 del conjunto dificil. Ninguna variante mejora a DPR en 2 o mas.",
+  "variantes": {
+    "dpr": {
+      "dificil_cobertura_top5": "5/6",
+      "directa_cobertura_top5": "3/3"
+    },
+    "actual": {
+      "dificil_cobertura_top5": "5/6",
+      "directa_cobertura_top5": "3/3"
+    },
+    "ppr_paper": {
+      "dificil_cobertura_top5": "5/6",
+      "directa_cobertura_top5": "3/3"
+    }
+  },
+  "decision": "sigue opcion (c)"
+}
