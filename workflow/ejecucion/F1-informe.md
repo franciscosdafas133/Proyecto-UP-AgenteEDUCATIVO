@@ -13,7 +13,7 @@ El chat valida, corta el proceso, reserva el cupo y no reintenta con otra pregun
 | 1.4 | HECHA | La página solo llama `metricas_docente`. `anon` ya no puede ejecutarla. | No hay un grupo de prueba con k=4 y k=5. La función exige k ≥ 5. |
 | 1.5 | HECHA | Menú `dialog`, Tab atrapado, anuncio que se vacía. Sin botón de borrar conversación. | Falta una pasada manual grabada en móvil. |
 | 1.6 | HECHA | Imagen `pluma-academica:fase1`. `docker run` y `GET /api/health` → 200 `{"ok":true}`. Python 3.12+ en `node:22-trixie-slim` porque `numpy==2.5.5` no instala en 3.11. Hashes en `requirements-servidor.txt`. DEC-15. | — |
-| 1.7 | EN_CURSO | CI en `.github/workflows/ci.yml`. Build local en verde. | H-01b: proteger `main`. La cuenta no es administradora. |
+| 1.7 | HECHA | CI en `.github/workflows/ci.yml`. El PR descartable https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/5 queda rojo: `lib/ci-rojo.ts` TS2322. | H-01b: proteger `main`. La cuenta no es administradora. |
 
 ## Criterios de cierre
 | Criterio | Resultado |
@@ -23,7 +23,7 @@ El chat valida, corta el proceso, reserva el cupo y no reintenta con otra pregun
 | Anonimizador, aviso y borrado | CUMPLE. Los casos pasan. No hay borrado de semestre ni del alumno, por DEC-13 y DEC-14. |
 | El docente ve solo agregados | CUMPLE. La RPC no devuelve texto. La llamada de prueba trajo 0 filas. |
 | Imagen y staging | CUMPLE por DEC-15. Build y health locales. No se crea otro Render. |
-| PR con TypeScript roto y `main` protegido | CUMPLE PARCIAL. La CI existe. Proteger `main` es H-01b. |
+| PR con TypeScript roto y `main` protegido | CUMPLE PARCIAL. El PR 5 falla el check `compilar` por TS2322. Proteger `main` es H-01b. |
 
 ## Evidencias
 ```text

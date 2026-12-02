@@ -24,7 +24,7 @@
 | 1.4 | HECHA | e6f0752 | Solo la RPC. anon ya no la ejecuta. |
 | 1.5 | HECHA | 7210d2d | Menú modal. Sin botón de borrar conversación. |
 | 1.6 | HECHA | e5645b3 | Imagen local y health 200. DEC-15. |
-| 1.7 | EN_CURSO | 55f29b4 | CI verde en local. Proteger main sigue en H-01b. |
+| 1.7 | HECHA | 55f29b4 | El PR descartable https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/5 falla en `compilar` con TS2322 en `lib/ci-rojo.ts`. Proteger `main` sigue en H-01b. |
 | 2.1 | PENDIENTE | | |
 | 2.2 | PENDIENTE | | |
 | 2.3 | PENDIENTE | | |
