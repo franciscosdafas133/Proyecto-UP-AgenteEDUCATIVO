@@ -4,7 +4,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    branch: francisco
+    branch: main
     plan: free
     healthCheckPath: /
     envVars:
@@ -25,7 +25,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    branch: francisco
+    branch: main
     schedule: "0 8 * * *"
     dockerCommand: python3 /app/workflow/arquitectura/material/etiquetar.py
     envVars:

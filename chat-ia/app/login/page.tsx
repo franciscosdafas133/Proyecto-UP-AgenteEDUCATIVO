@@ -32,13 +32,18 @@ export default function LoginPage() {
     setEnviando(true);
     setAviso("");
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email: limpio, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: limpio, password });
     setEnviando(false);
-    if (error) {
+    if (error || !data.user) {
       setAviso("Correo o contraseña incorrectos. Si aún no tienes cuenta, créala.");
       return;
     }
-    router.push("/");
+    const { data: perfil } = await supabase
+      .from("perfiles")
+      .select("rol")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    router.push(perfil?.rol === "docente" ? "/docente" : "/");
     router.refresh();
   };
 

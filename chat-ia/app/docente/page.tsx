@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +10,6 @@ type Etiqueta = {
 
 type Turno = {
   id: string;
-  sesion_id: string;
   rol: string;
   texto_anonimizado: string | null;
   creado: string;
@@ -30,6 +28,12 @@ function semana(iso: string) {
   return `${fecha.getUTCFullYear()}-S${String(Math.floor(dias / 7) + 1).padStart(2, "0")}`;
 }
 
+function recorte(texto: string | null) {
+  const limpio = (texto ?? "").replace(/\s+/g, " ").trim();
+  if (limpio.length <= 220) return limpio;
+  return `${limpio.slice(0, 220)}…`;
+}
+
 export default async function Docente() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -45,17 +49,18 @@ export default async function Docente() {
   desde.setDate(desde.getDate() - 84);
   const { data } = await supabase
     .from("turnos")
-    .select("id, sesion_id, rol, texto_anonimizado, creado, etiquetas(tipo_error, resuelto, fuera_material, temas(unidad, tema))")
+    .select("id, rol, texto_anonimizado, creado, etiquetas(tipo_error, resuelto, fuera_material, temas(unidad, tema)), sesiones!inner(de_docente)")
+    .eq("sesiones.de_docente", false)
     .gte("creado", desde.toISOString())
     .order("creado", { ascending: false })
     .limit(500);
   const turnos = (data ?? []) as Turno[];
-  const deAlumno = turnos.filter((t) => t.rol === "user");
+  const preguntas = turnos.filter((t) => t.rol === "user" && t.texto_anonimizado);
 
   const porSemana = new Map<string, Map<string, number>>();
   const errores = new Map<string, { total: number; resueltos: number }>();
-  let fuera = 0;
-  for (const turno of deAlumno) {
+  const vacios: string[] = [];
+  for (const turno of preguntas) {
     const etiqueta = una(turno.etiquetas);
     const tema = una(etiqueta?.temas ?? null);
     const nombre = tema ? `${tema.unidad} · ${tema.tema}` : "Sin etiquetar";
@@ -63,7 +68,7 @@ export default async function Docente() {
     const bolsa = porSemana.get(clave) ?? new Map<string, number>();
     bolsa.set(nombre, (bolsa.get(nombre) ?? 0) + 1);
     porSemana.set(clave, bolsa);
-    if (etiqueta?.fuera_material) fuera += 1;
+    if (etiqueta?.fuera_material) vacios.push(recorte(turno.texto_anonimizado));
     if (etiqueta?.tipo_error) {
       const fila = errores.get(etiqueta.tipo_error) ?? { total: 0, resueltos: 0 };
       fila.total += 1;
@@ -72,22 +77,16 @@ export default async function Docente() {
     }
   }
 
-  const sesiones = new Map<string, Turno[]>();
-  for (const turno of [...turnos].reverse()) {
-    const lista = sesiones.get(turno.sesion_id) ?? [];
-    if (lista.length < 6) lista.push(turno);
-    sesiones.set(turno.sesion_id, lista);
-  }
-  const ejemplos = [...sesiones.values()].slice(0, 5);
+  const ejemplos = preguntas.slice(0, 8).map((turno) => recorte(turno.texto_anonimizado));
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Dificultades del curso</h1>
-        <Link href="/" className="text-sm text-indigo-600">Volver al chat</Link>
       </div>
       <p className="mt-2 text-sm text-zinc-500">
-        Últimas 12 semanas. Los ejemplos no muestran correo ni código.
+        Totales de las últimas 12 semanas. No se muestra quién preguntó ni el hilo de una persona.
+        Los chats de las cuentas docente no entran en estas cifras.
       </p>
 
       <section className="mt-8">
@@ -102,7 +101,7 @@ export default async function Docente() {
             </ul>
           </div>
         ))}
-        {porSemana.size === 0 && <p className="mt-2 text-sm text-zinc-500">Todavía no hay turnos.</p>}
+        {porSemana.size === 0 && <p className="mt-2 text-sm text-zinc-500">Todavía no hay preguntas de alumnos.</p>}
       </section>
 
       <section className="mt-8">
@@ -114,21 +113,24 @@ export default async function Docente() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm">Preguntas fuera del manual: {fuera}</p>
+        {errores.size === 0 && <p className="mt-2 text-sm text-zinc-500">Aparecen cuando corre el etiquetado de la noche.</p>}
       </section>
 
       <section className="mt-8">
-        <h2 className="font-medium">Ejemplos anonimizados</h2>
-        {ejemplos.map((lista, i) => (
-          <article key={i} className="mt-4 rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-            {lista.map((turno) => (
-              <p key={turno.id} className="mt-2 whitespace-pre-wrap">
-                <span className="text-zinc-500">{turno.rol === "user" ? "Estudiante" : "Pluma"}: </span>
-                {turno.texto_anonimizado}
-              </p>
-            ))}
-          </article>
-        ))}
+        <h2 className="font-medium">Preguntas que el material no cubre</h2>
+        <ul className="mt-2 space-y-2 text-sm">
+          {vacios.slice(0, 8).map((texto, i) => <li key={`${i}-${texto}`}>{texto}</li>)}
+        </ul>
+        {vacios.length === 0 && <p className="mt-2 text-sm text-zinc-500">Ninguna marcada todavía.</p>}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-medium">Preguntas sueltas, ya anonimizadas</h2>
+        <ul className="mt-2 space-y-2 text-sm">
+          {ejemplos.map((texto, i) => (
+            <li key={`${i}-${texto}`} className="rounded-xl border border-zinc-200 px-4 py-3 dark:border-zinc-800">{texto}</li>
+          ))}
+        </ul>
       </section>
     </main>
   );

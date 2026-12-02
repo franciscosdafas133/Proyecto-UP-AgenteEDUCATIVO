@@ -16,7 +16,7 @@ const SUGGESTIONS = [
   "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
 ];
 
-export default function Chat({ docente = false }: { docente?: boolean }) {
+export default function Chat({ docente = false, usuarioId }: { docente?: boolean; usuarioId: string }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
@@ -30,29 +30,34 @@ export default function Chat({ docente = false }: { docente?: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
+  const storageKey = `${STORAGE_KEY}:${usuarioId}`;
+
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? [];
 
-  /* ---------- Persistencia en localStorage ---------- */
+  /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(storageKey);
       if (saved) {
         const list: Conversation[] = JSON.parse(saved);
         setConversations(list);
         if (list.length) setActiveId([...list].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+      } else {
+        setConversations([]);
+        setActiveId(null);
       }
     } catch {}
     setDark(document.documentElement.classList.contains("dark"));
     setLoaded(true);
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+      localStorage.setItem(storageKey, JSON.stringify(conversations));
     } catch {}
-  }, [conversations, loaded]);
+  }, [conversations, loaded, storageKey]);
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {

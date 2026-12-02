@@ -13,5 +13,6 @@ export default async function Home() {
     .eq("user_id", user.id)
     .maybeSingle();
   if (!perfil?.consentimiento_en) return <Consentimiento />;
-  return <Chat docente={perfil.rol === "docente"} />;
+  if (perfil.rol === "docente") redirect("/docente");
+  return <Chat docente={false} usuarioId={user.id} />;
 }
