@@ -64,4 +64,5 @@ git push --force-with-lease origin main
 | Tarea | Commit(s) | Migración → reversión | Datos / respaldo | Externo (Render, GCP) |
 |---|---|---|---|---|
 | 0.0 | 34f2e9f | — | — | No se creó proyecto ni se cambió Render o GCP. |
-| 0.1 | commit `0.1: Pedir rol al cargar el perfil` | — | — | — |
+| 0.1 | ae42799 | — | — | — |
+| 0.2 | commit `0.2: Ignorar cachés y quitar los pyc del índice` | — | Los `.pyc` siguen en disco; solo salen del índice. `git checkout ae42799 -- workflow/arquitectura/material/__pycache__` los vuelve a versionar. | — |
