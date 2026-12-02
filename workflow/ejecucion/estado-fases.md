@@ -1,10 +1,10 @@
-# Estado de las fases
+﻿# Estado de las fases
 
 | Fase | Estado | Auditoría (ronda · dictamen) | PR |
 |---|---|---|---|
 | 0 | APROBADA CON PENDIENTES | ronda 3 · APROBADA CON PENDIENTES HUMANOS (H-07b después del merge) | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
-| 1 | LISTA_PARA_AUDITORIA | ronda 3 · RECHAZADA | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/4 |
-| 2 | PENDIENTE | — | — |
+| 1 | EN FRANCISCO | ronda 3 · RECHAZADA; el código queda integrado, sin auditoría nueva | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/4 |
+| 2 | EN FRANCISCO | ronda 7 · RECHAZADA; el código queda integrado, sin auditoría nueva | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7 |
 | 3 | PENDIENTE | — | — |
 
 ## Tareas
@@ -25,12 +25,12 @@
 | 1.5 | HECHA | 7210d2d | Menú modal. Sin botón de borrar conversación. |
 | 1.6 | HECHA | e5645b3 | Imagen local y health 200. DEC-15. |
 | 1.7 | HECHA | 55f29b4 | El PR descartable https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/5 falla en `compilar` con TS2322 en `lib/ci-rojo.ts`. Proteger `main` sigue en H-01b. |
-| 2.1 | PENDIENTE | | |
-| 2.2 | PENDIENTE | | |
-| 2.3 | PENDIENTE | | |
-| 2.4 | PENDIENTE | | |
-| 2.5 | PENDIENTE | | |
-| 2.6 | PENDIENTE | | |
+| 2.1 | HECHA | 43e9099 + corrección A2.1 | 7/7 variantes reproducen la línea base con un solo grafo. |
+| 2.2 | HECHA | ddbc311 + corrección A2.1 | Filtro exacto. D1 (c) también en `preguntas-v2`. |
+| 2.3 | HECHA | 86ece54 | Cupo de 5 pasajes con `passage_id` y `score`. |
+| 2.4 | HECHA | 86ece54 | Chat en DPR. |
+| 2.5 | PARCIAL | 3e52487 + corrección A2.1 | `--desde-cero` + manifiesto. No mejora cobertura vs DPR. |
+| 2.6 | PARCIAL | corrección A2.7 | Soporte del turno; deixis; frase fija; 12/12 medido; pendiente H-17. |
 | 3.1 | PENDIENTE | | |
 | 3.2 | PENDIENTE | | |
 | 3.3 | PENDIENTE | | |

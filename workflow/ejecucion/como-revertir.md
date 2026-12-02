@@ -70,3 +70,9 @@ git push --force-with-lease origin main
 | 0.4 | 3d24cdf | — | — | En `render.yaml`, las dos ramas vuelven a `francisco`. En el dashboard el valor sigue siendo `francisco`; no se modificó el servicio. |
 | 0.5 | 4f92b9d | — | `workflow/ejecucion/sql/0.5-restaurar.sql`: 0 IDs. El volcado `npx supabase db dump --remote=bxgwvmskmznemtfguzrk` falló porque no hay Docker (`docker: command not found`). La tabla `sesiones` tenía 0 filas antes y después. | — |
 | 0.6 | 22d0c2b, f5a01f7, dbf9b93, 453a157 | `20261202120000_es_demo.sql`, `20261202133000_proteger_rol.sql` y `20261202141000_cerrar_rol_cliente.sql`, cada una con su archivo en `supabase/rollback/` | Cuentas en `pluma-academica`. Restaurar cuentas con `workflow/ejecucion/sql/0.6-restaurar-cuentas.sql`. El `revoke` se deshace con el rollback de `cerrar_rol_cliente`. | — |
+| 2.1 | 43e9099 | — | `extraido/eval/linea-base.json` y las cachés de vectores y filtro. Borrar esos archivos deshace la medición, no el índice. | Llamadas de lectura a Vertex para embeber las 30 preguntas y filtrar hechos. No se cambió ningún recurso de GCP. |
+| 2.2 | ddbc311 | — | Corridas de los tres filtros en `extraido/eval/corridas/`. | — |
+| 2.3 | 86ece54 | — | — | — |
+| 2.4 | 86ece54 | — | El chat vuelve a usar el grafo si `PLUMA_CAMINO=grafo`. | — |
+| 2.5 | 3e52487 | — | `grafo-umbral-095.json` es el experimento. `grafo-completo.json` no cambió, para que la línea base se reproduzca. | Reembed de entidades con `SEMANTIC_SIMILARITY`. Esos vectores no se versionan. |
+| 2.6 | 2677f5a | — | — | — |

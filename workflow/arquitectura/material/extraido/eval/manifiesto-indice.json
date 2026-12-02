@@ -1,0 +1,27 @@
+{
+  "umbral": 0.95,
+  "proyecto": "agente-ai-tutor",
+  "modelo_embed": "gemini-embedding-001",
+  "dimensiones": 768,
+  "modelo_llm": "gemini-3.5-flash",
+  "indice_version": "2026-12-02",
+  "entradas": {
+    "paginas": "bbeebd0f3622ca40ca844f127340396d1eaa9f529e1c15678c7072839ffa70f6",
+    "corpus": "8fab165e98db97751608aa013a40056c3a6f4d320e6ece8ae77c1e59cb7f4bda",
+    "openie": "8fc3260e796398259df4ef79aae0eb2bb8ccc869226dd5b88942f553ff5d8bed",
+    "embeddings": "3d90baa6bfb0d3d8fefa93d3ff3afad636101fbf34bdeb4ecb50dbbab315d2de"
+  },
+  "grafo": "b01b5be335845767b50fe8731184ef7ca9ee7997be14f3f403ff25c93d390137",
+  "grafo_archivo": "grafo-umbral-095.json",
+  "red": "no se llamó",
+  "pasos": [
+    "verificar_titulos_vs_segmentar",
+    "grafo"
+  ],
+  "desfase_corpus": {
+    "pasajes_corpus": 194,
+    "pasajes_segmentar": 194,
+    "titulos_distintos": 192
+  },
+  "nota": "No se regeneró el corpus ni los embeddings: el desfase de títulos queda registrado. grafo-completo.json es histórico de la línea base; el experimento 0,95 es grafo-umbral-095.json."
+}
