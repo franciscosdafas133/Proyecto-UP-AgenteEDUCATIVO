@@ -26,7 +26,7 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 | H-04 | OK | No existe `.env.produccion`. La lectura se hizo en `pluma-academica` (`bxgwvmskmznemtfguzrk`), el proyecto de `render.yaml`: `select count(*) from perfiles` → 4 (alumno 1, docente 3). |
 | H-05 | PARCIAL | `gcloud auth application-default print-access-token` obtuvo token (no se imprime). La cuenta de usuario `jr.mendozaf@up.edu.pe` no puede listar presupuestos: `gcloud billing accounts list` → `Reauthentication failed. cannot prompt during non-interactive execution.` Proyecto ADC: `researchassistant01`. |
 | H-06 | FALLO | `docker` no está en el PATH. `where.exe docker` no encontró el ejecutable. |
-| H-07 | FALLO | `RENDER_API_KEY` no está definida y no hay CLI de Render. No se pudo hacer `GET /v1/services`. |
+| H-07 | OK | La sesión local de Render responde `GET /v1/services` sin imprimir credenciales. Hay un solo servicio: `pluma-academica` (`srv-dc7oa2t9fdbs73bqrob0`), rama `francisco`, health `/`, despliegue en vivo del commit `59d863a`. No existe el cron `pluma-etiquetar` ni un servicio de staging. |
 | H-08 | FALLO | No existe `.env.staging` ni `.env.produccion`. En la raíz, `.env` solo tiene el nombre `RAE_API_KEY`. `chat-ia/.env.local` solo tiene `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. No se imprimen valores. |
 
 ### Sigue en manos de una persona
@@ -34,7 +34,7 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 - [ ] **H-01b · Permiso de administrador en GitHub** para proteger `main` cuando llegue la tarea 1.7. La cuenta actual es `JohaoM-ML` y `permissions.admin` es `false`.
 - [ ] **H-05b · Reautenticar gcloud** (`gcloud auth login`) para poder listar el presupuesto de Vertex.
 - [ ] **H-06b · Instalar Docker**, si la tarea 1.6 debe demostrar `docker build` en esta máquina.
-- [ ] **H-07b · Confirmar en el dashboard de Render** la rama `main`, el `healthCheckPath` y el cron, o dejar `RENDER_API_KEY` disponible sin commitearla. La tarea 0.4 deja el manifiesto en `branch: main`; el dashboard hay que confirmarlo aparte.
+- [ ] **H-07b · Pasar el servicio a `main` solo después del merge.** Hoy Render despliega `francisco` en el commit `59d863a`. `main` está atrás, así que cambiar la rama ahora publicaría una versión vieja. El cron del manifiesto todavía no existe como servicio.
 - [x] **H-08b · Proyecto de staging.** El responsable indicó el 2026-12-02 que los demás proyectos están pausados y que Supabase se usa solo en `pluma-academica`. No se crea otro proyecto (DEC-11). Las tres cuentas quedaron en ese proyecto.
 
 ## Lo que hace Cursor (antes eran pendientes humanos)

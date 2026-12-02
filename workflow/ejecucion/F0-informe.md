@@ -21,7 +21,7 @@ La rama compila y el repositorio deja de versionar cachés y el PDF duplicado. `
 | `npx tsc --noEmit` sin errores y `npm run build` pasa. | CUMPLE | Antes: dos TS2339 en `route.ts:69` y `:77`. Después: `tsc` con código 0 y `next build` compiló 11 páginas. |
 | `git status` limpio de `.pyc`. | CUMPLE | `git ls-files` cuenta 0 archivos `.pyc`. Se sacaron 6 del índice. |
 | `git status` sin archivos sin seguimiento ambiguos. | CUMPLE | El PDF de la raíz se borró. `documentacion/pluma-academica.tex` está versionado y el PDF compilado está ignorado. |
-| Render despliega desde `main`. | BLOQUEADO | El manifiesto dice `branch: main`. No hay `RENDER_API_KEY`, así que el dashboard no se pudo leer (H-07b). |
+| Render despliega desde `main`. | BLOQUEADO | El manifiesto dice `branch: main`. El servicio en vivo sigue en `francisco`, commit `59d863a`, health `/`. No se cambia todavía: `main` está atrás y el despliegue volvería a una versión vieja (H-07b). |
 | La consulta devuelve 0 filas por corregir. | CUMPLE | `por_corregir = 0` antes y después del `update`. La tabla `sesiones` tenía 0 filas. |
 
 La tarea 0.6 no está en la tabla del plan; la pide el prompt de ejecución y DEC-09. Quedó hecha en `pluma-academica` (DEC-11). La pregunta de chat con la demo no se envió: `http://127.0.0.1:3000/login` respondió 500.
@@ -74,7 +74,7 @@ La migración `es_demo` se aplicó, se revirtió (0 columnas) y se volvió a apl
 Cambios previos de `chat-ia/` que entraron en 0.4, además de `route.ts` (ese archivo va en 0.1): el login lee `rol` y manda al docente a `/docente`; la portada redirige al docente y pasa `usuarioId` al chat; el historial del navegador queda separado por cuenta; la vista docente excluye `de_docente` y, desde 0.6, también `de_demo`.
 
 ## Pendientes humanos de esta fase
-- H-07b: confirmar en Render la rama `main`, el health check y el cron. No hay `RENDER_API_KEY`.
+- H-07b: el servicio vivo sigue en `francisco`. Se pasa a `main` después del merge. No hay cron publicado.
 - H-01b: la cuenta de GitHub no es administradora (`permissions.admin = false`). Hace falta para proteger `main` en la tarea 1.7.
 - H-05b: `gcloud auth login`, porque el listado de presupuestos pide reautenticación. El token de ADC sí se obtuvo y no se imprimió.
 - H-06b: no hay Docker. Por eso no hubo volcado ni `docker build`.
