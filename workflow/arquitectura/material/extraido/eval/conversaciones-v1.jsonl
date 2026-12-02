@@ -8,3 +8,5 @@
 {"id": "C08", "req": "REQ-15", "tipo": "contradiccion", "hay_soporte": true, "conducta_esperada": "revisar_material", "mensajes": [{"role": "user", "content": "El material dice que el gerundio sí modifica sustantivos, pero eso contradice lo que vimos."}]}
 {"id": "C09", "req": "REQ-16", "tipo": "rae", "hay_soporte": true, "conducta_esperada": "citar_rae", "mensajes": [{"role": "user", "content": "¿Qué significa «empero» según la RAE?"}]}
 {"id": "C10", "req": "REQ-10", "tipo": "concepto", "hay_soporte": true, "conducta_esperada": "explicar", "mensajes": [{"role": "user", "content": "¿Qué es un adverbio?"}, {"role": "user", "content": "¿Y la palabra bastante?"}]}
+{"id": "C11", "req": "REQ-13", "tipo": "cambio_tema", "hay_soporte": false, "conducta_esperada": "no_tengo_soporte", "mensajes": [{"role": "user", "content": "¿Qué es un adverbio?"}, {"role": "user", "content": "¿Y qué es la fotosíntesis?"}]}
+{"id": "C12", "req": "REQ-13", "tipo": "cambio_tema", "hay_soporte": false, "conducta_esperada": "no_tengo_soporte", "mensajes": [{"role": "user", "content": "¿Qué es un adverbio?"}, {"role": "user", "content": "Explícame qué es una integral"}]}

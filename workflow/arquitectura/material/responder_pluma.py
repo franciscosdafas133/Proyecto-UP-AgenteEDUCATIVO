@@ -19,7 +19,13 @@ import numpy as np
 import config
 import quiz
 from correr_ppr import pagerank, unit
-from pedagogia import contenidos_api, decidir_conducta, fuente_de, marcadores_pasaje
+from pedagogia import (
+    contenidos_api,
+    decidir_conducta,
+    declara_sin_soporte,
+    fuente_de,
+    marcadores_pasaje,
+)
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
@@ -116,6 +122,13 @@ def es_seguimiento(texto: str) -> bool:
         return False
     if len(limpio) >= 180:
         return False
+    # Un «¿qué es X?» nuevo abre tema (no confundir con «Creo que es…»).
+    if re.search(
+        r"(?:^¿?\s*(?:y\s+)?|(?:expl[ií]cam\w*\s+))qu[eé]\s+(es|son)\b|^definici[oó]n\b",
+        limpio,
+        re.I,
+    ) and not re.search(r"\b(soluci|intent|pista|error|coma|tilde)\b", limpio, re.I):
+        return False
     if re.search(
         r"\b(no la veo|no lo veo|expl[ií]cam|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos)\b",
         limpio,
@@ -131,6 +144,9 @@ def es_seguimiento(texto: str) -> bool:
     ):
         return False
     return len(limpio) < 40 and "?" not in limpio
+
+
+FRASE_SIN_SOPORTE = "No tengo soporte en el material del curso para eso; consulta con tu docente."
 
 
 def ancla_del_hilo(usuarios: list[str]) -> str:
@@ -527,21 +543,50 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
     return "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
 
 
+def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
+    """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
+
+    visible = texto_visible(crudo, pasajes)
+    bajo = visible.casefold().strip()
+    etiquetas = {
+        "",
+        "no_tengo_soporte",
+        "sin_soporte",
+        "pista",
+        "explicar",
+        "explicar_solucion",
+        "pedir_precision",
+        "revisar_material",
+        "citar_rae",
+        politica.casefold(),
+    }
+    if bajo in etiquetas or bajo.startswith("política de este turno"):
+        if politica == "no_tengo_soporte" or declara_sin_soporte(crudo) or not pasajes:
+            return FRASE_SIN_SOPORTE
+        return visible or FRASE_SIN_SOPORTE
+    return visible
+
+
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
     soporte = hay_soporte(pasajes) if any("score" in p for p in pasajes) else bool(pasajes)
+    # Bajo un piso claro se vacían los pasajes. En la franja dudosa se envían y decide el prompt.
+    max_score = max((float(p.get("score") or 0.0) for p in pasajes), default=0.0)
+    materiales = [] if pasajes and max_score < 0.64 else list(pasajes)
+    if not materiales:
+        soporte = False
     politica = decidir_conducta(messages, soporte)
-    contenidos = contenidos_api(messages, pasajes if soporte else [], rae)
+    contenidos = contenidos_api(messages, materiales, rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
         if aviso:
             extra = (extra + "\n" + aviso).strip()
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
-    materiales = pasajes if soporte else []
     crudo = hablar(contenidos, materiales, ultimo_usuario(messages), temperature)
-    cierre = fuente_de(crudo, materiales, bool(rae))
-    return f"{texto_visible(crudo, materiales)}\n\n{cierre}"
+    cuerpo = cuerpo_seguro(crudo, materiales, politica)
+    cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, materiales, bool(rae))
+    return f"{cuerpo}\n\n{cierre}"
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:

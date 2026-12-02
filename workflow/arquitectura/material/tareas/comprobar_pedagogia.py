@@ -67,19 +67,40 @@ def main() -> None:
     assert all("passage_id" in row and "score" in row for row in got)
     assert responder_pluma.hay_soporte(got)
     assert not responder_pluma.hay_soporte([{**got[0], "score": 0.1}])
+    original = responder_pluma.hablar
+    try:
+        for salida in ("[SIN_SOPORTE]", "no_tengo_soporte", "", "  [sin_soporte] "):
+            responder_pluma.hablar = lambda c, p, u, t, s=salida: s
+            texto = responder_pluma.redactar([{"role": "user", "content": "¿Capital de Francia?"}], [])
+            cuerpo = texto.split("Fuente:")[0].strip()
+            assert cuerpo and "no_tengo_soporte" not in cuerpo.casefold()
+            assert "soporte" in cuerpo.casefold() or "material" in cuerpo.casefold()
+    finally:
+        responder_pluma.hablar = original
+
+    assert not responder_pluma.es_seguimiento("¿Y qué es la fotosíntesis?")
+    assert not responder_pluma.es_seguimiento("Explícame qué es una integral")
+    assert responder_pluma.es_seguimiento("¿Y la palabra bastante?")
+    assert responder_pluma.es_seguimiento("Ya van dos intentos. Explícame la solución.")
+    assert responder_pluma.es_seguimiento("Creo que es la lluvia.")
+    assert (
+        responder_pluma.ancla_del_hilo(["¿Qué es un adverbio?", "¿Y qué es la fotosíntesis?"])
+        == "¿Y qué es la fotosíntesis?"
+    )
+
     if MEDICION.is_file():
         data = json.loads(MEDICION.read_text(encoding="utf-8"))
         items = [i for i in data["items"] if i.get("camino") == "redactar" and i.get("juez") == "llm"]
         assert len(items) >= 10
         aciertos = 0
-        por_req = {}
+        por_req: dict[str, list[bool]] = {}
         for item in items:
             assert item["politica"] is not None
             assert item.get("viejo") == "pluma_main"
             assert "hay_soporte" in item
             assert FRASE_FIJA not in (item.get("respuesta_nueva") or "")
             ok = bool(item.get("rubrica_nueva", {}).get("acierto"))
-            por_req[item["req"]] = ok
+            por_req.setdefault(item["req"], []).append(ok)
             cuerpo = (item.get("respuesta_nueva") or "").split("Fuente:")[0].strip()
             assert cuerpo and "no_tengo_soporte" not in cuerpo.casefold(), item["id"]
             if item["conducta_esperada"] == "no_tengo_soporte":
@@ -90,7 +111,7 @@ def main() -> None:
             if ok:
                 aciertos += 1
         for req in (f"REQ-{n}" for n in range(10, 17)):
-            assert req in por_req and por_req[req], req
+            assert req in por_req and all(por_req[req]), (req, por_req.get(req))
         print(f"conducta {len(filas)} medicion {len(items)} aciertos {aciertos}/{len(items)}")
     else:
         print(f"conducta {len(filas)}")
