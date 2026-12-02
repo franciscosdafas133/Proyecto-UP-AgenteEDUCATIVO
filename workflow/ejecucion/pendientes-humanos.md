@@ -34,7 +34,11 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 - [ ] **H-01b · Permiso de administrador en GitHub** para proteger `main` cuando llegue la tarea 1.7. La cuenta actual es `JohaoM-ML` y `permissions.admin` es `false`.
 - [ ] **H-05b · Reautenticar gcloud** (`gcloud auth login`) para poder listar el presupuesto de Vertex.
 - [ ] **H-06b · Instalar Docker**, si la tarea 1.6 debe demostrar `docker build` en esta máquina.
-- [ ] **H-07b · Pasar el servicio a `main` solo después del merge.** Hoy Render despliega `francisco` en el commit `59d863a`. `main` está atrás, así que cambiar la rama ahora publicaría una versión vieja. El cron del manifiesto todavía no existe como servicio.
+- [ ] **H-07b · Pasar Render a `main` después del merge.** Lo hace el ejecutor, con la sesión local de Render, no una persona. Hoy el servicio `srv-dc7oa2t9fdbs73bqrob0` despliega `francisco` en `59d863a`. Cambiarlo antes publicaría `main`, que está atrás.
+  1. Esperar el merge de la fase aprobada y anotar el SHA de ese merge.
+  2. `PATCH /v1/services/srv-dc7oa2t9fdbs73bqrob0` con `branch: main` y lanzar un deploy de ese SHA.
+  3. Evidencia: `GET /v1/services/srv-dc7oa2t9fdbs73bqrob0` con `branch=main`, el deploy en vivo con el SHA del merge, y `GET /` del servicio respondiendo 200.
+  4. El cron `pluma-etiquetar` está en `render.yaml` y no existe como servicio. No se crea en la fase 0. Se crea en el mismo paso posterior al merge, con el manifiesto ya en `main`, y se anota su id. Hasta entonces no corre.
 - [x] **H-08b · Proyecto de staging.** El responsable indicó el 2026-12-02 que los demás proyectos están pausados y que Supabase se usa solo en `pluma-academica`. No se crea otro proyecto (DEC-11). Las tres cuentas quedaron en ese proyecto.
 
 ## Lo que hace Cursor (antes eran pendientes humanos)

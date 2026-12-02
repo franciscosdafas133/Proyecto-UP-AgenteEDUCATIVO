@@ -70,10 +70,11 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - Crear `pluma-staging` costaba **0 USD al mes**, pero la organización ya tiene 2 proyectos activos en el plan gratuito (CEUP y pluma-academica) y la API rechazó el alta: "2 project limit". No se pausa ninguno de esos proyectos.
 - Una rama de desarrollo de Supabase costaba 0,01344 USD por hora. No se crea sin confirmación, porque el costo no es cero.
 - La tarea 0.5 se ejecuta en producción, como autoriza DEC-08. Las demás migraciones se escriben en git y solo se aplican a producción cuando la fase quede APROBADA.
-- Render se consultó con la sesión local. No hay servicio de staging. El único servicio es `pluma-academica`, todavía en la rama `francisco`. |
+- Render se consultó con la sesión local. No hay servicio de staging. El único servicio es `pluma-academica`, todavía en la rama `francisco`.
 - La migración `es_demo` de la tarea 0.6 se aplicó en producción antes de aprobar la fase, porque DEC-09 exige marcar ahí la cuenta demo y no hay otro proyecto. Es aditiva (`default false`). El ciclo aplicar → revertir → aplicar se hizo en esa base el 2026-12-02. El rollback está en `supabase/rollback/20261202120000_es_demo.sql`.
 
 ## DEC-11 — Un solo proyecto de Supabase · `TOMADA POR EL EJECUTOR` · 2026-12-02
 - El responsable indicó que los demás proyectos quedaron pausados y que lo que haya que hacer en Supabase se hace en **este** proyecto: `pluma-academica` (`bxgwvmskmznemtfguzrk`).
 - No se crea `pluma-staging`. CEUP y el resto figuran `INACTIVE`. El único `ACTIVE_HEALTHY` es Pluma.
 - Las cuentas de prueba de la tarea 0.6 (`prueba@alum.up.edu.pe` y `prueba@up.edu.pe`) se crean aquí, junto con la demo.
+- El 2026-12-02 se confirmó que `prueba@alum.up.edu.pe` podía hacer `PATCH {"rol":"docente"}` y la API respondía 200. No había docentes fuera de `privado.docentes_correo` (conteo 0). Se aplicaron en este proyecto, antes de aprobar la fase, `proteger_rol` (rollback `supabase/rollback/20261202133000_proteger_rol.sql`) y `cerrar_rol_cliente` (rollback `supabase/rollback/20261202141000_cerrar_rol_cliente.sql`). La segunda quita `INSERT` y `DELETE` a `authenticated` y fija el rol al insertar según la lista blanca.

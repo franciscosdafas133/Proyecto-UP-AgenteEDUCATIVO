@@ -2,7 +2,7 @@
 
 | Fase | Estado | Auditoría (ronda · dictamen) | PR |
 |---|---|---|---|
-| 0 | LISTA_PARA_AUDITORIA | ronda 1 · RECHAZADA; ronda 2 pendiente | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
+| 0 | LISTA_PARA_AUDITORIA | ronda 2 · RECHAZADA; ronda 3 pendiente | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
 | 1 | PENDIENTE | — | — |
 | 2 | PENDIENTE | — | — |
 | 3 | PENDIENTE | — | — |
@@ -17,9 +17,9 @@
 | 0.3 | HECHA | 504108d | El PDF de la raíz tenía el mismo sha256 que `material/fuente/material-nivelacion-2026-1.pdf` y se borró. Se versiona el `.tex`. |
 | 0.4 | BLOQUEADA_HUMANO | 3d24cdf, a506ff3, b171bbc | El manifiesto dice `main` y el PR está `MERGEABLE`. El servicio vivo sigue en `francisco` hasta el merge (H-07b). |
 | 0.5 | HECHA | 4f92b9d | Select antes y después: 0 filas. El update no cambió ninguna sesión. |
-| 0.6 | HECHA | 22d0c2b, f5a01f7, dbf9b93 | Cuentas en `pluma-academica`. `GET /login` 200 y la demo recibió respuesta de chat. El rol ya no se puede cambiar. |
+| 0.6 | HECHA | 22d0c2b, f5a01f7, dbf9b93, 453a157 | `UPDATE` del rol responde 400. `DELETE` e `INSERT` responden 403. Docentes fuera de la lista: 0. |
 | 1.1 | PENDIENTE | | |
-| 1.2 | PENDIENTE | | |
+| 1.2 | PENDIENTE | | Antes o junto con el rol por dominio, quitar al docente el `select` de `turnos`. Hoy la RLS se lo permite (A0.2.5). |
 | 1.3 | PENDIENTE | | |
 | 1.4 | PENDIENTE | | |
 | 1.5 | PENDIENTE | | |
