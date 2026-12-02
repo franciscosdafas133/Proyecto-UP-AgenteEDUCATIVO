@@ -64,7 +64,7 @@ export default function LoginPage() {
       router.refresh();
       return;
     }
-    setAviso("La cuenta quedó creada, pero Supabase todavía pide confirmar el correo. Apaga Confirm email en Authentication y vuelve a crearla.");
+    setAviso("No se pudo crear la cuenta. Usa tu correo de la universidad.");
   };
 
   return (
