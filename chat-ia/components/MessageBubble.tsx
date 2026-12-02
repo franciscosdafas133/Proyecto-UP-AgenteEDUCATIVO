@@ -53,13 +53,13 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
 
         {!streaming && message.content && (
           <div className="mt-2 flex gap-1 text-zinc-500 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-            <button onClick={copy} title="Copiar"
-              className="rounded-md p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <button onClick={copy} title="Copiar" aria-label="Copiar respuesta"
+              className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
               {copied ? <CheckIcon /> : <CopyIcon />}
             </button>
             {isLast && onRegenerate && (
-              <button onClick={onRegenerate} title="Regenerar respuesta"
-                className="rounded-md p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              <button onClick={onRegenerate} title="Regenerar respuesta" aria-label="Regenerar respuesta"
+                className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
                 <RefreshIcon />
               </button>
             )}
@@ -72,7 +72,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
 
 function TypingDots() {
   return (
-    <div className="flex h-7 items-center gap-1">
+    <div className="flex h-7 items-center gap-1" aria-hidden="true">
       {[0, 150, 300].map((d) => (
         <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-zinc-400"
           style={{ animationDelay: `${d}ms` }} />
