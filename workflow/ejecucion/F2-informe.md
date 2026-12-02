@@ -1,75 +1,70 @@
-# Fase 2 — Informe del ejecutor (ronda 1)
-Rama: fase-2 · Commit final: df3c0e3 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
+﻿# Fase 2 — Informe del ejecutor (ronda 2)
+Rama: fase-2 · Commit final: 948d4f4 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
 
 ## Resumen
-La fase mide la recuperación con 30 preguntas y deja el chat en búsqueda por pasajes (DPR). Ninguna variante con grafo mejora la cobertura del conjunto difícil: ya está en 9/9 con DPR. El umbral de sinonimia del experimento queda en 0,95. Pluma explica un concepto, da una pista en un ejercicio y cita la fuente que usó. Quedan dos revisiones humanas: 10 preguntas y 20 pares de sinonimia.
-
-La rama sale de `main` (`ab7ed2b`). La fase 1 sigue en su rama y no entra en este diff.
+Se cerraron los bloqueantes y mayores de la auditoría 1. Las 7 variantes de la línea base quedan congeladas con un solo grafo (`grafo-completo.json`, hash `b4d6beaf8523…`) y `--comprobar --sin-red` pasa en las 7. La conducta de 2.6 se midió con el prompt real (10/10 en la rúbrica nueva frente a 8/10 en el viejo). El chat conecta `decidir_conducta` y atribuye la fuente por `[P#]` / `[SIN_SOPORTE]`. `preguntas-v2.jsonl` discrimina: DPR baja a 5/6 en difíciles; el grafo no gana por ≥2, así que D1 sigue en (c). 2.5 queda **PARCIAL**.
 
 ## Tareas
 | Tarea | Hallazgos | Estado | Commit(s) | Evidencia |
 |---|---|---|---|---|
-| 2.1 | R2 | HECHA | 43e9099 | `evaluar.py --variante actual --comprobar --sin-red` reproduce la línea base |
-| 2.2 | R1 | HECHA | ddbc311 | El filtro exacto gana en precisión. D1 queda en la opción (c) |
-| 2.3 | R1 | HECHA | 86ece54 | `cupo` completa 5 pasajes y conserva `passage_id` |
-| 2.4 | R1, M23 | HECHA | 86ece54 | El chat usa DPR. El prefijo no empeora el recall@5 y se queda |
-| 2.5 | R3, R4, M16–M22 | HECHA | 3e52487 | Dos reconstrucciones dan el mismo hash. Umbral 0,95 |
-| 2.6 | G2, M4 | HECHA | 2677f5a | REQ-10 a REQ-17 y 10 casos de conducta |
-
-2.3 y 2.4 comparten `86ece54`: el cupo de cinco pasajes es el último paso de `recuperar`, que en el chat ya no entra al grafo.
+| 2.1 | R2, A2.1.1, A2.1.5, A2.1.6 | HECHA | (corrección) | 7/7 `--comprobar --sin-red` con `grafo-completo.json`; F1+contención+juez; `preguntas-v2.jsonl` |
+| 2.2 | R1, A2.1.1 | HECHA | ddbc311 + corrección | Tabla D1 unificada al mismo grafo; en v2 sigue (c) |
+| 2.3 | R1 | HECHA | 86ece54 | `cupo` con `score`; 5 pasajes |
+| 2.4 | R1, M23 | HECHA | 86ece54 | Chat en DPR |
+| 2.5 | R3, R4, A2.1.4 | PARCIAL | 3e52487 + corrección | `--desde-cero` + manifiesto; cobertura no supera a DPR; títulos del corpus no regenerados |
+| 2.6 | G2, A2.1.2, A2.1.3 | HECHA | 2677f5a + corrección | `conducta-respuestas.json` 10/10; `decidir_conducta` en `redactar`; fuente por `[P#]` |
 
 ## Criterios de cierre
 | Criterio (texto literal del plan) | Resultado | Evidencia |
 |---|---|---|
-| `python evaluar.py --variante actual` reproduce la línea base de forma determinista, salvo el juez. | CUMPLE | `--comprobar --sin-red` imprimió `linea base actual reproducida` |
-| la variante ganadora queda registrada en `decisiones.md`. Este resultado alimenta D1. | CUMPLE | Gana el filtro `actual` (20 útiles, 2 irrelevantes). D1 aplica la opción (c) |
-| el tutor siempre recibe 5 pasajes, o menos solo si no hay más. | CUMPLE | `comprobar_pedagogia.py`: de un ranking con página repetida salen 5 ids distintos |
-| `evaluar.py` muestra la variante elegida frente a la línea base. No empeora las preguntas directas y mejora o empata las multi-salto. | CUMPLE | DPR empata la cobertura difícil 9/9 y la directa 16/16. Es la variante del chat |
-| el índice se reconstruye de cero con un comando y da el mismo hash. La variante promovida mejora la cobertura del conjunto difícil. | CUMPLE PARCIAL | `comprobar_indice.py` iguala el hash. 0,95 empata la mejor cobertura (9/9) y es el más alto; no la sube por encima de DPR |
-| los casos muestran cuándo Pluma explica, cuándo guía y qué hace sin soporte. La calificación del quiz sigue siendo por código. | CUMPLE | 10 casos en `conversaciones-v1.jsonl`. `quiz.py` no se tocó |
+| `python evaluar.py --variante actual` reproduce la línea base de forma determinista, salvo el juez. | CUMPLE | Las 7 variantes: `linea base … reproducida` con el mismo grafo |
+| la variante ganadora queda registrada en `decisiones.md`. Este resultado alimenta D1. | CUMPLE | Filtro `actual`. D1 (c) en v1 y confirmada en v2 (`d1-v2.json`) |
+| el tutor siempre recibe 5 pasajes, o menos solo si no hay más. | CUMPLE | `cupo` / `comprobar_pedagogia.py` |
+| `evaluar.py` muestra la variante elegida frente a la línea base. No empeora las preguntas directas y mejora o empata las multi-salto. | CUMPLE | DPR 9/9 y 16/16 en v1; en v2 5/6 difíciles, empatado con el grafo |
+| el índice se reconstruye de cero con un comando y da el mismo hash. La variante promovida mejora la cobertura del conjunto difícil. | CUMPLE PARCIAL | `run_indexacion.py --desde-cero` → `b01b5be3…`; no mejora cobertura vs DPR |
+| los casos muestran cuándo Pluma explica, cuándo guía y qué hace sin soporte. La calificación del quiz sigue siendo por código. | CUMPLE | `medir_pedagogia.py`: nueva 10/10, vieja 8/10; `quiz.py` intacto |
+
+## Corrección de A2.1.1–A2.1.6
+| ID | Qué se hizo |
+|---|---|
+| A2.1.1 | Hash por variante; `--grafo`; congelar y comprobar las 7 con `grafo-completo.json`; tabla D1 corregida (`ppr_paper` 9/9) |
+| A2.1.2 | `decidir_conducta` + `hay_soporte` por coseno en `redactar`; `medir_pedagogia.py` + `rubrica-conducta.md` + `conducta-respuestas.json`; CHECK-10..16 apuntan a esa medición |
+| A2.1.3 | `fuente_de` lista solo `[P#]` o `Fuente: ninguna.` / RAE; pruebas con las 4 frases de sin soporte |
+| A2.1.4 | `--desde-cero` con manifiesto de hashes y `config.py`; 2.5 marcada PARCIAL |
+| A2.1.5 | `preguntas-v2.jsonl` (6 ejercicios de dos pasajes); `evaluar` usa `pasajes_del_hilo` en varios turnos; D1 sobre v2 → sigue (c) |
+| A2.1.6 | `acierto_respuesta` = contención ∨ recall≥0,8 ∨ F1≥0,5; juez con `PLUMA_JUEZ=1`: 19/23, acuerdo 18/23 |
 
 ## Evidencias
-Cobertura de todos los apoyos en el top 5:
+v1, grafo único `b4d6beaf8523…`:
 
 ```text
-dpr              difícil 9/9   directas 16/16   grafo 0
-actual           difícil 9/9   directas 16/16   grafo 5/9 y 5/16
-filtro_ejemplos  difícil 9/9   directas 16/16   grafo 6/9 y 9/16
-filtro_ids       difícil 9/9   directas 16/16   grafo 5/9 y 7/16
-ppr_paper        difícil 8/9   directas 16/16   grafo 6/9 y 9/16
-sin_prefijo      difícil 9/9   directas 16/16   recall@5 1.0
+dpr              difícil 9/9   directas 16/16
+actual           difícil 9/9   directas 16/16
+filtro_ejemplos  difícil 9/9   directas 16/16
+filtro_ids       difícil 9/9   directas 16/16
+ppr_paper        difícil 9/9   directas 16/16
 ```
 
-Filtro: actual 20 útiles y 2 irrelevantes; ejemplos 21 y 14; ids 19 y 4.
+v2 (`preguntas-v2.jsonl`, 6 difíciles + 3 directas + 1 fuera):
 
-Umbral: 0,80 y 0,95 cubren 9/9. 0,85 y 0,90 bajan a 8/9. Se queda 0,95.
+```text
+dpr         difícil 5/6   directas 3/3
+actual      difícil 5/6   directas 3/3
+ppr_paper   difícil 5/6   directas 3/3
+```
 
-`SEMANTIC_SIMILARITY` también cubre 9/9 y 16/16. En 0,80 arma 71048 aristas. No se adopta.
+Conducta real: nueva 10/10 · vieja 8/10 (`extraido/eval/conducta-respuestas.json`).
 
-Anclaje: 54 de 804 triples no aparecen literales en su pasaje (6,72 %). El prompt de OpenIE ya tiene un ejemplo. El corpus no se reextrajo.
-
-Páginas sin pasaje: 15. Tienen capa de texto o están vacías. No se aplicó OCR.
-
-Pares aleatorios de entidades: mediana del coseno 0,717 (2000 pares). 100 pares dudosos quedaron sin etiqueta humana.
+Lectura: aciertos 19/23; juez 23; acuerdo determinista↔juez 18/23.
 
 ## Pendientes humanos de esta fase
-- H-14 en `workflow/ejecucion/pendientes-humanos.md`: revisar 10 preguntas.
-- H-15: etiquetar 20 de los 100 pares. La columna `etiqueta` está vacía.
+- H-14: revisar 10 preguntas (especificar cuáles en `pendientes-humanos.md`).
+- H-15: etiquetar 20 de los 100 pares.
 
-## Decisiones propuestas o tomadas
-- D1, opción (c), 2026-12-02. El chat no usa el grafo.
-- D3: umbral 0,95. El prefijo `Instruct:/Query:` se queda. `task_type` de las entidades sigue en `RETRIEVAL_DOCUMENT`.
-- AD-1 queda aprobada. AD-2 documenta el ejemplo que faltaba y el corpus que no se rehízo. AD-3 queda en 0,95.
-
-## Riesgos y deuda conocida
-- El conjunto difícil ya lo resuelve DPR en el top 5. No distingue un grafo mejor.
-- Dos apoyos de la misma página no caben juntos en el cupo de páginas distintas. Por eso la cobertura tras el recorte es 8/9 en el conjunto difícil.
-- `grafo-completo.json` sigue siendo el grafo con el que se midió la línea base, para que `evaluar.py` la reproduzca. El grafo de 0,95 está en `grafo-umbral-095.json` y solo lo carga el camino `grafo`, que el chat no usa.
-- Rehacer títulos y embeddings no se promovió: la cobertura ya está completa y un reembed no tenía una pregunta que mejorar.
-
-## Observaciones para otras fases
-- La fase 1 no está en `main`. Este PR no la trae.
-- La fase 3 puede medir latencia del camino DPR, que ya no paga el filtro de hechos ni el PageRank.
+## Decisiones
+- D1 (c) se mantiene tras v2.
+- D3: umbral 0,95.
+- 2.5 PARCIAL: el experimento no supera a DPR; títulos genéricos del corpus no regenerados.
 
 ## Cómo verificar (para el auditor)
 Desde `workflow/arquitectura/material`:
@@ -82,6 +77,8 @@ python tareas/comprobar_informe_recuperacion.py
 python tareas/comprobar_grafo_completo.py
 python tareas/comprobar_sinonimia.py
 python tareas/comprobar_indice.py
-python evaluar.py --variante actual --comprobar --sin-red
-python evaluar.py --variante dpr --comprobar --sin-red
+python run_indexacion.py --desde-cero
+for v in dpr actual filtro_ejemplos filtro_ids ppr_paper sin_prefijo recorte; do
+  python evaluar.py --variante $v --comprobar --sin-red --grafo extraido/grafo-completo.json
+done
 ```
