@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0 | APROBADA CON PENDIENTES | ronda 3 · APROBADA CON PENDIENTES HUMANOS (H-07b después del merge) | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
 | 1 | PENDIENTE | — | — |
-| 2 | LISTA_PARA_AUDITORIA | ronda 5 · RECHAZADA · ronda 6 pendiente | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7 |
+| 2 | LISTA_PARA_AUDITORIA | ronda 6 · RECHAZADA | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7 |
 | 3 | PENDIENTE | — | — |
 
 ## Tareas

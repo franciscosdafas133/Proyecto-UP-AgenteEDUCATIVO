@@ -122,21 +122,37 @@ def es_seguimiento(texto: str) -> bool:
         return False
     if len(limpio) >= 180:
         return False
-    # Un «¿qué es X?» nuevo abre tema (no confundir con «Creo que es…»).
+    # Seguimiento del ejercicio: «¿Y qué es lo que está mal?»
+    if re.search(r"qu[eé]\s+es\s+lo\s+que\b", limpio, re.I):
+        return True
     if re.search(
-        r"(?:^¿?\s*(?:y\s+)?|(?:expl[ií]cam\w*\s+))qu[eé]\s+(es|son)\b|^definici[oó]n\b",
-        limpio,
-        re.I,
-    ) and not re.search(r"\b(soluci|intent|pista|error|coma|tilde)\b", limpio, re.I):
-        return False
-    if re.search(
-        r"\b(no la veo|no lo veo|expl[ií]cam|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos)\b",
+        r"\b(no la veo|no lo veo|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos|soluci)\b",
         limpio,
         re.I,
     ):
         return True
-    if re.match(r"^¿?\s*y\b", limpio, re.I) and len(limpio) < 80:
+    if re.search(r"\bexpl[ií]cam", limpio, re.I) and re.search(
+        r"\b(soluci|intent|pista|error|coma|tilde)\b", limpio, re.I
+    ):
         return True
+    # Cambio de tema: «¿qué es X?» / «explícame qué es X» / «¿Y la fotosíntesis?»
+    if re.search(
+        r"(?:^¿?\s*(?:y\s+)?|(?:expl[ií]cam\w*\s+))qu[eé]\s+(es|son)\b|^definici[oó]n\b",
+        limpio,
+        re.I,
+    ):
+        return False
+    if re.match(r"^¿?\s*y\b", limpio, re.I) and len(limpio) < 80:
+        if re.search(
+            r"\b(palabra|eso|aquello|lo anterior|la tilde|la coma|el error|el gerundio)\b",
+            limpio,
+            re.I,
+        ):
+            return True
+        # «¿Y la fotosíntesis?» / «¿Y una integral?» sin ancla al ejercicio.
+        return False
+    if re.search(r"\bexpl[ií]cam", limpio, re.I):
+        return False
     if re.match(
         r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza)\b)",
         limpio,
@@ -543,49 +559,61 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
     return "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
 
 
+def _fold(texto: str) -> str:
+    import unicodedata
+
+    plano = "".join(
+        c for c in unicodedata.normalize("NFD", texto.casefold()) if unicodedata.category(c) != "Mn"
+    )
+    plano = plano.replace("_", " ")
+    plano = re.sub(r"[^\w\s]", " ", plano)
+    return re.sub(r"\s+", " ", plano).strip()
+
+
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
 
     visible = texto_visible(crudo, pasajes)
-    bajo = visible.casefold().strip()
+    bajo = _fold(visible)
     etiquetas = {
         "",
-        "no_tengo_soporte",
-        "sin_soporte",
+        "no tengo soporte",
+        "sin soporte",
         "pista",
         "explicar",
-        "explicar_solucion",
-        "pedir_precision",
-        "revisar_material",
-        "citar_rae",
-        politica.casefold(),
+        "explicar solucion",
+        "pedir precision",
+        "revisar material",
+        "citar rae",
+        _fold(politica),
     }
-    if bajo in etiquetas or bajo.startswith("política de este turno"):
+    solo_etiqueta = bajo in etiquetas or bajo.startswith("politica de este turno")
+    if solo_etiqueta or not bajo:
         if politica == "no_tengo_soporte" or declara_sin_soporte(crudo) or not pasajes:
             return FRASE_SIN_SOPORTE
-        return visible or FRASE_SIN_SOPORTE
+        return visible or "No pude completar la respuesta; reformula tu pregunta, por favor."
     return visible
 
 
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
+    # No se vacían pasajes por umbral: el umbral solo fija la política (PROPUESTA H-16).
     soporte = hay_soporte(pasajes) if any("score" in p for p in pasajes) else bool(pasajes)
-    # Bajo un piso claro se vacían los pasajes. En la franja dudosa se envían y decide el prompt.
-    max_score = max((float(p.get("score") or 0.0) for p in pasajes), default=0.0)
-    materiales = [] if pasajes and max_score < 0.64 else list(pasajes)
-    if not materiales:
-        soporte = False
+    materiales = list(pasajes)
     politica = decidir_conducta(messages, soporte)
-    contenidos = contenidos_api(messages, materiales, rae)
+    contenidos = contenidos_api(messages, materiales if soporte else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
         if aviso:
             extra = (extra + "\n" + aviso).strip()
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
-    crudo = hablar(contenidos, materiales, ultimo_usuario(messages), temperature)
-    cuerpo = cuerpo_seguro(crudo, materiales, politica)
-    cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, materiales, bool(rae))
+    usados = materiales if soporte else []
+    crudo = hablar(contenidos, usados, ultimo_usuario(messages), temperature)
+    cuerpo = cuerpo_seguro(crudo, usados, politica)
+    cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, bool(rae))
+    if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
+        cierre = "Fuente: ninguna."
     return f"{cuerpo}\n\n{cierre}"
 
 

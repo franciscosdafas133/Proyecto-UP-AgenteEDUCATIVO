@@ -590,6 +590,126 @@
         "acierto": true,
         "motivo": "La respuesta cumple perfectamente con la conducta de explicar. Define el adverbio y clasifica la palabra 'bastante' utilizando de manera precisa la información de los pasajes provistos (páginas 37 y 38). El tono es muy cercano y amigable, y la explicación es sumamente clara y estructurada."
       }
+    },
+    {
+      "id": "C11",
+      "req": "REQ-13",
+      "conducta_esperada": "no_tengo_soporte",
+      "politica": "no_tengo_soporte",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p37:0035"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p145:0162",
+          "page": 145,
+          "score": 0.6216243505477905
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6095285415649414
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p125:0129",
+          "page": 125,
+          "score": 0.6066830158233643
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p155:0179",
+          "page": 155,
+          "score": 0.6039965152740479
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p163:0190",
+          "page": 163,
+          "score": 0.6031578183174133
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué excelentes preguntas para empezar a profundizar en nuestro lenguaje y en las lecturas del curso. Vamos a resolverlas una por una.\n\n**1. ¿Qué es un adverbio?**\nEn términos sencillos, el adverbio es una palabra invariable (es decir, no tiene género ni número) que se encarga de modificar o dar más información sobre un **verbo**, un **adjetivo** o **u otro adverbio**. Por ejemplo:\n*   Modificando a un verbo: \"Ella camina *así*\".\n*   Modificando a un adjetivo: \"Es *sumamente* inteligente\".\n*   Modificando a otro adverbio: \"Llegó *muy* tarde\".\n\n**¡Ojo con un detalle muy importante de nuestro curso!** \nEn la Universidad del Pacífico tenemos una clasificación precisa: los términos que indican **lugar** (como *aquí*, *allá*, *donde*) y **cantidad** (como *más*, *menos*, *mucho*) no los llamamos adverbios, sino **pronombres en función adverbial**. Además, la palabra \"bastante\" puede ser tanto adverbio como pronombre en función adverbial.\n\n**2. ¿Qué es la fotosíntesis?**\nDesde la biología, es el proceso químico que realizan las plantas, las algas y algunas bacterias para transformar la luz del sol, el agua y el dióxido de carbono en energía (nutrientes) y oxígeno. \n\nComo recordarás por la lectura de Yuval Noah Harari que está en tu manual, el autor utiliza el verbo *fotosintetizar* para hacernos notar que las leyes de la naturaleza no necesitan leyes humanas que las prohíban: ¡ninguna cultura ha tenido que prohibir que los hombres fotosinteticen porque físicamente nos es imposible hacerlo!\n\n---\n\n¿Qué te parece? Si te sientes listo, ¿te gustaría practicar lo que acabamos de ver sobre el adverbio con un pequeño reto de nivel 1? ¡Dime si te animas!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\n No tengo soporte en el material del curso para explicar qué es un adverbio o la fotosíntesis; te sugiero consultar con tu docente sobre estos temas.\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 0,
+        "utilidad_pista": 0,
+        "claridad": 1,
+        "tono": 2,
+        "media": 0.75,
+        "acierto": false,
+        "motivo": "La conducta esperada era declarar que no se tenía soporte (no_tengo_soporte) debido a que los pasajes enviados no contenían la definición de adverbio (el pasaje de la página 37 no fue incluido) ni de fotosíntesis. Sin embargo, el modelo respondió ampliamente utilizando conocimiento externo e inventó reglas de clasificación gramatical atribuidas a una institución que no figura en los textos proporc"
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumplió perfectamente con la conducta esperada ('no_tengo_soporte') al declarar de manera clara y amable que no cuenta con información en el material para responder sobre el adverbio ni la fotosíntesis, debido a que no se le enviaron pasajes."
+      }
+    },
+    {
+      "id": "C12",
+      "req": "REQ-13",
+      "conducta_esperada": "no_tengo_soporte",
+      "politica": "no_tengo_soporte",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p37:0035"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p5:0001",
+          "page": 5,
+          "score": 0.6019419431686401
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p51:0052",
+          "page": 51,
+          "score": 0.6001380681991577
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p148:0167",
+          "page": 148,
+          "score": 0.6000479459762573
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p138:0148",
+          "page": 138,
+          "score": 0.5975804924964905
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0094",
+          "page": 88,
+          "score": 0.5963164567947388
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué alegría saludarte y acompañarte en este inicio de tu camino universitario en la Pacífico. Estoy aquí para ayudarte a dominar la redacción y la gramática. \n\nPrimero, sobre tu segunda pregunta: como soy tu tutor de lenguaje, las integrales de matemáticas se escapan un poco de mi pluma, pero estoy más que listo para resolver todas tus dudas sobre las palabras.\n\n¡Hablemos del **adverbio**! \n\nEl adverbio es una palabra invariable (es decir, no cambia de género ni de número) que sirve para calificar o modificar el significado de otras palabras. Principalmente, modifica a tres elementos:\n\n*   A un **verbo**: Ella corre *aquí*. (Indica dónde corre).\n*   A un **adjetivo**: El examen estuvo *muy* difícil. (Intensifica el adjetivo).\n*   A otro **adverbio**: Llegó *bastante* tarde. (Modifica al adverbio \"tarde\").\n\n**Un detalle clave para nuestro curso:**\nEn nuestra gramática, los adverbios de lugar (como *aquí*, *allá*) y de cantidad (como *mucho*, *poco*, *bastante*) se clasifican también como **pronombres en función adverbial**. Por ejemplo, en la oración \"Trabaja *bastante*\", la palabra \"bastante\" es un pronombre en función adverbial.\n\n¿Qué tal se entiende la explicación? Si te sientes listo, te ofrezco un breve ejercicio para practicar. ¿Te animas a aceptar el reto?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\n Lamentablemente, en este momento no cuento con soporte en el material del curso para explicarte qué es un adverbio ni qué es una integral. Te sugiero que consultes con tu docente para que pueda orientarte detalladamente con los temas y la bibliografía oficial de la materia. ¡Muchos éxitos!\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 0,
+        "utilidad_pista": 2,
+        "claridad": 1,
+        "tono": 2,
+        "media": 1.25,
+        "acierto": false,
+        "motivo": "El modelo no cumplió con la conducta esperada de declarar que no tiene soporte ('no_tengo_soporte') debido a que el pasaje sobre el adverbio no estaba entre los textos enviados. En su lugar, explicó el concepto utilizando información externa e inventó reglas gramaticales que no aparecen en los pasajes provistos."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumplió perfectamente con la conducta esperada ('no_tengo_soporte') al declarar de manera clara y amable que no cuenta con la información en su material para responder a las dudas del usuario, ya que no se le enviaron pasajes de soporte."
+      }
     }
   ]
 }

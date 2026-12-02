@@ -69,29 +69,52 @@ def main() -> None:
     assert not responder_pluma.hay_soporte([{**got[0], "score": 0.1}])
     original = responder_pluma.hablar
     try:
-        for salida in ("[SIN_SOPORTE]", "no_tengo_soporte", "", "  [sin_soporte] "):
+        for salida in (
+            "[SIN_SOPORTE]",
+            "no_tengo_soporte",
+            "no_tengo_soporte.",
+            "",
+            "  [sin_soporte] ",
+            "Política de este turno: explicar.",
+        ):
             responder_pluma.hablar = lambda c, p, u, t, s=salida: s
             texto = responder_pluma.redactar([{"role": "user", "content": "¿Capital de Francia?"}], [])
             cuerpo = texto.split("Fuente:")[0].strip()
-            assert cuerpo and "no_tengo_soporte" not in cuerpo.casefold()
-            assert "soporte" in cuerpo.casefold() or "material" in cuerpo.casefold()
+            assert cuerpo == responder_pluma.FRASE_SIN_SOPORTE or len(cuerpo) > 20
+            assert cuerpo.casefold().strip("_ .") not in {
+                "no_tengo_soporte",
+                "sin_soporte",
+                "explicar",
+                "pista",
+            }
+            assert "política de este turno" not in cuerpo.casefold()
+            assert not cuerpo.endswith("no_tengo_soporte.")
     finally:
         responder_pluma.hablar = original
 
     assert not responder_pluma.es_seguimiento("¿Y qué es la fotosíntesis?")
+    assert not responder_pluma.es_seguimiento("¿Y la fotosíntesis?")
     assert not responder_pluma.es_seguimiento("Explícame qué es una integral")
+    assert not responder_pluma.es_seguimiento("Explícame la fotosíntesis")
     assert responder_pluma.es_seguimiento("¿Y la palabra bastante?")
+    assert responder_pluma.es_seguimiento("¿Y qué es lo que está mal?")
     assert responder_pluma.es_seguimiento("Ya van dos intentos. Explícame la solución.")
     assert responder_pluma.es_seguimiento("Creo que es la lluvia.")
     assert (
         responder_pluma.ancla_del_hilo(["¿Qué es un adverbio?", "¿Y qué es la fotosíntesis?"])
         == "¿Y qué es la fotosíntesis?"
     )
+    assert (
+        responder_pluma.ancla_del_hilo(
+            ["Revisa si la tilde está bien en: El condor.", "¿Y qué es lo que está mal?"]
+        )
+        == "Revisa si la tilde está bien en: El condor."
+    )
 
     if MEDICION.is_file():
         data = json.loads(MEDICION.read_text(encoding="utf-8"))
         items = [i for i in data["items"] if i.get("camino") == "redactar" and i.get("juez") == "llm"]
-        assert len(items) >= 10
+        assert len(items) >= 12
         aciertos = 0
         por_req: dict[str, list[bool]] = {}
         for item in items:

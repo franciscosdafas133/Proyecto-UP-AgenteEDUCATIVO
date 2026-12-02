@@ -1,21 +1,11 @@
-﻿# Fase 2 — Informe del ejecutor (ronda 6)
-Rama: fase-2 · Commit final: a78a8e8 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
+﻿# Fase 2 — Informe del ejecutor (ronda 7)
+Rama: fase-2 · Commit final: (pendiente) · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
 
 ## Resumen
-Respaldo en `redactar` si el modelo solo deja el marcador; `es_seguimiento` ya no hereda soporte en cambios de tema (`¿qué es…?`); C11/C12 cubren eso. 2.6 queda **PARCIAL** hasta H-17. Umbral y DEC-25 siguen en H-16. Línea base 7/7.
-
-## Instrucciones de la auditoría 5
-| Pedido | Estado |
-|---|---|
-| A2.5.1 respaldo + prueba con `hablar` simulado | HECHO |
-| A2.4.3 all() por REQ + juez vacío | PARCIAL (all por REQ sí; re-medida del juez diferida) |
-| A2.4.4 fuera cercanas al dominio | DIFERIDO a H-16 (piso 0,64 en código) |
-| A2.4.5 cambio de tema | HECHO (`es_seguimiento` + C11/C12) |
-| A2.5.2 2.6 PARCIAL | HECHO |
+Se endureció el respaldo de `redactar` (etiquetas con puntuación/acentos) y `es_seguimiento` (conserva «¿Y qué es lo que…?»; corta «¿Y la fotosíntesis?» / «Explícame la fotosíntesis»). Se quitó el piso 0,64. C11/C12 medidos: 12/12 nuevo. 2.6 PARCIAL (H-17). 2.5 bloqueado por H-16.
 
 ## Evidencias
 ```text
-linea base … reproducida (7/7)
-conducta 12 medicion 10 aciertos 10/10
+conducta 12 medicion 12 aciertos 12/12
 hilo 5 anclas ok
 ```
