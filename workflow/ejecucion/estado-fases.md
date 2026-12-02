@@ -2,7 +2,7 @@
 
 | Fase | Estado | Auditoría (ronda · dictamen) | PR |
 |---|---|---|---|
-| 0 | EN_CURSO | — | — |
+| 0 | LISTA_PARA_AUDITORIA | ronda 1 · pendiente | fase-0 → main |
 | 1 | PENDIENTE | — | — |
 | 2 | PENDIENTE | — | — |
 | 3 | PENDIENTE | — | — |
@@ -17,7 +17,7 @@
 | 0.3 | HECHA | 504108d | El PDF de la raíz tenía el mismo sha256 que `material/fuente/material-nivelacion-2026-1.pdf` y se borró. Se versiona el `.tex`. |
 | 0.4 | HECHA | 3d24cdf | `render.yaml` queda en `branch: main`. El dashboard de Render sigue pendiente (H-07b). |
 | 0.5 | HECHA | 4f92b9d | Select antes y después: 0 filas. El update no cambió ninguna sesión. |
-| 0.6 | HECHA | 22d0c2b, este commit | Las tres cuentas están en `pluma-academica` (DEC-11). Login 200. Demo `es_demo=true`. |
+| 0.6 | HECHA | 22d0c2b, f5a01f7 | Las tres cuentas están en `pluma-academica` (DEC-11). Login 200. Demo `es_demo=true`. |
 | 1.1 | PENDIENTE | | |
 | 1.2 | PENDIENTE | | |
 | 1.3 | PENDIENTE | | |
