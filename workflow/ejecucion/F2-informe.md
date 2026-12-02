@@ -1,5 +1,5 @@
 ﻿# Fase 2 — Informe del ejecutor (ronda 6)
-Rama: fase-2 · Commit final: (pendiente) · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
+Rama: fase-2 · Commit final: a78a8e8 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
 
 ## Resumen
 Respaldo en `redactar` si el modelo solo deja el marcador; `es_seguimiento` ya no hereda soporte en cambios de tema (`¿qué es…?`); C11/C12 cubren eso. 2.6 queda **PARCIAL** hasta H-17. Umbral y DEC-25 siguen en H-16. Línea base 7/7.
