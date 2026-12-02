@@ -443,6 +443,20 @@ def hablar(usuario: str, pasajes: list[dict], ultimo: str, temperature: float) -
     return "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
 
 
+def cierre_fuente(pasajes: list[dict]) -> str:
+    paginas: list[str] = []
+    for src in pasajes:
+        pagina = src.get("page")
+        if pagina is None:
+            continue
+        texto = str(pagina)
+        if texto not in paginas:
+            paginas.append(texto)
+    if not paginas:
+        return "Fuente: ninguna."
+    return "Fuente: páginas " + ", ".join(paginas) + "."
+
+
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
     bloques = []
     for src in pasajes:
@@ -462,7 +476,7 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
         + "\n".join(dialogo)
     )
     texto = texto_visible(hablar(usuario, pasajes, ultimo_usuario(messages), temperature))
-    return f"{texto}\n\nBasado en el material del curso."
+    return f"{texto}\n\n{cierre_fuente(pasajes)}"
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:

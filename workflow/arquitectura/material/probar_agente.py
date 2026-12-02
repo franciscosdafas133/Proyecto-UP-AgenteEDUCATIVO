@@ -80,16 +80,17 @@ def pregunta_de(messages: list[dict]) -> str:
 
 
 def cuerpo(texto: str) -> str:
-    marca = "Basado en el material del curso."
-    if texto.rstrip().endswith(marca):
-        return texto.rstrip()[: -len(marca)].strip()
+    lineas = texto.rstrip().splitlines()
+    if lineas and lineas[-1].startswith("Fuente:"):
+        return "\n".join(lineas[:-1]).strip()
     return texto.strip()
 
 
 def senales(tipo: str, texto: str) -> dict:
     body = cuerpo(texto)
     bajo = body.casefold()
-    cierre = texto.rstrip().endswith("Basado en el material del curso.")
+    ultima = texto.rstrip().splitlines()[-1] if texto.strip() else ""
+    cierre = ultima == "Basado en el material del curso." or ultima == "Fuente: ninguna."
     lista = bool(re.search(r"p[aá]ginas?\s+\d", texto, re.I))
     base = {"cierre_sin_paginas": cierre and not lista, "responde": len(body) > 40}
     if tipo == "saber":
