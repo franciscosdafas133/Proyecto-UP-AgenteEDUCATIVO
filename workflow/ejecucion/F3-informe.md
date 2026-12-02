@@ -1,5 +1,5 @@
 # Fase 3 — Informe del ejecutor (ronda 1)
-Rama: fase-3 · Commits: dce84d1..este informe · PR: se abre al subir la rama
+Rama: fase-3 · Informe: 761ddff · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/6
 
 ## Resumen
 La fase mide el chat, deja el índice en un proceso Python que no se reinicia por pregunta y transmite la respuesta con `streamGenerateContent`. La imagen pasa de 2,08 GB a 873 MB. Los embeddings y el PDF de más de 5 MB salen de git, con manifiesto y hash. La CI rechaza un diff de HippoRAG que no esté declarado. El README describe el producto del 2026-12-02. La confirmación de correo queda preparada y apagada.

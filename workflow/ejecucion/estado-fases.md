@@ -5,7 +5,7 @@
 | 0 | APROBADA CON PENDIENTES | ronda 3 · APROBADA CON PENDIENTES HUMANOS (H-07b después del merge) | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
 | 1 | LISTA_PARA_AUDITORIA | ronda 3 · RECHAZADA. Hay un arreglo posterior (`0c8b967`) todavía no auditado | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/4 |
 | 2 | PENDIENTE | — | — |
-| 3 | LISTA_PARA_AUDITORIA | — | — |
+| 3 | LISTA_PARA_AUDITORIA | — | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/6 |
 
 ## Tareas
 
