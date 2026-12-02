@@ -83,7 +83,7 @@ describe("POST /api/chat", () => {
     expect(createClient).not.toHaveBeenCalled();
   });
 
-  it("rechaza un aviso de otra versión antes de Python", async () => {
+  it("abre el chat aunque el aviso esté desactualizado", async () => {
     createClient.mockResolvedValue(cliente({
       user: { id: "u1" },
       perfil: { ...aviso, consentimiento_version: "anterior" },
@@ -93,9 +93,8 @@ describe("POST /api/chat", () => {
       method: "POST",
       body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
     }));
-    expect(res.status).toBe(403);
-    expect(ejecutarPython).not.toHaveBeenCalled();
-    expect(soltarCupo).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(ejecutarPython).toHaveBeenCalled();
   });
 
   it("responde 429 si la reserva del cupo no entra", async () => {

@@ -1,7 +1,6 @@
 import path from "node:path";
 import { anonimizar } from "@/lib/anonimizar";
 import { armarHistorial } from "@/lib/historial";
-import { VERSION_AVISO } from "@/lib/perfil";
 import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { createClient } from "@/lib/supabase/server";
@@ -45,15 +44,12 @@ export async function POST(req: Request) {
   if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
   const { data: perfil, error: errorPerfil } = await supabase
     .from("perfiles")
-    .select("consentimiento_en, consentimiento_version, rol, es_demo")
+    .select("rol, es_demo")
     .eq("user_id", user.id)
     .maybeSingle();
   if (errorPerfil) {
     console.error("chat perfil", errorPerfil.code);
     return new Response("No se pudo abrir el chat", { status: 500 });
-  }
-  if (!perfil?.consentimiento_en || perfil.consentimiento_version !== VERSION_AVISO) {
-    return new Response("Falta aceptar el aviso", { status: 403 });
   }
   if (!tomarCupo()) return new Response(OCUPADA, { status: 429 });
 
@@ -78,8 +74,8 @@ export async function POST(req: Request) {
         id: sesionId,
         user_id: user.id,
         curso_id: curso.id,
-        de_docente: perfil.rol === "docente",
-        de_demo: perfil.es_demo === true,
+        de_docente: perfil?.rol === "docente",
+        de_demo: perfil?.es_demo === true,
       };
       const { error } = await supabase.from("sesiones").insert(fila);
       if (error) {
