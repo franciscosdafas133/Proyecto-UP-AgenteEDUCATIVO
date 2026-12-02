@@ -13,12 +13,15 @@
   },
   "grafo": "b01b5be335845767b50fe8731184ef7ca9ee7997be14f3f403ff25c93d390137",
   "grafo_archivo": "grafo-umbral-095.json",
-  "red": "no se llamó: segmentación, openie y embeddings ya estaban en caché",
+  "red": "no se llamó",
   "pasos": [
-    "segmentar (caché por hash de paginas.jsonl)",
-    "openie (caché)",
-    "embeddings (caché)",
+    "verificar_titulos_vs_segmentar",
     "grafo"
   ],
-  "nota": "grafo-completo.json es el artefacto histórico de la línea base y no se regenera aquí. El experimento 0,95 vive en grafo-umbral-095.json."
+  "desfase_corpus": {
+    "pasajes_corpus": 194,
+    "pasajes_segmentar": 194,
+    "titulos_distintos": 192
+  },
+  "nota": "No se regeneró el corpus ni los embeddings: el desfase de títulos queda registrado. grafo-completo.json es histórico de la línea base; el experimento 0,95 es grafo-umbral-095.json."
 }

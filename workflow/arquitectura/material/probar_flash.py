@@ -8,13 +8,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import config
 from credencial_gcp import access_token
 
 ROOT = Path(__file__).resolve().parent
 MUESTRA = ROOT / "extraido" / "muestra-20.jsonl"
 OUT = ROOT / "extraido" / "muestra-openie.json"
-PROJECT = "agente-ai-tutor"
-MODEL = "gemini-3.5-flash"
+PROJECT = config.PROYECTO
+MODEL = config.MODELO_LLM
 URL = (
     "https://aiplatform.googleapis.com/v1/projects/"
     f"{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent"

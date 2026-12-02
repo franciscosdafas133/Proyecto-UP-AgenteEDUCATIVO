@@ -151,13 +151,42 @@ def reconstruir(destino: Path, umbral: float | None = None, vectores_entidad: di
     return hashlib.sha256(crudo).hexdigest()
 
 
-def manifiesto_desde_cero(destino: Path, digest: str, umbral: float) -> dict:
+def desfase_titulos() -> dict:
+    """Compara los títulos del corpus versionado con los que produciría segmentar hoy."""
+
+    from segmentar_pasajes import MIN_WORDS, chunks_of, clean, is_toc, title_of, words
+
+    paginas = [
+        json.loads(ln)
+        for ln in (EXTRA / "paginas.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    esperados = []
+    for row in paginas:
+        text = clean(row["text"])
+        if is_toc(text) or len(words(text)) < 40:
+            continue
+        for chunk in chunks_of(text):
+            if len(words(chunk)) < MIN_WORDS:
+                continue
+            esperados.append(title_of(chunk, row["page"]))
+    actuales = [
+        json.loads(ln)["title"]
+        for ln in (EXTRA / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    distintos = sum(1 for a, b in zip(actuales, esperados) if a != b) + abs(len(actuales) - len(esperados))
+    return {"pasajes_corpus": len(actuales), "pasajes_segmentar": len(esperados), "titulos_distintos": distintos}
+
+
+def manifiesto_desde_cero(destino: Path, digest: str, umbral: float, desfase: dict) -> dict:
     entradas = {
         "paginas": sha_de(EXTRA / "paginas.jsonl"),
         "corpus": sha_de(EXTRA / "corpus-grafo.jsonl"),
         "openie": sha_de(EXTRA / "openie-corpus.json"),
         "embeddings": sha_de(EXTRA / "embeddings.json"),
     }
+    pasos = ["verificar_titulos_vs_segmentar", "grafo"]
     return {
         "umbral": umbral,
         "proyecto": config.PROYECTO,
@@ -168,16 +197,13 @@ def manifiesto_desde_cero(destino: Path, digest: str, umbral: float) -> dict:
         "entradas": entradas,
         "grafo": digest,
         "grafo_archivo": destino.name,
-        "red": "no se llamó: segmentación, openie y embeddings ya estaban en caché",
-        "pasos": [
-            "segmentar (caché por hash de paginas.jsonl)",
-            "openie (caché)",
-            "embeddings (caché)",
-            "grafo",
-        ],
+        "red": "no se llamó",
+        "pasos": pasos,
+        "desfase_corpus": desfase,
         "nota": (
-            "grafo-completo.json es el artefacto histórico de la línea base y no "
-            "se regenera aquí. El experimento 0,95 vive en grafo-umbral-095.json."
+            "No se regeneró el corpus ni los embeddings: el desfase de títulos queda "
+            "registrado. grafo-completo.json es histórico de la línea base; el "
+            "experimento 0,95 es grafo-umbral-095.json."
         ),
     }
 
@@ -189,8 +215,15 @@ def main() -> None:
         umbral = float(args[0])
     destino = EXTRA / "grafo-umbral-095.json"
     if "--desde-cero" in args:
+        desfase = desfase_titulos()
+        if desfase["titulos_distintos"]:
+            print(
+                f"aviso: corpus desfasado titulos_distintos={desfase['titulos_distintos']} "
+                f"(corpus={desfase['pasajes_corpus']} segmentar={desfase['pasajes_segmentar']})",
+                flush=True,
+            )
         digest = reconstruir(destino, umbral)
-        manifiesto = manifiesto_desde_cero(destino, digest, umbral)
+        manifiesto = manifiesto_desde_cero(destino, digest, umbral, desfase)
         (EXTRA / "eval" / "manifiesto-indice.json").write_text(
             json.dumps(manifiesto, ensure_ascii=False, indent=2),
             encoding="utf-8",

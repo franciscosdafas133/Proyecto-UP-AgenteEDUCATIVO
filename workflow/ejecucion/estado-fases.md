@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0 | APROBADA CON PENDIENTES | ronda 3 · APROBADA CON PENDIENTES HUMANOS (H-07b después del merge) | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
 | 1 | PENDIENTE | — | — |
-| 2 | LISTA_PARA_AUDITORIA | ronda 1 · RECHAZADA · ronda 2 pendiente | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7 |
+| 2 | LISTA_PARA_AUDITORIA | ronda 2 · RECHAZADA · ronda 3 pendiente | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7 |
 | 3 | PENDIENTE | — | — |
 
 ## Tareas
@@ -30,7 +30,7 @@
 | 2.3 | HECHA | 86ece54 | Cupo de 5 pasajes con `passage_id` y `score`. |
 | 2.4 | HECHA | 86ece54 | Chat en DPR. |
 | 2.5 | PARCIAL | 3e52487 + corrección A2.1 | `--desde-cero` + manifiesto. No mejora cobertura vs DPR. |
-| 2.6 | HECHA | 2677f5a + corrección A2.1 | Conducta real 10/10. Fuente por `[P#]`. |
+| 2.6 | HECHA | corrección A2.2 | `redactar` + juez LLM 9/10. Umbral soporte 0,67. |
 | 3.1 | PENDIENTE | | |
 | 3.2 | PENDIENTE | | |
 | 3.3 | PENDIENTE | | |

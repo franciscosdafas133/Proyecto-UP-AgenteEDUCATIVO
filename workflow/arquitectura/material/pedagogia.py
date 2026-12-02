@@ -126,29 +126,23 @@ def prompt_viejo(messages: list[dict], pasajes: list[dict]) -> str:
 
 
 def fuente_de(texto: str, pasajes: list[dict], uso_rae: bool) -> str:
-    """Lista solo los pasajes que el modelo marcó, o ninguna si declara que no hay soporte."""
+    """Lista los pasajes marcados con [P#]. [SIN_SOPORTE] solo cuenta si no hay [P#]."""
 
-    sin_material = "[SIN_SOPORTE]" in texto or bool(
-        re.search(
-            r"no (tengo|hay) soporte|no (est[aá]|figura|aparece|trata|cubre|lo cubre) en el material|"
-            r"no (trata|cubre) ese tema|no lo cubre el material|no encuentro eso|no tengo informaci[oó]n",
-            texto,
-            re.I,
-        )
-    )
     citados = {int(n) for n in re.findall(r"\[P(\d+)\]", texto)}
-    if sin_material:
-        usados = []
-    elif citados:
-        usados = [pasaje for i, pasaje in enumerate(pasajes, start=1) if i in citados]
-    else:
-        usados = []
+    usados = [pasaje for i, pasaje in enumerate(pasajes, start=1) if i in citados]
+    solo_sin = "[SIN_SOPORTE]" in texto and not usados
     if usados and uso_rae:
         paginas = ", ".join(f"p. {p['page']}" for p in usados)
+        if "[SIN_SOPORTE]" in texto:
+            return f"Fuente: material del curso ({paginas}) y RAE; sin soporte para el resto."
         return f"Fuente: material del curso ({paginas}) y RAE."
     if usados:
         paginas = ", ".join(f"p. {p['page']}" for p in usados)
+        if "[SIN_SOPORTE]" in texto:
+            return f"Fuente: material del curso ({paginas}); sin soporte para el resto."
         return f"Fuente: material del curso ({paginas})."
+    if solo_sin:
+        return "Fuente: ninguna."
     if uso_rae:
         return "Fuente: RAE."
     return "Fuente: ninguna."

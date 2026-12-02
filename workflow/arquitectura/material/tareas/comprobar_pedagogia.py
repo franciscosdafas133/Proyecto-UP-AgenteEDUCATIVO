@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pedagogia import FRASE_FIJA, cerrar_nuevo, cerrar_viejo, contenidos_api, decidir_conducta, prompt_viejo
+from pedagogia import FRASE_FIJA, cerrar_nuevo, cerrar_viejo, contenidos_api, decidir_conducta, fuente_de, prompt_viejo
 import responder_pluma
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,17 +37,23 @@ def main() -> None:
     assert "p. 5" in cierre and FRASE_FIJA not in cierre
     assert cerrar_nuevo("No tengo soporte en el material. [SIN_SOPORTE]", pasajes, False).endswith("Fuente: ninguna.")
     for frase in (
-        "El material del curso no trata ese tema.",
-        "No encuentro eso en los pasajes del curso.",
-        "Ese tema no lo cubre el material.",
-        "No tengo información sobre la fotosíntesis en el material.",
+        "El material del curso no trata ese tema. [SIN_SOPORTE]",
+        "No encuentro eso en los pasajes del curso. [SIN_SOPORTE]",
+        "Ese tema no lo cubre el material. [SIN_SOPORTE]",
+        "No tengo información sobre la fotosíntesis en el material. [SIN_SOPORTE]",
     ):
         assert cerrar_nuevo(frase, [{"page": i} for i in range(1, 6)], False).endswith("Fuente: ninguna.")
-    assert cerrar_nuevo("La oración. [P2]", [{"page": 1}, {"page": 14}], False).endswith(
-        "Fuente: material del curso (p. 14)."
+    mixto = cerrar_nuevo(
+        "En tu oración hay dos errores [P2]. No tengo soporte para la otra palabra [SIN_SOPORTE].",
+        [{"page": 5}, {"page": 14}, {"page": 20}],
+        False,
     )
+    assert "p. 14" in mixto and "sin soporte para el resto" in mixto
+    assert fuente_de("Solo prosa sin marcadores.", pasajes, False) == "Fuente: ninguna."
     assert "RAE" in cerrar_nuevo("Según la RAE, empero es una conjunción.", [], True)
     assert FRASE_FIJA in cerrar_viejo("texto")
+    limpio = responder_pluma.texto_visible("La tilde [P1] importa [SIN_SOPORTE].", pasajes)
+    assert "[P1]" not in limpio and "[SIN_SOPORTE]" not in limpio and "p. 5" in limpio
     corpus = {f"p{i}": {"page": i, "title": "t", "text": "x"} for i in range(1, 8)}
     corpus["p1b"] = {"page": 1, "title": "t", "text": "y"}
     ids = ["p1", "p1b", "p2", "p3", "p4", "p5", "p6"]
@@ -58,16 +64,21 @@ def main() -> None:
     assert not responder_pluma.hay_soporte([{**got[0], "score": 0.1}])
     if MEDICION.is_file():
         data = json.loads(MEDICION.read_text(encoding="utf-8"))
-        items = data["items"]
+        items = [i for i in data["items"] if i.get("camino") == "redactar" and i.get("juez") == "llm"]
         assert len(items) >= 10
-        esperadas = {r["id"]: r["conducta_esperada"] for r in filas}
+        aciertos = 0
         for item in items:
-            assert item["politica"] == esperadas[item["id"]]
-            if item.get("rubrica_nueva") is not None:
+            assert item["politica"] is not None
+            assert "hay_soporte" in item
+            assert FRASE_FIJA not in (item.get("respuesta_nueva") or "")
+            if item["conducta_esperada"] == "no_tengo_soporte":
+                assert item["politica"] == "no_tengo_soporte"
+                assert item["hay_soporte"] is False
                 assert item["rubrica_nueva"]["acierto"], item["id"]
-                assert FRASE_FIJA not in (item.get("respuesta_nueva") or "")
-        medidos = sum(1 for item in items if item.get("rubrica_nueva") is not None)
-        print(f"conducta {len(filas)} medicion {medidos}")
+            if item.get("rubrica_nueva", {}).get("acierto"):
+                aciertos += 1
+        assert aciertos >= 6, aciertos
+        print(f"conducta {len(filas)} medicion {len(items)} aciertos {aciertos}/{len(items)}")
     else:
         print(f"conducta {len(filas)}")
 

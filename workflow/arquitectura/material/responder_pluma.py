@@ -19,15 +19,15 @@ import numpy as np
 import config
 import quiz
 from correr_ppr import pagerank, unit
-from pedagogia import cerrar_nuevo, contenidos_api, decidir_conducta
+from pedagogia import contenidos_api, decidir_conducta, fuente_de
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
 
 ROOT = Path(__file__).resolve().parent
 LLM_URL = (
-    "https://aiplatform.googleapis.com/v1/projects/agente-ai-tutor/locations/global/"
-    "publishers/google/models/gemini-3.5-flash:generateContent"
+    f"https://aiplatform.googleapis.com/v1/projects/{config.PROYECTO}/locations/global/"
+    f"publishers/google/models/{config.MODELO_LLM}:generateContent"
 )
 PLUMA = """# 1. Rol e Identidad
 Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
@@ -61,18 +61,20 @@ Básate principalmente en el manual del curso y sus cuadros. Los pasajes que rec
 No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
-Si el tema no está en los pasajes ni en esa consulta, di que no tienes soporte en el material y sugiere consultar al docente. No inventes la regla. No cites blogs ni foros.
-La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2], con el número del bloque. Si el material no cubre la pregunta, escribe [SIN_SOPORTE] y no inventes la regla. No escribas tú la frase "Basado en el material del curso."
+Si el tema no está en los pasajes ni en esa consulta, escribe [SIN_SOPORTE], dilo con claridad, sugiere consultar al docente y no des la respuesta ni la regla. No inventes. No cites blogs ni foros.
+Si la política del turno es no_tengo_soporte, responde solo eso: no completes con conocimiento general.
+La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2]. No mezcles [P#] con inventos. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
-- El pronombre puede cumplir función sustantiva, adjetiva o adverbial. (Ej: En mi casa, "mi" es pronombre posesivo en función adjetiva; en esta casa, "esta" es pronombre demostrativo en función adjetiva).
+Solo aplica una de estas convenciones si aparece en los pasajes de <<<MATERIAL>>>. Si no está escrita ahí, no la uses ni la inventes.
+- El pronombre puede cumplir función sustantiva, adjetiva o adverbial.
 - Solo son adjetivos los calificativos, gentilicios y numerales.
-- "Bastante" es a la vez adverbio y pronombre en función adverbial.
-- Los adverbios de lugar y cantidad son al mismo tiempo pronombres en función adverbial.
-- Usa los nombres de los tiempos verbales del material (ej. pretérito indefinido, no pretérito perfecto simple).
-- El aspecto verbal es solo perfecto o imperfecto (no uses otras denominaciones).
-- Las formas no personales del verbo se llaman verboides (es una categoría distinta al verbo).
-- Separación en sílabas: toda sílaba necesita una vocal, y una consonante entre dos vocales se une a la vocal siguiente (ej. e-xa-men, no ex-a-men). Asegúrate de que las sílabas que menciones después coincidan con tu separación.
+- "Bastante" es a la vez adverbio y pronombre en función adverbial (solo si el pasaje lo dice).
+- Los adverbios de lugar y cantidad pueden ser pronombres en función adverbial (solo si el pasaje lo dice).
+- Usa los nombres de los tiempos verbales del material (ej. pretérito indefinido).
+- El aspecto verbal es solo perfecto o imperfecto.
+- Las formas no personales del verbo se llaman verboides.
+- Separación en sílabas: toda sílaba necesita una vocal; una consonante entre dos vocales se une a la siguiente.
 
 # 8. Tono y Estilo de Respuesta
 Sé conciso y conversacional. Prioriza la claridad con párrafos breves. Explica siempre el "porqué" de un error, no solo el "cómo", para desarrollar su autonomía.
@@ -394,16 +396,21 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     return salida
 
 
-def pedir(body: dict) -> dict:
+def pedir(body: dict, reintentos: int | None = None) -> dict:
+    """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
+
+    if reintentos is None:
+        reintentos = int(os.environ.get("PLUMA_REINTENTOS", "0"))
     ultimo = ""
-    for intento in range(6):
+    intentos = max(1, reintentos + 1)
+    for intento in range(intentos):
         req = urllib.request.Request(
             LLM_URL,
             data=json.dumps(body).encode(),
             headers={
                 "Authorization": f"Bearer {token()}",
                 "Content-Type": "application/json",
-                "x-goog-user-project": "agente-ai-tutor",
+                "x-goog-user-project": config.PROYECTO,
             },
             method="POST",
         )
@@ -412,9 +419,9 @@ def pedir(body: dict) -> dict:
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as exc:
             ultimo = exc.read().decode()[:400]
-            if exc.code != 429 or intento == 5:
+            if exc.code != 429 or intento >= intentos - 1:
                 raise SystemExit(f"HTTP {exc.code}: {ultimo}") from exc
-            time.sleep(8 * (intento + 1))
+            time.sleep(min(8 * (intento + 1), 20))
     raise SystemExit(f"HTTP 429: {ultimo}")
 
 
@@ -450,18 +457,27 @@ _FLECHAS = (
 )
 
 
-def texto_visible(texto: str) -> str:
-    """El chat no dibuja LaTeX. $\\rightarrow$ se ve como texto crudo."""
+def texto_visible(texto: str, pasajes: list[dict] | None = None) -> str:
+    """El chat no dibuja LaTeX ni los marcadores internos [P#] / [SIN_SOPORTE]."""
 
     def limpia(trozo: str) -> str:
         for latex, flecha in _FLECHAS:
             trozo = trozo.replace(latex, flecha)
         return re.sub(r"\\[a-zA-Z]+", "", trozo)
 
+    def cita(match: re.Match[str]) -> str:
+        n = int(match.group(1))
+        if pasajes and 1 <= n <= len(pasajes):
+            return f"(p. {pasajes[n - 1]['page']})"
+        return ""
+
     texto = re.sub(r"\$([^$]+)\$", lambda m: limpia(m.group(1)), texto)
     texto = limpia(texto)
+    texto = re.sub(r"\[P(\d+)\]", cita, texto)
+    texto = re.sub(r"\[SIN_SOPORTE\]", "", texto, flags=re.I)
+    texto = re.sub(r"[ \t]{2,}", " ", texto)
     # La barra del manual marca la sílaba: tic|tacs se lee tictacs.
-    return re.sub(r"(?<=\w)\|(?=\w)", "", texto)
+    return re.sub(r"(?<=\w)\|(?=\w)", "", texto).strip()
 
 
 def ultimo_usuario(messages: list[dict]) -> str:
@@ -515,8 +531,10 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
         if aviso:
             extra = (extra + "\n" + aviso).strip()
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
-    texto = texto_visible(hablar(contenidos, pasajes if soporte else [], ultimo_usuario(messages), temperature))
-    return cerrar_nuevo(texto, pasajes if soporte else [], bool(rae))
+    materiales = pasajes if soporte else []
+    crudo = hablar(contenidos, materiales, ultimo_usuario(messages), temperature)
+    cierre = fuente_de(crudo, materiales, bool(rae))
+    return f"{texto_visible(crudo, materiales)}\n\n{cierre}"
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:

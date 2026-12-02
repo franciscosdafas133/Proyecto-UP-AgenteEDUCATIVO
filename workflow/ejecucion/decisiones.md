@@ -78,6 +78,20 @@ El prefijo `Instruct:/Query:` no empeora el recall@5 (sigue en 1,0 con y sin pre
 
 `SEMANTIC_SIMILARITY` en las entidades tampoco mejora la cobertura. En 0,80 genera 71048 aristas. No se adopta. Las entidades siguen con `RETRIEVAL_DOCUMENT`.
 
+## UMBRAL_SOPORTE (D4.4) · 2026-12-02 · `DECIDIDA`
+Coseno máximo DPR (prefijo Instruct/Query, caché de `preguntas-v1` y `preguntas-v2`):
+- fuera del material: 0,597–0,635
+- con soporte: 0,703–0,804
+
+Se fija **0,67** (margen ~0,03 bajo el mínimo con soporte y ~0,03 sobre el máximo fuera).
+Queda en `config.UMBRAL_SOPORTE`. La prueba `tareas/comprobar_soporte.py` lo ancla sin red.
+
+## DEC-25 — Criterio de cobertura de 2.5 cuando D1 es (c) · `PROPUESTA`
+Con D1 en opción (c) no hay «variante de índice promovida» al chat. Se propone:
+- la segunda mitad del criterio de 2.5 («la variante promovida mejora…») queda **no aplicable** mientras el chat use DPR;
+- 2.5 se cierra si el grafo 0,95 se reconstruye con hash estable y el manifiesto declara con honestidad qué pasos corrieron;
+- regenerar títulos/embeddings queda como mejora opcional medida con v2, no como puerta de fase.
+
 ## D4 — Política pedagógica · `DECIDIDA`
 1. Si el alumno pide un concepto, Pluma lo explica directamente, con su fuente.
 2. Si el alumno está resolviendo un ejercicio, Pluma da una pista y no la respuesta.
