@@ -1,0 +1,25 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 0 queda **RECHAZADA** en la ronda 2. El dictamen está en `workflow/ejecucion/F0-auditoria-2.md`, y en `estado-fases.md` solo cambié la columna "Auditoría" a "ronda 2 · RECHAZADA".
+
+**Se cerraron los dos bloqueantes de la ronda 1:**
+- **Vista docente:** ya no pide ni muestra textos de alumnos, solo conteos. Lo comprobé en el código y en el `page.js` compilado en `.next/`.
+- **PR #3:** está `MERGEABLE`/`CLEAN` sobre el `main` real (`d3ccf19`). El merge conserva el árbol de la fase y no borra nada de `main`.
+
+**Lo que impide aprobar:**
+- **Bloqueante, A0.2.1 (el informe dice cosas falsas):** la ronda 2 agregó una sección al final pero no corrigió el resto del informe. Sigue diciendo "0.4 HECHA", aunque Render no despliega aún desde `main` y la auditoría 1 ya había pedido corregirlo. También dice que la vista docente muestra «Preguntas sueltas» y que la pregunta de chat con la demo no se hizo; las dos cosas ya no son ciertas.
+- **Mayor, A0.2.2 (protección del rol incompleta):** el ejecutor confirmó que en producción un alumno **podía** hacerse docente (el `PATCH` respondía 200). El trigger nuevo solo bloquea esa modificación del perfil. No hay evidencia de que no se pueda llegar a lo mismo borrando el perfil y creándolo de nuevo, porque las reglas de acceso de `perfiles` no están en git. Tampoco se comprobó si alguna cuenta usó la escalada antes del parche.
+
+Hay además seis hallazgos menores, sobre todo pasos de verificación sin especificar (el cambio de Render a `main`, H-07b) y registros pendientes en `decisiones.md` y `estado-fases.md`.
+
+**Lo que no pude verificar:**
+- `tsc` y `build`: los marco como no verificables aquí. Hay evidencia indirecta favorable: el `.next/` generado a las 01:56 corresponde al código actual y salió de un build con comprobación de tipos.
+- Las consultas de Supabase y la pregunta de chat con la demo, porque necesitan credenciales.
+- Las comprobaciones de Python: no cambiaron desde la ronda 1; repetí 16 de 35 y dan lo mismo.
+
+**Atención:** el `npm ci` de esta auditoría falló con `EPERM` porque el binario de SWC de Next estaba en uso, probablemente por un `next start` que sigue abierto. Ese fallo dejó `chat-ia/node_modules` sin `typescript` ni `next`. Para restaurarlo hay que detener los procesos de `next` y volver a ejecutar `npm ci`; está en la instrucción 3 del dictamen.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F0-auditoria-2.md
