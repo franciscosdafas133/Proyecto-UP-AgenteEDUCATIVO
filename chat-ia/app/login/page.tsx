@@ -64,7 +64,26 @@ export default function LoginPage() {
       router.refresh();
       return;
     }
-    setAviso("No se pudo crear la cuenta. Usa tu correo de la universidad.");
+    if (process.env.NEXT_PUBLIC_CONFIRMAR_CORREO === "1") {
+      setAviso("Revisa tu correo para confirmar la cuenta. Si no llega, reenvía el mensaje.");
+      return;
+    }
+    setAviso("La cuenta quedó creada. Entra con tu correo y tu contraseña.");
+  };
+
+  const reenviar = async () => {
+    const limpio = listo();
+    if (!limpio) return;
+    setEnviando(true);
+    const respuesta = await fetch("/api/auth/reenviar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: limpio }),
+    });
+    setEnviando(false);
+    setAviso(respuesta.ok
+      ? "Si la cuenta existe, reenviamos el correo de confirmación."
+      : "La confirmación de correo no está activa.");
   };
 
   return (
@@ -110,6 +129,16 @@ export default function LoginPage() {
         >
           Crear cuenta
         </button>
+        {process.env.NEXT_PUBLIC_CONFIRMAR_CORREO === "1" && (
+          <button
+            type="button"
+            disabled={enviando}
+            onClick={reenviar}
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 disabled:opacity-60 dark:border-zinc-700"
+          >
+            Reenviar confirmación
+          </button>
+        )}
       </form>
       {aviso && <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-300">{aviso}</p>}
     </main>
