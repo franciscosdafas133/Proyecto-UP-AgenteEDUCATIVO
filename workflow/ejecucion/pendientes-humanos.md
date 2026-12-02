@@ -60,8 +60,8 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 
 ## Revisiones diferidas (no bloquean el avance; se hacen al final de la Fase 2)
 
-- [ ] **H-14 · Revisar 10 preguntas** de `extraido/eval/preguntas-v1.jsonl`.
-- [ ] **H-15 · Revisar 20 pares de sinonimia** etiquetados por el LLM juez.
+- [ ] **H-14 · Revisar 10 preguntas** de `workflow/arquitectura/material/extraido/eval/preguntas-v1.jsonl` (hay 30; basta con revisar 10).
+- [ ] **H-15 · Revisar 20 de los 100 pares** de `workflow/arquitectura/material/extraido/eval/pares-sinonimia.jsonl`. La columna `etiqueta` está vacía a propósito: la pone una persona del curso, no el modelo.
 
 ## Nunca autónomo
 

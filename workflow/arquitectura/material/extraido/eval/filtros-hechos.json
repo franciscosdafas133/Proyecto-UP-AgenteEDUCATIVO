@@ -1,0 +1,17 @@
+{
+  "actual": {
+    "utiles": 20,
+    "irrelevantes": 2,
+    "caen_a_dpr": 20
+  },
+  "ejemplos": {
+    "utiles": 21,
+    "irrelevantes": 14,
+    "caen_a_dpr": 14
+  },
+  "ids": {
+    "utiles": 19,
+    "irrelevantes": 4,
+    "caen_a_dpr": 18
+  }
+}

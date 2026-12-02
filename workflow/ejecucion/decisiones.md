@@ -12,6 +12,32 @@ Se aplica al cerrar la tarea 2.2, con `evaluar.py` sobre `preguntas-v1.jsonl`:
 
 El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue.
 
+### Resultado D1 · 2026-12-02 · opción (c)
+
+Cobertura de todos los apoyos en el top 5, sobre `preguntas-v1.jsonl` (9 difíciles, 16 directas):
+
+| Variante | Difícil | Directas | Cae a DPR |
+|---|---|---|---|
+| dpr | 9/9 | 16/16 | 30/30 |
+| actual | 9/9 | 16/16 | 20/30 |
+| filtro_ejemplos | 9/9 | 16/16 | 14/30 |
+| filtro_ids | 9/9 | 16/16 | 18/30 |
+| ppr_paper | 8/9 | 16/16 | 14/30 |
+
+Ninguna variante con grafo mejora el conjunto difícil en 2 o más preguntas. El chat queda en DPR. El grafo se conserva como experimento en `grafo-umbral-095.json`.
+
+### Filtro de hechos (tarea 2.2)
+
+Hecho útil: su pasaje está en el soporte de la pregunta.
+
+| Variante | Útiles | Irrelevantes | Caen a DPR |
+|---|---|---|---|
+| actual | 20 | 2 | 20 |
+| ejemplos | 21 | 14 | 14 |
+| ids | 19 | 4 | 18 |
+
+Gana **actual**: misma cobertura y muchos menos hechos irrelevantes. No entra al chat, porque D1 eligió DPR.
+
 ## D2 — Política de datos · `DECIDIDA`
 - **Aprobación:** el responsable declara que la política de datos está aprobada por la universidad (2026-12-02).
 - **Qué ve el docente:** solo agregados, con un **k mínimo de 5** alumnos por grupo. "Preguntas sueltas" se oculta.
@@ -23,6 +49,21 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 ## D3 — AD-1 y AD-3 · `REGLA`
 - **AD-1 (embeddings `gemini-embedding-001`, 768 dimensiones):** **aprobada**. El prefijo `Instruct:/Query:` se evalúa por separado y se queda solo si no empeora el recall.
 - **AD-3 (umbral de sinonimia):** se elige el umbral entre 0,80, 0,85, 0,90 y 0,95 que dé **mejor cobertura en el conjunto difícil**. Si empatan, se elige el **más alto**. El cambio de `task_type` de las entidades se evalúa como una variante aparte.
+
+### Resultado D3 · 2026-12-02
+
+| Umbral | Cobertura difícil | Cobertura directa | Aristas del grafo reconstruido |
+|---|---|---|---|
+| 0,80 | 9/9 | 16/16 | 15441 |
+| 0,85 | 8/9 | 16/16 | 3392 |
+| 0,90 | 8/9 | 16/16 | 2337 |
+| 0,95 | 9/9 | 16/16 | 2109 |
+
+Empatan 0,80 y 0,95. Se queda **0,95**. Las directas no bajan.
+
+El prefijo `Instruct:/Query:` no empeora el recall@5 (sigue en 1,0 con y sin prefijo). Se queda.
+
+`SEMANTIC_SIMILARITY` en las entidades tampoco mejora la cobertura. En 0,80 genera 71048 aristas. No se adopta. Las entidades siguen con `RETRIEVAL_DOCUMENT`.
 
 ## D4 — Política pedagógica · `DECIDIDA`
 1. Si el alumno pide un concepto, Pluma lo explica directamente, con su fuente.
