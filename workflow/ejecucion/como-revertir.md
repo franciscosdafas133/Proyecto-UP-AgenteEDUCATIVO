@@ -1,0 +1,66 @@
+# Cómo revertir
+
+Cada cambio queda en git (código, datos y documentos) y cada cambio fuera de git (base de datos, Render, GCP) tiene una reversión registrada. Al final de este archivo, el ejecutor anota una entrada por tarea.
+
+## Marcas (tags)
+
+| Tag | Significa |
+|---|---|
+| `fase-N-inicio` | El estado justo antes de empezar la fase N |
+| `fase-N-aprobada` | `main` justo después del merge de la fase N aprobada |
+| `proyecto-concluido` | El estado final aprobado por la auditoría final |
+
+`git tag -l "fase-*"` las lista. `git log --oneline fase-1-inicio..fase-1-aprobada` muestra todo lo que hizo la fase 1.
+
+## Revertir sin perder historia (recomendado)
+
+Estos comandos crean commits nuevos que deshacen los anteriores. No borran nada, así que también se pueden revertir.
+
+```bash
+# Una tarea suelta: buscar sus commits por el prefijo del mensaje
+git log --oneline --grep "^1.3"
+git revert <sha1> <sha2> ...
+
+# Una fase completa ya mergeada (el merge se hizo con --merge, así que existe el commit de merge)
+git log --oneline --merges main          # buscar "Merge pull request ... fase-1"
+git revert -m 1 <sha-del-merge>
+
+# Todo lo hecho desde una marca, en un solo commit
+git revert --no-commit fase-1-inicio..HEAD && git commit -m "Revertir todo desde fase-1-inicio"
+```
+
+Después: `git push`. Render vuelve a desplegar `main`.
+
+## Volver atrás de golpe (borra historia: solo si estás seguro)
+
+```bash
+git switch main
+git reset --hard fase-1-inicio
+git push --force-with-lease origin main
+```
+
+## Base de datos (Supabase)
+
+- **Migración:** cada `supabase/migrations/<ts>_<nombre>.sql` tiene su `supabase/rollback/<ts>_<nombre>.sql`. Se revierte en orden inverso:
+  ```bash
+  psql "$DATABASE_URL" -f supabase/rollback/<ts>_<nombre>.sql
+  ```
+- **Datos modificados** (por ejemplo, la tarea 0.5): `workflow/ejecucion/sql/` guarda los IDs afectados, sus valores anteriores y el SQL que los restaura.
+- **Respaldo completo:** antes de cada paso a producción hay un volcado en `respaldos/` (fuera de git porque tiene datos de alumnos). Su nombre está anotado en el informe de la fase.
+
+**Ojo:** revertir el código en git no revierte la base de datos. Si una fase trajo migraciones, revierte primero el código y después aplica las reversiones de sus migraciones, en orden inverso.
+
+## Render y GCP
+
+- **Render:** desplegar un commit anterior desde el panel ("Manual Deploy → Deploy a specific commit") o con la API. Los valores de configuración anteriores están anotados en el informe de la fase.
+- **GCP:** los cambios de configuración (presupuesto, permisos) están anotados en el informe con su valor anterior.
+
+---
+
+## Registro por tarea
+
+(El ejecutor añade una fila al cerrar cada tarea.)
+
+| Tarea | Commit(s) | Migración → reversión | Datos / respaldo | Externo (Render, GCP) |
+|---|---|---|---|---|
+| 0.0 | commit `0.0: Verificar accesos` | — | — | No se creó proyecto ni se cambió Render o GCP. |

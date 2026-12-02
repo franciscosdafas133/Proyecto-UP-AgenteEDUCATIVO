@@ -1,0 +1,73 @@
+# Decisiones — plan de corrección de Pluma
+
+Estado: `ABIERTA` · `PROPUESTA` · `DECIDIDA` · `REGLA` (decidida de antemano: el ejecutor la aplica con los datos, sin detenerse).
+Las tomó el responsable del proyecto el 2026-12-02, salvo que se indique otra cosa.
+
+## D1 — Fidelidad a HippoRAG 2 · `REGLA`
+Se aplica al cerrar la tarea 2.2, con `evaluar.py` sobre `preguntas-v1.jsonl`:
+- **Si** la mejor variante con grafo mejora la *cobertura de todos los apoyos* del conjunto difícil (multi-salto o de dos pasajes) en **2 o más preguntas** frente a DPR, **y** no empeora las preguntas directas en más de 1:
+  - se queda la **opción (b)**: el recuperador propio, alineado con el oficial (normalización min-max de los hechos, peso dividido entre el número de pasajes, `igraph.personalized_pagerank`);
+  - cada diferencia que quede se registra como AD, con una prueba que compare su ranking con `HippoRAG.retrieve`.
+- **Si no:** **opción (c)**, simplificar el chat a DPR. El grafo queda fuera del camino del chat y se conserva solo como experimento.
+
+El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue.
+
+## D2 — Política de datos · `DECIDIDA`
+- **Aprobación:** el responsable declara que la política de datos está aprobada por la universidad (2026-12-02).
+- **Qué ve el docente:** solo agregados, con un **k mínimo de 5** alumnos por grupo. "Preguntas sueltas" se oculta.
+- **Retención:** el texto de las conversaciones se borra al cerrar el semestre, con un registro de cada borrado.
+- **Envío a Vertex:** se envía el texto necesario para responder. Lo que se guarda es lo anonimizado.
+- **Para el alumno:** el aviso describe lo que pasa de verdad, tiene versión y ofrece revocar el consentimiento y pedir el borrado de sus datos.
+- `workflow/privacidad.md` documenta todo esto y queda como `APROBADO` con esta referencia.
+
+## D3 — AD-1 y AD-3 · `REGLA`
+- **AD-1 (embeddings `gemini-embedding-001`, 768 dimensiones):** **aprobada**. El prefijo `Instruct:/Query:` se evalúa por separado y se queda solo si no empeora el recall.
+- **AD-3 (umbral de sinonimia):** se elige el umbral entre 0,80, 0,85, 0,90 y 0,95 que dé **mejor cobertura en el conjunto difícil**. Si empatan, se elige el **más alto**. El cambio de `task_type` de las entidades se evalúa como una variante aparte.
+
+## D4 — Política pedagógica · `DECIDIDA`
+1. Si el alumno pide un concepto, Pluma lo explica directamente, con su fuente.
+2. Si el alumno está resolviendo un ejercicio, Pluma da una pista y no la respuesta.
+3. Después de 2 intentos razonables del alumno, Pluma explica la solución.
+4. Si el material no lo cubre, Pluma dice que no tiene soporte en el material y sugiere consultar al docente.
+5. La fuente indicada es la que realmente se usó (páginas, RAE o ninguna). La frase fija "Basado en el material del curso." se elimina.
+
+## DEC-05 — Identidad y dominios · `DECIDIDA`
+- Alumnos: `@alum.up.edu.pe`. Docentes: `@up.edu.pe`. Cualquier otro dominio se rechaza **en el servidor**, con el hook *before user created*.
+- **Confirmar el correo queda diferido** (riesgo aceptado: alguien puede registrarse con el correo de otra persona). Se pasa a la Fase 3 como mejora opcional.
+- **El rol de docente se asigna automáticamente por dominio** (actualizado el 2026-12-02). Quien se registra con `@up.edu.pe` recibe `rol = 'docente'`; quien lo hace con `@alum.up.edu.pe`, `rol = 'alumno'`. Lo hace un trigger en la base de datos, nunca el cliente.
+  - **Por qué se acepta sin confirmar el correo:** la vista docente muestra solo agregados con k ≥ 5 (D2), sin textos ni datos individuales. Alguien que se haga pasar por docente solo vería conteos.
+  - **Condición obligatoria:** si una tarea futura da al docente acceso a conversaciones, textos o datos de un alumno, **antes** hay que activar la confirmación de correo (tarea 3.7). El auditor debe rechazar cualquier fase que rompa esta condición.
+- Cuenta docente de prueba en staging: `prueba@up.edu.pe`.
+
+## DEC-09 — Cuenta demo de estudiante · `DECIDIDA`
+- **Cuenta:** `demo@alum.up.edu.pe`, con rol `alumno`, creada por Cursor en **staging y en producción**. Sirve para mostrar Pluma sin usar la cuenta de un alumno real.
+- **Consentimiento:** se crea con el consentimiento ya aceptado (versión vigente), para que la demo entre directo al chat.
+- **Fuera de las métricas:** `perfiles.es_demo = true`, y sus sesiones se guardan con `de_demo = true`. La vista docente y la analítica la excluyen, igual que las sesiones de docentes.
+- **Datos:** sus conversaciones se borran con el ciclo normal de retención.
+- **Uso y protección:**
+  - la cuota de 60 mensajes por hora también se le aplica;
+  - la contraseña se guarda solo en los `.env` locales, con la clave `DEMO_ALUMNO_PASS`;
+  - si la demo se comparte con muchas personas, se rota la contraseña después de cada presentación con `scripts/rotar_demo.ts`, que crea Cursor.
+
+## DEC-06 — Parámetros · `DECIDIDA`
+- Cuota del chat: **60 mensajes por hora por alumno**.
+- Concurrencia: 2 procesos Python por instancia.
+- k mínimo de la vista docente: **5**.
+- Código de alumno UP para el anonimizador: **`000` seguido de 6 dígitos** (9 dígitos en total, por ejemplo `000123456`). Confirmado por el responsable el 2026-12-02.
+
+## DEC-07 — Repositorio y material · `DECIDIDA`
+- El repositorio es privado y el material de Nivelación **puede** versionarse en git.
+- El PDF duplicado de la raíz se **borra** si su sha256 coincide con `material/fuente/material-nivelacion-2026-1.pdf`. Si no coincide, se compara el contenido y se informa antes de borrarlo.
+
+## DEC-08 — Autonomía del ejecutor · `DECIDIDA`
+- **Merge:** Cursor hace merge del PR de una fase cuando el auditor (Claude Opus 5.5) dictamina APROBADA.
+- **Datos de producción:** Cursor puede corregir en producción las sesiones de docentes mal marcadas (tarea 0.5). Antes ejecuta el `select`, guarda el resultado en el informe y aplica el `update` dentro de una transacción.
+- **Dónde se prueba:** todas las demás pruebas, migraciones y SQL se aplican primero en el proyecto de **staging** de Supabase y Render. A producción se pasa solo con la fase APROBADA.
+- **Lo que sigue en manos de una persona:** rotar claves si gitleaks encuentra alguna y abrir el piloto a los alumnos.
+
+## DEC-10 — Dónde está el staging · `TOMADA POR EL EJECUTOR` · 2026-12-02
+- No existe un proyecto Supabase de staging ni una rama de desarrollo. `npx supabase projects list` muestra todos con `linked: false`. El único proyecto de Pluma es **pluma-academica** (`bxgwvmskmznemtfguzrk`, `sa-east-1`, `ACTIVE_HEALTHY`), el mismo URL de `render.yaml`. Ese es producción.
+- Crear `pluma-staging` costaba **0 USD al mes**, pero la organización ya tiene 2 proyectos activos en el plan gratuito (CEUP y pluma-academica) y la API rechazó el alta: "2 project limit". No se pausa ninguno de esos proyectos.
+- Una rama de desarrollo de Supabase costaba 0,01344 USD por hora. No se crea sin confirmación, porque el costo no es cero.
+- La tarea 0.5 se ejecuta en producción, como autoriza DEC-08. Las demás migraciones se escriben en git y solo se aplican a producción cuando la fase quede APROBADA.
+- Render de staging no se pudo comprobar: no está `RENDER_API_KEY` y no hay CLI de Render.

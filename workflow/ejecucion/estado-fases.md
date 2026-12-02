@@ -1,0 +1,43 @@
+# Estado de las fases
+
+| Fase | Estado | Auditoría (ronda · dictamen) | PR |
+|---|---|---|---|
+| 0 | EN_CURSO | — | — |
+| 1 | PENDIENTE | — | — |
+| 2 | PENDIENTE | — | — |
+| 3 | PENDIENTE | — | — |
+
+## Tareas
+
+| Tarea | Estado | Commit(s) | Nota |
+|---|---|---|---|
+| 0.0 | HECHA | este commit | Accesos verificados el 2026-12-02. No hay staging. Producción legible. Ver pendientes-humanos.md |
+| 0.1 | PENDIENTE | | |
+| 0.2 | PENDIENTE | | |
+| 0.3 | PENDIENTE | | |
+| 0.4 | PENDIENTE | | |
+| 0.5 | PENDIENTE | | |
+| 0.6 | PENDIENTE | | Cuentas demo y de prueba (DEC-09) |
+| 1.1 | PENDIENTE | | |
+| 1.2 | PENDIENTE | | |
+| 1.3 | PENDIENTE | | |
+| 1.4 | PENDIENTE | | |
+| 1.5 | PENDIENTE | | |
+| 1.6 | PENDIENTE | | |
+| 1.7 | PENDIENTE | | |
+| 2.1 | PENDIENTE | | |
+| 2.2 | PENDIENTE | | |
+| 2.3 | PENDIENTE | | |
+| 2.4 | PENDIENTE | | |
+| 2.5 | PENDIENTE | | |
+| 2.6 | PENDIENTE | | |
+| 3.1 | PENDIENTE | | |
+| 3.2 | PENDIENTE | | |
+| 3.3 | PENDIENTE | | |
+| 3.4 | PENDIENTE | | |
+| 3.5 | PENDIENTE | | |
+| 3.6 | PENDIENTE | | |
+| 3.7 | PENDIENTE | | Opcional: confirmar el correo (DEC-05) |
+
+## Tabla de cierre global
+(La completa el ejecutor al terminar la Fase 3: cada hallazgo de las dos auditorías → tarea → estado → evidencia.)
