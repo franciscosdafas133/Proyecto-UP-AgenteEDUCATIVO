@@ -53,8 +53,9 @@ def access_token() -> str:
     global _gcloud_cache
     if _gcloud_cache and _gcloud_cache[1] > time.time():
         return _gcloud_cache[0]
+    gcloud = "gcloud.cmd" if os.name == "nt" else "gcloud"
     tok = subprocess.check_output(
-        ["gcloud", "auth", "application-default", "print-access-token"], text=True
+        [gcloud, "auth", "application-default", "print-access-token"], text=True
     ).strip()
     _gcloud_cache = (tok, time.time() + 30 * 60)
     return tok

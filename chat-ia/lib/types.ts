@@ -12,6 +12,7 @@ export interface Conversation {
   title: string;
   messages: Message[];
   updatedAt: number;
+  sesionId?: string;
 }
 
 export const uid = () =>

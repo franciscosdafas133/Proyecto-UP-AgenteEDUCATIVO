@@ -12,6 +12,10 @@ WORKDIR /app/chat-ia
 COPY chat-ia/package.json chat-ia/package-lock.json ./
 RUN npm ci
 COPY chat-ia/ ./
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 RUN npm run build
 
 # Recuperador, scripts e índice ya construido (van dentro de la imagen).

@@ -13,10 +13,10 @@ const SUGGESTIONS = [
   "¿Qué es una oración simple?",
   "¿Cuándo llevan tilde las palabras agudas?",
   "Revisa esta oración: Los libros de Vargas Llosa, son muy buenos.",
-  "¿Qué dice el material sobre la mitosis?",
+  "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
 ];
 
-export default function Chat() {
+export default function Chat({ docente = false }: { docente?: boolean }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export default function Chat() {
     }));
 
   /* ---------- Llamada al backend con streaming ---------- */
-  const streamReply = async (convId: string, history: Message[]) => {
+  const streamReply = async (convId: string, history: Message[], sesionId?: string) => {
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({ ...c, messages: [...history, assistant], updatedAt: Date.now() }));
     setStreamingId(assistant.id);
@@ -95,9 +95,12 @@ export default function Chat() {
         signal: controller.signal,
         body: JSON.stringify({
           messages: history.map(({ role, content }) => ({ role, content })),
+          sesionId,
         }),
       });
       if (!res.ok || !res.body) throw new Error((await res.text()) || `Error ${res.status}`);
+      const nuevaSesion = res.headers.get("x-sesion-id");
+      if (nuevaSesion) updateConv(convId, (c) => ({ ...c, sesionId: nuevaSesion }));
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -140,14 +143,14 @@ export default function Chat() {
     } else {
       history = [...active.messages, userMsg];
     }
-    streamReply(convId!, history);
+    streamReply(convId!, history, active?.sesionId);
   };
 
   const regenerate = () => {
     if (!active) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
-    if (msgs.length) streamReply(active.id, msgs);
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId);
   };
 
   const stop = () => abortRef.current?.abort();
@@ -200,6 +203,12 @@ export default function Chat() {
             <MenuIcon className="h-5 w-5" />
           </button>
           <h1 className="truncate font-semibold">{active?.title ?? "Pluma Académica"}</h1>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            {docente && <a href="/docente" className="text-indigo-600">Docente</a>}
+            <form action="/auth/salir" method="post">
+              <button className="text-zinc-500">Salir</button>
+            </form>
+          </div>
         </header>
 
         <div ref={scrollRef} onScroll={onScroll} className="scroll-thin flex-1 overflow-y-auto">
