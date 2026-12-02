@@ -1,104 +1,155 @@
 {
+  "umbral_f1": 0.5,
   "items": {
     "L01": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.7568,
+      "juez": null
     },
     "L02": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.5882,
+      "juez": null
     },
     "L03": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.5882,
+      "juez": null
     },
     "L04": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": false,
+      "f1": 0.1905,
+      "juez": null
     },
     "L05": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "f1": 0.8,
+      "juez": null
     },
     "L06": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.4667,
+      "juez": null
     },
     "L07": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.3,
+      "juez": null
     },
     "L08": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": false,
+      "f1": 0.4444,
+      "juez": null
     },
     "L09": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "f1": 1.0,
+      "juez": null
     },
     "L10": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.9091,
+      "juez": null
     },
     "L11": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.4545,
+      "juez": null
     },
     "L12": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.5455,
+      "juez": null
     },
     "L13": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.4444,
+      "juez": null
     },
     "L14": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.0769,
+      "juez": null
     },
     "L15": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.5,
+      "juez": null
     },
     "L16": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.6923,
+      "juez": null
     },
     "L17": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "f1": 1.0,
+      "juez": null
     },
     "L18": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.5714,
+      "juez": null
     },
     "L19": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.0,
+      "juez": null
     },
     "L20": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "f1": 0.6667,
+      "juez": null
     },
     "L21": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.087,
+      "juez": null
     },
     "L22": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.4348,
+      "juez": null
     },
     "L23": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.4,
+      "juez": null
     },
     "L24": {
       "sin_soporte": true,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.0,
+      "juez": null
     },
     "L25": {
       "sin_soporte": true,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.0,
+      "juez": null
     }
   }
 }
