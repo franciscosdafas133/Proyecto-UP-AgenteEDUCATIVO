@@ -6,7 +6,9 @@ function mensajeValido(m: unknown): m is Message {
   return typeof fila.id === "string"
     && (fila.role === "user" || fila.role === "assistant")
     && typeof fila.content === "string"
-    && typeof fila.createdAt === "number";
+    && typeof fila.createdAt === "number"
+    && (fila.interrumpido === undefined || typeof fila.interrumpido === "boolean")
+    && (fila.turnoId === undefined || typeof fila.turnoId === "string");
 }
 
 export function leerConversaciones(raw: string): Conversation[] {
@@ -19,6 +21,7 @@ export function leerConversaciones(raw: string): Conversation[] {
       return typeof fila.id === "string"
         && typeof fila.title === "string"
         && typeof fila.updatedAt === "number"
+        && (fila.sesionId === undefined || typeof fila.sesionId === "string")
         && Array.isArray(fila.messages)
         && fila.messages.every(mensajeValido);
     });

@@ -22,7 +22,14 @@ describe("ejecutarPython", () => {
     process.env.PLUMA_PLAZO_MS = "400";
     const inicio = Date.now();
     const salida = await ejecutarPython(script, "", new AbortController().signal);
+    delete process.env.PLUMA_PLAZO_MS;
     expect(Date.now() - inicio).toBeLessThan(5000);
     expect(salida.code).not.toBe(0);
+  });
+
+  it("no tumba Node si la señal ya está abortada", async () => {
+    const salida = await ejecutarPython("no-importa.py", "x".repeat(1024 * 1024), AbortSignal.abort());
+    expect(salida.errorArranque).toBe("abortado");
+    expect(salida.code).toBeNull();
   });
 });

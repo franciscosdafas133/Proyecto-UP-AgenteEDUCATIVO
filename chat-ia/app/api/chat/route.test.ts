@@ -27,7 +27,14 @@ function cadena(alLeer: unknown, alEsperar: unknown = { data: [], error: null })
     order: () => nodo,
     limit: () => nodo,
     maybeSingle: async () => alLeer,
-    insert: async () => ({ error: null }),
+    insert: () => {
+      const resultado = Promise.resolve({ data: { id: "turno-1" }, error: null });
+      return Object.assign(resultado, {
+        select: () => ({
+          maybeSingle: async () => ({ data: { id: "turno-1" }, error: null }),
+        }),
+      });
+    },
     then: (ok: (valor: unknown) => unknown, mal?: (error: unknown) => unknown) =>
       Promise.resolve(alEsperar).then(ok, mal),
   };

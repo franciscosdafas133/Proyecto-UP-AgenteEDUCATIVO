@@ -42,6 +42,10 @@ const casos: Array<[string, string]> = [
   ["código 12345678", "código [codigo]"],
   ["Mi número fijo es (01) 234-5678", "Mi número [telefono]"],
   ["1941234567", "1941234567"],
+  ["Soy María del Pilar Rojas", "Soy [nombre]"],
+  ["SOY ELENA RÍOS", "SOY [nombre]"],
+  ["documento N.º 12.345.678", "[dni]"],
+  ["código: 12345678", "código: [codigo]"],
 ];
 
 describe("anonimizar", () => {

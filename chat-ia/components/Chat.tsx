@@ -102,9 +102,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: [{ role: "user", content: history.filter((m) => m.role === "user" && !m.interrumpido).at(-1)?.content ?? "" }],
+          messages: [{ role: "user", content: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.content ?? "" }],
           sesionId,
           regenerar,
+          turnoId: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.turnoId,
         }),
       });
       if (!res.ok || !res.body) {
@@ -112,7 +113,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         throw new Error("No se pudo obtener respuesta");
       }
       const nuevaSesion = res.headers.get("x-sesion-id");
-      if (nuevaSesion) updateConv(convId, (c) => ({ ...c, sesionId: nuevaSesion }));
+      const turnoId = res.headers.get("x-turno-id");
+      const preguntaId = history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.id;
+      if (nuevaSesion || turnoId) {
+        updateConv(convId, (c) => ({
+          ...c,
+          sesionId: nuevaSesion ?? c.sesionId,
+          messages: c.messages.map((m) => (turnoId && m.id === preguntaId ? { ...m, turnoId } : m)),
+        }));
+      }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -232,7 +241,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <button
               className="text-zinc-500"
               onClick={() => {
-                localStorage.removeItem(storageKey);
+                try {
+                  localStorage.removeItem(storageKey);
+                } catch {
+                  /* el navegador puede negar el almacén */
+                }
                 const form = document.createElement("form");
                 form.method = "post";
                 form.action = "/auth/salir";

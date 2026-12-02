@@ -1,8 +1,9 @@
 import path from "node:path";
-import { anonimizar } from "@/lib/anonimizar";
+import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
+import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
 
@@ -87,17 +88,19 @@ export async function POST(req: Request) {
 
     const { data: previos, error: errorPrevios } = await supabase
       .from("turnos")
-      .select("rol, texto_anonimizado")
+      .select("id, rol, texto_anonimizado")
       .eq("sesion_id", sesionId)
       .order("creado", { ascending: false })
       .limit(19);
     if (errorPrevios) console.error("chat historial", errorPrevios.code);
     const ultimo = validado.messages.at(-1)!;
-    const regenerar = validado.regenerar;
-    const historial: MensajeValido[] = armarHistorial(previos ?? [], ultimo.content, regenerar);
-    if (regenerar && (historial.at(-1)?.role !== "user" || historial.at(-1)?.content !== anonimizar(ultimo.content))) {
+    const guardados = previos ?? [];
+    const ultimoUsuario = guardados.find((fila) => fila.rol === "user");
+    const reutiliza = Boolean(validado.turnoId && ultimoUsuario?.id === validado.turnoId);
+    if ((validado.regenerar || validado.turnoId) && !reutiliza) {
       return new Response("No hay una respuesta que regenerar", { status: 400 });
     }
+    const historial: MensajeValido[] = armarHistorial(guardados, ultimo.content, reutiliza);
 
     const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
     if (errorReserva) {
@@ -107,17 +110,23 @@ export async function POST(req: Request) {
     if (reservado !== true) return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
 
     const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
-    if (errorPrueba) console.error("chat leer_prueba", errorPrueba.code);
+    if (errorPrueba) {
+      console.error("chat leer_prueba", errorPrueba.code);
+      return new Response("No se pudo abrir el chat", { status: 500 });
+    }
 
-    return await responder(historial, req.signal, sesionId, estadoDe(prueba), async (respuesta) => {
-      if (!regenerar) {
-        const usuario = await escritura.from("turnos").insert({
-          sesion_id: sesionId,
-          rol: "user",
-          texto_anonimizado: anonimizar(ultimo.content),
-        });
-        if (usuario.error) console.error("chat turno alumno", usuario.error.code);
-      }
+    const cabecerasExtra: Record<string, string> = {};
+    if (!reutiliza) {
+      const usuario = await escritura.from("turnos").insert({
+        sesion_id: sesionId,
+        rol: "user",
+        texto_anonimizado: anonimizar(ultimo.content),
+      }).select("id").maybeSingle();
+      if (usuario.error) console.error("chat turno alumno", usuario.error.code);
+      if (usuario.data?.id) cabecerasExtra["x-turno-id"] = usuario.data.id;
+    }
+    const entregar = usarServidor() ? responderServidor : responder;
+    return await entregar(historial, req.signal, sesionId, reutiliza ? null : estadoDe(prueba), cabecerasExtra, async (respuesta) => {
       const asistente = await escritura.from("turnos").insert({
         sesion_id: sesionId,
         rol: "assistant",
@@ -126,10 +135,10 @@ export async function POST(req: Request) {
         latencia_ms: respuesta.latencia_ms ?? null,
       });
       if (asistente.error) console.error("chat turno pluma", asistente.error.code);
-      if (respuesta.prueba) {
+      if (!reutiliza && respuesta.prueba) {
         const guardada = await supabase.rpc("guardar_prueba", {
           p_sesion: sesionId,
-          p_estado: respuesta.prueba,
+          p_estado: anonimizarDatos(respuesta.prueba),
           p_version: versionDe(prueba),
         });
         if (guardada.error) {
@@ -148,6 +157,7 @@ async function responder(
   signal: AbortSignal,
   sesionId: string,
   prueba: unknown,
+  cabecerasExtra: Record<string, string>,
   guardar: (respuesta: Respuesta) => Promise<void>,
 ) {
   const salida = await ejecutarPython(RESPONDER, JSON.stringify({ messages, prueba: prueba ?? null }), signal);
@@ -167,19 +177,59 @@ async function responder(
   const texto = data.texto ?? "";
   if (!texto.trim()) return new Response(mensajeAlumno(salida.code), { status: 500 });
   await guardar(data);
-  const encoder = new TextEncoder();
-  const tokens = (data.texto ?? "").match(/\S+\s*|\s+/g) ?? [data.texto ?? ""];
+  return emitir(data.texto ?? texto, sesionId, cabecerasExtra);
+}
+
+async function responderServidor(
+  messages: MensajeValido[],
+  signal: AbortSignal,
+  sesionId: string,
+  prueba: unknown,
+  cabecerasExtra: Record<string, string>,
+  guardar: (respuesta: Respuesta) => Promise<void>,
+) {
+  let flujo: Awaited<ReturnType<typeof abrirFlujo>>;
+  try {
+    flujo = await abrirFlujo(JSON.stringify({ messages, prueba: prueba ?? null }), signal);
+  } catch {
+    console.error("chat servidor");
+    return new Response(mensajeAlumno(null), { status: 500 });
+  }
+  if (signal.aborted) return new Response(null, { status: 499 });
   const stream = new ReadableStream({
     async start(controller) {
-      for (const token of tokens) {
-        if (signal.aborted) break;
-        controller.enqueue(encoder.encode(token));
-        await new Promise((r) => setTimeout(r, 12));
+      const lector = flujo.cuerpo.getReader();
+      const decoder = new TextDecoder();
+      let recibido = "";
+      try {
+        while (!signal.aborted) {
+          const { done, value } = await lector.read();
+          if (done) break;
+          recibido += decoder.decode(value, { stream: true });
+          controller.enqueue(value);
+        }
+        const data = await flujo.fin;
+        if (!signal.aborted && (data.texto ?? "").trim()) await guardar(data);
+        const extra = (data.texto ?? "").slice(recibido.length);
+        if (extra) controller.enqueue(new TextEncoder().encode(extra));
+        controller.close();
+      } catch {
+        console.error("chat flujo");
+        controller.error("corte");
       }
-      controller.close();
     },
   });
-  return new Response(stream, { headers: { ...textHeaders, "x-sesion-id": sesionId } });
+  return new Response(stream, { headers: { ...textHeaders, "x-sesion-id": sesionId, ...cabecerasExtra } });
+}
+
+function emitir(texto: string, sesionId: string, cabecerasExtra: Record<string, string>) {
+  const encoder = new TextEncoder();
+  return new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(texto));
+      controller.close();
+    },
+  }), { headers: { ...textHeaders, "x-sesion-id": sesionId, ...cabecerasExtra } });
 }
 
 function estadoDe(prueba: unknown): unknown {

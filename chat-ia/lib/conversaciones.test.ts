@@ -18,4 +18,13 @@ describe("leerConversaciones", () => {
     const rota = { ...sana, messages: [{ role: "user", content: "hola", createdAt: 1 }] };
     expect(leerConversaciones(JSON.stringify([rota]))).toEqual([]);
   });
+
+  it("descarta interrumpido de texto y una sesión que no es texto", () => {
+    const rara = {
+      ...sana,
+      sesionId: { fake: true },
+      messages: [{ ...sana.messages[0], interrumpido: "false" }],
+    };
+    expect(leerConversaciones(JSON.stringify([sana, rara])).map((c) => c.id)).toEqual(["c1"]);
+  });
 });

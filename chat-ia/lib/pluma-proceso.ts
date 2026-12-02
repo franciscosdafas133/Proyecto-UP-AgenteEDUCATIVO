@@ -28,6 +28,9 @@ export type SalidaPython = {
 };
 
 export function ejecutarPython(script: string, entrada: string, signal: AbortSignal): Promise<SalidaPython> {
+  if (signal.aborted) {
+    return Promise.resolve({ code: null, stdout: "", stderr: "", errorArranque: "abortado" });
+  }
   const python = process.env.PLUMA_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
   return new Promise((resolve) => {
     let child: ChildProcess;
@@ -53,6 +56,7 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       resolve({ code, stdout, stderr, errorArranque });
     };
     const alAbortar = () => {
+      child.stdin?.destroy();
       child.kill("SIGKILL");
     };
     const timer = setTimeout(() => {
@@ -68,10 +72,15 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       if (queda > 0) stderr += chunk.toString().slice(0, queda);
     });
     signal.addEventListener("abort", alAbortar);
-    if (signal.aborted) child.kill("SIGKILL");
+    child.stdin?.on("error", () => {});
+    if (signal.aborted) {
+      child.stdin?.destroy();
+      child.kill("SIGKILL");
+    } else {
+      child.stdin?.write(entrada);
+      child.stdin?.end();
+    }
     child.on("close", (code) => finish(code));
-    child.stdin?.write(entrada);
-    child.stdin?.end();
   });
 }
 

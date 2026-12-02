@@ -6,6 +6,7 @@ export interface Message {
   content: string;
   createdAt: number;
   interrumpido?: boolean;
+  turnoId?: string;
 }
 
 export interface Conversation {
