@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PATH = ROOT / "extraido" / "grafo-completo.json"
+PATH = ROOT / "extraido" / "grafo-umbral-095.json"
 
 
 def main() -> None:
     graph = json.loads(PATH.read_text(encoding="utf-8"))
     assert graph["directed"] is False
-    assert graph["synonymy_threshold"] == 0.8
+    assert graph["synonymy_threshold"] == 0.95
     assert graph["llm_model"].strip() and graph["embedding_model"].strip()
     kinds = {e["kind"] for e in graph["edges"]}
     assert kinds == {"relation", "context", "synonymy"}

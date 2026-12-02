@@ -115,7 +115,10 @@ def main() -> None:
             time.sleep(0.4)
     payload = {"model": MODEL, "passage": {}, "entity": {}, "fact": {}}
     for (kind, key), vec in done.items():
-        payload[kind][key] = vec
+        norma = sum(float(x) * float(x) for x in vec) ** 0.5 or 1.0
+        payload[kind][key] = [float(x) / norma for x in vec]
+    for kind in ("passage", "entity", "fact"):
+        payload[kind] = {key: payload[kind][key] for key in sorted(payload[kind])}
     OUT.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     print(f"pasajes {len(payload['passage'])} frases {len(payload['entity'])} triples {len(payload['fact'])}")
 

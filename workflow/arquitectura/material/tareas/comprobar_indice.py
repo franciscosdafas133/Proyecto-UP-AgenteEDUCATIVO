@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""El grafo reconstruido no cambia de una corrida a la otra. Los pronombres de la lección se quedan."""
+
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from entidades import conservar
+from run_indexacion import reconstruir
+
+
+def main() -> None:
+    assert conservar("él")
+    assert conservar("yo")
+    assert conservar("que")
+    assert not conservar("a")
+    uno = Path(tempfile.mkdtemp()) / "grafo.json"
+    dos = Path(tempfile.mkdtemp()) / "grafo.json"
+    assert reconstruir(uno, 0.95) == reconstruir(dos, 0.95)
+    assert uno.read_bytes() == dos.read_bytes()
+    print(f"hash estable {uno.stat().st_size} bytes")
+
+
+if __name__ == "__main__":
+    main()
