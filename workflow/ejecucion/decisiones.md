@@ -15,9 +15,9 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 ## D2 — Política de datos · `DECIDIDA`
 - **Aprobación:** el responsable declara que la política de datos está aprobada por la universidad (2026-12-02).
 - **Qué ve el docente:** solo agregados, con un **k mínimo de 5** alumnos por grupo. "Preguntas sueltas" se oculta.
-- **Retención:** no hay borrado automático al cerrar el semestre. Lo decidió el responsable el 2026-12-02 (DEC-13). El alumno sí puede borrar sus propios datos.
+- **Retención:** no hay borrado automático al cerrar el semestre (DEC-13). El alumno tampoco puede borrar sus datos (DEC-14).
 - **Envío a Vertex:** se envía el texto necesario para responder. Lo que se guarda es lo anonimizado.
-- **Para el alumno:** el aviso describe lo que pasa de verdad, tiene versión y ofrece revocar el consentimiento y pedir el borrado de sus datos.
+- **Para el alumno:** el aviso describe lo que pasa de verdad y tiene versión. «No acepto» cierra la sesión. No hay opción de borrar los datos.
 - `workflow/privacidad.md` documenta todo esto y queda como `APROBADO` con esta referencia.
 
 ## D3 — AD-1 y AD-3 · `REGLA`
