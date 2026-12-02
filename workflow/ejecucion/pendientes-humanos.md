@@ -1,5 +1,12 @@
 # Pendientes humanos
 
+## Tras aprobar la fase 0 (2026-12-02, auditoría 3)
+
+La fase quedó **APROBADA CON PENDIENTES HUMANOS**. No hay otro bloqueo de código.
+
+- **H-07b**, lo hace el ejecutor justo después del merge: pasar `srv-dc7oa2t9fdbs73bqrob0` a la rama `main`, desplegar el SHA de ese merge, crear el cron `pluma-etiquetar` y anotar rama, SHA en vivo, `GET /` → 200 e id del cron. Hasta esa evidencia, la tarea 0.4 sigue `BLOQUEADA_HUMANO` y la Fase 1 no se cierra.
+- No impiden seguir con la Fase 1: **H-01b** (admin de GitHub, tarea 1.7), **H-05b** (reautenticar gcloud) y **H-06b** (Docker, tarea 1.6).
+
 **Actualización del 2026-12-02:** el responsable declara que Cursor tiene acceso a todo: GitHub, Supabase (staging y producción), GCP, Docker, Render y los archivos `.env`.
 Por eso los antiguos pendientes H-01 a H-09 y H-11 a H-13 ya no los hace una persona: los hace o verifica Cursor (tareas 0.0 y 0.6). Una persona interviene solo en lo que figura abajo.
 
