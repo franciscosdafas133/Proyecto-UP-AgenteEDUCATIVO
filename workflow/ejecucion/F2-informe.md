@@ -1,5 +1,5 @@
 ﻿# Fase 2 — Informe del ejecutor (ronda 4)
-Rama: fase-2 · Commit final: (pendiente) · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
+Rama: fase-2 · Commit final: bda2442 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
 
 ## Resumen
 Se corrigió `es_seguimiento` (`explícame`, `¿Y…?`), con prueba `comprobar_hilo.py` que exige el pasaje de soporte en E21–E25. La conducta se midió otra vez por `redactar` con juez informado (conversación + soporte esperado) y prompt viejo = `PLUMA` de `main`: **nueva 10/10 · vieja 7/10**. Parser único de `[P1, P3]`. UMBRAL_SOPORTE y DEC-25 quedan como PROPUESTA (H-16). 2.5 PARCIAL / bloqueado por decisión humana.
