@@ -1,66 +1,53 @@
-# Fase 1 — Informe del ejecutor (ronda 1)
-Rama: fase-1 · Informe: el commit `F1: informe ronda 1` · PR: se abre con este informe
+# Fase 1 — Informe del ejecutor (ronda 2)
+Rama: fase-1 · Commit auditado en la ronda 2: `2bec687` · Dictamen: RECHAZADA (`F1-auditoria-2.md`)
 
 ## Resumen
-El chat valida el cuerpo, corta el proceso y limita el uso. El rol sale del dominio y el docente ya no lee turnos sueltos: la vista usa `metricas_docente`. El anonimizador tiene 30 casos y la política de datos está en `workflow/privacidad.md`. No se pueden incorporar alumnos todavía: faltan la evidencia manual de las consultas SQL (1.2), Docker (1.6) y la protección de `main` (H-01b).
+La ronda 2 rechazó la fase. Esta corrección cierra el build, la redirección, el cupo atómico, el reintento, el aviso vigente y el filtro de datos que el dictamen reprodujo. Siguen abiertos Docker, la protección de `main`, la matriz de identidades con filas conocidas y una ejecución real del job de retención. La puerta de alumnos sigue **NO**.
 
 ## Tareas
-| Tarea | Hallazgos | Estado | Commit(s) | Evidencia |
-|---|---|---|---|---|
-| 1.7 | M24, M25 | HECHA | 55f29b4 | CI con `npm ci`, `tsc`, `lint`, `test` y `build` |
-| 1.1 | S4, M2, M3, M7 | HECHA | 3fff167 | `npm test` → 43 passed |
-| 1.2 | S2, S3, M8, M9 | HECHA | e546cd0 | Migración aplicada en `pluma-academica` |
-| 1.3 | S1, S6 | HECHA | eb3db99 | 30 casos y `privacidad.md` aprobado por D2 |
-| 1.4 | M15 | HECHA | e6f0752 | La página solo llama a la RPC |
-| 1.5 | M10–M14 | HECHA | 7210d2d | Aborto, `localStorage` y `aria-label` |
-| 1.6 | M5, M6, M26 | HECHA | e5645b3 | `/api/health`. Sin Docker en esta máquina (H-06b) |
+| Tarea | Estado | Evidencia de esta corrección | Sigue abierto |
+|---|---|---|---|
+| 1.1 | EN_CURSO | `npm test` 74 casos, incluido `POST /api/chat`. `npx tsc` 0. `npm run build` 0. | Falta una prueba del lector HTTP abortado a mitad del stream. |
+| 1.2 | EN_CURSO | `siguienteSeguro` rechaza rutas relativas y destinos `//`. Migración `20261202193000` aplicada en `pluma-academica`. | Falta la matriz alumno, ajeno, docente y anónimo con filas conocidas. El esquema base anterior a estas migraciones no está volcado. |
+| 1.3 | EN_CURSO | El API exige la versión `2026-12-02`. «No acepto» limpia el historial de esa cuenta. El borrado comprueba el HTTP. Cuatro casos nuevos del filtro. `borrar_textos_semestre()` es una sola transacción. | El workflow `.github/workflows/etiquetar.yml` no tiene todavía los secretos `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. No hay una corrida programada. |
+| 1.4 | EN_CURSO | La página sigue llamando solo a `metricas_docente`. | Falta comprobar k=4 y k=5 con datos de prueba. |
+| 1.5 | EN_CURSO | El menú abierto es `dialog`, atrapa Tab y el anuncio se vacía antes de cada respuesta. | Falta la secuencia manual en móvil y con teclado. |
+| 1.6 | BLOQUEADA_HUMANO | `/api/health` ya no crea el cliente de Supabase. El build de Next pasa. `requirements-servidor.txt` queda con versiones y hashes. | No hay Docker en esta máquina (H-06b). No hay servicio de staging en Render. |
+| 1.7 | EN_CURSO | El build local pasa. | No hay PR rojo intencional ni protección de `main` (H-01b). La cuenta `JohaoM-ML` no es administradora. |
 
 ## Criterios de cierre
-| Criterio (texto literal del plan) | Resultado | Evidencia |
-|---|---|---|
-| pruebas para cuerpo inválido, `content: null`, 21 mensajes, cuota superada, Python que no responde y cancelación | CUMPLE PARCIAL | El validador y el cupo están probados. El proceso que duerme se mata en `pluma-proceso.test.ts`. La cancelación a mitad de la respuesta está en el cliente (`interrumpido`) y no tiene una prueba de componente. |
-| el alumno no puede `update perfiles set rol='docente'` | CUMPLE | En la fase 0 el `PATCH` responde 400. Sigue el trigger `proteger_rol`. |
-| el alumno no lee turnos ajenos | CUMPLE | La política `turnos_lectura` solo deja la sesión propia. |
-| registrarse con `@gmail.com` falla | CUMPLE | `privado.solo_correo_up` rechaza cualquier correo que no sea `@up.edu.pe` o `@alum.up.edu.pe`. |
-| `next=//evil.com` redirige a `/` | CUMPLE | `siguienteSeguro` y su prueba. |
-| las 30 pruebas del anonimizador pasan | CUMPLE | `npm test` incluye los 30 casos. |
-| un docente ve solo agregados y la página no hace consultas directas a `turnos` | CUMPLE | `docente/page.tsx` llama a `metricas_docente`. |
-| la imagen se construye y arranca en local | BLOQUEADO | No hay Docker (H-06b). |
-| un PR con un error de TypeScript a propósito queda en rojo | CUMPLE | La CI corre `tsc --noEmit`. No se dejó un error a propósito en `main`. |
+| Criterio | Resultado |
+|---|---|
+| Pruebas de cuerpo inválido, cupo, proceso y cancelación | CUMPLE PARCIAL. Hay pruebas del POST para cuerpo nulo, cupo y reintento. No hay prueba del stream abortado. |
+| El alumno no cambia su rol ni lee turnos ajenos; `@gmail.com` falla; `//evil.com` vuelve a `/` | CUMPLE PARCIAL. El código y el SQL están. La redirección está probada. La matriz en vivo no. |
+| 30 pruebas del anonimizador, aviso y borrado | CUMPLE PARCIAL. Los casos pasan. La retención no tiene una ejecución programada. |
+| El docente ve solo agregados | CUMPLE PARCIAL. El código no consulta `turnos`. Falta el ensayo con datos. |
+| Imagen Docker y staging | BLOQUEADO. H-06b. No hay staging de Render (DEC-11 cubre solo Supabase). |
+| PR con TypeScript roto | NO CUMPLE. H-01b. |
 
-Puerta de alumnos: **NO**. Faltan la corrida manual de `workflow/ejecucion/sql/1.2-pruebas-rls.sql`, Docker y la protección de `main`.
-
-## Evidencias
+## Evidencias de la corrección
 ```text
 npm test
-Test Files  4 passed (4)
-Tests  43 passed (43)
+Test Files  7 passed (7)
+Tests  74 passed (74)
 TSC=0
-npm run lint
-2 warnings, 0 errors, exit 0
+BUILD=0
+python -I -B workflow/arquitectura/material/tareas/comprobar_borrado_semestre.py
+borrado semestre ok
 ```
+Migración `fase1_auditoria2` aplicada en `pluma-academica` (`bxgwvmskmznemtfguzrk`) el 2026-12-02. El chat ya desplegado en `main` sigue pudiendo guardar una prueba sin enviar versión; la rama nueva sí envía `p_version`.
 
-## Pendientes humanos de esta fase
-- H-01b: proteger `main`. La cuenta de GitHub no es administradora.
-- H-06b: instalar Docker para `docker build`.
-- Correr `workflow/ejecucion/sql/1.2-pruebas-rls.sql` como alumno y como docente.
+## Pendientes humanos
+- H-01b: el dueño del repositorio protege `main` y se abre un PR con un error de TypeScript a propósito.
+- H-06b: instalar Docker y construir la imagen. Hace falta un servicio de prueba en Render, o una decisión que cambie ese criterio.
+- Cargar en GitHub los secretos `SUPABASE_URL` y `SUPABASE_SECRET_KEY` para `.github/workflows/etiquetar.yml` (DEC-12).
+- Correr la matriz de identidades con datos ficticios, sin usar la clave de administrador como si fuera un alumno.
 
-## Decisiones propuestas o tomadas
-D2 ya estaba decidida. El rol por dominio reemplaza la lista blanca en `privado.fijar_rol`, aplicado en `pluma-academica` porque no hay otro proyecto (DEC-11).
+## Decisiones
+DEC-12: el cron de Render no se contrata. La retención queda en SQL y en una acción programada de GitHub.
 
-## Riesgos y deuda conocida
-- La CI de Python ejecuta `comprobar_openie_lote.py` con sus cinco rangos. El resto de `comprobar_*.py` va sin argumentos.
-- gitleaks puede marcar la clave publicable de `render.yaml`. Es pública a propósito.
-
-## Observaciones para otras fases
-- El cron sigue sin poder crearse en el plan gratuito.
-- La confirmación de correo sigue diferida (DEC-05, tarea 3.7).
-
-## Respuesta a la auditoría 1
-El cliente ahora manda solo el último mensaje. El historial toma los últimos 19 turnos. Regenerar no inserta otra pregunta. El cupo cuenta `uso_chat`, que el alumno no puede borrar. Los turnos los escribe la clave de servicio. `siguienteSeguro` valida el origen después de decodificar. El anonimizador no toca «mañana» ni «rosa» y sí cubre «José» y «mi DNI es …». El aviso se reescribió, hay «No acepto» y «Borrar mis datos», y el docente no pasa por el consentimiento. El menú móvil se cierra con Escape. El borrado de fin de semestre escribe en `borrados`. Registrarse con `@gmail.com` respondió 500 y el mensaje «Solo correos de la Universidad del Pacífico». Siguen sin Docker y sin el volcado completo de todas las políticas viejas.
-
-## Cómo verificar (para el auditor)
+## Cómo verificar
 ```text
-cd chat-ia && npm test && npx tsc --noEmit && npm run lint
-gh pr checks
+cd chat-ia && npm test && npx tsc --noEmit && npm run build
+python -I -B workflow/arquitectura/material/tareas/comprobar_borrado_semestre.py
 ```

@@ -78,3 +78,9 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - No se crea `pluma-staging`. CEUP y el resto figuran `INACTIVE`. El único `ACTIVE_HEALTHY` es Pluma.
 - Las cuentas de prueba de la tarea 0.6 (`prueba@alum.up.edu.pe` y `prueba@up.edu.pe`) se crean aquí, junto con la demo.
 - El 2026-12-02 se confirmó que `prueba@alum.up.edu.pe` podía hacer `PATCH {"rol":"docente"}` y la API respondía 200. No había docentes fuera de `privado.docentes_correo` (conteo 0). Se aplicaron en este proyecto, antes de aprobar la fase, `proteger_rol` (rollback `supabase/rollback/20261202133000_proteger_rol.sql`) y `cerrar_rol_cliente` (rollback `supabase/rollback/20261202141000_cerrar_rol_cliente.sql`). La segunda quita `INSERT` y `DELETE` a `authenticated` y fija el rol al insertar según la lista blanca.
+
+## DEC-12 — Retención sin cron de pago · `TOMADA POR EL EJECUTOR` · 2026-12-02
+- Render gratuito rechaza crear `pluma-etiquetar` (`invalid plan: free`). No se contrata un plan de pago.
+- El borrado del semestre queda en `public.borrar_textos_semestre()`: anula el texto y escribe `borrados` en la misma transacción. Si no hay filas, no inserta un registro de cero.
+- Lo dispara `.github/workflows/etiquetar.yml`, a las 08:00 UTC, con `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en los secretos del repositorio. Esos secretos todavía no están cargados: hasta entonces el job no puede ejecutarse.
+
