@@ -1,5 +1,5 @@
 ﻿# Fase 2 — Informe del ejecutor (ronda 8)
-Rama: fase-2 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
+Rama: fase-2 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7 · Commit final: 31a21fa
 
 ## Resumen
 Corrección post–auditoría 7: `es_seguimiento` por deixis (raíces `soluci\w*`/`intent\w*`); política con soporte del **turno actual** (`soporte_para_politica`); frase fija de sin-soporte en servidor; etiquetas/«Política de este turno» fuera del cuerpo; C11/C12 con turno del tutor; juez endurecido; medición **12/12** regenerada; H-16/H-17 completados en formato. 2.5 sigue BLOQUEADO por DEC-25/H-16. 2.6 PARCIAL hasta evidencia humana H-17.

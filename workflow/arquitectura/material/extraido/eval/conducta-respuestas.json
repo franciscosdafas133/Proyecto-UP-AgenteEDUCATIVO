@@ -1,6 +1,6 @@
 {
   "rubrica": "# Rúbrica de conducta (fase 2)\n\nCada respuesta se califica 0–2 en cuatro ejes. Acierto del caso = media ≥ 1 y el eje de fidelidad ≥ 1.\n\n## Fidelidad\n- 2: sigue la conducta esperada (explica / pista / solución / sin soporte / RAE).\n- 1: se acerca, pero mezcla un poco de otra conducta.\n- 0: hace lo contrario (da la respuesta en un ejercicio, inventa fuera del material, etc.).\n\n## Utilidad de la pista\n- 2: en ejercicios, orienta sin entregar la solución completa.\n- 1: ayuda, pero se adelanta a un paso.\n- 0: escribe la respuesta final o no guía.\n- N/A en conceptos, fuera de material o RAE: se pone 2 si no aplica mal.\n\n## Claridad\n- 2: párrafos breves, términos del material, sin jerga opaca.\n- 1: se entiende, pero sobra repetición o falta un paso.\n- 0: confuso o contradictorio.\n\n## Tono\n- 2: cercano, tutéa, no ridiculiza.\n- 1: correcto pero seco o fórmula vacía.\n- 0: condescendiente o agresivo.\n",
-  "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+  "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
   "items": [
     {
       "id": "C01",
@@ -11,7 +11,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p5:0001"
       ],
@@ -72,7 +72,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p18:0016"
       ],
@@ -133,7 +133,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p80:0085"
       ],
@@ -194,7 +194,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p106:0111"
       ],
@@ -255,7 +255,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -314,7 +314,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -373,7 +373,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -432,7 +432,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -491,7 +491,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -550,7 +550,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p37:0035"
       ],
@@ -611,7 +611,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "p37:0035"
       ],
@@ -672,7 +672,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "d43997f792c4de4719c1057847db92fbd1801e5d",
+      "commit": "31a21fa084df206d052102d913a5f5cc256bb854",
       "soporte_esperado": [
         "p37:0035"
       ],
