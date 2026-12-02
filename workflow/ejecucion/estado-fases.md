@@ -11,8 +11,8 @@
 
 | Tarea | Estado | Commit(s) | Nota |
 |---|---|---|---|
-| 0.0 | HECHA | este commit | Accesos verificados el 2026-12-02. No hay staging. Producción legible. Ver pendientes-humanos.md |
-| 0.1 | PENDIENTE | | |
+| 0.0 | HECHA | 34f2e9f | Accesos verificados el 2026-12-02. No hay staging. Producción legible. Ver pendientes-humanos.md |
+| 0.1 | HECHA | este commit | `npx tsc --noEmit` pasa (antes: 2 TS2339). `npm run build` pasa. |
 | 0.2 | PENDIENTE | | |
 | 0.3 | PENDIENTE | | |
 | 0.4 | PENDIENTE | | |

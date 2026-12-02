@@ -63,4 +63,5 @@ git push --force-with-lease origin main
 
 | Tarea | Commit(s) | Migración → reversión | Datos / respaldo | Externo (Render, GCP) |
 |---|---|---|---|---|
-| 0.0 | commit `0.0: Verificar accesos` | — | — | No se creó proyecto ni se cambió Render o GCP. |
+| 0.0 | 34f2e9f | — | — | No se creó proyecto ni se cambió Render o GCP. |
+| 0.1 | commit `0.1: Pedir rol al cargar el perfil` | — | — | — |
