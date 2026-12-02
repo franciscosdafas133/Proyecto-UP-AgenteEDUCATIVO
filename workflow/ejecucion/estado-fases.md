@@ -13,8 +13,8 @@
 |---|---|---|---|
 | 0.0 | HECHA | 34f2e9f | Accesos verificados el 2026-12-02. No hay staging. Producción legible. Ver pendientes-humanos.md |
 | 0.1 | HECHA | ae42799 | `npx tsc --noEmit` pasa (antes: 2 TS2339). `npm run build` pasa. |
-| 0.2 | HECHA | este commit | `git ls-files` ya no tiene `.pyc` (había 6). |
-| 0.3 | PENDIENTE | | |
+| 0.2 | HECHA | 04a6c76 | `git ls-files` ya no tiene `.pyc` (había 6). |
+| 0.3 | HECHA | este commit | El PDF de la raíz tenía el mismo sha256 que `material/fuente/material-nivelacion-2026-1.pdf` y se borró. Se versiona el `.tex`. |
 | 0.4 | PENDIENTE | | |
 | 0.5 | PENDIENTE | | |
 | 0.6 | PENDIENTE | | Cuentas demo y de prueba (DEC-09) |

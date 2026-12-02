@@ -13,6 +13,9 @@ tsconfig.tsbuildinfo
 # Respaldos de la base de datos (pueden contener datos de alumnos)
 respaldos/
 
+# PDF compilado de la documentación; se versiona el .tex
+documentacion/*.pdf
+
 *.pem
 *credentials*.json
 *service-account*.json

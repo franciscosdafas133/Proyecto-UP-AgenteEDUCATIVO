@@ -65,4 +65,5 @@ git push --force-with-lease origin main
 |---|---|---|---|---|
 | 0.0 | 34f2e9f | — | — | No se creó proyecto ni se cambió Render o GCP. |
 | 0.1 | ae42799 | — | — | — |
-| 0.2 | commit `0.2: Ignorar cachés y quitar los pyc del índice` | — | Los `.pyc` siguen en disco; solo salen del índice. `git checkout ae42799 -- workflow/arquitectura/material/__pycache__` los vuelve a versionar. | — |
+| 0.2 | 04a6c76 | — | Los `.pyc` siguen en disco; solo salen del índice. `git checkout ae42799 -- workflow/arquitectura/material/__pycache__` los vuelve a versionar. | — |
+| 0.3 | commit `0.3: Quitar el PDF duplicado y versionar el tex` | — | El PDF de la raíz no estaba en git. Era idéntico a `workflow/arquitectura/material/fuente/material-nivelacion-2026-1.pdf` (sha256 `7B2256BCA445C5C0B475BB23CC6BC81EF1859C1AE8B74893FA81FB19F95C2789`, 9757596 bytes). Para restaurarlo, copiar ese archivo a la raíz. | — |
