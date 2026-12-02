@@ -21,10 +21,17 @@ const anterior = env.get("DEMO_ALUMNO_PASS");
 const pass = contrasena();
 escribirClave(archivo, "DEMO_ALUMNO_EMAIL", email);
 escribirClave(archivo, "DEMO_ALUMNO_PASS", pass);
-const cambio = await api(url, clave, `/auth/v1/admin/users/${usuario.id}`, {
-  method: "PUT",
-  body: JSON.stringify({ password: pass }),
-});
+let cambio;
+try {
+  cambio = await api(url, clave, `/auth/v1/admin/users/${usuario.id}`, {
+    method: "PUT",
+    body: JSON.stringify({ password: pass }),
+  });
+} catch {
+  if (anterior) escribirClave(archivo, "DEMO_ALUMNO_PASS", anterior);
+  console.error("No se pudo rotar la contraseña de la demo: falló la red.");
+  process.exit(1);
+}
 if (cambio.estado !== 200) {
   if (anterior) escribirClave(archivo, "DEMO_ALUMNO_PASS", anterior);
   console.error(`No se pudo rotar la contraseña de la demo (${cambio.estado}).`);
