@@ -1,4 +1,4 @@
-# Fase 0 — Informe del ejecutor (ronda 1)
+# Fase 0 — Informe del ejecutor (ronda 2)
 Rama: fase-0 · Commit del informe: 29fa7e9 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3
 
 ## Resumen
@@ -93,6 +93,22 @@ DEC-10 y DEC-11. No hay proyecto de staging. El responsable pidió usar `pluma-a
 - El rol docente de la base actual no sale del dominio. Lo asigna `privado.solo_correo_up` si el correo está en `privado.docentes_correo`. DEC-05 pide asignarlo por dominio. Eso es la tarea 1.2. `prueba@up.edu.pe` está en esa lista para que el trigger actual le dé el rol.
 - `de_docente` lo manda el cliente al crear la sesión. `de_demo` no: lo copia el trigger `sesiones_de_demo` desde el perfil.
 - Siguen en git los embeddings grandes (tarea 3.3) y las comprobaciones que buscan `grafo-hechos.json` (tarea 1.7).
+
+## Respuesta a la auditoría 1
+
+| Hallazgo | Qué hice | Commit | Evidencia |
+|---|---|---|---|
+| A0.1.1 | La vista docente ya no pide ni muestra texto. Solo conteos por tema, por error y cuántas preguntas caen fuera del material. | a506ff3 | `grep` de `texto_anonimizado`, `recorte`, `vacios` y `ejemplos` en `docente/page.tsx` no devuelve nada. |
+| A0.1.2 | `origin/main` es `d3ccf19`: el PR #2 revirtió el primer merge de `francisco` (`91e0b28`). Integré esa historia en `fase-0` y conservé el árbol de la fase, porque aceptar el revert borraría la aplicación. | b171bbc | `git merge-base --is-ancestor origin/main HEAD` sale 0. `gh pr view 3` quedó `MERGEABLE` / `CLEAN`. |
+| A0.1.3 | Con el JWT de `prueba@alum.up.edu.pe` el `PATCH` de `rol` pasó la primera vez (200). Lo revertí a `alumno` y agregué el trigger `proteger_rol`. | dbf9b93 | El segundo `PATCH` responde 400: `rol no se puede cambiar desde la cuenta`. El `select` sigue en `alumno`. |
+| A0.1.4 | El 500 de `/login` venía de `node_modules` a medias mientras corría `next dev`, no de un cambio de código. Con `next start` en el puerto 3210, `GET /login` responde 200. La demo preguntó por la palabra aguda y recibió texto. | — | `chat 200`, 222 caracteres. |
+| A0.1.5 | `npm ci` dentro de OneDrive dejó `next` incompleto. La instalación limpia se hizo en `AppData\Local\pluma-ci` y se enlazó. | — | `tsc` código 0 y `npm run build` código 0. |
+| A0.1.6 | Sangría de `de_demo` en el reintento de `route.ts`. | 265ca5a | |
+| A0.1.8 | El volcado de 0 bytes se borró. No hubo filas que respaldar. | — | |
+| A0.1.9 | H-08 ya dice que `.env.produccion` existe y no se versiona. | 265ca5a | |
+| A0.1.10 | La migración `es_demo` usa `add column if not exists`. | 265ca5a | |
+| A0.1.11 | `rotar_demo.ts` guarda la contraseña nueva antes de llamar a Supabase y restaura la anterior si la API falla. | 265ca5a | |
+| A0.1.7 | Sin cambio. Queda para la tarea 1.2, como pidió la auditoría. | — | |
 
 ## Cómo verificar (para el auditor)
 ```text

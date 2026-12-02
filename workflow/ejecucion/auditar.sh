@@ -40,6 +40,8 @@ Trabajas en modo no interactivo: nadie responderá preguntas. Si algo no se pued
 PERMITIDAS=(
   "Read" "Grep" "Glob"
   "Edit(${DIR}/**)" "Write(${DIR}/**)"
+  "Edit(/${DIR}/**)" "Write(/${DIR}/**)"
+  "Edit(**/${DIR}/**)" "Write(**/${DIR}/**)"
   "Bash(git log *)" "Bash(git diff *)" "Bash(git show *)" "Bash(git status *)"
   "Bash(git ls-files *)" "Bash(git rev-parse *)" "Bash(git branch *)" "Bash(git tag *)"
   "Bash(npm ci *)" "Bash(npm run *)" "Bash(npm test *)" "Bash(npx tsc *)" "Bash(npx vitest *)"
