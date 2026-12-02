@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Chat IA",
-  description: "Interfaz de chat conversacional con IA hecha en Next.js",
+  title: "Pluma Académica",
+  description: "Tutor de Nivelación en Lenguaje",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

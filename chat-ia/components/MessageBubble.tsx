@@ -18,7 +18,11 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
   const isUser = message.role === "user";
 
   const copy = async () => {
-    await navigator.clipboard.writeText(message.content);
+    try {
+      await navigator.clipboard.writeText(message.content);
+    } catch {
+      /* el navegador puede negar el portapapeles */
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };

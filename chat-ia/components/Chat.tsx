@@ -9,6 +9,24 @@ import { MenuIcon, SparkIcon } from "./icons";
 
 const STORAGE_KEY = "chat-ia:conversations";
 
+function leerConversaciones(raw: string): Conversation[] {
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return data.filter((item): item is Conversation => {
+      if (!item || typeof item !== "object") return false;
+      const fila = item as Conversation;
+      return typeof fila.id === "string"
+        && typeof fila.title === "string"
+        && Array.isArray(fila.messages)
+        && fila.messages.every((m) =>
+          (m.role === "user" || m.role === "assistant") && typeof m.content === "string");
+    });
+  } catch {
+    return [];
+  }
+}
+
 const SUGGESTIONS = [
   "¿Qué es una oración simple?",
   "¿Cuándo llevan tilde las palabras agudas?",
@@ -16,7 +34,7 @@ const SUGGESTIONS = [
   "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
 ];
 
-export default function Chat({ docente = false, usuarioId }: { docente?: boolean; usuarioId: string }) {
+export default function Chat({ usuarioId }: { usuarioId: string }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
@@ -40,7 +58,7 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
-        const list: Conversation[] = JSON.parse(saved);
+        const list = leerConversaciones(saved);
         setConversations(list);
         if (list.length) setActiveId([...list].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
       } else {
@@ -99,11 +117,13 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: history.map(({ role, content }) => ({ role, content })),
+          messages: history
+            .filter((m) => !m.interrumpido)
+            .map(({ role, content }) => ({ role, content })),
           sesionId,
         }),
       });
-      if (!res.ok || !res.body) throw new Error((await res.text()) || `Error ${res.status}`);
+      if (!res.ok || !res.body) throw new Error("No se pudo obtener respuesta");
       const nuevaSesion = res.headers.get("x-sesion-id");
       if (nuevaSesion) updateConv(convId, (c) => ({ ...c, sesionId: nuevaSesion }));
 
@@ -114,18 +134,25 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
         if (done) break;
         appendToMessage(convId, assistant.id, decoder.decode(value, { stream: true }));
       }
+      appendToMessage(convId, assistant.id, decoder.decode());
     } catch (e) {
-      if ((e as Error).name !== "AbortError") {
-        setError((e as Error).message || "No se pudo obtener respuesta");
-        // Quita la burbuja vacía si falló antes de recibir texto
+      if ((e as Error).name === "AbortError") {
+        updateConv(convId, (c) => ({
+          ...c,
+          messages: c.messages.map((m) => (m.id === assistant.id ? { ...m, interrumpido: true } : m)),
+        }));
+      } else {
+        setError("No se pudo obtener respuesta");
         updateConv(convId, (c) => ({
           ...c,
           messages: c.messages.filter((m) => !(m.id === assistant.id && m.content === "")),
         }));
       }
     } finally {
-      setStreamingId(null);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setStreamingId((actual) => (actual === assistant.id ? null : actual));
+      }
     }
   };
 
@@ -168,6 +195,7 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
   };
 
   const deleteChat = (id: string) => {
+    if (!window.confirm("¿Borrar esta conversación?")) return;
     if (id === activeId) newChat();
     setConversations((prev) => prev.filter((c) => c.id !== id));
   };
@@ -204,15 +232,24 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
 
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-zinc-200 px-4 dark:border-zinc-800">
-          <button onClick={() => setSidebarOpen(true)} className="rounded-md p-1.5 md:hidden" title="Menú">
+          <button onClick={() => setSidebarOpen(true)} className="rounded-md p-1.5 md:hidden" title="Menú" aria-label="Abrir menú">
             <MenuIcon className="h-5 w-5" />
           </button>
           <h1 className="truncate font-semibold">{active?.title ?? "Pluma Académica"}</h1>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            {docente && <a href="/docente" className="text-indigo-600">Docente</a>}
-            <form action="/auth/salir" method="post">
-              <button className="text-zinc-500">Salir</button>
-            </form>
+            <button
+              className="text-zinc-500"
+              onClick={() => {
+                localStorage.removeItem(storageKey);
+                const form = document.createElement("form");
+                form.method = "post";
+                form.action = "/auth/salir";
+                document.body.append(form);
+                form.submit();
+              }}
+            >
+              Salir
+            </button>
           </div>
         </header>
 
@@ -231,7 +268,7 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
                 />
               ))}
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                   {error}{" "}
                   <button onClick={regenerate} className="font-medium underline">Reintentar</button>
                 </div>
