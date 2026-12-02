@@ -1,6 +1,6 @@
 # Pluma Académica: Next.js (chat-ia) + recuperador en Python (workflow/arquitectura/material).
 # Build context = raíz del repositorio (el índice y los scripts están fuera de chat-ia).
-FROM node:20-bookworm-slim
+FROM node:22-trixie-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates \

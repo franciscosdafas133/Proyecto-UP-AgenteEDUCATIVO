@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Conversation } from "@/lib/types";
-import { ChatIcon, MoonIcon, PlusIcon, SunIcon, TrashIcon } from "./icons";
+import { ChatIcon, MoonIcon, PlusIcon, SunIcon } from "./icons";
 
 interface Props {
   conversations: Conversation[];
@@ -11,7 +11,6 @@ interface Props {
   dark: boolean;
   onSelect: (id: string) => void;
   onNew: () => void;
-  onDelete: (id: string) => void;
   onToggleTheme: () => void;
   onClose: () => void;
 }
@@ -89,10 +88,6 @@ export default function Sidebar(p: Props) {
                 className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left">
                 <ChatIcon className="h-4 w-4 shrink-0 text-zinc-400" />
                 <span className="truncate">{c.title}</span>
-              </button>
-              <button onClick={() => p.onDelete(c.id)} title="Eliminar" aria-label="Eliminar conversación"
-                className="mr-1 rounded p-1.5 text-zinc-400 opacity-0 hover:text-red-500 focus-visible:opacity-100 group-hover:opacity-100">
-                <TrashIcon className="h-3.5 w-3.5" />
               </button>
             </div>
           ))}

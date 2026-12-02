@@ -193,12 +193,6 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     setSidebarOpen(false);
   };
 
-  const deleteChat = (id: string) => {
-    if (!window.confirm("¿Borrar esta conversación?")) return;
-    if (id === activeId) newChat();
-    setConversations((prev) => prev.filter((c) => c.id !== id));
-  };
-
   const toggleTheme = () => {
     const next = !dark;
     setDark(next);
@@ -224,7 +218,6 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           setSidebarOpen(false);
         }}
         onNew={newChat}
-        onDelete={deleteChat}
         onToggleTheme={toggleTheme}
         onClose={() => setSidebarOpen(false)}
       />

@@ -136,6 +136,29 @@ describe("POST /api/chat", () => {
     expect(enviado.messages.at(-1)).toEqual({ role: "user", content: "Pregunta nueva" });
   });
 
+  it("al abortar la petición no deja la respuesta a medias", async () => {
+    ejecutarPython.mockImplementation((_script: unknown, _entrada: unknown, signal: AbortSignal) =>
+      new Promise((resolve) => {
+        if (signal.aborted) {
+          resolve({ code: null, stdout: "", stderr: "" });
+          return;
+        }
+        signal.addEventListener("abort", () => resolve({ code: null, stdout: "", stderr: "" }));
+      }));
+    createClient.mockResolvedValue(cliente({ user: { id: "u1" }, perfil: aviso, turnos: [] }));
+    const { POST } = await import("./route");
+    const control = new AbortController();
+    const pendiente = POST(new Request("https://pluma.local/api/chat", {
+      method: "POST",
+      signal: control.signal,
+      body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
+    }));
+    control.abort();
+    const res = await pendiente;
+    expect(res.status).toBe(499);
+    expect(soltarCupo).toHaveBeenCalled();
+  });
+
   it("regenerar sin una pregunta guardada no responde otra", async () => {
     createClient.mockResolvedValue(cliente({
       user: { id: "u1" },
