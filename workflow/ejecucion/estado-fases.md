@@ -3,7 +3,7 @@
 | Fase | Estado | Auditoría (ronda · dictamen) | PR |
 |---|---|---|---|
 | 0 | APROBADA CON PENDIENTES | ronda 3 · APROBADA CON PENDIENTES HUMANOS (H-07b después del merge) | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
-| 1 | LISTA_PARA_AUDITORIA | ronda 1 · pendiente | fase-1 → main |
+| 1 | LISTA_PARA_AUDITORIA | ronda 1 · RECHAZADA | fase-1 → main |
 | 2 | PENDIENTE | — | — |
 | 3 | PENDIENTE | — | — |
 
