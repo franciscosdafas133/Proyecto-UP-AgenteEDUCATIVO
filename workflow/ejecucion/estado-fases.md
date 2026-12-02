@@ -2,7 +2,7 @@
 
 | Fase | Estado | Auditoría (ronda · dictamen) | PR |
 |---|---|---|---|
-| 0 | LISTA_PARA_AUDITORIA | ronda 1 · pendiente | fase-0 → main |
+| 0 | LISTA_PARA_AUDITORIA | ronda 1 · pendiente | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
 | 1 | PENDIENTE | — | — |
 | 2 | PENDIENTE | — | — |
 | 3 | PENDIENTE | — | — |

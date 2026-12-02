@@ -1,5 +1,5 @@
 # Fase 0 — Informe del ejecutor (ronda 1)
-Rama: fase-0 · Commit final: el de este informe · PR: se abre al cerrar este archivo
+Rama: fase-0 · Commit del informe: 29fa7e9 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3
 
 ## Resumen
 La rama compila y el repositorio deja de versionar cachés y el PDF duplicado. `render.yaml` apunta a `main`. En Supabase solo se usó `pluma-academica` (`bxgwvmskmznemtfguzrk`), como pidió el responsable el 2026-12-02 (DEC-11): los demás proyectos están pausados y no se creó otro. La demo y las dos cuentas de prueba están ahí, con inicio de sesión 200. No se pudo confirmar el dashboard de Render ni hacer una pregunta de chat: el servidor local responde 500 en `/login`.
