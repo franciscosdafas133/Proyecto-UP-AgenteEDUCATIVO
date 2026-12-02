@@ -92,6 +92,11 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - No hay botón ni ruta. `borrar_mis_datos()` rechaza la llamada y `authenticated` no puede ejecutarla.
 - Salir y «No acepto» solo cierran la sesión y quitan la copia del navegador. El menú ya no ofrece quitar una conversación.
 
+## DEC-16 — Demo: el docente lee las conversaciones · `DECIDIDA` · 2026-12-02
+- Para esta demo no hace falta confirmar el correo. El docente tiene una sala propia, distinta del chat del alumno, donde abre las conversaciones guardadas.
+- Un alumno sigue sin poder leer los turnos de otro. Solo entra quien tiene rol docente, por `conversaciones_docente` y `hilo_docente`.
+
+
 ## DEC-15 — Prueba de la imagen sin un segundo Render · `DECIDIDA` · 2026-12-02
 - Docker Desktop queda instalado en la máquina del proyecto. La imagen se construye y se arranca aquí.
 - No se crea un servicio de staging en Render. El único servicio web sigue siendo `pluma-academica`, y el de datos sigue siendo un solo proyecto (DEC-11).

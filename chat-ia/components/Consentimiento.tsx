@@ -39,8 +39,8 @@ export default function Consentimiento({ usuarioId }: { usuarioId: string }) {
       <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
         Pluma envía tu pregunta a Google Vertex para responder con el material del curso.
         En la base se guarda el texto anonimizado, no una promesa de anonimato total.
-        El docente ve conteos de grupos, no tus mensajes. El texto anonimizado se conserva.
-        Este aviso es la versión 2026-12-02c. Si cambia, te lo volveremos a pedir.
+        El docente puede leer estas conversaciones en su panel. El texto anonimizado se conserva.
+        Este aviso es la versión 2026-12-02d. Si cambia, te lo volveremos a pedir.
       </p>
       <div className="mt-8 flex gap-3">
         <button

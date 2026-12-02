@@ -58,7 +58,7 @@ function cliente(opciones: {
 
 const aviso = {
   consentimiento_en: "2026-12-02T00:00:00Z",
-  consentimiento_version: "2026-12-02c",
+  consentimiento_version: "2026-12-02d",
   rol: "alumno",
   es_demo: false,
 };
