@@ -1,18 +1,13 @@
 import { redirect } from "next/navigation";
 import Chat from "@/components/Chat";
 import Consentimiento from "@/components/Consentimiento";
-import { createClient } from "@/lib/supabase/server";
+import { obtenerPerfil, VERSION_AVISO } from "@/lib/perfil";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { user, perfil } = await obtenerPerfil();
   if (!user) redirect("/login");
-  const { data: perfil } = await supabase
-    .from("perfiles")
-    .select("consentimiento_en, rol")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (!perfil?.consentimiento_en) return <Consentimiento />;
-  if (perfil.rol === "docente") redirect("/docente");
+  if (perfil?.rol === "docente") redirect("/docente");
+  const avisoVigente = perfil?.consentimiento_en && perfil.consentimiento_version === VERSION_AVISO;
+  if (!avisoVigente) return <Consentimiento />;
   return <Chat usuarioId={user.id} />;
 }

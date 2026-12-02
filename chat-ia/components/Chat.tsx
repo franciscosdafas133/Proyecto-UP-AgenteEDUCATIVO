@@ -37,6 +37,7 @@ const SUGGESTIONS = [
 export default function Chat({ usuarioId }: { usuarioId: string }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [anuncio, setAnuncio] = useState("");
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -101,7 +102,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     }));
 
   /* ---------- Llamada al backend con streaming ---------- */
-  const streamReply = async (convId: string, history: Message[], sesionId?: string) => {
+  const streamReply = async (convId: string, history: Message[], sesionId?: string, regenerar = false) => {
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({ ...c, messages: [...history, assistant], updatedAt: Date.now() }));
     setStreamingId(assistant.id);
@@ -117,13 +118,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: history
-            .filter((m) => !m.interrumpido)
-            .map(({ role, content }) => ({ role, content })),
+          messages: [{ role: "user", content: history.filter((m) => m.role === "user" && !m.interrumpido).at(-1)?.content ?? "" }],
           sesionId,
+          regenerar,
         }),
       });
-      if (!res.ok || !res.body) throw new Error("No se pudo obtener respuesta");
+      if (!res.ok || !res.body) {
+        if (res.status === 429) throw new Error((await res.text()) || "Pluma está ocupada, intenta en unos segundos");
+        throw new Error("No se pudo obtener respuesta");
+      }
       const nuevaSesion = res.headers.get("x-sesion-id");
       if (nuevaSesion) updateConv(convId, (c) => ({ ...c, sesionId: nuevaSesion }));
 
@@ -135,6 +138,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         appendToMessage(convId, assistant.id, decoder.decode(value, { stream: true }));
       }
       appendToMessage(convId, assistant.id, decoder.decode());
+      setAnuncio("Pluma respondió");
     } catch (e) {
       if ((e as Error).name === "AbortError") {
         updateConv(convId, (c) => ({
@@ -182,7 +186,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     if (!active) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
-    if (msgs.length) streamReply(active.id, msgs, active.sesionId);
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId, true);
   };
 
   const stop = () => abortRef.current?.abort();
@@ -239,6 +243,21 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           <div className="ml-auto flex items-center gap-3 text-sm">
             <button
               className="text-zinc-500"
+              onClick={async () => {
+                if (!window.confirm("¿Borrar tus conversaciones guardadas?")) return;
+                await fetch("/api/cuenta/borrar", { method: "POST" });
+                localStorage.removeItem(storageKey);
+                const form = document.createElement("form");
+                form.method = "post";
+                form.action = "/auth/salir";
+                document.body.append(form);
+                form.submit();
+              }}
+            >
+              Borrar mis datos
+            </button>
+            <button
+              className="text-zinc-500"
               onClick={() => {
                 localStorage.removeItem(storageKey);
                 const form = document.createElement("form");
@@ -279,6 +298,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         </div>
 
         <Composer onSend={send} onStop={stop} isStreaming={isStreaming} />
+        <p className="sr-only" aria-live="polite">{anuncio}</p>
       </main>
     </div>
   );

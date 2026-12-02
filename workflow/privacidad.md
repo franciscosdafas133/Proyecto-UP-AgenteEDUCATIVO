@@ -25,4 +25,4 @@ El texto de las conversaciones se borra al cerrar el semestre. Cada borrado qued
 
 ## Revocar y borrar
 
-El aviso tiene versión. Si cambia, se vuelve a pedir. Quien no acepta cierra la sesión. En el chat, «Borrar mis datos» elimina las conversaciones de esa cuenta y deja el consentimiento en blanco.
+El aviso describe el envío a Vertex y tiene versión. Si la versión cambia, se vuelve a pedir. «No acepto» cierra la sesión. «Borrar mis datos» llama a `borrar_mis_datos`, borra las conversaciones de esa cuenta y limpia el navegador. El script nocturno, al pasar la fecha de fin de semestre, borra el texto y anota el número de filas en `borrados`. En el plan gratuito de Render ese script no tiene cron; la vía prevista es una acción programada de GitHub.

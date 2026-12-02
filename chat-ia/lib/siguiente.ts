@@ -1,8 +1,18 @@
-/** Ruta interna segura para el callback de acceso. */
-export function siguienteSeguro(pedido: string | null): string {
+/** Ruta interna segura. Se valida el resultado de `new URL`, no la cadena cruda. */
+export function siguienteSeguro(pedido: string | null, base = "https://pluma.local"): string {
   if (!pedido) return "/";
-  if (!pedido.startsWith("/")) return "/";
-  if (pedido.startsWith("//") || pedido.startsWith("/\\")) return "/";
-  if (pedido.includes("\\") || pedido.includes("://")) return "/";
-  return pedido;
+  let texto = pedido;
+  try {
+    texto = decodeURIComponent(pedido);
+  } catch {
+    return "/";
+  }
+  let destino: URL;
+  try {
+    destino = new URL(texto, base);
+  } catch {
+    return "/";
+  }
+  if (destino.origin !== new URL(base).origin) return "/";
+  return `${destino.pathname}${destino.search}`;
 }

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const mensaje = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().max(4000),
+  content: z.string().trim().min(1).max(4000),
 });
 
 const cuerpo = z.object({

@@ -31,7 +31,13 @@ const casos: Array<[string, string]> = [
   ["código de aula 12", "código de aula 12"],
   ["fijo: 014447788", "[telefono]"],
   ["Ana escribió el ensayo", "[nombre] escribió el ensayo"],
-  ["nada personal aquí", "nada personal aquí"],
+  ["mi DNI es 12345678", "mi [dni]"],
+  ["mi DNI es 12.345.678", "mi [dni]"],
+  ["José llegó", "[nombre] llegó"],
+  ["nos vemos mañana", "nos vemos mañana"],
+  ["Mañana estudio", "Mañana estudio"],
+  ["la rosa es roja", "la rosa es roja"],
+  ["soy Ana María Torres", "soy [nombre]"],
 ];
 
 describe("anonimizar", () => {

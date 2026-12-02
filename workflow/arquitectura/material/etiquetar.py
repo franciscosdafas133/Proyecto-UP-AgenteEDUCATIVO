@@ -80,7 +80,9 @@ def clasificar(texto: str, respuesta: str, temas: list[str]) -> dict:
 def main() -> None:
     cursos = rest("GET", "cursos?select=fin_semestre&limit=1")
     if cursos and date.today().isoformat() > cursos[0]["fin_semestre"]:
+        pendientes = rest("GET", "turnos?select=id&texto_anonimizado=not.is.null") or []
         rest("PATCH", "turnos?texto_anonimizado=not.is.null", {"texto_anonimizado": None})
+        rest("POST", "borrados", {"filas": len(pendientes), "motivo": "semestre"})
     temas_filas = rest("GET", "temas?select=id,unidad,tema") or []
     temas = {f"{fila['unidad']} · {fila['tema']}": fila["id"] for fila in temas_filas}
     turnos = rest(

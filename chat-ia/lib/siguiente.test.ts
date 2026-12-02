@@ -17,4 +17,22 @@ describe("siguienteSeguro", () => {
   it("acepta /docente porque es del mismo sitio", () => {
     expect(siguienteSeguro("/docente")).toBe("/docente");
   });
+
+  it("rechaza un tabulador que se volvería un sitio ajeno", () => {
+    expect(siguienteSeguro("/\t/evil.com")).toBe("/");
+    expect(siguienteSeguro("/%09/evil.com")).toBe("/");
+  });
+
+  it("rechaza un salto de línea", () => {
+    expect(siguienteSeguro("/\n/evil.com")).toBe("/");
+  });
+
+  it("rechaza una barra invertida", () => {
+    expect(siguienteSeguro("/\\evil.com")).toBe("/");
+  });
+
+  it("rechaza %2F%2Fevil.com", () => {
+    expect(siguienteSeguro("//evil.com")).toBe("/");
+    expect(siguienteSeguro("/%2F%2Fevil.com")).toBe("/");
+  });
 });

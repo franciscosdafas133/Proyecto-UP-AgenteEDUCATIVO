@@ -10,12 +10,15 @@ export function anonimizar(texto: string): string {
   salida = salida.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[correo]");
   salida = salida.replace(TRAS_PRESENTACION, (todo, nombre: string) => todo.replace(nombre, "[nombre]"));
   salida = salida.replace(
-    new RegExp(`\\b(?:${NOMBRES.join("|")})\\b`, "giu"),
-    "[nombre]",
+    /(?<![\p{L}\p{N}])([\p{L}][\p{L}'’-]*?)(?![\p{L}\p{N}])/gu,
+    (palabra) => {
+      if (!/^\p{Lu}/u.test(palabra)) return palabra;
+      return NOMBRES.includes(palabra.toLocaleLowerCase("es")) ? "[nombre]" : palabra;
+    },
   );
   salida = salida.replace(/\b(?:tel[eé]fono|fijo|celular|ll[aá]mame al)\s*:?\s*(?:\+?51[\s-]?)?\d(?:[\s-]?\d){6,8}\b/gi, "[telefono]");
   salida = salida.replace(/\+?(?:51[\s-]?)?9(?:[\s-]?\d){8}\b/g, "[telefono]");
-  salida = salida.replace(/\b(?:dni|documento)\s*:?\s*\d{2}[.\s]?\d{3}[.\s]?\d{3}\b/gi, "[dni]");
+  salida = salida.replace(/\b(?:dni|documento)(?:\s+\p{L}+){0,3}\s*:?\s*\d{2}[.\s]?\d{3}[.\s]?\d{3}\b/giu, "[dni]");
   salida = salida.replace(/\b000\d{6}\b/g, "[codigo]");
   return salida;
 }

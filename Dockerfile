@@ -18,8 +18,21 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 RUN npm run build
 
-# Recuperador, scripts e índice ya construido (van dentro de la imagen).
-COPY workflow/arquitectura/material/ /app/workflow/arquitectura/material/
+COPY workflow/arquitectura/material/responder_pluma.py \
+     workflow/arquitectura/material/quiz.py \
+     workflow/arquitectura/material/correr_ppr.py \
+     workflow/arquitectura/material/credencial_gcp.py \
+     workflow/arquitectura/material/triples_candidatos.py \
+     workflow/arquitectura/material/vectores_pregunta.py \
+     workflow/arquitectura/material/probar_flash.py \
+     workflow/arquitectura/material/calcular_embeddings.py \
+     workflow/arquitectura/material/etiquetar.py \
+     /app/workflow/arquitectura/material/
+COPY workflow/arquitectura/material/extraido/corpus-grafo.jsonl \
+     workflow/arquitectura/material/extraido/embeddings.json \
+     workflow/arquitectura/material/extraido/openie-corpus.json \
+     workflow/arquitectura/material/extraido/grafo-completo.json \
+     /app/workflow/arquitectura/material/extraido/
 
 ENV NODE_ENV=production \
     PORT=10000 \

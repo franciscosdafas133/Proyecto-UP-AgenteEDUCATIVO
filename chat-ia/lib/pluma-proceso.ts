@@ -66,6 +66,7 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       if (stderr.length < 8_000) stderr += chunk.toString();
     });
     signal.addEventListener("abort", alAbortar);
+    if (signal.aborted) child.kill("SIGKILL");
     child.on("close", (code) => finish(code));
     child.stdin?.write(entrada);
     child.stdin?.end();

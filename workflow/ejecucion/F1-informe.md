@@ -56,6 +56,9 @@ D2 ya estaba decidida. El rol por dominio reemplaza la lista blanca en `privado.
 - El cron sigue sin poder crearse en el plan gratuito.
 - La confirmación de correo sigue diferida (DEC-05, tarea 3.7).
 
+## Respuesta a la auditoría 1
+El cliente ahora manda solo el último mensaje. El historial toma los últimos 19 turnos. Regenerar no inserta otra pregunta. El cupo cuenta `uso_chat`, que el alumno no puede borrar. Los turnos los escribe la clave de servicio. `siguienteSeguro` valida el origen después de decodificar. El anonimizador no toca «mañana» ni «rosa» y sí cubre «José» y «mi DNI es …». El aviso se reescribió, hay «No acepto» y «Borrar mis datos», y el docente no pasa por el consentimiento. El menú móvil se cierra con Escape. El borrado de fin de semestre escribe en `borrados`. Registrarse con `@gmail.com` respondió 500 y el mensaje «Solo correos de la Universidad del Pacífico». Siguen sin Docker y sin el volcado completo de todas las políticas viejas.
+
 ## Cómo verificar (para el auditor)
 ```text
 cd chat-ia && npm test && npx tsc --noEmit && npm run lint

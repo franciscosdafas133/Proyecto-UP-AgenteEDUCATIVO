@@ -4,8 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 function esPublica(ruta: string): boolean {
   return ruta === "/login"
     || ruta.startsWith("/auth/")
-    || ruta === "/api/health"
-    || ruta === "/api/etiquetar";
+    || ruta === "/api/health";
 }
 
 export async function updateSession(request: NextRequest) {

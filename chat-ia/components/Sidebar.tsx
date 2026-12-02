@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { Conversation } from "@/lib/types";
 import { ChatIcon, MoonIcon, PlusIcon, SunIcon, TrashIcon } from "./icons";
 
@@ -16,7 +17,24 @@ interface Props {
 }
 
 export default function Sidebar(p: Props) {
+  const panel = useRef<HTMLElement>(null);
+  const cerrarMenu = useRef(p.onClose);
+  cerrarMenu.current = p.onClose;
   const sorted = [...p.conversations].sort((a, b) => b.updatedAt - a.updatedAt);
+
+  useEffect(() => {
+    if (!p.open) return;
+    const antes = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panel.current?.querySelector("button")?.focus();
+    const cerrar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") cerrarMenu.current();
+    };
+    document.addEventListener("keydown", cerrar);
+    return () => {
+      document.removeEventListener("keydown", cerrar);
+      antes?.focus();
+    };
+  }, [p.open]);
 
   return (
     <>
@@ -25,8 +43,10 @@ export default function Sidebar(p: Props) {
         <div onClick={p.onClose} className="fixed inset-0 z-20 bg-black/40 md:hidden" />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 transition-transform dark:border-zinc-800 dark:bg-zinc-900 md:static md:translate-x-0 ${
-          p.open ? "translate-x-0" : "-translate-x-full"
+        ref={panel}
+        aria-modal={p.open || undefined}
+        className={`fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 transition-transform dark:border-zinc-800 dark:bg-zinc-900 md:static md:flex md:translate-x-0 ${
+          p.open ? "translate-x-0" : "-translate-x-full max-md:hidden"
         }`}
       >
         <div className="p-3">
@@ -52,8 +72,8 @@ export default function Sidebar(p: Props) {
                 <ChatIcon className="h-4 w-4 shrink-0 text-zinc-400" />
                 <span className="truncate">{c.title}</span>
               </button>
-              <button onClick={() => p.onDelete(c.id)} title="Eliminar"
-                className="mr-1 rounded p-1.5 text-zinc-400 opacity-0 hover:text-red-500 group-hover:opacity-100">
+              <button onClick={() => p.onDelete(c.id)} title="Eliminar" aria-label="Eliminar conversación"
+                className="mr-1 rounded p-1.5 text-zinc-400 opacity-0 hover:text-red-500 focus-visible:opacity-100 group-hover:opacity-100">
                 <TrashIcon className="h-3.5 w-3.5" />
               </button>
             </div>

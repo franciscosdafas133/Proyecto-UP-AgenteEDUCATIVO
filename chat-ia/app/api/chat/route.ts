@@ -1,8 +1,10 @@
 import path from "node:path";
 import { anonimizar } from "@/lib/anonimizar";
+import { armarHistorial } from "@/lib/historial";
 import { cupoSuperado, validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { createClient } from "@/lib/supabase/server";
+import { crearServicio } from "@/lib/supabase/servicio";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -51,12 +53,12 @@ export async function POST(req: Request) {
   const validado = validarCuerpo(body);
   if (!validado.ok) return new Response("Cuerpo inválido", { status: 400 });
 
+  const escritura = crearServicio() ?? supabase;
   const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count, error: errorCupo } = await supabase
-    .from("turnos")
-    .select("id, sesiones!inner(user_id)", { count: "exact", head: true })
-    .eq("sesiones.user_id", user.id)
-    .eq("rol", "user")
+  const { count, error: errorCupo } = await escritura
+    .from("uso_chat")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
     .gte("creado", desde);
   if (errorCupo) {
     console.error("chat cupo", errorCupo.code);
@@ -96,32 +98,32 @@ export async function POST(req: Request) {
       }
     }
 
-    const { data: previos } = await supabase
+    const { data: previos, error: errorPrevios } = await supabase
       .from("turnos")
       .select("rol, texto_anonimizado")
       .eq("sesion_id", sesionId)
-      .order("creado", { ascending: true })
+      .order("creado", { ascending: false })
       .limit(19);
+    if (errorPrevios) console.error("chat historial", errorPrevios.code);
     const ultimo = validado.messages.at(-1)!;
-    const historial: MensajeValido[] = (previos ?? [])
-      .filter((turno) => turno.rol === "assistant" || turno.rol === "user")
-      .map((turno) => ({
-        role: turno.rol as "user" | "assistant",
-        content: turno.texto_anonimizado ?? "",
-      }));
-    historial.push(ultimo);
+    const regenerar = Boolean((body as { regenerar?: boolean }).regenerar);
+    const historial: MensajeValido[] = armarHistorial(previos ?? [], ultimo.content, regenerar);
 
     const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
     if (errorPrueba) console.error("chat leer_prueba", errorPrueba.code);
 
-    return await responder(historial, req.signal, sesionId, prueba, async (respuesta) => {
-      const usuario = await supabase.from("turnos").insert({
-        sesion_id: sesionId,
-        rol: "user",
-        texto_anonimizado: anonimizar(ultimo.content),
-      });
-      if (usuario.error) console.error("chat turno alumno", usuario.error.code);
-      const asistente = await supabase.from("turnos").insert({
+    return await responder(historial, req.signal, sesionId, estadoDe(prueba), async (respuesta) => {
+      const marca = await escritura.from("uso_chat").insert({ user_id: user.id });
+      if (marca.error) console.error("chat uso", marca.error.code);
+      if (!regenerar) {
+        const usuario = await escritura.from("turnos").insert({
+          sesion_id: sesionId,
+          rol: "user",
+          texto_anonimizado: anonimizar(ultimo.content),
+        });
+        if (usuario.error) console.error("chat turno alumno", usuario.error.code);
+      }
+      const asistente = await escritura.from("turnos").insert({
         sesion_id: sesionId,
         rol: "assistant",
         texto_anonimizado: anonimizar(respuesta.texto ?? ""),
@@ -130,7 +132,11 @@ export async function POST(req: Request) {
       });
       if (asistente.error) console.error("chat turno pluma", asistente.error.code);
       if (respuesta.prueba) {
-        const guardada = await supabase.rpc("guardar_prueba", { p_sesion: sesionId, p_estado: respuesta.prueba });
+        const guardada = await supabase.rpc("guardar_prueba", {
+          p_sesion: sesionId,
+          p_estado: respuesta.prueba,
+          p_version: versionDe(prueba),
+        });
         if (guardada.error) {
           console.error("chat guardar_prueba", guardada.error.code);
           respuesta.texto = `${respuesta.texto ?? ""}\n\nNo pude guardar el avance de la prueba.`;
@@ -179,4 +185,17 @@ async function responder(
     },
   });
   return new Response(stream, { headers: { ...textHeaders, "x-sesion-id": sesionId } });
+}
+
+function estadoDe(prueba: unknown): unknown {
+  if (prueba && typeof prueba === "object" && "estado" in prueba) return prueba.estado;
+  return prueba;
+}
+
+function versionDe(prueba: unknown): number | null {
+  if (prueba && typeof prueba === "object" && "version" in prueba) {
+    const version = Number((prueba as { version: unknown }).version);
+    return Number.isFinite(version) ? version : null;
+  }
+  return null;
 }
