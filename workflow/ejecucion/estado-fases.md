@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0 | APROBADA CON PENDIENTES | ronda 3 · APROBADA CON PENDIENTES HUMANOS (H-07b después del merge) | https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/3 |
 | 1 | PENDIENTE | — | — |
-| 2 | PENDIENTE | — | — |
+| 2 | LISTA_PARA_AUDITORIA | ronda 1 · pendiente | — |
 | 3 | PENDIENTE | — | — |
 
 ## Tareas
@@ -25,12 +25,12 @@
 | 1.5 | PENDIENTE | | |
 | 1.6 | PENDIENTE | | |
 | 1.7 | PENDIENTE | | |
-| 2.1 | PENDIENTE | | |
-| 2.2 | PENDIENTE | | |
-| 2.3 | PENDIENTE | | |
-| 2.4 | PENDIENTE | | |
-| 2.5 | PENDIENTE | | |
-| 2.6 | PENDIENTE | | |
+| 2.1 | HECHA | 43e9099 | 30 preguntas. `evaluar.py --variante actual --comprobar --sin-red` reproduce la línea base. |
+| 2.2 | HECHA | ddbc311 | Filtro exacto: 20 útiles y 2 irrelevantes. D1 opción (c). |
+| 2.3 | HECHA | 86ece54 | Cupo de 5 pasajes con `passage_id`. Comparte commit con 2.4. |
+| 2.4 | HECHA | 86ece54 | Chat en DPR. El prefijo no empeora el recall@5. |
+| 2.5 | HECHA | 3e52487 | Hash estable. Umbral 0,95. Sinonimia semántica no se adopta. |
+| 2.6 | HECHA | 2677f5a | REQ-10 a REQ-17. 10 casos de conducta. |
 | 3.1 | PENDIENTE | | |
 | 3.2 | PENDIENTE | | |
 | 3.3 | PENDIENTE | | |
