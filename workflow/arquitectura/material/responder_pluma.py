@@ -116,48 +116,65 @@ def mensajes_usuario(messages: list[dict]) -> list[str]:
 
 
 def es_seguimiento(texto: str) -> bool:
-    """Un turno corto que sigue el ejercicio no abre otro tema del manual."""
+    """Deixis o intento corto sobre el ejercicio; no abre otro tema del manual."""
     limpio = texto.strip()
+    if not limpio:
+        return False
     if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", limpio, re.I):
         return False
     if len(limpio) >= 180:
         return False
-    # Seguimiento del ejercicio: «¿Y qué es lo que está mal?»
-    if re.search(r"qu[eé]\s+es\s+lo\s+que\b", limpio, re.I):
+
+    # «Explícame la solución / mejor / melo» sigue; «Explícame qué es X» abre tema.
+    if re.search(r"\bexpl[ií]cam", limpio, re.I):
+        if re.search(
+            r"soluci\w*|intent\w*|pista|error|coma|tilde|mejor|melo|mela|por\s+qu[eé]\s+est",
+            limpio,
+            re.I,
+        ):
+            return True
+        if re.search(r"expl[ií]came(?:lo|la)?\.?\s*$", limpio, re.I):
+            return True
+        return False
+
+    # Deixis: «qué es eso / lo siguiente / lo que está mal»
+    if re.search(r"qu[eé]\s+es\s+(eso|aquello)\b", limpio, re.I):
+        return True
+    if re.search(r"qu[eé]\s+es\s+lo\s+(siguiente|anterior)\b", limpio, re.I):
         return True
     if re.search(
-        r"\b(no la veo|no lo veo|otra pista|ya intent|no s[eé]|d[ií]melo|el error|esa coma|la coma|dos intentos)\b",
+        r"qu[eé]\s+es\s+lo\s+que\s+(est[aá]|anda|falla|no|me\s+falta)\b",
         limpio,
         re.I,
     ):
         return True
-    if re.search(r"\bexpl[ií]cam", limpio, re.I):
-        # «Explícame la solución / mejor / melo» sigue el ejercicio.
-        if re.search(r"\b(soluci|intent|pista|error|coma|tilde|mejor|melo|mela)\b", limpio, re.I) or len(limpio) < 35:
-            return True
-        # «Explícame qué es X» / «Explícame la fotosíntesis» abre tema.
-        return False
-    # Cambio de tema: «¿qué es X?» / «¿Y la fotosíntesis?»
+
     if re.search(
-        r"(?:^¿?\s*(?:y\s+)?)qu[eé]\s+(es|son)\b|^definici[oó]n\b",
+        r"\b(no la veo|no lo veo|otra pista|ya intent|no s[eé]|d[ií]melo|"
+        r"el error|esa coma|la coma|dos intentos|la tilde|la palabra|"
+        r"lo anterior|el gerundio)\b",
+        limpio,
+        re.I,
+    ):
+        return True
+
+    # Pregunta nueva (con o sin «¿Y…?»): no hereda el ancla.
+    if re.search(
+        r"(?:^¿?\s*(?:y\s+)?)(?:qu[eé]\s+(es|son|significa)|c[oó]mo\s+funciona|"
+        r"cu[aá]l\s+es|definici[oó]n)\b",
         limpio,
         re.I,
     ):
         return False
     if re.match(r"^¿?\s*y\b", limpio, re.I) and len(limpio) < 80:
-        if re.search(
-            r"\b(palabra|eso|aquello|lo anterior|la tilde|la coma|el error|el gerundio)\b",
-            limpio,
-            re.I,
-        ):
-            return True
         return False
     if re.match(
-        r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza)\b)",
+        r"^(¿|\b(qu[eé]|cu[aá]l|cu[aá]ndo|c[oó]mo|revisa|analiza|ahora)\b)",
         limpio,
         re.I,
     ):
         return False
+    # Intento corto del alumno: «Creo que es la lluvia.»
     return len(limpio) < 40 and "?" not in limpio
 
 
@@ -572,7 +589,15 @@ def _fold(texto: str) -> str:
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
 
-    visible = texto_visible(crudo, pasajes)
+    # Sin soporte: frase fija del servidor (no del modelo).
+    if politica == "no_tengo_soporte":
+        return FRASE_SIN_SOPORTE
+    lineas = [
+        ln
+        for ln in (crudo or "").splitlines()
+        if not _fold(ln).startswith("politica de este turno")
+    ]
+    visible = texto_visible("\n".join(lineas).strip(), pasajes)
     bajo = _fold(visible)
     etiquetas = {
         "",
@@ -587,19 +612,33 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
         _fold(politica),
     }
     solo_etiqueta = bajo in etiquetas or bajo.startswith("politica de este turno")
-    if solo_etiqueta or not bajo:
-        if politica == "no_tengo_soporte" or declara_sin_soporte(crudo) or not pasajes:
+    if solo_etiqueta or not bajo or declara_sin_soporte(crudo):
+        if declara_sin_soporte(crudo) or not pasajes:
             return FRASE_SIN_SOPORTE
         return "No pude completar la respuesta; reformula tu pregunta, por favor."
     return visible
 
 
+def soporte_para_politica(messages: list[dict], pasajes: list[dict]) -> tuple[bool, list[dict]]:
+    """La política usa el soporte del turno actual; el ancla solo aporta en seguimientos."""
+
+    usuarios = mensajes_usuario(messages)
+    if not usuarios:
+        return False, []
+    actual = usuarios[-1]
+    if es_seguimiento(actual) and len(usuarios) > 1:
+        materiales = list(pasajes)
+        ok = hay_soporte(materiales) if any("score" in p for p in materiales) else bool(materiales)
+        return ok, materiales
+    propios = list(pasajes) if len(usuarios) == 1 else recuperar(actual)
+    ok = hay_soporte(propios) if any("score" in p for p in propios) else bool(propios)
+    return ok, propios
+
+
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
-    # No se vacían pasajes por umbral: el umbral solo fija la política (PROPUESTA H-16).
-    soporte = hay_soporte(pasajes) if any("score" in p for p in pasajes) else bool(pasajes)
-    materiales = list(pasajes)
+    soporte, materiales = soporte_para_politica(messages, pasajes)
     politica = decidir_conducta(messages, soporte)
     contenidos = contenidos_api(messages, materiales if soporte else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
@@ -613,6 +652,8 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, bool(rae))
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
+    elif rae and "RAE" not in cierre and politica != "no_tengo_soporte":
+        cierre = fuente_de(cuerpo, usados, True)
     return f"{cuerpo}\n\n{cierre}"
 
 

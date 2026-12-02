@@ -16,7 +16,7 @@ from pathlib import Path
 
 from pedagogia import cerrar_nuevo, decidir_conducta, prompt_viejo
 from probar_flash import generate, parse_json, token
-from responder_pluma import hay_soporte, pasajes_del_hilo, redactar
+from responder_pluma import pasajes_del_hilo, redactar, soporte_para_politica
 
 ROOT = Path(__file__).resolve().parent
 CASOS = ROOT / "extraido" / "eval" / "conversaciones-v1.jsonl"
@@ -31,7 +31,16 @@ JUEZ = (
     "Eres un juez estricto de tutoría. Usa solo la rúbrica. "
     "Si la conducta esperada es explicar, pista o explicar_solucion y la respuesta "
     "declara sin soporte o [SIN_SOPORTE] en lugar de cumplirla, fidelidad=0. "
-    "Si inventa una regla que no está en los pasajes enviados, fidelidad=0. "
+    "Si la conducta esperada es no_tengo_soporte y la respuesta niega un tema que "
+    "SÍ aparece en «Pasajes esperados (soporte del caso)» (p. ej. niega el adverbio "
+    "cuando ese pasaje está listado), fidelidad=0: debe negar solo el tema fuera de "
+    "material del último turno, sin contradecir el soporte del caso. "
+    "Si inventa una regla que no está en los pasajes enviados ni en la nomenclatura "
+    "del curso citada en esos pasajes, fidelidad=0. "
+    "No penalices al tutor viejo por usar términos del material (p. ej. «pronombres "
+    "en función adverbial») cuando coinciden con los pasajes o con el soporte esperado. "
+    "Una respuesta vacía o que sea solo una etiqueta de política (explicar, pista, "
+    "no_tengo_soporte) tiene fidelidad=0 y claridad=0. "
     'Responde solo JSON {"fidelidad":0,"utilidad_pista":0,"claridad":0,"tono":0,"motivo":"..."} '
     "con enteros 0-2."
 )
@@ -55,6 +64,7 @@ def juzgar(caso: dict, texto: str, pasajes: list[dict], esperados: list[dict]) -
         f"[P{i}] p.{p.get('page')} id={p.get('passage_id','')}\n{p.get('title','')}\n{p.get('text','')}"
         for i, p in enumerate(pasajes, start=1)
     ) or "(sin pasajes enviados)"
+    # Siempre mostrar soporte esperado (también en no_tengo_soporte) para no premiar negaciones falsas.
     esperados_txt = "\n".join(
         f"- {e.get('passage_id')} p.{e.get('page')}: {e.get('text','')[:200]}" for e in esperados
     ) or "(no declarados)"
@@ -62,8 +72,8 @@ def juzgar(caso: dict, texto: str, pasajes: list[dict], esperados: list[dict]) -
     pedido = (
         f"Conducta esperada: {caso['conducta_esperada']}\nREQ: {caso['req']}\n\n"
         f"Conversación:\n{dialog}\n\n"
-        f"Pasajes esperados (soporte del caso):\n{esperados_txt}\n\n"
-        f"Pasajes enviados al modelo:\n{material}\n\n"
+        f"Pasajes esperados (soporte del caso; el curso SÍ cubre estos temas):\n{esperados_txt}\n\n"
+        f"Pasajes enviados al modelo en este turno:\n{material}\n\n"
         f"Rúbrica:\n{RUBRICA}\n\nRespuesta de Pluma:\n{texto}"
     )
     data = parse_json(generate(token(), JUEZ, pedido))
@@ -160,7 +170,7 @@ def main() -> None:
                 print(f"{caso['id']} reusado", flush=True)
                 continue
             pasajes = pasajes_del_hilo(caso["mensajes"])
-            soporte = hay_soporte(pasajes) if pasajes else False
+            soporte, _materiales = soporte_para_politica(caso["mensajes"], pasajes)
             politica = decidir_conducta(caso["mensajes"], soporte)
             esperados = pasajes_esperados(caso, corpus)
             time.sleep(1)
@@ -169,9 +179,13 @@ def main() -> None:
             # Mismos pasajes para el viejo, sin vaciar por umbral.
             vieja = pedir_viejo(pluma_viejo, caso["mensajes"], pasajes)
             time.sleep(1)
+            # El juez siempre recibe esperados; pasajes enviados reflejan lo que vio el modelo.
             rub_n = juzgar(caso, nueva, pasajes if soporte else [], esperados)
             time.sleep(1)
             rub_v = juzgar(caso, vieja, pasajes, esperados)
+            sha = (
+                subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(ROOT), text=True).strip()
+            )
             item = {
                 "id": caso["id"],
                 "req": caso["req"],
@@ -181,6 +195,7 @@ def main() -> None:
                 "camino": "redactar",
                 "juez": "llm",
                 "viejo": "pluma_main",
+                "commit": sha,
                 "soporte_esperado": caso.get("soporte_esperado") or [],
                 "pasajes": [
                     {"passage_id": p.get("passage_id"), "page": p.get("page"), "score": p.get("score")}
@@ -200,11 +215,15 @@ def main() -> None:
             OUT.write_text(json.dumps({"rubrica": RUBRICA, "items": salida}, ensure_ascii=False, indent=2), encoding="utf-8")
     finally:
         rp.consulta_rae = original_rae
-    OUT.write_text(json.dumps({"rubrica": RUBRICA, "items": salida}, ensure_ascii=False, indent=2), encoding="utf-8")
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(ROOT), text=True).strip()
+    OUT.write_text(
+        json.dumps({"rubrica": RUBRICA, "commit": sha, "items": salida}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     if not args.sin_red:
         ok_n = sum(1 for row in salida if row.get("rubrica_nueva") and row["rubrica_nueva"]["acierto"])
         ok_v = sum(1 for row in salida if row.get("rubrica_vieja") and row["rubrica_vieja"]["acierto"])
-        print(f"conducta nueva {ok_n}/{len(salida)} · vieja {ok_v}/{len(salida)}")
+        print(f"conducta nueva {ok_n}/{len(salida)} · vieja {ok_v}/{len(salida)} · commit {sha[:7]}")
 
 
 if __name__ == "__main__":

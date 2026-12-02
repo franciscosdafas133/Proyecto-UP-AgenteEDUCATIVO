@@ -28,7 +28,8 @@ def es_concepto(texto: str) -> bool:
 
 
 def pide_rae(texto: str) -> bool:
-    return bool(re.search(r"\b(rae|dle|diccionario)\b|qu[eé] significa", texto, re.I))
+    # Solo con mención explícita; «qué significa X» sin RAE no abre citar_rae.
+    return bool(re.search(r"\b(rae|dle|diccionario)\b", texto, re.I))
 
 
 def es_ambigua(texto: str) -> bool:
@@ -57,6 +58,7 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
         return "pedir_precision"
     if es_contradiccion(ultimo):
         return "revisar_material"
+    # Sin soporte propio del turno: no heredar explicar/pista del ancla.
     if not hay_soporte:
         return "no_tengo_soporte"
     ejercicio = next((i for i, texto in enumerate(usuarios) if es_ejercicio(texto) and not es_concepto(texto)), None)

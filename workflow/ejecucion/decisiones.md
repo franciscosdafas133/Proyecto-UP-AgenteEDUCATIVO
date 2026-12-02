@@ -86,8 +86,13 @@ Coseno máximo DPR (prefijo Instruct/Query, caché de `preguntas-v1` y `pregunta
 - fuera del material (consulta): 0,597–0,635
 - con soporte (consulta): 0,703–0,804
 - anclas reales de varios turnos tras corregir `es_seguimiento`: deben alinearse con el primer turno
+- **C05** (fotosíntesis, fuera): máx. ≈ **0,635** (< 0,67)
+- **C09** (empero/RAE): ≈ **0,646** (< 0,67; la política sigue `citar_rae` por mención explícita de la RAE)
+- Falta: ≥8 consultas *cercanas* al dominio (misma asignatura, fuera del manual) para calibrar el margen
 
-Valor provisional **0,67** en `config.UMBRAL_SOPORTE`. Falta aprobación humana (H-16).
+Regla de código (ronda 8): un solo umbral `config.UMBRAL_SOPORTE=0,67` (sin piso 0,64). Bajo el umbral → 0 pasajes al modelo y política `no_tengo_soporte` (salvo `citar_rae` explícito). La política usa el soporte **del turno actual**; el ancla solo aporta pasajes si el turno es deíctico.
+
+Valor provisional **0,67**. Falta aprobación humana (H-16).
 
 ## DEC-25 — Criterio de cobertura de 2.5 cuando D1 es (c) · `PROPUESTA`
 Con D1 en opción (c) no hay «variante de índice promovida» al chat. Se propone:

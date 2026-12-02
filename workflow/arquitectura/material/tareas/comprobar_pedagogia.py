@@ -67,6 +67,7 @@ def main() -> None:
     assert all("passage_id" in row and "score" in row for row in got)
     assert responder_pluma.hay_soporte(got)
     assert not responder_pluma.hay_soporte([{**got[0], "score": 0.1}])
+    P = [{"passage_id": "p1", "page": 12, "title": "T", "text": "x", "score": 0.8}]
     original = responder_pluma.hablar
     try:
         for salida in (
@@ -76,19 +77,28 @@ def main() -> None:
             "",
             "  [sin_soporte] ",
             "Política de este turno: explicar.",
+            "explicar",
+            "Te explico.\nPolítica de este turno: pista.",
         ):
             responder_pluma.hablar = lambda c, p, u, t, s=salida: s
-            texto = responder_pluma.redactar([{"role": "user", "content": "¿Capital de Francia?"}], [])
-            cuerpo = texto.split("Fuente:")[0].strip()
-            assert cuerpo == responder_pluma.FRASE_SIN_SOPORTE or len(cuerpo) > 20
-            assert cuerpo.casefold().strip("_ .") not in {
-                "no_tengo_soporte",
-                "sin_soporte",
-                "explicar",
-                "pista",
-            }
-            assert "política de este turno" not in cuerpo.casefold()
-            assert not cuerpo.endswith("no_tengo_soporte.")
+            for pasajes_caso in ([], P):
+                texto = responder_pluma.redactar(
+                    [{"role": "user", "content": "¿Capital de Francia?"}],
+                    pasajes_caso,
+                )
+                cuerpo = texto.split("Fuente:")[0].strip()
+                bajo = cuerpo.casefold().strip("*_ .")
+                assert bajo not in {
+                    "no_tengo_soporte",
+                    "sin_soporte",
+                    "explicar",
+                    "pista",
+                    "",
+                }, (salida, pasajes_caso, cuerpo)
+                assert "política de este turno" not in cuerpo.casefold()
+                assert not cuerpo.endswith("no_tengo_soporte.")
+                if not pasajes_caso:
+                    assert cuerpo == responder_pluma.FRASE_SIN_SOPORTE, cuerpo
     finally:
         responder_pluma.hablar = original
 
@@ -96,25 +106,17 @@ def main() -> None:
     assert not responder_pluma.es_seguimiento("¿Y la fotosíntesis?")
     assert not responder_pluma.es_seguimiento("Explícame qué es una integral")
     assert not responder_pluma.es_seguimiento("Explícame la fotosíntesis")
+    assert not responder_pluma.es_seguimiento("¿Qué es lo que hace la clorofila?")
+    assert not responder_pluma.es_seguimiento("Ahora háblame de la Revolución francesa")
     assert responder_pluma.es_seguimiento("¿Y la palabra bastante?")
     assert responder_pluma.es_seguimiento("¿Y qué es lo que está mal?")
+    assert responder_pluma.es_seguimiento("Y qué es eso del sujeto?")
+    assert responder_pluma.es_seguimiento("¿Y qué es lo siguiente que debo corregir?")
     assert responder_pluma.es_seguimiento("Ya van dos intentos. Explícame la solución.")
     assert responder_pluma.es_seguimiento("Explícame la solución.")
     assert responder_pluma.es_seguimiento("Explícamelo")
     assert responder_pluma.es_seguimiento("Explícame mejor")
     assert responder_pluma.es_seguimiento("Creo que es la lluvia.")
-    # Con pasajes, una etiqueta suelta no llega al alumno.
-    original = responder_pluma.hablar
-    try:
-        responder_pluma.hablar = lambda c, p, u, t: "explicar"
-        texto = responder_pluma.redactar(
-            [{"role": "user", "content": "¿Qué es un adverbio?"}],
-            [{"passage_id": "x", "page": 1, "title": "t", "text": "adv", "score": 0.8}],
-        )
-        assert "explicar" not in texto.split("Fuente:")[0].casefold().split()
-        assert "No pude completar" in texto or "soporte" in texto.casefold()
-    finally:
-        responder_pluma.hablar = original
     assert (
         responder_pluma.ancla_del_hilo(["¿Qué es un adverbio?", "¿Y qué es la fotosíntesis?"])
         == "¿Y qué es la fotosíntesis?"
