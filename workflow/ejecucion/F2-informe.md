@@ -1,5 +1,5 @@
 ﻿# Fase 2 — Informe del ejecutor (ronda 3)
-Rama: fase-2 · Commit final: (pendiente) · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
+Rama: fase-2 · Commit final: 39e43d8 · PR: https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/7
 
 ## Resumen
 Tras la auditoría 2 se calibró `UMBRAL_SOPORTE=0.67` (fuera ≤0,635 · soporte ≥0,703), la conducta se midió por `redactar` real con juez LLM (9/10 nuevo · 4/10 viejo), la fuente respeta `[P#]` aunque haya `[SIN_SOPORTE]`, el chat no reintenta 429 por defecto, y `--desde-cero` declara el desfase de títulos con honestidad. 2.5 sigue PARCIAL (DEC-25 propuesta). D1 (c) se mantiene.
