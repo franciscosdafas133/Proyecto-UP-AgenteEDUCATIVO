@@ -238,25 +238,6 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           <div className="ml-auto flex items-center gap-3 text-sm">
             <button
               className="text-zinc-500"
-              onClick={async () => {
-                if (!window.confirm("¿Borrar tus conversaciones guardadas?")) return;
-                const res = await fetch("/api/cuenta/borrar", { method: "POST" });
-                if (!res.ok) {
-                  setError("No se pudieron borrar tus datos. Siguen guardados.");
-                  return;
-                }
-                localStorage.removeItem(storageKey);
-                const form = document.createElement("form");
-                form.method = "post";
-                form.action = "/auth/salir";
-                document.body.append(form);
-                form.submit();
-              }}
-            >
-              Borrar mis datos
-            </button>
-            <button
-              className="text-zinc-500"
               onClick={() => {
                 localStorage.removeItem(storageKey);
                 const form = document.createElement("form");

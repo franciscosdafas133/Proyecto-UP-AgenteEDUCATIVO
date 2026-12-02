@@ -43,7 +43,7 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 - **Cuenta:** `demo@alum.up.edu.pe`, con rol `alumno`, creada por Cursor en **staging y en producción**. Sirve para mostrar Pluma sin usar la cuenta de un alumno real.
 - **Consentimiento:** se crea con el consentimiento ya aceptado (versión vigente), para que la demo entre directo al chat.
 - **Fuera de las métricas:** `perfiles.es_demo = true`, y sus sesiones se guardan con `de_demo = true`. La vista docente y la analítica la excluyen, igual que las sesiones de docentes.
-- **Datos:** no se borran solos al cerrar el semestre (DEC-13). Se borran solo si el alumno usa «Borrar mis datos». Rotar la contraseña no las toca.
+- **Datos:** no se borran al cerrar el semestre (DEC-13) ni los puede borrar el alumno (DEC-14). Rotar la contraseña no las toca.
 - **Uso y protección:**
   - la cuota de 60 mensajes por hora también se le aplica;
   - la contraseña se guarda solo en los `.env` locales, con la clave `DEMO_ALUMNO_PASS`;
@@ -86,5 +86,9 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 ## DEC-13 — Sin borrado de fin de semestre · `DECIDIDA` · 2026-12-02
 - El responsable indicó que no va a haber borrado de fin de semestre. Esta decisión manda sobre el punto de retención de D2 y sobre DEC-12.
 - El texto anonimizado se conserva. No se programa ni se ejecuta `borrar_textos_semestre`.
-- «Borrar mis datos» sigue disponible: borra solo la cuenta de quien lo pide.
+
+## DEC-14 — El alumno no borra sus datos · `DECIDIDA` · 2026-12-02
+- El responsable indicó que el alumno no puede borrar sus propios datos. Esta decisión manda sobre el botón «Borrar mis datos» y sobre la última frase de DEC-13.
+- No hay botón ni ruta. `borrar_mis_datos()` rechaza la llamada y `authenticated` no puede ejecutarla.
+- Salir y «No acepto» solo cierran la sesión y quitan la copia del navegador.
 

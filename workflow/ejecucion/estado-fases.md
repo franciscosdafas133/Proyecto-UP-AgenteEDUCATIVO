@@ -20,7 +20,7 @@
 | 0.6 | HECHA | 22d0c2b, f5a01f7, dbf9b93, 453a157 | `UPDATE` del rol responde 400. `DELETE` e `INSERT` responden 403. Docentes fuera de la lista: 0. |
 | 1.1 | EN_CURSO | 3fff167 | La corrección de la auditoría 2 añade reserva atómica y pruebas del POST. Falta el aborto del stream. |
 | 1.2 | EN_CURSO | e546cd0 | Redirección cerrada y migración `fase1_auditoria2` aplicada. Falta la matriz de identidades. |
-| 1.3 | EN_CURSO | eb3db99 | Aviso vigente en el API. DEC-13 cancela el borrado de fin de semestre. |
+| 1.3 | EN_CURSO | eb3db99 | Aviso vigente en el API. DEC-13 y DEC-14: no hay borrado de semestre ni borrado del alumno. |
 | 1.4 | EN_CURSO | e6f0752 | La página solo usa la RPC. Falta el ensayo k=4 y k=5. |
 | 1.5 | EN_CURSO | 7210d2d | Menú con foco atrapado. Falta la secuencia manual. |
 | 1.6 | BLOQUEADA_HUMANO | e5645b3 | Health ya no pasa por Auth. Siguen Docker y el staging de Render (H-06b). |

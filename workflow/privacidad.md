@@ -15,7 +15,7 @@ Para responder y para que el docente vea agregados del curso (temas y conteos), 
 
 ## Por cuánto tiempo
 
-No hay borrado automático al cerrar el semestre (DEC-13). El texto anonimizado se conserva. El alumno puede borrarlo cuando quiera, desde «Borrar mis datos».
+No hay borrado automático al cerrar el semestre (DEC-13). El texto anonimizado se conserva. El alumno no puede borrarlo (DEC-14).
 
 ## Quién accede
 
@@ -25,4 +25,4 @@ No hay borrado automático al cerrar el semestre (DEC-13). El texto anonimizado 
 
 ## Revocar y borrar
 
-El aviso describe el envío a Vertex y tiene versión. Si la versión cambia, se vuelve a pedir. «No acepto» cierra la sesión y limpia el historial de esa cuenta en el navegador. «Borrar mis datos» llama a `borrar_mis_datos`, borra las conversaciones de esa cuenta y limpia el navegador.
+El aviso describe el envío a Vertex y tiene versión. Si la versión cambia, se vuelve a pedir. «No acepto» cierra la sesión y limpia el historial de esa cuenta en el navegador. Salir también limpia esa copia local. Ninguna de las dos borra lo que ya está en la base.
