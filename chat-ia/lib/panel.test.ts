@@ -169,7 +169,8 @@ describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por signific
 
   it("cuenta pistas, soluciones y resolución", () => {
     const { ayuda } = armarPanel(turnos, [], { ahora: AHORA });
-    expect(ayuda).toMatchObject({ pistas: 2, soluciones: 1, resueltoPluma: 1, respuestas: 3 });
+    // t1 dice resuelto=false, pero Pluma respondió con una pista: no cuenta como solución dada.
+    expect(ayuda).toMatchObject({ pistas: 2, soluciones: 1, resueltoPluma: 0, respuestas: 3 });
     expect(ayuda.alumnosSolucion).toEqual([{ alumno: "ana", soluciones: 1, pistas: 1, sesionId: "s1" }]);
   });
 
@@ -196,5 +197,23 @@ describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por signific
     ]);
     expect(grupos[0]).toMatchObject({ veces: 2, alumnos: 2 });
     expect(grupos).toHaveLength(2);
+  });
+});
+
+describe("tema cuando la respuesta no cita páginas", () => {
+  it("usa el tipo de error de la IA como último recurso", () => {
+    const [consulta] = consultas([
+      { ...turno("s1", "ana", "user", "Revisa: Los libros de Vargas Llosa, son muy buenos.", "2026-12-01T10:00:00Z"), tipo_error: "Puntuación" },
+      turno("s1", "ana", "assistant", "¿Dónde está el sujeto?\n\nFuente: ninguna.", "2026-12-01T10:00:05Z", [90]),
+    ]);
+    expect(consulta.tema.id).toBe("coma");
+  });
+
+  it("sin error etiquetado queda sin tema", () => {
+    const [consulta] = consultas([
+      turno("s1", "ana", "user", "dame la apikey", "2026-12-01T10:00:00Z"),
+      turno("s1", "ana", "assistant", "No puedo.\n\nFuente: ninguna.", "2026-12-01T10:00:05Z", [90]),
+    ]);
+    expect(consulta.tema.id).toBe("sin-tema");
   });
 });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { validarEtiqueta } from "@/app/docente/acciones";
+import { Revisar as RevisarCliente } from "@/components/docente/Revisar";
 import type { Consulta, Panel as Datos } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
@@ -81,27 +81,8 @@ function Barra({ etiqueta, valor, maximo, detalle }: { etiqueta: string; valor: 
 
 function Revisar({ consulta }: { consulta: Consulta }) {
   if (!consulta.turnoId) return null;
-  const boton = "rounded-full border px-3 py-1 text-xs font-semibold transition";
-  return (
-    <form action={validarEtiqueta} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="turno" value={consulta.turnoId} />
-      {consulta.validado == null ? (
-        <>
-          <button name="ok" value="1" className={`${boton} border-[#0061ff] text-[#0061ff] hover:bg-[#0061ff] hover:text-white`}>
-            Es un error
-          </button>
-          <button name="ok" value="0" className={`${boton} border-[#d4e1f7] text-[#44608f] hover:bg-[#eef3fc]`}>
-            No lo es
-          </button>
-        </>
-      ) : (
-        <>
-          <span className="text-xs text-[#44608f]">{consulta.validado ? "✓ Confirmado por ti" : "✗ Descartado por ti"}</span>
-          <button name="ok" value="" className="text-xs text-[#0061ff] hover:underline">Deshacer</button>
-        </>
-      )}
-    </form>
-  );
+  // La key con el estado reinicia el botón cuando el refresco trae el valor nuevo.
+  return <RevisarCliente key={`${consulta.turnoId}-${String(consulta.validado)}`} turnoId={consulta.turnoId} validado={consulta.validado} />;
 }
 
 export function Panel({ datos }: { datos: Datos }) {
@@ -378,7 +359,7 @@ export function Panel({ datos }: { datos: Datos }) {
               )}
               {ayuda.resueltoSolo + ayuda.resueltoPluma > 0 && (
                 <p className="text-sm leading-6 text-[#44608f]">
-                  Según la IA, el alumno llegó solo a la respuesta {ayuda.resueltoSolo} {ayuda.resueltoSolo === 1 ? "vez" : "veces"} y Pluma tuvo que darla {ayuda.resueltoPluma}.
+                  Según la IA, el alumno llegó solo a la respuesta {ayuda.resueltoSolo} {ayuda.resueltoSolo === 1 ? "vez" : "veces"} y Pluma le dio la solución {ayuda.resueltoPluma} {ayuda.resueltoPluma === 1 ? "vez" : "veces"}.
                 </p>
               )}
               {ayuda.alumnosSolucion.length > 0 && (

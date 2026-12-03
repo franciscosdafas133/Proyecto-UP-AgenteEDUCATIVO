@@ -97,6 +97,22 @@ export function temaDeTexto(texto: string): Tema | undefined {
   return mejor?.tema;
 }
 
+// Tipo de error de etiquetar.py → tema del manual. Solo para los tipos con un tema claro;
+// «Análisis sintáctico», «Concordancia» o «Categorías gramaticales» abarcan varios.
+const TEMA_DE_ERROR: Record<string, string> = {
+  "Acentuación": "acentuacion",
+  "Puntuación": "coma",
+  "Ortografía de letras": "letras",
+  "Nexos y conectores": "nexos",
+  "Voz pasiva": "voz-pasiva",
+  "Párrafo y oración": "estructura",
+  "Registro formal": "correo",
+};
+
+export function temaDeError(tipo: string | null | undefined): Tema | undefined {
+  return tipo ? temaPorId(TEMA_DE_ERROR[tipo]) : undefined;
+}
+
 export function paginasDeTema(tema: Tema): string {
   return tema.desde === tema.hasta ? `p. ${tema.desde}` : `pp. ${tema.desde}–${tema.hasta}`;
 }

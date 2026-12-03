@@ -2,7 +2,7 @@
 // lo que la vista muestra. El diseño sigue la literatura de learning analytics:
 // pocos indicadores, ligados al temario y con una acción sugerida para cada uno.
 
-import { normalizar, paginasDeTema, SIN_TEMA, temaDePaginas, temaDeTexto, type Tema } from "./temas";
+import { normalizar, paginasDeTema, SIN_TEMA, temaDeError, temaDePaginas, temaDeTexto, type Tema } from "./temas";
 
 export type FilaTurno = {
   sesion_id: string;
@@ -251,7 +251,9 @@ export function consultas(turnos: FilaTurno[]): Consulta[] {
     const respuesta = siguiente && siguiente.sesion_id === turno.sesion_id && siguiente.rol === "assistant" ? siguiente : null;
     const citadas = paginasCitadas(respuesta?.texto ?? null);
     const paginas = citadas ?? paginasDe(respuesta?.paginas);
-    const tema = temaDePaginas(paginas) ?? temaDeTexto(turno.texto) ?? SIN_TEMA;
+    // Si la respuesta no citó páginas («Fuente: ninguna.»), se prueba con las palabras
+    // del alumno y, al final, con el tipo de error que etiquetó la IA.
+    const tema = temaDePaginas(paginas) ?? temaDeTexto(turno.texto) ?? temaDeError(turno.tipo_error) ?? SIN_TEMA;
     const vector = vectorDe(turno.vector);
     salida.push({
       sesionId: turno.sesion_id,
@@ -549,7 +551,8 @@ export function calcularAyuda(lista: Consulta[]): Ayuda {
   let resueltoPluma = 0;
   for (const consulta of lista) {
     if (consulta.resuelto === true) resueltoSolo += 1;
-    if (consulta.resuelto === false) resueltoPluma += 1;
+    // Con una pista Pluma no dio la respuesta: un «false» ahí es un error de la etiqueta.
+    if (consulta.resuelto === false && consulta.politica !== "pista") resueltoPluma += 1;
     if (!consulta.politica) continue;
     conteo.set(consulta.politica, (conteo.get(consulta.politica) ?? 0) + 1);
     if (consulta.politica === "pista" || consulta.politica === "explicar_solucion") {

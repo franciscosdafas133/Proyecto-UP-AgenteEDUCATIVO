@@ -133,8 +133,9 @@ def clasificar(previo: str, texto: str, respuesta: str) -> dict:
         "presenta, o una afirmación equivocada sobre la regla.\n"
         '- "detalle": si hay error, una frase corta y concreta (p. ej. «coma entre sujeto y verbo», '
         '«confunde objeto directo con indirecto»). Si no, "".\n'
-        '- "resuelto": true si el estudiante llegó solo a la respuesta correcta, false si Pluma tuvo que darla, '
-        "null si no aplica.\n"
+        '- "resuelto": true si en este turno el estudiante llega solo a la respuesta correcta; false solo si '
+        "en esta respuesta Pluma da la solución completa; null si Pluma solo da una pista, hace una pregunta, "
+        "explica un concepto o el ejercicio sigue abierto.\n"
         '- "fuera_material": true si la pregunta no es del curso.\n'
         "Tipos de error: " + "; ".join(TIPOS_ERROR) + "."
     )
