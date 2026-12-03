@@ -92,6 +92,15 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         >
           {conDemo ? "☑" : "☐"} Incluir cuentas demo en las métricas
         </Link>
+        {/* Misma salida que el chat del alumno: cierra la sesión y vuelve al login. */}
+        <form action="/auth/salir" method="post">
+          <button
+            type="submit"
+            className="rounded-full border border-[#d4e1f7] px-4 py-1.5 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] hover:text-[#0061ff]"
+          >
+            Salir
+          </button>
+        </form>
       </header>
 
       {vista === "panel" ? (
