@@ -1,0 +1,35 @@
+name: Etiquetar turnos
+
+# Reemplaza al cron de Render (pluma-etiquetar): el plan gratuito no lo crea.
+# Clasifica los turnos nuevos de los alumnos para el panel docente.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: etiquetar
+  cancel-in-progress: false
+
+jobs:
+  etiquetar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        run: pip install --require-hashes -r requirements-servidor.txt
+      - name: Etiquetar
+        env:
+          SUPABASE_URL: https://bxgwvmskmznemtfguzrk.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ] || [ -z "$GCP_SA_JSON" ]; then
+            echo "Faltan los secretos SUPABASE_SECRET_KEY o GCP_SA_JSON en GitHub"
+            exit 1
+          fi
+          python workflow/arquitectura/material/etiquetar.py

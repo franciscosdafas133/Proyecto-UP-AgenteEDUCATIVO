@@ -207,12 +207,12 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     }
   };
 
-  const send = (text: string) => {
+  const send = (text: string, nueva = false) => {
     const userMsg: Message = { id: uid(), role: "user", content: text, createdAt: Date.now() };
     let convId = activeId;
     let history: Message[];
 
-    if (!active) {
+    if (!active || nueva) {
       const conv: Conversation = {
         id: uid(),
         title: text.slice(0, 40) + (text.length > 40 ? "…" : ""),
@@ -226,8 +226,23 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     } else {
       history = [...active.messages, userMsg];
     }
-    streamReply(convId!, history, active?.sesionId);
+    streamReply(convId!, history, nueva ? undefined : active?.sesionId);
   };
+
+  /* «Practicar» desde Tu repaso: /?pedir=... abre una conversación nueva con ese pedido. */
+  const pedidoHecho = useRef(false);
+  useEffect(() => {
+    if (!loaded || pedidoHecho.current) return;
+    const url = new URL(window.location.href);
+    const pedido = url.searchParams.get("pedir")?.trim().slice(0, 300);
+    if (!pedido) return;
+    pedidoHecho.current = true;
+    url.searchParams.delete("pedir");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    send(pedido, true);
+    // send cambia en cada render; esto corre una sola vez al cargar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
 
   const regenerate = () => {
     if (!active) return;
@@ -244,6 +259,35 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const stop = () => abortRef.current?.abort();
+
+  // 👍/👎: se marca enseguida y se revierte si el servidor no lo guarda.
+  // Estable entre renders: así el streaming no vuelve a dibujar todas las burbujas.
+  const conversacionesRef = useRef(conversations);
+  conversacionesRef.current = conversations;
+  const valorar = useCallback(async (msgId: string, turnoId: string, valor: 1 | -1 | null) => {
+    const conv = conversacionesRef.current.find((c) => c.messages.some((m) => m.id === msgId));
+    if (!conv) return;
+    const convId = conv.id;
+    const previo = conv.messages.find((m) => m.id === msgId)?.valoracion;
+    const fijar = (v: 1 | -1 | undefined) =>
+      updateConv(convId, (c) => ({
+        ...c,
+        messages: c.messages.map((m) => (m.id === msgId ? { ...m, valoracion: v } : m)),
+      }));
+    fijar(valor ?? undefined);
+    try {
+      const res = await fetch("/api/valoracion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ turnoId, valor }),
+      });
+      if (!res.ok) throw new Error();
+      setAnuncio(valor === null ? "Valoración quitada" : "Gracias, quedó registrada tu valoración");
+    } catch {
+      fijar(previo);
+      setAnuncio("No se pudo guardar la valoración");
+    }
+  }, [updateConv]);
 
   const newChat = () => {
     stop();
@@ -277,6 +321,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <span>Pluma Académica<small>Tutor de Nivelación en Lenguaje</small></span>
           </a>
           <div className="pluma-header-actions">
+            <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>
             <button type="button" className="pluma-icon-button" onClick={toggleTheme}
               aria-label={dark ? "Activar modo claro" : "Activar modo oscuro"}
               title={dark ? "Modo claro" : "Modo oscuro"}>
@@ -336,15 +381,21 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                 <EmptyState onPick={send} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
-                  {messages.map((m, i) => (
-                    <MessageBubble
-                      key={m.id}
-                      message={m}
-                      streaming={m.id === streamingId}
-                      isLast={i === messages.length - 1}
-                      onRegenerate={!isStreaming ? regenerate : undefined}
-                    />
-                  ))}
+                  {messages.map((m, i) => {
+                    const pregunta = m.role === "assistant" && !m.interrumpido ? messages[i - 1] : undefined;
+                    const turnoId = pregunta?.role === "user" ? pregunta.turnoId : undefined;
+                    return (
+                      <MessageBubble
+                        key={m.id}
+                        message={m}
+                        streaming={m.id === streamingId}
+                        isLast={i === messages.length - 1}
+                        onRegenerate={!isStreaming ? regenerate : undefined}
+                        turnoValorable={m.id !== streamingId ? turnoId : undefined}
+                        onValorar={valorar}
+                      />
+                    );
+                  })}
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}

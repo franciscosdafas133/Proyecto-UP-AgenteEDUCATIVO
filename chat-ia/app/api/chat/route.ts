@@ -21,7 +21,12 @@ type Respuesta = {
   pasajes?: Pasaje[];
   latencia_ms?: number;
   prueba?: unknown;
+  politica?: string;
 };
+
+// Si la base aún no tiene la columna nueva (migración pendiente), PostgREST
+// responde PGRST204 o 42703: se guarda el turno sin ella en vez de perderlo.
+const COLUMNA_FALTANTE = new Set(["PGRST204", "42703"]);
 
 const textHeaders = {
   "Content-Type": "text/plain; charset=utf-8",
@@ -128,13 +133,17 @@ export async function POST(req: Request) {
     }
     const entregar = usarServidor() ? responderServidor : responder;
     return await entregar(historial, req.signal, sesionId, reutiliza ? null : estadoDe(prueba), cabecerasExtra, async (respuesta) => {
-      const asistente = await escritura.from("turnos").insert({
+      const fila = {
         sesion_id: sesionId,
         rol: "assistant",
         texto_anonimizado: anonimizar(respuesta.texto ?? ""),
         paginas_recuperadas: respuesta.pasajes ?? [],
         latencia_ms: respuesta.latencia_ms ?? null,
-      });
+      };
+      let asistente = await escritura.from("turnos").insert({ ...fila, politica: respuesta.politica ?? null });
+      if (asistente.error && COLUMNA_FALTANTE.has(asistente.error.code)) {
+        asistente = await escritura.from("turnos").insert(fila);
+      }
       if (asistente.error) console.error("chat turno pluma", asistente.error.code);
       if (!reutiliza && respuesta.prueba) {
         const guardada = await supabase.rpc("guardar_prueba", {

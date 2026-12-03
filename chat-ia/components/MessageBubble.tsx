@@ -4,16 +4,19 @@ import { memo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message } from "@/lib/types";
-import { CheckIcon, CopyIcon, RefreshIcon, SparkIcon } from "./icons";
+import { CheckIcon, CopyIcon, RefreshIcon, SparkIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
 
 interface Props {
   message: Message;
   streaming?: boolean;
   isLast?: boolean;
   onRegenerate?: () => void;
+  // Turno guardado de la pregunta: la valoración va a ese turno. Sin él no hay 👍/👎.
+  turnoValorable?: string;
+  onValorar?: (msgId: string, turnoId: string, valor: 1 | -1 | null) => void;
 }
 
-function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
+function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorable, onValorar }: Props) {
   const [copied, setCopied] = useState(false);
   const isUser = message.role === "user";
 
@@ -57,6 +60,19 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
               className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
               {copied ? <CheckIcon /> : <CopyIcon />}
             </button>
+            {onValorar && turnoValorable && ([
+              [1, "Me sirvió", ThumbUpIcon],
+              [-1, "No me sirvió", ThumbDownIcon],
+            ] as const).map(([valor, etiqueta, Icono]) => {
+              const elegido = message.valoracion === valor;
+              return (
+                <button key={valor} onClick={() => onValorar(message.id, turnoValorable, elegido ? null : valor)} title={etiqueta}
+                  aria-label={etiqueta} aria-pressed={elegido}
+                  className={`rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800 ${elegido ? "text-[#0061ff] dark:text-[#67e7ff]" : ""}`}>
+                  <Icono />
+                </button>
+              );
+            })}
             {isLast && onRegenerate && (
               <button onClick={onRegenerate} title="Regenerar respuesta" aria-label="Regenerar respuesta"
                 className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">

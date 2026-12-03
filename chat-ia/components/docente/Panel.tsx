@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Panel as Datos } from "@/lib/panel";
+import { validarEtiqueta } from "@/app/docente/acciones";
+import type { Consulta, Panel as Datos } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
 const AZUL = "#0061ff";
@@ -60,8 +61,53 @@ function Acierto({ tasa, respuestas }: { tasa: number | null; respuestas: number
   );
 }
 
+function recorte(texto: string, largo = 200) {
+  return texto.length > largo ? `${texto.slice(0, largo - 1)}…` : texto;
+}
+
+function Barra({ etiqueta, valor, maximo, detalle }: { etiqueta: string; valor: number; maximo: number; detalle?: string }) {
+  return (
+    <li className="text-sm" title={`${etiqueta}: ${valor}`}>
+      <div className="flex justify-between gap-3">
+        <span>{etiqueta}</span>
+        <span className="tabular-nums text-[#44608f]">{valor}{detalle ? ` · ${detalle}` : ""}</span>
+      </div>
+      <div className="mt-1 h-2 rounded-full bg-[#eef3fc]">
+        <div className="h-2 rounded-full" style={{ width: `${maximo ? (valor / maximo) * 100 : 0}%`, minWidth: valor ? 4 : 0, background: AZUL }} />
+      </div>
+    </li>
+  );
+}
+
+function Revisar({ consulta }: { consulta: Consulta }) {
+  if (!consulta.turnoId) return null;
+  const boton = "rounded-full border px-3 py-1 text-xs font-semibold transition";
+  return (
+    <form action={validarEtiqueta} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="turno" value={consulta.turnoId} />
+      {consulta.validado == null ? (
+        <>
+          <button name="ok" value="1" className={`${boton} border-[#0061ff] text-[#0061ff] hover:bg-[#0061ff] hover:text-white`}>
+            Es un error
+          </button>
+          <button name="ok" value="0" className={`${boton} border-[#d4e1f7] text-[#44608f] hover:bg-[#eef3fc]`}>
+            No lo es
+          </button>
+        </>
+      ) : (
+        <>
+          <span className="text-xs text-[#44608f]">{consulta.validado ? "✓ Confirmado por ti" : "✗ Descartado por ti"}</span>
+          <button name="ok" value="" className="text-xs text-[#0061ff] hover:underline">Deshacer</button>
+        </>
+      )}
+    </form>
+  );
+}
+
 export function Panel({ datos }: { datos: Datos }) {
-  const { resumen, temas, frecuentes, vacios, semanas, franjas, alumnos, acciones } = datos;
+  const { resumen, temas, frecuentes, vacios, semanas, franjas, alumnos, ayuda, valoraciones, erroresIA, acciones } = datos;
+  const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
+  const guiadas = ayuda.pistas + ayuda.soluciones;
   const maxPreguntas = Math.max(1, ...temas.map((t) => t.preguntas));
   const maxSemana = Math.max(1, ...semanas.map((s) => s.preguntas));
   const totalFranjas = franjas.reduce((s, f) => s + f.preguntas, 0);
@@ -193,11 +239,79 @@ export function Panel({ datos }: { datos: Datos }) {
         )}
       </Seccion>
 
+      <Seccion
+        id="errores-ia"
+        titulo="Errores en las conversaciones (detectados por IA)"
+        ayuda="La IA revisa lo que escriben los alumnos y marca errores de lengua. Revísalos: solo los que confirmes llegan a las acciones sugeridas y al repaso del alumno."
+      >
+        {erroresIA.etiquetados === 0 ? (
+          <Vacio texto="Todavía no hay conversaciones etiquetadas. El etiquetado corre cada 3 horas." />
+        ) : (
+          <div className="space-y-6">
+            <p className="text-sm text-[#44608f]">
+              {erroresIA.revisados > 0
+                ? `Revisaste ${erroresIA.revisados} ${erroresIA.revisados === 1 ? "caso" : "casos"}: la IA acertó en ${erroresIA.confirmados} (${pct(erroresIA.confirmados / erroresIA.revisados)}).`
+                : "Aún no revisaste ningún caso. Con 20 o más revisados sabrás cuánto confiar en la IA."}
+            </p>
+            {erroresIA.grupos.length === 0 ? (
+              <Vacio texto="La IA no encontró errores en lo que escribieron los alumnos." />
+            ) : (
+              <ul className="space-y-3">
+                {erroresIA.grupos.map((grupo) => (
+                  <li key={grupo.tipo} className="rounded-2xl border border-[#d4e1f7] p-4">
+                    <p className="font-semibold">
+                      {grupo.tipo}{" "}
+                      <span className="font-normal text-[#44608f]">
+                        · {grupo.casos.length} {grupo.casos.length === 1 ? "caso" : "casos"}, {grupo.alumnos} {grupo.alumnos === 1 ? "alumno" : "alumnos"}, {grupo.confirmados} confirmados
+                      </span>
+                    </p>
+                    <p className="mt-1 text-sm text-[#44608f]">
+                      {[...new Set(grupo.casos.map((c) => c.detalle).filter(Boolean))].slice(0, 4).join(" · ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {erroresIA.pendientes.length > 0 && (
+              <div>
+                <p className="font-semibold">Por revisar ({erroresIA.pendientes.length})</p>
+                <ul className="mt-3 space-y-3">
+                  {erroresIA.pendientes.slice(0, 8).map((consulta) => (
+                    <li key={consulta.turnoId} className="rounded-2xl border border-[#d4e1f7] p-4 text-sm leading-6">
+                      <Link href={enlaceSesion(consulta.sesionId)} className="hover:text-[#0061ff] hover:underline">{recorte(consulta.texto)}</Link>
+                      <p className="mt-1">
+                        <span className="font-semibold">{consulta.tipoError}</span>
+                        {consulta.detalle ? <span className="text-[#44608f]"> · {consulta.detalle}</span> : null}
+                      </p>
+                      <div className="mt-2"><Revisar consulta={consulta} /></div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {erroresIA.revisados > 0 && (
+              <details className="text-sm">
+                <summary className="cursor-pointer text-[#0061ff]">Ver los casos que ya revisaste</summary>
+                <ul className="mt-3 space-y-3">
+                  {erroresIA.grupos.flatMap((g) => g.casos).filter((c) => c.validado != null).slice(0, 20).map((consulta) => (
+                    <li key={consulta.turnoId} className="rounded-2xl border border-[#eef3fc] p-3 leading-6">
+                      <p>{recorte(consulta.texto, 160)}</p>
+                      <p className="text-[#44608f]">{consulta.tipoError}{consulta.detalle ? ` · ${consulta.detalle}` : ""}</p>
+                      <Revisar consulta={consulta} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        )}
+      </Seccion>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion
           id="frecuentes"
           titulo="Preguntas frecuentes"
-          ayuda="Preguntas parecidas agrupadas por palabras en común, ordenadas por cuántos alumnos las hicieron."
+          ayuda="Preguntas parecidas agrupadas por significado (o por palabras en común si aún no se etiquetaron), ordenadas por cuántos alumnos las hicieron."
         >
           {frecuentes.length === 0 ? (
             <Vacio texto="Sin preguntas todavía." />
@@ -237,6 +351,88 @@ export function Panel({ datos }: { datos: Datos }) {
                 </li>
               ))}
             </ul>
+          )}
+        </Seccion>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Seccion
+          id="ayuda"
+          titulo="Cómo piden ayuda"
+          ayuda="Qué tipo de respuesta dio Pluma. Pedir la solución sin intentar se asocia a aprender menos; las pistas, a aprender más."
+        >
+          {ayuda.respuestas === 0 ? (
+            <Vacio texto="Sin datos todavía: se registra desde esta versión, en cada respuesta nueva." />
+          ) : (
+            <div className="space-y-5">
+              <ul className="space-y-3">
+                {ayuda.porPolitica.map((fila) => (
+                  <Barra key={fila.politica} etiqueta={fila.nombre} valor={fila.n} maximo={maxPolitica} />
+                ))}
+              </ul>
+              {guiadas > 0 && (
+                <p className="text-sm leading-6">
+                  En ejercicios guiados, Pluma dio <span className="font-semibold">{ayuda.pistas}</span> {ayuda.pistas === 1 ? "pista" : "pistas"} y explicó la solución{" "}
+                  <span className="font-semibold">{ayuda.soluciones}</span> {ayuda.soluciones === 1 ? "vez" : "veces"} ({pct(ayuda.soluciones / guiadas)}).
+                </p>
+              )}
+              {ayuda.resueltoSolo + ayuda.resueltoPluma > 0 && (
+                <p className="text-sm leading-6 text-[#44608f]">
+                  Según la IA, el alumno llegó solo a la respuesta {ayuda.resueltoSolo} {ayuda.resueltoSolo === 1 ? "vez" : "veces"} y Pluma tuvo que darla {ayuda.resueltoPluma}.
+                </p>
+              )}
+              {ayuda.alumnosSolucion.length > 0 && (
+                <div>
+                  <p className="text-sm font-semibold">Piden la solución con más frecuencia</p>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {ayuda.alumnosSolucion.slice(0, 5).map((fila) => (
+                      <li key={fila.alumno} className="flex justify-between gap-3">
+                        <Link href={enlaceSesion(fila.sesionId)} className="truncate hover:text-[#0061ff] hover:underline">{fila.alumno}</Link>
+                        <span className="shrink-0 tabular-nums text-[#44608f]">{fila.soluciones} soluciones · {fila.pistas} pistas</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </Seccion>
+
+        <Seccion
+          id="valoraciones"
+          titulo="Valoración de las respuestas"
+          ayuda="Lo que marcan los alumnos con 👍 y 👎. Las respuestas con 👎 conviene leerlas: pueden ser confusas o incorrectas."
+        >
+          {valoraciones.utiles + valoraciones.noUtiles === 0 ? (
+            <Vacio texto="Ningún alumno ha valorado respuestas todavía." />
+          ) : (
+            <div className="space-y-5">
+              <p className="text-sm">
+                <span className="font-semibold">{valoraciones.utiles}</span> «me sirvió» ·{" "}
+                <span className="font-semibold">{valoraciones.noUtiles}</span> «no me sirvió»
+                <span className="text-[#44608f]"> ({pct(valoraciones.utiles / (valoraciones.utiles + valoraciones.noUtiles))} útiles)</span>
+              </p>
+              <ul className="space-y-1 text-sm">
+                {valoraciones.porTema.slice(0, 6).map((fila) => (
+                  <li key={fila.tema.id} className="flex justify-between gap-3">
+                    <span>{fila.tema.nombre}</span>
+                    <span className="tabular-nums text-[#44608f]">👍 {fila.utiles} · 👎 {fila.noUtiles}</span>
+                  </li>
+                ))}
+              </ul>
+              {valoraciones.malas.length > 0 && (
+                <div>
+                  <p className="text-sm font-semibold">Preguntas cuya respuesta no sirvió</p>
+                  <ul className="mt-2 space-y-2 text-sm leading-6">
+                    {valoraciones.malas.slice(0, 6).map((consulta, i) => (
+                      <li key={`${consulta.sesionId}-${i}`}>
+                        <Link href={enlaceSesion(consulta.sesionId)} className="hover:text-[#0061ff] hover:underline">{recorte(consulta.texto, 160)}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           )}
         </Seccion>
       </div>

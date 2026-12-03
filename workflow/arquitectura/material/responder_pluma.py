@@ -808,6 +808,15 @@ def hablar_flujo(prep: dict, temperature: float):
     yield {"crudo": crudo, "enviado": emisor.enviado}
 
 
+def politica_del_turno(prep: dict) -> str:
+    """Política que se guarda con la respuesta. Se calcula antes de calificar el quiz."""
+
+    ultimo = prep["ultimo"]
+    if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", ultimo, re.I) or quiz.parece_respuesta(ultimo):
+        return "quiz"
+    return prep["politica"]
+
+
 def sin_flujo(prep: dict) -> bool:
     """Casos donde la respuesta la arma el servidor y no el texto del modelo: van completos."""
 
@@ -833,6 +842,7 @@ def fluir(data: dict):
         quiz.fijar_estado(data.get("prueba"))
     pasajes = pasajes_del_hilo(messages)
     prep = preparar(messages, pasajes)
+    politica = politica_del_turno(prep)
     enviado = ""
     if sin_flujo(prep):
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
@@ -853,6 +863,7 @@ def fluir(data: dict):
     resto += f"\n\n{cierre}"
     yield {"tipo": "trozo", "texto": resto}
     salida = empaquetar(enviado + resto, pasajes, inicio)
+    salida["politica"] = politica
     salida["tipo"] = "fin"
     if "prueba" in data:
         salida["prueba"] = quiz.estado_memoria()
@@ -879,8 +890,13 @@ def main() -> None:
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     pasajes = pasajes_del_hilo(messages)
-    texto = redactar(messages, pasajes)
-    salida = empaquetar(texto, pasajes, inicio)
+    # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
+    prep = preparar(messages, pasajes)
+    politica = politica_del_turno(prep)
+    crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
+    cuerpo, cierre = cerrar(prep, crudo)
+    salida = empaquetar(f"{cuerpo}\n\n{cierre}", pasajes, inicio)
+    salida["politica"] = politica
     if "prueba" in data:
         salida["prueba"] = quiz.estado_memoria()
     sys.stdout.write(json.dumps(salida, ensure_ascii=False))

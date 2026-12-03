@@ -154,3 +154,47 @@ describe("armarPanel", () => {
     expect(panel.resumen.preguntas).toBe(4);
   });
 });
+
+describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por significado", () => {
+  const conDatos = (fila: FilaTurno, extra: Partial<FilaTurno>): FilaTurno => ({ ...fila, ...extra });
+  const turnos = [
+    conDatos(turno("s1", "ana", "user", "Revisa: Los libros, son buenos.", "2026-12-01T10:00:00Z"), { turno_id: "t1", tipo_error: "Puntuación", detalle: "coma entre sujeto y verbo", validado: true, valoracion: 1, resuelto: false }),
+    conDatos(turno("s1", "ana", "assistant", "Pista…\n\nFuente: material del curso (p. 81).", "2026-12-01T10:00:05Z", [81]), { politica: "pista" }),
+    conDatos(turno("s1", "ana", "user", "no sé, dime la respuesta", "2026-12-01T10:01:00Z"), { turno_id: "t2", valoracion: -1 }),
+    conDatos(turno("s1", "ana", "assistant", "La solución…\n\nFuente: material del curso (p. 81).", "2026-12-01T10:01:05Z", [81]), { politica: "explicar_solucion" }),
+    conDatos(turno("s2", "beto", "user", "El niño, juega en el parque.", "2026-12-01T11:00:00Z"), { turno_id: "t3", tipo_error: "Puntuación", detalle: "coma entre sujeto y verbo", validado: null }),
+    conDatos(turno("s2", "beto", "assistant", "Revisa…\n\nFuente: material del curso (p. 80).", "2026-12-01T11:00:05Z", [80]), { politica: "pista" }),
+    conDatos(turno("s3", "caro", "user", "Mi casa es grande.", "2026-12-01T12:00:00Z"), { turno_id: "t4", tipo_error: "Concordancia", detalle: "x", validado: false }),
+  ];
+
+  it("cuenta pistas, soluciones y resolución", () => {
+    const { ayuda } = armarPanel(turnos, [], { ahora: AHORA });
+    expect(ayuda).toMatchObject({ pistas: 2, soluciones: 1, resueltoPluma: 1, respuestas: 3 });
+    expect(ayuda.alumnosSolucion).toEqual([{ alumno: "ana", soluciones: 1, pistas: 1, sesionId: "s1" }]);
+  });
+
+  it("suma 👍/👎 por tema y lista las respuestas mal valoradas", () => {
+    const { valoraciones } = armarPanel(turnos, [], { ahora: AHORA });
+    expect(valoraciones).toMatchObject({ utiles: 1, noUtiles: 1 });
+    expect(valoraciones.malas.map((c) => c.turnoId)).toEqual(["t2"]);
+  });
+
+  it("agrupa errores de la IA sin contar los descartados y mide el acierto de la IA", () => {
+    const { erroresIA, acciones } = armarPanel(turnos, [], { ahora: AHORA });
+    expect(erroresIA.grupos.map((g) => [g.tipo, g.casos.length, g.confirmados])).toEqual([["Puntuación", 2, 1]]);
+    expect(erroresIA.pendientes.map((c) => c.turnoId)).toEqual(["t3"]);
+    expect(erroresIA).toMatchObject({ revisados: 2, confirmados: 1 });
+    expect(acciones.some((a) => a.ancla === "errores-ia")).toBe(true);
+  });
+
+  it("agrupa por significado cuando hay vectores, aunque no compartan palabras", () => {
+    const base = { creado: "2026-12-01T10:00:00Z", sinSoporte: false, tema: temaDeTexto("tilde")! };
+    const grupos = agrupar([
+      { ...base, sesionId: "s1", alumno: "ana", texto: "¿Cuándo se tilda una aguda?", vector: [1, 0, 0] },
+      { ...base, sesionId: "s2", alumno: "beto", texto: "reglas de acento en palabras terminadas en vocal", vector: [0.95, 0.1, 0] },
+      { ...base, sesionId: "s3", alumno: "caro", texto: "¿Qué es un hiato?", vector: [0, 1, 0] },
+    ]);
+    expect(grupos[0]).toMatchObject({ veces: 2, alumnos: 2 });
+    expect(grupos).toHaveLength(2);
+  });
+});

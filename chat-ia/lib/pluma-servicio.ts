@@ -8,6 +8,7 @@ export type FinFlujo = {
   pasajes?: { page: number; title: string }[];
   latencia_ms?: number;
   prueba?: unknown;
+  politica?: string;
 };
 
 type EventoFlujo = { tipo: "trozo"; texto?: string } | FinFlujo | { tipo: "error" };
