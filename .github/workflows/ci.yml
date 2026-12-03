@@ -34,7 +34,10 @@ jobs:
           npm test
           npm run build
       - name: Dependencias de Python
-        run: pip install --require-hashes -r requirements-servidor.txt
+        run: |
+          pip install --require-hashes -r requirements-servidor.txt
+          # Solo para comprobar_eval (PageRank oficial). El servidor en runtime usa motor=propio.
+          pip install "igraph==0.11.8"
       - name: Índice (embeddings.json no está en git)
         env:
           PLUMA_INDICE_URL: ${{ secrets.PLUMA_INDICE_URL }}
