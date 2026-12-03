@@ -80,6 +80,101 @@ limit 3;
 
 Esperado: en la práctica más reciente, `elegidas` muestra las letras que contestaste (p. ej. `["A", "C"]`). Si sale `[]`, el servidor de Python todavía no tiene la versión nueva de `quiz.py`.
 
+## 6. Antes del merge: revisar el Panel con datos reales
+
+El Panel todavía no está en producción, pero tu `.env.local` apunta a la misma base de Supabase. Se puede ver con los datos reales levantando la rama en local. No hace falta deploy ni tocar la base: todo es lectura.
+
+### 6.1 Levantar la rama en local
+
+1. Detén el `next start` que ya corre en `localhost:3000` (Ctrl+C en su terminal): tiene el build viejo.
+2. En PowerShell, desde la raíz del repo:
+
+   ```powershell
+   git switch panel-docente
+   cd chat-ia
+   $env:NODE_PATH = "$PWD\node_modules"
+   npm run build
+   npm start
+   ```
+
+3. Abre http://localhost:3000/docente y entra con `prueba@up.edu.pe`.
+
+### 6.2 Números de referencia (SQL Editor)
+
+Ejecútalas como administrador, sin el bloque de identidad del paso 3. Cada una separa las cuentas demo (`de_demo = true`) de las reales.
+
+**Alumnos y preguntas (últimos 120 días)**
+
+```sql
+select s.de_demo,
+       count(distinct s.user_id) as alumnos,
+       count(*) as mensajes_de_alumno
+from public.turnos t
+join public.sesiones s on s.id = t.sesion_id
+where t.rol = 'user'
+  and s.de_docente = false
+  and t.creado >= now() - interval '120 days'
+group by s.de_demo;
+```
+
+**Prácticas respondidas y aciertos (incluye las anteriores)**
+
+```sql
+with p as (
+  select s.de_demo, p.estado
+  from public.pruebas p
+  join public.sesiones s on s.id = p.sesion_id
+  where s.de_docente = false
+), todas as (
+  select de_demo, estado from p
+  union all
+  select p.de_demo, a from p, jsonb_array_elements(coalesce(p.estado->'anteriores', '[]'::jsonb)) a
+)
+select de_demo,
+       count(*) as practicas,
+       sum(least((estado->>'indice')::int, jsonb_array_length(estado->'preguntas'))) as respondidas,
+       sum((estado->>'aciertos')::int) as aciertos
+from todas
+where jsonb_typeof(estado->'preguntas') = 'array'
+  and coalesce((estado->>'indice')::int, 0) > 0
+group by de_demo;
+```
+
+**Respuestas sin respaldo en el manual**
+
+```sql
+select s.de_demo, count(*) as sin_soporte
+from public.turnos t
+join public.sesiones s on s.id = t.sesion_id
+where t.rol = 'assistant'
+  and s.de_docente = false
+  and t.texto_anonimizado ilike '%no tengo soporte%'
+  and t.creado >= now() - interval '120 days'
+group by s.de_demo;
+```
+
+### 6.3 Qué revisar en el Panel
+
+Míralo dos veces: sin «Incluir cuentas demo» (compáralo con las filas `de_demo = false`) y con la casilla marcada (compáralo con la suma de ambas filas).
+
+| Qué mirar | Esperado |
+|---|---|
+| Aviso «No se pudieron leer las métricas» | No aparece |
+| Tile **Alumnos** | Igual o mayor que `alumnos`: también cuenta a quien solo hizo prácticas |
+| Tile **Preguntas** | Igual o **menor** que `mensajes_de_alumno`: el panel no cuenta respuestas del quiz («B», «la segunda») ni saludos («hola», «gracias») |
+| Tile **Acierto en prácticas** | `aciertos` de `respondidas`, igual que la consulta |
+| Tile **Sin respaldo en el manual** | Igual o algo menor que `sin_soporte` |
+| **Temas** | Los temas son los que sabes que se preguntaron. «Sin tema del manual» no debería dominar la lista |
+| **Errores frecuentes** | Puede decir que las prácticas anteriores solo guardaron el puntaje: es lo esperado hasta el deploy |
+| **Preguntas frecuentes** | Los grupos juntan preguntas que de verdad se parecen |
+| **Vacíos del material** | Son preguntas que el manual no cubre |
+| **Cuándo usan Pluma** | Las semanas y franjas cuadran con cuándo se usó |
+| **Alumnos** | Al pulsar un correo se abre la conversación de ese alumno |
+| Enlace **Conversaciones** de un tema | Abre la lista filtrada por ese tema, y «Quitar el filtro de tema» la restaura |
+| Aspecto | Nada se sale de su caja ni se superpone |
+
+Al terminar, vuelve a tu rama de trabajo con `git switch <tu-rama>`.
+
 ## Si algo sale mal
 
 Ejecuta `supabase/rollback/20261203100000_panel_docente.sql` en el SQL Editor. Solo borra las dos funciones nuevas. La sala docente vuelve a mostrar el aviso, y la pestaña **Conversaciones** sigue funcionando.
@@ -88,6 +183,7 @@ Ejecuta `supabase/rollback/20261203100000_panel_docente.sql` en el SQL Editor. S
 
 - Resultado de los pasos 2 y 3: copia las salidas o dime «todo como lo esperado».
 - Si hiciste el paso 5, las filas que devolvió.
+- Paso 6: las salidas de las tres consultas, los cuatro tiles (con y sin demo) y qué filas de la tabla 6.3 no salieron como lo esperado. No pegues textos ni correos de alumnos: describe el problema, por ejemplo «la pregunta sobre X cayó en el tema Y».
 
 ## Resultado (2026-12-03, Cursor)
 
