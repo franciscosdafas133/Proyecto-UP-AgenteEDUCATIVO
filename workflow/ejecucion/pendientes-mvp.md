@@ -12,7 +12,8 @@
 | Índice `embeddings.json` en Supabase Storage (bucket privado `indice`) | ✅ Subido. URL firmada en `.env.produccion` |
 | Imagen Docker | ✅ Se construye (883 MB). Health 200, login correcto, índice cargado |
 | Secreto `PLUMA_INDICE_URL` en GitHub Actions | ✅ Creado (2026-12-03) |
-| CI del PR #9 | ⏳ Re-disparada tras crear el secreto |
+| Variable `PLUMA_INDICE_URL` en Render | ✅ Agregada (no dispara deploy) |
+| CI del PR #9 | ⏳ Índice OK; hash de adaptación normalizado a LF |
 | Producción (Render) | ⚠️ Sigue en la rama `fase-1` (commit `2432ada`) |
 
 ## Lo que falta, en orden

@@ -1,6 +1,6 @@
 # Cambios de adaptación
 
-adaptacion-sha256: c9e4785fc64a5bcb534da174568f8e3aea5d012940ddd3906d8d28b43d82e38d
+adaptacion-sha256: 421ee3e8b69ad997a63354ba55912c632c221574eb8c0a89fd46cbc3a2c4cabd
 
 El upstream está fijado a `d5c8329422e0a0b834a15874545cb6a74b4f9b26`. `comprobar_adaptacion.py` recalcula el diff entre `codigo/hipporag` y `adaptacion-espanol/hipporag` y falla si este marcador no coincide. Así la CI rechaza un diff no declarado.
 

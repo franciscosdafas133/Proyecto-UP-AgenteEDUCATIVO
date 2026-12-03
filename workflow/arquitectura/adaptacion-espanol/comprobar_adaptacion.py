@@ -28,7 +28,9 @@ def archivos(raiz: Path) -> dict[str, str]:
             continue
         if any(parte in OMITIR for parte in ruta.parts):
             continue
-        digest = hashlib.sha256(ruta.read_bytes()).hexdigest()
+        # Normalizar EOL: en Windows el working tree suele tener CRLF y en CI, LF.
+        datos = ruta.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        digest = hashlib.sha256(datos).hexdigest()
         salida[ruta.relative_to(raiz).as_posix()] = digest
     return salida
 
