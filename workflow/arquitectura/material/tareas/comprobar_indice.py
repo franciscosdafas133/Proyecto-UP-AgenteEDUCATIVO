@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""El índice de git no puede contener archivos de más de 5 MB."""
+"""El grafo reconstruido no cambia de una corrida a la otra. Los pronombres de la lección se quedan."""
 
-from __future__ import annotations
-
-import os
-import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-TOPE = 5 * 1024 * 1024
-RAIZ = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from entidades import conservar
+from run_indexacion import reconstruir
 
 
 def main() -> None:
-    lista = subprocess.check_output(["git", "ls-files"], cwd=RAIZ, text=True).splitlines()
-    grandes = []
-    for relativo in lista:
-        ruta = RAIZ / relativo
-        if ruta.is_file() and ruta.stat().st_size > TOPE:
-            grandes.append(f"{relativo} ({ruta.stat().st_size})")
-    if grandes:
-        print("archivos de más de 5 MB:", *grandes, sep="\n", file=sys.stderr)
-        raise SystemExit(1)
-    print(f"git ls-files: 0 archivos de más de 5 MB ({len(lista)} rastreados)")
+    assert conservar("él")
+    assert conservar("yo")
+    assert conservar("que")
+    assert not conservar("a")
+    uno = Path(tempfile.mkdtemp()) / "grafo.json"
+    digest = reconstruir(uno, 0.95)
+    dos = Path(tempfile.mkdtemp()) / "grafo.json"
+    assert digest == reconstruir(dos, 0.95)
+    assert uno.read_bytes() == dos.read_bytes()
+    oficial = Path(__file__).resolve().parent.parent / "extraido" / "grafo-umbral-095.json"
+    import hashlib
+    assert digest == hashlib.sha256(oficial.read_bytes()).hexdigest()
+    print(f"hash estable {uno.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
-    os.chdir(RAIZ)
     main()

@@ -12,6 +12,48 @@ Se aplica al cerrar la tarea 2.2, con `evaluar.py` sobre `preguntas-v1.jsonl`:
 
 El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue.
 
+### Resultado D1 · 2026-12-02 · opción (c)
+
+Cobertura de todos los apoyos en el top 5, sobre `preguntas-v1.jsonl` (9 difíciles, 16 directas),
+todas con `grafo-completo.json` (`b4d6beaf8523…`):
+
+| Variante | Difícil | Directas | Cae a DPR |
+|---|---|---|---|
+| dpr | 9/9 | 16/16 | 30/30 |
+| actual | 9/9 | 16/16 | 20/30 |
+| filtro_ejemplos | 9/9 | 16/16 | 14/30 |
+| filtro_ids | 9/9 | 16/16 | 18/30 |
+| ppr_paper | 9/9 | 16/16 | 14/30 |
+
+Ninguna variante con grafo mejora el conjunto difícil en 2 o más preguntas (todas empatan 9/9). El chat queda en DPR. El grafo se conserva como experimento en `grafo-umbral-095.json`. La cifra `ppr_paper 8/9` de una corrida previa pertenecía al grafo 0,95 y no se usa.
+
+### Actualización de línea base · 2026-12-02 (tras A2.3.1)
+Se volvió a congelar las 7 variantes con `grafo-completo.json` porque `es_seguimiento` cambió el ancla de E23 y E24. Con el ancla correcto, la cobertura tras el recorte en directas sube de 14/16 a 16/16 en las variantes con cupo. D1 (c) no cambia.
+
+### Confirmación D1 sobre `preguntas-v2.jsonl` · 2026-12-02
+
+Seis ejercicios reales de dos pasajes (+ 3 directas + 1 fuera). Cobertura top 5:
+
+| Variante | Difícil | Directas |
+|---|---|---|
+| dpr | 5/6 | 3/3 |
+| actual | 5/6 | 3/3 |
+| ppr_paper | 5/6 | 3/3 |
+
+El conjunto sí discrimina (DPR ya no está en 9/9), pero el grafo no gana por ≥2. Se mantiene la opción (c). Detalle en `extraido/eval/d1-v2.json`.
+
+### Filtro de hechos (tarea 2.2)
+
+Hecho útil: su pasaje está en el soporte de la pregunta.
+
+| Variante | Útiles | Irrelevantes | Caen a DPR |
+|---|---|---|---|
+| actual | 20 | 2 | 20 |
+| ejemplos | 21 | 14 | 14 |
+| ids | 19 | 4 | 18 |
+
+Gana **actual**: misma cobertura y muchos menos hechos irrelevantes. No entra al chat, porque D1 eligió DPR.
+
 ## D2 — Política de datos · `DECIDIDA`
 - **Aprobación:** el responsable declara que la política de datos está aprobada por la universidad (2026-12-02).
 - **Qué ve el docente:** solo agregados, con un **k mínimo de 5** alumnos por grupo. "Preguntas sueltas" se oculta.
@@ -23,6 +65,40 @@ El ejecutor escribe aquí el resultado (tabla, fecha y opción aplicada) y sigue
 ## D3 — AD-1 y AD-3 · `REGLA`
 - **AD-1 (embeddings `gemini-embedding-001`, 768 dimensiones):** **aprobada**. El prefijo `Instruct:/Query:` se evalúa por separado y se queda solo si no empeora el recall.
 - **AD-3 (umbral de sinonimia):** se elige el umbral entre 0,80, 0,85, 0,90 y 0,95 que dé **mejor cobertura en el conjunto difícil**. Si empatan, se elige el **más alto**. El cambio de `task_type` de las entidades se evalúa como una variante aparte.
+
+### Resultado D3 · 2026-12-02
+
+| Umbral | Cobertura difícil | Cobertura directa | Aristas del grafo reconstruido |
+|---|---|---|---|
+| 0,80 | 9/9 | 16/16 | 15441 |
+| 0,85 | 8/9 | 16/16 | 3392 |
+| 0,90 | 8/9 | 16/16 | 2337 |
+| 0,95 | 9/9 | 16/16 | 2109 |
+
+Empatan 0,80 y 0,95. Se queda **0,95**. Las directas no bajan.
+
+El prefijo `Instruct:/Query:` no empeora el recall@5 (sigue en 1,0 con y sin prefijo). Se queda.
+
+`SEMANTIC_SIMILARITY` en las entidades tampoco mejora la cobertura. En 0,80 genera 71048 aristas. No se adopta. Las entidades siguen con `RETRIEVAL_DOCUMENT`.
+
+## UMBRAL_SOPORTE (D4.4) · 2026-12-02 · `PROPUESTA`
+Coseno máximo DPR (prefijo Instruct/Query, caché de `preguntas-v1` y `preguntas-v2`):
+- fuera del material (consulta): 0,597–0,635
+- con soporte (consulta): 0,703–0,804
+- anclas reales de varios turnos tras corregir `es_seguimiento`: deben alinearse con el primer turno
+- **C05** (fotosíntesis, fuera): máx. ≈ **0,635** (< 0,67)
+- **C09** (empero/RAE): ≈ **0,646** (< 0,67; la política sigue `citar_rae` por mención explícita de la RAE)
+- Falta: ≥8 consultas *cercanas* al dominio (misma asignatura, fuera del manual) para calibrar el margen
+
+Regla de código (ronda 8): un solo umbral `config.UMBRAL_SOPORTE=0,67` (sin piso 0,64). Bajo el umbral → 0 pasajes al modelo y política `no_tengo_soporte` (salvo `citar_rae` explícito). La política usa el soporte **del turno actual**; el ancla solo aporta pasajes si el turno es deíctico.
+
+Valor provisional **0,67**. Falta aprobación humana (H-16).
+
+## DEC-25 — Criterio de cobertura de 2.5 cuando D1 es (c) · `PROPUESTA`
+Con D1 en opción (c) no hay «variante de índice promovida» al chat. Se propone:
+- la segunda mitad del criterio de 2.5 («la variante promovida mejora…») queda **no aplicable** mientras el chat use DPR;
+- 2.5 se cierra si el grafo 0,95 se reconstruye con hash estable y el manifiesto declara con honestidad qué pasos corrieron;
+- regenerar títulos/embeddings queda como mejora opcional medida con v2, no como puerta de fase.
 
 ## D4 — Política pedagógica · `DECIDIDA`
 1. Si el alumno pide un concepto, Pluma lo explica directamente, con su fuente.

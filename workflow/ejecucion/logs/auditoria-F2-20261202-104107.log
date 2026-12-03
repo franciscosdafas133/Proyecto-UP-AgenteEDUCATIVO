@@ -1,0 +1,33 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+Rechacé la sexta ronda de la Fase 2. El dictamen está en `workflow/ejecucion/F2-auditoria-6.md`, y en `estado-fases.md` actualicé solo la columna «Auditoría» de la Fase 2 (`ronda 6 · RECHAZADA`).
+
+**Lo que funciona:**
+- **Batería:** `npm ci`, `tsc` y `build` pasan. `lint` y `test` no existen todavía en `chat-ia/package.json`.
+- **Línea base:** se reproduce en las 7 variantes de `evaluar.py --comprobar`, y el recongelado de esta ronda solo cambió la latencia.
+- **Comprobaciones Python:** los 13 `comprobar_*.py` que ejecuté dan OK.
+- **Criterios 2.1 a 2.4:** cumplen.
+- **Criterio 2.5:** sigue bloqueado por la decisión DEC-25.
+- **Alcance:** la rama no toca `chat-ia/`, así que no hay ningún riesgo nuevo relacionado con DEC-05.
+
+**Por qué la rechazo (el criterio 2.6 sigue en cumplimiento parcial):**
+- **BLOQUEANTE A2.6.2, una regresión:** el seguimiento de un ejercicio que empieza con «¿Y qué es lo que está mal?» ahora pierde el ejercicio como contexto. Antes funcionaba; lo comprobé comparando con el código anterior.
+- **BLOQUEANTE A2.6.5:** el informe marca como `HECHO` dos instrucciones que no se completaron: el cambio de tema (A2.4.5) y la A2.5.2. Además, presenta la medición «10/10» como evidencia de esta ronda, pero es del código anterior y no incluye los casos nuevos C11 y C12.
+- **MAYOR A2.6.1:** el cambio de tema solo se corrigió para las frases exactas de C11 y C12. Con «¿Y la fotosíntesis?» o «Explícame la fotosíntesis», el tutor sigue en modo `explicar` con los pasajes del tema anterior.
+- **MAYOR A2.6.3:** el respaldo para respuestas sin soporte solo atrapa cadenas exactas. Si el modelo responde `no_tengo_soporte.` o `Política de este turno: explicar.`, eso le llega tal cual al alumno.
+- **MAYOR A2.6.4:** se agregó un piso de 0,64 que nadie decidió y que no está registrado en `decisiones.md` ni en H-16. Cambia la conducta en la franja de 0,64 a 0,67: allí cae el caso C09 (0,646), y el alumno puede recibir «no tengo soporte» junto con una cita de página.
+- **MAYOR A2.4.3:** sigue abierto. Ni el juez ni la versión «vieja» de la medición cambiaron, y no se volvió a medir.
+
+No pude verificar aquí `run_indexacion.py --desde-cero` ni `docker build`.
+
+Incluí la sección de escalamiento. La causa de fondo es que el ejecutor corrige el ejemplo concreto y no la clase de casos. Recomiendo:
+1. Hacer merge de 2.1 a 2.5 por separado.
+2. Que una persona decida ahora el umbral de soporte (D4.4).
+3. Basar el seguimiento en el soporte medido del turno actual, no en listas de palabras.
+
+No hice commit; el ejecutor commitea el dictamen.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-6.md

@@ -1,0 +1,7 @@
+﻿actual :: linea base actual reproducida
+dpr :: linea base dpr reproducida
+filtro_ejemplos :: linea base filtro_ejemplos reproducida
+filtro_ids :: linea base filtro_ids reproducida
+ppr_paper :: linea base ppr_paper reproducida
+recorte :: linea base recorte reproducida
+sin_prefijo :: linea base sin_prefijo reproducida

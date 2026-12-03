@@ -1,0 +1,32 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 2 queda **RECHAZADA** en la ronda 3. Como es la tercera ronda rechazada, el dictamen incluye la sección «Escalamiento». No hice commit: el dictamen queda para que lo commitee el ejecutor.
+
+**Batería:**
+- `npm ci` y `npm run build` pasan.
+- `npx tsc --noEmit` suelto no se pudo ejecutar (el modo no interactivo lo denegó). Los tipos sí se comprueban dentro de `next build`, sin errores.
+- `npm run lint` y `npm test` no existen todavía en `chat-ia/`.
+- Todos los `comprobar_*.py` pasan sin red.
+- Reproduje 3 de las 7 líneas base de `evaluar.py` (`actual`, `dpr`, `ppr_paper`). `evaluar.py` no cambió desde la ronda 2, que verificó las 7.
+- `git status` quedó limpio después de todo.
+
+**Bloqueantes:**
+- **A2.3.1 — en el chat real, el hilo pierde el ejercicio.** En `es_seguimiento`, la regex `expl[ií]cam\b` nunca reconoce «explícame». Además, «¿Y la palabra bastante?» se toma como pregunta nueva. Por eso, en C04 y C10 Pluma responde «no tengo soporte» sobre temas que el manual sí trata: el objeto directo, y «bastante», que aparece 9 veces en el corpus. Fallan REQ-10 y REQ-12. El defecto ya estaba en `main`, pero esta fase lo vuelve decisivo, porque ahora el servidor le indica al modelo la política de cada turno.
+- **A2.3.2 — la medición aprueba esos fallos.** El juez no ve la conversación ni el pasaje esperado, y califica C04 y C10 con fidelidad 2. Además, el «prompt viejo» es un texto de dos líneas, no el prompt de `main`. Con la rúbrica escrita, la cifra real es 7/10, no 9/10, y el 4/10 del viejo no mide el prompt real.
+
+**Mayores:**
+- **A2.3.3 — el umbral 0,67 tiene poco margen.** Se calibró con 5 preguntas lejanas al tema y no se agregaron las preguntas cercanas al dominio que pidió la auditoría 2. Con lo que el chat recupera de verdad, E24 da 0,675: el margen es de 0,005, no de 0,03.
+- **A2.3.4 — los marcadores siguen llegando al alumno.** El formato `[P1, P3]` queda a la vista y deja la fuente en «ninguna». Pasa en la propia medición: C01 muestra «[P1, (p. 90)]».
+
+**Qué quedó cerrado:**
+- El chat ya no reintenta ante un error 429 (A2.2.5).
+- El manifiesto de 2.5 ya declara solo lo que se ejecutó.
+- 2.5 queda bloqueada hasta que una persona apruebe DEC-25, que hoy no figura en `pendientes-humanos.md`.
+- 2.1 a 2.4 cumplen.
+
+En `estado-fases.md` actualicé solo la columna «Auditoría» de la Fase 2.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-3.md

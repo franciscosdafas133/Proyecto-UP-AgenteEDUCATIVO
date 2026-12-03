@@ -1,0 +1,81 @@
+{
+  "ocr": "no",
+  "motivo_ocr": "Hay capa de texto o la página está vacía. No son lecciones en imagen.",
+  "paginas": [
+    {
+      "page": 1,
+      "motivo": "poco_texto",
+      "palabras": 6
+    },
+    {
+      "page": 2,
+      "motivo": "poco_texto",
+      "palabras": 25
+    },
+    {
+      "page": 3,
+      "motivo": "indice",
+      "palabras": 109
+    },
+    {
+      "page": 4,
+      "motivo": "vacia",
+      "palabras": 0
+    },
+    {
+      "page": 24,
+      "motivo": "poco_texto",
+      "palabras": 34
+    },
+    {
+      "page": 30,
+      "motivo": "trozos_cortos",
+      "palabras": 60
+    },
+    {
+      "page": 32,
+      "motivo": "poco_texto",
+      "palabras": 32
+    },
+    {
+      "page": 59,
+      "motivo": "trozos_cortos",
+      "palabras": 49
+    },
+    {
+      "page": 61,
+      "motivo": "poco_texto",
+      "palabras": 37
+    },
+    {
+      "page": 66,
+      "motivo": "trozos_cortos",
+      "palabras": 50
+    },
+    {
+      "page": 84,
+      "motivo": "trozos_cortos",
+      "palabras": 65
+    },
+    {
+      "page": 103,
+      "motivo": "trozos_cortos",
+      "palabras": 62
+    },
+    {
+      "page": 114,
+      "motivo": "trozos_cortos",
+      "palabras": 52
+    },
+    {
+      "page": 154,
+      "motivo": "trozos_cortos",
+      "palabras": 61
+    },
+    {
+      "page": 168,
+      "motivo": "trozos_cortos",
+      "palabras": 52
+    }
+  ]
+}

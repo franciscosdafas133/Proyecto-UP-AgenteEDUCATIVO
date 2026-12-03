@@ -60,8 +60,10 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 
 ## Revisiones diferidas (no bloquean el avance; se hacen al final de la Fase 2)
 
-- [ ] **H-14 · Revisar 10 preguntas** de `extraido/eval/preguntas-v1.jsonl`.
-- [ ] **H-15 · Revisar 20 pares de sinonimia** etiquetados por el LLM juez.
+- [ ] **H-14 · Revisar estas 10 preguntas** de `workflow/arquitectura/material/extraido/eval/preguntas-v1.jsonl`: E01, E06, E13, E15, E16, E18, E21, E23, E25 y E26. En cada una, mirar si la consulta, los `soporte`, las `anclas` y la `conducta_esperada` corresponden al material. Dejar la nota en este archivo.
+- [ ] **H-15 · Confirmar 20 pares** de `pares-sinonimia.jsonl` (los 20 primeros). La columna `etiqueta` queda para una persona del curso: `valida`, `dudosa` o `no`. El umbral 0,95 no depende de esas etiquetas.
+- [ ] **H-16 · Aprobar UMBRAL_SOPORTE y DEC-25.** Mirar la distribución en `decisiones.md` (sección UMBRAL_SOPORTE). Datos para decidir el umbral 0,67: fuera de dominio 0,597–0,635; con soporte 0,703–0,804; C05 (fotosíntesis) máx. ≈0,635; C09 (empero/RAE) ≈0,646 — ambos bajo 0,67. Falta añadir ≥8 consultas *cercanas* al dominio (misma asignatura, fuera del manual). Regla de código ya unificada (sin piso 0,64): bajo el umbral → 0 pasajes y política `no_tengo_soporte`. Aprobar o rechazar 0,67 y DEC-25. Anotar aquí nombre · fecha · veredicto.
+- [ ] **H-17 · Revisar las 12 respuestas** de `conducta-respuestas.json` **solo sobre la medición final** (campo `commit` del JSON = HEAD de `fase-2` al medir). Formato obligatorio por fila: `id` · `REQ` · acierto/fallo · motivo breve · nombre · fecha. Cubrir C01–C12 (REQ-10 a REQ-16). El juez LLM no sustituye esta revisión.
 
 ## Nunca autónomo
 

@@ -1,0 +1,14 @@
+title = "pluma"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Vectores numéricos y claves de ejemplo del código upstream de HippoRAG"
+paths = [
+  '''node_modules''',
+  '''(^|/)\.next/''',
+  '''workflow/arquitectura/material/extraido/.*\.(json|jsonl)$''',
+  '''hipporag/src/hipporag/llm/bedrock_mantle\.py$''',
+  '''hipporag/tests/test_openai_sdk_compat\.py$''',
+]

@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import config
 from credencial_gcp import access_token
 
 ROOT = Path(__file__).resolve().parent
@@ -18,10 +19,10 @@ CORPUS = ROOT / "extraido" / "corpus-grafo.jsonl"
 OPENIE = ROOT / "extraido" / "openie-corpus.json"
 PARTIAL = ROOT / "extraido" / "embeddings-parcial.jsonl"
 OUT = ROOT / "extraido" / "embeddings.json"
-MODEL = "gemini-embedding-001"
+MODEL = config.MODELO_EMBED
 URL = (
-    "https://us-central1-aiplatform.googleapis.com/v1/projects/agente-ai-tutor/"
-    "locations/us-central1/publishers/google/models/gemini-embedding-001:predict"
+    f"https://us-central1-aiplatform.googleapis.com/v1/projects/{config.PROYECTO}/"
+    f"locations/us-central1/publishers/google/models/{config.MODELO_EMBED}:predict"
 )
 BATCH = 16
 
@@ -35,7 +36,7 @@ def embed_batch(access: str, texts: list[str]) -> tuple[str, list[list[float]]]:
         "instances": [
             {"content": text[:8000], "task_type": "RETRIEVAL_DOCUMENT"} for text in texts
         ],
-        "parameters": {"outputDimensionality": 768},
+        "parameters": {"outputDimensionality": config.DIMENSIONES},
     }
     delay = 4
     for _ in range(6):
@@ -115,7 +116,10 @@ def main() -> None:
             time.sleep(0.4)
     payload = {"model": MODEL, "passage": {}, "entity": {}, "fact": {}}
     for (kind, key), vec in done.items():
-        payload[kind][key] = vec
+        norma = sum(float(x) * float(x) for x in vec) ** 0.5 or 1.0
+        payload[kind][key] = [float(x) / norma for x in vec]
+    for kind in ("passage", "entity", "fact"):
+        payload[kind] = {key: payload[kind][key] for key in sorted(payload[kind])}
     OUT.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     print(f"pasajes {len(payload['passage'])} frases {len(payload['entity'])} triples {len(payload['fact'])}")
 
