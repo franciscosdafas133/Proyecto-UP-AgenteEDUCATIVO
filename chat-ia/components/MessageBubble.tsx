@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message } from "@/lib/types";
+import { textoParaAlumno } from "@/lib/visible";
 import { CheckIcon, CopyIcon, RefreshIcon, SparkIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
 
 interface Props {
@@ -19,10 +20,11 @@ interface Props {
 function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorable, onValorar }: Props) {
   const [copied, setCopied] = useState(false);
   const isUser = message.role === "user";
+  const visible = isUser ? message.content : textoParaAlumno(message.content, streaming);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(message.content);
+      await navigator.clipboard.writeText(visible);
     } catch {
       /* el navegador puede negar el portapapeles */
     }
@@ -46,11 +48,11 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
         <SparkIcon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        {message.content === "" && streaming ? (
+        {visible === "" && streaming ? (
           <TypingDots />
         ) : (
           <div className={`prose-chat ${streaming ? "cursor-blink" : ""}`}>
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{visible}</ReactMarkdown>
           </div>
         )}
 
