@@ -143,6 +143,17 @@ function paginasDe(valor: unknown): number[] {
   return salida;
 }
 
+// Pluma guarda las páginas recuperadas para todo el hilo, no las que usó en
+// esta respuesta. La línea «Fuente:» del cierre sí lista solo las citadas:
+// «Fuente: material del curso (p. 12, p. 14).» o «Fuente: ninguna.».
+// Devuelve null si la respuesta no trae esa línea (p. ej., una práctica).
+export function paginasCitadas(texto: string | null): number[] | null {
+  if (!texto) return null;
+  const lineas = texto.match(/^\s*Fuente:.*$/gim);
+  if (!lineas) return null;
+  return [...lineas[lineas.length - 1].matchAll(/p\.\s*(\d+)/g)].map((m) => Number(m[1]));
+}
+
 function diceSinSoporte(texto: string | null): boolean {
   return Boolean(texto && normalizar(texto).includes("no tengo soporte"));
 }
@@ -156,7 +167,9 @@ export function consultas(turnos: FilaTurno[]): Consulta[] {
     if (turno.rol !== "user" || !esConsulta(turno.texto)) return;
     const siguiente = ordenados[i + 1];
     const respuesta = siguiente && siguiente.sesion_id === turno.sesion_id && siguiente.rol === "assistant" ? siguiente : null;
-    const tema = temaDePaginas(paginasDe(respuesta?.paginas)) ?? temaDeTexto(turno.texto) ?? SIN_TEMA;
+    const citadas = paginasCitadas(respuesta?.texto ?? null);
+    const paginas = citadas ?? paginasDe(respuesta?.paginas);
+    const tema = temaDePaginas(paginas) ?? temaDeTexto(turno.texto) ?? SIN_TEMA;
     salida.push({
       sesionId: turno.sesion_id,
       alumno: turno.alumno,

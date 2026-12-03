@@ -94,7 +94,11 @@ export function Panel({ datos }: { datos: Datos }) {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Tile valor={String(resumen.alumnos)} etiqueta="Alumnos" detalle={`${resumen.alumnosSemana} activos en los últimos 7 días`} />
-        <Tile valor={String(resumen.preguntas)} etiqueta="Preguntas" detalle={`${resumen.preguntasSemana} en los últimos 7 días · ${resumen.conversaciones} conversaciones`} />
+        <Tile
+          valor={String(resumen.preguntas)}
+          etiqueta="Preguntas"
+          detalle={`${resumen.preguntasSemana} en los últimos 7 días · ${resumen.conversaciones} ${resumen.conversaciones === 1 ? "conversación" : "conversaciones"}`}
+        />
         <Tile valor={pct(resumen.tasa)} etiqueta="Acierto en prácticas" detalle={`${resumen.aciertos} de ${resumen.respuestas} respuestas`} />
         <Tile valor={String(resumen.sinSoporte)} etiqueta="Sin respaldo en el manual" detalle="Preguntas que Pluma no pudo responder" />
       </div>

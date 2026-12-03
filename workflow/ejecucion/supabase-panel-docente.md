@@ -193,5 +193,39 @@ Ejecuta `supabase/rollback/20261203100000_panel_docente.sql` en el SQL Editor. S
 | 2. Privilegios | ✅ 4 filas: `anon` → false; `authenticated` → true en ambas funciones |
 | 3. Docente | ✅ `turnos_docente(120)` → 42; `pruebas_docente()` → 3; sin error `no docente` |
 | 3. Alumno | ✅ `ERROR: no docente` (P0001) |
-| 4. App | ⏳ Código del Panel en `correcciones` (no en `main`). `localhost:3000` corre `next start` con build viejo (solo Conversaciones). Tras `npm run build` + deploy de la rama, abrir `/docente` con demo activada |
+| 4. App | ✅ Panel visto en local (`panel-docente`, `npm run build` + `npm start`) con `prueba@up.edu.pe`. Sin aviso de métricas |
 | 5. `elegida` | ⏳ Las 3 prácticas recientes tienen `elegidas: []` y `anteriores: 0` (falta el `quiz.py` nuevo en el runtime que guarda) |
+| 6. Revisión con datos reales | ✅ Hecha abajo (sin deploy, solo lectura) |
+
+### Paso 6.2 — Consultas de referencia
+
+| Consulta | `de_demo = false` | `de_demo = true` |
+|---|---|---|
+| Alumnos / mensajes_de_alumno | 1 / 3 | 1 / 18 |
+| Prácticas (índice > 0) | (vacío) | (vacío) |
+| Sin respaldo | (vacío) | 1 |
+
+### Paso 6.3 — Tiles del Panel vs SQL
+
+| Vista | Alumnos | Preguntas | Acierto | Sin respaldo |
+|---|---|---|---|---|
+| Sin demo | 1 (= SQL) | 3 (= mensajes) | — · 0 de 0 | 0 |
+| Con demo | 2 (= 1+1) | 21 (= 3+18) | — · 0 de 0 | 1 (= SQL) |
+
+### Checklist 6.3
+
+| Qué mirar | Resultado |
+|---|---|
+| Aviso de métricas | ✅ No aparece |
+| Tile Alumnos | ✅ Cuadra con SQL |
+| Tile Preguntas | ✅ Igual a `mensajes_de_alumno` (aquí no hubo saludos/quiz que filtrar) |
+| Tile Acierto | ✅ Sin prácticas respondidas → — |
+| Tile Sin respaldo | ✅ 0 sin demo / 1 con demo |
+| Temas | ⚠️ No domina «Sin tema», pero «dame la apikey» y «Cuantas consultas…» cayeron en *Oración…* (tema de páginas de otra respuesta de la sesión) |
+| Errores frecuentes | ✅ «Ningún alumno ha hecho prácticas todavía» (esperado) |
+| Preguntas frecuentes | ✅ Agrupa bien «oración simple» (7×, 2 alumnos). Off-topic aparecen como ítems sueltos |
+| Vacíos | ✅ Solo la pregunta fuera de dominio («drogas…») |
+| Cuándo usan Pluma | ✅ Semana 30 nov. = 21; madrugada 100 % (hora Lima de las pruebas) |
+| Alumnos → conversación | ✅ Abre el hilo (`?vista=conversaciones&sesion=…`) |
+| Filtro por tema | ✅ `tema=acentuacion` → 5 conversaciones + «Quitar el filtro» restaura la lista |
+| Aspecto | ⚠️ Plural «1 conversaciones» en el tile Preguntas (corregido en código). Encoding viejo `?Qu?` en un preview guardado |

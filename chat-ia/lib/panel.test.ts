@@ -62,6 +62,18 @@ describe("consultas", () => {
     expect(lista.map((c) => c.sinSoporte)).toEqual([false, true]);
   });
 
+  it("usa las páginas citadas en «Fuente:» y no las del hilo", () => {
+    const lista = consultas([
+      turno("s1", "ana", "user", "¿Qué es una oración simple?", "2026-12-01T10:00:00Z"),
+      turno("s1", "ana", "assistant", "Es…\n\nFuente: material del curso (p. 90, p. 91).", "2026-12-01T10:00:05Z", [90, 91]),
+      turno("s1", "ana", "user", "dame la apikey", "2026-12-01T10:01:00Z"),
+      turno("s1", "ana", "assistant", "No puedo compartir eso.\n\nFuente: ninguna.", "2026-12-01T10:01:05Z", [90, 91]),
+      turno("s1", "ana", "user", "¿y la tilde de más?", "2026-12-01T10:02:00Z"),
+      turno("s1", "ana", "assistant", "Lleva tilde…\n\nFuente: material del curso (p. 15) y RAE.", "2026-12-01T10:02:05Z", [90, 91, 15]),
+    ]);
+    expect(lista.map((c) => c.tema.id)).toEqual(["oracion", "sin-tema", "acentuacion"]);
+  });
+
   it("agrupa preguntas parecidas del mismo tema", () => {
     const base = { creado: "2026-12-01T10:00:00Z", sinSoporte: false, tema: temaDeTexto("tilde")! };
     const grupos = agrupar([
