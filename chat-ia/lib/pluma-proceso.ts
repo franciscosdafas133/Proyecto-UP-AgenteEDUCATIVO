@@ -35,7 +35,11 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
   return new Promise((resolve) => {
     let child: ChildProcess;
     try {
-      child = spawn(python, [script], { stdio: ["pipe", "pipe", "pipe"] });
+      // Sin esto, Python en Windows lee y escribe en cp1252 y las tildes llegan como «�».
+      child = spawn(python, [script], {
+        stdio: ["pipe", "pipe", "pipe"],
+        env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
+      });
     } catch (err) {
       resolve({
         code: null,
@@ -63,13 +67,16 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       child.kill("SIGKILL");
     }, plazoMs());
     child.on("error", (err) => finish(null, err.message));
-    child.stdout?.on("data", (chunk: Buffer) => {
+    // setEncoding no parte una letra con tilde que quede entre dos trozos.
+    child.stdout?.setEncoding("utf8");
+    child.stderr?.setEncoding("utf8");
+    child.stdout?.on("data", (chunk: string) => {
       const queda = TOPE_STDOUT - stdout.length;
-      if (queda > 0) stdout += chunk.toString().slice(0, queda);
+      if (queda > 0) stdout += chunk.slice(0, queda);
     });
-    child.stderr?.on("data", (chunk: Buffer) => {
+    child.stderr?.on("data", (chunk: string) => {
       const queda = 8_000 - stderr.length;
-      if (queda > 0) stderr += chunk.toString().slice(0, queda);
+      if (queda > 0) stderr += chunk.slice(0, queda);
     });
     signal.addEventListener("abort", alAbortar);
     child.stdin?.on("error", () => {});
@@ -77,7 +84,7 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       child.stdin?.destroy();
       child.kill("SIGKILL");
     } else {
-      child.stdin?.write(entrada);
+      child.stdin?.write(entrada, "utf8");
       child.stdin?.end();
     }
     child.on("close", (code) => finish(code));
