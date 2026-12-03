@@ -1,0 +1,26 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 2 queda **RECHAZADA** en la ronda 1 (commit `aa4fa1f`): hay dos hallazgos bloqueantes y cuatro mayores. La decisión principal sí se sostiene: el chat queda con búsqueda por pasajes (DPR, decisión D1). En las 30 preguntas, el chat recupera lo mismo que el arnés de evaluación y siempre entrega 5 pasajes.
+
+**Bloqueantes:**
+- **A2.1.1, línea base mezclada:** `linea-base.json` registra el hash del grafo 0,95, pero `evaluar.py` carga `grafo-completo.json`. Cuatro de las siete variantes se congelaron con el otro grafo y no se reproducen. Con el grafo de la línea base, `ppr_paper` da 9/9 en las preguntas difíciles, no el 8/9 que dicen D1 y el informe.
+- **A2.1.2, casos de 2.6 sin conexión con el chat:** los 10 casos prueban `decidir_conducta`, una función que el chat nunca llama. La señal de "sin soporte" la escribe el propio caso, así que la prueba es circular. Tampoco se comparó el prompt viejo con el nuevo, ni hay rúbrica de pista, claridad y tono. El informe marca este criterio como CUMPLE.
+
+**Mayores:**
+- **A2.1.3, fuente:** el cierre cita las 5 páginas recuperadas, no las usadas. Probé cinco formas de decir "el material no lo cubre": cuatro igual cierran citando 5 páginas.
+- **A2.1.4, tarea 2.5:** el índice no se reconstruye de cero, solo el grafo a partir de datos ya guardados. Sin argumentos el script usa 0,8 en vez de 0,95, y 192 de 194 pasajes siguen con títulos genéricos. La tarea figura como HECHA aunque su criterio está incompleto.
+- **A2.1.5, conjunto de evaluación:** las preguntas difíciles son casi todas dos preguntas pegadas, no los 5 ejercicios reales de dos pasajes que pide el plan. DPR ya las resuelve 9/9, así que ninguna variante podría ganarle.
+- **A2.1.6, métrica F1:** marca como fallo dos respuestas que contienen la cita literal, y el juez nunca se ejecutó.
+
+Además dejé nueve menores en el dictamen, que no impiden aprobar.
+
+**Lo que no pude verificar aquí:** en este modo no se permitió ejecutar `npm ci`, y `chat-ia/node_modules` está vacío, así que `tsc` y `build` no corren en local. Lo suplí con la CI de GitHub del PR #7, que pasó `npm ci`, `tsc` y `build`. `lint` y `test` todavía no existen porque llegan con la Fase 1. `docker build` tampoco, porque no hay Docker en esta máquina.
+
+Las comprobaciones de Python pasan y el grafo 0,95 reconstruido coincide byte a byte con el versionado. Corrí `evaluar.py` en memoria, sin escribir: con `--comprobar`, reescribe `corridas/` y ensuciaría el árbol.
+
+En `estado-fases.md` solo cambié la columna "Auditoría" de la Fase 2. No hice commit.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-1.md

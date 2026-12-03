@@ -1,0 +1,23 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 2 queda **RECHAZADA** en la auditoría 5 (commit `ddaf771`, código en `3bbcf0d`). Esta ronda arregló bien lo mecánico, pero dejó sin tocar tres de las cinco instrucciones de la auditoría 4 y solo cumplió a medias una cuarta.
+
+**Lo que quedó bien:**
+- **Línea base (A2.4.1, cerrado):** volví a ejecutar `evaluar.py --comprobar` sin red en las 7 variantes, y las 7 la reproducen. La cifra que se registró en `decisiones.md` es exacta: las directas pasan de 14/16 a 16/16 tras el recorte.
+- **Batería:** `npm ci`, `npm run build`, `npx tsc --noEmit` y todos los `comprobar_*.py` que ejecuté pasan. `npm run lint` y `npm test` no existen todavía en `chat-ia/package.json` (llegan con la Fase 1), y la rama no toca `chat-ia/`.
+- **Criterios:** 2.1, 2.2, 2.3 y 2.4 cumplen. 2.5 sigue bloqueada por la decisión DEC-25 (pendiente humano H-16).
+- **Respuestas sin soporte:** en la medición nueva, C05 y C06 ya le dicen al alumno que el material no trata el tema.
+
+**Lo que impide aprobar (cinco hallazgos MAYOR):**
+- **A2.5.1 — No hay respaldo cuando el modelo no escribe nada:** `redactar` no tiene ningún respaldo para ese caso. Lo reproduje sin red simulando la respuesta del modelo: si devuelve solo `[SIN_SOPORTE]`, el alumno recibe `'\n\nFuente: ninguna.'`. Tampoco se agregó la prueba que se había pedido para esto.
+- **A2.4.3 — La medición todavía puede aprobar fallos:** el control por requisito se sigue pisando (un caso fallido queda oculto si el siguiente del mismo requisito acierta), el juez no cambió y el prompt viejo sigue sin el bloque RAE. Por eso la cifra «vieja 8/10» está sesgada.
+- **A2.4.4 — El umbral de soporte sigue sin calibrar:** no hay preguntas nuevas cercanas al dominio. C07 («¿Y eso?») llega a 0,713, por encima del mínimo con soporte real (0,703).
+- **A2.4.5 — Un cambio de tema hereda el soporte del turno anterior:** «¿Y qué es la fotosíntesis?» sigue recibiendo la política `explicar`.
+- **A2.5.2 — El estado y el informe no reflejan lo pendiente:** `estado-fases.md` sigue marcando 2.6 como HECHA con H-17 abierta. El informe no menciona las instrucciones que no se atendieron.
+
+Escribí el dictamen en `workflow/ejecucion/F2-auditoria-5.md`, con una sección de escalamiento. Recomienda hacer merge de 2.1–2.4 por separado, que una persona decida ahora la regla del umbral de soporte (D4.4) y cerrar 2.6 con la revisión humana de las 10 respuestas (H-17). En `estado-fases.md` solo cambié la columna de auditoría de la Fase 2. No hice commit.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-5.md

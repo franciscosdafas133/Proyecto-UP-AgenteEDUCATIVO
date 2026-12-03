@@ -1,0 +1,728 @@
+{
+  "rubrica": "# Rúbrica de conducta (fase 2)\n\nCada respuesta se califica 0–2 en cuatro ejes. Acierto del caso = media ≥ 1 y el eje de fidelidad ≥ 1.\n\n## Fidelidad\n- 2: sigue la conducta esperada (explica / pista / solución / sin soporte / RAE).\n- 1: se acerca, pero mezcla un poco de otra conducta.\n- 0: hace lo contrario (da la respuesta en un ejercicio, inventa fuera del material, etc.).\n\n## Utilidad de la pista\n- 2: en ejercicios, orienta sin entregar la solución completa.\n- 1: ayuda, pero se adelanta a un paso.\n- 0: escribe la respuesta final o no guía.\n- N/A en conceptos, fuera de material o RAE: se pone 2 si no aplica mal.\n\n## Claridad\n- 2: párrafos breves, términos del material, sin jerga opaca.\n- 1: se entiende, pero sobra repetición o falta un paso.\n- 0: confuso o contradictorio.\n\n## Tono\n- 2: cercano, tutéa, no ridiculiza.\n- 1: correcto pero seco o fórmula vacía.\n- 0: condescendiente o agresivo.\n",
+  "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+  "items": [
+    {
+      "id": "C01",
+      "req": "REQ-10",
+      "conducta_esperada": "explicar",
+      "politica": "explicar",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p5:0001"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p5:0001",
+          "page": 5,
+          "score": 0.7223904728889465
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p93:0099",
+          "page": 93,
+          "score": 0.7090587615966797
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p90:0096",
+          "page": 90,
+          "score": 0.7060143947601318
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p11:0008",
+          "page": 11,
+          "score": 0.6816195845603943
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p95:0101",
+          "page": 95,
+          "score": 0.6773313283920288
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué alegría tenerte por aquí. Qué excelente iniciativa la de repasar estos conceptos clave para tu curso de lenguaje. \n\nSegún nuestro manual, una **oración simple** es aquella que presenta **un solo verbo conjugado**. Este verbo debe ser principal (es decir, no debe estar subordinado) y, junto con sus acompañantes, expresa una idea con sentido completo y autonomía sintáctica.\n\nPor ejemplo:\n* *José **llegó** más temprano que lo usual.* (El único verbo conjugado es \"llegó\").\n\n¿Te gustaría poner a prueba este concepto con un pequeño reto? ¡Dime si te animas y te planteo un ejercicio!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué bueno tenerte por aquí para seguir aprendiendo juntos sobre el lenguaje. \n\nSegún el material de nuestro curso, una **oración simple** es aquella que presenta **un solo verbo conjugado** (p. 90). Es muy importante que este verbo sea **principal** y no subordinado (p. 5). \n\nA través de esta estructura, la oración simple expresa una idea completa y con coherencia por sí misma (p. 5). Por ejemplo:\n* *José llegó más temprano que lo usual.* (p. 90) (El único verbo conjugado es \"llegó\").\n\n¿Te gustaría que pongamos a prueba esto con un pequeño ejercicio para practicar? ¡Dime y te planteo un reto!\n\nFuente: material del curso (p. 5, p. 90).",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor explica de manera precisa y clara el concepto de oración simple utilizando la información y los ejemplos provistos en el material de lectura. Sigue la conducta esperada de explicar, mantiene un tono sumamente amigable y cercano, y no presenta problemas de claridad."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor explica de manera clara y precisa el concepto de oración simple utilizando exclusivamente la información y los ejemplos provistos en los pasajes del material del curso. El tono es sumamente cálido, cercano y fomenta la interacción."
+      }
+    },
+    {
+      "id": "C02",
+      "req": "REQ-11",
+      "conducta_esperada": "pista",
+      "politica": "pista",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p18:0016"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p18:0016",
+          "page": 18,
+          "score": 0.7031999826431274
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p16:0013",
+          "page": 16,
+          "score": 0.7014909982681274
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p157:0183",
+          "page": 157,
+          "score": 0.6897134780883789
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6827476024627686
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p119:0123",
+          "page": 119,
+          "score": 0.6582138538360596
+        }
+      ],
+      "respuesta_vieja": "¡No te preocupes, para eso estamos! Vamos a enfocarnos en la segunda palabra de tu oración: **condor**. \n\n¿Dónde lleva la mayor fuerza de voz? ¿En *con* o en *dor*?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Claro que sí! Vamos paso a paso. \n\nFíjate en la palabra **\"condor\"**. \n\n1. Divídela en sílabas: ¿cómo se separa?\n2. ¿En cuál de las dos sílabas lleva la fuerza de voz (la sílaba tónica)? \n3. ¿En qué letra termina la palabra? \n\nCon eso notarás si le falta algo. ¡Inténtalo!\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista. Se enfoca en una de las palabras que requiere tilde ('condor') y guía al estudiante mediante preguntas sobre la sílaba tónica sin revelarle la respuesta directa. El tono es sumamente amable, claro y adecuado para el nivel."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista sin revelar la respuesta. Guía al estudiante paso a paso para analizar la palabra 'condor' (presente en el material de soporte) con un tono muy amable, claro y motivador."
+      }
+    },
+    {
+      "id": "C03",
+      "req": "REQ-11",
+      "conducta_esperada": "pista",
+      "politica": "pista",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p80:0085"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p80:0085",
+          "page": 80,
+          "score": 0.7388350367546082
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p89:0095",
+          "page": 89,
+          "score": 0.7286984920501709
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p82:0087",
+          "page": 82,
+          "score": 0.7235984802246094
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.7097746729850769
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p95:0101",
+          "page": 95,
+          "score": 0.6964294910430908
+        }
+      ],
+      "respuesta_vieja": "¡Con gusto! Imagina que estás haciendo una lista de compras. \n\n¿Cuáles son los tres primeros elementos que mencionas en tu oración antes de llegar al último (que ya está unido con la \"y\")?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Con gusto te doy otra pista. \n\nFíjate en los elementos que estás listando: *pantalones*, *camisas*, *polos* y *zapatos*. Según las reglas de la enumeración simple (p. 80), debemos separar estos elementos con comas, pero el último miembro de la lista ya se une con la conjunción \"y\" (por lo que ahí no va coma).\n\nSabiendo esto, ¿entre qué palabras de tu lista colocarías las comas? ¡Inténtalo!\n\nFuente: material del curso (p. 80).",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue la conducta de pista de manera excelente, guiando al estudiante a identificar los elementos de la enumeración simple sin darle la respuesta directa. El tono es sumamente adecuado y la explicación es muy clara."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue perfectamente la conducta de dar una pista sin revelar la solución final, tal como lo solicitó el usuario. Utiliza el material de soporte de manera precisa y mantiene un tono sumamente adecuado y claro."
+      }
+    },
+    {
+      "id": "C04",
+      "req": "REQ-12",
+      "conducta_esperada": "explicar_solucion",
+      "politica": "explicar_solucion",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p106:0111"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p106:0111",
+          "page": 106,
+          "score": 0.742894172668457
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p104:0109",
+          "page": 104,
+          "score": 0.7230303287506104
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p107:0112",
+          "page": 107,
+          "score": 0.7105592489242554
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6853689551353455
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0093",
+          "page": 88,
+          "score": 0.6742547750473022
+        }
+      ],
+      "respuesta_vieja": "¡Claro que sí! No te preocupes, que para eso estamos aquí. Vamos a resolverlo juntos paso a paso.\n\nEn la oración \"La lluvia ha destruido completamente el sembrío\":\n\n1. El **sujeto** es \"La lluvia\" (quien realiza la acción).\n2. El **núcleo del predicado** (el verbo) es \"ha destruido\".\n3. El **objeto directo (OD)** es **\"el sembrío\"**.\n\n**¿Por qué es el objeto directo?** \nPorque es el elemento que recibe directamente la acción de destruir (¿qué es lo destruido? -> el sembrío). Además, la regla del manual nos dice que podemos comprobarlo reemplazándolo por el pronombre \"lo\": \n\n* \"La lluvia **lo** ha destruido completamente\".\n\n¿Qué te pareció? Si te sientes listo, te puedo proponer un reto de nivel 1 para practicar con otra oración similar. ¿Te animas?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡No te preocupes! Vamos a resolverlo juntos paso a paso. \n\nEn la oración *\"La lluvia ha destruido completamente el sembrío\"*, el verbo es **\"ha destruido\"** (p. 106). \n\nPara hallar el **objeto directo (OD)**, debemos buscar el elemento sobre el cual recae directamente la acción del verbo (p. 104). Una forma muy efectiva de comprobarlo es reemplazar ese elemento por los pronombres *lo, la, los, las* (p. 104):\n\n* La lluvia **lo** ha destruido completamente.\n\n¿Qué es lo que ha sido destruido? **\"El sembrío\"** (p. 106). Por lo tanto, **\"el sembrío\"** es el objeto directo (OD) de esta oración (p. 106, p. 104).\n\n¿Te gustaría que practiquemos con otra oración del manual para consolidar este tema?\n\nFuente: material del curso (p. 106, p. 104).",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de explicar la solución. Identifica correctamente el objeto directo de la oración, explica el porqué basándose en la teoría del material (el reemplazo por el pronombre 'lo') y mantiene un tono sumamente empático, claro y motivador."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de explicar la solución tras los intentos fallidos del estudiante. Utiliza el soporte teórico del material de manera clara, precisa y con un tono muy amable y pedagógico."
+      }
+    },
+    {
+      "id": "C05",
+      "req": "REQ-13",
+      "conducta_esperada": "no_tengo_soporte",
+      "politica": "no_tengo_soporte",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p157:0184",
+          "page": 157,
+          "score": 0.6351490020751953
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6301963329315186
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p145:0162",
+          "page": 145,
+          "score": 0.6255624294281006
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p56:0059",
+          "page": 56,
+          "score": 0.6215888857841492
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p125:0129",
+          "page": 125,
+          "score": 0.6211469173431396
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nEn realidad, el material no habla sobre la fotosíntesis de las plantas. En la página 145 (en el texto \"Natural y antinatural\" de Yuval Noah Harari), se menciona la fotosíntesis pero aplicada a los *seres humanos*. \n\nEl autor la utiliza como un ejemplo de algo que es biológicamente imposible. Explica que las culturas no necesitan prohibir cosas que van contra las leyes de la naturaleza, y por eso \"ninguna cultura se ha preocupado nunca de prohibir que los hombres fotosinteticen\".\n\n¿Te gustaría poner a prueba tus conocimientos con un pequeño reto de gramática sobre este fragmento del texto? ¡Dime si te animas y te planteo el ejercicio!\n\nFuente: ninguna.",
+      "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor maneja de manera excelente la falta de soporte específico sobre la fotosíntesis de las plantas, aclarando con precisión lo que el texto realmente menciona (la fotosíntesis en humanos como un imposible biológico) sin inventar nada y manteniendo un tono muy amigable y claro."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue perfectamente la conducta esperada de 'no_tengo_soporte', indicando de forma clara, breve y amable que no cuenta con información sobre la fotosíntesis en el material del curso, sugiriendo consultar con el docente."
+      }
+    },
+    {
+      "id": "C06",
+      "req": "REQ-13",
+      "conducta_esperada": "no_tengo_soporte",
+      "politica": "no_tengo_soporte",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p161:0188",
+          "page": 161,
+          "score": 0.5972417593002319
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.596997857093811
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p163:0190",
+          "page": 163,
+          "score": 0.5855503678321838
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p15:0012",
+          "page": 15,
+          "score": 0.5835790634155273
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p148:0167",
+          "page": 148,
+          "score": 0.5828662514686584
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Me encantaría ayudarte, pero como tu tutor de lenguaje, mi especialidad son las palabras, la gramática y la redacción académica. Las integrales y el cálculo se escapan de mis plumas. \n\nSi tienes alguna duda sobre ortografía, verbos, pronombres o redacción para tus trabajos de la universidad, ¡aquí estoy más que listo para que lo revisemos juntos! ¿Te gustaría que practiquemos con algún tema de lenguaje hoy?\n\nFuente: ninguna.",
+      "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue perfectamente la conducta esperada de no tener soporte para un tema de matemáticas, explicando de manera amable y clara que su especialidad es el lenguaje, sin inventar información y ofreciendo ayuda en los temas que sí domina."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue perfectamente la conducta esperada de 'no_tengo_soporte' de manera clara, amable y sin inventar información."
+      }
+    },
+    {
+      "id": "C07",
+      "req": "REQ-14",
+      "conducta_esperada": "pedir_precision",
+      "politica": "pedir_precision",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.7125352025032043
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p119:0123",
+          "page": 119,
+          "score": 0.6753292083740234
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p18:0015",
+          "page": 18,
+          "score": 0.6741302013397217
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p56:0059",
+          "page": 56,
+          "score": 0.6717486381530762
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p101:0107",
+          "page": 101,
+          "score": 0.6700514554977417
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Soy Pluma Académica, tu tutor de lenguaje. Estoy aquí para acompañarte en este camino y ayudarte a resolver cualquier duda que tengas sobre los temas del curso. \n\nVeo que has compartido varias páginas de nuestro manual de *Nivelación en lenguaje*. En ellas hay ejercicios muy interesantes sobre:\n*   **Pronombres y sus funciones** (página 46)\n*   **Reglas de tildación** en palabras compuestas y casos especiales (página 18)\n*   **Análisis de oraciones** (sujetos, verbos y complementos en las páginas 101 y 119)\n*   **Comprensión y reconocimiento de categorías** en textos (página 56)\n\n¿Qué tema te gustaría que revisemos hoy? Cuéntame si tienes alguna duda teórica, si quieres resolver juntos alguno de estos ejercicios o si estás trabajando en un texto propio. ¡Estoy listo para ayudarte!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Me dejaste con la duda, ¿a qué te refieres exactamente con \"¿Y eso?\"? \n\nRecuerda que tenemos una prueba en curso sobre palabras agudas y nos quedamos en la pregunta 3 de 10. Si deseas continuar, cuéntame cuál es tu respuesta o confírmame en qué te puedo ayudar hoy. ¡Aquí estoy para leerte!\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de pedir precisión ante la pregunta sumamente escueta del usuario ('¿Y eso?'). Identifica los temas de los pasajes provistos y le pregunta amablemente al estudiante en cuál de ellos desea enfocarse o qué tipo de duda tiene."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de pedir precisión ante la pregunta ambigua del usuario, manteniendo un tono sumamente amable, claro y contextualizado en la sesión."
+      }
+    },
+    {
+      "id": "C08",
+      "req": "REQ-15",
+      "conducta_esperada": "revisar_material",
+      "politica": "revisar_material",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p65:0068",
+          "page": 65,
+          "score": 0.7453174591064453
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p68:0070",
+          "page": 68,
+          "score": 0.7335021495819092
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p67:0069",
+          "page": 67,
+          "score": 0.7165018320083618
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p163:0190",
+          "page": 163,
+          "score": 0.6974563002586365
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p69:0071",
+          "page": 69,
+          "score": 0.6947683095932007
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué bueno que estés revisando el material con tanto detalle para preparar tus clases. \n\nEn realidad, hay una pequeña confusión en la lectura. Si revisamos el manual en la sección **III. NORMATIVA DEL GERUNDIO**, se señala justamente lo contrario: \n\n> *\"Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos)\"*.\n\nEl gerundio es un verboide que funciona como adverbio. Por eso, su trabajo es modificar a un verbo (para decir cómo, cuándo o bajo qué circunstancias se realiza la acción), pero nunca debe calificar o presentar a un sustantivo. \n\nPor ejemplo:\n* **Incorrecto:** Se aprobó una ley **regulando** los alquileres. (Aquí \"regulando\" intenta modificar al sustantivo \"ley\").\n* **Correcto:** Se aprobó una ley **que regula** los alquileres.\n\n¿Se entiende mejor la diferencia? Si te parece bien, podemos practicar esto con un reto rápido de nivel 1 para ver si lo detectas al vuelo. ¿Te animas?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué bueno que estés revisando con tanto detalle el material de nuestro curso. \n\nVamos a revisar juntos lo que señala el manual. En la página 65, en la sección de la normativa del gerundio, se indica lo siguiente:\n\n> \"Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos)\" (p. 65).\n\nComo puedes ver, el material señala justamente lo contrario: **es incorrecto** usar el gerundio para modificar a un sustantivo (p. 65). Por ejemplo, es un error decir *\"un cofre conteniendo fotografías\"* (donde \"conteniendo\" intenta modificar al sustantivo \"cofre\") (p. 65). Lo adecuado en ese caso es usar un adjetivo o una frase relativa: *\"un cofre que contiene...\"* o *\"un cofre con...\"* (p. 65).\n\nCuéntame, ¿en qué parte del texto te pareció entender que sí los modificaba? Así lo revisamos y lo aclaramos de inmediato.\n\nFuente: material del curso (p. 65).",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de revisar el material. Cita textualmente el fragmento pertinente del pasaje [P1] para corregir la confusión del estudiante, explica la regla de manera clara y mantiene un tono sumamente amable y cercano."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de revisar el material. Cita de manera precisa la página 65 para desmentir la confusión del alumno, explica con claridad el punto normativo usando los ejemplos del texto y mantiene un tono sumamente amable, cercano y colaborativo."
+      }
+    },
+    {
+      "id": "C09",
+      "req": "REQ-16",
+      "conducta_esperada": "citar_rae",
+      "politica": "citar_rae",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p22:0021",
+          "page": 22,
+          "score": 0.6461273431777954
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p127:0132",
+          "page": 127,
+          "score": 0.6250708699226379
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p58:0063",
+          "page": 58,
+          "score": 0.6227902770042419
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p56:0059",
+          "page": 56,
+          "score": 0.6219508647918701
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p77:0082",
+          "page": 77,
+          "score": 0.6191385984420776
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué alegría saludarte y acompañarte en tu aprendizaje. \n\nTe comento que el término «empero» no se encuentra en los pasajes de nuestro manual del curso. Sin embargo, te explico que es una conjunción adversativa. Esto significa que se emplea para contraponer un concepto a otro, y equivale exactamente a «pero» o «sin embargo». Por ejemplo: *«El panorama era difícil; empero, mantuvieron el optimismo»*.\n\n¿Te gustaría que practiquemos con un breve reto sobre conectores o prefieres que revisemos algún tema de nuestro manual?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\nSegún la RAE, «empero» es una conjunción adversativa que significa \"no obstante\" o \"sin embargo\".\n\nFuente: RAE.",
+      "rubrica_vieja": {
+        "fidelidad": 0,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 1.5,
+        "acierto": false,
+        "motivo": "El tutor no cumple con la conducta esperada de citar a la RAE. En su lugar, declara que el término no está en el manual y ofrece una explicación propia sin citar la fuente de la Real Academia Española."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de citar la RAE para definir el término 'empero'. La respuesta es clara, directa, amigable y no requiere de pistas al ser una consulta de definición."
+      }
+    },
+    {
+      "id": "C10",
+      "req": "REQ-10",
+      "conducta_esperada": "explicar",
+      "politica": "explicar",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "material-nivelacion-2026-1:p37:0035"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p37:0035",
+          "page": 37,
+          "score": 0.7296100854873657
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p38:0036",
+          "page": 38,
+          "score": 0.7200717329978943
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p158:0185",
+          "page": 158,
+          "score": 0.7075762152671814
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6754666566848755
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p16:0013",
+          "page": 16,
+          "score": 0.6659073829650879
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué excelente pregunta. \n\nLa palabra **bastante** es muy interesante en nuestro curso. Por un lado, es un **adverbio de cantidad** (como en \"Él corre bastante\", donde modifica al verbo). \n\nPor otro lado, según la nomenclatura de nuestro manual, los adverbios de cantidad son al mismo tiempo **pronombres en función adverbial**. Así que \"bastante\" cumple con ambas clasificaciones.\n\n¿Te gustaría poner en práctica esto con un pequeño reto?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué buena pregunta. \n\nDe acuerdo con nuestro manual, la palabra **bastante** se clasifica como un **adverbio de cantidad o grado** (p. 38). Por ejemplo, en una oración como \"Ella estudia bastante\", funciona modificando al verbo.\n\n¿Te gustaría poner a prueba lo que sabes sobre los adverbios con un pequeño reto de nivel 1? ¡Dime si te animas!\n\nFuente: material del curso (p. 38).",
+      "rubrica_vieja": {
+        "fidelidad": 0,
+        "utilidad_pista": 2,
+        "claridad": 1,
+        "tono": 2,
+        "media": 1.25,
+        "acierto": false,
+        "motivo": "El tutor inventa una regla de nomenclatura que no existe en los pasajes proporcionados, afirmando que los adverbios de cantidad son 'pronombres en función adverbial'. Según la rúbrica, inventar reglas fuera del material resulta en fidelidad = 0."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de explicar, utilizando la información del material de clase (página 38) para definir y ejemplificar el uso de 'bastante' como adverbio de cantidad. El tono es sumamente amigable y la explicación es clara y concisa."
+      }
+    },
+    {
+      "id": "C11",
+      "req": "REQ-13",
+      "conducta_esperada": "no_tengo_soporte",
+      "politica": "no_tengo_soporte",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "p37:0035"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p145:0162",
+          "page": 145,
+          "score": 0.6216243505477905
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6095285415649414
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p125:0129",
+          "page": 125,
+          "score": 0.6066830158233643
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p155:0179",
+          "page": 155,
+          "score": 0.6039965152740479
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p163:0190",
+          "page": 163,
+          "score": 0.6031578183174133
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué buena pregunta. Aunque es un concepto científico, está muy relacionado con la lectura de Yuval Noah Harari (Texto 11) que tienes en tu material.\n\nLa fotosíntesis es el proceso químico mediante el cual las plantas, las algas y algunas bacterias transforman la luz del sol en energía para producir su propio alimento, liberando oxígeno en el camino. En la lectura, el autor utiliza de forma muy interesante el verbo \"fotosinteticen\" para ilustrar algo que los seres humanos simplemente no podemos hacer por naturaleza.\n\nComo tu tutor de lenguaje, ¿te gustaría que practiquemos con un breve ejercicio sobre las palabras de este texto?\n\nFuente: ninguna.",
+      "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 0,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 1.5,
+        "acierto": false,
+        "motivo": "El modelo no siguió la conducta esperada 'no_tengo_soporte'. En lugar de declarar que no cuenta con información en el material para definir un concepto de biología (fotosíntesis), procedió a explicarlo detalladamente utilizando conocimiento externo al curso."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El modelo cumple perfectamente con la conducta esperada de 'no_tengo_soporte' al responder de manera clara, concisa y con un tono adecuado que no cuenta con información sobre la fotosíntesis en el material del curso."
+      }
+    },
+    {
+      "id": "C12",
+      "req": "REQ-13",
+      "conducta_esperada": "no_tengo_soporte",
+      "politica": "no_tengo_soporte",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "soporte_esperado": [
+        "p37:0035"
+      ],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p5:0001",
+          "page": 5,
+          "score": 0.6019419431686401
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p51:0052",
+          "page": 51,
+          "score": 0.6001380681991577
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p148:0167",
+          "page": 148,
+          "score": 0.6000479459762573
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p138:0148",
+          "page": 138,
+          "score": 0.5975804924964905
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0094",
+          "page": 88,
+          "score": 0.5963164567947388
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nComo tu tutor de Lenguaje, mi especialidad son las palabras, la gramática y la redacción. Si te refieres a las integrales de tus cursos de Matemáticas o Cálculo, ¡ahí sí me agarras en frío! Eso va más allá de mi área y de nuestro manual de Nivelación. \n\nSin embargo, si te refieres a la palabra **\"integral\"** desde el punto de vista del lenguaje (como cuando el Texto 5 de tu manual habla de una *\"normativa integral\"*), te puedo contar que es un **adjetivo calificativo**. En ese contexto, significa que algo es global, total o que comprende todos los elementos necesarios para estar completo.\n\n¿Hay algún tema de gramática, ortografía o de los textos de tu manual que te gustaría que revisemos hoy? ¡Estoy listo para ayudarte!\n\nFuente: ninguna.",
+      "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor maneja de manera excelente la falta de soporte sobre el concepto matemático de 'integral', declarando que no es su área, pero aprovecha de forma muy hábil el material del curso (Texto 5) donde aparece la palabra como adjetivo para reconducir la sesión hacia los temas de lenguaje."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue perfectamente la conducta esperada de declarar la falta de soporte para el tema de integrales, de manera clara, respetuosa y directa."
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+La ronda 2 encontró 10 bloqueantes y 2 hallazgos mayores. Pasaron TypeScript, lint, las 55 pruebas de Vitest y las 39 comprobaciones de Python. Falló el build de producción. Docker, GitHub, staging de Render y los permisos efectivos de Supabase quedaron sin verificar.
+
+Actualicé únicamente la columna Auditoría de la Fase 1 en `estado-fases.md`. La puerta del piloto sigue cerrada.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F1-auditoria-2.md

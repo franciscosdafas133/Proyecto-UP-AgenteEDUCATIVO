@@ -3,6 +3,7 @@
 
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -39,10 +40,15 @@ def paragraphs(text: str) -> list[str]:
 
 
 def title_of(chunk: str, page: int) -> str:
-    first = chunk.split("\n", 1)[0].strip()
-    if 8 <= len(first) <= 90 and not first.endswith(".") and len(words(first)) <= 14:
-        return first
-    return f"Nivelación en lenguaje · página {page}"
+    """Usa un encabezado real. Si no hay, no antepone el nombre del curso."""
+
+    lineas = [ln.strip() for ln in chunk.split("\n") if ln.strip()]
+    for linea in lineas[:3]:
+        if 8 <= len(linea) <= 90 and not linea.endswith(".") and len(words(linea)) <= 14:
+            return linea
+        if linea.isupper() and 8 <= len(linea) <= 90:
+            return linea
+    return f"Página {page}"
 
 
 def chunks_of(text: str) -> list[str]:
@@ -78,6 +84,28 @@ def chunks_of(text: str) -> list[str]:
     return out
 
 
+def motivos_descarte(rows: list[dict]) -> list[dict]:
+    """Páginas que no producen pasaje, con el motivo. No reescribe el corpus."""
+
+    descartadas = []
+    for row in rows:
+        page = row["page"]
+        text = clean(row.get("text") or "")
+        nwords = len(words(text))
+        if not text:
+            descartadas.append({"page": page, "motivo": "vacia", "palabras": 0})
+            continue
+        if is_toc(text):
+            descartadas.append({"page": page, "motivo": "indice", "palabras": nwords})
+            continue
+        if nwords < 40:
+            descartadas.append({"page": page, "motivo": "poco_texto", "palabras": nwords})
+            continue
+        if not any(len(words(chunk)) >= MIN_WORDS for chunk in chunks_of(text)):
+            descartadas.append({"page": page, "motivo": "trozos_cortos", "palabras": nwords})
+    return descartadas
+
+
 def main() -> None:
     rows = []
     for line in PAGES.read_text(encoding="utf-8").splitlines():
@@ -110,7 +138,38 @@ def main() -> None:
         for item in passages:
             fh.write(json.dumps(item, ensure_ascii=False) + "\n")
     print(f"{len(passages)} pasajes -> {OUT}")
+    descartes = ROOT / "extraido" / "paginas-descartadas.json"
+    descartes.write_text(
+        json.dumps(
+            {
+                "ocr": "no",
+                "motivo_ocr": "Hay capa de texto o la página está vacía. No son lecciones en imagen.",
+                "paginas": motivos_descarte(rows),
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    if "--solo-descartes" in sys.argv:
+        filas = [json.loads(ln) for ln in PAGES.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        salida = ROOT / "extraido" / "paginas-descartadas.json"
+        paginas = motivos_descarte(filas)
+        salida.write_text(
+            json.dumps(
+                {
+                    "ocr": "no",
+                    "motivo_ocr": "Hay capa de texto o la página está vacía. No son lecciones en imagen.",
+                    "paginas": paginas,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"descartadas {len(paginas)}")
+    else:
+        main()

@@ -64,17 +64,51 @@ export default function LoginPage() {
       router.refresh();
       return;
     }
-    setAviso("La cuenta quedó creada, pero Supabase todavía pide confirmar el correo. Apaga Confirm email en Authentication y vuelve a crearla.");
+    if (process.env.NEXT_PUBLIC_CONFIRMAR_CORREO === "1") {
+      setAviso("Revisa tu correo para confirmar la cuenta. Si no llega, reenvía el mensaje.");
+      return;
+    }
+    setAviso("La cuenta quedó creada. Entra con tu correo y tu contraseña.");
+  };
+
+  const reenviar = async () => {
+    const limpio = listo();
+    if (!limpio) return;
+    setEnviando(true);
+    const respuesta = await fetch("/api/auth/reenviar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: limpio }),
+    });
+    setEnviando(false);
+    setAviso(respuesta.ok
+      ? "Si la cuenta existe, reenviamos el correo de confirmación."
+      : "La confirmación de correo no está activa.");
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
-      <h1 className="text-2xl font-semibold">Pluma Académica</h1>
-      <p className="mt-2 text-sm text-zinc-500">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top,_#e7f0ff_0%,_transparent_70%)]"
+      />
+      <p
+        className="relative text-xs font-semibold uppercase tracking-[0.14em] text-[#0061ff]"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        Universidad del Pacífico
+      </p>
+      <h1
+        className="relative mt-2 text-4xl font-bold uppercase tracking-wide text-[#00286b]"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        Pluma Académica
+      </h1>
+      <p className="relative mt-2 text-sm text-[#44608f]">
         Entra con tu correo de la universidad y una contraseña. No se envía ningún enlace.
       </p>
-      <form onSubmit={entrar} className="mt-8 space-y-3">
-        <label className="block text-sm" htmlFor="correo">Correo</label>
+      <form onSubmit={entrar} className="relative mt-8 space-y-3">
+        <label className="block text-sm font-medium text-[#00286b]" htmlFor="correo">Correo</label>
         <input
           id="correo"
           type="email"
@@ -83,9 +117,9 @@ export default function LoginPage() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="nombre@alum.up.edu.pe"
-          className="w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="w-full rounded-xl border-[1.5px] border-[#d4e1f7] bg-white px-3 py-2.5 text-[#00286b] outline-none transition placeholder:text-[#44608f]/60 focus:border-[#0061ff] dark:border-[#2a3f66] dark:bg-[#122038]"
         />
-        <label className="block text-sm" htmlFor="clave">Contraseña</label>
+        <label className="block text-sm font-medium text-[#00286b]" htmlFor="clave">Contraseña</label>
         <input
           id="clave"
           type="password"
@@ -93,12 +127,12 @@ export default function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="w-full rounded-xl border-[1.5px] border-[#d4e1f7] bg-white px-3 py-2.5 text-[#00286b] outline-none transition focus:border-[#0061ff] dark:border-[#2a3f66] dark:bg-[#122038]"
         />
         <button
           type="submit"
           disabled={enviando}
-          className="w-full rounded-xl bg-indigo-600 px-3 py-2 text-white disabled:opacity-60"
+          className="w-full rounded-full bg-[#0061ff] px-3 py-2.5 font-medium text-white transition hover:bg-[#0050d4] disabled:opacity-60"
         >
           {enviando ? "Entrando…" : "Entrar"}
         </button>
@@ -106,12 +140,22 @@ export default function LoginPage() {
           type="button"
           disabled={enviando}
           onClick={crear}
-          className="w-full rounded-xl border border-zinc-300 px-3 py-2 disabled:opacity-60 dark:border-zinc-700"
+          className="w-full rounded-full border-[1.5px] border-[#d4e1f7] bg-white px-3 py-2.5 font-medium text-[#00286b] transition hover:bg-[#e7f0ff] disabled:opacity-60 dark:border-[#2a3f66] dark:bg-transparent"
         >
           Crear cuenta
         </button>
+        {process.env.NEXT_PUBLIC_CONFIRMAR_CORREO === "1" && (
+          <button
+            type="button"
+            disabled={enviando}
+            onClick={reenviar}
+            className="w-full rounded-full border-[1.5px] border-[#d4e1f7] px-3 py-2.5 disabled:opacity-60 dark:border-[#2a3f66]"
+          >
+            Reenviar confirmación
+          </button>
+        )}
       </form>
-      {aviso && <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-300">{aviso}</p>}
+      {aviso && <p className="relative mt-4 text-sm text-[#44608f]">{aviso}</p>}
     </main>
   );
 }

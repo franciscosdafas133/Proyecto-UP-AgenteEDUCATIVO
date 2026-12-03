@@ -5,6 +5,8 @@ export interface Message {
   role: Role;
   content: string;
   createdAt: number;
+  interrumpido?: boolean;
+  turnoId?: string;
 }
 
 export interface Conversation {

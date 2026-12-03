@@ -136,6 +136,12 @@ DEC-10 y DEC-11. DEC-11 registra que `proteger_rol` y `cerrar_rol_cliente` ya es
 | A0.2.7 | DEC-11 registra las dos migraciones, el `PATCH` 200 y los rollback. | este informe | |
 | A0.2.8 | La nota de 0.6 distingue `UPDATE` (400) de `INSERT` y `DELETE` (403). | este informe | |
 
+## Después del merge (H-07b)
+
+El PR #3 se integró en `main` como `ab7ed2b`. El servicio `srv-dc7oa2t9fdbs73bqrob0` quedó en la rama `main`. El deploy `dep-dc7sat49v7es73fdlne0` está `live` con ese commit. `GET /` responde 307 y `GET /login` responde 200.
+
+El cron `pluma-etiquetar` no se creó. La API de Render rechaza el plan gratuito: `invalid plan: free`. La tarea 0.4 sigue `BLOQUEADA_HUMANO` solo por ese cron.
+
 ## Cómo verificar (para el auditor)
 ```text
 git merge-base --is-ancestor origin/main HEAD

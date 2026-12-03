@@ -1,0 +1,26 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 2 queda **RECHAZADA** en la ronda 2. Escribí el dictamen y actualicé solo la columna «Auditoría» de `estado-fases.md`. No hice commit ni modifiqué el código del proyecto.
+
+**Lo que ya está bien:**
+- La línea base se reproduce en las 7 variantes con un solo grafo, cuyo hash queda guardado en cada una, y `--comprobar` ya no modifica archivos.
+- El juez de lectura corrió en las 23 preguntas.
+- La decisión D1 de quedarse en DPR se reproduce también con el conjunto nuevo `preguntas-v2`.
+- `npm run build` pasa, y con él la comprobación de tipos. No ejecuté `tsc` por separado porque se denegó la orden. `lint` y `test` todavía no existen: llegan con la Fase 1.
+- Los `comprobar_*.py` pasan.
+
+**Bloqueantes (tarea 2.6, conducta del tutor):**
+- **A2.2.1:** el umbral que decide si una pregunta tiene soporte en el material (0,52) no tiene calibración registrada y no filtra nada. Las preguntas fuera del material sacan entre 0,597 y 0,635, por encima del umbral. El chat real le ordena al modelo «Política de este turno: explicar» ante «¿Cuál es la capital de Francia?», justo lo contrario de lo que pide la política pedagógica (D4) para esos casos.
+- **A2.2.2:** el «10/10 de conducta real» del informe no pasa por el chat real. Usa pasajes ficticios y una señal de soporte escrita a mano en cada caso. Además, la rúbrica es una heurística de longitud y palabras sueltas: aprueba respuestas que escriben «sin soporte» y después resuelven el ejercicio o inventan una regla (C04 y C10), y otra que dice que no tiene acceso a la RAE (C09).
+
+**Mayores:**
+- **A2.2.3:** si la respuesta contiene cualquier frase de «sin soporte», se borran todas las citas de páginas, aunque el modelo sí haya usado el material. Además, el alumno ve los marcadores internos `[P2]` y `[SIN_SOPORTE]`.
+- **A2.2.4:** el comando de reconstrucción «desde cero» no vuelve a segmentar el material, y su manifiesto dice que sí lo hace. Si se segmenta hoy con el código actual, salen 192 títulos distintos de los guardados. El ejecutor marcó esta tarea como parcial, y eso es correcto.
+- **A2.2.5:** se agregó al chat de producción un reintento cuando Vertex responde que se agotó la cuota. Ante ese error, cada mensaje deja un proceso Python vivo unos 2 minutos, porque la ruta de Next todavía no tiene plazo.
+
+Las instrucciones priorizadas para la ronda de corrección están al final del dictamen.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F2-auditoria-2.md

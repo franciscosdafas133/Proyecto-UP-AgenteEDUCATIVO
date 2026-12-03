@@ -13,7 +13,7 @@ Modelo usado: `gemini-3.5-flash` en Vertex (`locations/global`). `gemini-2.5-fla
 
 ## Indexación, en el orden del paper
 
-TASK-18, TASK-19 y TASK-20 quedaron bloqueadas: eran demasiado grandes y cortaban el grafo antes de la sinonimia.
+TASK-18, TASK-19 y TASK-20 quedaron obsoletas el 2026-12-02: eran demasiado grandes y las reemplaza la cadena TASK-21 en adelante. No se reabren.
 
 | Id | Qué comprueba |
 |---|---|
@@ -52,7 +52,7 @@ Depende de TASK-32.
 
 ## Lectura, en el orden del paper
 
-TASK-41 a TASK-44 quedaron bloqueadas: mezclaban varios pasos de `qa`. La cadena menuda es TASK-45 → TASK-53.
+TASK-41 a TASK-44 quedaron obsoletas el 2026-12-02: mezclaban varios pasos de `qa`. La cadena menuda es TASK-45 → TASK-53. No se reabren.
 
 | Id | Qué comprueba |
 |---|---|

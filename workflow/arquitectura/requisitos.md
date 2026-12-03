@@ -48,7 +48,7 @@ Tomados del texto del usuario sobre la preparación del corpus (ASK-02 / NOTE-02
 
 **Preparación del corpus como etapa previa**
 
-Es una etapa externa a HippoRAG 2. Convierte fuentes heterogéneas (PDF digital o escaneado, diapositivas, libros, transcripciones) en pasajes de texto plano UTF-8 con los campos `title`, `text` e `idx`. Tiene cuatro pasos:
+Es una etapa externa a HippoRAG 2. Convierte fuentes heterogéneas (PDF digital o escaneado, diapositivas, libros, transcripciones) en pasajes de texto plano UTF-8 con los campos `title`, `text` e `idx`. Tiene dos pasos:
 
 1. extracción del texto, según el tipo de archivo;
 2. registro de la procedencia.

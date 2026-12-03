@@ -1,0 +1,437 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      cursos: {
+        Row: {
+          fin_semestre: string
+          id: string
+          nombre: string
+          version_material: string
+        }
+        ComputedFields: never
+        Insert: {
+          fin_semestre: string
+          id?: string
+          nombre: string
+          version_material: string
+        }
+        Update: {
+          fin_semestre?: string
+          id?: string
+          nombre?: string
+          version_material?: string
+        }
+        Relationships: []
+      }
+      etiquetas: {
+        Row: {
+          fuera_material: boolean
+          modo: string | null
+          resuelto: boolean | null
+          tema_id: string | null
+          tipo_error: string | null
+          turno_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fuera_material?: boolean
+          modo?: string | null
+          resuelto?: boolean | null
+          tema_id?: string | null
+          tipo_error?: string | null
+          turno_id: string
+        }
+        Update: {
+          fuera_material?: boolean
+          modo?: string | null
+          resuelto?: boolean | null
+          tema_id?: string | null
+          tipo_error?: string | null
+          turno_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "etiquetas_tema_id_fkey"
+            columns: ["tema_id"]
+            isOneToOne: false
+            referencedRelation: "temas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "etiquetas_turno_id_fkey"
+            columns: ["turno_id"]
+            isOneToOne: true
+            referencedRelation: "turnos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perfiles: {
+        Row: {
+          consentimiento_en: string | null
+          consentimiento_version: string | null
+          es_demo: boolean
+          rol: string
+          seccion: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consentimiento_en?: string | null
+          consentimiento_version?: string | null
+          es_demo?: boolean
+          rol?: string
+          seccion?: string | null
+          user_id: string
+        }
+        Update: {
+          consentimiento_en?: string | null
+          consentimiento_version?: string | null
+          es_demo?: boolean
+          rol?: string
+          seccion?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pruebas: {
+        Row: {
+          actualizado: string
+          estado: NonNullable<Json>
+          sesion_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado?: string
+          estado: NonNullable<Json>
+          sesion_id: string
+          version?: number
+        }
+        Update: {
+          actualizado?: string
+          estado?: NonNullable<Json>
+          sesion_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pruebas_sesion_id_fkey"
+            columns: ["sesion_id"]
+            isOneToOne: true
+            referencedRelation: "sesiones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sesiones: {
+        Row: {
+          curso_id: string
+          de_demo: boolean
+          de_docente: boolean
+          id: string
+          inicio: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          curso_id: string
+          de_demo?: boolean
+          de_docente?: boolean
+          id?: string
+          inicio?: string
+          user_id: string
+        }
+        Update: {
+          curso_id?: string
+          de_demo?: boolean
+          de_docente?: boolean
+          id?: string
+          inicio?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sesiones_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temas: {
+        Row: {
+          curso_id: string
+          id: string
+          paginas: string | null
+          tema: string
+          unidad: string
+        }
+        ComputedFields: never
+        Insert: {
+          curso_id: string
+          id?: string
+          paginas?: string | null
+          tema: string
+          unidad: string
+        }
+        Update: {
+          curso_id?: string
+          id?: string
+          paginas?: string | null
+          tema?: string
+          unidad?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temas_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      turnos: {
+        Row: {
+          creado: string
+          id: string
+          latencia_ms: number | null
+          paginas_recuperadas: NonNullable<Json>
+          rol: string
+          sesion_id: string
+          texto_anonimizado: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          creado?: string
+          id?: string
+          latencia_ms?: number | null
+          paginas_recuperadas?: NonNullable<Json>
+          rol: string
+          sesion_id: string
+          texto_anonimizado?: string | null
+        }
+        Update: {
+          creado?: string
+          id?: string
+          latencia_ms?: number | null
+          paginas_recuperadas?: NonNullable<Json>
+          rol?: string
+          sesion_id?: string
+          texto_anonimizado?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "turnos_sesion_id_fkey"
+            columns: ["sesion_id"]
+            isOneToOne: false
+            referencedRelation: "sesiones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      uso_chat: {
+        Row: {
+          creado: string
+          id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          creado?: string
+          id?: never
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      borrar_mis_datos: { Args: Record<PropertyKey, never>; Returns: number }
+      conversaciones_docente: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alumno: string
+          inicio: string
+          preview: string
+          sesion_id: string
+          turnos: number
+        }[]
+      }
+      guardar_prueba: {
+        Args: { p_estado: Json; p_sesion: string; p_version?: number }
+        Returns: undefined
+      }
+      hilo_docente: {
+        Args: { p_sesion: string }
+        Returns: {
+          creado: string
+          rol: string
+          texto: string
+        }[]
+      }
+      leer_prueba: { Args: { p_sesion: string }; Returns: Json }
+      metricas_docente: {
+        Args: { semanas?: number }
+        Returns: {
+          alumnos: number
+          semana: string
+          tema: string
+          turnos: number
+        }[]
+      }
+      reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

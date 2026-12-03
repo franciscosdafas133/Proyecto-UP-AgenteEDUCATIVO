@@ -7,21 +7,20 @@ interface Props {
   onSend: (text: string) => void;
   onStop: () => void;
   isStreaming: boolean;
+  visible: boolean;
 }
 
-export default function Composer({ onSend, onStop, isStreaming }: Props) {
+export default function Composer({ onSend, onStop, isStreaming, visible }: Props) {
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
 
   // Autoajusta la altura del textarea
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !visible) return;
     el.style.height = "auto";
     el.style.height = Math.min(el.scrollHeight, 200) + "px";
-  }, [value]);
-
-  useEffect(() => ref.current?.focus(), []);
+  }, [value, visible]);
 
   const submit = () => {
     const text = value.trim();
@@ -31,8 +30,8 @@ export default function Composer({ onSend, onStop, isStreaming }: Props) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-      <div className="flex items-end gap-2 rounded-3xl border border-zinc-200 bg-white p-2 shadow-sm focus-within:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-500">
+    <div className="pluma-composer">
+      <div className="pluma-composer-field">
         <textarea
           ref={ref}
           rows={1}
@@ -44,22 +43,23 @@ export default function Composer({ onSend, onStop, isStreaming }: Props) {
               submit();
             }
           }}
+          aria-label="Mensaje para Pluma"
           placeholder="Escribe un mensaje…"
-          className="scroll-thin max-h-[200px] flex-1 resize-none bg-transparent px-3 py-2 outline-none placeholder:text-zinc-400"
+          className="scroll-thin pluma-composer-input"
         />
         {isStreaming ? (
-          <button onClick={onStop} title="Detener"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
+          <button onClick={onStop} title="Detener" aria-label="Detener"
+            className="pluma-send">
             <StopIcon className="h-3.5 w-3.5" />
           </button>
         ) : (
-          <button onClick={submit} disabled={!value.trim()} title="Enviar"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white transition disabled:opacity-30 dark:bg-white dark:text-zinc-900">
+          <button onClick={submit} disabled={!value.trim()} title="Enviar" aria-label="Enviar"
+            className="pluma-send">
             <SendIcon />
           </button>
         )}
       </div>
-      <p className="mt-2 text-center text-xs text-zinc-400">
+      <p className="pluma-composer-hint">
         Enter para enviar · Shift + Enter para nueva línea
       </p>
     </div>

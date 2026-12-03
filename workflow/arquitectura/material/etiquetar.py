@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Clasifica turnos sin etiqueta y borra el texto cuando el semestre ya cerró.
+"""Clasifica turnos sin etiqueta.
 
 Habla con Supabase por HTTPS. Necesita SUPABASE_URL y SUPABASE_SECRET_KEY
 (la clave secreta del proyecto, no la publicable) y la cuenta de Vertex.
+No borra textos al cerrar el semestre (DEC-13).
 """
 
 import json
@@ -10,7 +11,6 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date
 
 from credencial_gcp import access_token
 
@@ -78,9 +78,6 @@ def clasificar(texto: str, respuesta: str, temas: list[str]) -> dict:
 
 
 def main() -> None:
-    cursos = rest("GET", "cursos?select=fin_semestre&limit=1")
-    if cursos and date.today().isoformat() > cursos[0]["fin_semestre"]:
-        rest("PATCH", "turnos?texto_anonimizado=not.is.null", {"texto_anonimizado": None})
     temas_filas = rest("GET", "temas?select=id,unidad,tema") or []
     temas = {f"{fila['unidad']} · {fila['tema']}": fila["id"] for fila in temas_filas}
     turnos = rest(

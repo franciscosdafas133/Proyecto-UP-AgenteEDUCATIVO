@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""El informe del grafo existe y deja embeddings y recuperación para después."""
-
-from pathlib import Path
-
-PATH = Path(__file__).resolve().parent.parent / "informe-grafo.md"
+"""Retirada. informe-grafo.md ya no existe."""
 
 
 def main() -> None:
-    text = PATH.read_text(encoding="utf-8")
-    assert "sin sinonimia" in text
-    assert "embeddings" in text
-    assert "recuperación" in text
-    print("informe-grafo.md listo; embeddings y recuperacion quedan despues")
+    print("comprobar_informe_grafo: no aplica")
 
 
 if __name__ == "__main__":

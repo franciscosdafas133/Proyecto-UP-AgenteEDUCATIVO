@@ -1,13 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
+import { leerConversaciones } from "@/lib/conversaciones";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
-import { MenuIcon, SparkIcon } from "./icons";
+import Ejercicios from "./practicas/Ejercicios";
+import { MenuIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
+import "./pluma.css";
+
+const MODOS = [
+  { id: "chat", titulo: "Chat", descripcion: "Resuelve una duda" },
+  { id: "preguntas", titulo: "Método socrático", descripcion: "Razona con preguntas" },
+  { id: "mapa", titulo: "Mapa mental", descripcion: "Conecta ideas" },
+] as const;
+
+type Modo = (typeof MODOS)[number]["id"];
+
+function modoDeURL(): Modo {
+  return MODOS.find(({ id }) => window.location.hash === "#" + id)?.id ?? "chat";
+}
 
 const STORAGE_KEY = "chat-ia:conversations";
+const SIN_MENSAJES: Message[] = [];
 
 const SUGGESTIONS = [
   "¿Qué es una oración simple?",
@@ -16,9 +32,11 @@ const SUGGESTIONS = [
   "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
 ];
 
-export default function Chat({ docente = false, usuarioId }: { docente?: boolean; usuarioId: string }) {
+export default function Chat({ usuarioId }: { usuarioId: string }) {
+  const [modo, setModo] = useState<Modo>("chat");
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [anuncio, setAnuncio] = useState("");
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -29,18 +47,52 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const chatHeading = useRef<HTMLHeadingElement>(null);
+  const practicaHeading = useRef<HTMLHeadingElement>(null);
+  const scrollPracticas = useRef<HTMLDivElement>(null);
+  const enfocarVista = useRef(false);
+
+  useEffect(() => {
+    const sincronizarModo = () => {
+      setModo(modoDeURL());
+      setSidebarOpen(false);
+    };
+    sincronizarModo();
+    window.addEventListener("hashchange", sincronizarModo);
+    window.addEventListener("popstate", sincronizarModo);
+    return () => {
+      window.removeEventListener("hashchange", sincronizarModo);
+      window.removeEventListener("popstate", sincronizarModo);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (modo !== "chat" && scrollPracticas.current) scrollPracticas.current.scrollTop = 0;
+    if (!enfocarVista.current) return;
+    enfocarVista.current = false;
+    (modo === "chat" ? chatHeading.current : practicaHeading.current)?.focus({ preventScroll: true });
+  }, [modo]);
+
+  const elegirModo = useCallback((siguiente: Modo) => {
+    if (modoDeURL() === siguiente) return;
+    window.history.pushState(null, "", "#" + siguiente);
+    enfocarVista.current = true;
+    setSidebarOpen(false);
+    setModo(siguiente);
+  }, []);
+  const abrirMapa = useCallback(() => elegirModo("mapa"), [elegirModo]);
 
   const storageKey = `${STORAGE_KEY}:${usuarioId}`;
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
-  const messages = active?.messages ?? [];
+  const messages = active?.messages ?? SIN_MENSAJES;
 
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
-        const list: Conversation[] = JSON.parse(saved);
+        const list = leerConversaciones(saved);
         setConversations(list);
         if (list.length) setActiveId([...list].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
       } else {
@@ -61,8 +113,8 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
-    if (stickToBottom.current) bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
+    if (modo === "chat" && stickToBottom.current) bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, modo]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -83,11 +135,12 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
     }));
 
   /* ---------- Llamada al backend con streaming ---------- */
-  const streamReply = async (convId: string, history: Message[], sesionId?: string) => {
+  const streamReply = async (convId: string, history: Message[], sesionId?: string, regenerar = false) => {
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({ ...c, messages: [...history, assistant], updatedAt: Date.now() }));
     setStreamingId(assistant.id);
     setError(null);
+    setAnuncio("");
     stickToBottom.current = true;
 
     const controller = new AbortController();
@@ -99,13 +152,26 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: history.map(({ role, content }) => ({ role, content })),
+          messages: [{ role: "user", content: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.content ?? "" }],
           sesionId,
+          regenerar,
+          turnoId: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.turnoId,
         }),
       });
-      if (!res.ok || !res.body) throw new Error((await res.text()) || `Error ${res.status}`);
+      if (!res.ok || !res.body) {
+        if (res.status === 429) throw new Error((await res.text()) || "Pluma está ocupada, intenta en unos segundos");
+        throw new Error("No se pudo obtener respuesta");
+      }
       const nuevaSesion = res.headers.get("x-sesion-id");
-      if (nuevaSesion) updateConv(convId, (c) => ({ ...c, sesionId: nuevaSesion }));
+      const turnoId = res.headers.get("x-turno-id");
+      const preguntaId = history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.id;
+      if (nuevaSesion || turnoId) {
+        updateConv(convId, (c) => ({
+          ...c,
+          sesionId: nuevaSesion ?? c.sesionId,
+          messages: c.messages.map((m) => (turnoId && m.id === preguntaId ? { ...m, turnoId } : m)),
+        }));
+      }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -114,18 +180,30 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
         if (done) break;
         appendToMessage(convId, assistant.id, decoder.decode(value, { stream: true }));
       }
+      appendToMessage(convId, assistant.id, decoder.decode());
+      setAnuncio("Pluma respondió");
     } catch (e) {
-      if ((e as Error).name !== "AbortError") {
-        setError((e as Error).message || "No se pudo obtener respuesta");
-        // Quita la burbuja vacía si falló antes de recibir texto
+      if ((e as Error).name === "AbortError") {
+        updateConv(convId, (c) => ({
+          ...c,
+          messages: c.messages.map((m) => (m.id === assistant.id ? { ...m, interrumpido: true } : m)),
+        }));
+      } else {
+        const texto = e instanceof Error ? e.message : "";
+        const aviso = texto.startsWith("Llegaste") || texto.startsWith("Pluma está ocupada")
+          ? texto
+          : "No se pudo obtener respuesta";
+        setError(aviso);
         updateConv(convId, (c) => ({
           ...c,
           messages: c.messages.filter((m) => !(m.id === assistant.id && m.content === "")),
         }));
       }
     } finally {
-      setStreamingId(null);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setStreamingId((actual) => (actual === assistant.id ? null : actual));
+      }
     }
   };
 
@@ -155,7 +233,14 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
     if (!active) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
-    if (msgs.length) streamReply(active.id, msgs, active.sesionId);
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId, true);
+  };
+
+  const reintentar = () => {
+    if (!active) return;
+    const msgs = [...active.messages];
+    while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
+    if (msgs.length) streamReply(active.id, msgs, active.sesionId, false);
   };
 
   const stop = () => abortRef.current?.abort();
@@ -165,11 +250,6 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
     setActiveId(null);
     setError(null);
     setSidebarOpen(false);
-  };
-
-  const deleteChat = (id: string) => {
-    if (id === activeId) newChat();
-    setConversations((prev) => prev.filter((c) => c.id !== id));
   };
 
   const toggleTheme = () => {
@@ -182,66 +262,117 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
   };
 
   const isStreaming = streamingId !== null;
+  const abrirVista = (event: MouseEvent<HTMLAnchorElement>, siguiente: Modo) => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    elegirModo(siguiente);
+  };
 
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <Sidebar
-        conversations={conversations}
-        activeId={activeId}
-        open={sidebarOpen}
-        dark={dark}
-        onSelect={(id) => {
-          if (isStreaming) stop();
-          setActiveId(id);
-          setError(null);
-          setSidebarOpen(false);
-        }}
-        onNew={newChat}
-        onDelete={deleteChat}
-        onToggleTheme={toggleTheme}
-        onClose={() => setSidebarOpen(false)}
-      />
-
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-zinc-200 px-4 dark:border-zinc-800">
-          <button onClick={() => setSidebarOpen(true)} className="rounded-md p-1.5 md:hidden" title="Menú">
-            <MenuIcon className="h-5 w-5" />
-          </button>
-          <h1 className="truncate font-semibold">{active?.title ?? "Pluma Académica"}</h1>
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            {docente && <a href="/docente" className="text-indigo-600">Docente</a>}
-            <form action="/auth/salir" method="post">
-              <button className="text-zinc-500">Salir</button>
+    <div className="pluma-shell" data-modo={modo}>
+      <header className="pluma-header">
+        <div className="pluma-header-content">
+          <a href="#chat" className="pluma-brand" onClick={(event) => abrirVista(event, "chat")}>
+            <span className="pluma-brand-icon"><SparkIcon className="h-5 w-5" /></span>
+            <span>Pluma Académica<small>Tutor de Nivelación en Lenguaje</small></span>
+          </a>
+          <div className="pluma-header-actions">
+            <button type="button" className="pluma-icon-button" onClick={toggleTheme}
+              aria-label={dark ? "Activar modo claro" : "Activar modo oscuro"}
+              title={dark ? "Modo claro" : "Modo oscuro"}>
+              {dark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
+            </button>
+            <form action="/auth/salir" method="post" onSubmit={() => {
+              try { localStorage.removeItem(storageKey); } catch {}
+            }}>
+              <button type="submit" className="pluma-exit">Salir</button>
             </form>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <div ref={scrollRef} onScroll={onScroll} className="scroll-thin flex-1 overflow-y-auto">
-          {messages.length === 0 ? (
-            <EmptyState onPick={send} />
-          ) : (
-            <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-              {messages.map((m, i) => (
-                <MessageBubble
-                  key={m.id}
-                  message={m}
-                  streaming={m.id === streamingId}
-                  isLast={i === messages.length - 1}
-                  onRegenerate={!isStreaming ? regenerate : undefined}
-                />
-              ))}
-              {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                  {error}{" "}
-                  <button onClick={regenerate} className="font-medium underline">Reintentar</button>
+      <nav aria-label="Formas de estudiar" className="pluma-nav">
+        <div className="pluma-nav-items">
+          {MODOS.map((opcion) => (
+            <a key={opcion.id} href={"#" + opcion.id}
+              aria-current={modo === opcion.id ? "location" : undefined}
+              onClick={(event) => abrirVista(event, opcion.id)}>
+              <span>{opcion.titulo}</span>
+              <small>{opcion.descripcion}</small>
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <main className="pluma-main">
+        <section id="chat" className="pluma-panel pluma-chat-panel" hidden={modo !== "chat"} aria-labelledby="chat-title">
+          <Sidebar
+            conversations={conversations}
+            activeId={activeId}
+            open={sidebarOpen}
+            onSelect={(id) => {
+              if (isStreaming) stop();
+              setActiveId(id);
+              setError(null);
+              setSidebarOpen(false);
+            }}
+            onNew={newChat}
+            onClose={() => setSidebarOpen(false)}
+          />
+
+          <div className="pluma-chat-inner">
+            <div className="pluma-chat-toolbar">
+              <button type="button" onClick={() => setSidebarOpen(true)}
+                className="pluma-history-toggle" aria-label="Abrir historial" aria-expanded={sidebarOpen}>
+                <MenuIcon className="h-5 w-5" />
+              </button>
+              <h1 id="chat-title" ref={chatHeading} tabIndex={-1} className="truncate">
+                {active?.title ?? "Chat con Pluma"}
+              </h1>
+            </div>
+
+            <div ref={scrollRef} onScroll={onScroll} className="scroll-thin pluma-chat-scroll">
+              {messages.length === 0 ? (
+                <EmptyState onPick={send} />
+              ) : (
+                <div className="pluma-chat-content space-y-6">
+                  {messages.map((m, i) => (
+                    <MessageBubble
+                      key={m.id}
+                      message={m}
+                      streaming={m.id === streamingId}
+                      isLast={i === messages.length - 1}
+                      onRegenerate={!isStreaming ? regenerate : undefined}
+                    />
+                  ))}
+                  {error && (
+                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                      {error}{" "}
+                      <button onClick={reintentar} className="font-medium underline">Reintentar</button>
+                    </div>
+                  )}
+                  <div ref={bottomRef} />
                 </div>
               )}
-              <div ref={bottomRef} />
             </div>
-          )}
-        </div>
 
-        <Composer onSend={send} onStop={stop} isStreaming={isStreaming} />
+            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible={modo === "chat"} />
+            <p className="sr-only" aria-live="polite">{anuncio}</p>
+          </div>
+        </section>
+
+        <div className="pluma-panel scroll-thin pluma-practice-scroll" hidden={modo === "chat"} ref={scrollPracticas}>
+          <div className="pluma-practice-content">
+            <header className="pluma-practice-heading">
+              <p className="pluma-practice-kicker">Práctica de demostración · Biología</p>
+              <h1 ref={practicaHeading} tabIndex={-1}>
+                {modo === "mapa" ? "Mapa mental" : "Método socrático"}
+              </h1>
+              <p>¿Qué es la fotosíntesis?</p>
+            </header>
+            <Ejercicios onMapa={abrirMapa} />
+          </div>
+        </div>
       </main>
     </div>
   );
@@ -249,20 +380,22 @@ export default function Chat({ docente = false, usuarioId }: { docente?: boolean
 
 function EmptyState({ onPick }: { onPick: (t: string) => void }) {
   return (
-    <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center px-4 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white">
-        <SparkIcon className="h-6 w-6" />
+    <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
+      <div className="pluma-welcome-intro">
+        <span className="pluma-welcome-icon"><SparkIcon className="h-7 w-7" /></span>
+        <div>
+          <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
+          <p>Pregunta sobre Nivelación en Lenguaje. Pluma responde con el material del curso.</p>
+        </div>
       </div>
-      <h2 className="text-2xl font-semibold">Pluma Académica</h2>
-      <p className="mt-2 text-sm text-zinc-500">Pregunta sobre Nivelación en Lenguaje. La respuesta sale del material del curso.</p>
-      <div className="mt-8 grid w-full gap-2 sm:grid-cols-2">
+      <div className="pluma-suggestions" aria-label="Preguntas sugeridas">
         {SUGGESTIONS.map((s) => (
-          <button key={s} onClick={() => onPick(s)}
-            className="rounded-xl border border-zinc-200 px-4 py-3 text-left text-sm text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900">
+          <button key={s} type="button" onClick={() => onPick(s)}>
             {s}
+            <span aria-hidden="true">↗</span>
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,32 +1,36 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-type Etiqueta = {
-  tipo_error: string | null;
-  resuelto: boolean | null;
-  fuera_material: boolean;
-  temas: { unidad: string; tema: string } | { unidad: string; tema: string }[] | null;
+type Conversacion = {
+  sesion_id: string;
+  alumno: string;
+  inicio: string;
+  turnos: number;
+  preview: string | null;
 };
 
 type Turno = {
   rol: string;
+  texto: string | null;
   creado: string;
-  etiquetas: Etiqueta | Etiqueta[] | null;
 };
 
-function una<T>(valor: T | T[] | null): T | null {
-  if (!valor) return null;
-  return Array.isArray(valor) ? valor[0] ?? null : valor;
+const fecha = new Intl.DateTimeFormat("es-PE", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/Lima",
+});
+
+function hora(valor: string) {
+  return fecha.format(new Date(valor));
 }
 
-function semana(iso: string) {
-  const fecha = new Date(iso);
-  const inicio = new Date(Date.UTC(fecha.getUTCFullYear(), 0, 1));
-  const dias = Math.floor((fecha.getTime() - inicio.getTime()) / 86400000);
-  return `${fecha.getUTCFullYear()}-S${String(Math.floor(dias / 7) + 1).padStart(2, "0")}`;
-}
-
-export default async function Docente() {
+export default async function Docente({
+  searchParams,
+}: {
+  searchParams: Promise<{ sesion?: string }>;
+}) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -37,75 +41,108 @@ export default async function Docente() {
     .maybeSingle();
   if (perfil?.rol !== "docente") redirect("/");
 
-  const desde = new Date();
-  desde.setDate(desde.getDate() - 84);
-  const { data } = await supabase
-    .from("turnos")
-    .select("rol, creado, etiquetas(tipo_error, resuelto, fuera_material, temas(unidad, tema)), sesiones!inner(de_docente, de_demo)")
-    .eq("sesiones.de_docente", false)
-    .eq("sesiones.de_demo", false)
-    .gte("creado", desde.toISOString())
-    .order("creado", { ascending: false })
-    .limit(500);
-  const turnos = (data ?? []) as Turno[];
-  const preguntas = turnos.filter((turno) => turno.rol === "user");
-
-  const porSemana = new Map<string, Map<string, number>>();
-  const errores = new Map<string, { total: number; resueltos: number }>();
-  let fuera = 0;
-  for (const turno of preguntas) {
-    const etiqueta = una(turno.etiquetas);
-    const tema = una(etiqueta?.temas ?? null);
-    const nombre = tema ? `${tema.unidad} · ${tema.tema}` : "Sin etiquetar";
-    const clave = semana(turno.creado);
-    const bolsa = porSemana.get(clave) ?? new Map<string, number>();
-    bolsa.set(nombre, (bolsa.get(nombre) ?? 0) + 1);
-    porSemana.set(clave, bolsa);
-    if (etiqueta?.fuera_material) fuera += 1;
-    if (etiqueta?.tipo_error) {
-      const fila = errores.get(etiqueta.tipo_error) ?? { total: 0, resueltos: 0 };
-      fila.total += 1;
-      if (etiqueta.resuelto) fila.resueltos += 1;
-      errores.set(etiqueta.tipo_error, fila);
-    }
-  }
+  const { sesion } = await searchParams;
+  const { data: listaRaw } = await supabase.rpc("conversaciones_docente");
+  const lista = (listaRaw ?? []) as Conversacion[];
+  const elegida = lista.find((fila) => fila.sesion_id === sesion) ?? lista[0] ?? null;
+  const { data: hiloRaw } = elegida
+    ? await supabase.rpc("hilo_docente", { p_sesion: elegida.sesion_id })
+    : { data: [] };
+  const hilo = (hiloRaw ?? []) as Turno[];
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <h1 className="text-2xl font-semibold">Dificultades del curso</h1>
-      <p className="mt-2 text-sm text-zinc-500">
-        Totales de las últimas 12 semanas. No se muestra quién preguntó ni el texto de una persona.
-        Los chats de las cuentas docente y de demostración no entran en estas cifras.
-      </p>
+    <div className="flex h-dvh bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
+      <aside className="flex w-[22rem] shrink-0 flex-col border-r border-[#d4e1f7] bg-white">
+        <div className="border-b border-[#d4e1f7] px-5 py-5">
+          <p
+            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff]"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Pluma
+          </p>
+          <h1
+            className="mt-1 text-xl font-bold uppercase tracking-wide"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Sala del docente
+          </h1>
+          <p className="mt-2 text-sm leading-5 text-[#44608f]">
+            {lista.length} conversación{lista.length === 1 ? "" : "es"}. Aquí se lee lo que el alumno escribió y lo que respondió Pluma.
+          </p>
+        </div>
+        <nav className="scroll-thin flex-1 space-y-1 overflow-y-auto p-3">
+          {lista.map((fila) => {
+            const activa = fila.sesion_id === elegida?.sesion_id;
+            return (
+              <Link
+                key={fila.sesion_id}
+                href={`/docente?sesion=${fila.sesion_id}`}
+                className={`block rounded-2xl px-3 py-3 transition ${
+                  activa ? "bg-[#0061ff] text-white" : "hover:bg-[#e7f0ff]"
+                }`}
+              >
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-sm font-semibold">{fila.alumno}</span>
+                  <span className={`shrink-0 text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
+                    {fila.turnos}
+                  </span>
+                </span>
+                <span className={`mt-1 block text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
+                  {hora(fila.inicio)}
+                </span>
+                <span className={`mt-2 line-clamp-2 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#00286b]"}`}>
+                  {fila.preview || "Sin texto"}
+                </span>
+              </Link>
+            );
+          })}
+          {lista.length === 0 && (
+            <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">
+              Todavía no hay conversaciones guardadas.
+            </p>
+          )}
+        </nav>
+      </aside>
 
-      <section className="mt-8">
-        <h2 className="font-medium">Temas más consultados</h2>
-        {[...porSemana.entries()].map(([clave, temas]) => (
-          <div key={clave} className="mt-4">
-            <h3 className="text-sm text-zinc-500">{clave}</h3>
-            <ul className="mt-1 space-y-1 text-sm">
-              {[...temas.entries()].sort((a, b) => b[1] - a[1]).map(([tema, n]) => (
-                <li key={tema}>{tema}: {n}</li>
-              ))}
-            </ul>
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b border-[#d4e1f7] bg-white px-8 py-4">
+          <div>
+            <p
+              className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Conversación
+            </p>
+            <h2 className="text-lg font-semibold">{elegida ? elegida.alumno : "Elige una conversación"}</h2>
           </div>
-        ))}
-        {porSemana.size === 0 && <p className="mt-2 text-sm text-zinc-500">Todavía no hay preguntas de alumnos.</p>}
-      </section>
-
-      <section className="mt-8">
-        <h2 className="font-medium">Errores que se repiten</h2>
-        <ul className="mt-2 space-y-1 text-sm">
-          {[...errores.entries()].sort((a, b) => b[1].total - a[1].total).map(([tipo, fila]) => (
-            <li key={tipo}>
-              {tipo}: {fila.total}. Resueltos solo con pistas: {fila.resueltos} de {fila.total}.
-            </li>
-          ))}
-        </ul>
-        {errores.size === 0 && <p className="mt-2 text-sm text-zinc-500">Aparecen cuando corre el etiquetado de la noche.</p>}
-      </section>
-
-      <p className="mt-8 text-sm">Preguntas fuera del material: {fuera}</p>
-    </main>
+          {elegida && <p className="text-sm text-[#44608f]">{hora(elegida.inicio)}</p>}
+        </header>
+        <div className="scroll-thin flex-1 space-y-4 overflow-y-auto px-8 py-8">
+          {hilo.map((turno, indice) => {
+            const deAlumno = turno.rol === "user";
+            return (
+              <article key={`${turno.creado}-${indice}`} className={`flex ${deAlumno ? "justify-start" : "justify-end"}`}>
+                <div className={`max-w-[40rem] rounded-3xl px-5 py-4 ${
+                  deAlumno ? "border border-[#d4e1f7] bg-white shadow-sm" : "bg-[#0e1f45] text-white"
+                }`}>
+                  <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                    deAlumno ? "text-[#0061ff]" : "text-[#67e7ff]"
+                  }`} style={{ fontFamily: "var(--font-display)" }}>
+                    {deAlumno ? "Estudiante" : "Pluma"}
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-[15px] leading-7">{turno.texto || "…"}</p>
+                </div>
+              </article>
+            );
+          })}
+          {elegida && hilo.length === 0 && (
+            <p className="text-sm text-[#44608f]">Esta conversación no tiene turnos visibles.</p>
+          )}
+        </div>
+        <footer className="border-t border-[#d4e1f7] px-8 py-3 text-xs text-[#44608f]">
+          Vista del docente. No se puede escribir desde aquí.
+        </footer>
+      </main>
+    </div>
   );
 }

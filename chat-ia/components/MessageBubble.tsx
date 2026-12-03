@@ -18,7 +18,11 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
   const isUser = message.role === "user";
 
   const copy = async () => {
-    await navigator.clipboard.writeText(message.content);
+    try {
+      await navigator.clipboard.writeText(message.content);
+    } catch {
+      /* el navegador puede negar el portapapeles */
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -26,7 +30,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl bg-zinc-100 px-4 py-2.5 dark:bg-zinc-800">
+        <div className="pluma-user-message max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5">
           {message.content}
         </div>
       </div>
@@ -35,7 +39,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
 
   return (
     <div className="group flex gap-3">
-      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+      <div className="pluma-assistant-icon mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
         <SparkIcon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
@@ -48,14 +52,14 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
         )}
 
         {!streaming && message.content && (
-          <div className="mt-2 flex gap-1 text-zinc-500 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-            <button onClick={copy} title="Copiar"
-              className="rounded-md p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <div className="mt-2 flex gap-1 text-zinc-500 transition md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100">
+            <button onClick={copy} title="Copiar" aria-label="Copiar respuesta"
+              className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
               {copied ? <CheckIcon /> : <CopyIcon />}
             </button>
             {isLast && onRegenerate && (
-              <button onClick={onRegenerate} title="Regenerar respuesta"
-                className="rounded-md p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              <button onClick={onRegenerate} title="Regenerar respuesta" aria-label="Regenerar respuesta"
+                className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
                 <RefreshIcon />
               </button>
             )}
@@ -68,7 +72,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate }: Props) {
 
 function TypingDots() {
   return (
-    <div className="flex h-7 items-center gap-1">
+    <div className="flex h-7 items-center gap-1" aria-hidden="true">
       {[0, 150, 300].map((d) => (
         <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-zinc-400"
           style={{ animationDelay: `${d}ms` }} />

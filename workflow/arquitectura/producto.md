@@ -43,9 +43,9 @@ Todas requieren aprobación del usuario.
 
 | # | Adaptación | Por qué | ¿Cambia el método? | Estado |
 |---|---|---|---|---|
-| AD-1 | Embeddings multilingües en lugar de NV-Embed-v2 | Corpus y consultas en español (REQ-05) | No. El método no depende del modelo de embeddings, y el paper (Tabla 7) muestra que la mejora se mantiene con distintos recuperadores | por aprobar |
-| AD-2 | Prompts de NER, OpenIE, filtro y respuesta traducidos al español, con la misma estructura y los mismos ejemplos | Grafo consistente en un solo idioma (REQ-05) | No. Solo cambia el idioma | por aprobar |
-| AD-3 | Recalibrar el umbral de sinonimia (0,8) | El valor depende del modelo de embeddings | Sí, cambia un hiperparámetro del paper | por aprobar |
+| AD-1 | Embeddings multilingües en lugar de NV-Embed-v2 | Corpus y consultas en español (REQ-05) | No. El método no depende del modelo de embeddings, y el paper (Tabla 7) muestra que la mejora se mantiene con distintos recuperadores | aprobada (D3, 2026-12-02). El prefijo `Instruct:/Query:` se queda: no empeora el recall@5 |
+| AD-2 | Prompts de NER, OpenIE, filtro y respuesta traducidos al español, con la misma estructura y los mismos ejemplos | Grafo consistente en un solo idioma (REQ-05) | No. Solo cambia el idioma | el corpus vigente se extrajo sin ejemplo. `openie_lote.py` añade un ejemplo propio en español, no el del código oficial. 54 de 804 triples no están anclados al pie de la letra. No se reextrajo |
+| AD-3 | Recalibrar el umbral de sinonimia (0,8) | El valor depende del modelo de embeddings | Sí, cambia un hiperparámetro del paper | decidida (D3, 2026-12-02): umbral 0,95. El `task_type` de las entidades sigue en `RETRIEVAL_DOCUMENT` |
 
 ## Cómo lo vamos a construir
 

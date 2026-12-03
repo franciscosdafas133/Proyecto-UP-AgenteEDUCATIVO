@@ -4,7 +4,7 @@
 
 La fase quedó **APROBADA CON PENDIENTES HUMANOS**. No hay otro bloqueo de código.
 
-- **H-07b**, lo hace el ejecutor justo después del merge: pasar `srv-dc7oa2t9fdbs73bqrob0` a la rama `main`, desplegar el SHA de ese merge, crear el cron `pluma-etiquetar` y anotar rama, SHA en vivo, `GET /` → 200 e id del cron. Hasta esa evidencia, la tarea 0.4 sigue `BLOQUEADA_HUMANO` y la Fase 1 no se cierra.
+- **H-07b, a medias.** El 2026-12-02 el ejecutor pasó `srv-dc7oa2t9fdbs73bqrob0` a `main` y desplegó `ab7ed2b` (`dep-dc7sat49v7es73fdlne0`, live). `GET /` responde 307 y `GET /login` responde 200 en `https://pluma-academica-0ml3.onrender.com`. El cron de Render no se crea en el plan gratuito. DEC-13 cancela el borrado de fin de semestre, así que ese cron ya no hace falta para la retención.
 - No impiden seguir con la Fase 1: **H-01b** (admin de GitHub, tarea 1.7), **H-05b** (reautenticar gcloud) y **H-06b** (Docker, tarea 1.6).
 
 **Actualización del 2026-12-02:** el responsable declara que Cursor tiene acceso a todo: GitHub, Supabase (staging y producción), GCP, Docker, Render y los archivos `.env`.
@@ -40,12 +40,12 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 
 - [ ] **H-01b · Permiso de administrador en GitHub** para proteger `main` cuando llegue la tarea 1.7. La cuenta actual es `JohaoM-ML` y `permissions.admin` es `false`.
 - [ ] **H-05b · Reautenticar gcloud** (`gcloud auth login`) para poder listar el presupuesto de Vertex.
-- [ ] **H-06b · Instalar Docker**, si la tarea 1.6 debe demostrar `docker build` en esta máquina.
+- [x] **H-06b · Docker.** Instalado el 2026-12-02 (Docker Desktop 4.101.0). La prueba de la imagen es local (DEC-15). No se crea un Render de staging.
 - [ ] **H-07b · Pasar Render a `main` después del merge.** Lo hace el ejecutor, con la sesión local de Render, no una persona. Hoy el servicio `srv-dc7oa2t9fdbs73bqrob0` despliega `francisco` en `59d863a`. Cambiarlo antes publicaría `main`, que está atrás.
   1. Esperar el merge de la fase aprobada y anotar el SHA de ese merge.
   2. `PATCH /v1/services/srv-dc7oa2t9fdbs73bqrob0` con `branch: main` y lanzar un deploy de ese SHA.
   3. Evidencia: `GET /v1/services/srv-dc7oa2t9fdbs73bqrob0` con `branch=main`, el deploy en vivo con el SHA del merge, y `GET /` del servicio respondiendo 200.
-  4. El cron `pluma-etiquetar` está en `render.yaml` y no existe como servicio. No se crea en la fase 0. Se crea en el mismo paso posterior al merge, con el manifiesto ya en `main`, y se anota su id. Hasta entonces no corre.
+  4. El cron `pluma-etiquetar` no se crea. DEC-13 canceló el borrado de fin de semestre y el plan gratuito no admite cron.
 - [x] **H-08b · Proyecto de staging.** El responsable indicó el 2026-12-02 que los demás proyectos están pausados y que Supabase se usa solo en `pluma-academica`. No se crea otro proyecto (DEC-11). Las tres cuentas quedaron en ese proyecto.
 
 ## Lo que hace Cursor (antes eran pendientes humanos)
@@ -60,8 +60,10 @@ Si alguna comprobación falla, Cursor anota aquí el error exacto y continúa co
 
 ## Revisiones diferidas (no bloquean el avance; se hacen al final de la Fase 2)
 
-- [ ] **H-14 · Revisar 10 preguntas** de `extraido/eval/preguntas-v1.jsonl`.
-- [ ] **H-15 · Revisar 20 pares de sinonimia** etiquetados por el LLM juez.
+- [ ] **H-14 · Revisar estas 10 preguntas** de `workflow/arquitectura/material/extraido/eval/preguntas-v1.jsonl`: E01, E06, E13, E15, E16, E18, E21, E23, E25 y E26. En cada una, mirar si la consulta, los `soporte`, las `anclas` y la `conducta_esperada` corresponden al material. Dejar la nota en este archivo.
+- [ ] **H-15 · Confirmar 20 pares** de `pares-sinonimia.jsonl` (los 20 primeros). La columna `etiqueta` queda para una persona del curso: `valida`, `dudosa` o `no`. El umbral 0,95 no depende de esas etiquetas.
+- [ ] **H-16 · Aprobar UMBRAL_SOPORTE y DEC-25.** Mirar la distribución en `decisiones.md` (sección UMBRAL_SOPORTE). Datos para decidir el umbral 0,67: fuera de dominio 0,597–0,635; con soporte 0,703–0,804; C05 (fotosíntesis) máx. ≈0,635; C09 (empero/RAE) ≈0,646 — ambos bajo 0,67. Falta añadir ≥8 consultas *cercanas* al dominio (misma asignatura, fuera del manual). Regla de código ya unificada (sin piso 0,64): bajo el umbral → 0 pasajes y política `no_tengo_soporte`. Aprobar o rechazar 0,67 y DEC-25. Anotar aquí nombre · fecha · veredicto.
+- [ ] **H-17 · Revisar las 12 respuestas** de `conducta-respuestas.json` **solo sobre la medición final** (campo `commit` del JSON = HEAD de `fase-2` al medir). Formato obligatorio por fila: `id` · `REQ` · acierto/fallo · motivo breve · nombre · fecha. Cubrir C01–C12 (REQ-10 a REQ-16). El juez LLM no sustituye esta revisión.
 
 ## Nunca autónomo
 

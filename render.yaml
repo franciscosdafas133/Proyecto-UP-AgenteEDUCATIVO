@@ -6,7 +6,7 @@ services:
     dockerContext: .
     branch: main
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: NEXT_PUBLIC_SUPABASE_URL
         value: https://bxgwvmskmznemtfguzrk.supabase.co
@@ -23,11 +23,11 @@ services:
   - type: cron
     name: pluma-etiquetar
     runtime: docker
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./Dockerfile.etiquetar
     dockerContext: .
     branch: main
     schedule: "0 8 * * *"
-    dockerCommand: python3 /app/workflow/arquitectura/material/etiquetar.py
+    dockerCommand: python3 /app/etiquetar.py
     envVars:
       - key: GCP_SA_JSON
         sync: false

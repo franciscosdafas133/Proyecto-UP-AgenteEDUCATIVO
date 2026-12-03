@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { VERSION_AVISO } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST() {
@@ -7,8 +8,12 @@ export async function POST() {
   if (!user) return new NextResponse("Entra con tu correo", { status: 401 });
   const { error } = await supabase
     .from("perfiles")
-    .update({ consentimiento_en: new Date().toISOString() })
-    .eq("user_id", user.id);
-  if (error) return new NextResponse(error.message, { status: 400 });
+    .update({
+      consentimiento_en: new Date().toISOString(),
+      consentimiento_version: VERSION_AVISO,
+    })
+    .eq("user_id", user.id)
+    .or(`consentimiento_en.is.null,consentimiento_version.is.null,consentimiento_version.neq.${VERSION_AVISO}`);
+  if (error) return new NextResponse("No se pudo registrar el aviso", { status: 400 });
   return NextResponse.json({ ok: true });
 }

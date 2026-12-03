@@ -1,10 +1,12 @@
-// La burbuja sigue siendo un solo texto. El recuperador ahora devuelve JSON
-// con los pasajes y el tiempo; aquí se guarda el turno y se muestra solo el texto.
-
-import { spawn } from "node:child_process";
 import path from "node:path";
-import { anonimizar } from "@/lib/anonimizar";
+import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { armarHistorial } from "@/lib/historial";
+import { validarCuerpo, type MensajeValido } from "@/lib/validar";
+import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
+import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
+import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { crearServicio } from "@/lib/supabase/servicio";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -13,7 +15,6 @@ const RESPONDER =
   process.env.PLUMA_SCRIPT ??
   path.resolve(process.cwd(), "..", "workflow/arquitectura/material/responder_pluma.py");
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
 type Pasaje = { page: number; title: string };
 type Respuesta = {
   texto?: string;
@@ -28,146 +29,219 @@ const textHeaders = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const OCUPADA = "Pluma está ocupada, intenta en unos segundos";
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
-  const { data: perfil } = await supabase
-    .from("perfiles")
-    .select("consentimiento_en, rol, es_demo")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (!perfil?.consentimiento_en) return new Response("Falta aceptar el aviso", { status: 403 });
-
-  let messages: ChatMessage[];
-  let sesionPedida = "";
+  let body: unknown;
   try {
-    const body = await req.json();
-    messages = body.messages;
-    sesionPedida = String(body.sesionId ?? "");
-    if (!Array.isArray(messages)) throw new Error();
+    body = await req.json();
   } catch {
     return new Response("Cuerpo inválido", { status: 400 });
   }
+  const validado = validarCuerpo(body);
+  if (!validado.ok) return new Response("Cuerpo inválido", { status: 400 });
 
-  const { data: curso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
-  if (!curso) return new Response("No hay curso configurado", { status: 500 });
-
-  let sesionId = UUID.test(sesionPedida) ? sesionPedida : crypto.randomUUID();
-  const { data: propia } = await supabase
-    .from("sesiones")
-    .select("id")
-    .eq("id", sesionId)
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
+  const { data: perfil, error: errorPerfil } = await supabase
+    .from("perfiles")
+    .select("rol, es_demo")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (!propia) {
-    const { error } = await supabase.from("sesiones").insert({
-      id: sesionId,
-      user_id: user.id,
-      curso_id: curso.id,
-      de_docente: perfil?.rol === "docente",
-      de_demo: perfil?.es_demo === true,
-    });
-    if (error) {
-      sesionId = crypto.randomUUID();
-      const retry = await supabase.from("sesiones").insert({
+  if (errorPerfil) {
+    console.error("chat perfil", errorPerfil.code);
+    return new Response("No se pudo abrir el chat", { status: 500 });
+  }
+  if (!tomarCupo()) return new Response(OCUPADA, { status: 429 });
+
+  try {
+    const escritura = crearServicio() ?? supabase;
+    const { data: curso, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
+    if (errorCurso || !curso) return new Response("No hay curso configurado", { status: 500 });
+
+    let sesionId = UUID.test(validado.sesionId) ? validado.sesionId : crypto.randomUUID();
+    const { data: propia, error: errorPropia } = await supabase
+      .from("sesiones")
+      .select("id")
+      .eq("id", sesionId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (errorPropia) {
+      console.error("chat sesion", errorPropia.code);
+      return new Response("No se pudo abrir el chat", { status: 500 });
+    }
+    if (!propia) {
+      const fila = {
         id: sesionId,
         user_id: user.id,
         curso_id: curso.id,
         de_docente: perfil?.rol === "docente",
         de_demo: perfil?.es_demo === true,
-      });
-      if (retry.error) return new Response(retry.error.message, { status: 500 });
-    }
-  }
-
-  const { data: prueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
-
-  try {
-    return await pluma(messages, req.signal, sesionId, prueba, async (respuesta) => {
-      const ultimo = [...messages].reverse().find((m) => m.role === "user");
-      if (ultimo) {
-        await supabase.from("turnos").insert({
-          sesion_id: sesionId,
-          rol: "user",
-          texto_anonimizado: anonimizar(ultimo.content),
-        });
+      };
+      const { error } = await supabase.from("sesiones").insert(fila);
+      if (error) {
+        sesionId = crypto.randomUUID();
+        const retry = await supabase.from("sesiones").insert({ ...fila, id: sesionId });
+        if (retry.error) return new Response("No se pudo abrir la conversación", { status: 500 });
       }
-      await supabase.from("turnos").insert({
+    }
+
+    const { data: previos, error: errorPrevios } = await supabase
+      .from("turnos")
+      .select("id, rol, texto_anonimizado")
+      .eq("sesion_id", sesionId)
+      .order("creado", { ascending: false })
+      .limit(19);
+    if (errorPrevios) console.error("chat historial", errorPrevios.code);
+    const ultimo = validado.messages.at(-1)!;
+    const guardados = previos ?? [];
+    const ultimoUsuario = guardados.find((fila) => fila.rol === "user");
+    const reutiliza = Boolean(validado.turnoId && ultimoUsuario?.id === validado.turnoId);
+    if ((validado.regenerar || validado.turnoId) && !reutiliza) {
+      return new Response("No hay una respuesta que regenerar", { status: 400 });
+    }
+    const historial: MensajeValido[] = armarHistorial(guardados, ultimo.content, reutiliza);
+
+    const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
+    if (errorReserva) {
+      console.error("chat cupo", errorReserva.code);
+      return new Response("No se pudo abrir el chat", { status: 500 });
+    }
+    if (reservado !== true) return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
+
+    const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
+    if (errorPrueba) {
+      console.error("chat leer_prueba", errorPrueba.code);
+      return new Response("No se pudo abrir el chat", { status: 500 });
+    }
+
+    const cabecerasExtra: Record<string, string> = {};
+    if (!reutiliza) {
+      const usuario = await escritura.from("turnos").insert({
+        sesion_id: sesionId,
+        rol: "user",
+        texto_anonimizado: anonimizar(ultimo.content),
+      }).select("id").maybeSingle();
+      if (usuario.error) console.error("chat turno alumno", usuario.error.code);
+      if (usuario.data?.id) cabecerasExtra["x-turno-id"] = usuario.data.id;
+    }
+    const entregar = usarServidor() ? responderServidor : responder;
+    return await entregar(historial, req.signal, sesionId, reutiliza ? null : estadoDe(prueba), cabecerasExtra, async (respuesta) => {
+      const asistente = await escritura.from("turnos").insert({
         sesion_id: sesionId,
         rol: "assistant",
         texto_anonimizado: anonimizar(respuesta.texto ?? ""),
         paginas_recuperadas: respuesta.pasajes ?? [],
         latencia_ms: respuesta.latencia_ms ?? null,
       });
-      if (respuesta.prueba) {
-        await supabase.rpc("guardar_prueba", { p_sesion: sesionId, p_estado: respuesta.prueba });
+      if (asistente.error) console.error("chat turno pluma", asistente.error.code);
+      if (!reutiliza && respuesta.prueba) {
+        const guardada = await supabase.rpc("guardar_prueba", {
+          p_sesion: sesionId,
+          p_estado: anonimizarDatos(respuesta.prueba) as Json,
+          p_version: versionDe(prueba) ?? undefined,
+        });
+        if (guardada.error) {
+          console.error("chat guardar_prueba", guardada.error.code);
+          respuesta.texto = `${respuesta.texto ?? ""}\n\nNo pude guardar el avance de la prueba.`;
+        }
       }
     });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Error desconocido";
-    return new Response(msg, { status: 500 });
+  } finally {
+    soltarCupo();
   }
 }
 
-function pluma(
-  messages: ChatMessage[],
+async function responder(
+  messages: MensajeValido[],
   signal: AbortSignal,
   sesionId: string,
   prueba: unknown,
+  cabecerasExtra: Record<string, string>,
   guardar: (respuesta: Respuesta) => Promise<void>,
 ) {
-  const python = process.platform === "win32" ? "python" : "python3";
-  const child = spawn(python, [RESPONDER], { stdio: ["pipe", "pipe", "pipe"] });
-  let stdout = "";
-  let stderr = "";
-  child.stdout.on("data", (chunk) => {
-    stdout += chunk.toString();
-  });
-  child.stderr.on("data", (chunk) => {
-    stderr += chunk.toString();
-  });
-  child.stdin.write(JSON.stringify({ messages, prueba: prueba ?? null }));
-  child.stdin.end();
-  const closed: Promise<number> = new Promise((resolve) => child.on("close", resolve));
-  signal.addEventListener("abort", () => child.kill());
+  const salida = await ejecutarPython(RESPONDER, JSON.stringify({ messages, prueba: prueba ?? null }), signal);
+  if (salida.errorArranque) console.error("chat arranque", salida.errorArranque);
+  if (signal.aborted) return new Response(null, { status: 499 });
+  if (salida.code !== 0 || !salida.stdout.trim()) {
+    console.error("chat python", salida.code);
+    return new Response(mensajeAlumno(salida.code), { status: 500 });
+  }
+  let data: Respuesta;
+  try {
+    data = JSON.parse(salida.stdout) as Respuesta;
+  } catch {
+    console.error("chat json");
+    return new Response(mensajeAlumno(salida.code), { status: 500 });
+  }
+  const texto = data.texto ?? "";
+  if (!texto.trim()) return new Response(mensajeAlumno(salida.code), { status: 500 });
+  await guardar(data);
+  return emitir(data.texto ?? texto, sesionId, cabecerasExtra);
+}
 
-  const encoder = new TextEncoder();
+async function responderServidor(
+  messages: MensajeValido[],
+  signal: AbortSignal,
+  sesionId: string,
+  prueba: unknown,
+  cabecerasExtra: Record<string, string>,
+  guardar: (respuesta: Respuesta) => Promise<void>,
+) {
+  let flujo: Awaited<ReturnType<typeof abrirFlujo>>;
+  try {
+    flujo = await abrirFlujo(JSON.stringify({ messages, prueba: prueba ?? null }), signal);
+  } catch {
+    console.error("chat servidor");
+    return new Response(mensajeAlumno(null), { status: 500 });
+  }
+  if (signal.aborted) return new Response(null, { status: 499 });
   const stream = new ReadableStream({
     async start(controller) {
-      const code = await closed;
-      if (signal.aborted) {
-        controller.close();
-        return;
-      }
-      if (code !== 0 || !stdout.trim()) {
-        controller.error(new Error(stderr.trim() || `El recuperador salió con código ${code}`));
-        return;
-      }
-      let data: Respuesta;
+      const lector = flujo.cuerpo.getReader();
+      const decoder = new TextDecoder();
+      let recibido = "";
       try {
-        data = JSON.parse(stdout) as Respuesta;
+        while (!signal.aborted) {
+          const { done, value } = await lector.read();
+          if (done) break;
+          recibido += decoder.decode(value, { stream: true });
+          controller.enqueue(value);
+        }
+        const data = await flujo.fin;
+        if (!signal.aborted && (data.texto ?? "").trim()) await guardar(data);
+        const extra = (data.texto ?? "").slice(recibido.length);
+        if (extra) controller.enqueue(new TextEncoder().encode(extra));
+        controller.close();
       } catch {
-        controller.error(new Error("El recuperador no devolvió JSON"));
-        return;
+        console.error("chat flujo");
+        controller.error("corte");
       }
-      const texto = data.texto ?? "";
-      if (!texto.trim()) {
-        controller.error(new Error(stderr.trim() || "El recuperador no escribió respuesta"));
-        return;
-      }
-      await guardar(data);
-      const tokens = texto.match(/\S+\s*|\s+/g) ?? [texto];
-      for (const token of tokens) {
-        if (signal.aborted) break;
-        controller.enqueue(encoder.encode(token));
-        await new Promise((r) => setTimeout(r, 12));
-      }
-      controller.close();
     },
   });
-  return new Response(stream, {
-    headers: { ...textHeaders, "x-sesion-id": sesionId },
-  });
+  return new Response(stream, { headers: { ...textHeaders, "x-sesion-id": sesionId, ...cabecerasExtra } });
+}
+
+function emitir(texto: string, sesionId: string, cabecerasExtra: Record<string, string>) {
+  const encoder = new TextEncoder();
+  return new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(texto));
+      controller.close();
+    },
+  }), { headers: { ...textHeaders, "x-sesion-id": sesionId, ...cabecerasExtra } });
+}
+
+function estadoDe(prueba: unknown): unknown {
+  if (prueba && typeof prueba === "object" && "estado" in prueba) return prueba.estado;
+  return prueba;
+}
+
+function versionDe(prueba: unknown): number | null {
+  if (prueba && typeof prueba === "object" && "version" in prueba) {
+    const version = Number((prueba as { version: unknown }).version);
+    return Number.isFinite(version) ? version : null;
+  }
+  return null;
 }

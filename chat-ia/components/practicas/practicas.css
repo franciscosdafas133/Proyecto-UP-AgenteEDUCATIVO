@@ -1,0 +1,159 @@
+/* Ejercicios de demostración. Los colores proceden del tema compartido. */
+.pluma-practicas {
+  --bg: var(--pluma-bg);
+  --surface: var(--pluma-surface);
+  --ink: var(--pluma-ink);
+  --ink-2: var(--pluma-muted);
+  --line: var(--pluma-line);
+  --teal: var(--pluma-accent);
+  --teal-ink: var(--pluma-on-accent);
+  --teal-soft: var(--pluma-soft);
+  --luz: #edc979;
+  --luz-soft: #fcf0d3;
+  --luz-borde: #c38728;
+  --ok: #206145;
+  --ok-soft: #e3f2e8;
+  --falta: #795108;
+  --falta-soft: #f9edd1;
+  --sin: #69757b;
+  --step: var(--pluma-bg);
+}
+
+.dark .pluma-practicas {
+  --luz: #e6b557;
+  --luz-soft: #392f1c;
+  --luz-borde: #e6b557;
+  --ok: #85d3a7;
+  --ok-soft: #19392b;
+  --falta: #efc873;
+  --falta-soft: #382d1c;
+  --sin: #a1adb7;
+}
+
+.pluma-practicas [hidden] { display: none !important; }
+.pluma-shell[data-modo="preguntas"] .practica-mapa,
+.pluma-shell[data-modo="mapa"] .practica-preguntas { display: none; }
+
+.pluma-practicas .progreso { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: .9rem; color: var(--ink-2); }
+.pluma-practicas .puntos { display: flex; gap: 6px; }
+.pluma-practicas .puntos span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.pluma-practicas .puntos span.actual { background: var(--teal); }
+.pluma-practicas .puntos span.hecho { background: var(--ok); }
+.pluma-practicas .puntos span.repaso { background: var(--falta); }
+
+.pluma-practicas .tarjeta { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: clamp(16px, 4vw, 30px); }
+.pluma-practicas .etiqueta-fase { margin: 0 0 4px; font-size: .85rem; color: var(--ink-2); }
+.pluma-practicas .tarjeta h2 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 500; line-height: 1.35; }
+.pluma-practicas .alt { margin: 6px 0 0; color: var(--ink-2); }
+.pluma-practicas .enlace { border: 0; background: none; padding: 0; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: .9rem; }
+.pluma-practicas textarea { width: 100%; margin-top: 16px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); resize: vertical; min-height: 88px; }
+.pluma-practicas textarea:disabled { opacity: .75; }
+.pluma-practicas .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pluma-practicas .btn { border: 1.5px solid var(--line); background: var(--surface); min-height: 44px; padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 500; }
+.pluma-practicas .btn.principal { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+.pluma-practicas .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.pluma-practicas .marcas { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.pluma-practicas .marcas li { padding: 8px 12px 8px 36px; border-radius: 10px; position: relative; font-size: .95rem; }
+.pluma-practicas .marcas li::before { position: absolute; left: 12px; top: 8px; font-weight: 600; }
+.pluma-practicas .marcas li.ok { background: var(--ok-soft); }
+.pluma-practicas .marcas li.ok::before { content: "✓"; color: var(--ok); }
+.pluma-practicas .marcas li.falta { background: var(--falta-soft); }
+.pluma-practicas .marcas li.falta::before { content: "…"; color: var(--falta); }
+.pluma-practicas .marcas li.info { background: var(--step); }
+.pluma-practicas .marcas li.info::before { content: "i"; color: var(--ink-2); }
+
+.pluma-practicas .cita { margin: 12px 0 0; padding: 12px 14px; border-left: 4px solid var(--teal); background: var(--teal-soft); border-radius: 0 10px 10px 0; }
+.pluma-practicas .cita p { margin: 0; }
+.pluma-practicas .cita .fuente { margin-top: 6px; font-size: .82rem; color: var(--ink-2); }
+
+.pluma-practicas .ayuda { margin-top: 22px; }
+.pluma-practicas .ayuda-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.pluma-practicas .ayuda-cab h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.pluma-practicas .ayuda-cab p { margin: 0; font-size: .85rem; color: var(--ink-2); }
+.pluma-practicas .escalera { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; }
+.pluma-practicas .peldano { display: block; border-radius: 8px 8px 3px 3px; background: var(--step); border: 1.5px solid var(--line); transition: background .25s, border-color .25s; }
+.pluma-practicas .escalera li:nth-child(1) .peldano { height: 18px; }
+.pluma-practicas .escalera li:nth-child(2) .peldano { height: 32px; }
+.pluma-practicas .escalera li:nth-child(3) .peldano { height: 46px; }
+.pluma-practicas .escalera li:nth-child(4) .peldano { height: 60px; }
+.pluma-practicas .escalera li.on .peldano { background: var(--luz); border-color: var(--luz-borde); }
+.pluma-practicas .escalera li.na { opacity: .35; }
+.pluma-practicas .escalera li.na .peldano { border-style: dashed; }
+.pluma-practicas .escalera .et { display: block; margin-top: 6px; font-size: .78rem; line-height: 1.3; color: var(--ink-2); }
+.pluma-practicas .escalera li.on .et { color: var(--ink); }
+.pluma-practicas .caja-pista { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--luz-soft); border: 1.5px solid var(--luz-borde); }
+.pluma-practicas .caja-pista h3 { margin: 0 0 4px; font-size: .85rem; font-weight: 600; }
+.pluma-practicas .caja-pista p { margin: 0; }
+.pluma-practicas .caja-pista p + p { margin-top: 8px; }
+.pluma-practicas .caja-pista .cita { background: var(--surface); }
+.pluma-practicas .opciones { display: grid; gap: 6px; margin-top: 8px; }
+.pluma-practicas .opcion { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.pluma-practicas .opcion.bien { border-color: var(--ok); background: var(--ok-soft); }
+.pluma-practicas .opcion.mal { border-color: var(--falta); background: var(--falta-soft); }
+.pluma-practicas .opcion:disabled { cursor: default; }
+
+.pluma-practicas .construido { margin-top: 28px; }
+.pluma-practicas .construido h2, .pluma-practicas .conexiones h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
+.pluma-practicas .lista-ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pluma-practicas .lista-ideas li { padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--line); }
+.pluma-practicas .lista-ideas li .fuente { display: block; font-size: .8rem; color: var(--ink-2); }
+.pluma-practicas .vacio { color: var(--ink-2); font-size: .92rem; }
+
+.pluma-practicas .pasos { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pluma-practicas .pasos li { padding: 5px 14px; border-radius: 999px; border: 1.5px solid var(--line); font-size: .85rem; color: var(--ink-2); }
+.pluma-practicas .pasos li.hecho { background: var(--step); color: var(--ink); }
+.pluma-practicas .pasos li.actual { border-color: var(--teal); background: var(--teal-soft); color: var(--ink); font-weight: 600; }
+.pluma-practicas .paso { margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; background: var(--teal-soft); }
+.pluma-practicas .orden { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; counter-reset: n; }
+.pluma-practicas .orden li { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--line); counter-increment: n; }
+.pluma-practicas .orden li::before { content: counter(n); width: 1.5em; color: var(--ink-2); font-size: .85rem; }
+.pluma-practicas .orden li span { flex: 1; }
+.pluma-practicas .orden button { border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; width: 38px; min-height: 38px; cursor: pointer; }
+.pluma-practicas .orden button:disabled { opacity: .3; cursor: default; }
+.pluma-practicas .constructor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.pluma-practicas .constructor label { display: block; font-size: .8rem; color: var(--ink-2); margin-bottom: 4px; }
+.pluma-practicas .constructor select, .pluma-practicas .constructor input { width: 100%; min-height: 44px; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); }
+.pluma-practicas .por-ubicar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; }
+.pluma-practicas .por-ubicar span { font-size: .85rem; color: var(--ink-2); margin-right: 4px; }
+.pluma-practicas .chip { border: 1.5px dashed var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: .88rem; }
+.pluma-practicas .lienzo { margin-block: 0 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; overflow-x: auto; }
+.pluma-practicas .lienzo svg { display: block; width: 100%; height: auto; }
+.pluma-practicas .nodo rect { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.pluma-practicas .nodo.base rect { fill: var(--teal-soft); stroke: var(--teal); }
+.pluma-practicas .nodo text { fill: var(--ink); font-size: 13px; font-weight: 500; font-family: inherit; }
+.pluma-practicas .arista { fill: none; stroke-width: 1.8; }
+.pluma-practicas .arista.ok, .pluma-practicas .arista.base { stroke: var(--teal); }
+.pluma-practicas .arista.verbo, .pluma-practicas .arista.dir { stroke: var(--falta); stroke-dasharray: 6 5; }
+.pluma-practicas .arista.sin { stroke: var(--sin); stroke-dasharray: 3 5; }
+.pluma-practicas .m-ok path, .pluma-practicas .m-base path { fill: var(--teal); }
+.pluma-practicas .m-verbo path, .pluma-practicas .m-dir path { fill: var(--falta); }
+.pluma-practicas .m-sin path { fill: var(--sin); }
+.pluma-practicas .etq rect { fill: var(--surface); }
+.pluma-practicas .etq text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+.pluma-practicas .mensaje { margin-top: 14px; }
+.pluma-practicas .conexiones { margin-top: 24px; }
+.pluma-practicas .lista-con { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pluma-practicas .lista-con li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--line); }
+.pluma-practicas .lista-con .estado { display: block; font-size: .8rem; color: var(--ink-2); }
+.pluma-practicas .quitar { border: 0; background: none; color: var(--ink-2); cursor: pointer; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; font-size: .85rem; }
+
+
+
+.pluma-practicas .lienzo svg { max-width: 29rem; max-height: 14rem; margin-inline: auto; }
+.pluma-practicas .mapa-amplio svg { min-width: 600px; max-width: none; max-height: none; }
+.pluma-practicas .conexiones + #bloque-orden { margin-block-start: 1rem; }
+.pluma-practicas .tarjeta > textarea { display: block; }
+.pluma-practicas .etq text { font-weight: 500; }
+.pluma-practicas .btn:hover:not(:disabled), .pluma-practicas .chip:hover { border-color: var(--teal); }
+.pluma-practicas .lista-con > li > div { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .pluma-practicas .constructor { grid-template-columns: 1fr; }
+  .pluma-practicas .ayuda-cab { flex-direction: column; gap: 2px; }
+  .pluma-practicas .orden button { width: 44px; min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pluma-practicas .peldano { transition: none; }
+}

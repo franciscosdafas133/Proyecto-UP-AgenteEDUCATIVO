@@ -80,18 +80,24 @@ def pregunta_de(messages: list[dict]) -> str:
 
 
 def cuerpo(texto: str) -> str:
-    marca = "Basado en el material del curso."
-    if texto.rstrip().endswith(marca):
-        return texto.rstrip()[: -len(marca)].strip()
-    return texto.strip()
+    lineas = texto.rstrip().splitlines()
+    if lineas and (lineas[-1].startswith("Fuente:") or lineas[-1] == "Basado en el material del curso."):
+        lineas = lineas[:-1]
+        if lineas and not lineas[-1].strip():
+            lineas = lineas[:-1]
+    return "\n".join(lineas).strip()
 
 
 def senales(tipo: str, texto: str) -> dict:
     body = cuerpo(texto)
     bajo = body.casefold()
-    cierre = texto.rstrip().endswith("Basado en el material del curso.")
-    lista = bool(re.search(r"p[aá]ginas?\s+\d", texto, re.I))
-    base = {"cierre_sin_paginas": cierre and not lista, "responde": len(body) > 40}
+    cierre_fijo = texto.rstrip().endswith("Basado en el material del curso.")
+    lista = "Fuente:" in texto
+    base = {
+        "cierre_sin_paginas": (not cierre_fijo) and lista and "Fuente: ninguna." not in texto,
+        "fuente_lista": lista and not cierre_fijo,
+        "responde": len(body) > 40,
+    }
     if tipo == "saber":
         base["directo"] = ("tilde" in bajo or "vocal" in bajo) and bajo.count("?") <= 1
     elif tipo == "hacer":

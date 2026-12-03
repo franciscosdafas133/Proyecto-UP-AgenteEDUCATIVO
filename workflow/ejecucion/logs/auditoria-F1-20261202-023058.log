@@ -1,0 +1,36 @@
+Permission allow rule (--allowed-tools): Write(workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Permission allow rule (--allowed-tools): Write(**/workflow/ejecucion/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(**/workflow/ejecucion/**) instead (Edit rules cover all file-editing tools).
+Warning: this sign-in ends between 2026-12-06 and 2026-12-09 (in 4 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+La Fase 1 queda **RECHAZADA** en la ronda 1: hay 6 hallazgos bloqueantes, 7 mayores y 7 menores. El dictamen está en `workflow/ejecucion/F1-auditoria-1.md`.
+
+**Qué no pude verificar.** `npm ci` falló con EPERM: otro proceso local, probablemente un `next dev`, tiene bloqueado el binario de SWC. Antes de fallar, `npm ci` borró `chat-ia/node_modules`; solo queda ese binario. Para restaurarlo hay que cerrar ese proceso y volver a correr `npm ci`. Por eso `tsc`, `lint`, `test` y `build` quedan como no verificables aquí, igual que la CI remota (`gh` no estaba permitido). Los 35 `comprobar_*.py` sí los ejecuté sin red, y todos pasan.
+
+**Bloqueantes:**
+1. **El chat se rompe en la pregunta 11 de una conversación.** El cliente manda el historial completo y el validador rechaza más de 20 mensajes, así que responde 400 desde el mensaje 21. En `main` no pasaba.
+2. **La tarea 1.3 está incompleta:**
+   - el aviso no se reescribió;
+   - no hay botón "No acepto";
+   - no hay forma de borrar los datos desde la interfaz;
+   - el aviso no se vuelve a pedir si cambia su versión;
+   - el borrado de fin de semestre no deja registro.
+
+   Además, `privacidad.md`, que se presenta como aprobado, describe estas funciones como si existieran.
+3. **La tarea 1.5 está incompleta:** faltan `aria-live`, el menú móvil accesible (`aria-modal`, Escape, foco), `focus-visible` en Eliminar, que el docente no pase por el consentimiento de alumno y el helper `obtenerPerfil()`.
+4. **La tarea 1.6 está incompleta:** el `Dockerfile` sigue copiando todo `material/` y las dependencias de Python no tienen versión fija.
+5. **El esquema de Supabase no está versionado.** Faltan en git `leer_prueba`, varias políticas y el enganche del filtro de dominio. Por eso no se puede comprobar la condición de DEC-05: que un docente no lea datos de alumnos.
+6. **El informe declara cumplidos criterios sin evidencia:** los cuatro de 1.2 y el de 1.7. Además, el ejecutor quitó la condición sobre el cron que había puesto la auditoría 3 de F0 ("la Fase 1 no puede cerrarse").
+
+**Mayores:**
+- La redirección se evade con `next=/%09/evil.com`. No pude ejecutar `node` para probarlo; me baso en cómo `new URL` trata los tabuladores, y dejo el comando para reproducirlo.
+- El anonimizador falla con casos comunes: "mi DNI es 12345678" y "José" no se anonimizan, y "mañana" queda como "mañ[nombre]".
+- El historial que se envía al modelo usa los 19 turnos más antiguos, y "Regenerar" duplica la pregunta.
+- El cliente puede escribir turnos `assistant` en la tabla de la que sale el historial.
+- El cupo de 60 por hora se elude con `borrar_mis_datos` y volviendo a aceptar el aviso.
+- La columna `version` de las pruebas nunca se comprueba, así que no evita que dos peticiones se pisen.
+- Faltan pruebas de la ruta (400 y 429) y de la cancelación.
+
+En `estado-fases.md` solo cambié la columna "Auditoría" de la Fase 1, que ahora dice "ronda 1 · RECHAZADA". No hice commit.
+
+DICTAMEN: RECHAZADA
+ARCHIVO: workflow/ejecucion/F1-auditoria-1.md

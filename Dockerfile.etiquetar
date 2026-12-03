@@ -1,0 +1,8 @@
+# Imagen liviana del etiquetado. No incluye Node ni el índice.
+# DEC-13: no borra textos. El plan gratuito de Render no llega a crear el cron.
+FROM python:3.12-slim
+WORKDIR /app
+COPY workflow/arquitectura/material/etiquetar.py /app/etiquetar.py
+COPY workflow/arquitectura/material/credencial_gcp.py /app/credencial_gcp.py
+USER nobody
+CMD ["python3", "/app/etiquetar.py"]

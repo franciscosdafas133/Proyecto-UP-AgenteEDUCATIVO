@@ -1,104 +1,275 @@
 {
+  "umbral_f1": 0.5,
+  "juez_activo": true,
+  "acuerdo_f1_juez": {
+    "n": 23,
+    "iguales": 18
+  },
   "items": {
     "L01": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.7568,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 1
+      }
     },
     "L02": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.5882,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L03": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.5882,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L04": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": true,
+      "f1": 0.1905,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L05": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": true,
+      "f1": 0.8,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L06": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.4667,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L07": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.3,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 1
+      }
     },
     "L08": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": true,
+      "f1": 0.4444,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L09": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": true,
+      "f1": 1.0,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L10": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.9091,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L11": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": false,
+      "contencion": false,
+      "f1": 0.4545,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L12": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.5455,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 1
+      }
     },
     "L13": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": false,
+      "contencion": false,
+      "f1": 0.4444,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L14": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "acierto_determinista": false,
+      "contencion": false,
+      "f1": 0.0769,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 0
+      }
     },
     "L15": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.5,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L16": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.6923,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L17": {
       "sin_soporte": false,
-      "acierto": true
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": true,
+      "f1": 1.0,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 2
+      }
     },
     "L18": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.5714,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 0
+      }
     },
     "L19": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "acierto_determinista": false,
+      "contencion": false,
+      "f1": 0.0,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 0
+      }
     },
     "L20": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.6667,
+      "juez": {
+        "acierto": true,
+        "fidelidad": 1
+      }
     },
     "L21": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "acierto_determinista": false,
+      "contencion": false,
+      "f1": 0.087,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 0
+      }
     },
     "L22": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": false,
+      "acierto_determinista": false,
+      "contencion": false,
+      "f1": 0.4348,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 0
+      }
     },
     "L23": {
       "sin_soporte": false,
-      "acierto": false
+      "acierto": true,
+      "acierto_determinista": true,
+      "contencion": false,
+      "f1": 0.4,
+      "juez": {
+        "acierto": false,
+        "fidelidad": 0
+      }
     },
     "L24": {
       "sin_soporte": true,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.0,
+      "juez": null
     },
     "L25": {
       "sin_soporte": true,
-      "acierto": false
+      "acierto": false,
+      "f1": 0.0,
+      "juez": null
     }
   }
 }

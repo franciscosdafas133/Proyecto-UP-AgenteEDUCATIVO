@@ -8,13 +8,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import config
 from credencial_gcp import access_token
 
 ROOT = Path(__file__).resolve().parent
 MUESTRA = ROOT / "extraido" / "muestra-20.jsonl"
 OUT = ROOT / "extraido" / "muestra-openie.json"
-PROJECT = "agente-ai-tutor"
-MODEL = "gemini-3.5-flash"
+PROJECT = config.PROYECTO
+MODEL = config.MODELO_LLM
 URL = (
     "https://aiplatform.googleapis.com/v1/projects/"
     f"{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent"
@@ -39,6 +40,8 @@ def token() -> str:
 
 
 def generate(access: str, system: str, user: str) -> str:
+    import time
+
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
@@ -48,25 +51,30 @@ def generate(access: str, system: str, user: str) -> str:
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        URL,
-        data=json.dumps(body).encode(),
-        headers={
-            "Authorization": f"Bearer {access}",
-            "Content-Type": "application/json",
-            "x-goog-user-project": PROJECT,
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            payload = json.loads(resp.read().decode())
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode()[:800]
-        raise SystemExit(f"HTTP {exc.code} en {MODEL}: {detail}") from exc
-    parts = payload["candidates"][0]["content"]["parts"]
-    texts = [p.get("text", "") for p in parts if "text" in p]
-    return "\n".join(texts).strip()
+    ultimo = ""
+    for intento in range(6):
+        req = urllib.request.Request(
+            URL,
+            data=json.dumps(body).encode(),
+            headers={
+                "Authorization": f"Bearer {access}",
+                "Content-Type": "application/json",
+                "x-goog-user-project": PROJECT,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                payload = json.loads(resp.read().decode())
+            parts = payload["candidates"][0]["content"]["parts"]
+            texts = [p.get("text", "") for p in parts if "text" in p]
+            return "\n".join(texts).strip()
+        except urllib.error.HTTPError as exc:
+            ultimo = exc.read().decode()[:800]
+            if exc.code != 429 or intento == 5:
+                raise SystemExit(f"HTTP {exc.code} en {MODEL}: {ultimo}") from exc
+            time.sleep(8 * (intento + 1))
+    raise SystemExit(f"HTTP 429 en {MODEL}: {ultimo}")
 
 
 def parse_json(raw: str) -> dict:

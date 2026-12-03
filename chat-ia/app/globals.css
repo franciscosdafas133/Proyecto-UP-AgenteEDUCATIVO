@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../design/student-up-tokens.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -9,6 +10,7 @@
 html,
 body {
   height: 100%;
+  font-family: var(--font-body);
 }
 
 /* Scrollbar discreta */
@@ -37,7 +39,7 @@ body {
 .prose-chat ul { list-style: disc; padding-left: 1.4rem; }
 .prose-chat ol { list-style: decimal; padding-left: 1.4rem; }
 .prose-chat li + li { margin-top: 0.25rem; }
-.prose-chat a { color: rgb(79 70 229); text-decoration: underline; }
+.prose-chat a { color: var(--brand-blue, #0061ff); text-decoration: underline; }
 .prose-chat blockquote {
   border-left: 3px solid rgb(161 161 170 / 0.5);
   padding-left: 0.9rem;

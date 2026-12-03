@@ -1,4 +1,5 @@
 **/node_modules
+**/node_modules.roto
 **/.next
 .git
 **/.env
@@ -11,3 +12,8 @@
 **/sa.json
 01_HippoRAG2_ICML2025.pdf
 **/__pycache__
+# El índice no va en la imagen desde el disco: se descarga de PLUMA_INDICE_URL, como en Render.
+workflow/arquitectura/material/extraido/embeddings.json
+workflow/arquitectura/material/extraido/embeddings-parcial.jsonl
+workflow/arquitectura/material/_*.py
+workflow/arquitectura/material/_*.txt

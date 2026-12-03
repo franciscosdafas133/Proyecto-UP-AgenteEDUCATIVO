@@ -1,0 +1,24 @@
+{
+  "version": "2026-12-02",
+  "nota": "Los binarios no van en git. embeddings-parcial.jsonl se borró: duplicaba embeddings.json. El PDF deja de versionarse por el tope de 5 MB; DEC-07 permitía versionarlo.",
+  "archivos": [
+    {
+      "ruta": "embeddings.json",
+      "sha256": "3d90baa6bfb0d3d8fefa93d3ff3afad636101fbf34bdeb4ecb50dbbab315d2de",
+      "bytes": 36009516,
+      "obligatorio": true
+    },
+    {
+      "ruta": "embeddings-parcial.jsonl",
+      "sha256": "7b7bf632a58636da901650ebefb604df9f1494ea8dc8e2fac22e5c60a3936425",
+      "bytes": 36085068,
+      "obligatorio": false
+    },
+    {
+      "ruta": "material-nivelacion-2026-1.pdf",
+      "sha256": "7b2256bca445c5c0b475bb23cc6bc81ef1859c1ae8b74893fa81fb19f95c2789",
+      "bytes": 9757596,
+      "obligatorio": false
+    }
+  ]
+}
