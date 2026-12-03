@@ -35,7 +35,7 @@ EMBED_URL = (
     "publishers/google/models/gemini-embedding-001:predict"
 )
 DIMENSIONES = 256
-MAX_POR_CORRIDA = int(os.environ.get("PLUMA_ETIQUETAR_MAX", "150"))
+MAX_POR_CORRIDA = int(os.environ.get("PLUMA_ETIQUETAR_MAX", "120"))
 
 # Propuesta para Nivelación en Lenguaje, alineada con las unidades del manual.
 # Falta validarla con los docentes del curso (propuesta-analitica.md, decisiones pendientes).
