@@ -10,6 +10,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
         {/* Aplica el tema guardado antes de pintar para evitar parpadeo */}
         <script
           dangerouslySetInnerHTML={{
@@ -17,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+      <body className="bg-[#f5f8ff] text-[#00286b] antialiased dark:bg-[#0a1428] dark:text-[#e7f0ff]">
         {children}
       </body>
     </html>

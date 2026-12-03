@@ -51,12 +51,22 @@ export default async function Docente({
   const hilo = (hiloRaw ?? []) as Turno[];
 
   return (
-    <div className="flex h-dvh bg-[#f3efe6] text-[#1c1915]">
-      <aside className="flex w-[22rem] shrink-0 flex-col border-r border-[#e3d9c6] bg-[#fbf7f0]">
-        <div className="border-b border-[#e3d9c6] px-5 py-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8a5a2b]">Pluma</p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight">Sala del docente</h1>
-          <p className="mt-2 text-sm leading-5 text-[#6b6256]">
+    <div className="flex h-dvh bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
+      <aside className="flex w-[22rem] shrink-0 flex-col border-r border-[#d4e1f7] bg-white">
+        <div className="border-b border-[#d4e1f7] px-5 py-5">
+          <p
+            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff]"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Pluma
+          </p>
+          <h1
+            className="mt-1 text-xl font-bold uppercase tracking-wide"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Sala del docente
+          </h1>
+          <p className="mt-2 text-sm leading-5 text-[#44608f]">
             {lista.length} conversación{lista.length === 1 ? "" : "es"}. Aquí se lee lo que el alumno escribió y lo que respondió Pluma.
           </p>
         </div>
@@ -68,26 +78,26 @@ export default async function Docente({
                 key={fila.sesion_id}
                 href={`/docente?sesion=${fila.sesion_id}`}
                 className={`block rounded-2xl px-3 py-3 transition ${
-                  activa ? "bg-[#1e3a5f] text-white" : "hover:bg-[#efe6d6]"
+                  activa ? "bg-[#0061ff] text-white" : "hover:bg-[#e7f0ff]"
                 }`}
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="truncate text-sm font-semibold">{fila.alumno}</span>
-                  <span className={`shrink-0 text-[11px] ${activa ? "text-white/70" : "text-[#8a8175]"}`}>
+                  <span className={`shrink-0 text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
                     {fila.turnos}
                   </span>
                 </span>
-                <span className={`mt-1 block text-[11px] ${activa ? "text-white/70" : "text-[#8a8175]"}`}>
+                <span className={`mt-1 block text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
                   {hora(fila.inicio)}
                 </span>
-                <span className={`mt-2 line-clamp-2 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#4a433b]"}`}>
+                <span className={`mt-2 line-clamp-2 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#00286b]"}`}>
                   {fila.preview || "Sin texto"}
                 </span>
               </Link>
             );
           })}
           {lista.length === 0 && (
-            <p className="px-2 py-8 text-sm leading-6 text-[#6b6256]">
+            <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">
               Todavía no hay conversaciones guardadas.
             </p>
           )}
@@ -95,12 +105,17 @@ export default async function Docente({
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-[#e3d9c6] px-8 py-4">
+        <header className="flex items-center justify-between border-b border-[#d4e1f7] bg-white px-8 py-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a5a2b]">Conversación</p>
+            <p
+              className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Conversación
+            </p>
             <h2 className="text-lg font-semibold">{elegida ? elegida.alumno : "Elige una conversación"}</h2>
           </div>
-          {elegida && <p className="text-sm text-[#6b6256]">{hora(elegida.inicio)}</p>}
+          {elegida && <p className="text-sm text-[#44608f]">{hora(elegida.inicio)}</p>}
         </header>
         <div className="scroll-thin flex-1 space-y-4 overflow-y-auto px-8 py-8">
           {hilo.map((turno, indice) => {
@@ -108,11 +123,11 @@ export default async function Docente({
             return (
               <article key={`${turno.creado}-${indice}`} className={`flex ${deAlumno ? "justify-start" : "justify-end"}`}>
                 <div className={`max-w-[40rem] rounded-3xl px-5 py-4 ${
-                  deAlumno ? "bg-white shadow-sm" : "bg-[#1e3a5f] text-white"
+                  deAlumno ? "border border-[#d4e1f7] bg-white shadow-sm" : "bg-[#0e1f45] text-white"
                 }`}>
                   <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                    deAlumno ? "text-[#8a5a2b]" : "text-white/70"
-                  }`}>
+                    deAlumno ? "text-[#0061ff]" : "text-[#67e7ff]"
+                  }`} style={{ fontFamily: "var(--font-display)" }}>
                     {deAlumno ? "Estudiante" : "Pluma"}
                   </p>
                   <p className="mt-2 whitespace-pre-wrap text-[15px] leading-7">{turno.texto || "…"}</p>
@@ -121,10 +136,10 @@ export default async function Docente({
             );
           })}
           {elegida && hilo.length === 0 && (
-            <p className="text-sm text-[#6b6256]">Esta conversación no tiene turnos visibles.</p>
+            <p className="text-sm text-[#44608f]">Esta conversación no tiene turnos visibles.</p>
           )}
         </div>
-        <footer className="border-t border-[#e3d9c6] px-8 py-3 text-xs text-[#8a8175]">
+        <footer className="border-t border-[#d4e1f7] px-8 py-3 text-xs text-[#44608f]">
           Vista del docente. No se puede escribir desde aquí.
         </footer>
       </main>
