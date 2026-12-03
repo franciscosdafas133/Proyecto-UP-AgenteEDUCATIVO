@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// Fuentes en el repo (subconjunto latin, licencia OFL: ver app/fonts/LICENCIAS.md).
+// next/font/google las descargaba en cada build y el build de Render falló cuando
+// Google respondió con otro formato.
+const display = localFont({
+  src: [
+    { path: "./fonts/barlow-condensed-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/barlow-condensed-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-condensed-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-display-face",
   display: "swap",
+  fallback: ["Arial Narrow", "Arial", "sans-serif"],
 });
 
-const body = Figtree({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const body = localFont({
+  // Figtree es variable: un solo archivo cubre 400–600 (el rango que se descargó).
+  src: [{ path: "./fonts/figtree-latin.woff2", weight: "400 600", style: "normal" }],
   variable: "--font-body-face",
   display: "swap",
+  fallback: ["system-ui", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
