@@ -88,9 +88,10 @@ export default function LoginPage() {
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
+      {/* Halo azul tenue, sin centro blanco: se funde con el fondo en ambos modos. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top,_#e7f0ff_0%,_transparent_70%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.10)_0%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.22)_0%,_transparent_100%)]"
       />
       <p
         className="relative text-xs font-semibold uppercase tracking-[0.14em] text-[#0061ff]"
@@ -99,16 +100,14 @@ export default function LoginPage() {
         Universidad del Pacífico
       </p>
       <h1
-        className="relative mt-2 text-4xl font-bold uppercase tracking-wide text-[#00286b]"
+        className="relative mt-2 text-4xl font-bold uppercase tracking-wide text-[#0b1a33] dark:text-[#f1f5fd]"
         style={{ fontFamily: "var(--font-display)" }}
       >
         Pluma Académica
       </h1>
-      <p className="relative mt-2 text-sm text-[#44608f]">
-        Entra con tu correo de la universidad y una contraseña. No se envía ningún enlace.
-      </p>
-      <form onSubmit={entrar} className="relative mt-8 space-y-3">
-        <label className="block text-sm font-medium text-[#00286b]" htmlFor="correo">Correo</label>
+      <div aria-hidden className="relative mt-4 h-[3px] w-12 rounded-full bg-[#0061ff]" />
+      <form onSubmit={entrar} className="relative mt-10 space-y-3">
+        <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300" htmlFor="correo">Correo</label>
         <input
           id="correo"
           type="email"
@@ -117,9 +116,9 @@ export default function LoginPage() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="nombre@alum.up.edu.pe"
-          className="w-full rounded-xl border-[1.5px] border-[#d4e1f7] bg-white px-3 py-2.5 text-[#00286b] outline-none transition placeholder:text-[#44608f]/60 focus:border-[#0061ff] dark:border-[#2a3f66] dark:bg-[#122038]"
+          className="w-full rounded-xl border-[1.5px] border-zinc-200 bg-white px-3 py-2.5 text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[#0061ff] focus:ring-4 focus:ring-[#0061ff]/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
-        <label className="block text-sm font-medium text-[#00286b]" htmlFor="clave">Contraseña</label>
+        <label className="block pt-2 text-sm font-medium text-zinc-700 dark:text-zinc-300" htmlFor="clave">Contraseña</label>
         <input
           id="clave"
           type="password"
@@ -127,12 +126,12 @@ export default function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-xl border-[1.5px] border-[#d4e1f7] bg-white px-3 py-2.5 text-[#00286b] outline-none transition focus:border-[#0061ff] dark:border-[#2a3f66] dark:bg-[#122038]"
+          className="w-full rounded-xl border-[1.5px] border-zinc-200 bg-white px-3 py-2.5 text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[#0061ff] focus:ring-4 focus:ring-[#0061ff]/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
         <button
           type="submit"
           disabled={enviando}
-          className="w-full rounded-full bg-[#0061ff] px-3 py-2.5 font-medium text-white transition hover:bg-[#0050d4] disabled:opacity-60"
+          className="!mt-6 w-full rounded-full bg-[#0061ff] px-3 py-2.5 font-medium text-white shadow-[0_8px_24px_-8px_rgba(0,97,255,0.6)] transition hover:bg-[#0050d4] disabled:opacity-60"
         >
           {enviando ? "Entrando…" : "Entrar"}
         </button>
@@ -140,7 +139,7 @@ export default function LoginPage() {
           type="button"
           disabled={enviando}
           onClick={crear}
-          className="w-full rounded-full border-[1.5px] border-[#d4e1f7] bg-white px-3 py-2.5 font-medium text-[#00286b] transition hover:bg-[#e7f0ff] disabled:opacity-60 dark:border-[#2a3f66] dark:bg-transparent"
+          className="w-full rounded-full border-[1.5px] border-zinc-200 bg-white px-3 py-2.5 font-medium text-zinc-800 transition hover:border-[#0061ff] hover:text-[#0061ff] disabled:opacity-60 dark:border-white/15 dark:bg-transparent dark:text-zinc-200 dark:hover:border-[#4d8dff] dark:hover:text-white"
         >
           Crear cuenta
         </button>
@@ -149,13 +148,13 @@ export default function LoginPage() {
             type="button"
             disabled={enviando}
             onClick={reenviar}
-            className="w-full rounded-full border-[1.5px] border-[#d4e1f7] px-3 py-2.5 disabled:opacity-60 dark:border-[#2a3f66]"
+            className="w-full rounded-full px-3 py-2 text-sm text-zinc-500 transition hover:text-[#0061ff] disabled:opacity-60 dark:text-zinc-400"
           >
             Reenviar confirmación
           </button>
         )}
       </form>
-      {aviso && <p className="relative mt-4 text-sm text-[#44608f]">{aviso}</p>}
+      {aviso && <p role="status" className="relative mt-4 rounded-xl border-l-2 border-[#0061ff] bg-[#0061ff]/5 px-3 py-2 text-sm text-zinc-700 dark:bg-[#0061ff]/10 dark:text-zinc-300">{aviso}</p>}
     </main>
   );
 }
