@@ -33,9 +33,17 @@ def descargar(url: str, destino: Path) -> None:
     temporal.replace(destino)
 
 
+def url_de(base: str, ruta: str) -> str:
+    """{base}/{ruta}. Si la base trae consulta (URL firmada de Supabase Storage:
+    .../object/sign/indice/2026-12-02?token=...), la ruta va antes del «?»."""
+
+    camino, signo, consulta = base.partition("?")
+    return f"{camino.rstrip('/')}/{ruta}{signo}{consulta}"
+
+
 def asegurar(destino: Path, manifiesto: Path) -> None:
     datos = json.loads(manifiesto.read_text(encoding="utf-8"))
-    base = os.environ.get("PLUMA_INDICE_URL", "").strip().rstrip("/")
+    base = os.environ.get("PLUMA_INDICE_URL", "").strip()
     for item in datos["archivos"]:
         if not item.get("obligatorio", True):
             continue
@@ -45,7 +53,7 @@ def asegurar(destino: Path, manifiesto: Path) -> None:
                 raise SystemExit(
                     f"falta {item['ruta']}. Colócalo en {destino} o define PLUMA_INDICE_URL."
                 )
-            descargar(f"{base}/{item['ruta']}", ruta)
+            descargar(url_de(base, item["ruta"]), ruta)
         digest = sha256(ruta)
         if digest != item["sha256"] or ruta.stat().st_size != item["bytes"]:
             raise SystemExit(f"el hash de {item['ruta']} no coincide con el manifiesto")
