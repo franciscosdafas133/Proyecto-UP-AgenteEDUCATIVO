@@ -3,9 +3,8 @@
  * Fuente: https://conocestudent.up.edu.pe/assets/css/landing.css
  * Capturado 2026-12-02
  *
- * Tipografías Google:
+ * Tipografías (self-hosted vía next/font):
  *   Barlow Condensed (display) + Figtree (body)
- *   https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap
  */
 
 :root {
@@ -47,8 +46,8 @@
   --danger-bg: #fdeceb;
 
   /* —— Tipografía —— */
-  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --font-body: "Figtree", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-display-face), "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: var(--font-body-face), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 
   --fs-caption: 0.75rem;
   --fs-small: 0.875rem;

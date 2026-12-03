@@ -192,6 +192,47 @@ def _parse(raw: str) -> dict:
         return {"preguntas": items}
 
 
+def _opciones(raw) -> dict[str, str] | None:
+    """Normaliza A/B/C aunque el modelo mande minúsculas o una lista."""
+    if isinstance(raw, dict):
+        mapa = {}
+        for clave, valor in raw.items():
+            letra = str(clave).strip().upper()[:1]
+            if letra in "ABC":
+                mapa[letra] = str(valor or "").strip()
+        if all(mapa.get(letra) for letra in "ABC"):
+            return {letra: mapa[letra] for letra in "ABC"}
+        return None
+    if isinstance(raw, list) and len(raw) >= 3:
+        textos = [str(item or "").strip() for item in raw[:3]]
+        if all(textos):
+            return {"A": textos[0], "B": textos[1], "C": textos[2]}
+    return None
+
+
+def _preguntas_validas(data: dict, cantidad: int) -> list[dict]:
+    preguntas = []
+    for item in data.get("preguntas") or []:
+        if not isinstance(item, dict):
+            continue
+        opciones = _opciones(item.get("opciones"))
+        correcta = str(item.get("correcta") or "").strip().upper()[:1]
+        enunciado = str(item.get("enunciado") or "").strip()
+        if not opciones or correcta not in "ABC" or not enunciado:
+            continue
+        preguntas.append(
+            {
+                "enunciado": enunciado,
+                "opciones": opciones,
+                "correcta": correcta,
+                "por_que": str(item.get("por_que") or "").strip(),
+            }
+        )
+        if len(preguntas) >= cantidad:
+            break
+    return preguntas
+
+
 def hacer(pasajes: list[dict], tema: str, cantidad: int, generar_json) -> str:
     tema = (tema or "el material del curso").strip()
     try:
@@ -199,6 +240,8 @@ def hacer(pasajes: list[dict], tema: str, cantidad: int, generar_json) -> str:
     except (TypeError, ValueError):
         cantidad = 5
     cantidad = min(10, max(1, cantidad))
+    if not pasajes:
+        return "No pude armar la prueba con el material de ese tema. Prueba con otro tema del curso."
     bloques = []
     for src in pasajes:
         bloques.append(f"{src['title']}\n{str(src['text'])[:1500]}")
@@ -210,30 +253,16 @@ def hacer(pasajes: list[dict], tema: str, cantidad: int, generar_json) -> str:
         'Responde solo JSON {"preguntas":[{"enunciado":"","opciones":{"A":"","B":"","C":""},"correcta":"A","por_que":""}]}.'
     )
     usuario = f"Tema: {tema}\nCantidad: {cantidad}\n\nPasajes:\n\n" + "\n\n".join(bloques)
-    try:
-        data = _parse(generar_json(sistema, usuario))
-    except (json.JSONDecodeError, SystemExit, TypeError):
-        return "No pude armar la prueba con el material de ese tema. Prueba con otro tema del curso."
-    preguntas = []
-    for item in data.get("preguntas") or []:
-        opciones = item.get("opciones") or {}
-        if not isinstance(opciones, dict):
+    preguntas: list[dict] = []
+    for intento in range(2):
+        try:
+            data = _parse(generar_json(sistema, usuario))
+        except (json.JSONDecodeError, SystemExit, TypeError, ValueError):
             continue
-        correcta = str(item.get("correcta") or "").strip().upper()[:1]
-        enunciado = str(item.get("enunciado") or "").strip()
-        if correcta not in "ABC" or not enunciado:
+        if not isinstance(data, dict):
             continue
-        if not all(str(opciones.get(letra) or "").strip() for letra in "ABC"):
-            continue
-        preguntas.append(
-            {
-                "enunciado": enunciado,
-                "opciones": {letra: str(opciones[letra]).strip() for letra in "ABC"},
-                "correcta": correcta,
-                "por_que": str(item.get("por_que") or "").strip(),
-            }
-        )
-        if len(preguntas) >= cantidad:
+        preguntas = _preguntas_validas(data, cantidad)
+        if preguntas:
             break
     if not preguntas:
         return "No pude armar la prueba con el material de ese tema. Prueba con otro tema del curso."

@@ -13,8 +13,8 @@
   --pluma-hero-ink: #ffffff;
   --pluma-hero-muted: #b4c7ef;
   --pluma-highlight: #67e7ff;
-  --pluma-font-body: "Figtree", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --pluma-font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --pluma-font-body: var(--font-body-face), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --pluma-font-display: var(--font-display-face), "Arial Narrow", "Roboto Condensed", sans-serif;
   display: flex;
   flex-direction: column;
   height: 100dvh;
