@@ -35,6 +35,7 @@ LLM_URL = (
     f"https://aiplatform.googleapis.com/v1/projects/{config.PROYECTO}/locations/global/"
     f"publishers/google/models/{config.MODELO_LLM}:generateContent"
 )
+STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
 PLUMA = """# 1. Rol e Identidad
 Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
@@ -446,6 +447,23 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     return salida
 
 
+def _cabeceras() -> dict:
+    return {
+        "Authorization": f"Bearer {token()}",
+        "Content-Type": "application/json",
+        "x-goog-user-project": config.PROYECTO,
+    }
+
+
+def config_chat(temperature: float) -> dict:
+    """generationConfig de la respuesta al alumno. El razonamiento se acota (config.PENSAMIENTO)."""
+
+    salida: dict = {"temperature": temperature, "maxOutputTokens": 2048}
+    if config.PENSAMIENTO:
+        salida["thinkingConfig"] = {"thinkingLevel": config.PENSAMIENTO}
+    return salida
+
+
 def pedir(body: dict, reintentos: int | None = None) -> dict:
     """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
 
@@ -457,11 +475,7 @@ def pedir(body: dict, reintentos: int | None = None) -> dict:
         req = urllib.request.Request(
             LLM_URL,
             data=json.dumps(body).encode(),
-            headers={
-                "Authorization": f"Bearer {token()}",
-                "Content-Type": "application/json",
-                "x-goog-user-project": config.PROYECTO,
-            },
+            headers=_cabeceras(),
             method="POST",
         )
         try:
@@ -548,7 +562,7 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
         "systemInstruction": {"parts": [{"text": PLUMA}]},
         "contents": contenidos,
         "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
-        "generationConfig": {"temperature": temperature, "maxOutputTokens": 2048},
+        "generationConfig": config_chat(temperature),
     }
     payload = pedir(body)
     parts = payload["candidates"][0]["content"].get("parts") or []
@@ -635,7 +649,9 @@ def soporte_para_politica(messages: list[dict], pasajes: list[dict]) -> tuple[bo
     return ok, propios
 
 
-def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
+def preparar(messages: list[dict], pasajes: list[dict]) -> dict:
+    """Todo lo que se decide antes de llamar al modelo: RAE, soporte, política y mensajes."""
+
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
     soporte, materiales = soporte_para_politica(messages, pasajes)
@@ -646,15 +662,201 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
         if aviso:
             extra = (extra + "\n" + aviso).strip()
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
-    usados = materiales if soporte else []
-    crudo = hablar(contenidos, usados, ultimo_usuario(messages), temperature)
+    return {
+        "rae": rae,
+        "politica": politica,
+        "contenidos": contenidos,
+        "usados": materiales if soporte else [],
+        "ultimo": ultimo_usuario(messages),
+    }
+
+
+def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
+    """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
+
+    rae, politica, usados = prep["rae"], prep["politica"], prep["usados"]
     cuerpo = cuerpo_seguro(crudo, usados, politica)
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, bool(rae))
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
     elif rae and "RAE" not in cierre and politica != "no_tengo_soporte":
         cierre = fuente_de(cuerpo, usados, True)
+    return cuerpo, cierre
+
+
+def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
+    prep = preparar(messages, pasajes)
+    crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], temperature)
+    cuerpo, cierre = cerrar(prep, crudo)
     return f"{cuerpo}\n\n{cierre}"
+
+
+def pedir_flujo(body: dict):
+    """streamGenerateContent por SSE. Entrega las partes (texto o functionCall) según llegan."""
+
+    req = urllib.request.Request(
+        STREAM_URL + "?alt=sse",
+        data=json.dumps(body).encode(),
+        headers=_cabeceras(),
+        method="POST",
+    )
+    try:
+        respuesta = urllib.request.urlopen(req, timeout=90)
+    except urllib.error.HTTPError as exc:
+        raise SystemExit(f"HTTP {exc.code}: {exc.read().decode()[:400]}") from exc
+    with respuesta:
+        for raw in respuesta:
+            linea = raw.decode("utf-8", errors="replace").strip()
+            if not linea.startswith("data:"):
+                continue
+            dato = linea[5:].strip()
+            if not dato or dato == "[DONE]":
+                continue
+            payload = json.loads(dato)
+            partes = ((payload.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+            for parte in partes:
+                if parte.get("thought"):
+                    continue
+                if parte.get("functionCall"):
+                    yield {"functionCall": parte["functionCall"]}
+                elif parte.get("text"):
+                    yield {"text": parte["text"]}
+
+
+_POLITICA_LINEA = "politica de este turno"
+# Antes de mostrar algo, el texto tiene que dejar claro que no es solo una etiqueta.
+MINIMO_VISIBLE = 40
+
+
+class Emisor:
+    """Pasa el texto crudo que llega por trozos a texto visible, sin adelantar lo que el cierre cambiaría.
+
+    Solo emite un prefijo de lo que devolvería cuerpo_seguro sobre el texto completo. Lo que todavía
+    puede cambiar (un [P# sin cerrar, un $ abierto, una línea que empieza como «Política de este turno»)
+    se retiene hasta el trozo siguiente.
+    """
+
+    def __init__(self, pasajes: list[dict]):
+        self.pasajes = pasajes
+        self.crudo = ""
+        self.enviado = ""
+        self.retenido = False
+
+    def _estable(self) -> str:
+        texto = self.crudo
+        abierto = texto.rfind("[")
+        if abierto > texto.rfind("]"):
+            texto = texto[:abierto]
+        if texto.count("$") % 2:
+            texto = texto[: texto.rfind("$")]
+        barra = re.search(r"\\[A-Za-z]*$", texto)
+        if barra:
+            texto = texto[: barra.start()]
+        lineas = texto.split("\n")
+        ultima = _fold(lineas[-1])
+        if ultima and _POLITICA_LINEA.startswith(ultima):
+            lineas = lineas[:-1]
+        lineas = [ln for ln in lineas if not _fold(ln).startswith(_POLITICA_LINEA)]
+        return texto_visible("\n".join(lineas).strip(), self.pasajes)
+
+    def agregar(self, trozo: str) -> str:
+        self.crudo += trozo
+        if self.retenido or declara_sin_soporte(self.crudo):
+            return ""
+        visible = self._estable()
+        if len(_fold(visible)) < MINIMO_VISIBLE or not visible.startswith(self.enviado):
+            return ""
+        nuevo = visible[len(self.enviado):]
+        self.enviado = visible
+        return nuevo
+
+    def retener(self) -> None:
+        """Llegó una llamada a herramienta: lo que siga lo decide el cierre."""
+        self.retenido = True
+
+
+def hablar_flujo(prep: dict, temperature: float):
+    """Como hablar(), pero entrega el texto visible por partes. Termina con el texto crudo completo."""
+
+    body = {
+        "systemInstruction": {"parts": [{"text": PLUMA}]},
+        "contents": prep["contenidos"],
+        "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
+        "generationConfig": config_chat(temperature),
+    }
+    emisor = Emisor(prep["usados"])
+    llamada = None
+    for parte in pedir_flujo(body):
+        if parte.get("functionCall"):
+            llamada = llamada or parte["functionCall"]
+            emisor.retener()
+            continue
+        nuevo = emisor.agregar(parte["text"])
+        if nuevo:
+            yield {"trozo": nuevo}
+    crudo = emisor.crudo.strip()
+    if llamada:
+        args = llamada.get("args") or {}
+        if isinstance(args, str):
+            args = json.loads(args)
+        crudo = quiz.ejecutar(
+            llamada.get("name") or "",
+            args,
+            prep["usados"],
+            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
+        )
+    yield {"crudo": crudo, "enviado": emisor.enviado}
+
+
+def sin_flujo(prep: dict) -> bool:
+    """Casos donde la respuesta la arma el servidor y no el texto del modelo: van completos."""
+
+    ultimo = prep["ultimo"]
+    return (
+        prep["politica"] == "no_tengo_soporte"
+        or bool(re.search(r"\b(quiz|cuestionario|examen|prueba)\b", ultimo, re.I))
+        or quiz.parece_respuesta(ultimo)
+    )
+
+
+def fluir(data: dict):
+    """Eventos para servidor_pluma: {"tipo": "trozo"} mientras llega el texto y {"tipo": "fin"} al final.
+
+    La concatenación de los trozos es siempre igual a fin["texto"], que es lo que se guarda.
+    """
+
+    inicio = time.perf_counter()
+    messages = data.get("messages") or []
+    if not mensajes_usuario(messages):
+        raise SystemExit("no hay pregunta")
+    if "prueba" in data:
+        quiz.fijar_estado(data.get("prueba"))
+    pasajes = pasajes_del_hilo(messages)
+    prep = preparar(messages, pasajes)
+    enviado = ""
+    if sin_flujo(prep):
+        crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
+    else:
+        crudo = ""
+        for evento in hablar_flujo(prep, 0.3):
+            if "trozo" in evento:
+                yield {"tipo": "trozo", "texto": evento["trozo"]}
+            else:
+                crudo, enviado = evento["crudo"], evento["enviado"]
+    cuerpo, cierre = cerrar(prep, crudo)
+    if cuerpo.startswith(enviado):
+        resto = cuerpo[len(enviado):]
+    else:
+        # El cierre cambió algo ya mostrado (p. ej. el modelo marcó [SIN_SOPORTE] al final).
+        sys.stderr.write("flujo: el cierre no continua lo mostrado\n")
+        resto = "\n\n" + cuerpo
+    resto += f"\n\n{cierre}"
+    yield {"tipo": "trozo", "texto": resto}
+    salida = empaquetar(enviado + resto, pasajes, inicio)
+    salida["tipo"] = "fin"
+    if "prueba" in data:
+        salida["prueba"] = quiz.estado_memoria()
+    yield salida
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:
@@ -666,6 +868,9 @@ def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:
 
 
 def main() -> None:
+    # En Windows la consola usa cp1252; el contrato con Next es UTF-8.
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     inicio = time.perf_counter()
     data = json.loads(sys.stdin.read() or "{}")
     messages = data.get("messages") or []

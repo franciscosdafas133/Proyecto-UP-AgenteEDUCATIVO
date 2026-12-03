@@ -1,3 +1,7 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import path from "node:path";
+import { plazoMs } from "@/lib/pluma-proceso";
+
 export type FinFlujo = {
   tipo: "fin";
   texto: string;
@@ -6,13 +10,181 @@ export type FinFlujo = {
   prueba?: unknown;
 };
 
+type EventoFlujo = { tipo: "trozo"; texto?: string } | FinFlujo | { tipo: "error" };
+
+// Un solo proceso Python por servidor de Node. En Next cada ruta puede cargar su propia copia
+// de este módulo (lo hacen /api/chat y /api/health), por eso el estado vive en globalThis.
+type Estado = { hijo: ChildProcess | null; base: string; arrancando: Promise<string> | null };
+const global_ = globalThis as typeof globalThis & { __plumaServidor?: Estado };
+const s: Estado = (global_.__plumaServidor ??= { hijo: null, base: "", arrancando: null });
+
 export function usarServidor(): boolean {
   return process.env.PLUMA_SERVIDOR === "1";
 }
 
+export function leerEvento(linea: string): EventoFlujo | null {
+  const limpia = linea.trim();
+  if (!limpia) return null;
+  const dato: unknown = JSON.parse(limpia);
+  if (!dato || typeof dato !== "object" || !("tipo" in dato)) throw new Error("evento");
+  return dato as EventoFlujo;
+}
+
+function pythonBin(): string {
+  return process.env.PLUMA_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
+}
+
+function scriptServidor(): string {
+  return (
+    process.env.PLUMA_SERVIDOR_SCRIPT ??
+    path.resolve(process.cwd(), "..", "workflow/arquitectura/material/servidor_pluma.py")
+  );
+}
+
+function arrancar(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(pythonBin(), [scriptServidor()], {
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        PLUMA_PUERTO: process.env.PLUMA_PUERTO ?? "0",
+        PYTHONIOENCODING: "utf-8",
+        PYTHONUTF8: "1",
+      },
+    });
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error("arranque"));
+    }, plazoMs());
+    child.stdout?.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString();
+      const hallado = stdout.match(/PUERTO (\d+)/);
+      if (!hallado) return;
+      clearTimeout(timer);
+      s.hijo = child;
+      s.base = `http://127.0.0.1:${hallado[1]}`;
+      resolve(s.base);
+    });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      const queda = 300 - stderr.length;
+      if (queda > 0) stderr += chunk.toString().slice(0, queda);
+    });
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on("exit", (code) => {
+      if (s.hijo === child) {
+        s.hijo = null;
+        s.base = "";
+      }
+      if (code && !s.base) {
+        clearTimeout(timer);
+        console.error("pluma servidor", code);
+        reject(new Error("arranque"));
+      }
+    });
+  });
+}
+
+export async function asegurarServidor(): Promise<string> {
+  if (s.hijo && s.hijo.exitCode === null && s.base) return s.base;
+  if (!s.arrancando) {
+    const pendiente = arrancar();
+    s.arrancando = pendiente.finally(() => {
+      if (s.arrancando === pendiente) s.arrancando = null;
+    });
+  }
+  return s.arrancando;
+}
+
 export async function abrirFlujo(
-  _entrada: string,
-  _signal: AbortSignal,
+  entrada: string,
+  signal: AbortSignal,
 ): Promise<{ cuerpo: ReadableStream<Uint8Array>; fin: Promise<FinFlujo> }> {
-  throw new Error("El servidor de Pluma no está en esta fase. PLUMA_SERVIDOR debe quedar apagado.");
+  const url = await asegurarServidor();
+  const control = new AbortController();
+  const timer = setTimeout(() => control.abort(), plazoMs());
+  const alAbortar = () => control.abort();
+  if (signal.aborted) control.abort();
+  signal.addEventListener("abort", alAbortar);
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${url}/v1/flujo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: entrada,
+      signal: control.signal,
+    });
+  } catch (err) {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", alAbortar);
+    s.hijo?.kill();
+    s.hijo = null;
+    s.base = "";
+    throw err;
+  }
+  if (!respuesta.ok || !respuesta.body) {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", alAbortar);
+    console.error("pluma flujo", respuesta.status);
+    throw new Error("flujo");
+  }
+  let resolver!: (valor: FinFlujo) => void;
+  let rechazar!: (error: Error) => void;
+  let cerrado = false;
+  const fin = new Promise<FinFlujo>((ok, mal) => {
+    resolver = ok;
+    rechazar = mal;
+  });
+  const lector = respuesta.body.getReader();
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let pendiente = "";
+  const cuerpo = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        while (true) {
+          const corte = pendiente.indexOf("\n");
+          if (corte >= 0) {
+            const linea = pendiente.slice(0, corte);
+            pendiente = pendiente.slice(corte + 1);
+            const evento = leerEvento(linea);
+            if (!evento) continue;
+            if (evento.tipo === "trozo") controller.enqueue(encoder.encode(evento.texto ?? ""));
+            if (evento.tipo === "fin") {
+              cerrado = true;
+              resolver(evento);
+            }
+            if (evento.tipo === "error") throw new Error("flujo");
+            continue;
+          }
+          const { done, value } = await lector.read();
+          if (done) {
+            pendiente += decoder.decode();
+            if (pendiente.trim()) {
+              const evento = leerEvento(pendiente);
+              if (evento?.tipo === "fin") {
+                cerrado = true;
+                resolver(evento);
+              }
+            }
+            if (!cerrado) rechazar(new Error("flujo"));
+            break;
+          }
+          pendiente += decoder.decode(value, { stream: true });
+        }
+        controller.close();
+      } catch (err) {
+        if (!cerrado) rechazar(err instanceof Error ? err : new Error("flujo"));
+        controller.error(err);
+      } finally {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", alAbortar);
+      }
+    },
+  });
+  return { cuerpo, fin };
 }

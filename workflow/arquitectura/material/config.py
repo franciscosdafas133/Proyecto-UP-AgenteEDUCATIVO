@@ -19,3 +19,6 @@ PREFIJO_EMBED = os.environ.get("PLUMA_PREFIJO", "1") != "0"
 # Bajo este coseno el chat trata la consulta como sin soporte (D4.4).
 # Calibrado 2026-12-02: fuera ≤0,635 · con soporte ≥0,703 → 0,67.
 UMBRAL_SOPORTE = float(os.environ.get("PLUMA_UMBRAL_SOPORTE", "0.67"))
+# Razonamiento de Gemini en la respuesta del chat: low | minimal | high. Vacío = lo que decida el modelo.
+# Medido 2026-12-03: sin fijar, 299 tokens de razonamiento y ~1 s más por respuesta.
+PENSAMIENTO = os.environ.get("PLUMA_PENSAMIENTO", "low").strip()
