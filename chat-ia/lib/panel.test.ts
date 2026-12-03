@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { agrupar, armarPanel, consultas, esConsulta, practicas, type FilaPrueba, type FilaTurno } from "./panel";
+import { temaDePaginas, temaDeTexto } from "./temas";
+
+const AHORA = new Date("2026-12-03T15:00:00Z");
+
+function turno(sesion: string, alumno: string, rol: string, texto: string, creado: string, paginas: number[] = [], demo = false): FilaTurno {
+  return {
+    sesion_id: sesion,
+    alumno,
+    de_demo: demo,
+    rol,
+    texto,
+    paginas: paginas.map((page) => ({ page, title: `página ${page}` })),
+    creado,
+  };
+}
+
+function prueba(sesion: string, alumno: string, estado: unknown, demo = false): FilaPrueba {
+  return { sesion_id: sesion, alumno, de_demo: demo, estado, actualizado: "2026-12-02T10:00:00Z" };
+}
+
+const item = (correcta: string, elegida?: string) => ({
+  enunciado: `¿Cuál? (${correcta})`,
+  opciones: { A: "sí", B: "no", C: "a veces" },
+  correcta,
+  por_que: "regla",
+  ...(elegida ? { elegida } : {}),
+});
+
+describe("temas", () => {
+  it("toma el tema que más se repite entre las páginas", () => {
+    expect(temaDePaginas([81, 13, 14])?.id).toBe("acentuacion");
+    expect(temaDePaginas([81, 13])?.id).toBe("coma");
+    expect(temaDePaginas([500])).toBeUndefined();
+  });
+
+  it("reconoce el tema de una práctica pedida con palabras del alumno", () => {
+    expect(temaDeTexto("Tildes diacríticas")?.id).toBe("acentuacion");
+    expect(temaDeTexto("uso del punto y coma")?.id).toBe("punto-y-coma");
+    expect(temaDeTexto("la coma")?.id).toBe("coma");
+    expect(temaDeTexto("astronomía")).toBeUndefined();
+  });
+});
+
+describe("consultas", () => {
+  it("descarta respuestas del quiz y saludos", () => {
+    expect(esConsulta("B")).toBe(false);
+    expect(esConsulta("la segunda")).toBe(false);
+    expect(esConsulta("Gracias!")).toBe(false);
+    expect(esConsulta("¿Cuándo lleva tilde «más»?")).toBe(true);
+  });
+
+  it("asigna el tema por las páginas de la respuesta y marca la falta de soporte", () => {
+    const lista = consultas([
+      turno("s1", "ana", "user", "¿Cuándo lleva tilde «más»?", "2026-12-01T10:00:00Z"),
+      turno("s1", "ana", "assistant", "Lleva tilde cuando…", "2026-12-01T10:00:05Z", [14, 15]),
+      turno("s1", "ana", "user", "¿Quién ganó el mundial?", "2026-12-01T10:01:00Z"),
+      turno("s1", "ana", "assistant", "No tengo soporte en el material del curso para eso; consulta con tu docente.", "2026-12-01T10:01:05Z"),
+    ]);
+    expect(lista.map((c) => c.tema.id)).toEqual(["acentuacion", "sin-tema"]);
+    expect(lista.map((c) => c.sinSoporte)).toEqual([false, true]);
+  });
+
+  it("agrupa preguntas parecidas del mismo tema", () => {
+    const base = { creado: "2026-12-01T10:00:00Z", sinSoporte: false, tema: temaDeTexto("tilde")! };
+    const grupos = agrupar([
+      { ...base, sesionId: "s1", alumno: "ana", texto: "¿Cuándo lleva tilde la palabra más?" },
+      { ...base, sesionId: "s2", alumno: "beto", texto: "cuando lleva tilde mas" },
+      { ...base, sesionId: "s3", alumno: "caro", texto: "¿Qué es un hiato?" },
+    ]);
+    expect(grupos[0]).toMatchObject({ veces: 2, alumnos: 2 });
+    expect(grupos).toHaveLength(2);
+  });
+});
+
+describe("practicas", () => {
+  it("lee la prueba actual y las anteriores, con la opción elegida", () => {
+    const [anterior, actual] = practicas([
+      prueba("s1", "ana", {
+        tema: "la coma",
+        preguntas: [item("A", "A"), item("B")],
+        indice: 1,
+        anteriores: [{ tema: "tildes", preguntas: [item("A", "B"), item("C", "C")], indice: 2, aciertos: 1, terminado: true }],
+      }),
+    ]);
+    expect(anterior).toMatchObject({ respuestas: 2, aciertos: 1 });
+    expect(anterior.tema.id).toBe("acentuacion");
+    expect(anterior.fallos[0]).toMatchObject({ elegida: "B) no", correcta: "A) sí" });
+    expect(actual).toMatchObject({ respuestas: 1, aciertos: 1 });
+    expect(actual.tema.id).toBe("coma");
+  });
+
+  it("usa el conteo en las pruebas guardadas antes de registrar la opción", () => {
+    const [vieja] = practicas([prueba("s1", "ana", { tema: "verbos", preguntas: [item("A"), item("B"), item("C")], indice: 3, aciertos: 1 })]);
+    expect(vieja).toMatchObject({ respuestas: 3, aciertos: 1, fallos: [] });
+  });
+});
+
+describe("armarPanel", () => {
+  const turnos = [
+    turno("s1", "ana", "user", "¿Cuándo lleva tilde «más»?", "2026-12-02T01:00:00Z"),
+    turno("s1", "ana", "assistant", "…", "2026-12-02T01:00:05Z", [14]),
+    turno("s2", "beto", "user", "cuando lleva tilde mas", "2026-12-02T15:00:00Z"),
+    turno("s2", "beto", "assistant", "…", "2026-12-02T15:00:05Z", [15]),
+    turno("s3", "caro", "user", "¿Qué es un hiato?", "2026-11-01T15:00:00Z"),
+    turno("s3", "caro", "assistant", "…", "2026-11-01T15:00:05Z", [13]),
+    turno("s4", "demo", "user", "pregunta de demo sobre la coma", "2026-12-02T15:00:00Z", [], true),
+  ];
+  const pruebas = [
+    prueba("s1", "ana", { tema: "tildes", preguntas: [item("A", "B"), item("B", "C"), item("C", "C")], indice: 3, aciertos: 1, terminado: true }),
+    prueba("s2", "beto", { tema: "tildes", preguntas: [item("A", "A"), item("B", "A"), item("C", "C")], indice: 3, aciertos: 2, terminado: true }),
+  ];
+
+  it("resume actividad, temas y aciertos sin las cuentas demo", () => {
+    const panel = armarPanel(turnos, pruebas, { ahora: AHORA });
+    expect(panel.resumen).toMatchObject({ alumnos: 3, alumnosSemana: 2, preguntas: 3, preguntasSemana: 2, respuestas: 6, aciertos: 3 });
+    expect(panel.temas[0]).toMatchObject({ preguntas: 3, respuestas: 6, aciertos: 3, alumnos: 3 });
+    expect(panel.temas[0].tema.id).toBe("acentuacion");
+    expect(panel.temas[0].fallos).toHaveLength(3);
+    expect(panel.frecuentes[0]).toMatchObject({ veces: 2, alumnos: 2 });
+  });
+
+  it("ubica la hora en Lima y cuenta las semanas", () => {
+    const panel = armarPanel(turnos, pruebas, { ahora: AHORA });
+    // 01:00 UTC es 20:00 en Lima: noche.
+    expect(panel.franjas[2].preguntas).toBe(1);
+    expect(panel.semanas).toHaveLength(8);
+    expect(panel.semanas.at(-1)).toMatchObject({ inicio: "2026-11-30", preguntas: 2, alumnos: 2 });
+  });
+
+  it("propone acciones ligadas al tema y a los alumnos", () => {
+    const panel = armarPanel(turnos, pruebas, { ahora: AHORA });
+    expect(panel.acciones.map((a) => a.ancla)).toEqual(["errores", "temas", "alumnos"]);
+    expect(panel.acciones[0].texto).toContain("Acentuación");
+    expect(panel.alumnos[0]).toMatchObject({ alumno: "ana", respuestas: 3, aciertos: 1 });
+    expect(panel.alumnos[0].temasDificiles.map((t) => t.id)).toEqual(["acentuacion"]);
+  });
+
+  it("incluye las cuentas demo si se pide", () => {
+    const panel = armarPanel(turnos, pruebas, { ahora: AHORA, incluirDemo: true });
+    expect(panel.resumen.preguntas).toBe(4);
+  });
+});

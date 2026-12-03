@@ -233,6 +233,19 @@ def _preguntas_validas(data: dict, cantidad: int) -> list[dict]:
     return preguntas
 
 
+MAX_ANTERIORES = 10
+
+
+def _anteriores(previo: dict | None) -> list[dict]:
+    """Una prueba nueva no borra las de antes: la sala docente las necesita."""
+    if not isinstance(previo, dict):
+        return []
+    lista = [p for p in previo.get("anteriores") or [] if isinstance(p, dict)]
+    if previo.get("preguntas") and previo.get("indice", 0) > 0:
+        lista.append({clave: valor for clave, valor in previo.items() if clave != "anteriores"})
+    return lista[-MAX_ANTERIORES:]
+
+
 def hacer(pasajes: list[dict], tema: str, cantidad: int, generar_json) -> str:
     tema = (tema or "el material del curso").strip()
     try:
@@ -272,6 +285,7 @@ def hacer(pasajes: list[dict], tema: str, cantidad: int, generar_json) -> str:
         "indice": 0,
         "aciertos": 0,
         "terminado": False,
+        "anteriores": _anteriores(cargar()),
     }
     guardar(estado)
     return f"Prueba sobre {tema}. Una pregunta por turno.\n\n" + _mostrar(estado)
@@ -285,6 +299,8 @@ def calificar(respuesta: str) -> str:
     letra = _letra(respuesta, item)
     if letra is None:
         return "No distingo la opción. Responde A, B o C.\n\n" + _mostrar(estado)
+    # La sala docente cuenta los errores por opción elegida.
+    item["elegida"] = letra
     if letra == item["correcta"]:
         estado["aciertos"] += 1
         juicio = "Correcto."

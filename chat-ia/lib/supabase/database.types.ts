@@ -302,7 +302,29 @@ export type Database = {
           turnos: number
         }[]
       }
+      pruebas_docente: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actualizado: string
+          alumno: string
+          de_demo: boolean
+          estado: Json
+          sesion_id: string
+        }[]
+      }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
+      turnos_docente: {
+        Args: { p_dias?: number }
+        Returns: {
+          alumno: string
+          creado: string
+          de_demo: boolean
+          paginas: Json
+          rol: string
+          sesion_id: string
+          texto: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

@@ -56,10 +56,12 @@ Render, en el plan gratuito, apaga la app tras 15 minutos sin uso. El primer acc
 ## Siguiente bloque de trabajo: métricas para el docente
 El punto 1 ya no bloquea: hay conversaciones nuevas. Ver la propuesta en `workflow/propuesta-analitica.md`.
 
-1. Guardar en cada turno la política del tutor, el tema deducido de las páginas usadas, el resultado del quiz y el 👍/👎.
-2. Cargar la lista de temas del curso.
-3. Una pestaña *Métricas* en la sala docente: temas, preguntas frecuentes, errores, bloqueos y vacíos del material.
-4. Etiquetado con IA, validado contra el etiquetado de un docente antes de mostrarlo.
+**Hecho (2026-12-03, rama `panel-docente`):** pestaña *Panel* en la sala docente con acciones para la próxima clase, temas, errores en prácticas, preguntas frecuentes, vacíos del material, uso por horario y alumnos. El tema sale de las páginas usadas (`chat-ia/lib/temas.ts`). El quiz guarda la opción elegida y las prácticas anteriores. Migración aplicada en Supabase (`supabase-panel-docente.md`). Fundamento: `workflow/sala-docente-fundamentos.md`.
+
+Falta:
+1. Guardar en cada turno la política del tutor y el 👍/👎.
+2. Etiquetado con IA de errores en las conversaciones, validado contra el etiquetado de un docente antes de mostrarlo.
+3. Preguntas frecuentes agrupadas por significado (embeddings).
 
 ## Fechas a recordar
 - **2028-12-03**: vence la URL firmada del índice. Hay que generar una nueva en Supabase y actualizarla en el secreto de GitHub y en Render.
