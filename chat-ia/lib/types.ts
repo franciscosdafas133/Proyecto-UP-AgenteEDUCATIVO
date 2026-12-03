@@ -7,6 +7,8 @@ export interface Message {
   createdAt: number;
   interrumpido?: boolean;
   turnoId?: string;
+  // Solo en respuestas de Pluma: 👍 (1) o 👎 (-1) del alumno.
+  valoracion?: 1 | -1;
 }
 
 export interface Conversation {

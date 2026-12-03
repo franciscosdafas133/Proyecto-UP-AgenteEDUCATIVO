@@ -8,7 +8,8 @@ function mensajeValido(m: unknown): m is Message {
     && typeof fila.content === "string"
     && typeof fila.createdAt === "number"
     && (fila.interrumpido === undefined || typeof fila.interrumpido === "boolean")
-    && (fila.turnoId === undefined || typeof fila.turnoId === "string");
+    && (fila.turnoId === undefined || typeof fila.turnoId === "string")
+    && (fila.valoracion === undefined || fila.valoracion === 1 || fila.valoracion === -1);
 }
 
 export function leerConversaciones(raw: string): Conversation[] {

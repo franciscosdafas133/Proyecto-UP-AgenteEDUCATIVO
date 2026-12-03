@@ -38,29 +38,47 @@ export type Database = {
       }
       etiquetas: {
         Row: {
+          creado: string
+          detalle: string | null
           fuera_material: boolean
+          modelo: string | null
           modo: string | null
           resuelto: boolean | null
           tema_id: string | null
           tipo_error: string | null
           turno_id: string
+          validado: boolean | null
+          validado_en: string | null
+          vector: Json | null
         }
         ComputedFields: never
         Insert: {
+          creado?: string
+          detalle?: string | null
           fuera_material?: boolean
+          modelo?: string | null
           modo?: string | null
           resuelto?: boolean | null
           tema_id?: string | null
           tipo_error?: string | null
           turno_id: string
+          validado?: boolean | null
+          validado_en?: string | null
+          vector?: Json | null
         }
         Update: {
+          creado?: string
+          detalle?: string | null
           fuera_material?: boolean
+          modelo?: string | null
           modo?: string | null
           resuelto?: boolean | null
           tema_id?: string | null
           tipo_error?: string | null
           turno_id?: string
+          validado?: boolean | null
+          validado_en?: string | null
+          vector?: Json | null
         }
         Relationships: [
           {
@@ -211,6 +229,8 @@ export type Database = {
           creado: string
           id: string
           latencia_ms: number | null
+          politica: string | null
+          valoracion: number | null
           paginas_recuperadas: NonNullable<Json>
           rol: string
           sesion_id: string
@@ -221,6 +241,8 @@ export type Database = {
           creado?: string
           id?: string
           latencia_ms?: number | null
+          politica?: string | null
+          valoracion?: number | null
           paginas_recuperadas?: NonNullable<Json>
           rol: string
           sesion_id: string
@@ -230,6 +252,8 @@ export type Database = {
           creado?: string
           id?: string
           latencia_ms?: number | null
+          politica?: string | null
+          valoracion?: number | null
           paginas_recuperadas?: NonNullable<Json>
           rol?: string
           sesion_id?: string
@@ -312,6 +336,24 @@ export type Database = {
           sesion_id: string
         }[]
       }
+      mis_errores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          creado: string
+          detalle: string
+          texto: string
+          tipo_error: string
+          turno_id: string
+        }[]
+      }
+      mis_pruebas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actualizado: string
+          estado: Json
+          sesion_id: string
+        }[]
+      }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
       turnos_docente: {
         Args: { p_dias?: number }
@@ -319,11 +361,28 @@ export type Database = {
           alumno: string
           creado: string
           de_demo: boolean
+          detalle: string | null
+          fuera_material: boolean | null
           paginas: Json
+          politica: string | null
+          resuelto: boolean | null
           rol: string
           sesion_id: string
           texto: string
+          tipo_error: string | null
+          turno_id: string
+          validado: boolean | null
+          valoracion: number | null
+          vector: Json | null
         }[]
+      }
+      validar_etiqueta: {
+        Args: { p_ok: boolean | null; p_turno: string }
+        Returns: undefined
+      }
+      valorar_respuesta: {
+        Args: { p_turno: string; p_valor: number | null }
+        Returns: undefined
       }
     }
     Enums: {

@@ -12,6 +12,15 @@ export type FilaTurno = {
   texto: string | null;
   paginas: unknown;
   creado: string;
+  // Desde la migración 20261203130000. Opcionales: los datos viejos no los traen.
+  turno_id?: string;
+  politica?: string | null;
+  valoracion?: number | null;
+  tipo_error?: string | null;
+  detalle?: string | null;
+  resuelto?: boolean | null;
+  vector?: unknown;
+  validado?: boolean | null;
 };
 
 export type FilaPrueba = {
@@ -29,6 +38,15 @@ export type Consulta = {
   creado: string;
   tema: Tema;
   sinSoporte: boolean;
+  turnoId?: string;
+  // Política con la que respondió Pluma (pista, explicar, explicar_solucion…).
+  politica?: string;
+  valoracion?: 1 | -1;
+  tipoError?: string;
+  detalle?: string;
+  resuelto?: boolean;
+  validado?: boolean | null;
+  vector?: number[];
 };
 
 export type GrupoPregunta = {
@@ -72,6 +90,38 @@ export type FilaAlumno = {
 
 export type Accion = { texto: string; ancla: string };
 
+export type GrupoError = {
+  tipo: string;
+  casos: Consulta[];
+  alumnos: number;
+  confirmados: number;
+};
+
+export type Ayuda = {
+  respuestas: number;
+  porPolitica: { politica: string; nombre: string; n: number }[];
+  pistas: number;
+  soluciones: number;
+  resueltoSolo: number;
+  resueltoPluma: number;
+  alumnosSolucion: { alumno: string; soluciones: number; pistas: number; sesionId: string }[];
+};
+
+export type Valoraciones = {
+  utiles: number;
+  noUtiles: number;
+  porTema: { tema: Tema; utiles: number; noUtiles: number }[];
+  malas: Consulta[];
+};
+
+export type ErroresIA = {
+  grupos: GrupoError[];
+  pendientes: Consulta[];
+  revisados: number;
+  confirmados: number;
+  etiquetados: number;
+};
+
 export type Panel = {
   resumen: {
     alumnos: number;
@@ -90,7 +140,21 @@ export type Panel = {
   semanas: { inicio: string; preguntas: number; alumnos: number }[];
   franjas: { nombre: string; preguntas: number }[];
   alumnos: FilaAlumno[];
+  ayuda: Ayuda;
+  valoraciones: Valoraciones;
+  erroresIA: ErroresIA;
   acciones: Accion[];
+};
+
+export const NOMBRE_POLITICA: Record<string, string> = {
+  explicar: "Explicación",
+  pista: "Pista",
+  explicar_solucion: "Solución explicada",
+  quiz: "Práctica",
+  no_tengo_soporte: "Sin respaldo",
+  pedir_precision: "Pidió precisar",
+  citar_rae: "Consulta a la RAE",
+  revisar_material: "Revisar el material",
 };
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -154,6 +218,24 @@ export function paginasCitadas(texto: string | null): number[] | null {
   return [...lineas[lineas.length - 1].matchAll(/p\.\s*(\d+)/g)].map((m) => Number(m[1]));
 }
 
+function vectorDe(valor: unknown): number[] | undefined {
+  if (!Array.isArray(valor) || valor.length === 0) return undefined;
+  return valor.every((x) => typeof x === "number") ? (valor as number[]) : undefined;
+}
+
+export function coseno(a: number[], b: number[]): number {
+  if (a.length !== b.length || a.length === 0) return 0;
+  let punto = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    punto += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  return na && nb ? punto / Math.sqrt(na * nb) : 0;
+}
+
 function diceSinSoporte(texto: string | null): boolean {
   return Boolean(texto && normalizar(texto).includes("no tengo soporte"));
 }
@@ -170,6 +252,7 @@ export function consultas(turnos: FilaTurno[]): Consulta[] {
     const citadas = paginasCitadas(respuesta?.texto ?? null);
     const paginas = citadas ?? paginasDe(respuesta?.paginas);
     const tema = temaDePaginas(paginas) ?? temaDeTexto(turno.texto) ?? SIN_TEMA;
+    const vector = vectorDe(turno.vector);
     salida.push({
       sesionId: turno.sesion_id,
       alumno: turno.alumno,
@@ -177,24 +260,38 @@ export function consultas(turnos: FilaTurno[]): Consulta[] {
       creado: turno.creado,
       tema,
       sinSoporte: diceSinSoporte(respuesta?.texto ?? null),
+      ...(turno.turno_id ? { turnoId: turno.turno_id } : {}),
+      ...(respuesta?.politica ? { politica: respuesta.politica } : {}),
+      ...(turno.valoracion === 1 || turno.valoracion === -1 ? { valoracion: turno.valoracion } : {}),
+      ...(turno.tipo_error ? { tipoError: turno.tipo_error, detalle: turno.detalle ?? "" } : {}),
+      ...(typeof turno.resuelto === "boolean" ? { resuelto: turno.resuelto } : {}),
+      ...(turno.validado !== undefined ? { validado: turno.validado } : {}),
+      ...(vector ? { vector } : {}),
     });
   });
   return salida;
 }
 
-// Agrupa preguntas parecidas dentro de un mismo tema. Es un primer paso sin IA:
-// el agrupamiento por significado (embeddings) queda para después.
-export function agrupar(lista: Consulta[], umbral = 0.5): GrupoPregunta[] {
-  const grupos: { base: Set<string>; tema: Tema; textos: Consulta[]; alumnos: Set<string> }[] = [];
+// Agrupa preguntas parecidas. Si la pregunta ya tiene vector (lo calcula etiquetar.py),
+// compara por significado (coseno); si no, por palabras en común dentro del mismo tema.
+// El umbral del coseno es una primera estimación: conviene ajustarlo con datos reales.
+export const UMBRAL_COSENO = 0.86;
+
+export function agrupar(lista: Consulta[], umbral = 0.5, umbralCoseno = UMBRAL_COSENO): GrupoPregunta[] {
+  const grupos: { base: Set<string>; vector?: number[]; tema: Tema; textos: Consulta[]; alumnos: Set<string> }[] = [];
   for (const consulta of lista) {
     const clave = palabras(consulta.texto);
-    if (clave.size === 0) continue;
-    const grupo = grupos.find((g) => g.tema.id === consulta.tema.id && parecido(g.base, clave) >= umbral);
+    if (clave.size === 0 && !consulta.vector) continue;
+    const grupo = grupos.find((g) =>
+      consulta.vector && g.vector
+        ? coseno(g.vector, consulta.vector) >= umbralCoseno
+        : g.tema.id === consulta.tema.id && parecido(g.base, clave) >= umbral,
+    );
     if (grupo) {
       grupo.textos.push(consulta);
       grupo.alumnos.add(consulta.alumno);
     } else {
-      grupos.push({ base: clave, tema: consulta.tema, textos: [consulta], alumnos: new Set([consulta.alumno]) });
+      grupos.push({ base: clave, vector: consulta.vector, tema: consulta.tema, textos: [consulta], alumnos: new Set([consulta.alumno]) });
     }
   }
   return grupos
@@ -424,6 +521,9 @@ export function armarPanel(
   };
 
   const frecuentes = agrupar(lista.filter((c) => !c.sinSoporte));
+  const ayuda = calcularAyuda(lista);
+  const valoraciones = calcularValoraciones(lista);
+  const erroresIA = calcularErroresIA(lista);
 
   return {
     resumen,
@@ -433,11 +533,103 @@ export function armarPanel(
     semanas,
     franjas,
     alumnos,
-    acciones: acciones(resumen, temas, alumnos),
+    ayuda,
+    valoraciones,
+    erroresIA,
+    acciones: acciones(resumen, temas, alumnos, ayuda, erroresIA),
   };
 }
 
-function acciones(resumen: Panel["resumen"], temas: FilaTema[], alumnos: FilaAlumno[]): Accion[] {
+// Búsqueda de ayuda (Aleven y Koedinger; Baker): cuánto se resuelve con pistas
+// y cuánto termina en la solución explicada por Pluma.
+export function calcularAyuda(lista: Consulta[]): Ayuda {
+  const conteo = new Map<string, number>();
+  const porAlumno = new Map<string, { soluciones: number; pistas: number; sesionId: string }>();
+  let resueltoSolo = 0;
+  let resueltoPluma = 0;
+  for (const consulta of lista) {
+    if (consulta.resuelto === true) resueltoSolo += 1;
+    if (consulta.resuelto === false) resueltoPluma += 1;
+    if (!consulta.politica) continue;
+    conteo.set(consulta.politica, (conteo.get(consulta.politica) ?? 0) + 1);
+    if (consulta.politica === "pista" || consulta.politica === "explicar_solucion") {
+      const fila = porAlumno.get(consulta.alumno) ?? { soluciones: 0, pistas: 0, sesionId: consulta.sesionId };
+      if (consulta.politica === "pista") fila.pistas += 1;
+      else {
+        fila.soluciones += 1;
+        fila.sesionId = consulta.sesionId;
+      }
+      porAlumno.set(consulta.alumno, fila);
+    }
+  }
+  return {
+    respuestas: [...conteo.values()].reduce((s, n) => s + n, 0),
+    porPolitica: [...conteo.entries()]
+      .map(([politica, n]) => ({ politica, nombre: NOMBRE_POLITICA[politica] ?? politica, n }))
+      .sort((a, b) => b.n - a.n),
+    pistas: conteo.get("pista") ?? 0,
+    soluciones: conteo.get("explicar_solucion") ?? 0,
+    resueltoSolo,
+    resueltoPluma,
+    alumnosSolucion: [...porAlumno.entries()]
+      .filter(([, f]) => f.soluciones > 0)
+      .map(([alumno, f]) => ({ alumno, ...f }))
+      .sort((a, b) => b.soluciones - a.soluciones),
+  };
+}
+
+export function calcularValoraciones(lista: Consulta[]): Valoraciones {
+  const porTema = new Map<string, { tema: Tema; utiles: number; noUtiles: number }>();
+  let utiles = 0;
+  let noUtiles = 0;
+  for (const consulta of lista) {
+    if (!consulta.valoracion) continue;
+    const fila = porTema.get(consulta.tema.id) ?? { tema: consulta.tema, utiles: 0, noUtiles: 0 };
+    if (consulta.valoracion === 1) {
+      utiles += 1;
+      fila.utiles += 1;
+    } else {
+      noUtiles += 1;
+      fila.noUtiles += 1;
+    }
+    porTema.set(consulta.tema.id, fila);
+  }
+  return {
+    utiles,
+    noUtiles,
+    porTema: [...porTema.values()].sort((a, b) => b.noUtiles - a.noUtiles || b.utiles - a.utiles),
+    malas: lista.filter((c) => c.valoracion === -1).sort((a, b) => b.creado.localeCompare(a.creado)),
+  };
+}
+
+// Errores que la IA detectó en las conversaciones. Los descartados por el docente
+// no cuentan; los no revisados se muestran como «sin revisar».
+export function calcularErroresIA(lista: Consulta[]): ErroresIA {
+  const conError = lista.filter((c) => c.tipoError);
+  const vigentes = conError.filter((c) => c.validado !== false);
+  const grupos = new Map<string, Consulta[]>();
+  for (const consulta of vigentes) {
+    const tipo = consulta.tipoError!;
+    grupos.set(tipo, [...(grupos.get(tipo) ?? []), consulta]);
+  }
+  const revisados = conError.filter((c) => c.validado === true || c.validado === false);
+  return {
+    grupos: [...grupos.entries()]
+      .map(([tipo, casos]) => ({
+        tipo,
+        casos: casos.sort((a, b) => b.creado.localeCompare(a.creado)),
+        alumnos: new Set(casos.map((c) => c.alumno)).size,
+        confirmados: casos.filter((c) => c.validado === true).length,
+      }))
+      .sort((a, b) => b.alumnos - a.alumnos || b.casos.length - a.casos.length),
+    pendientes: conError.filter((c) => c.validado == null).sort((a, b) => b.creado.localeCompare(a.creado)),
+    revisados: revisados.length,
+    confirmados: revisados.filter((c) => c.validado === true).length,
+    etiquetados: lista.filter((c) => c.vector || c.tipoError || typeof c.resuelto === "boolean").length,
+  };
+}
+
+function acciones(resumen: Panel["resumen"], temas: FilaTema[], alumnos: FilaAlumno[], ayuda: Ayuda, erroresIA: ErroresIA): Accion[] {
   const salida: Accion[] = [];
   const delManual = temas.filter((t) => t.tema.id !== SIN_TEMA.id);
 
@@ -463,6 +655,23 @@ function acciones(resumen: Panel["resumen"], temas: FilaTema[], alumnos: FilaAlu
     salida.push({
       texto: `${resumen.sinSoporte} ${resumen.sinSoporte === 1 ? "pregunta no encontró" : "preguntas no encontraron"} respaldo en el manual. Revisa si piden material nuevo o están fuera del curso.`,
       ancla: "vacios",
+    });
+  }
+
+  // Solo errores que el docente confirmó: la IA sin revisar no dispara acciones.
+  const confirmado = [...erroresIA.grupos].filter((g) => g.confirmados > 0).sort((a, b) => b.confirmados - a.confirmados)[0];
+  if (confirmado) {
+    salida.push({
+      texto: `Errores de ${confirmado.tipo}: ${confirmado.confirmados} ${confirmado.confirmados === 1 ? "caso confirmado" : "casos confirmados"} por ti en ${confirmado.alumnos} ${confirmado.alumnos === 1 ? "alumno" : "alumnos"}. Buen material para un ejemplo en clase.`,
+      ancla: "errores-ia",
+    });
+  }
+
+  const guiadas = ayuda.pistas + ayuda.soluciones;
+  if (guiadas >= 5 && ayuda.soluciones / guiadas >= 0.4) {
+    salida.push({
+      texto: `En el ${pct(ayuda.soluciones / guiadas)} de los ejercicios guiados Pluma terminó explicando la solución. Conviene pedir un intento propio antes de consultar.`,
+      ancla: "ayuda",
     });
   }
 
