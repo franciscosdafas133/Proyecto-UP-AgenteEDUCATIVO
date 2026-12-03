@@ -1,8 +1,8 @@
 # Pluma Académica
 
-Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; Pluma recupera pasajes del material y responde con el criterio pedagógico del curso. El docente ve agregados (k mínimo 5) y, en la demo, una sala para leer conversaciones guardadas.
+Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; Pluma recupera pasajes del material y responde con el criterio pedagógico del curso. El docente tiene una sala donde lee las conversaciones guardadas; las métricas del curso están en desarrollo.
 
-**Actualizado:** 2026-12-02.
+**Actualizado:** 2026-12-03.
 
 | Qué | Dónde está |
 |---|---|
@@ -19,7 +19,7 @@ Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno preg
 1. El alumno entra con correo `@alum.up.edu.pe`. El docente, con `@up.edu.pe`. El rol lo pone la base de datos, no el cliente.
 2. El chat guarda turnos anonimizados y llama al recuperador.
 3. El recuperador carga el índice una vez en un proceso Python persistente y devuelve el texto en streaming (`streamGenerateContent`).
-4. La vista docente no muestra textos sueltos en los agregados. La sala de la demo lee conversaciones solo si el rol es docente.
+4. La sala docente lee las conversaciones solo si el rol es docente. Un alumno no lee los turnos de otro.
 
 La confirmación de correo está preparada y **apagada** (DEC-05, tarea 3.7). Hay una cuenta demo `demo@alum.up.edu.pe`.
 
@@ -43,7 +43,7 @@ npm test
 npm run dev
 ```
 
-Las variables están en `chat-ia/.env.example`. No se versionan los `.env`.
+Las variables están en `chat-ia/.env.example`. No se versionan los `.env`. Las que más importan en producción: `SUPABASE_SECRET_KEY` (persistir turnos y sala docente), `PLUMA_INDICE_URL` (índice firmado) y `PLUMA_SERVIDOR=1` (streaming con el proceso Python persistente). Detalle en `chat-ia/README.md`.
 
 El índice grande no está en git. Si falta `embeddings.json`:
 
@@ -52,6 +52,8 @@ python workflow/arquitectura/material/descargar_indice.py
 ```
 
 Hace falta el archivo en disco o `PLUMA_INDICE_URL`.
+
+Pendientes del MVP antes del piloto: `workflow/ejecucion/pendientes-mvp.md`.
 
 ## Referencias
 

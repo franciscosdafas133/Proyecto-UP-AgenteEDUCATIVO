@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { createClient } from "@/lib/supabase/server";
 
 type Conversacion = {
@@ -67,7 +69,7 @@ export default async function Docente({
             Sala del docente
           </h1>
           <p className="mt-2 text-sm leading-5 text-[#44608f]">
-            {lista.length} conversación{lista.length === 1 ? "" : "es"}. Aquí se lee lo que el alumno escribió y lo que respondió Pluma.
+            {lista.length} {lista.length === 1 ? "conversación" : "conversaciones"}. Aquí se lee lo que el alumno escribió y lo que respondió Pluma.
           </p>
         </div>
         <nav className="scroll-thin flex-1 space-y-1 overflow-y-auto p-3">
@@ -130,7 +132,10 @@ export default async function Docente({
                   }`} style={{ fontFamily: "var(--font-display)" }}>
                     {deAlumno ? "Estudiante" : "Pluma"}
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap text-[15px] leading-7">{turno.texto || "…"}</p>
+                  {/* Mismo formato que ve el alumno: negritas, listas y tablas, no el markdown crudo. */}
+                  <div className="prose-chat mt-2 text-[15px] leading-7">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{turno.texto || "…"}</ReactMarkdown>
+                  </div>
                 </div>
               </article>
             );

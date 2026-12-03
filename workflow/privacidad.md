@@ -1,6 +1,6 @@
 # Privacidad de Pluma
 
-Estado: APROBADO — ver decisiones.md D2 (2026-12-02).
+Estado: APROBADO — ver decisiones.md D2 (2026-12-02) y DEC-16.
 
 ## Qué se guarda
 
@@ -11,7 +11,7 @@ Estado: APROBADO — ver decisiones.md D2 (2026-12-02).
 
 ## Para qué
 
-Para responder y para que el docente vea agregados del curso (temas y conteos), nunca el texto de una persona.
+Para responder, para que el docente revise las conversaciones guardadas (DEC-16) y para las métricas del curso. Uso solo académico, aprobado por el área de privacidad y el comité de ética de la universidad.
 
 ## Por cuánto tiempo
 
@@ -20,7 +20,7 @@ No hay borrado automático al cerrar el semestre (DEC-13). El texto anonimizado 
 ## Quién accede
 
 - El alumno, a lo suyo.
-- El docente, solo a agregados de grupos con al menos 5 alumnos.
+- El docente, a la sala de conversaciones guardadas (DEC-16) y a las métricas del curso. Un alumno no lee los turnos de otro.
 - Google Vertex recibe el texto necesario para responder. Lo que se guarda en Supabase es lo anonimizado.
 
 ## Revocar y borrar

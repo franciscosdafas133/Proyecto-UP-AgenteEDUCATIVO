@@ -1,5 +1,20 @@
 import type { Metadata } from "next";
+import { Barlow_Condensed, Figtree } from "next/font/google";
 import "./globals.css";
+
+const display = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display-face",
+  display: "swap",
+});
+
+const body = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-body-face",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Pluma Académica",
@@ -8,14 +23,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
         {/* Aplica el tema guardado antes de pintar para evitar parpadeo */}
         <script
           dangerouslySetInnerHTML={{

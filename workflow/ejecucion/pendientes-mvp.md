@@ -1,80 +1,69 @@
-# Pendientes para llevar el MVP a producción
+# Pendientes del MVP
 
-**Fecha:** 2026-12-03
-**Rama:** `mvp`
-**PR:** [#9](https://github.com/franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO/pull/9), de `mvp` a `main`
+**Actualizado:** 2026-12-03, 10:40 UTC
+**Producción:** https://pluma-academica-0ml3.onrender.com, rama `main`, deploy `dep-dc8kad7b6p0c73eruq50` (commit `be18d0e` + env `SUPABASE_SECRET_KEY`)
 
 ## Estado actual
 
 | Qué | Estado |
 |---|---|
-| Código del MVP: fases 0–3 unificadas, interfaz, streaming, tildes | ✅ En la rama `mvp` |
-| Índice `embeddings.json` en Supabase Storage (bucket privado `indice`) | ✅ Subido. URL firmada en `.env.produccion` |
-| Imagen Docker | ✅ Se construye (883 MB). Health 200, login correcto, índice cargado |
-| Secreto `PLUMA_INDICE_URL` en GitHub Actions | ✅ Creado (2026-12-03) |
-| Variable `PLUMA_INDICE_URL` en Render | ✅ Agregada (no dispara deploy) |
-| CI del PR #9 | ⏳ Índice OK; hash de adaptación normalizado a LF |
-| Producción (Render) | ⚠️ Sigue en la rama `fase-1` (commit `2432ada`) |
+| Código del MVP: fases 0–3 unificadas, interfaz, streaming, tildes | ✅ En `main` (PR #9 mergeado) |
+| CI | ✅ En verde en `mvp` y `main` |
+| Índice `embeddings.json` en Supabase Storage (bucket privado `indice`) | ✅ URL firmada en `.env.produccion`, en el secreto de GitHub y en Render |
+| Render: rama `main` y health check `/api/health` | ✅ Configurado |
+| Deploy | ✅ *Live* |
+| Health, login, chat, quiz y sala docente en producción | ✅ Probados. Primer texto del chat en 3,9–6,1 s, sin «�» |
+| **Guardar las conversaciones** | ✅ Corregido 2026-12-03: clave en Render + redeploy. Demo guardó 2 turnos a las 10:35 UTC (total 28) |
 
-## Lo que falta, en orden
+## Antes de la clase (bloquea el piloto)
 
-### 1. Crear el secreto en GitHub
-Hecho. Si vuelve a faltar, el dueño del repo (`franciscosdafas133`) o quien tenga permisos de admin puede recrearlo así:
+### 1. Agregar `SUPABASE_SECRET_KEY` en Render
+**Hecho y verificado (2026-12-03):** variable cargada desde `.env.produccion`, redeploy live, mensaje demo → turnos nuevos en Supabase.
 
-```bash
-grep -m1 "^PLUMA_INDICE_URL=" .env.produccion | cut -d= -f2- | tr -d '\r\n' \
-  | gh secret set PLUMA_INDICE_URL --repo franciscosdafas133/Proyecto-UP-AgenteEDUCATIVO
-```
+**Problema original:** los logs mostraban `chat turno alumno 42501` / `chat turno pluma 42501`. Sin secret key el servidor no podía escribir en `turnos`.
 
-Después, vuelve a correr la CI del PR #9 y debe quedar en verde.
+**Verificación:**
+- [x] Enviar un mensaje con la cuenta demo.
+- [x] Confirmar turnos nuevos en la base (26 → 28; `ultimo` 10:35 UTC).
+- [x] La conversación de prueba aparece en la sala docente (`prueba@up.edu.pe`) con sus 2 turnos. Sin `42501` en los logs.
 
-### 2. Agregar la variable en Render
-En *pluma-academica → Environment*, agrega `PLUMA_INDICE_URL` con el mismo valor que tiene en `.env.produccion`.
+### 2. Evitar que la app se apague
+Render, en el plan gratuito, apaga la app tras 15 minutos sin uso. El primer acceso después tarda entre 15 s y 1 minuto. Medido el 2026-12-03: con la app dormida, el primer texto del chat tardó **38,8 s**; despierta, 3,7–5,9 s. Con 30 alumnos entrando a la vez, se nota.
 
-Agregar la variable no despliega nada.
-
-### 3. Mergear el PR #9 a `main`
-- Solo con la CI en verde.
-- Avísale antes a tu compañero: `main` es compartida.
-
-### 4. Configurar Render para producción
-En *pluma-academica → Settings*:
-
-| Campo | Hoy | Debe quedar |
+| Opción | Costo | Comentario |
 |---|---|---|
-| Branch | `fase-1` | `main` (al cambiarla se dispara el deploy) |
-| Health Check Path | `/` | `/api/health` (además deja el servidor Python listo antes de la primera pregunta) |
+| **Plan Starter** | ~7 USD al mes | Sin apagado. **Recomendado para el piloto** |
+| Ping a `/api/health` cada 10 minutos en horario de clase | Gratis | Parche: si el ping falla, vuelve a apagarse |
 
-### 5. Probar en producción
-En https://pluma-academica-0ml3.onrender.com:
-- [ ] El commit/SHA en vivo corresponde al merge de #9 (ya no `2432ada` / `fase-1`)
-- [ ] `/api/health` responde `{"ok":true}`
-- [ ] Login con la cuenta demo (si falla, crearla con `scripts/crear_cuentas.ts`)
-- [ ] Una pregunta: el texto empieza a aparecer en pocos segundos y sin «�»
-- [ ] Un quiz y su calificación
-- [ ] Sala docente con `prueba@up.edu.pe`. Puede que esa cuenta no exista en producción; si es así, crearla con `scripts/crear_cuentas.ts`
+## Conviene antes de la clase (no bloquea)
 
-## Pendientes que no bloquean el deploy
-
-| Pendiente | Por qué importa |
+| Pendiente | Detalle |
 |---|---|
-| **Fuentes de Google bloqueadas** por la política de seguridad (CSP) | La interfaz usa fuentes de respaldo. Se arregla cargándolas con `next/font` |
-| **`privacidad.md` desactualizado** | Dice que el docente solo ve agregados; lo aprobado es que vea conversaciones y métricas |
-| **H-17**: revisión humana de las 12 respuestas de `conducta-respuestas.json` | La medición nueva (commit `34b615c`) dio 12/12, pero la revisión es humana. Puede hacerla el docente durante el piloto |
-| **H-16**: aprobar el umbral de soporte 0,67 | Decide cuándo Pluma responde «no tengo soporte» |
-| **Proteger `main`** en GitHub | Evita commits directos sin PR ni CI |
-| **README** | Todavía menciona la vista de agregados; falta documentar `PLUMA_INDICE_URL` y `PLUMA_SERVIDOR` |
+| **El quiz falla a veces** | Mitigado en la rama `correcciones` (`quiz.py`): un reintento, opciones en lista o minúsculas aceptadas, y aviso claro si no hay pasajes. En local, 6 de 6 quizzes bien (9–23 s; el modelo razona ~1.800 tokens antes de escribir). **Falta merge y deploy.** |
+| **Fuentes de Google bloqueadas** por la CSP | Corregido en la rama `correcciones`: `next/font` sirve Barlow Condensed y Figtree desde el propio dominio. Probado con el build de producción: 0 peticiones a Google y sin errores en consola. **Falta merge y deploy.** |
+| **Sala docente: markdown crudo y errata** | Corregido en la rama `correcciones`: las respuestas se ven con formato (negritas, listas) y dice «conversaciones», no «conversaciónes». **Falta merge y deploy.** |
 
-## Fechas a recordar
-- **2028-12-03**: vence la URL firmada del índice. Hay que generar una nueva en Supabase y actualizarla en GitHub y en Render.
-- **Si cambia el índice**: subir el nuevo `embeddings.json` en otra carpeta del bucket (p. ej. `indice/<nueva-versión>/`), actualizar `manifiesto-indice.json` y la URL.
+## Documentación y gobierno (sin apuro)
 
-## Después del deploy: métricas para el docente
-Es el siguiente bloque de trabajo (ver la propuesta en `workflow/propuesta-analitica.md`):
+| Pendiente | Detalle |
+|---|---|
+| `privacidad.md` | ✅ Actualizado en la rama `correcciones`: el docente ve las conversaciones (DEC-16) y las métricas; uso académico aprobado por privacidad y ética |
+| README | ✅ Actualizado en la rama `correcciones`: `PLUMA_INDICE_URL`, `PLUMA_SERVIDOR`, `SUPABASE_SECRET_KEY` y la sala docente |
+| Proteger `main` en GitHub | Evita commits directos sin PR ni CI (sigue en H-01b) |
+| **H-16**: aprobar el umbral de soporte 0,67 | Decide cuándo Pluma responde «no tengo soporte». Puede hacerlo el docente durante el piloto |
+| **H-17**: revisión humana de las 12 respuestas de `conducta-respuestas.json` | La medición del commit `34b615c` dio 12/12, pero la revisión es humana |
+
+## Siguiente bloque de trabajo: métricas para el docente
+El punto 1 ya no bloquea: hay conversaciones nuevas. Ver la propuesta en `workflow/propuesta-analitica.md`.
+
 1. Guardar en cada turno la política del tutor, el tema deducido de las páginas usadas, el resultado del quiz y el 👍/👎.
 2. Cargar la lista de temas del curso.
 3. Una pestaña *Métricas* en la sala docente: temas, preguntas frecuentes, errores, bloqueos y vacíos del material.
 4. Etiquetado con IA, validado contra el etiquetado de un docente antes de mostrarlo.
+
+## Fechas a recordar
+- **2028-12-03**: vence la URL firmada del índice. Hay que generar una nueva en Supabase y actualizarla en el secreto de GitHub y en Render.
+- **Si cambia el índice**: subir el nuevo `embeddings.json` en otra carpeta del bucket (p. ej. `indice/<nueva-versión>/`), y actualizar `manifiesto-indice.json` y la URL.
 
 ## Notas para trabajar en local
 - **OneDrive**: el proyecto está en OneDrive, que se pelea con la carpeta `.next`. Hoy `chat-ia\.next` es un acceso directo a `%LOCALAPPDATA%\pluma-next-cache`. Para arrancar:
@@ -83,4 +72,8 @@ Es el siguiente bloque de trabajo (ver la propuesta en `workflow/propuesta-anali
   $env:NODE_PATH = "$PWD\node_modules"; npm run dev
   ```
   La solución definitiva es mover el proyecto fuera de OneDrive.
-- **`.env.local`** tiene `PLUMA_SERVIDOR=1` y no tiene `GCP_SA_JSON`: en local, la credencial de Google sale de `gcloud`.
+- **`.env.local`** tiene `PLUMA_SERVIDOR=1` y no tiene `GCP_SA_JSON`: en local, la credencial de Google sale de `gcloud`. Además empieza con una marca invisible (BOM); los scripts que lo lean deben usar `utf-8-sig`.
+- **Docker local**: la imagen se construye con `docker build --build-arg PLUMA_INDICE_URL=... .` y descarga el índice igual que Render.
+
+## Observado, sin corregir
+- **El anonimizador también borra nombres de los ejemplos del manual.** En la sala docente, «José llegó más temprano que lo usual» (p. 90) aparece como «[nombre] llegó…». Pasa porque se anonimiza todo el texto guardado, incluida la respuesta de Pluma. El alumno sí ve el ejemplo completo en su chat. Si molesta, se puede anonimizar solo el texto del alumno.
