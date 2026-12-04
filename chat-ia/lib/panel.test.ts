@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agrupar, armarPanel, consultas, esConsulta, practicas, type FilaPrueba, type FilaTurno } from "./panel";
+import { agrupar, armarPanel, consultas, ejemplosPorTema, esConsulta, filtrarConsultas, practicas, type FilaPrueba, type FilaTurno } from "./panel";
 import { temaDePaginas, temaDeTexto } from "./temas";
 
 const AHORA = new Date("2026-12-03T15:00:00Z");
@@ -139,6 +139,8 @@ describe("armarPanel", () => {
     expect(panel.franjas[2].preguntas).toBe(1);
     expect(panel.semanas).toHaveLength(8);
     expect(panel.semanas.at(-1)).toMatchObject({ inicio: "2026-11-30", preguntas: 2, alumnos: 2 });
+    expect(panel.semanas.at(-1)?.porTema[0]).toMatchObject({ id: "acentuacion", n: 2 });
+    expect(panel.tendencia.find((fila) => fila.id === "acentuacion")?.delta).toBe(2);
   });
 
   it("propone acciones ligadas al tema y a los alumnos", () => {
@@ -215,5 +217,46 @@ describe("tema cuando la respuesta no cita páginas", () => {
       turno("s1", "ana", "assistant", "No puedo.\n\nFuente: ninguna.", "2026-12-01T10:00:05Z", [90]),
     ]);
     expect(consulta.tema.id).toBe("sin-tema");
+  });
+});
+
+describe("casos que el docente filtra", () => {
+  it("separa quien pidió la solución sin intentar de quien ya recibió una pista", () => {
+    const lista = consultas([
+      turno("s1", "ana", "user", "Explícame la solución de la coma", "2026-12-01T10:00:00Z"),
+      { ...turno("s1", "ana", "assistant", "La coma va después del sujeto.", "2026-12-01T10:00:05Z", [81]), politica: "explicar_solucion" },
+      turno("s2", "beto", "user", "No veo la coma", "2026-12-01T11:00:00Z"),
+      { ...turno("s2", "beto", "assistant", "Mira el sujeto.", "2026-12-01T11:00:05Z", [81]), politica: "pista" },
+      turno("s2", "beto", "user", "Sigo sin verla, explícame la solución", "2026-12-01T11:01:00Z"),
+      { ...turno("s2", "beto", "assistant", "Va después del sujeto.", "2026-12-01T11:01:05Z", [81]), politica: "explicar_solucion" },
+    ]);
+    expect(lista.map((c) => c.sinIntentar ?? false)).toEqual([true, false, false]);
+    expect(filtrarConsultas(lista, { senal: "solucion" })).toHaveLength(1);
+  });
+
+  it("filtra pulgar abajo y falta de respaldo, y deja como mucho tres ejemplos por tema", () => {
+    const mala = {
+      ...turno("s1", "ana", "user", "¿Cuándo lleva tilde más?", "2026-12-01T10:00:00Z"),
+      valoracion: -1 as const,
+    };
+    const lista = consultas([
+      mala,
+      turno("s1", "ana", "assistant", "Cuando es cantidad.\n\nFuente: página 14.", "2026-12-01T10:00:05Z", [14]),
+      turno("s2", "beto", "user", "¿Quién ganó el mundial?", "2026-12-01T10:02:00Z"),
+      { ...turno("s2", "beto", "assistant", "No está en el manual.", "2026-12-01T10:02:05Z"), politica: "no_tengo_soporte" },
+    ]);
+    expect(filtrarConsultas(lista, { senal: "pulgar" }).map((c) => c.alumno)).toEqual(["ana"]);
+    expect(filtrarConsultas(lista, { senal: "respaldo" }).map((c) => c.alumno)).toEqual(["beto"]);
+    const repetidas = Array.from({ length: 5 }, (_, i) => ({
+      sesionId: `s${i}`,
+      alumno: `a${i}`,
+      texto: i < 4 ? `¿Cuándo lleva tilde la palabra más ${i}?` : "¿Qué es un adverbio de lugar?",
+      creado: "2026-12-01T10:00:00Z",
+      sinSoporte: false,
+      tema: temaDeTexto(i < 4 ? "tilde" : "adverbio")!,
+    }));
+    const ejemplos = ejemplosPorTema(repetidas, 3);
+    expect(ejemplos.every((grupo) => grupo.ejemplos.length <= 3)).toBe(true);
+    expect(ejemplos.find((grupo) => grupo.tema.id === "acentuacion")?.ejemplos.length).toBeLessThanOrEqual(3);
   });
 });
