@@ -1,0 +1,378 @@
+{
+  "formato": 1,
+  "tema": {
+    "id": "sustantivo",
+    "nombre": "Sustantivo",
+    "desde": 20,
+    "hasta": 24
+  },
+  "casos": [
+    {
+      "principal": {
+        "pregunta": "Escribe el plural de la palabra 'album' y explica detalladamente qué regla de pluralización se aplica según el texto.",
+        "reformulacion": "¿Cómo se forma el plural de 'album' y por qué se le añade esa terminación?",
+        "partes": [
+          {
+            "texto": "El plural correcto es 'álbumes'.",
+            "claves": [
+              "plural",
+              "correct",
+              "albumes"
+            ],
+            "pregunta": "¿Cuál es la forma plural de la palabra propuesta?"
+          },
+          {
+            "texto": "Se agrega '-es' porque termina en consonante.",
+            "claves": [
+              "agrega",
+              "termina",
+              "consona"
+            ],
+            "pregunta": "¿Qué letra final tiene la palabra en singular y qué se le añade por ello?"
+          }
+        ],
+        "hueco": "Si termina en vocal acentuada o en consonante, se agrega ___ al sustantivo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Pensar que se le agrega solo '-s' resultando en 'álbums'.",
+            "claves": [
+              "pensar",
+              "agrega",
+              "solo",
+              "resulta",
+              "albums"
+            ],
+            "repregunta": "Si la palabra termina en la consonante 'm', ¿es correcto solo añadir una 's' según las reglas del texto?"
+          }
+        ],
+        "pista": "Revisa la sección de normativa de número, específicamente la regla para palabras que terminan en consonante.",
+        "opciones": [
+          "Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo.",
+          "Si termina en consonante, se agrega -s al sustantivo.",
+          "Si termina en consonante, el modificador es el encargado de indicar el número."
+        ],
+        "correcta": 0,
+        "idea": "El plural de 'álbum' es 'álbumes' porque, al terminar en consonante, se le debe agregar la terminación '-es' al sustantivo.",
+        "frase": "Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo: israelí > israelíes papel > papeles álbum > álbumes",
+        "pagina": 21,
+        "pasaje": "NORMATIVA DE NÚMERO: pluralización de sustantivos a) Si termina en vocal no acentuada, se agrega -s al sustantivo: casa > casas vidrio > vidrios espíritu > espíritus ferri > ferris b) Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo: israelí > israelíes papel > papeles álbum > álbumes * Excepciones: papás, sofás, cafés, corsés, mamás, tés, pies, chalés, menús c) Las palabras terminadas en -i o -u tónicas tienden a admitir las dos variantes del plural: maní > manís, maníes gurú > gurús, gurúes bisturí > bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra…"
+      },
+      "comprobacion": {
+        "pregunta": "Escribe el plural de la palabra 'papel' y explica la regla aplicada.",
+        "reformulacion": "¿Cómo se pluraliza 'papel' según su terminación?",
+        "partes": [
+          {
+            "texto": "El plural es 'papeles'.",
+            "claves": [
+              "plural",
+              "papeles"
+            ],
+            "pregunta": "¿Cómo se escribe el plural de la palabra?"
+          },
+          {
+            "texto": "Se añade '-es' por terminar en la consonante 'l'.",
+            "claves": [
+              "anade",
+              "termina",
+              "consona"
+            ],
+            "pregunta": "¿Qué regla se aplica a las palabras que terminan en la consonante 'l'?"
+          }
+        ],
+        "hueco": "Al sustantivo terminado en consonante se le agrega ___ para formar su plural.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Creer que se mantiene igual y solo cambia el artículo.",
+            "claves": [
+              "creer",
+              "mantien",
+              "igual",
+              "solo",
+              "cambia",
+              "articul"
+            ],
+            "repregunta": "¿Las palabras que terminan en consonante confían en el artículo para marcar el plural?"
+          }
+        ],
+        "pista": "Fíjate en la consonante final de la palabra y aplica la regla general de consonantes.",
+        "opciones": [
+          "Se agrega -es al sustantivo.",
+          "Se agrega -s al sustantivo.",
+          "No se agrega nada y cambia el artículo."
+        ],
+        "correcta": 0,
+        "idea": "El plural de 'papel' es 'papeles' porque termina en consonante y se le añade '-es'.",
+        "frase": "Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo: israelí > israelíes papel > papeles álbum > álbumes",
+        "pagina": 21,
+        "pasaje": "NORMATIVA DE NÚMERO: pluralización de sustantivos a) Si termina en vocal no acentuada, se agrega -s al sustantivo: casa > casas vidrio > vidrios espíritu > espíritus ferri > ferris b) Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo: israelí > israelíes papel > papeles álbum > álbumes * Excepciones: papás, sofás, cafés, corsés, mamás, tés, pies, chalés, menús c) Las palabras terminadas en -i o -u tónicas tienden a admitir las dos variantes del plural: maní > manís, maníes gurú > gurús, gurúes bisturí > bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "Escribe el plural de la palabra 'caracter' y explica qué fenómeno ocurre con su acentuación al pluralizarla.",
+        "reformulacion": "¿Cómo cambia la sílaba tónica al escribir el plural de 'caracter'?",
+        "partes": [
+          {
+            "texto": "El plural es 'caracteres'.",
+            "claves": [
+              "plural",
+              "caracte"
+            ],
+            "pregunta": "¿Cuál es la forma plural de la palabra?"
+          },
+          {
+            "texto": "Ocurre un desplazamiento acentual.",
+            "claves": [
+              "ocurre",
+              "desplaz",
+              "acentua"
+            ],
+            "pregunta": "¿Qué le sucede al acento de la palabra al pasar al plural?"
+          }
+        ],
+        "hueco": "El acento se desplaza en ciertos plurales (___): régimen > regímenes espécimen > especímenes carácter > caracteres",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir 'carácteres' manteniendo la tilde en la misma sílaba.",
+            "claves": [
+              "escribi",
+              "caracte",
+              "manteni",
+              "tilde",
+              "misma",
+              "silaba"
+            ],
+            "repregunta": "¿La fuerza de voz se mantiene en la misma sílaba 'rac' en el plural?"
+          }
+        ],
+        "pista": "Observa cómo cambia la posición de la sílaba tónica en los ejemplos especiales de la lista.",
+        "opciones": [
+          "El acento se desplaza en ciertos plurales (desplazamiento acentual).",
+          "El acento se mantiene siempre en la misma sílaba.",
+          "Se elimina la sílaba tónica en el plural."
+        ],
+        "correcta": 0,
+        "idea": "El plural de 'carácter' es 'caracteres', donde ocurre un desplazamiento acentual de la sílaba tónica.",
+        "frase": "El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres",
+        "pagina": 21,
+        "pasaje": "…un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencias (conjunto de conocimientos relativos a las ciencias exactas) 17…"
+      },
+      "comprobacion": {
+        "pregunta": "Escribe el plural de la palabra 'regimen' y explica el cambio que sufre su acentuación.",
+        "reformulacion": "¿Cómo se pluraliza 'regimen' y qué pasa con su tilde?",
+        "partes": [
+          {
+            "texto": "El plural es 'regímenes'.",
+            "claves": [
+              "plural",
+              "regimen"
+            ],
+            "pregunta": "¿Cómo se escribe el plural de la palabra?"
+          },
+          {
+            "texto": "El acento se desplaza de la sílaba 'ré' a 'gí'.",
+            "claves": [
+              "acento",
+              "desplaz",
+              "silaba"
+            ],
+            "pregunta": "¿Qué cambio ocurre con la sílaba tónica al pluralizar?"
+          }
+        ],
+        "hueco": "En la palabra régimen, el acento se ___ al formar el plural regímenes.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir 'régimenes' sin desplazar la tilde.",
+            "claves": [
+              "escribi",
+              "regimen",
+              "desplaz",
+              "tilde"
+            ],
+            "repregunta": "¿Es correcto mantener la tilde en la primera sílaba al pronunciar el plural?"
+          }
+        ],
+        "pista": "Compara la posición de la tilde en el singular y en el plural de este caso especial.",
+        "opciones": [
+          "El acento se desplaza en ciertos plurales (desplazamiento acentual).",
+          "El acento nunca cambia de lugar.",
+          "La palabra pierde su acento por completo."
+        ],
+        "correcta": 0,
+        "idea": "El plural de 'régimen' es 'regímenes', presentando un desplazamiento acentual en su sílaba tónica.",
+        "frase": "El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres",
+        "pagina": 21,
+        "pasaje": "…un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencias (conjunto de conocimientos relativos a las ciencias exactas) 17…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "Compara la formación del plural de 'crisis' y 'tos'. Explica por qué una requiere un modificador para indicar el número mientras que la otra añade una terminación.",
+        "reformulacion": "¿Por qué 'crisis' no cambia su forma en plural pero 'tos' sí se convierte en 'toses'?",
+        "partes": [
+          {
+            "texto": "Para 'crisis' el modificador indica el número por tener la última sílaba inacentuada terminada en -s.",
+            "claves": [
+              "crisis",
+              "modific",
+              "numero",
+              "tener",
+              "ultima",
+              "silaba"
+            ],
+            "pregunta": "¿Qué elemento indica el número en 'crisis' y por qué?"
+          },
+          {
+            "texto": "Para 'tos' el plural se forma con '-es' por ser un monosílabo terminado en -s.",
+            "claves": [
+              "plural",
+              "forma",
+              "monosil",
+              "termina"
+            ],
+            "pregunta": "¿Cómo se forma el plural de 'tos' y debido a qué característica de la palabra?"
+          }
+        ],
+        "hueco": "Cuando la última sílaba del sustantivo es ___ y termina en -x o -s, es el modificador el encargado de indicar el número.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Creer que el plural de 'tos' es 'los tos' o que 'crisis' se pluraliza como 'crisises'.",
+            "claves": [
+              "creer",
+              "plural",
+              "crisis",
+              "plurali",
+              "crisise"
+            ],
+            "repregunta": "¿Es correcto decir 'los tos' o añadir '-es' a una palabra con última sílaba inacentuada?"
+          }
+        ],
+        "pista": "Analiza la acentuación de la última sílaba de cada palabra y si son monosílabas o no.",
+        "opciones": [
+          "Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador el encargado de indicar el número.",
+          "Cuando la última sílaba del sustantivo es acentuada y termina en -x o -s, es el modificador el encargado de indicar el número.",
+          "Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, se agrega -es al sustantivo."
+        ],
+        "correcta": 0,
+        "idea": "El plural de 'crisis' se indica con el modificador porque su última sílaba es inacentuada y termina en -s, mientras que 'tos' es un monosílabo terminado en -s y forma su plural con '-es'.",
+        "frase": "Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes",
+        "pagina": 21,
+        "pasaje": "…s papel > papeles álbum > álbumes * Excepciones: papás, sofás, cafés, corsés, mamás, tés, pies, chalés, menús c) Las palabras terminadas en -i o -u tónicas tienden a admitir las dos variantes del plural: maní > manís, maníes gurú > gurús, gurúes bisturí > bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en cier…"
+      },
+      "comprobacion": {
+        "pregunta": "Compara la formación del plural de 'torax' y 'box'. Explica la diferencia en sus reglas de pluralización.",
+        "reformulacion": "¿Por qué 'torax' no cambia de forma en plural pero 'box' se convierte en 'boxes'?",
+        "partes": [
+          {
+            "texto": "El plural de 'tórax' se indica con el modificador.",
+            "claves": [
+              "plural",
+              "torax",
+              "modific"
+            ],
+            "pregunta": "¿Cómo sabemos si 'tórax' está en plural?"
+          },
+          {
+            "texto": "El plural de 'box' es 'boxes' porque es un monosílabo terminado en -x.",
+            "claves": [
+              "plural",
+              "boxes",
+              "monosil",
+              "termina"
+            ],
+            "pregunta": "¿Cuál es el plural de 'box' y por qué se forma así?"
+          }
+        ],
+        "hueco": "En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Decir 'los box' o escribir 'tóraxes'.",
+            "claves": [
+              "decir",
+              "escribi",
+              "toraxes"
+            ],
+            "repregunta": "¿Es correcto aplicar la terminación '-es' a una palabra llana terminada en -x como 'tórax'?"
+          }
+        ],
+        "pista": "Observa el número de sílabas de 'box' y la acentuación de la última sílaba de 'tórax'.",
+        "opciones": [
+          "En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es.",
+          "En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -s.",
+          "En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el modificador indica el número."
+        ],
+        "correcta": 0,
+        "idea": "El plural de 'tórax' se señala mediante el modificador porque su última sílaba es inacentuada y termina en -x, mientras que 'box' es un monosílabo terminado en -x y añade '-es'.",
+        "frase": "En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes",
+        "pagina": 21,
+        "pasaje": "…> bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencia…"
+      }
+    }
+  ],
+  "cierre": {
+    "pregunta": "Explica con tus propias palabras qué es un sustantivo y por qué se dice que es un concepto independiente. Luego, propón un ejemplo propio que no aparezca en el texto.",
+    "reformulacion": "¿Qué define a un sustantivo y qué significa su independencia gramatical?",
+    "partes": [
+      {
+        "texto": "Designa objetos materiales e ideales de la realidad.",
+        "claves": [
+          "designa",
+          "objetos",
+          "materia",
+          "ideales",
+          "realida"
+        ],
+        "pregunta": "¿Qué tipo de elementos de la realidad designa el sustantivo?"
+      },
+      {
+        "texto": "Es independiente porque no modifica a otra categoría gramatical.",
+        "claves": [
+          "indepen",
+          "modific",
+          "otra",
+          "categor",
+          "gramati"
+        ],
+        "pregunta": "¿En qué consiste la independencia del sustantivo frente a otras palabras?"
+      }
+    ],
+    "hueco": "Su independencia reside en que no ___ a otra categoría gramatical.",
+    "errores": [
+      {
+        "id": "e1",
+        "texto": "Confundirlo con el adjetivo pensando que puede modificar a un verbo o a otro sustantivo directamente.",
+        "claves": [
+          "confund",
+          "adjetiv",
+          "pensand",
+          "modific",
+          "verbo",
+          "otro"
+        ],
+        "repregunta": "¿El sustantivo tiene como función principal modificar a otra palabra en la oración?"
+      }
+    ],
+    "pista": "Busca en la definición de Amado Alonso la explicación sobre la relación del sustantivo con otras categorías gramaticales.",
+    "opciones": [
+      "Su independencia reside en que no modifica a otra categoría gramatical.",
+      "Su independencia reside en que siempre modifica a un adjetivo.",
+      "Su independencia reside en que depende de un verbo para existir."
+    ],
+    "correcta": 0,
+    "idea": "El sustantivo designa objetos materiales e ideales de la realidad de forma independiente porque no modifica a otra categoría gramatical.",
+    "frase": "Su independencia reside en que no modifica a otra categoría gramatical.",
+    "pagina": 20,
+    "pasaje": "SUSTANTIVO I. DEFINICIÓN De acuerdo con Amado Alonso, «el sustantivo es una palabra con la que se designan los objetos materiales e ideales de la realidad pensándolos con conceptos independientes»1. Su independencia reside en que no modifica a otra categoría gramatical. carro Perú libertad II. CLASES 1) Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades. Refieren modos de ser. Dicen qué es el objeto. árbol mesa vaca 2) Sustantivos (o nombres) propios. Designan los objetos sin aludir a sus cualidades. No refieren modos de ser. Nombran el objeto diciendo cómo se llama individualmente. Pedro Universidad del Pacífico Bimbo El Comercio III. ACCIDENTES GRAMATICALES Los sustantivos presentan accidentes gramaticales de género (masculino y femenino), y número (singular y plural). perro precaución lápices ideas masculino femenino masculino femenino singular singular plural plural…"
+  },
+  "revision": {
+    "estado": "borrador",
+    "generado": "2026-12-03",
+    "modelo": "gemini-3.5-flash"
+  }
+}

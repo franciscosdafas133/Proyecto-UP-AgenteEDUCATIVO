@@ -1,0 +1,357 @@
+{
+  "formato": 1,
+  "tema": {
+    "id": "letras",
+    "nombre": "Ortografía de letras (b/v, c/s/z, g/j)",
+    "desde": 127,
+    "hasta": 130
+  },
+  "casos": [
+    {
+      "principal": {
+        "pregunta": "En la oración «Como él tu_o que irse, yo debo esperar que el agua hier_a», escribe correctamente las palabras incompletas y justifica tu elección basándote en su significado.",
+        "reformulacion": "¿Cómo se escriben las palabras «tu_o» y «hier_a» en esa oración y por qué?",
+        "partes": [
+          {
+            "texto": "«tuvo» con v por ser una conjugación del verbo tener.",
+            "claves": [
+              "tuvo",
+              "conjuga",
+              "verbo",
+              "tener"
+            ],
+            "pregunta": "¿De qué verbo proviene la primera palabra incompleta?"
+          },
+          {
+            "texto": "«hierva» con v por ser una conjugación del verbo hervir.",
+            "claves": [
+              "hierva",
+              "conjuga",
+              "verbo",
+              "hervir"
+            ],
+            "pregunta": "¿De qué verbo proviene la segunda palabra incompleta?"
+          }
+        ],
+        "hueco": "Se escribe «___» con v por ser una conjugación del verbo tener.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Confundir «tuvo» con el objeto cilíndrico «tubo».",
+            "claves": [
+              "confund",
+              "tuvo",
+              "objeto",
+              "cilindr",
+              "tubo"
+            ],
+            "repregunta": "¿La oración se refiere a una pieza hueca por donde pasa agua o a la acción de tener que marcharse?"
+          }
+        ],
+        "pista": "Piensa si las palabras se refieren a acciones (verbos) o a objetos y plantas (sustantivos).",
+        "opciones": [
+          "tuvo y hierva, porque son formas de los verbos tener y hervir.",
+          "tubo y hierba, porque se refieren a un conducto y a las plantas del suelo.",
+          "tuvo y hierba, porque el verbo tener lleva v pero las plantas siempre llevan b."
+        ],
+        "correcta": 0,
+        "idea": "Se escribe «tuvo» con v porque proviene del verbo tener, y «hierva» con v porque proviene del verbo hervir, a diferencia del objeto «tubo» y la planta «hierba».",
+        "frase": "Como él tubo / tuvo que irse, yo debo esperar que el agua hierba / hierva.",
+        "pagina": 127,
+        "pasaje": "…ualmente un duun_irato. II. Palabras homófonas. Señale la palabra de ortografía conveniente a su significado. 1. El pueblo se rebeló / reveló luego de escuchar la denuncia poética del famoso bate / vate. 2. El análisis del mango del bate / vate ensangrentado rebeló / reveló quién era el asesino. 3. Como él tubo / tuvo que irse, yo debo esperar que el agua hierba / hierva. 4. Los gasfiteros habían instalado el tubo / tuvo de agua por debajo de la hierba / hierva. 5. El joven botó / votó la basura de la casa en esa basta / vasta explanada del barrio. 6. Mucha gente botará / votará por esa candidata de basta / vasta actitud y modales. 7. Tengo que afeitarme los bellos / vellos de las piernas para verme más bello / vello. 8.…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «Los gasfiteros habían instalado el tu_o de agua por debajo de la hier_a», escribe correctamente las palabras incompletas y justifica tu respuesta.",
+        "reformulacion": "¿Cómo se deben escribir «tu_o» y «hier_a» en este contexto y por qué?",
+        "partes": [
+          {
+            "texto": "«tubo» con b por ser el sustantivo que designa una pieza cilíndrica hueca.",
+            "claves": [
+              "tubo",
+              "sustant",
+              "designa",
+              "pieza",
+              "cilindr",
+              "hueca"
+            ],
+            "pregunta": "¿Qué significa la palabra que se refiere al objeto que instalan los gasfiteros?"
+          }
+        ],
+        "hueco": "El conducto cilíndrico de agua se escribe «___».",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir «tuvo» con v pensando en el verbo tener.",
+            "claves": [
+              "escribi",
+              "tuvo",
+              "pensand",
+              "verbo",
+              "tener"
+            ],
+            "repregunta": "¿Los gasfiteros instalaron una acción del verbo tener o un objeto físico?"
+          }
+        ],
+        "pista": "Identifica si en este caso nos referimos a los objetos físicos o a las acciones verbales.",
+        "opciones": [
+          "tubo y hierba, porque se refieren al objeto cilíndrico y a la planta respectivamente.",
+          "tuvo y hierva, porque se refieren a la acción de tener y al agua hirviendo.",
+          "tubo y hierva, porque el objeto lleva b pero la planta se escribe con v."
+        ],
+        "correcta": 0,
+        "idea": "Se escribe «tubo» con b porque se refiere al conducto cilíndrico, y «hierba» con b porque se refiere a la planta o césped.",
+        "frase": "Los gasfiteros habían instalado el tubo / tuvo de agua por debajo de la hierba / hierva.",
+        "pagina": 127,
+        "pasaje": "…a conveniente a su significado. 1. El pueblo se rebeló / reveló luego de escuchar la denuncia poética del famoso bate / vate. 2. El análisis del mango del bate / vate ensangrentado rebeló / reveló quién era el asesino. 3. Como él tubo / tuvo que irse, yo debo esperar que el agua hierba / hierva. 4. Los gasfiteros habían instalado el tubo / tuvo de agua por debajo de la hierba / hierva. 5. El joven botó / votó la basura de la casa en esa basta / vasta explanada del barrio. 6. Mucha gente botará / votará por esa candidata de basta / vasta actitud y modales. 7. Tengo que afeitarme los bellos / vellos de las piernas para verme más bello / vello. 8.…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración «Es con_iente de que siempre con_iente demasiado a sus hijos», escribe correctamente las palabras incompletas y explica la diferencia ortográfica entre ambas.",
+        "reformulacion": "¿Cómo se diferencian ortográficamente las dos palabras que suenan igual en esa oración?",
+        "partes": [
+          {
+            "texto": "«consciente» con sc para referirse a tener conciencia o conocimiento.",
+            "claves": [
+              "conscie",
+              "referir",
+              "tener",
+              "concien",
+              "conocim"
+            ],
+            "pregunta": "¿Qué palabra expresa que alguien se da cuenta o tiene conocimiento de algo?"
+          },
+          {
+            "texto": "«consiente» con s por ser del verbo consentir (mimar o permitir).",
+            "claves": [
+              "consien",
+              "verbo",
+              "consent",
+              "mimar",
+              "permiti"
+            ],
+            "pregunta": "¿Qué palabra expresa la acción de mimar o permitir demasiado a los hijos?"
+          }
+        ],
+        "hueco": "El adjetivo que significa tener conocimiento se escribe «___».",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir ambas palabras exactamente igual como «consiente» con s.",
+            "claves": [
+              "escribi",
+              "ambas",
+              "exactam",
+              "igual",
+              "consien"
+            ],
+            "repregunta": "¿Tienen el mismo significado el tener conocimiento de algo y el acto de mimar a alguien?"
+          }
+        ],
+        "pista": "Una de las palabras se relaciona con \"conciencia\" y la otra con \"consentir\".",
+        "opciones": [
+          "consciente (con sc) para el conocimiento, y consiente (con s) para el verbo consentir.",
+          "consiente (con s) para el conocimiento, y consciente (con sc) para el verbo consentir.",
+          "ambas se escriben consciente (con sc) porque comparten la misma raíz etimológica."
+        ],
+        "correcta": 0,
+        "idea": "La primera palabra se escribe «consciente» (con sc) porque significa tener conocimiento, mientras que la segunda se escribe «consiente» (con s) porque proviene del verbo consentir.",
+        "frase": "Es consiente / consciente de que siempre consiente / consciente demasiado a sus hijos.",
+        "pagina": 128,
+        "pasaje": "¿Has / Haz / As buscado esta ves / vez fósiles en aquella sima / cima profunda? 6. Has / Haz / As un análisis espectral de ese extraño has / haz / as de luz. 7. Roberto era un has / haz / as en el arte de serrar / cerrar troncos de árboles. 8. Abrasó / Abrazó a su amante tras serrar / cerrar la puerta con sumo / zumo cuidado. 9. El fuego abrasaba / abrazaba el cuarto donde se almacena el sumo / zumo de frutas. 10. Es consiente / consciente de que siempre consiente / consciente demasiado a sus hijos. 124"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «La idio_incra_ia del jue_ de turno su_itó una senten_ia menor contra el acu_ado», escribe correctamente las palabras incompletas y justifica su ortografía.",
+        "reformulacion": "¿Cómo se completan las palabras con c, s o z en esa oración y por qué?",
+        "partes": [
+          {
+            "texto": "«idiosincrasia» se escribe con s en ambas sílabas dudosas.",
+            "claves": [
+              "idiosin",
+              "escribe",
+              "ambas",
+              "silabas",
+              "dudosas"
+            ],
+            "pregunta": "¿Cómo se escribe la palabra que refiere al temperamento particular de un individuo?"
+          }
+        ],
+        "hueco": "La palabra «___» se escribe con s en sus dos sílabas dudosas.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir «idiosincrasia» terminada en \"cia\" o con c.",
+            "claves": [
+              "escribi",
+              "idiosin",
+              "termina"
+            ],
+            "repregunta": "¿La terminación de esa palabra de temperamento particular lleva c o s?"
+          }
+        ],
+        "pista": "Presta atención a la terminación de la palabra que describe el temperamento o carácter particular.",
+        "opciones": [
+          "idiosincrasia (con s), juez (con z), suscitó (con s-c), sentencia (con c) y acusado (con s).",
+          "idiosincracia (con c), juezo (con z), suscitó (con c-c), sentensia (con s) y acuzado (con z).",
+          "idiosincrasia (con s), jues (con s), suzcitó (con z-c), sentencia (con c) y acusado (con s)."
+        ],
+        "correcta": 0,
+        "idea": "Se escribe «idiosincrasia» con s, «juez» con z, «suscitó» con s y c, «sentencia» con c, y «acusado» con s, siguiendo las reglas de escritura de estas palabras.",
+        "frase": "La idio_incra_ia del jue_ de turno su_itó una senten_ia menor contra el acu_ado.",
+        "pagina": 128,
+        "pasaje": "…u_ifi_ión de Jesús a travé_ de esa e_ena. 7. Su adi_ión descontrolada oca_ionaba mucha tri_te_a y era una atra_ión para la prensa. 8. Mantener un ra_go serio y refle_ivo es ne_e_ario para actuar con destre_a. 9. Durante la tran_i_ión, es e_en_ial evitar tomar de_i_iones no_ivas para los jue_es. 10. La idio_incra_ia del jue_ de turno su_itó una senten_ia menor contra el acu_ado. 11. Aunque su_into, su e_elente relato de fi_ión cumplió con las e_pectativas del público. II. Palabras homófonas. Señale la palabra de ortografía conveniente a su significado. 1. Debes coser / cocer poco la carne de res, pero asar / azar / azahar más el pollo. 2. Mi madre cosió / coció primero el vestido azul de Ana por asar / azar / azahar. 3. Échale a su tasa / taza de boldo agua de asar / azar / azahar para que se calme. 4. Como ves / vez, la tasa / taza de desempleo ha llegado a su sima / cima más alta. 5.…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración «Aunque había sido te_ida con seda de manera homo_énea, la blusa cru_ía con el roce», escribe correctamente las palabras incompletas y justifica el uso de g o j.",
+        "reformulacion": "¿Qué letras (g o j) deben completar las palabras «te_ida», «homo_énea» y «cru_ía» y por qué?",
+        "partes": [
+          {
+            "texto": "«tejida» y «crujía» con j porque los verbos tejer y crujir se escriben con j.",
+            "claves": [
+              "tejida",
+              "crujia",
+              "verbos",
+              "tejer",
+              "crujir",
+              "escribe"
+            ],
+            "pregunta": "¿Cómo se escriben las formas de los verbos tejer y crujir?"
+          },
+          {
+            "texto": "«homogénea» con g.",
+            "claves": [
+              "homogen"
+            ],
+            "pregunta": "¿Qué consonante lleva la palabra que significa de características iguales o uniformes?"
+          }
+        ],
+        "hueco": "Las formas derivadas de tejer y crujir se escriben con «___».",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir «crujía» con g por analogía con otros verbos terminados en -ger o -gir.",
+            "claves": [
+              "escribi",
+              "crujia",
+              "analogi",
+              "otros",
+              "verbos",
+              "termina"
+            ],
+            "repregunta": "¿El verbo del que proviene el sonido de la blusa es una excepción a la regla de los verbos en -ger/-gir?"
+          }
+        ],
+        "pista": "Recuerda cuáles son las excepciones de los verbos terminados en -ger y -gir.",
+        "opciones": [
+          "tejida (con j), homogénea (con g) y crujía (con j), porque tejer y crujir se escriben con j.",
+          "tegida (con g), homogénea (con g) y crugía (con g), porque todos los verbos similares llevan g.",
+          "tejida (con j), homojénea (con j) y crujía (con j), porque todas llevan j."
+        ],
+        "correcta": 0,
+        "idea": "Se escribe «tejida» con j por provenir de tejer, «homogénea» con g por su raíz, y «crujía» con j porque proviene del verbo crujir.",
+        "frase": "Aunque había sido te_ida con seda de manera homo_énea, la blusa cru_ía con el roce.",
+        "pagina": 129,
+        "pasaje": "ORTOGRAFÍA II G/J I. Corrección. Añada g o j a las palabras incompletas de las siguientes oraciones. 1. Aunque había sido te_ida con seda de manera homo_énea, la blusa cru_ía con el roce. 2. Siempre hay olea_e en esa re_ión costera, por lo que me a_ito cuando eli_o nadar ahí. 3. Los már_enes de la propiedad, la del gara_e rojo, han estado muchos años en liti_io. 4. Nos pareció indignante que el _endarme se burlara del co_eo del viejo relo_ero. 5. El cónyu_e advirtió inmediatamente el carácter paradó_ico de su _élida actitud. 6. Dirí_ete a la a_encia de vi_ilancia para reco_er ese documento de lectura restrin_ida. 7. En esa época, la le_islación era muy exi_ente con los acusados de espiona_e. 8. Recurrió a la demago_ia en su discurso y fin_ió tener in_erencia en el sector. 9. Es le_ítimo que los _eógrafos apliquen cálculos _eométricos en sus investigaciones. 10. La apolo_ía buscaba prote_…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «El cónyu_e advirtió inmediatamente el carácter paradó_ico de su _élida actitud», escribe correctamente las palabras incompletas y justifica el uso de g o j.",
+        "reformulacion": "¿Cómo se completan las palabras «cónyu_e», «paradó_ico» y «_élida» con g o j?",
+        "partes": [
+          {
+            "texto": "«cónyuge» con g y «gélida» con g.",
+            "claves": [
+              "conyuge",
+              "gelida"
+            ],
+            "pregunta": "¿Qué consonante llevan las palabras que significan consorte y muy fría?"
+          },
+          {
+            "texto": "«paradójico» con j porque deriva de paradoja.",
+            "claves": [
+              "paradoj",
+              "deriva",
+              "paradoj"
+            ],
+            "pregunta": "¿Qué consonante lleva la palabra que deriva de paradoja?"
+          }
+        ],
+        "hueco": "El término derivado de paradoja se escribe con «___».",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir «cónyuge» con j («cónyuje») o «paradójico» con g («paradógico»).",
+            "claves": [
+              "escribi",
+              "conyuge",
+              "conyuje",
+              "paradoj",
+              "paradog"
+            ],
+            "repregunta": "¿La palabra que deriva de paradoja mantiene la j o cambia a g? ¿Y el término para el esposo o esposa lleva g o j?"
+          }
+        ],
+        "pista": "Piensa en la palabra base \"paradoja\" para deducir la de su derivado, y ten cuidado con la escritura de \"consorte\".",
+        "opciones": [
+          "cónyuge (con g), paradójico (con j) y gélida (con g).",
+          "cónyuje (con j), paradógico (con g) y gélida (con g).",
+          "cónyuge (con g), paradógico (con g) y jélida (con j)."
+        ],
+        "correcta": 0,
+        "idea": "Se escribe «cónyuge» con g, «paradójico» con j (derivado de paradoja), y «gélida» con g.",
+        "frase": "El cónyu_e advirtió inmediatamente el carácter paradó_ico de su _élida actitud.",
+        "pagina": 129,
+        "pasaje": "…o_énea, la blusa cru_ía con el roce. 2. Siempre hay olea_e en esa re_ión costera, por lo que me a_ito cuando eli_o nadar ahí. 3. Los már_enes de la propiedad, la del gara_e rojo, han estado muchos años en liti_io. 4. Nos pareció indignante que el _endarme se burlara del co_eo del viejo relo_ero. 5. El cónyu_e advirtió inmediatamente el carácter paradó_ico de su _élida actitud. 6. Dirí_ete a la a_encia de vi_ilancia para reco_er ese documento de lectura restrin_ida. 7. En esa época, la le_islación era muy exi_ente con los acusados de espiona_e. 8. Recurrió a la demago_ia en su discurso y fin_ió tener in_erencia en el sector. 9. Es le_ítimo que los _eógrafos apliquen cálculos _eométricos en sus investigaciones. 10. La apolo_ía buscaba prote_er la reputación del ena_enado filósofo here_e. H/-/Y I. Corrección. Añada h o y a las palabras de las siguientes oraciones de ser necesario. 1. Aquell…"
+      }
+    }
+  ],
+  "cierre": {
+    "pregunta": "Explica con tus propias palabras la diferencia ortográfica entre palabras homófonas que contienen b/v o c/s/z según lo aprendido en los pasajes, y propón un ejemplo original de cada una.",
+    "reformulacion": "¿Cómo distingues al escribir las palabras que suenan igual pero tienen distinta letra, y qué ejemplos inventarías?",
+    "partes": [
+      {
+        "texto": "Distinguir según el significado y la categoría gramatical (verbo o sustantivo).",
+        "claves": [
+          "disting",
+          "signifi",
+          "categor",
+          "gramati",
+          "verbo",
+          "sustant"
+        ],
+        "pregunta": "¿En qué debemos fijarnos para decidir la ortografía de palabras que suenan igual?"
+      }
+    ],
+    "hueco": "Las palabras ___ se pronuncian igual pero se escriben de forma distinta según su significado.",
+    "errores": [
+      {
+        "id": "e1",
+        "texto": "Pensar que se escriben igual porque suenan igual.",
+        "claves": [
+          "pensar",
+          "escribe",
+          "igual",
+          "suenan"
+        ],
+        "repregunta": "¿Tienen el mismo significado palabras como «tubo» y «tuvo»?"
+      }
+    ],
+    "pista": "Piensa en cómo el significado de la oración determina si usas una letra u otra.",
+    "opciones": [
+      "Se distinguen por su significado y origen gramatical, como tubo (objeto) y tuvo (verbo).",
+      "Se escriben siempre igual porque el contexto aclara el significado sin cambiar las letras.",
+      "Se distinguen únicamente por la entonación y la posición de la tilde en la oración."
+    ],
+    "correcta": 0,
+    "idea": "Las palabras homófonas se distinguen en su escritura (b/v, c/s/z) según su significado y origen verbal o nominal, como ocurre con tubo/tuvo o tasa/taza.",
+    "frase": "El pueblo se rebeló / reveló luego de escuchar la denuncia poética del famoso bate / vate.",
+    "pagina": 127,
+    "pasaje": "…desinhi_ido, cuya coartada era _erosímil. 8. A diferencia del _er_o, el ad_er_io es una categoría gramatical in_aria_le. 9. Al ser entre_istado en tele_isión, ad_irtió que formaría e_entualmente un duun_irato. II. Palabras homófonas. Señale la palabra de ortografía conveniente a su significado. 1. El pueblo se rebeló / reveló luego de escuchar la denuncia poética del famoso bate / vate. 2. El análisis del mango del bate / vate ensangrentado rebeló / reveló quién era el asesino. 3. Como él tubo / tuvo que irse, yo debo esperar que el agua hierba / hierva. 4. Los gasfiteros habían instalado el tubo / tuvo de agua por debajo de la hierba / hierva. 5. El joven botó / votó la basura de la casa en esa basta / vasta explanada del barrio. 6. Mucha gente botará / votará por esa candidata de basta / vasta actitud y modales. 7. Tengo que afeitarme los bellos / vellos de las piernas para verme más…"
+  },
+  "revision": {
+    "estado": "borrador",
+    "generado": "2026-12-03",
+    "modelo": "gemini-3.5-flash"
+  }
+}

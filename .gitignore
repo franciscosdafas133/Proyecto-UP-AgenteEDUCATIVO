@@ -42,3 +42,6 @@ workflow/arquitectura/adaptacion-espanol/hipporag/outputs/**
 !workflow/arquitectura/adaptacion-espanol/hipporag/outputs/.gitkeep
 workflow/arquitectura/adaptacion-espanol/hipporag/reproduce/dataset/**
 !workflow/arquitectura/adaptacion-espanol/hipporag/reproduce/dataset/.gitkeep
+
+# Exámenes pasados: solo sirven de molde para el simulacro; no se versionan.
+workflow/arquitectura/material/examenes/

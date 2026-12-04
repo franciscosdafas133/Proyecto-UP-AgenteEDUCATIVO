@@ -1,26 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { leerConversaciones } from "@/lib/conversaciones";
+import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
-import Ejercicios from "./practicas/Ejercicios";
+import Practica, { SelectorTema } from "./Practica";
 import { MenuIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
 import "./pluma.css";
-
-const MODOS = [
-  { id: "chat", titulo: "Chat", descripcion: "Resuelve una duda" },
-  { id: "preguntas", titulo: "Método socrático", descripcion: "Razona con preguntas" },
-  { id: "mapa", titulo: "Mapa mental", descripcion: "Conecta ideas" },
-] as const;
-
-type Modo = (typeof MODOS)[number]["id"];
-
-function modoDeURL(): Modo {
-  return MODOS.find(({ id }) => window.location.hash === "#" + id)?.id ?? "chat";
-}
 
 const STORAGE_KEY = "chat-ia:conversations";
 const SIN_MENSAJES: Message[] = [];
@@ -32,8 +21,13 @@ const SUGGESTIONS = [
   "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
 ];
 
+// «Practiquemos el sujeto paso a paso» abre la práctica guiada en vez del chat.
+function pidePasoAPaso(texto: string): Tema | undefined {
+  return /\bpaso a paso\b/i.test(texto) ? temaDeTexto(texto) : undefined;
+}
+
 export default function Chat({ usuarioId }: { usuarioId: string }) {
-  const [modo, setModo] = useState<Modo>("chat");
+  const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState("");
@@ -48,39 +42,6 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const chatHeading = useRef<HTMLHeadingElement>(null);
-  const practicaHeading = useRef<HTMLHeadingElement>(null);
-  const scrollPracticas = useRef<HTMLDivElement>(null);
-  const enfocarVista = useRef(false);
-
-  useEffect(() => {
-    const sincronizarModo = () => {
-      setModo(modoDeURL());
-      setSidebarOpen(false);
-    };
-    sincronizarModo();
-    window.addEventListener("hashchange", sincronizarModo);
-    window.addEventListener("popstate", sincronizarModo);
-    return () => {
-      window.removeEventListener("hashchange", sincronizarModo);
-      window.removeEventListener("popstate", sincronizarModo);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (modo !== "chat" && scrollPracticas.current) scrollPracticas.current.scrollTop = 0;
-    if (!enfocarVista.current) return;
-    enfocarVista.current = false;
-    (modo === "chat" ? chatHeading.current : practicaHeading.current)?.focus({ preventScroll: true });
-  }, [modo]);
-
-  const elegirModo = useCallback((siguiente: Modo) => {
-    if (modoDeURL() === siguiente) return;
-    window.history.pushState(null, "", "#" + siguiente);
-    enfocarVista.current = true;
-    setSidebarOpen(false);
-    setModo(siguiente);
-  }, []);
-  const abrirMapa = useCallback(() => elegirModo("mapa"), [elegirModo]);
 
   const storageKey = `${STORAGE_KEY}:${usuarioId}`;
 
@@ -113,8 +74,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
-    if (modo === "chat" && stickToBottom.current) bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, modo]);
+    if (stickToBottom.current) bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -208,6 +169,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const send = (text: string, nueva = false) => {
+    const guiada = pidePasoAPaso(text);
+    if (guiada) {
+      setPractica(guiada);
+      return;
+    }
     const userMsg: Message = { id: uid(), role: "user", content: text, createdAt: Date.now() };
     let convId = activeId;
     let history: Message[];
@@ -243,6 +209,16 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     // send cambia en cada render; esto corre una sola vez al cargar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
+
+  /* «Paso a paso» desde Tu repaso: /?practicar=<tema> abre la práctica guiada. */
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const tema = temaPorId(url.searchParams.get("practicar"));
+    if (!url.searchParams.has("practicar")) return;
+    url.searchParams.delete("practicar");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    if (tema && tema.id !== SIN_TEMA.id) setPractica(tema);
+  }, []);
 
   const regenerate = () => {
     if (!active) return;
@@ -306,21 +282,18 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const isStreaming = streamingId !== null;
-  const abrirVista = (event: MouseEvent<HTMLAnchorElement>, siguiente: Modo) => {
-    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    elegirModo(siguiente);
-  };
 
   return (
-    <div className="pluma-shell" data-modo={modo}>
+    <div className="pluma-shell">
       <header className="pluma-header">
         <div className="pluma-header-content">
-          <a href="#chat" className="pluma-brand" onClick={(event) => abrirVista(event, "chat")}>
+          <a href="#chat" className="pluma-brand">
             <span className="pluma-brand-icon"><SparkIcon className="h-5 w-5" /></span>
             <span>Pluma Académica<small>Tutor de Nivelación en Lenguaje</small></span>
           </a>
           <div className="pluma-header-actions">
+            <button type="button" className="pluma-exit" onClick={() => { stop(); setPractica("elegir"); }}
+              title="Practica un tema con preguntas guiadas">Practicar</button>
             <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>
             <button type="button" className="pluma-icon-button" onClick={toggleTheme}
               aria-label={dark ? "Activar modo claro" : "Activar modo oscuro"}
@@ -336,21 +309,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         </div>
       </header>
 
-      <nav aria-label="Formas de estudiar" className="pluma-nav">
-        <div className="pluma-nav-items">
-          {MODOS.map((opcion) => (
-            <a key={opcion.id} href={"#" + opcion.id}
-              aria-current={modo === opcion.id ? "location" : undefined}
-              onClick={(event) => abrirVista(event, opcion.id)}>
-              <span>{opcion.titulo}</span>
-              <small>{opcion.descripcion}</small>
-            </a>
-          ))}
-        </div>
-      </nav>
-
       <main className="pluma-main">
-        <section id="chat" className="pluma-panel pluma-chat-panel" hidden={modo !== "chat"} aria-labelledby="chat-title">
+        <section id="chat" className="pluma-panel pluma-chat-panel" aria-labelledby="chat-title">
           <Sidebar
             conversations={conversations}
             activeId={activeId}
@@ -365,6 +325,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             onClose={() => setSidebarOpen(false)}
           />
 
+          {practica ? (
+            <div className="pluma-chat-inner">
+              <div className="scroll-thin pluma-chat-scroll">
+                {practica === "elegir" ? (
+                  <SelectorTema onElegir={setPractica} onCerrar={() => setPractica(null)} />
+                ) : (
+                  <Practica key={practica.id} tema={practica} onSalir={() => setPractica(null)} onOtro={() => setPractica("elegir")} />
+                )}
+              </div>
+            </div>
+          ) : (
           <div className="pluma-chat-inner">
             <div className="pluma-chat-toolbar">
               <button type="button" onClick={() => setSidebarOpen(true)}
@@ -378,7 +349,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
             <div ref={scrollRef} onScroll={onScroll} className="scroll-thin pluma-chat-scroll">
               {messages.length === 0 ? (
-                <EmptyState onPick={send} />
+                <EmptyState onPick={send} onPracticar={() => setPractica("elegir")} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
                   {messages.map((m, i) => {
@@ -396,6 +367,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                       />
                     );
                   })}
+                  {!isStreaming && <Oferta messages={messages} onPracticar={setPractica} />}
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
@@ -407,29 +379,36 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               )}
             </div>
 
-            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible={modo === "chat"} />
+            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
+          )}
         </section>
 
-        <div className="pluma-panel scroll-thin pluma-practice-scroll" hidden={modo === "chat"} ref={scrollPracticas}>
-          <div className="pluma-practice-content">
-            <header className="pluma-practice-heading">
-              <p className="pluma-practice-kicker">Práctica de demostración · Biología</p>
-              <h1 ref={practicaHeading} tabIndex={-1}>
-                {modo === "mapa" ? "Mapa mental" : "Método socrático"}
-              </h1>
-              <p>¿Qué es la fotosíntesis?</p>
-            </header>
-            <Ejercicios onMapa={abrirMapa} />
-          </div>
-        </div>
       </main>
     </div>
   );
 }
 
-function EmptyState({ onPick }: { onPick: (t: string) => void }) {
+// Tras una explicación, Pluma ofrece practicar el tema paso a paso (sin tocar el prompt).
+function Oferta({ messages, onPracticar }: { messages: Message[]; onPracticar: (tema: Tema) => void }) {
+  const ultima = messages.at(-1);
+  if (ultima?.role !== "assistant" || !ultima.content || ultima.interrumpido) return null;
+  const pregunta = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  if (/\b(quiz|cuestionario|examen|prueba)\b/i.test(pregunta) || /^Pregunta \d+ de \d+/m.test(ultima.content)) return null;
+  const tema = temaDeTexto(pregunta);
+  if (!tema) return null;
+  return (
+    <div className="pluma-oferta">
+      <span>¿Lo practicamos con preguntas guiadas?</span>
+      <button type="button" className="practica-btn" onClick={() => onPracticar(tema)}>
+        Practicar «{tema.nombre}» paso a paso
+      </button>
+    </div>
+  );
+}
+
+function EmptyState({ onPick, onPracticar }: { onPick: (t: string) => void; onPracticar: () => void }) {
   return (
     <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
       <div className="pluma-welcome-intro">
@@ -446,6 +425,10 @@ function EmptyState({ onPick }: { onPick: (t: string) => void }) {
             <span aria-hidden="true">↗</span>
           </button>
         ))}
+        <button type="button" onClick={onPracticar}>
+          Practicar un tema paso a paso, con preguntas guiadas
+          <span aria-hidden="true">↗</span>
+        </button>
       </div>
     </section>
   );

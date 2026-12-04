@@ -192,3 +192,11 @@ Con D1 en opción (c) no hay «variante de índice promovida» al chat. Se propo
 - Proteger `main` sigue en manos del dueño del repositorio (H-01b). Eso no abre el piloto.
 
 
+
+## DEC-20 — Práctica paso a paso (método socrático) · `DECIDIDA` · 2026-12-03
+- Se quitan las pestañas «Método socrático» y «Mapa mental». Eran un mockup de fotosíntesis con material inventado, sin datos guardados.
+- El método socrático entra al producto como **práctica paso a paso por tema**. Se abre desde el chat (botón «Practicar», la oferta bajo una explicación o «…paso a paso»), desde «Tu repaso» (*Paso a paso*) y desde la bienvenida. Cubre todos los temas de `chat-ia/lib/curso.json`.
+- El motor (`socratico.py`) es aparte del chat: el modelo solo clasifica la respuesta en JSON y el código decide la rama, el nivel de ayuda y el texto. No cambian el prompt PLUMA, `/api/chat` ni su latencia.
+- D4 sigue rigiendo el chat. En la práctica rige la escalera de 4 niveles: los niveles 3 y 4 exigen un intento, y una idea resuelta con el nivel 4 queda «con material», no «comprobada».
+- Los bancos de preguntas se pregeneran por tema (`generar_practicas.py`) y viajan con el código como borrador hasta que el docente los revise. Si falta el de un tema, se genera en vivo y se guarda en `practica_bancos`.
+- El mapa de conceptos queda fuera del piloto (ver `workflow/aprendizaje/practica-socratica.md`).

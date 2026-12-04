@@ -17,3 +17,5 @@ workflow/arquitectura/material/extraido/embeddings.json
 workflow/arquitectura/material/extraido/embeddings-parcial.jsonl
 workflow/arquitectura/material/_*.py
 workflow/arquitectura/material/_*.txt
+
+workflow/arquitectura/material/examenes/

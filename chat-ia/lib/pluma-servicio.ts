@@ -189,3 +189,26 @@ export async function abrirFlujo(
   });
   return { cuerpo, fin };
 }
+
+// Llamada corta con respuesta JSON (práctica socrática). Sin streaming.
+export async function pedirJSON(ruta: string, cuerpo: unknown, signal: AbortSignal, plazo = plazoMs()): Promise<unknown> {
+  const url = await asegurarServidor();
+  const control = new AbortController();
+  const timer = setTimeout(() => control.abort(), plazo);
+  const alAbortar = () => control.abort();
+  if (signal.aborted) control.abort();
+  signal.addEventListener("abort", alAbortar);
+  try {
+    const respuesta = await fetch(`${url}${ruta}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+      signal: control.signal,
+    });
+    if (!respuesta.ok) throw new Error(`servidor ${respuesta.status}`);
+    return await respuesta.json();
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", alAbortar);
+  }
+}

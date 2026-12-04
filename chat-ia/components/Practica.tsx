@@ -1,0 +1,272 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { TEMAS, type Tema } from "@/lib/temas";
+import type { Accion, Ayuda, Vista } from "@/lib/practica";
+import "./practica.css";
+
+const ESCALERA = ["Dónde mirar", "Elige la que se parece", "Una frase del material", "El material completo"];
+const FASE: Record<Vista["fase"], string> = {
+  principal: "Pregunta",
+  comprobacion: "Comprueba con un caso nuevo",
+  cierre: "Tu cierre",
+  fin: "Terminaste",
+};
+const ESTADO_IDEA: Record<string, string> = {
+  construida: "Construida",
+  comprobada: "Comprobada",
+  con_material: "Con el material",
+  para_repasar: "Para repasar",
+};
+
+export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) => void; onCerrar: () => void }) {
+  const bloques = [...new Set(TEMAS.map((t) => t.bloque))];
+  return (
+    <section className="practica" aria-labelledby="practica-elegir">
+      <header className="practica-cab">
+        <div>
+          <p className="practica-kicker">Paso a paso</p>
+          <h2 id="practica-elegir">¿Qué tema quieres practicar?</h2>
+          <p className="practica-sub">Pluma te hace preguntas y te da ayuda solo cuando la necesitas. Al final, lo explicas tú.</p>
+        </div>
+        <button type="button" className="practica-btn" onClick={onCerrar}>Volver al chat</button>
+      </header>
+      {bloques.map((bloque) => (
+        <div key={bloque} className="practica-bloque">
+          <h3>{bloque}</h3>
+          <div className="practica-temas">
+            {TEMAS.filter((t) => t.bloque === bloque).map((tema) => (
+              <button key={tema.id} type="button" onClick={() => onElegir(tema)}>{tema.nombre}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSalir: () => void; onOtro: () => void }) {
+  const [vista, setVista] = useState<Vista | null>(null);
+  const [practicaId, setPracticaId] = useState<string | null>(null);
+  const [texto, setTexto] = useState("");
+  const [cargando, setCargando] = useState<Accion | null>("iniciar");
+  const [error, setError] = useState<string | null>(null);
+  const pregunta = useRef<HTMLHeadingElement>(null);
+  const caja = useRef<HTMLTextAreaElement>(null);
+  const iniciado = useRef(false);
+
+  const enviar = useCallback(async (accion: Accion, extra: { texto?: string; opcion?: number } = {}) => {
+    setCargando(accion);
+    setError(null);
+    try {
+      const res = await fetch("/api/practica", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion, temaId: tema.id, practicaId: practicaId ?? undefined, ...extra }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.vista) throw new Error(data.error || "Pluma no pudo responder. Inténtalo otra vez.");
+      setPracticaId(data.practicaId);
+      setVista((previa) => {
+        if (previa?.pregunta !== data.vista.pregunta) setTimeout(() => pregunta.current?.focus(), 0);
+        return data.vista;
+      });
+      if (accion === "responder" || accion === "siguiente" || accion === "repasar") setTexto("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Pluma no pudo responder.");
+    } finally {
+      setCargando(null);
+    }
+  }, [tema.id, practicaId]);
+
+  useEffect(() => {
+    if (iniciado.current) return;
+    iniciado.current = true;
+    void enviar("iniciar");
+  }, [enviar]);
+
+  const ocupado = cargando !== null;
+  const puede = (accion: string) => Boolean(vista?.acciones.includes(accion)) && !ocupado;
+  const responder = () => {
+    if (!puede("responder")) return;
+    void enviar("responder", { texto });
+  };
+
+  if (!vista) {
+    return (
+      <section className="practica" aria-busy={ocupado}>
+        <header className="practica-cab">
+          <div>
+            <p className="practica-kicker">Paso a paso · {tema.nombre}</p>
+            <h2>{error ? "No se pudo empezar" : "Preparando tu práctica…"}</h2>
+            <p className="practica-sub" role={error ? "alert" : "status"}>
+              {error ?? "Pluma arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto."}
+            </p>
+          </div>
+          <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
+        </header>
+        {error && <button type="button" className="practica-btn principal" onClick={() => void enviar("iniciar")}>Reintentar</button>}
+      </section>
+    );
+  }
+
+  const fin = vista.fase === "fin";
+  return (
+    <section className="practica" aria-labelledby="practica-pregunta">
+      <header className="practica-cab">
+        <div>
+          <p className="practica-kicker">Paso a paso · {vista.tema}</p>
+          {!fin && (
+            <div className="practica-progreso" aria-label={`Caso ${vista.caso} de ${vista.total}`}>
+              {Array.from({ length: vista.total }, (_, i) => (
+                <span key={i} data-hecho={i + 1 < vista.caso || vista.fase === "cierre" ? "" : undefined}
+                  data-actual={i + 1 === vista.caso && vista.fase !== "cierre" ? "" : undefined} />
+              ))}
+              <small>{vista.fase === "cierre" ? "Cierre" : `Caso ${vista.caso} de ${vista.total}`}</small>
+            </div>
+          )}
+        </div>
+        <button type="button" className="practica-btn" onClick={onSalir}>Salir</button>
+      </header>
+
+      <article className="practica-tarjeta">
+        <p className="practica-fase">{FASE[vista.fase]}</p>
+        {fin ? (
+          <h2 id="practica-pregunta" ref={pregunta} tabIndex={-1}>¡Práctica terminada!</h2>
+        ) : (
+          <>
+            <h2 id="practica-pregunta" ref={pregunta} tabIndex={-1}>{vista.pregunta}</h2>
+            {vista.alt && <p className="practica-alt">Dicho de otra forma: {vista.alt}</p>}
+          </>
+        )}
+
+        <div aria-live="polite" className="practica-mensajes">
+          {vista.mensajes.map((m, i) => (
+            <p key={i} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
+          ))}
+          {vista.cita && (
+            <blockquote className="practica-cita">
+              «{vista.cita.texto}»<footer>Material del curso, p. {vista.cita.pagina}</footer>
+            </blockquote>
+          )}
+        </div>
+
+        {!fin && vista.acciones.includes("responder") && (
+          <>
+            <label htmlFor="practica-texto" className="sr-only">Tu respuesta</label>
+            <textarea id="practica-texto" ref={caja} value={texto} rows={3} maxLength={1500}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  responder();
+                }
+              }}
+              placeholder={vista.fase === "cierre"
+                ? "Explícalo con tus palabras y escribe un ejemplo tuyo. Sin mirar el material."
+                : "Escribe con tus palabras, aunque no estés seguro."} />
+          </>
+        )}
+
+        {error && <p role="alert" className="practica-msg aviso">{error}</p>}
+
+        <div className="practica-acciones">
+          {puede("siguiente") || (vista.acciones.includes("siguiente") && ocupado) ? (
+            <button type="button" className="practica-btn principal" disabled={ocupado} onClick={() => void enviar("siguiente")}>
+              {cargando === "siguiente" ? "…" : "Siguiente"}
+            </button>
+          ) : !fin && (
+            <>
+              <button type="button" className="practica-btn principal" disabled={!puede("responder") || !texto.trim()} onClick={responder}>
+                {cargando === "responder" ? "Revisando…" : "Responder"}
+              </button>
+              {vista.acciones.includes("ayuda") && (
+                <button type="button" className="practica-btn" disabled={!puede("ayuda")} onClick={() => void enviar("ayuda")}>Pedir ayuda</button>
+              )}
+              {vista.acciones.includes("no_se") && (
+                <button type="button" className="practica-btn" disabled={!puede("no_se")} onClick={() => void enviar("no_se")}>No sé</button>
+              )}
+              {vista.acciones.includes("repasar") && (
+                <button type="button" className="practica-btn" disabled={!puede("repasar")} onClick={() => void enviar("repasar")}>
+                  {vista.fase === "cierre" ? "Terminar" : "Seguir y repasar después"}
+                </button>
+              )}
+            </>
+          )}
+          {fin && (
+            <>
+              <button type="button" className="practica-btn principal" onClick={onOtro}>Practicar otro tema</button>
+              <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
+            </>
+          )}
+        </div>
+      </article>
+
+      {!fin && vista.fase !== "cierre" && (
+        <aside className="practica-ayuda" aria-label="Ayuda">
+          <ol className="practica-escalera">
+            {ESCALERA.map((nombre, i) => {
+              const nivel = i + 1;
+              const disponible = vista.niveles?.includes(nivel);
+              return (
+                <li key={nombre} data-activo={(vista.nivel ?? 0) >= nivel && disponible ? "" : undefined}
+                  data-fuera={disponible ? undefined : ""}>
+                  {nombre}
+                </li>
+              );
+            })}
+          </ol>
+          {vista.ayuda && <CajaAyuda ayuda={vista.ayuda} ocupado={ocupado} onElegir={(i) => void enviar("opcion", { opcion: i })} />}
+        </aside>
+      )}
+
+      {fin && vista.repasar && vista.repasar.length > 0 && (
+        <section className="practica-construido">
+          <h3>Para repasar</h3>
+          <ul>{vista.repasar.map((r, i) => <li key={i}>{r.texto}</li>)}</ul>
+        </section>
+      )}
+
+      {vista.ideas.length > 0 && (
+        <section className="practica-construido">
+          <h3>Lo que ya construiste</h3>
+          <ul>
+            {vista.ideas.map((idea, i) => (
+              <li key={i}>
+                <span className="practica-etiqueta" data-estado={idea.estado}>{ESTADO_IDEA[idea.estado] ?? idea.estado}</span>
+                {idea.texto || "—"}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </section>
+  );
+}
+
+function CajaAyuda({ ayuda, ocupado, onElegir }: { ayuda: Ayuda; ocupado: boolean; onElegir: (i: number) => void }) {
+  if (ayuda.tipo === "opciones") {
+    return (
+      <div className="practica-caja" aria-live="polite">
+        <p>¿Cuál de estas frases coincide con el material?</p>
+        <div className="practica-opciones">
+          {ayuda.opciones.map((opcion, i) => (
+            <button key={i} type="button" disabled={ocupado} aria-pressed={ayuda.elegida === i} onClick={() => onElegir(i)}>
+              {opcion}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (ayuda.tipo === "pista") {
+    return <div className="practica-caja" aria-live="polite"><p>{ayuda.texto}</p></div>;
+  }
+  return (
+    <div className="practica-caja" aria-live="polite">
+      <blockquote className="practica-cita">
+        «{ayuda.texto}»<footer>{ayuda.tipo === "idea" ? "La idea completa" : "Material del curso"}, p. {ayuda.pagina}</footer>
+      </blockquote>
+    </div>
+  );
+}

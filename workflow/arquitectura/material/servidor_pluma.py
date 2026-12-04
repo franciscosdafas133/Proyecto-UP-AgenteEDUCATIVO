@@ -13,6 +13,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import responder_pluma
+import socratico
 
 
 def rss_propio() -> int:
@@ -79,6 +80,13 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(largo).decode() or "{}")
         except json.JSONDecodeError:
             self._json(400, {"ok": False})
+            return
+        if camino == "/v1/socratico":
+            try:
+                self._json(200, socratico.servicio(data))
+            except (SystemExit, KeyError, TypeError, ValueError, IndexError):
+                sys.stderr.write("servidor socratico error\n")
+                self._json(400, {"ok": False})
             return
         try:
             if camino == "/v1/responder":

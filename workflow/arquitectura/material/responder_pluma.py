@@ -496,12 +496,16 @@ def generar(
     json_mode: bool = False,
     temperature: float = 0.3,
     max_tokens: int = 2048,
+    pensamiento: str | None = None,
 ) -> str:
     del access
     config = {"temperature": temperature, "maxOutputTokens": max_tokens}
     if json_mode:
         config["responseMimeType"] = "application/json"
         config["temperature"] = 0
+    if pensamiento:
+        # minimal | low | high. La clasificación de la práctica socrática usa minimal.
+        config["thinkingConfig"] = {"thinkingLevel": pensamiento}
     body = {
         "systemInstruction": {"parts": [{"text": sistema}]},
         "contents": [{"role": "user", "parts": [{"text": usuario}]}],
