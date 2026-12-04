@@ -284,7 +284,7 @@ export function Panel({ datos }: { datos: Datos }) {
       <Seccion
         id="temas"
         titulo="Temas: qué preguntan y cuánto aciertan"
-        ayuda="El tema sale de las páginas del manual que Pluma usó para responder. Junto al número va la parte que ese tema representa de todas las preguntas. El acierto sale de las prácticas de opción múltiple."
+        ayuda="El tema sale de las páginas del manual que Pluma usó para responder. El acierto sale de las prácticas de opción múltiple."
       >
         {temas.length === 0 ? (
           <Vacio texto="Sin preguntas todavía." />
@@ -311,17 +311,14 @@ export function Panel({ datos }: { datos: Datos }) {
                     </span>
                   </td>
                   <td className="py-2.5">
-                    <div className="flex items-center gap-2" title={resumen.preguntas > 0 ? `${fila.preguntas} de ${resumen.preguntas} preguntas sobre ${fila.tema.nombre}` : `${fila.preguntas} preguntas sobre ${fila.tema.nombre}`}>
+                    <div className="flex items-center gap-2" title={`${fila.preguntas} preguntas sobre ${fila.tema.nombre}`}>
                       <div className="h-3 flex-1">
                         <div
                           className="h-3 rounded-r-[4px]"
                           style={{ width: `${(fila.preguntas / maxPreguntas) * 100}%`, minWidth: fila.preguntas ? 4 : 0, background: AZUL }}
                         />
                       </div>
-                      <span className="shrink-0 text-right tabular-nums">
-                        {fila.preguntas}
-                        {resumen.preguntas > 0 && <span className="text-[#44608f]"> · {pct(fila.preguntas / resumen.preguntas)}</span>}
-                      </span>
+                      <span className="w-8 text-right tabular-nums">{fila.preguntas}</span>
                     </div>
                   </td>
                   <td className="py-2.5 text-right tabular-nums">{fila.alumnos}</td>
