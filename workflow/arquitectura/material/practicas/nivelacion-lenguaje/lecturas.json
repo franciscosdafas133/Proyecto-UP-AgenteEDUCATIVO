@@ -1,0 +1,355 @@
+{
+  "formato": 1,
+  "tema": {
+    "id": "lecturas",
+    "nombre": "Lecturas",
+    "desde": 134,
+    "hasta": 156
+  },
+  "casos": [
+    {
+      "principal": {
+        "pregunta": "Según el Texto 1, ¿por qué la Iglesia cristiana decidió acoger el modelo propuesto por Aristóteles y Ptolomeo?",
+        "reformulacion": "¿Cuáles fueron los motivos de la Iglesia para aceptar la visión del universo de Aristóteles?",
+        "partes": [
+          {
+            "texto": "Coincidía con los textos sagrados cristianos.",
+            "claves": [
+              "coincid",
+              "textos",
+              "sagrado",
+              "cristia"
+            ],
+            "pregunta": "¿Con qué escritos sagrados debía alinearse la imagen del universo?"
+          },
+          {
+            "texto": "Ofrecía espacio exterior para el cielo y el infierno.",
+            "claves": [
+              "ofrecia",
+              "espacio",
+              "exterio",
+              "cielo",
+              "infiern"
+            ],
+            "pregunta": "¿Qué lugares de la doctrina cristiana se podían ubicar fuera de las estrellas fijas gracias a este modelo?"
+          }
+        ],
+        "hueco": "La Iglesia lo adoptó porque coincidía con las Escrituras y dejaba un gran espacio fuera de las estrellas para el ___ y el infierno.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Porque Copérnico los amenazó con sus ideas heliocéntricas.",
+            "claves": [
+              "coperni",
+              "amenazo",
+              "ideas",
+              "helioce"
+            ],
+            "repregunta": "¿En qué año propuso Copérnico su modelo y qué relación temporal tiene con la adopción inicial del modelo de Ptolomeo?"
+          }
+        ],
+        "pista": "Revisa el inicio del segundo párrafo del Texto 1, donde se mencionan las ventajas teológicas y de espacio de este modelo.",
+        "opciones": [
+          "Estaba de acuerdo con las Escrituras y dejaba espacio para el cielo y el infierno",
+          "Fue propuesto directamente por Nicolás Copérnico para evitar el infierno",
+          "Demostraba científicamente que la Tierra se movía en órbitas circulares"
+        ],
+        "correcta": 0,
+        "idea": "La Iglesia lo adoptó porque coincidía con las Escrituras y dejaba un gran espacio fuera de las estrellas para el cielo y el infierno.",
+        "frase": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno.",
+        "pagina": 134,
+        "pasaje": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno. Un modelo más simple, sin embargo, fue propuesto, en 1514, por un cura polaco, Nicolás Copérnico. (Al principio, quizás por miedo a ser t"
+      },
+      "comprobacion": {
+        "pregunta": "Si un modelo cosmológico no dejara espacio fuera de las estrellas fijas, ¿qué dificultad habría tenido para ser aceptado por la Iglesia según el Texto 1?",
+        "reformulacion": "¿Qué elemento espacial indispensable para la doctrina cristiana habría faltado en un modelo sin espacio exterior?",
+        "partes": [
+          {
+            "texto": "Faltaría espacio para el cielo y el infierno.",
+            "claves": [
+              "faltari",
+              "espacio",
+              "cielo",
+              "infiern"
+            ],
+            "pregunta": "¿Qué dos destinos de la teología cristiana necesitaban ubicarse en ese espacio exterior?"
+          }
+        ],
+        "hueco": "No habría tenido espacio suficiente para ubicar el ___ y el infierno fuera de las estrellas.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "La Tierra habría dejado de ser estacionaria.",
+            "claves": [
+              "tierra",
+              "habria",
+              "dejado",
+              "estacio"
+            ],
+            "repregunta": "¿El espacio fuera de las estrellas fijas determina directamente si la Tierra se mueve o no?"
+          }
+        ],
+        "pista": "Fíjate en la ventaja específica que el texto atribuye a la existencia de espacio más allá de las estrellas fijas.",
+        "opciones": [
+          "No habría espacio para situar el cielo y el infierno",
+          "La Tierra se habría convertido en el centro del universo",
+          "Se habría demostrado la teoría de Copérnico de inmediato"
+        ],
+        "correcta": 0,
+        "idea": "No habría tenido espacio suficiente para ubicar el cielo y el infierno fuera de las estrellas.",
+        "frase": "presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno.",
+        "pagina": 134,
+        "pasaje": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno. Un modelo más simple, sin embargo, fue propuesto, en 1514, por un cura polaco, Nicolás Copérnico. (Al principio, quizás por miedo a ser t"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "De acuerdo con el Texto 11, ¿por qué un comportamiento que va contra las leyes de la naturaleza no requiere de una prohibición?",
+        "reformulacion": "¿Por qué es innecesario prohibir algo que es verdaderamente antinatural?",
+        "partes": [
+          {
+            "texto": "Es imposible que ocurra en la realidad.",
+            "claves": [
+              "imposib",
+              "ocurra",
+              "realida"
+            ],
+            "pregunta": "¿Qué posibilidad real de existencia tiene un acto que viola las leyes naturales?"
+          }
+        ],
+        "hueco": "No requiere prohibición porque un comportamiento verdaderamente antinatural simplemente ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Porque la cultura ya lo permite de forma espontánea.",
+            "claves": [
+              "cultura",
+              "permite",
+              "forma",
+              "esponta"
+            ],
+            "repregunta": "¿La cultura suele prohibir o permitir lo que considera antinatural según el inicio del texto?"
+          }
+        ],
+        "pista": "Busca en el primer párrafo del Texto 11 la relación entre las leyes de la naturaleza, la existencia de un comportamiento y la necesidad de prohibirlo.",
+        "opciones": [
+          "Porque un comportamiento que va contra las leyes naturales simplemente no puede existir",
+          "Porque la biología demuestra que la cultura prohíbe todo lo que es natural",
+          "Porque los seres humanos solo realizan acciones que están prohibidas"
+        ],
+        "correcta": 0,
+        "idea": "No requiere prohibición porque un comportamiento verdaderamente antinatural simplemente no puede existir.",
+        "frase": "Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición.",
+        "pagina": 145,
+        "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni"
+      },
+      "comprobacion": {
+        "pregunta": "Si una persona logra realizar una acción que la sociedad considera prohibida, ¿cómo se clasifica esa acción desde la perspectiva biológica del Texto 11?",
+        "reformulacion": "Si algo es posible de realizar, ¿es natural o antinatural para la biología?",
+        "partes": [
+          {
+            "texto": "Es natural porque es posible de realizar.",
+            "claves": [
+              "natural",
+              "posible",
+              "realiza"
+            ],
+            "pregunta": "¿Cuál es la definición biológica de lo que es natural según el texto?"
+          }
+        ],
+        "hueco": "Se clasifica como natural, ya que todo lo que es ___ es, por definición, natural.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Se clasifica como antinatural porque infringe una norma social.",
+            "claves": [
+              "clasifi",
+              "antinat",
+              "infring",
+              "norma",
+              "social"
+            ],
+            "repregunta": "¿La perspectiva biológica se rige por las normas sociales o por la posibilidad de existencia?"
+          }
+        ],
+        "pista": "Observa la segunda y tercera oración del Texto 11 para ver la definición biológica de lo natural.",
+        "opciones": [
+          "Es natural, porque todo lo que es posible es natural",
+          "Es antinatural, porque viola las leyes de la cultura",
+          "Es una función secundaria como usar la boca para besar"
+        ],
+        "correcta": 0,
+        "idea": "Se clasifica como natural, ya que todo lo que es posible es, por definición, natural.",
+        "frase": "Todo lo que es posible es, por definición, también natural.",
+        "pagina": 145,
+        "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En el Texto 19, se menciona el enunciado: «El elefante africano que es cazado por el marfil de sus cuernos». ¿Cuál es el error gramatical exacto que presenta esta construcción?",
+        "reformulacion": "¿Qué elemento fundamental le falta a la frase del elefante para ser una oración completa?",
+        "partes": [
+          {
+            "texto": "Falta el verbo principal de la oración.",
+            "claves": [
+              "falta",
+              "verbo",
+              "princip"
+            ],
+            "pregunta": "¿Qué tipo de verbo se ha omitido en este enunciado?"
+          },
+          {
+            "texto": "El verbo existente está dentro de una proposición subordinada.",
+            "claves": [
+              "verbo",
+              "existen",
+              "dentro",
+              "proposi",
+              "subordi"
+            ],
+            "pregunta": "¿Por qué el verbo 'es cazado' no funciona como el núcleo del predicado principal?"
+          }
+        ],
+        "hueco": "El error es la ___ del verbo principal, ya que el único verbo presente está subordinado.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "El error es que tiene demasiadas proposiciones subordinadas adjetivas.",
+            "claves": [
+              "error",
+              "demasia",
+              "proposi",
+              "subordi",
+              "adjetiv"
+            ],
+            "repregunta": "¿Cuántas proposiciones subordinadas tiene este enunciado en comparación con los ejemplos de cóndores o del razonamiento?"
+          }
+        ],
+        "pista": "Lee el párrafo del Texto 19 que introduce los enunciados (A), (B) y (C) para identificar el error común que comparten.",
+        "opciones": [
+          "La omisión del verbo principal",
+          "El uso excesivo de adjetivos calificativos",
+          "La falta de concordancia de género y número"
+        ],
+        "correcta": 0,
+        "idea": "El error es la omisión del verbo principal, ya que el único verbo presente está subordinado.",
+        "frase": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan.",
+        "pagina": 156,
+        "pasaje": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan. Es común encontrar enunciados como los siguientes: (A) Como si fuera el Mundial el que los uniera. (B) El elefante africano que es cazado por el marfil de sus cuernos. (C) El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guat"
+      },
+      "comprobacion": {
+        "pregunta": "Analiza el enunciado (C) del Texto 19: «El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es Mexico y Guatemala». Aunque contiene las palabras «habita» y «es», ¿por qué sigue presentando el mismo error gramatical que el ejemplo del elefante?",
+        "reformulacion": "¿Por qué los verbos 'habita' y 'es' no salvan a esta oración de estar incompleta?",
+        "partes": [
+          {
+            "texto": "Los verbos están subordinados por los nexos 'que' y 'donde'.",
+            "claves": [
+              "verbos",
+              "estan",
+              "subordi",
+              "nexos"
+            ],
+            "pregunta": "¿Qué palabras subordinantes introducen a los verbos 'habita' y 'es'?"
+          },
+          {
+            "texto": "No hay un verbo principal para el sujeto 'El jaguar'.",
+            "claves": [
+              "verbo",
+              "princip",
+              "sujeto",
+              "jaguar"
+            ],
+            "pregunta": "¿Qué acción realiza el sujeto principal 'El jaguar' fuera de las aclaraciones?"
+          }
+        ],
+        "hueco": "Sigue presentando el mismo error porque ambos verbos pertenecen a proposiciones ___ y falta el verbo principal.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Porque tiene un error de concordancia entre 'Mexico y Guatemala' y el verbo 'es'.",
+            "claves": [
+              "error",
+              "concord",
+              "mexico",
+              "guatema",
+              "verbo"
+            ],
+            "repregunta": "¿El texto señala la concordancia o la estructura de la oración principal como el error de este grupo de ejemplos?"
+          }
+        ],
+        "pista": "Identifica qué palabras introducen a 'habita' y 'es' y qué función cumplen esas partes de la oración respecto al sujeto 'El jaguar'.",
+        "opciones": [
+          "Porque todos sus verbos están en proposiciones subordinadas y carece de verbo principal",
+          "Porque el sujeto 'El jaguar' no concuerda con el verbo 'habita'",
+          "Porque se omitió el nexo que une a los mayas con los aztecas"
+        ],
+        "correcta": 0,
+        "idea": "Sigue presentando el mismo error porque ambos verbos pertenecen a proposiciones subordinadas y falta el verbo principal.",
+        "frase": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan.",
+        "pagina": 156,
+        "pasaje": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan. Es común encontrar enunciados como los siguientes: (A) Como si fuera el Mundial el que los uniera. (B) El elefante africano que es cazado por el marfil de sus cuernos. (C) El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guat"
+      }
+    }
+  ],
+  "cierre": {
+    "pregunta": "Explica con tus propias palabras por qué un enunciado que solo contiene verbos subordinados (introducidos por 'que', 'quien', 'donde', etc.) no constituye una oración completa, y escribe un ejemplo original de este error junto con su corrección.",
+    "reformulacion": "¿Por qué necesitamos un verbo principal además de los verbos subordinados y cómo se vería un ejemplo de este error corregido?",
+    "partes": [
+      {
+        "texto": "Los verbos subordinados solo modifican o describen a un sustantivo.",
+        "claves": [
+          "verbos",
+          "subordi",
+          "solo",
+          "modific",
+          "describ",
+          "sustant"
+        ],
+        "pregunta": "¿Qué función cumplen los verbos que están dentro de proposiciones introducidas por 'que'?"
+      },
+      {
+        "texto": "Se requiere un verbo principal para expresar la acción o estado del sujeto.",
+        "claves": [
+          "requier",
+          "verbo",
+          "princip",
+          "expresa",
+          "accion",
+          "estado"
+        ],
+        "pregunta": "¿Qué elemento gramatical hace falta para que el sujeto realice una acción principal?"
+      }
+    ],
+    "hueco": "Un enunciado con solo verbos subordinados carece de una idea principal completa porque estos verbos solo ___ o complementan a un elemento.",
+    "errores": [
+      {
+        "id": "e1",
+        "texto": "Porque los verbos subordinados no tienen tiempo ni persona.",
+        "claves": [
+          "verbos",
+          "subordi",
+          "tiempo",
+          "persona"
+        ],
+        "repregunta": "En 'que habita', ¿el verbo 'habita' carece de tiempo y persona o sí los tiene?"
+      }
+    ],
+    "pista": "Piensa en la diferencia entre presentar a un personaje con sus características y decir qué hace ese personaje en la historia.",
+    "opciones": [
+      "Los verbos subordinados solo describen a un elemento y se necesita un verbo principal para completar la acción del sujeto",
+      "Los verbos subordinados eliminan la necesidad de un sujeto en la oración",
+      "Cualquier verbo precedido por 'que' se convierte automáticamente en el núcleo del predicado"
+    ],
+    "correcta": 0,
+    "idea": "Un enunciado con solo verbos subordinados carece de una idea principal completa porque estos verbos solo describen o complementan a un elemento, requiriendo un verbo principal para cerrar el sentido.",
+    "frase": "Al redactar un texto, el alumno debe ser capaz no solo de construir oraciones gramaticalmente correctas (que respeten la concordancia, c",
+    "pagina": 155,
+    "pasaje": "Creemos que la experiencia común de un profesor de colegio, e incluso la de uno universitario, es que los alumnos aprenden a analizar correctamente oraciones dadas y, sin embargo, mantienen su incapacidad de redactar un texto que contenga oraciones bien formadas. Al redactar un texto, el alumno debe ser capaz no solo de construir oraciones gramaticalmente correctas (que respeten la concordancia, c"
+  },
+  "revision": {
+    "estado": "borrador",
+    "generado": "2026-12-03",
+    "modelo": "gemini-3.5-flash"
+  }
+}

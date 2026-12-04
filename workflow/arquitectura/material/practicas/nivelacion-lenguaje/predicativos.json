@@ -1,0 +1,379 @@
+{
+  "formato": 1,
+  "tema": {
+    "id": "predicativos",
+    "nombre": "Predicativo subjetivo y objetivo",
+    "desde": 115,
+    "hasta": 119
+  },
+  "casos": [
+    {
+      "principal": {
+        "pregunta": "En la oración 'Esa fría mañana de noviembre, el mar piurano estaba agitado', ¿qué función cumple la palabra 'agitado' y a qué elementos de la oración modifica?",
+        "reformulacion": "¿Qué tipo de modificador es 'agitado' en esa oración y a quiénes califica o afecta?",
+        "partes": [
+          {
+            "texto": "Es un predicativo subjetivo porque califica al sujeto.",
+            "claves": [
+              "predica",
+              "subjeti",
+              "calific",
+              "sujeto"
+            ],
+            "pregunta": "¿A qué elemento externo al predicado califica la palabra 'agitado'?"
+          },
+          {
+            "texto": "Es un modificador bivalente que también afecta al verbo.",
+            "claves": [
+              "modific",
+              "bivalen",
+              "tambien",
+              "afecta",
+              "verbo"
+            ],
+            "pregunta": "¿Por qué se dice que este modificador tiene una doble relación o valencia en la oración?"
+          }
+        ],
+        "hueco": "La palabra 'agitado' funciona como ___ porque califica al sujeto y modifica al núcleo del predicado.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es un circunstancial de modo porque indica cómo estaba el mar.",
+            "claves": [
+              "circuns",
+              "modo",
+              "estaba"
+            ],
+            "repregunta": "Si fuera un circunstancial de modo, ¿variaría en género y número si cambiamos el sujeto a 'las aguas piuranas'?"
+          }
+        ],
+        "pista": "Fíjate en la relación que tiene la palabra con el sujeto 'el mar piurano' y con el verbo copulativo 'estaba'.",
+        "opciones": [
+          "un predicativo subjetivo",
+          "un objeto directo",
+          "un circunstancial de modo"
+        ],
+        "correcta": 0,
+        "idea": "Es un predicativo subjetivo, un modificador bivalente que califica al sujeto 'el mar piurano' y modifica al núcleo del predicado 'estaba'.",
+        "frase": "PREDICATIVO SUBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al sujeto de la oración, incluso si este es tácito:",
+        "pagina": 115,
+        "pasaje": "PREDICADO III – PREDICATIVO SUBJETIVO Y PREDICATIVO OBJETIVO – I. PREDICATIVO SUBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al sujeto de la oración, incluso si este es tácito: Tus amigas S/P son muy altas. N PS Aquel mueble S/P parecía de madera. N PS ST/P Estarás atiborrado de trabajo. N PS Los verbos copulativos absolutos ser, estar y parecer —salvo excepciones— presentan predicativo subjetivo1, y este es reemplazable por el pronombre átono neutro lo:2 Tus amigas S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración 'La historia parece una fábula contada por un loco', ¿qué función cumple 'una fábula contada por un loco' y por qué pronombre se puede reemplazar?",
+        "reformulacion": "¿Cómo se clasifica el elemento que acompaña al verbo 'parece' y con qué pronombre neutro lo podemos sustituir?",
+        "partes": [
+          {
+            "texto": "Es un predicativo subjetivo que acompaña a un verbo copulativo.",
+            "claves": [
+              "predica",
+              "subjeti",
+              "acompan",
+              "verbo",
+              "copulat"
+            ],
+            "pregunta": "¿Qué tipo de modificador requiere el verbo copulativo 'parecer' en esta oración?"
+          },
+          {
+            "texto": "Se reemplaza por el pronombre neutro lo.",
+            "claves": [
+              "reempla",
+              "pronomb",
+              "neutro"
+            ],
+            "pregunta": "¿Qué pronombre átono se usa para comprobar la presencia de este modificador con verbos copulativos?"
+          }
+        ],
+        "hueco": "El elemento 'una fábula contada por un loco' es un predicativo subjetivo y es reemplazable por el pronombre ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es un objeto directo porque se puede reemplazar por 'lo'.",
+            "claves": [
+              "objeto",
+              "directo",
+              "reempla"
+            ],
+            "repregunta": "Dado que los verbos copulativos son intransitivos absolutos, ¿pueden presentar un objeto directo?"
+          }
+        ],
+        "pista": "Recuerda la regla de sustitución pronominal para los modificadores que acompañan a verbos copulativos absolutos.",
+        "opciones": [
+          "el pronombre átono neutro lo",
+          "el pronombre la",
+          "el pronombre de objeto directo lo"
+        ],
+        "correcta": 0,
+        "idea": "Cumple la función de predicativo subjetivo y se puede reemplazar por el pronombre átono neutro 'lo'.",
+        "frase": "N PS Aquel mueble S/P parecía de madera.",
+        "pagina": 115,
+        "pasaje": "PREDICADO III – PREDICATIVO SUBJETIVO Y PREDICATIVO OBJETIVO – I. PREDICATIVO SUBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al sujeto de la oración, incluso si este es tácito: Tus amigas S/P son muy altas. N PS Aquel mueble S/P parecía de madera. N PS ST/P Estarás atiborrado de trabajo. N PS Los verbos copulativos absolutos ser, estar y parecer —salvo excepciones— presentan predicativo subjetivo1, y este es reemplazable por el pronombre átono neutro lo:2 Tus amigas S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración 'Las tres hermanas de mi papá murieron de cáncer muy jóvenes', ¿qué función cumple 'muy jóvenes' y por qué es posible su presencia si el verbo no es copulativo?",
+        "reformulacion": "¿Qué modificador es 'muy jóvenes' y qué regla permite que aparezca con un verbo como 'murieron'?",
+        "partes": [
+          {
+            "texto": "Es un predicativo subjetivo porque califica al sujeto 'Las tres hermanas de mi papá'.",
+            "claves": [
+              "predica",
+              "subjeti",
+              "calific",
+              "sujeto",
+              "tres",
+              "hermana"
+            ],
+            "pregunta": "¿A qué elemento de la oración califica la frase 'muy jóvenes'?"
+          },
+          {
+            "texto": "Puede aparecer con verbos no copulativos de forma no obligatoria.",
+            "claves": [
+              "aparece",
+              "verbos",
+              "copulat",
+              "forma",
+              "obligat"
+            ],
+            "pregunta": "¿Es obligatoria la presencia de este modificador cuando el verbo es predicativo o no copulativo?"
+          }
+        ],
+        "hueco": "El predicativo subjetivo también puede aparecer con verbos ___ , si bien en estos casos su presencia no es en absoluto obligatoria.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es un circunstancial de tiempo o modo porque indica cuándo o cómo murieron.",
+            "claves": [
+              "circuns",
+              "tiempo",
+              "modo",
+              "muriero"
+            ],
+            "repregunta": "Si cambiamos el sujeto a 'el hermano', ¿la palabra 'jóvenes' cambia a 'joven', o se mantiene invariable como los circunstanciales?"
+          }
+        ],
+        "pista": "Observa si la oración mantiene el sentido gramatical si eliminas 'muy jóvenes' y qué tipo de verbo es 'murieron'.",
+        "opciones": [
+          "no copulativos",
+          "copulativos",
+          "transitivos"
+        ],
+        "correcta": 0,
+        "idea": "Es un predicativo subjetivo que aparece con un verbo no copulativo, donde su presencia no es obligatoria.",
+        "frase": "PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria:",
+        "pagina": 115,
+        "pasaje": "…madera. N PS ST/P Estarás atiborrado de trabajo. N PS Los verbos copulativos absolutos ser, estar y parecer —salvo excepciones— presentan predicativo subjetivo1, y este es reemplazable por el pronombre átono neutro lo:2 Tus amigas S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este: Nosotros S/P creíamos más inteligente a José. N PO OD Nosotros S/P lo creíamos más inteligente. OD N PO Hoy P/S el jefe S/P me ha nombrado supervisor de limpieza. OD N PO 1 Son excepciones, por ejemplo, los usos impersonales de ser…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración 'El médico encargado de Emergencias subía por las escaleras, pensativo', ¿qué función sintáctica desempeña la palabra 'pensativo'?",
+        "reformulacion": "¿Cómo se clasifica sintácticamente 'pensativo' en relación con el sujeto y el verbo de la oración?",
+        "partes": [
+          {
+            "texto": "Es un predicativo subjetivo.",
+            "claves": [
+              "predica",
+              "subjeti"
+            ],
+            "pregunta": "¿Qué tipo de modificador califica al sujeto en esta oración?"
+          },
+          {
+            "texto": "Califica al sujeto 'El médico encargado de Emergencias'.",
+            "claves": [
+              "calific",
+              "sujeto",
+              "medico",
+              "encarga",
+              "emergen"
+            ],
+            "pregunta": "¿A quién se refiere la característica de estar 'pensativo'?"
+          }
+        ],
+        "hueco": "La palabra 'pensativo' funciona como ___ porque califica al sujeto de forma no obligatoria a través del verbo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es un adjetivo que funciona como modificador directo del sustantivo 'médico'.",
+            "claves": [
+              "adjetiv",
+              "funcion",
+              "modific",
+              "directo",
+              "sustant",
+              "medico"
+            ],
+            "repregunta": "Si 'pensativo' estuviera dentro del sujeto modificando directamente a 'médico', ¿estaría separado por una coma al final de la oración?"
+          }
+        ],
+        "pista": "Analiza si la palabra califica al sujeto y si se encuentra separada de este, mediada por el verbo 'subía'.",
+        "opciones": [
+          "predicativo subjetivo",
+          "modificador directo",
+          "circunstancial de modo"
+        ],
+        "correcta": 0,
+        "idea": "Desempeña la función de predicativo subjetivo porque califica al sujeto 'El médico encargado de Emergencias' a través de un verbo no copulativo.",
+        "frase": "PREDICATIVO SUBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al sujeto de la oración, incluso si este es tácito:",
+        "pagina": 115,
+        "pasaje": "PREDICADO III – PREDICATIVO SUBJETIVO Y PREDICATIVO OBJETIVO – I. PREDICATIVO SUBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al sujeto de la oración, incluso si este es tácito: Tus amigas S/P son muy altas. N PS Aquel mueble S/P parecía de madera. N PS ST/P Estarás atiborrado de trabajo. N PS Los verbos copulativos absolutos ser, estar y parecer —salvo excepciones— presentan predicativo subjetivo1, y este es reemplazable por el pronombre átono neutro lo:2 Tus amigas S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración 'La alerta de tsunami mantiene intranquila a la población costeña', ¿qué función cumple 'intranquila' y por qué no forma parte del objeto directo?",
+        "reformulacion": "¿Qué tipo de modificador es 'intranquila' y cómo sabemos que está fuera del objeto directo?",
+        "partes": [
+          {
+            "texto": "Es un predicativo objetivo.",
+            "claves": [
+              "predica",
+              "objetiv"
+            ],
+            "pregunta": "¿A qué elemento de la oración califica la palabra 'intranquila'?"
+          },
+          {
+            "texto": "No forma parte del objeto directo.",
+            "claves": [
+              "forma",
+              "parte",
+              "objeto",
+              "directo"
+            ],
+            "pregunta": "Aunque califica al objeto directo, ¿cuál es su relación estructural con este?"
+          }
+        ],
+        "hueco": "El predicativo objetivo califica al objeto directo de la oración, pero ___ de este.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es un predicativo subjetivo porque califica a la alerta.",
+            "claves": [
+              "predica",
+              "subjeti",
+              "calific",
+              "alerta"
+            ],
+            "repregunta": "Si 'intranquila' es femenino singular, ¿concuerda con 'la alerta' o con 'la población costeña'?"
+          }
+        ],
+        "pista": "Prueba a reemplazar 'a la población costeña' por el pronombre 'la' y observa qué ocurre con la palabra 'intranquila'.",
+        "opciones": [
+          "no forma parte",
+          "es el núcleo",
+          "está dentro"
+        ],
+        "correcta": 0,
+        "idea": "Es un predicativo objetivo porque califica al objeto directo 'a la población costeña' pero no forma parte de este.",
+        "frase": "PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este:",
+        "pagina": 115,
+        "pasaje": "…eutro lo:2 Tus amigas S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este: Nosotros S/P creíamos más inteligente a José. N PO OD Nosotros S/P lo creíamos más inteligente. OD N PO Hoy P/S el jefe S/P me ha nombrado supervisor de limpieza. OD N PO 1 Son excepciones, por ejemplo, los usos impersonales de ser y estar, o cualquier conjugación de parecerse (distinto de parecer): Ya será muy tarde para salir; Estaba lloviendo a mares; Él se parece a su papá. 2 No es el pronombre masculino singular de objeto directo. Lo…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración 'La alerta de tsunami inquieta a la gente intranquila de la costa', ¿qué función cumple 'intranquila' y por qué se diferencia del caso anterior?",
+        "reformulacion": "¿Qué función tiene 'intranquila' en esta oración y por qué no es un modificador bivalente?",
+        "partes": [
+          {
+            "texto": "Forma parte del objeto directo.",
+            "claves": [
+              "forma",
+              "parte",
+              "objeto",
+              "directo"
+            ],
+            "pregunta": "Si reemplazamos 'a la gente intranquila de la costa' por 'la', ¿la palabra 'intranquila' se queda afuera o desaparece con el pronombre?"
+          },
+          {
+            "texto": "No es un predicativo objetivo.",
+            "claves": [
+              "predica",
+              "objetiv"
+            ],
+            "pregunta": "¿Por qué no podemos clasificar a 'intranquila' como un modificador bivalente en este caso?"
+          }
+        ],
+        "hueco": "En este caso, 'intranquila' no es un predicativo objetivo porque ___ del objeto directo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es un predicativo objetivo porque califica a la gente.",
+            "claves": [
+              "predica",
+              "objetiv",
+              "calific",
+              "gente"
+            ],
+            "repregunta": "Si intentamos decir 'La alerta de tsunami la inquieta intranquila', ¿suena natural o demuestra que 'intranquila' ya estaba integrada en el objeto directo?"
+          }
+        ],
+        "pista": "Aplica la prueba de la pronominalización del objeto directo 'a la gente intranquila de la costa' para ver si 'intranquila' se puede separar.",
+        "opciones": [
+          "forma parte",
+          "es independiente",
+          "modifica al sujeto"
+        ],
+        "correcta": 0,
+        "idea": "Funciona como un modificador directo dentro del objeto directo, porque forma parte de este y no es un modificador bivalente del verbo.",
+        "frase": "La alerta de tsunami inquieta a la gente intranquila de la costa.",
+        "pagina": 117,
+        "pasaje": "…te, no pocos electores creen interesantes esas propuestas absurdas. 2. Los mineros increparon furiosos a los negociadores de la compañía de minas. 3. Los alumnos de Cultura Japonesa consideraban al doctor Satō un buen profesor. 4. La alerta de tsunami mantiene intranquila a la población costeña. 5. La alerta de tsunami inquieta a la gente intranquila de la costa. 6. Los estafadores lo dejaron pobre y sin un solo centavo. 7. Los asesores le dejaron la situación más confusa y peor que antes. 8. ¿Cuándo tú nos hubieras contado sincero aquel grave secreto? 9. Tengo claras mis ideas sobre política y religión. 10. Tengo claras ideas sobre política y religión. 11. A la jefa del Departamento de Economía la han elegido ministra esta tarde. 12. A James Bond el martini le gusta agitado, no revuelto. 13. Debido a tu famosa reputación, te creíamos todos capaz de cualquier cosa. 14. Probablemente, los…"
+      }
+    }
+  ],
+  "cierre": {
+    "pregunta": "Explica con tus propias palabras la diferencia entre los dos tipos de modificadores bivalentes estudiados, y escribe un ejemplo original de cada uno.",
+    "reformulacion": "¿Cómo distinguirías ambos tipos de modificadores y qué ejemplos inventarías para ilustrarlos?",
+    "partes": [
+      {
+        "texto": "El predicativo subjetivo califica al sujeto.",
+        "claves": [
+          "predica",
+          "subjeti",
+          "calific",
+          "sujeto"
+        ],
+        "pregunta": "¿A qué elemento de la oración califica el primer tipo de predicativo?"
+      },
+      {
+        "texto": "El predicativo objetivo califica al objeto directo.",
+        "claves": [
+          "predica",
+          "objetiv",
+          "calific",
+          "objeto",
+          "directo"
+        ],
+        "pregunta": "¿A qué elemento de la oración califica el segundo tipo de predicativo?"
+      }
+    ],
+    "hueco": "El predicativo subjetivo califica al sujeto, mientras que el predicativo objetivo califica al ___.",
+    "errores": [
+      {
+        "id": "e1",
+        "texto": "Ambos modifican únicamente al verbo de la oración.",
+        "claves": [
+          "ambos",
+          "modific",
+          "unicame",
+          "verbo"
+        ],
+        "repregunta": "Si solo modificaran al verbo, ¿por qué se les llama modificadores bivalentes y por qué concuerdan en género y número con el sujeto o el objeto directo?"
+      }
+    ],
+    "pista": "Piensa en los dos elementos nominales de la oración (sujeto y objeto directo) que pueden recibir la calificación de estos modificadores bivalentes.",
+    "opciones": [
+      "objeto directo",
+      "objeto indirecto",
+      "circunstancial"
+    ],
+    "correcta": 0,
+    "idea": "El predicativo subjetivo califica al sujeto, mientras que el predicativo objetivo califica al objeto directo sin formar parte de él.",
+    "frase": "Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este:",
+    "pagina": 115,
+    "pasaje": "…S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este: Nosotros S/P creíamos más inteligente a José. N PO OD Nosotros S/P lo creíamos más inteligente. OD N PO Hoy P/S el jefe S/P me ha nombrado supervisor de limpieza. OD N PO 1 Son excepciones, por ejemplo, los usos impersonales de ser y estar, o cualquier conjugación de parecerse (distinto de parecer): Ya será muy tarde para salir; Estaba lloviendo a mares; Él se parece a su papá. 2 No es el pronombre masculino singular de objeto directo. Los verbos ser, estar y…"
+  },
+  "revision": {
+    "estado": "borrador",
+    "generado": "2026-12-03",
+    "modelo": "gemini-3.5-flash"
+  }
+}

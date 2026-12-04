@@ -16,6 +16,10 @@ function practicar(tema: string) {
   return `/?pedir=${encodeURIComponent(`Hazme un quiz de 5 preguntas sobre ${tema}.`)}#chat`;
 }
 
+function pasoAPaso(temaId: string) {
+  return `/?practicar=${encodeURIComponent(temaId)}`;
+}
+
 export default async function Repaso() {
   const { user, perfil } = await obtenerPerfil();
   if (!user) redirect("/login");
@@ -86,11 +90,11 @@ export default async function Repaso() {
               <Tarjeta titulo="Para practicar ahora">
                 <ul className="space-y-3">
                   {porReforzar.map((fila) => (
-                    <Sugerencia key={fila.tema.id} tema={fila.tema.nombre}
+                    <Sugerencia key={fila.tema.id} tema={fila.tema.nombre} temaId={fila.tema.id}
                       motivo={`Acertaste el ${pct(fila.tasa ?? 0)} en tus prácticas (${fila.aciertos} de ${fila.respuestas}). Repasa ${paginasDeTema(fila.tema)} del manual.`} />
                   ))}
                   {sinPracticar.map((fila) => (
-                    <Sugerencia key={fila.tema.id} tema={fila.tema.nombre}
+                    <Sugerencia key={fila.tema.id} tema={fila.tema.nombre} temaId={fila.tema.id}
                       motivo={`Lo consultaste ${fila.preguntas} veces pero aún no lo practicaste.`} />
                   ))}
                 </ul>
@@ -173,16 +177,21 @@ function Tarjeta({ titulo, children }: { titulo: string; children: React.ReactNo
   );
 }
 
-function Sugerencia({ tema, motivo }: { tema: string; motivo: string }) {
+function Sugerencia({ tema, temaId, motivo }: { tema: string; temaId: string; motivo: string }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f5f8ff] px-4 py-3 dark:bg-white/5">
       <div className="min-w-0">
         <p className="font-semibold">{tema}</p>
         <p className="text-sm text-[#44608f] dark:text-zinc-400">{motivo}</p>
       </div>
-      <Link href={practicar(tema)} className="shrink-0 rounded-full border border-[#0061ff] px-4 py-1.5 text-sm font-semibold text-[#0061ff] hover:bg-[#0061ff] hover:text-white dark:border-[#67e7ff] dark:text-[#67e7ff]">
-        Practicar
-      </Link>
+      <div className="flex shrink-0 gap-2">
+        <Link href={pasoAPaso(temaId)} className="rounded-full bg-[#0061ff] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#0050d4] dark:bg-[#67e7ff] dark:text-[#00286b]">
+          Paso a paso
+        </Link>
+        <Link href={practicar(tema)} className="rounded-full border border-[#0061ff] px-4 py-1.5 text-sm font-semibold text-[#0061ff] hover:bg-[#0061ff] hover:text-white dark:border-[#67e7ff] dark:text-[#67e7ff]">
+          Quiz
+        </Link>
+      </div>
     </li>
   );
 }

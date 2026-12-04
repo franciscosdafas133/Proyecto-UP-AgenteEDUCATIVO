@@ -7,6 +7,7 @@ y, después de contestar, si acertó.
 
 import json
 import re
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -54,20 +55,27 @@ DECLARACIONES = [
 ]
 
 
-_memoria = False
+# servidor_pluma atiende cada petición en su propio hilo (ThreadingHTTPServer) y
+# fluir() se consume entero en ese hilo. Con una variable global, dos alumnos
+# simultáneos podían leer o guardar la prueba del otro.
+_hilo = threading.local()
+
+
+def _memoria_actual():
+    return getattr(_hilo, "estado", False)
 
 
 def fijar_estado(estado: dict | None) -> None:
-    """Si se fija, la prueba vive en memoria y no en el archivo local."""
-    global _memoria
-    _memoria = estado
+    """Si se fija, la prueba vive en memoria (de este hilo) y no en el archivo local."""
+    _hilo.estado = estado
 
 
 def estado_memoria():
-    return _memoria
+    return _memoria_actual()
 
 
 def cargar() -> dict | None:
+    _memoria = _memoria_actual()
     if _memoria is not False:
         if not isinstance(_memoria, dict) or not _memoria.get("preguntas"):
             return None
@@ -84,9 +92,8 @@ def cargar() -> dict | None:
 
 
 def guardar(estado: dict) -> None:
-    global _memoria
-    if _memoria is not False:
-        _memoria = estado
+    if _memoria_actual() is not False:
+        _hilo.estado = estado
         return
     ESTADO.parent.mkdir(parents=True, exist_ok=True)
     ESTADO.write_text(json.dumps(estado, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Panel } from "@/components/docente/Panel";
+import { PanelPractica } from "@/components/docente/PanelPractica";
+import { armarPractica, type FilaEvento } from "@/lib/practica-panel";
 import { armarPanel, consultas, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import { createClient } from "@/lib/supabase/server";
 import { temaPorId } from "@/lib/temas";
@@ -114,21 +116,25 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
 
 async function leerDatos() {
   const supabase = await createClient();
-  const [turnos, pruebas] = await Promise.all([
+  const [turnos, pruebas, practicas] = await Promise.all([
     supabase.rpc("turnos_docente", { p_dias: DIAS }),
     supabase.rpc("pruebas_docente"),
+    supabase.rpc("practicas_docente", { p_dias: DIAS }),
   ]);
   if (turnos.error) console.error("docente turnos", turnos.error.code);
   if (pruebas.error) console.error("docente pruebas", pruebas.error.code);
+  // Sin la migración de la práctica, el resto del panel sigue funcionando.
+  if (practicas.error) console.error("docente practicas", practicas.error.code);
   return {
     error: Boolean(turnos.error || pruebas.error),
     turnos: (turnos.data ?? []) as FilaTurno[],
     pruebas: (pruebas.data ?? []) as FilaPrueba[],
+    practicas: practicas.error ? null : ((practicas.data ?? []) as FilaEvento[]),
   };
 }
 
 async function VistaPanel({ conDemo }: { conDemo: boolean }) {
-  const { error, turnos, pruebas } = await leerDatos();
+  const { error, turnos, pruebas, practicas } = await leerDatos();
   if (error) {
     return (
       <main className="flex flex-1 items-center justify-center p-8">
@@ -147,6 +153,11 @@ async function VistaPanel({ conDemo }: { conDemo: boolean }) {
         Últimos {DIAS} días{conDemo ? ", con las cuentas demo" : ", sin las cuentas demo"}. Los datos se actualizan al recargar la página.
       </p>
       <Panel datos={datos} />
+      {practicas && (
+        <div className="mx-auto max-w-6xl px-8 pb-8">
+          <PanelPractica datos={armarPractica(practicas, { incluirDemo: conDemo })} />
+        </div>
+      )}
     </main>
   );
 }

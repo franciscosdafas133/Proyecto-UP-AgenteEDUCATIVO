@@ -125,6 +125,127 @@ export type Database = {
         }
         Relationships: []
       }
+      practica_bancos: {
+        Row: {
+          contenido: Json
+          creado: string
+          curso_id: string
+          huella: string
+          id: string
+          origen: string
+          tema: string
+        }
+        Insert: {
+          contenido: Json
+          creado?: string
+          curso_id: string
+          huella: string
+          id?: string
+          origen?: string
+          tema: string
+        }
+        Update: {
+          contenido?: Json
+          creado?: string
+          curso_id?: string
+          huella?: string
+          id?: string
+          origen?: string
+          tema?: string
+        }
+        Relationships: []
+      }
+      practica_eventos: {
+        Row: {
+          accion: string
+          caso: number
+          clasificador: string | null
+          creado: string
+          fase: string
+          id: number
+          ms: number | null
+          nivel: number
+          practica_id: string
+          rama: string | null
+          resultado: string | null
+          revelo: boolean
+          texto_anonimizado: string | null
+        }
+        Insert: {
+          accion: string
+          caso?: number
+          clasificador?: string | null
+          creado?: string
+          fase: string
+          ms?: number | null
+          nivel?: number
+          practica_id: string
+          rama?: string | null
+          resultado?: string | null
+          revelo?: boolean
+          texto_anonimizado?: string | null
+        }
+        Update: {
+          accion?: string
+          caso?: number
+          clasificador?: string | null
+          creado?: string
+          fase?: string
+          ms?: number | null
+          nivel?: number
+          practica_id?: string
+          rama?: string | null
+          resultado?: string | null
+          revelo?: boolean
+          texto_anonimizado?: string | null
+        }
+        Relationships: []
+      }
+      practicas: {
+        Row: {
+          actualizado: string
+          banco_id: string
+          creado: string
+          curso_id: string
+          de_demo: boolean
+          de_docente: boolean
+          estado: Json
+          id: string
+          tema: string
+          terminado: boolean
+          user_id: string
+          version: number
+        }
+        Insert: {
+          actualizado?: string
+          banco_id: string
+          creado?: string
+          curso_id: string
+          de_demo?: boolean
+          de_docente?: boolean
+          estado: Json
+          id?: string
+          tema: string
+          terminado?: boolean
+          user_id: string
+          version?: number
+        }
+        Update: {
+          actualizado?: string
+          banco_id?: string
+          creado?: string
+          curso_id?: string
+          de_demo?: boolean
+          de_docente?: boolean
+          estado?: Json
+          id?: string
+          tema?: string
+          terminado?: boolean
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       pruebas: {
         Row: {
           actualizado: string
@@ -324,6 +445,27 @@ export type Database = {
           semana: string
           tema: string
           turnos: number
+        }[]
+      }
+      practicas_docente: {
+        Args: { p_dias?: number }
+        Returns: {
+          accion: string
+          alumno: string
+          caso: number
+          clasificador: string | null
+          creado: string
+          de_demo: boolean
+          fase: string
+          ms: number | null
+          nivel: number
+          practica_id: string
+          rama: string | null
+          resultado: string | null
+          revelo: boolean
+          tema: string
+          terminado: boolean
+          texto: string | null
         }[]
       }
       pruebas_docente: {
