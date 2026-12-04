@@ -192,13 +192,57 @@ function partesDeSemana(puntos: PuntoTema[], serie: { id: string }[]) {
   return { partes, otros };
 }
 
+function repartoDeTemas(semanas: Datos["semanas"]) {
+  const serie = serieDeTemas(semanas);
+  const partes = serie.map((item) => ({ ...item, n: 0 }));
+  let otros = 0;
+  let total = 0;
+  for (const semana of semanas) {
+    total += semana.preguntas;
+    const corte = partesDeSemana(semana.porTema, serie);
+    corte.partes.forEach((n, i) => {
+      partes[i].n += n;
+    });
+    otros += corte.otros;
+  }
+  const filas = partes.filter((fila) => fila.n > 0);
+  if (otros > 0) filas.push({ id: "otros", nombre: "Otros", color: COLORES_TEMA[4], n: otros });
+  return { total, filas };
+}
+
+function Reparto({ semanas }: { semanas: Datos["semanas"] }) {
+  const { total, filas } = repartoDeTemas(semanas);
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Parte de las preguntas</p>
+      <p className="mt-1 text-sm leading-6 text-[#44608f]">Cuántas preguntas caen en cada tema, sobre el total de estas 8 semanas.</p>
+      {total === 0 ? (
+        <p className="mt-3 text-sm text-[#44608f]">Sin preguntas en estas 8 semanas.</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {filas.map((fila) => (
+            <li key={fila.id} className="text-sm" title={`${fila.n} de ${total} preguntas`}>
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: fila.color }} />
+                  <span className="truncate">{fila.nombre}</span>
+                </span>
+                <span className="shrink-0 tabular-nums text-[#44608f]">{fila.n} · {pct(fila.n / total)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function Panel({ datos }: { datos: Datos }) {
-  const { resumen, temas, frecuentes, vacios, semanas, tendencia, franjas, alumnos, ayuda, valoraciones, erroresIA, acciones } = datos;
+  const { resumen, temas, frecuentes, vacios, semanas, tendencia, alumnos, ayuda, valoraciones, erroresIA, acciones } = datos;
   const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
   const guiadas = ayuda.pistas + ayuda.soluciones;
   const maxPreguntas = Math.max(1, ...temas.map((t) => t.preguntas));
   const maxSemana = Math.max(1, ...semanas.map((s) => s.preguntas));
-  const totalFranjas = franjas.reduce((s, f) => s + f.preguntas, 0);
   const conErrores = temas.filter((t) => t.fallos.length > 0).sort((a, b) => b.fallos.length - a.fallos.length);
   const conPracticas = temas.some((t) => t.respuestas > 0);
 
@@ -240,7 +284,7 @@ export function Panel({ datos }: { datos: Datos }) {
       <Seccion
         id="temas"
         titulo="Temas: qué preguntan y cuánto aciertan"
-        ayuda="El tema sale de las páginas del manual que Pluma usó para responder. El acierto sale de las prácticas de opción múltiple."
+        ayuda="El tema sale de las páginas del manual que Pluma usó para responder. Junto al número va la parte que ese tema representa de todas las preguntas. El acierto sale de las prácticas de opción múltiple."
       >
         {temas.length === 0 ? (
           <Vacio texto="Sin preguntas todavía." />
@@ -267,14 +311,17 @@ export function Panel({ datos }: { datos: Datos }) {
                     </span>
                   </td>
                   <td className="py-2.5">
-                    <div className="flex items-center gap-2" title={`${fila.preguntas} preguntas sobre ${fila.tema.nombre}`}>
+                    <div className="flex items-center gap-2" title={resumen.preguntas > 0 ? `${fila.preguntas} de ${resumen.preguntas} preguntas sobre ${fila.tema.nombre}` : `${fila.preguntas} preguntas sobre ${fila.tema.nombre}`}>
                       <div className="h-3 flex-1">
                         <div
                           className="h-3 rounded-r-[4px]"
                           style={{ width: `${(fila.preguntas / maxPreguntas) * 100}%`, minWidth: fila.preguntas ? 4 : 0, background: AZUL }}
                         />
                       </div>
-                      <span className="w-8 text-right tabular-nums">{fila.preguntas}</span>
+                      <span className="shrink-0 text-right tabular-nums">
+                        {fila.preguntas}
+                        {resumen.preguntas > 0 && <span className="text-[#44608f]"> · {pct(fila.preguntas / resumen.preguntas)}</span>}
+                      </span>
                     </div>
                   </td>
                   <td className="py-2.5 text-right tabular-nums">{fila.alumnos}</td>
@@ -528,26 +575,11 @@ export function Panel({ datos }: { datos: Datos }) {
       <Seccion
         id="uso"
         titulo="Tendencia por tema"
-        ayuda="Preguntas de cada tema en las últimas 8 semanas. Sirve para ver, antes del examen, dónde se está acumulando la duda."
+        ayuda="La altura de cada barra es la cantidad de preguntas de esa semana. El color es el tema. A la derecha, la parte que cada tema representa del total."
       >
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
           <Tendencia semanas={semanas} maximo={maxSemana} tendencia={tendencia} />
-          <ul className="space-y-3">
-            {franjas.map((franja) => {
-              const parte = totalFranjas ? franja.preguntas / totalFranjas : 0;
-              return (
-                <li key={franja.nombre} className="text-sm" title={`${franja.preguntas} preguntas`}>
-                  <div className="flex justify-between">
-                    <span>{franja.nombre}</span>
-                    <span className="tabular-nums text-[#44608f]">{pct(totalFranjas ? parte : null)}</span>
-                  </div>
-                  <div className="mt-1 h-2 rounded-full bg-[#eef3fc]">
-                    <div className="h-2 rounded-full" style={{ width: `${parte * 100}%`, background: AZUL }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <Reparto semanas={semanas} />
         </div>
       </Seccion>
 
