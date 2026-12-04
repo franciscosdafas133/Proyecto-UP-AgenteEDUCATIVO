@@ -97,6 +97,17 @@ def main() -> None:
     assert e["rama"] == "no_se" and v["alt"]
     _, v, e = s.paso(b, estado, "responder", "es la palabra o grupo de palabras que concuerda en número y persona")
     assert e["rama"] == "copia"
+    # Una explicación propia que reutiliza la terminología del curso no es una copia.
+    propia = "Las novelas hacen de sujeto porque concuerdan en número con el verbo encantan, no por el lugar que ocupan."
+    assert not s.copia_material(propia, [PASAJE, item["frase"]])
+    _, _, e = s.paso(b, estado, "responder", propia)
+    assert e["rama"] == "completa" and e["clasificador"] == "palabras"
+    # Una clave del error que también está en la respuesta buena no convierte un acierto en error.
+    con_ruido = json.loads(json.dumps(item))
+    con_ruido["errores"][0]["claves"] = ["novelas", "hermano"]
+    assert s.clasificar(con_ruido, "las novelas concuerdan en número")[0] == "completa"
+    assert s.clasificar(con_ruido, "las novelas")[0] == "parcial"
+    assert s.clasificar(con_ruido, "es el hermano")[0] == "error"
 
     # Ramas con el clasificador.
     _, v, e = s.paso(b, estado, "responder", "hermano", generar_json=falso([False, False], "e1"))
@@ -110,7 +121,7 @@ def main() -> None:
     # Si el modelo falla, se usan las palabras clave.
     def roto(sistema, usuario):
         raise ValueError("caido")
-    _, v, e = s.paso(b, estado, "responder", "las novelas porque concuerdan", generar_json=roto)
+    _, v, e = s.paso(b, estado, "responder", "las novelas porque concuerdan en número", generar_json=roto)
     assert e["clasificador"] == "palabras" and e["rama"] == "completa"
 
     # Escalera: niveles 3-4 bloqueados sin intento.
@@ -179,7 +190,95 @@ def main() -> None:
     # Sin banco ni material: aviso claro, sin excepción.
     vacio = s.atender({"accion": "iniciar", "tema": TEMA}, lambda a, b: "{}", lambda d, h: [], archivo=None)
     assert vacio == {"ok": False, "error": "sin_material"}
+
+    # Diccionario de Lenguaje y estrés sobre los bancos del curso, sin modelo.
+    diccionario_y_estres()
     print("comprobar_socratico: ok")
+
+
+# Respuestas como las escribiría un alumno que sabe el tema, y la confusión típica.
+DICCIONARIO = {
+    "sujeto": (
+        "El sujeto es fumar en lugares públicos. El núcleo es fumar y funciona como sintagma infinitivo.",
+        "El sujeto es varios países porque está al final de la oración.",
+    ),
+    "acentuacion": (
+        "Se escribe césped. Es grave, la penúltima sílaba es la acentuada, y lleva tilde porque termina en consonante distinta de n o s.",
+        "Es aguda porque termina en consonante, así que no lleva tilde.",
+    ),
+    "coma": (
+        "María Alejandra, prepárate para la llegada de tu padre. Se usa la coma de vocativo.",
+        "No se pone coma porque María Alejandra es el sujeto que realiza la acción.",
+    ),
+    "verbo": (
+        "El verbo correcto es compró, con tilde. Su lexema es compr. Se obtiene al eliminar la terminación del infinitivo comprar.",
+        "El lexema es compro completo, sin quitar la terminación.",
+    ),
+}
+
+
+def _items(banco: dict):
+    for caso in banco["casos"]:
+        yield caso["principal"]
+        yield caso["comprobacion"]
+    yield banco["cierre"]
+
+
+def diccionario_y_estres() -> None:
+    raiz = Path(__file__).resolve().parent.parent / "practicas" / "nivelacion-lenguaje"
+    bancos = [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(raiz.glob("*.json"))]
+    assert len(bancos) >= 20
+
+    for tema, banco in bancos:
+        for item in _items(banco):
+            junto = " ".join(p["texto"] for p in item["partes"])
+            rama = s.clasificar(item, junto)[0]
+            if rama == "copia":
+                claves = " ".join(" ".join(p["claves"]) for p in item["partes"])
+                assert s.clasificar(item, claves)[0] == "completa", (tema, claves)
+            else:
+                assert rama == "completa", (tema, rama, junto[:80])
+            primera = item["partes"][0]["texto"]
+            if s.clasificar(item, primera)[0] != "copia":
+                assert s.clasificar(item, primera)[0] != "error", (tema, primera[:80])
+
+        # El alumno que sabe termina el tema sin pedir ayuda.
+        est = s.nuevo_estado()
+        for _ in range(40):
+            if est["terminado"]:
+                break
+            item = s.item_actual(banco, est)
+            texto = " ".join(p["texto"] for p in item["partes"])
+            if s.copia_material(texto, [item["frase"], item["pasaje"]]):
+                texto = " ".join(" ".join(p["claves"]) for p in item["partes"])
+            est, _, e = s.paso(banco, est, "responder", texto)
+            assert e["resultado"] in ("construida", "comprobada", "con_material", "para_repasar"), (tema, e["rama"], e["resultado"])
+            est, _, _ = s.paso(banco, est, "siguiente")
+        assert est["terminado"], tema
+
+    for tema, (bien, mal) in DICCIONARIO.items():
+        banco = next(b for nombre, b in bancos if nombre == tema)
+        item = banco["casos"][0]["principal"]
+        assert s.clasificar(item, bien)[0] == "completa", (tema, bien)
+        assert s.clasificar(item, mal)[0] == "error", (tema, mal)
+        est, _, e = s.paso(banco, s.nuevo_estado(), "responder", bien)
+        assert e["resultado"] == "construida", (tema, e)
+
+    rng = random.Random(4)
+    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar"]
+    textos = ["", "no sé", "mmm", "asdf", "la " * 80, "no entiendo", "sí", "¿?"]
+    for tema, banco in bancos:
+        est = s.nuevo_estado()
+        for _ in range(80):
+            accion = rng.choice(acciones)
+            est, v, e = s.paso(banco, est, accion, rng.choice(textos), rng.choice([None, -1, 0, 1, 2, 9, "x"]))
+            assert not e["revelo"], (tema, accion, e["rama"])
+            if v["fase"] != "fin" and v["nivel"] < 3 and not est["reescribir"] and not est["listo"]:
+                visible = json.dumps({k: v[k] for k in ("pregunta", "alt", "mensajes")}, ensure_ascii=False)
+                actual = s.item_actual(banco, est)
+                assert actual["frase"] not in visible and actual["idea"] not in visible
+            if est["terminado"]:
+                est = s.nuevo_estado()
 
 
 if __name__ == "__main__":
