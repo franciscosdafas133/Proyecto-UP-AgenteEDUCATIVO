@@ -1,7 +1,5 @@
 """Composición y corrección de evaluaciones con el banco privado."""
 
-from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
 from pathlib import Path
 import json
 import os
@@ -66,7 +64,7 @@ def formatos_para(tema: str) -> tuple[str, ...]:
 def planificar(modo: str, temas: list[str]) -> list[dict]:
     if modo in e.TEMARIOS:
         return [{"titulo": titulo, "puntos": puntos, "cantidad": cantidad,
-                 "formatos": (formato,), "temas": e.TEMARIOS[modo][formato]}
+                 "formatos": e.EQUIVALENTES.get(formato, (formato,)), "temas": e.TEMARIOS[modo][formato]}
                 for formato, titulo, puntos, cantidad in e.SECCIONES]
     if not temas or any(tema not in e.TEMAS for tema in temas):
         return []
@@ -92,13 +90,17 @@ def tiempos(modo: str, cantidad: int, redacciones: int) -> list[int]:
     return [minutos + 15 * redacciones for minutos in base]
 
 
-def armar(modo: str, temas: list[str], anteriores: list[str], generar, corpus, banco=banco_aprobado) -> dict:
+def armar(modo: str, temas: list[str], anteriores: list[str], generar=None, corpus=None, banco=banco_aprobado) -> dict:
+    """Arma el quiz solo con el banco (los solucionarios). No genera ejercicios en el momento.
+
+    generar y corpus se conservan por compatibilidad; ya no se usan.
+    """
+    del generar, corpus
     plan = planificar(modo, temas)
     if not plan:
         return {"ok": False, "error": "Elige un tema que entre en el quiz."}
     excluir = set(anteriores)
     reservados = set()
-    tareas = []
     secciones = []
     for regla in plan:
         disponibles = [i for tema in regla["temas"] for i in banco(tema)
@@ -113,44 +115,16 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar, corpus, b
             reservados.add(item["id"])
             if len(items) == regla["cantidad"]:
                 break
-        seccion = {"titulo": regla["titulo"], "puntos": regla["puntos"], "items": items}
-        secciones.append(seccion)
-        falta = regla["cantidad"] - len(items)
-        if falta:
-            tareas.append((regla, seccion, falta))
+        secciones.append({"titulo": regla["titulo"], "puntos": regla["puntos"], "items": items})
 
-    @lru_cache(maxsize=len(e.TEMAS))
-    def fuente(tema):
-        rango = e.TEMAS[tema]
-        return socratico.pasajes_tema(corpus(), rango["desde"], rango["hasta"], 9000)
-
-    def completar(regla, seccion, falta):
-        temas_posibles = random.sample(regla["temas"], k=len(regla["temas"]))
-        for intento in range(3):
-            tema = temas_posibles[intento % len(temas_posibles)]
-            existentes = [f"{i['enunciado']} {i['texto']}" for i in seccion["items"]]
-            nuevos = e.generar_ejercicios(tema, regla["formatos"], fuente(tema), generar,
-                                          cantidad=falta, excluir=existentes)
-            ids = {i["id"] for i in seccion["items"]}
-            aceptados = [i for i in nuevos if i["id"] not in ids and i["id"] not in excluir and i["id"] not in reservados]
-            seccion["items"].extend(aceptados[:falta])
-            falta -= len(aceptados)
-            if falta <= 0:
-                return True
-        return False
-
-    incompleto = False
-    if tareas:
-        with ThreadPoolExecutor(max_workers=min(4, len(tareas))) as pool:
-            futuros = [pool.submit(completar, *t) for t in tareas]
-            incompleto = not all([f.result() for f in futuros])
     pedidas = sum(regla["cantidad"] for regla in plan)
+    incompleto = any(len(s["items"]) < regla["cantidad"] for s, regla in zip(secciones, plan))
     secciones = [s for s in secciones if s["items"]]
     obtenidas = sum(len(s["items"]) for s in secciones)
-    # Si la generación en vivo no completa el quiz, se entrega con lo comprobado, desde la mitad.
+    # Si el banco no alcanza, el quiz sale con lo que hay, desde la mitad de lo pedido.
     if obtenidas * 2 < pedidas:
-        return {"ok": False, "error": "No logré comprobar suficientes ejercicios para este quiz. "
-                                      "Vuelve a intentarlo en un momento o elige otro tema."}
+        return {"ok": False, "error": "Todavía no hay suficientes ejercicios de este tema en el banco del curso. "
+                                      "Elige otro tema o practícalo en la práctica paso a paso."}
     if incompleto and modo not in e.TEMARIOS:
         for seccion in secciones:
             seccion["puntos"] = len(seccion["items"])
@@ -161,8 +135,8 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar, corpus, b
     armado = {"ok": True, "secciones": secciones, "tiempos": tiempos(modo, len(ids), redacciones),
               "vistas": [e.publico(i) for s in secciones for i in s["items"]]}
     if obtenidas < pedidas:
-        armado["aviso"] = (f"Este quiz tiene {obtenidas} de {pedidas} preguntas: no logré comprobar más "
-                           "ejercicios a tiempo. Todas las que ves están comprobadas.")
+        armado["aviso"] = (f"Este quiz tiene {obtenidas} de {pedidas} preguntas: el banco del curso todavía no tiene "
+                           "más ejercicios de estos temas.")
     return armado
 
 
@@ -196,6 +170,7 @@ def corregir_redaccion(item, texto, fuentes, generar):
 
 def corregir(secciones, respuestas, generar, corpus):
     resultados = []
+    pendientes = []
     for seccion in secciones:
         valor = seccion["puntos"] / len(seccion["items"])
         for item in seccion["items"]:
@@ -206,10 +181,52 @@ def corregir(secciones, respuestas, generar, corpus):
                 resultado = corregir_redaccion(item, respuesta.get("respuesta", ""), fuentes, generar)
             else:
                 resultado = e.comparar(item, respuesta)
-            resultados.append({"id": item["id"], "tema": item["tema"], "formato": item["formato"],
-                               "puntos": valor * resultado["fraccion"], "maximo": valor,
-                               "tipoError": e.tipo_error(item["tema"]), **resultado})
+            fila = {"id": item["id"], "tema": item["tema"], "formato": item["formato"],
+                    "puntos": valor * resultado["fraccion"], "maximo": valor,
+                    "tipoError": e.tipo_error(item["tema"]), **resultado}
+            if fila.pop("revisar", None):
+                pendientes.append((fila, item, respuesta, resultado["revisar"]))
+            resultados.append(fila)
+    revisar_pendientes(pendientes, generar, corpus)
     return resultados
+
+
+def revisar_pendientes(pendientes, generar, corpus) -> None:
+    """Respuestas escritas que no coinciden con la clave: una sola consulta al modelo por entrega.
+
+    Solo llegan aquí las que podrían tener otra forma válida (ejercicios.por_revisar). Si el modelo
+    falla, queda la corrección por clave.
+    """
+    if not pendientes:
+        return
+    casos = []
+    for fila, item, respuesta, campos in pendientes:
+        etiquetas = {c["id"]: c["etiqueta"] for c in e.campos(item)}
+        for campo in campos:
+            casos.append({"id": f"{item['id']}:{campo}", "consigna": item["enunciado"], "texto": item["texto"],
+                          "campo": etiquetas.get(campo, campo), "referencia": fila["clave"][campo],
+                          "respuesta": str(respuesta.get(campo, "")).strip()})
+    temas = list(dict.fromkeys(item["tema"] for _, item, _, _ in pendientes))
+    fuentes = [p for tema in temas for p in socratico.pasajes_tema(
+        corpus(), e.TEMAS[tema]["desde"], e.TEMAS[tema]["hasta"], 9000 // len(temas))]
+    try:
+        aceptadas = e.revisar_abiertas(casos, fuentes, generar)
+    except Exception as exc:  # noqa: BLE001 — la revisión nunca tumba la corrección
+        sys.stderr.write(f"quiz: revisión de respuestas abiertas falló ({type(exc).__name__})\n")
+        return
+    for fila, item, respuesta, campos in pendientes:
+        notas = []
+        for campo in campos:
+            caso = aceptadas.get(f"{item['id']}:{campo}")
+            if not caso:
+                continue
+            fila["mal"] = [m for m in fila["mal"] if m != campo]
+            fila["fraccion"] = min(1.0, fila["fraccion"] + 1 / len(fila["clave"]))
+            notas.append(f"Tu respuesta «{str(respuesta.get(campo, '')).strip()}» también es válida. "
+                         f"{str(caso.get('motivo') or '').strip()}".strip())
+        if notas:
+            fila["puntos"] = fila["maximo"] * fila["fraccion"]
+            fila["explicacion"] = "\n\n".join([*notas, fila["explicacion"]]).strip()
 
 
 def servicio(data: dict) -> dict:

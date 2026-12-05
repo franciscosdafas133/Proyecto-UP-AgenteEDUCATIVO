@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import re
@@ -39,9 +40,9 @@ FORMATOS = {
     "estructura": ("texto", "normativa", "redaccion"),
     "acentuacion": ("texto", "normativa"),
     "sustantivo": ("texto", "normativa", "redaccion"),
-    "adjetivo": ("adjetivos", "texto", "normativa", "redaccion"),
+    "adjetivo": ("adjetivos", "marcar", "texto", "normativa", "redaccion"),
     "articulo": ("texto", "normativa", "redaccion"),
-    "adverbio": ("adverbios", "texto", "normativa", "redaccion"),
+    "adverbio": ("adverbios", "marcar", "texto", "normativa", "redaccion"),
     "pronombres": ("texto", "normativa", "redaccion"),
     "verbo": ("texto", "normativa"),
     "verboides": ("texto", "normativa", "redaccion"),
@@ -67,6 +68,23 @@ TIPOS_ERROR = {
     "objetos": "Análisis sintáctico", "circunstancial": "Análisis sintáctico",
     "predicativos": "Análisis sintáctico", "repaso": "Otro",
 }
+
+
+# «marcar»: el alumno toca las palabras pedidas (p. ej., los adjetivos). Es lo que responde el solucionario,
+# que resalta las palabras pero no escribe a qué palabra modifican.
+MARCA = "x"
+POR_PALABRA = ("sintaxis", "puntuacion", "proposiciones", "adjetivos", "adverbios", "marcar")
+# Una sección del simulacro acepta también los formatos equivalentes.
+EQUIVALENTES = {"adjetivos": ("adjetivos", "marcar"), "adverbios": ("adverbios", "marcar")}
+
+# Respuestas escritas. Cómo se corrigen:
+#   exacta  · solo la clave (o sus alternativas); lo evaluado es la forma exacta.
+#   contiene· la respuesta tiene que contener la forma de la clave (p. ej., el plural dentro de una oración).
+#   abierta · si no coincide con la clave, el modelo decide si igual responde lo que pide la pregunta.
+ESCRITOS = ("texto", "conjunciones", "normativa")
+REVISIONES = ("exacta", "contiene", "abierta")
+# En estos temas la forma escrita es lo que se evalúa: una respuesta distinta no se manda al modelo.
+FORMA_EVALUADA = {"acentuacion", "letras"}
 
 
 def tipo_error(tema: str) -> str:
@@ -97,6 +115,8 @@ def campos(item: dict) -> list[dict]:
     if formato in ("adjetivos", "adverbios"):
         return [campo(str(i), palabra, [str(j) for j in range(len(palabras)) if j != i])
                 for i, palabra in enumerate(palabras)]
+    if formato == "marcar":
+        return [campo(str(i), palabra, [MARCA]) for i, palabra in enumerate(palabras)]
     return item["campos"]
 
 
@@ -114,9 +134,14 @@ def preparar(raw: dict, tema: str) -> dict | None:
         return None
     if not isinstance(texto, str) or len(texto) > 1800:
         return None
-    if formato in ("sintaxis", "puntuacion", "proposiciones", "adjetivos", "adverbios") and not 2 <= len(texto.split()) <= 60:
+    if formato in POR_PALABRA and not 2 <= len(texto.split()) <= 60:
         return None
     item = {"tema": tema, "formato": formato, "enunciado": enunciado.strip(), "texto": texto.strip()}
+    if formato in ESCRITOS:
+        revision = raw.get("revision") or "abierta"
+        if revision not in REVISIONES:
+            return None
+        item["revision"] = revision
     if formato == "redaccion":
         rubrica = raw.get("rubrica") or [
             "Comprensión y estructura del texto",
@@ -417,7 +442,7 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
         aciertos = 0
         for id, correcta in clave.items():
             escrita = respuesta[id]
-            if normalizar(escrita) == normalizar(correcta):
+            if coincide(item, escrita, correcta):
                 aciertos += 1
             elif tolera_tildes and acentuacion.solo_difiere_en_tildes(normalizar(escrita), normalizar(correcta)):
                 pares = zip(acentuacion.palabras(escrita), acentuacion.palabras(correcta))
@@ -438,6 +463,56 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
             mal.append("limite2")
         puntaje = max(0.0, (aciertos - sum(id not in clave for id in mal)) / len(clave))
         resultado = {"fraccion": max(0.0, puntaje - min(0.50, len(faltas) * 0.25)), "mal": mal,
-                     "faltas": faltas, "clave": clave, "explicacion": item["explicacion"]}
+                     "faltas": faltas, "clave": clave, "explicacion": item["explicacion"],
+                     "revisar": [id for id in mal if id in clave and por_revisar(item, respuesta[id], clave[id])]}
         opciones.append(resultado)
     return max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
+
+
+def _partes(texto: str) -> list[str]:
+    return [p for p in (normalizar(t).strip(" .") for t in re.split(r",|;|\s+y\s+|\s+e\s+", texto)) if p]
+
+
+def coincide(item: dict, escrita: str, correcta: str) -> bool:
+    """Coincidencias que no necesitan modelo: la clave, una lista en otro orden o la forma dentro de la oración."""
+    a, b = normalizar(escrita).strip(" ."), normalizar(correcta).strip(" .")
+    if a == b:
+        return True
+    if not a or item["formato"] not in ESCRITOS:
+        return False
+    if item.get("revision") == "contiene":
+        return bool(re.search(rf"(?<!\w){re.escape(b)}(?!\w)", a))
+    partes_a, partes_b = _partes(escrita), _partes(correcta)
+    return len(partes_b) > 1 and sorted(partes_a) == sorted(partes_b)
+
+
+def por_revisar(item: dict, escrita: str, correcta: str) -> bool:
+    """Respuesta escrita que no coincide con la clave pero quizá también es correcta: la decide el modelo."""
+    if item["formato"] not in ESCRITOS or item.get("revision", "abierta") != "abierta" or not escrita.strip():
+        return False
+    if item["tema"] in FORMA_EVALUADA:
+        # Si es la misma palabra con otra ortografía, es un error de lo evaluado, no otra respuesta válida.
+        plano = lambda t: "".join(c for c in unicodedata.normalize("NFD", normalizar(t)) if unicodedata.category(c) != "Mn")
+        if difflib.SequenceMatcher(None, plano(escrita), plano(correcta)).ratio() >= 0.75:
+            return False
+    return True
+
+
+REVISOR = """Corriges respuestas de un quiz de Nivelación en Lenguaje (primer ciclo universitario).
+Cada caso trae la consigna, el campo, una respuesta correcta de referencia y la respuesta del alumno, que no coincide
+con la referencia. Decide si la respuesta del alumno también es correcta para lo que pide ese campo, según el manual.
+- Fíjate solo en lo que pide la pregunta. No castigues diferencias que no cambian lo evaluado: sinónimos aceptados por
+  el manual, otro orden, artículos, mayúsculas, una redacción distinta o una oración distinta que cumple lo pedido.
+- Si lo evaluado es una forma (una tilde, una letra, un plural, una conjugación, un grado), esa forma tiene que ser
+  correcta en la respuesta del alumno.
+- Si la respuesta es incompleta, ambigua o contradice el manual, no es correcta.
+Devuelve solo JSON {"casos": [{"id": "...", "correcta": true | false, "motivo": "una frase"}]}."""
+
+
+def revisar_abiertas(casos: list[dict], fuentes, generar) -> dict[str, dict]:
+    """Una sola llamada al modelo con todas las respuestas escritas dudosas de una entrega."""
+    if not casos:
+        return {}
+    pedido = json.dumps({"casos": casos, "manual": fuentes}, ensure_ascii=False)
+    datos = lista_json(generar(REVISOR, pedido), "casos")
+    return {str(d.get("id")): d for d in datos if isinstance(d, dict) and d.get("correcta") is True}

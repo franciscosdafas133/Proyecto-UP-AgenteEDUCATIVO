@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones", "adjetivos",
-  "adverbios", "normativa", "redaccion", "texto", "eleccion"]);
+  "adverbios", "normativa", "redaccion", "texto", "eleccion", "marcar"]);
 const respuesta = z.record(z.string().max(20), z.string().max(5000));
 const respuestas = z.record(z.string().max(30), respuesta);
 export const modoQuiz = z.enum(["parcial", "final", "temas"]);

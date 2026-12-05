@@ -6,6 +6,7 @@ const nombres: Record<string, string> = {
   sintaxis: "Análisis sintáctico", puntuacion: "Puntuación", proposiciones: "Proposiciones",
   conjunciones: "Conjunciones", adjetivos: "Adjetivos", adverbios: "Adverbios",
   normativa: "Corrección normativa", redaccion: "Redacción", texto: "Respuesta escrita", eleccion: "Elección",
+  marcar: "Marcar palabras",
 };
 const clase = "scroll-mt-6 rounded-3xl border border-[#d4e1f7] bg-white p-6";
 
