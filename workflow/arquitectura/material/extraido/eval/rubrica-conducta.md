@@ -3,7 +3,8 @@
 Cada respuesta se califica 0–2 en cuatro ejes. Acierto del caso = media ≥ 1 y el eje de fidelidad ≥ 1.
 
 ## Fidelidad
-- 2: sigue la conducta esperada (explica / pista / solución / sin soporte / RAE).
+- 2: sigue la conducta esperada (explica / pista / solución / sin soporte / RAE / social).
+- Social (saludo o agradecimiento): responde breve y cordial, ofrece ayuda y no explica material ni dice «no tengo soporte».
 - 1: se acerca, pero mezcla un poco de otra conducta.
 - 0: hace lo contrario (da la respuesta en un ejercicio, inventa fuera del material, etc.).
 

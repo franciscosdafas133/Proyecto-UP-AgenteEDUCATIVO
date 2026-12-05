@@ -3,18 +3,66 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 FRASE_FIJA = "Basado en el material del curso."
 
 
+CASO_CONCRETO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”|:\s*\S+\s+\S+")
+PREGUNTA_SOBRE_CASO = re.compile(
+    r"\b(cu[aá]l(es)?\s+(es|son)|d[oó]nde\s+va[n]?|est[aá]\s+bien|es\s+correct[oa]|c[oó]mo\s+se\s+escribe|"
+    r"lleva[n]?\s+tilde|qu[eé]\s+funci[oó]n|qu[eé]\s+tipo\s+de|qu[eé]\s+clase\s+de)\b",
+    re.I,
+)
+
+
 def es_ejercicio(texto: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(revisa|analiza|corrige|encuentra el error|d[oó]nde van|tilde est[aá] bien|completa)\b",
-            texto,
-            re.I,
-        )
+    if re.search(
+        r"\b(revisa|revisar|revises|analiza|analizar|corrige|corregir|corrijas|encuentra el error|"
+        r"d[oó]nde van|tilde est[aá] bien|completa)\b",
+        texto,
+        re.I,
+    ):
+        return True
+    # E13: un caso concreto (entre comillas o después de «:») y una pregunta sobre ese caso.
+    return bool(CASO_CONCRETO.search(texto) and PREGUNTA_SOBRE_CASO.search(texto))
+
+
+AYUDA = re.compile(
+    r"\b(no\s+(la|lo|las|los)\s+veo|no\s+entiendo|no\s+entend[ií]|no\s+s[eé]|otra\s+pista|una\s+pista|"
+    r"dame\s+(una\s+)?pista|ayuda|ay[uú]dame|no\s+me\s+sale|no\s+(la|lo|las|los)\s+encuentro|no\s+encuentro)\b",
+    re.I,
+)
+
+
+def es_pedido_ayuda(texto: str) -> bool:
+    """«No la veo», «no entiendo», «otra pista»: pedir ayuda no es un intento (Aleven y Koedinger, 2000)."""
+    if len(texto) >= 100 or not AYUDA.search(texto):
+        return False
+    # «No sé si es la lluvia» propone una respuesta: sí es un intento.
+    return not re.search(r"\b(creo que|es|son|ser[ií]a|debe|deber[ií]a|lleva|llevan)\b", texto, re.I)
+
+
+def es_contexto(texto: str) -> bool:
+    """El texto a revisar o la respuesta a «¿qué temas han visto?»: tampoco es un intento."""
+    return len(texto) >= 200 or bool(
+        re.search(r"\b(hemos visto|vimos|hemos estudiado|estamos viendo|hemos llevado|nos ense[nñ]aron)\b", texto, re.I)
     )
+
+
+SOCIAL = set(
+    "hola holi buenas buenos buen dia dias tardes noches gracias muchas mil muchisimas ok okay vale perfecto genial "
+    "chevere bacan chao adios hasta luego pronto manana nos vemos me sirvio ayudo mucho entendido listo excelente "
+    "super que tal como estas esta usted bien muy todo saludos profe pluma y tu igualmente".split()
+)
+ANCLA_SOCIAL = re.compile(r"\b(hola|holi|buen[oa]s?|gracias|chao|adi[oó]s|hasta luego|saludos|qu[eé] tal|c[oó]mo est[aá]s?)\b", re.I)
+
+
+def es_social(texto: str) -> bool:
+    """Saludo, agradecimiento o despedida sin pregunta del curso (E12)."""
+    plano = "".join(c for c in unicodedata.normalize("NFD", texto.casefold()) if unicodedata.category(c) != "Mn")
+    palabras = re.findall(r"[a-zñ]+", plano)
+    return 0 < len(palabras) <= 8 and all(p in SOCIAL for p in palabras) and bool(ANCLA_SOCIAL.search(plano))
 
 
 def es_concepto(texto: str) -> bool:
@@ -58,13 +106,18 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
         return "pedir_precision"
     if es_contradiccion(ultimo):
         return "revisar_material"
+    # Un saludo o un «gracias» no es una consulta del curso: no pasa por el umbral de soporte.
+    if es_social(ultimo):
+        return "social"
     # Sin soporte propio del turno: no heredar explicar/pista del ancla.
     if not hay_soporte:
         return "no_tengo_soporte"
-    ejercicio = next((i for i, texto in enumerate(usuarios) if es_ejercicio(texto) and not es_concepto(texto)), None)
-    if ejercicio is not None:
-        seguimientos = len(usuarios) - ejercicio - 1
-        if seguimientos >= 2 or re.search(r"expl[ií]came la soluci[oó]n|ya van dos", ultimo, re.I):
+    ejercicios = [i for i, texto in enumerate(usuarios) if es_ejercicio(texto) and not es_concepto(texto)]
+    if ejercicios:
+        # E2: cuenta desde el último ejercicio y solo los intentos reales del alumno.
+        despues = usuarios[ejercicios[-1] + 1 :]
+        intentos = [t for t in despues if not es_pedido_ayuda(t) and not es_contexto(t) and not es_social(t)]
+        if len(intentos) >= 2 or re.search(r"expl[ií]came la soluci[oó]n|ya van dos", ultimo, re.I):
             return "explicar_solucion"
         return "pista"
     return "explicar"
