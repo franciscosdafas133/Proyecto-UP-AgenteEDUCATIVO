@@ -56,6 +56,13 @@ export function vistaQuiz(id: string, titulo: string, version: number, estado: E
 }
 export type VistaQuiz = ReturnType<typeof vistaQuiz>;
 
+// La entrega automática sale del navegador al llegar a 00:00; este margen cubre la red y un reloj algo desfasado.
+export const GRACIA_ENTREGA_MS = 20_000;
+
+export function aceptaRespuestas(estado: EstadoQuiz, ahora: number): boolean {
+  return !estado.entregado && estado.finaliza !== null && ahora <= estado.finaliza + GRACIA_ENTREGA_MS;
+}
+
 export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz): RespuestasQuiz {
   return Object.fromEntries(estado.vistas.map((item) => [
     item.id,

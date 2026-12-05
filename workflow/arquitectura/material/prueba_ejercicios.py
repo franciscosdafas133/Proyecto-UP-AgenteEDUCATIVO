@@ -40,12 +40,37 @@ class EjerciciosTest(unittest.TestCase):
 
     def test_penaliza_solo_tildes_verificadas(self):
         item = e.preparar({
-            "formato": "texto", "enunciado": "Escribe el nombre común con la tilde que le corresponde.",
-            "texto": "El ___ aparece en la oración.",
-            "campos": [{"etiqueta": "Palabra"}],
-            "soluciones": [{"0": "árbol"}],
+            "formato": "texto", "enunciado": "Escribe el plural de la palabra.",
+            "texto": "Rindió dos ___ el lunes (examen).",
+            "campos": [{"etiqueta": "Plural"}],
+            "soluciones": [{"0": "exámenes"}],
+        }, "sustantivo")
+        resultado = e.comparar(item, {"0": "examenes"})
+        self.assertEqual(resultado["fraccion"], .75)
+        self.assertEqual(resultado["faltas"], [{"escrita": "examenes", "correcta": "exámenes"}])
+
+    def test_en_acentuacion_la_tilde_es_la_respuesta(self):
+        item = e.preparar({
+            "formato": "texto", "enunciado": "Escribe la palabra con la tilde que le corresponde.",
+            "texto": "arbol", "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "árbol"}],
         }, "acentuacion")
-        self.assertEqual(e.comparar(item, {"0": "arbol"})["fraccion"], .75)
+        self.assertEqual(e.comparar(item, {"0": "árbol"})["fraccion"], 1)
+        resultado = e.comparar(item, {"0": "arbol"})
+        self.assertEqual(resultado["fraccion"], 0)
+        self.assertEqual(resultado["mal"], ["0"])
+        self.assertEqual(resultado["faltas"], [])
+
+    def test_repetir_el_error_del_texto_no_cuenta_como_correccion(self):
+        item = e.preparar({
+            "formato": "normativa", "enunciado": "Localiza el error y escribe la corrección.",
+            "texto": "Los estudiantes resolvieron el problema agilmente.",
+            "campos": [{"etiqueta": "Error"}, {"etiqueta": "Corrección"}],
+            "soluciones": [{"0": "agilmente", "1": "ágilmente"}],
+        }, "repaso")
+        self.assertEqual(e.comparar(item, {"0": "agilmente", "1": "ágilmente"})["fraccion"], 1)
+        resultado = e.comparar(item, {"0": "agilmente", "1": "agilmente"})
+        self.assertEqual(resultado["fraccion"], .5)
+        self.assertEqual(resultado["mal"], ["1"])
 
     def test_verificacion_independiente_no_envia_clave(self):
         item = e.preparar({

@@ -1,7 +1,7 @@
 import { anonimizarDatos } from "@/lib/anonimizar";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
-import { armado, corregido, estadoQuiz, limpiarRespuestas, pedidoQuiz, vistaQuiz } from "@/lib/quiz-practico";
+import { aceptaRespuestas, armado, corregido, estadoQuiz, limpiarRespuestas, pedidoQuiz, vistaQuiz } from "@/lib/quiz-practico";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
         return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
       }
       if (estado.finaliza === null && !reintento) return json({ error: "Inicia el reloj para responder." }, 409);
-      if (!vencido && !estado.entregado) {
+      if (aceptaRespuestas(estado, ahora)) {
         estado.respuestas = limpiarRespuestas(estado, entrada.respuestas);
         estado.posicion = Math.min(entrada.posicion, estado.vistas.length - 1);
       }

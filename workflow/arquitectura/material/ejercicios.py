@@ -333,10 +333,17 @@ def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], gene
     return verificar_lote(resultado, fuentes, generar)
 
 
+# Temas donde poner la tilde es el contenido evaluado: una tilde que falta es un error, no un descuento.
+TILDE_EVALUADA = {"acentuacion"}
+
+
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     formato = item["formato"]
     respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
     lexico = acentuacion.lexico_de([item["texto"], item["enunciado"], item["explicacion"]])
+    # Si la forma sin tilde ya está en el ejercicio, escribirla es repetir el error que se debía corregir.
+    mostradas = {p.casefold() for p in acentuacion.palabras(f"{item['texto']} {item['enunciado']}")}
+    tolera_tildes = formato in ("texto", "conjunciones", "normativa") and item["tema"] not in TILDE_EVALUADA
     opciones = []
     for clave in item["soluciones"]:
         faltas = []
@@ -346,13 +353,13 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
             escrita = respuesta[id]
             if normalizar(escrita) == normalizar(correcta):
                 aciertos += 1
-            elif formato in ("texto", "conjunciones", "normativa") and acentuacion.solo_difiere_en_tildes(normalizar(escrita), normalizar(correcta)):
+            elif tolera_tildes and acentuacion.solo_difiere_en_tildes(normalizar(escrita), normalizar(correcta)):
                 pares = zip(acentuacion.palabras(escrita), acentuacion.palabras(correcta))
                 comprobadas = [
                     {"escrita": a, "correcta": b}
                     for a, b in pares if a.casefold() != b.casefold() and acentuacion.verificar_palabra(a, b, lexico)[0]
                 ]
-                if comprobadas:
+                if comprobadas and not any(f["escrita"].casefold() in mostradas for f in comprobadas):
                     aciertos += 1
                     faltas.extend(comprobadas)
                 else:

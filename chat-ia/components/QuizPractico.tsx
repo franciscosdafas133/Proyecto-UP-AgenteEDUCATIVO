@@ -82,8 +82,8 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
   useEffect(() => {
     if (!vista?.finaliza || restante > 0 || ocupado || autorreloj.current === vista.finaliza) return;
     autorreloj.current = vista.finaliza;
-    void enviar({ accion: "entregar", id: vista.id, respuestas: {}, posicion: vista.posicion, version: vista.version });
-  }, [vista, restante, ocupado]);
+    void enviar({ accion: "entregar", id: vista.id, respuestas, posicion: vista.posicion, version: vista.version });
+  }, [vista, restante, ocupado, respuestas]);
 
   const responder = (accion: Accion, destino = posicion) => {
     if (vista) void enviar({ accion, id: vista.id, respuestas, posicion: destino, version: vista.version });
