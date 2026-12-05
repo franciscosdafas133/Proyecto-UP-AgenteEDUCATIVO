@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } fro
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { leerConversaciones } from "@/lib/conversaciones";
 import { trasReemplazo } from "@/lib/reemplazo";
-import { enlaceQuiz, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
+import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
@@ -481,7 +481,7 @@ function Oferta({ messages, onPracticar }: { messages: Message[]; onPracticar: (
   const ultima = messages.at(-1);
   if (ultima?.role !== "assistant" || !ultima.content || ultima.interrumpido) return null;
   const pregunta = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-  if (/\b(quiz|cuestionario|examen|prueba)\b/i.test(pregunta) || /^Pregunta \d+ de \d+/m.test(ultima.content)) return null;
+  if (PALABRA_QUIZ.test(pregunta) || /^Pregunta \d+ de \d+/m.test(ultima.content)) return null;
   const tema = temaDeTexto(pregunta);
   if (!tema) return null;
   return (

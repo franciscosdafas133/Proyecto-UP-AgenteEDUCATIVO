@@ -100,9 +100,14 @@ export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
   return "temas";
 }
 
+/** Palabra de quiz tolerante a erratas: «quizz», «quis», «kiz», «cuestonario», «exámen», «prueva», «simulaco»… */
+// El lookahead final evita que «quizás» cuente como «quiz» (en JS, \b no ve la «á» como letra).
+const QUIZ = String.raw`(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|ex[aá]m[eé]n(?:es)?|prue[bv]as?|simul?a?cros?)(?![a-záéíóúüñ])`;
+export const PALABRA_QUIZ = new RegExp(String.raw`\b${QUIZ}\b`, "i");
+
 export function pideQuiz(texto: string): boolean {
-  return /\b(hazme|quiero|puedes|dame|arma|genera|prepara|crea|necesito|practicar|practiquemos|simular|hagamos)\b.{0,75}\b(quiz|cuestionario|simulacro|examen|prueba|parcial|final)\b/i.test(texto)
-    || /^(quiz|cuestionario|simulacro|examen|prueba)\b/i.test(texto.trim())
+  return new RegExp(String.raw`\b(hazme|haz|hacer|hagamos|quiero|quisiera|puedes|dame|arma|genera|prepara|crea|necesito|practicar|practiquemos|simular|empezar|otro|otra)\b.{0,75}\b(${QUIZ}|parcial|final)\b`, "i").test(texto)
+    || new RegExp(String.raw`^${QUIZ}\b`, "i").test(texto.trim())
     || /^(?:(?:quiero )?practicar )?(?:para (?:mi |la )?)?(?:pc|pr[aá]ctica calificada(?: n[uú]mero)?)\s*[1-3][.?!]?$/i.test(texto.trim())
     || /^para (?:mi|el) (?:parcial|final)[.?!]?$/i.test(texto.trim());
 }
