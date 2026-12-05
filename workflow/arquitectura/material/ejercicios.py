@@ -1,0 +1,299 @@
+"""Banco de ejercicios, clave privada y corrección por formato."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+import acentuacion
+import socratico
+
+ROOT = Path(__file__).resolve().parent
+RUTA_CURSO = ROOT / "curso.json"
+if not RUTA_CURSO.is_file():
+    RUTA_CURSO = ROOT.parents[2] / "chat-ia/lib/curso.json"
+CURSO = json.loads(RUTA_CURSO.read_text(encoding="utf-8"))
+TEMAS = {tema["id"]: tema for tema in CURSO["temas"] if tema["id"] != "lecturas"}
+TEMARIOS = json.loads((ROOT / "temarios_quiz.json").read_text(encoding="utf-8"))
+
+SIGLAS = ("N", "NS", "NP", "MD", "MI", "Ap.", "OD", "OI", "C", "PS", "PO",
+          "A", "MP", "M.Imp.", "MD (Ap.)", "MI (c.c.)")
+LIMITES = ("S/P", "P/S")
+SIGNOS = (",", ";", ":", ".")
+
+SECCIONES = (
+    ("sintaxis", "Análisis de sujeto y predicado", 3, 3),
+    ("puntuacion", "Puntuación", 3, 1),
+    ("proposiciones", "Proposiciones entre paréntesis", 2, 1),
+    ("conjunciones", "Completar con conjunciones", 2, 1),
+    ("adjetivos", "Adjetivos y sustantivos", 3, 1),
+    ("adverbios", "Adverbios y palabras que modifican", 2, 1),
+    ("normativa", "Corrección normativa", 2, 1),
+    ("redaccion", "Redacción", 3, 1),
+)
+FORMATOS = {
+    "estructura": ("texto", "normativa", "redaccion"),
+    "acentuacion": ("texto", "normativa"),
+    "sustantivo": ("texto", "normativa", "redaccion"),
+    "adjetivo": ("adjetivos", "texto", "normativa", "redaccion"),
+    "articulo": ("texto", "normativa", "redaccion"),
+    "adverbio": ("adverbios", "texto", "normativa", "redaccion"),
+    "pronombres": ("texto", "normativa", "redaccion"),
+    "verbo": ("texto", "normativa"),
+    "verboides": ("texto", "normativa", "redaccion"),
+    "nexos": ("conjunciones", "texto", "normativa", "redaccion"),
+    "coma": ("puntuacion", "redaccion"),
+    "punto-y-coma": ("puntuacion", "redaccion"),
+    "oracion": ("proposiciones", "texto"),
+    "sujeto": ("sintaxis", "texto"),
+    "objetos": ("sintaxis", "normativa", "texto"),
+    "circunstancial": ("sintaxis", "texto"),
+    "predicativos": ("sintaxis", "texto"),
+    "voz-pasiva": ("sintaxis", "normativa", "texto", "redaccion"),
+    "letras": ("texto", "normativa", "eleccion"),
+    "correo": ("normativa", "redaccion"),
+    "repaso": ("texto", "normativa", "redaccion", "eleccion"),
+}
+
+TIPOS_ERROR = {
+    "estructura": "Párrafo y oración", "acentuacion": "Acentuación",
+    "coma": "Puntuación", "punto-y-coma": "Puntuación", "nexos": "Nexos y conectores",
+    "voz-pasiva": "Voz pasiva", "letras": "Ortografía de letras", "correo": "Registro formal",
+    "oracion": "Análisis sintáctico", "sujeto": "Análisis sintáctico",
+    "objetos": "Análisis sintáctico", "circunstancial": "Análisis sintáctico",
+    "predicativos": "Análisis sintáctico", "repaso": "Otro",
+}
+
+
+def tipo_error(tema: str) -> str:
+    return TIPOS_ERROR.get(tema, "Categorías gramaticales")
+
+
+def normalizar(texto: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", texto).casefold().split())
+
+
+def campo(id: str, etiqueta: str, opciones=()) -> dict:
+    return {"id": id, "etiqueta": etiqueta, "opciones": list(opciones)}
+
+
+def campos(item: dict) -> list[dict]:
+    formato = item["formato"]
+    palabras = item["texto"].split()
+    if formato == "sintaxis":
+        limites = [f"{i} {sigla}" for i in range(1, len(palabras)) for sigla in LIMITES]
+        return [campo("limite", "Límite entre sujeto y predicado", [*limites, "ST/P", "OU – P"]),
+                *[campo(str(i), palabra, SIGLAS) for i, palabra in enumerate(palabras)]]
+    if formato in ("puntuacion", "proposiciones"):
+        opciones = SIGNOS if formato == "puntuacion" else ("(", ")", ")(")
+        limites = range(1, len(palabras)) if formato == "puntuacion" else range(len(palabras) + 1)
+        return [campo(str(i), f"Límite {i}", opciones) for i in limites]
+    if formato in ("adjetivos", "adverbios"):
+        return [campo(str(i), palabra, [str(j) for j in range(len(palabras)) if j != i])
+                for i, palabra in enumerate(palabras)]
+    return item["campos"]
+
+
+def publico(item: dict) -> dict:
+    return {k: item[k] for k in ("id", "tema", "formato", "enunciado", "texto")} | {"campos": campos(item)}
+
+
+def preparar(raw: dict, tema: str) -> dict | None:
+    if not isinstance(raw, dict) or raw.get("formato") not in FORMATOS.get(tema, ()):
+        return None
+    formato = raw["formato"]
+    enunciado = raw.get("enunciado")
+    texto = raw.get("texto") or ""
+    if not isinstance(enunciado, str) or not 0 < len(enunciado.strip()) <= 1000:
+        return None
+    if not isinstance(texto, str) or len(texto) > 1800:
+        return None
+    if formato in ("sintaxis", "puntuacion", "proposiciones", "adjetivos", "adverbios") and not 2 <= len(texto.split()) <= 60:
+        return None
+    item = {"tema": tema, "formato": formato, "enunciado": enunciado.strip(), "texto": texto.strip()}
+    if formato == "redaccion":
+        rubrica = raw.get("rubrica")
+        if not isinstance(rubrica, list) or len(rubrica) != 3 or not all(isinstance(c, str) and c.strip() for c in rubrica):
+            return None
+        item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=rubrica)
+    elif formato in ("texto", "conjunciones", "normativa", "eleccion"):
+        declarados = raw.get("campos")
+        if not isinstance(declarados, list) or not 1 <= len(declarados) <= 12:
+            return None
+        item["campos"] = []
+        for indice, entrada in enumerate(declarados):
+            if not isinstance(entrada, dict) or not isinstance(entrada.get("etiqueta"), str):
+                return None
+            opciones = entrada.get("opciones") or []
+            if formato == "eleccion":
+                if not isinstance(opciones, list) or not 2 <= len(opciones) <= 10 or not all(isinstance(o, str) and o.strip() for o in opciones):
+                    return None
+            elif opciones:
+                return None
+            item["campos"].append(campo(str(indice), entrada["etiqueta"], opciones))
+    if formato != "redaccion":
+        posibles = {c["id"]: c["opciones"] for c in campos(item)}
+        claves = raw.get("soluciones")
+        if not isinstance(claves, list) or not 1 <= len(claves) <= 20:
+            return None
+        for clave in claves:
+            if not isinstance(clave, dict) or not clave or not clave.keys() <= posibles.keys():
+                return None
+            if formato == "sintaxis" and "limite" not in clave:
+                return None
+            if formato in ("texto", "conjunciones", "normativa", "eleccion") and clave.keys() != posibles.keys():
+                return None
+            if not all(isinstance(v, str) and v.strip() and len(v) <= 800
+                       and (not posibles[k] or v in posibles[k]) for k, v in clave.items()):
+                return None
+        item["soluciones"] = claves
+    item["explicacion"] = str(raw.get("explicacion") or "")[:1300]
+    sello = json.dumps([tema, formato, normalizar(enunciado), normalizar(texto)], ensure_ascii=False)
+    item["id"] = hashlib.sha256(sello.encode()).hexdigest()[:24]
+    return item
+
+
+ESQUEMA = """Cada ejercicio usa formato, enunciado, texto (contexto sin respuestas), explicacion.
+- texto, normativa y conjunciones: campos [{etiqueta}] y soluciones [{campo: respuesta}].
+  Los identificadores son "0", "1", etc. Separa en campos las respuestas parciales.
+  En normativa pide localizar el error y escribir la corrección, o CORRECTA si corresponde.
+- eleccion: campos [{etiqueta, opciones: [texto, texto]}] y la respuesta literal en soluciones.
+  Solo para elegir homófonas o la consigna «marque con un aspa» del repaso.
+- sintaxis: texto es la oración. Usa un índice de palabra (empieza en cero) por cada sigla
+  solicitada en la consigna. Añade "limite": "3 S/P" si hay 3 palabras antes del corte
+  (también P/S, ST/P y OU – P). Usa N para ambos núcleos. Consigna solo las funciones que se califican.
+- puntuacion y proposiciones: cada clave es la cantidad de palabras antes del signo, empieza en 0.
+  En puntuacion coloca solo signos internos (, ; : .); en proposiciones permite "(" , ")" y ")(".
+  Los signos opcionales generan una solución alternativa completa.
+- adjetivos y adverbios: cada clave es el índice de la palabra que modifica y el valor es el índice
+  de la palabra modificada como cadena. Indica que se marquen todas las relaciones que pide la consigna.
+- redaccion: no hay solución única. Devuelve rubrica como tres criterios concretos (comprensión
+  y estructura, requisitos de la consigna y normas trabajadas en clase), un punto por criterio relativo al total.
+En los formatos de clave cerrada, devuelve soluciones como lista de mapas completos alternativos."""
+
+
+def objeto(texto: str) -> dict:
+    try:
+        dato = json.loads(texto)
+    except (TypeError, ValueError):
+        return {}
+    return dato if isinstance(dato, dict) else {}
+
+
+def opciones_tema(pedido: str) -> list[str]:
+    limpio = socratico.normalizar(pedido)
+    encontrados: list[tuple[int, int, str]] = []
+    for id, tema in TEMAS.items():
+        for clave in (id, *tema["claves"]):
+            termino = socratico.normalizar(clave)
+            sufijo = r"\b" if termino in ("coma", "grave", "plural") or " " in termino else r"\w*\b"
+            for m in re.finditer(r"\b" + re.escape(termino) + sufijo, limpio):
+                encontrados.append((m.start(), m.end(), id))
+    usados: set[int] = set()
+    candidatos = []
+    for inicio, fin, id in sorted(encontrados, key=lambda f: (f[0] - f[1], f[0])):
+        posiciones = set(range(inicio, fin))
+        if posiciones.isdisjoint(usados):
+            candidatos.append((inicio, id))
+            usados.update(posiciones)
+    return list(dict.fromkeys(id for _, id in sorted(candidatos)))
+
+
+def resolver(item: dict, fuentes: list[dict], generar) -> list[dict]:
+    vista = publico(item)
+    sistema = (
+        "Resuelve un ejercicio de lenguaje solo con las reglas del manual proporcionado. "
+        "Devuelve JSON con soluciones (lista de mapas de id de campo a respuesta). "
+        "Omite los campos no solicitados. No inventes respuestas si el enunciado es ambiguo.\n" + ESQUEMA
+    )
+    pedido = json.dumps({"ejercicio": vista, "manual": fuentes}, ensure_ascii=False)
+    soluciones = objeto(generar(sistema, pedido)).get("soluciones")
+    return soluciones if isinstance(soluciones, list) else []
+
+
+def equivalentes(a: dict, b: dict) -> bool:
+    return a.keys() == b.keys() and all(isinstance(b[k], str) and normalizar(v) == normalizar(b[k]) for k, v in a.items())
+
+
+def verificado(item: dict, fuentes: list[dict], generar) -> bool:
+    if item["formato"] == "redaccion":
+        sistema = (
+            "Redacta una respuesta modelo al ejercicio usando solo las normas del manual adjunto. "
+            "Explica si los requisitos explícitos pueden cumplirse juntos. Devuelve JSON con "
+            "respuesta (texto), requisitos (lista de requisitos que efectivamente cumpliste) y viable (booleano)."
+        )
+        pedido = json.dumps({"ejercicio": publico(item), "manual": fuentes}, ensure_ascii=False)
+        modelo = objeto(generar(sistema, pedido))
+        requisitos = modelo.get("requisitos")
+        return modelo.get("viable") is True and bool(modelo.get("respuesta")) and bool(requisitos)
+    independientes = [b for b in resolver(item, fuentes, generar) if isinstance(b, dict)]
+    claves = item["soluciones"]
+    return (bool(independientes)
+            and all(any(equivalentes(a, b) for b in independientes) for a in claves)
+            and all(any(equivalentes(a, b) for a in claves) for b in independientes))
+
+
+def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], generar, ejemplos=None, cantidad=1, excluir=(), verificar=verificado) -> list[dict]:
+    if not fuentes or not formatos or cantidad <= 0:
+        return []
+    sistema = (
+        "Crea ejercicios inéditos de Nivelación en Lenguaje según las reglas del manual. "
+        "Los ejemplos solo sirven como modelo del tipo de consigna. Usa situaciones nuevas. "
+        "Incluye poca teoría y evita preguntas de opción múltiple genérica. "
+        "Devuelve JSON con ejercicios (lista).\n" + ESQUEMA
+    )
+    pedido = json.dumps({"tema": TEMAS[tema]["nombre"], "formatos": formatos, "cantidad": cantidad,
+                         "manual": fuentes, "ejemplos": ejemplos or [], "enunciados_excluidos": list(excluir)}, ensure_ascii=False)
+    crudos = objeto(generar(sistema, pedido)).get("ejercicios")
+    if not isinstance(crudos, list):
+        return []
+    resultado = []
+    ids = set()
+    for crudo in crudos[:cantidad * 2]:
+        item = preparar(crudo, tema)
+        if not item or item["formato"] not in formatos or item["id"] in ids:
+            continue
+        if verificar(item, fuentes, generar):
+            resultado.append(item)
+            ids.add(item["id"])
+        if len(resultado) == cantidad:
+            break
+    return resultado
+
+
+def comparar(item: dict, respuesta: dict[str, str]) -> dict:
+    formato = item["formato"]
+    respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
+    lexico = acentuacion.lexico_de([item["texto"], item["enunciado"], item["explicacion"]])
+    opciones = []
+    for clave in item["soluciones"]:
+        faltas = []
+        mal = []
+        aciertos = 0
+        for id, correcta in clave.items():
+            escrita = respuesta[id]
+            if normalizar(escrita) == normalizar(correcta):
+                aciertos += 1
+            elif formato in ("texto", "conjunciones", "normativa") and acentuacion.solo_difiere_en_tildes(normalizar(escrita), normalizar(correcta)):
+                pares = zip(acentuacion.palabras(escrita), acentuacion.palabras(correcta))
+                comprobadas = [
+                    {"escrita": a, "correcta": b}
+                    for a, b in pares if a.casefold() != b.casefold() and acentuacion.verificar_palabra(a, b, lexico)[0]
+                ]
+                if comprobadas:
+                    aciertos += 1
+                    faltas.extend(comprobadas)
+                else:
+                    mal.append(id)
+            else:
+                mal.append(id)
+        if formato != "sintaxis":
+            mal.extend(id for id, texto in respuesta.items() if texto and id not in clave)
+        puntaje = max(0.0, (aciertos - sum(id not in clave for id in mal)) / len(clave))
+        resultado = {"fraccion": max(0.0, puntaje - min(0.50, len(faltas) * 0.25)), "mal": mal,
+                     "faltas": faltas, "clave": clave, "explicacion": item["explicacion"]}
+        opciones.append(resultado)
+    return max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
