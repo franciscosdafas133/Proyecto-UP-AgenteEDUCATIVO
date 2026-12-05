@@ -4,6 +4,8 @@ import json
 import unittest
 
 import ejercicios as e
+import foto
+import quiz_practico as quiz
 
 
 class EjerciciosTest(unittest.TestCase):
@@ -54,6 +56,34 @@ class EjerciciosTest(unittest.TestCase):
                 self.assertTrue(all(formato in e.FORMATOS[tema] for tema in temas))
         self.assertEqual(e.opciones_tema("Quiz de punto y coma, voz pasiva y acentuación"),
                          ["punto-y-coma", "voz-pasiva", "acentuacion"])
+
+    def test_selecciona_siete_items_sin_repetir_el_intento_anterior(self):
+        banco = [e.preparar({
+            "formato": "texto", "enunciado": f"Escribe la palabra {i} con la tilde correspondiente.",
+            "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "árbol"}],
+        }, "acentuacion") for i in range(15)]
+        anteriores = [i["id"] for i in banco[:7]]
+        def no_llamar(*_):
+            self.fail("El banco aprobado es suficiente para el segundo intento")
+        armado = quiz.armar("temas", ["acentuacion"], anteriores, no_llamar, no_llamar, lambda _: banco)
+        self.assertTrue(armado["ok"])
+        self.assertEqual(len(armado["vistas"]), 7)
+        self.assertTrue(set(anteriores).isdisjoint(i["id"] for i in armado["vistas"]))
+        self.assertEqual(quiz.tiempos("temas", 8, 0), [15, 25, 40])
+        self.assertEqual(quiz.tiempos("temas", 6, 0), [15, 20, 30])
+        self.assertEqual(sum(s["puntos"] for s in quiz.planificar("final", [])), 20)
+
+    def test_lectura_conserva_las_faltas(self):
+        import base64
+        original = "El arbol crece cerca del rio.\nUn fragmento [ilegible]."
+        jpeg = base64.b64encode(b"\xff\xd8\xff\xd9").decode()
+        def gemini(cuerpo):
+            self.assertEqual(cuerpo["contents"][0]["parts"][0]["inlineData"]["mimeType"], "image/jpeg")
+            return {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+                {"text": json.dumps({"legible": True, "texto": original})},
+            ]}}]}
+        self.assertEqual(foto.transcribir(jpeg, gemini)["texto"], original)
+        self.assertFalse(foto.transcribir("JPEG inválido", gemini)["ok"])
 
 
 if __name__ == "__main__":

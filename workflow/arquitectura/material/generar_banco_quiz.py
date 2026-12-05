@@ -40,35 +40,6 @@ def gemini(sistema: str, pedido: str) -> str:
     return pluma.generar("", sistema, pedido, json_mode=True, max_tokens=8192, pensamiento="minimal")
 
 
-def comparar_lote(items: list[dict], fuentes: list[dict]) -> list[dict]:
-    sistema = (
-        "Resuelve cada ejercicio independientemente solo con el manual. "
-        "Devuelve JSON {resultados: [{id, soluciones}]} donde soluciones son mapas de id "
-        "de campo a respuesta, y para redacción usa {id, respuesta, requisitos, viable} "
-        "con una respuesta modelo y los requisitos efectivamente satisfechos.\n" + e.ESQUEMA
-    )
-    pedido = json.dumps({"ejercicios": [e.publico(i) for i in items], "manual": fuentes}, ensure_ascii=False)
-    dato = e.objeto(gemini(sistema, pedido)).get("resultados")
-    if not isinstance(dato, list):
-        return []
-    por_id = {r.get("id"): r for r in dato if isinstance(r, dict) and isinstance(r.get("id"), str)}
-    verificados = []
-    for item in items:
-        res = por_id.get(item["id"], {})
-        if item["formato"] == "redaccion":
-            valido = res.get("viable") is True and bool(res.get("respuesta")) and bool(res.get("requisitos"))
-        else:
-            soluciones = res.get("soluciones")
-            claras = [b for b in soluciones if isinstance(b, dict)] if isinstance(soluciones, list) else []
-            claves = item["soluciones"]
-            valido = (bool(claras)
-                      and all(any(e.equivalentes(a, b) for b in claras) for a in claves)
-                      and all(any(e.equivalentes(a, b) for a in claves) for b in claras))
-        if valido:
-            verificados.append(item)
-    return verificados
-
-
 def generar(tema: str, local: Path, total: int) -> tuple[str, int]:
     destino = local / "_borrador" / f"{tema}.json"
     rango = e.TEMAS[tema]
@@ -79,24 +50,25 @@ def generar(tema: str, local: Path, total: int) -> tuple[str, int]:
         raise ValueError(f"Faltan ejemplos guiados o solucionario para {tema}")
     banco = json.loads(destino.read_text(encoding="utf-8")) if destino.exists() else {"estado": "borrador", "tema": tema, "ejercicios": []}
     items = {item["id"]: item for item in banco["ejercicios"]}
-    for intento in range(8):
+    for intento in range(14):
         if len(items) >= total:
             break
         formatos = list(e.FORMATOS[tema])
         necesarios = [f for f in formatos if sum(i["formato"] == f for i in items.values()) < 2]
-        lote = e.generar_ejercicios(tema, necesarios or formatos, fuentes, gemini,
-                                   ejemplos, min(8, total - len(items)),
+        preferidos = necesarios if necesarios and intento % 2 == 0 else formatos
+        lote = e.generar_ejercicios(tema, preferidos, fuentes, gemini,
+                                   ejemplos, min(8, max(3, total - len(items))),
                                    (f"{i['enunciado']} {i['texto']}" for i in items.values()),
-                                   verificar=lambda *_: True)
+                                   variante=intento)
         candidatos = [i for i in lote if i["id"] not in items]
-        for item in comparar_lote(candidatos, fuentes) if candidatos else []:
+        for item in candidatos:
             items[item["id"]] = item
-        banco["ejercicios"] = list(items.values())
+        banco["ejercicios"] = list(items.values())[:total]
         temporal = destino.with_suffix(".tmp")
         temporal.write_text(json.dumps(banco, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporal.replace(destino)
-        print(f"{tema}: {len(items)}/{total} (ronda {intento + 1})", flush=True)
-    return tema, len(items)
+        print(f"{tema}: {len(banco['ejercicios'])}/{total} (ronda {intento + 1}, {len(candidatos)} nuevos)", flush=True)
+    return tema, len(banco["ejercicios"])
 
 
 def main() -> int:

@@ -1,0 +1,95 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { RevisionFoto } from "@/app/api/foto/route";
+import { prepararFoto } from "@/lib/preparar-foto";
+import { temaPorId } from "@/lib/temas";
+
+type Lectura = { id: string; token: string; texto: string };
+
+export default function FotoManuscrita({ usarTexto, tema, desactivado = false }: {
+  usarTexto?: (texto: string) => void; tema?: string; desactivado?: boolean;
+}) {
+  const archivo = useRef<HTMLInputElement>(null);
+  const [lectura, setLectura] = useState<Lectura | null>(null);
+  const [texto, setTexto] = useState("");
+  const [editando, setEditando] = useState(false);
+  const [ocupado, setOcupado] = useState("");
+  const [error, setError] = useState("");
+  const [resultado, setResultado] = useState<RevisionFoto | null>(null);
+
+  async function leer(fichero: File) {
+    setOcupado("Leyendo tu página…");
+    setError("");
+    setResultado(null);
+    setLectura(null);
+    setEditando(false);
+    try {
+      const imagen = await prepararFoto(fichero);
+      const res = await fetch("/api/foto", { method: "POST", body: imagen, headers: { "Content-Type": "image/jpeg" } });
+      const dato = await res.json();
+      if (!res.ok) throw new Error(dato.error ?? "No pude leer la página.");
+      if (!dato.legible) throw new Error("No pude leer bien la página. Carga otra foto con más luz y enfoque.");
+      setLectura(dato);
+      setTexto(dato.texto);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude leer la página.");
+    } finally {
+      setOcupado("");
+      if (archivo.current) archivo.current.value = "";
+    }
+  }
+
+  async function confirmar(corregida: boolean) {
+    if (!lectura || !texto.trim()) return;
+    setOcupado(usarTexto ? "Confirmando transcripción…" : "Revisando tu texto…");
+    setError("");
+    try {
+      const res = await fetch("/api/foto", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lectura.id, token: lectura.token, corregida, texto, tema,
+          destino: usarTexto ? "quiz" : "revision" }),
+      });
+      const dato = await res.json();
+      if (!res.ok) throw new Error(dato.error ?? "No pude revisar el texto.");
+      setLectura(null);
+      if (usarTexto) usarTexto(texto);
+      else setResultado(dato);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude revisar el texto.");
+    } finally {
+      setOcupado("");
+    }
+  }
+
+  const bloqueado = Boolean(ocupado) || desactivado;
+  return <div className="quiz-foto" aria-busy={Boolean(ocupado)}>
+    <div className="practica-acciones">
+      <input ref={archivo} type="file" accept="image/jpeg,application/pdf,.jpg,.jpeg,.pdf" hidden
+        onChange={(e) => { const file = e.target.files?.[0]; if (file) void leer(file); }} />
+      <button type="button" className="practica-btn" disabled={bloqueado}
+        onClick={() => archivo.current?.click()}>{lectura || resultado ? "Cargar otra página" : "Cargar JPEG o PDF"}</button>
+    </div>
+    {ocupado && <p role="status">{ocupado}</p>}
+    {error && <p className="practica-msg aviso" role="alert">{error}</p>}
+    {lectura && <>
+      {editando ? <label className="quiz-campo">Corrige lo que leyó Pluma
+        <textarea value={texto} maxLength={5000} rows={7} disabled={bloqueado} onChange={(e) => setTexto(e.target.value)} />
+      </label> : <><h3>Lo que leyó Pluma</h3><p className="practica-cita quiz-texto">{texto}</p></>}
+      <div className="practica-acciones">
+        <button type="button" className="practica-btn principal" disabled={bloqueado || !texto.trim()}
+          onClick={() => void confirmar(editando)}>{editando ? "Confirmar lectura corregida" : "Sí, es lo que escribí"}</button>
+        {!editando && <button type="button" className="practica-btn" disabled={bloqueado}
+          onClick={() => setEditando(true)}>Corregir la lectura</button>}
+      </div>
+    </>}
+    {resultado && <>
+      <h3>Revisión</h3><p className="quiz-texto">{resultado.comentario}</p>
+      {resultado.solucion && <><h3>Solución del ejercicio</h3><p className="quiz-texto">{resultado.solucion}</p></>}
+      {resultado.errores.map((e, i) => <div key={i} className="practica-msg info">
+        <b>{e.tipo}</b> · {temaPorId(e.tema)?.nombre}{e.pagina ? ` · p. ${e.pagina}` : ""}
+        <p>{e.fragmento} → {e.correccion || "eliminar"}</p>
+      </div>)}
+    </>}
+  </div>;
+}

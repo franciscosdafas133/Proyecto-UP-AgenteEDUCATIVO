@@ -115,12 +115,21 @@ def preparar(raw: dict, tema: str) -> dict | None:
         return None
     item = {"tema": tema, "formato": formato, "enunciado": enunciado.strip(), "texto": texto.strip()}
     if formato == "redaccion":
-        rubrica = raw.get("rubrica")
+        rubrica = raw.get("rubrica") or [
+            "Comprensión y estructura del texto",
+            "Cumplimiento de los requisitos de la consigna",
+            "Aplicación de las normas trabajadas en el curso",
+        ]
         if not isinstance(rubrica, list) or len(rubrica) != 3 or not all(isinstance(c, str) and c.strip() for c in rubrica):
             return None
         item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=rubrica)
     elif formato in ("texto", "conjunciones", "normativa", "eleccion"):
         declarados = raw.get("campos")
+        if declarados is None and formato != "eleccion":
+            soluciones = raw.get("soluciones")
+            clave = soluciones[0] if isinstance(soluciones, list) and soluciones else None
+            if isinstance(clave, dict) and set(clave) == {str(i) for i in range(len(clave))}:
+                declarados = [{"etiqueta": f"Respuesta {i + 1}"} for i in range(len(clave))]
         if not isinstance(declarados, list) or not 1 <= len(declarados) <= 12:
             return None
         item["campos"] = []
@@ -157,14 +166,18 @@ def preparar(raw: dict, tema: str) -> dict | None:
 
 
 ESQUEMA = """Cada ejercicio usa formato, enunciado, texto (contexto sin respuestas), explicacion.
-- texto, normativa y conjunciones: campos [{etiqueta}] y soluciones [{campo: respuesta}].
+- texto, normativa y conjunciones: siempre incluye "campos" y "soluciones".
+  Ejemplo exacto de forma: {"campos":[{"etiqueta":"Error de la primera oración"},
+  {"etiqueta":"Corrección"}],"soluciones":[{"0":"error original","1":"corrección"}]}.
   Los identificadores son "0", "1", etc. Separa en campos las respuestas parciales.
   En normativa pide localizar el error y escribir la corrección, o CORRECTA si corresponde.
-- eleccion: campos [{etiqueta, opciones: [texto, texto]}] y la respuesta literal en soluciones.
+- eleccion: siempre incluye "campos":[{"etiqueta":"Elige la palabra","opciones":["palabra 1","palabra 2"]}],
+  y usa la respuesta literal en soluciones.
   Solo para elegir homófonas o la consigna «marque con un aspa» del repaso.
 - sintaxis: texto es la oración. Usa un índice de palabra (empieza en cero) por cada sigla
   solicitada en la consigna. Añade "limite": "3 S/P" si hay 3 palabras antes del corte
-  (también P/S, ST/P y OU – P). Usa N para ambos núcleos. Consigna solo las funciones que se califican.
+  (también P/S, ST/P y OU – P). Usa N para ambos núcleos, evita sujetos discontinuos
+  y consigna solo las funciones que se califican.
 - puntuacion y proposiciones: cada clave es la cantidad de palabras antes del signo, empieza en 0.
   En puntuacion coloca solo signos internos (, ; : .); en proposiciones permite "(" , ")" y ")(".
   Los signos opcionales generan una solución alternativa completa.
@@ -183,8 +196,20 @@ def objeto(texto: str) -> dict:
     return dato if isinstance(dato, dict) else {}
 
 
+def lista_json(texto: str, clave: str) -> list:
+    try:
+        dato = json.loads(texto)
+    except (TypeError, ValueError):
+        return []
+    if isinstance(dato, dict):
+        dato = dato.get(clave)
+    return dato if isinstance(dato, list) else []
+
+
 def opciones_tema(pedido: str) -> list[str]:
     limpio = socratico.normalizar(pedido)
+    if pedido.strip() in TEMAS:
+        return [pedido.strip()]
     encontrados: list[tuple[int, int, str]] = []
     for id, tema in TEMAS.items():
         for clave in (id, *tema["claves"]):
@@ -210,12 +235,18 @@ def resolver(item: dict, fuentes: list[dict], generar) -> list[dict]:
         "Omite los campos no solicitados. No inventes respuestas si el enunciado es ambiguo.\n" + ESQUEMA
     )
     pedido = json.dumps({"ejercicio": vista, "manual": fuentes}, ensure_ascii=False)
-    soluciones = objeto(generar(sistema, pedido)).get("soluciones")
-    return soluciones if isinstance(soluciones, list) else []
+    return lista_json(generar(sistema, pedido), "soluciones")
 
 
 def equivalentes(a: dict, b: dict) -> bool:
     return a.keys() == b.keys() and all(isinstance(b[k], str) and normalizar(v) == normalizar(b[k]) for k, v in a.items())
+
+
+def soluciones_coinciden(claves: list[dict], soluciones) -> bool:
+    independientes = [b for b in soluciones if isinstance(b, dict)] if isinstance(soluciones, list) else []
+    return (bool(independientes)
+            and all(any(equivalentes(a, b) for b in independientes) for a in claves)
+            and all(any(equivalentes(a, b) for a in claves) for b in independientes))
 
 
 def verificado(item: dict, fuentes: list[dict], generar) -> bool:
@@ -229,39 +260,61 @@ def verificado(item: dict, fuentes: list[dict], generar) -> bool:
         modelo = objeto(generar(sistema, pedido))
         requisitos = modelo.get("requisitos")
         return modelo.get("viable") is True and bool(modelo.get("respuesta")) and bool(requisitos)
-    independientes = [b for b in resolver(item, fuentes, generar) if isinstance(b, dict)]
-    claves = item["soluciones"]
-    return (bool(independientes)
-            and all(any(equivalentes(a, b) for b in independientes) for a in claves)
-            and all(any(equivalentes(a, b) for a in claves) for b in independientes))
+    return soluciones_coinciden(item["soluciones"], resolver(item, fuentes, generar))
 
 
-def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], generar, ejemplos=None, cantidad=1, excluir=(), verificar=verificado) -> list[dict]:
+def verificar_lote(items: list[dict], fuentes: list[dict], generar) -> list[dict]:
+    if not items:
+        return []
+    sistema = (
+        "Resuelve cada ejercicio solo con el manual. "
+        'Devuelve un objeto JSON {"resultados": [{"id": "...", "soluciones": [...]}]}. '
+        "Para redacción usa también respuesta, requisitos y viable en lugar de soluciones. "
+        "Devuelve una respuesta modelo y los requisitos efectivamente satisfechos. "
+        "Conserva el id exacto del ejercicio.\n" + ESQUEMA
+    )
+    pedido = json.dumps({"ejercicios": [publico(i) for i in items], "manual": fuentes}, ensure_ascii=False)
+    datos = lista_json(generar(sistema, pedido), "resultados")
+    por_id = {r.get("id"): r for r in datos if isinstance(r, dict) and isinstance(r.get("id"), str)}
+    verificados = []
+    for item in items:
+        res = por_id.get(item["id"], {})
+        if item["formato"] == "redaccion":
+            valido = res.get("viable") is True and bool(res.get("respuesta")) and bool(res.get("requisitos"))
+        else:
+            valido = soluciones_coinciden(item["soluciones"], res.get("soluciones"))
+        if valido:
+            verificados.append(item)
+    return verificados
+
+
+def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], generar, ejemplos=None,
+                       cantidad=1, excluir=(), variante=0) -> list[dict]:
     if not fuentes or not formatos or cantidad <= 0:
         return []
     sistema = (
         "Crea ejercicios inéditos de Nivelación en Lenguaje según las reglas del manual. "
         "Los ejemplos solo sirven como modelo del tipo de consigna. Usa situaciones nuevas. "
         "Incluye poca teoría y evita preguntas de opción múltiple genérica. "
-        "Devuelve JSON con ejercicios (lista).\n" + ESQUEMA
+        'Devuelve un objeto JSON {"ejercicios": [...]}.\n' + ESQUEMA
     )
     pedido = json.dumps({"tema": TEMAS[tema]["nombre"], "formatos": formatos, "cantidad": cantidad,
-                         "manual": fuentes, "ejemplos": ejemplos or [], "enunciados_excluidos": list(excluir)}, ensure_ascii=False)
-    crudos = objeto(generar(sistema, pedido)).get("ejercicios")
-    if not isinstance(crudos, list):
-        return []
+                         "manual": fuentes, "ejemplos": ejemplos or [], "enunciados_excluidos": list(excluir),
+                         "contexto": ["vida universitaria", "medios culturales", "viajes por el Perú", "deportes",
+                                      "trabajo en equipo", "vida cotidiana", "noticias locales"][variante % 7]},
+                        ensure_ascii=False)
+    crudos = lista_json(generar(sistema, pedido), "ejercicios")
     resultado = []
     ids = set()
     for crudo in crudos[:cantidad * 2]:
         item = preparar(crudo, tema)
         if not item or item["formato"] not in formatos or item["id"] in ids:
             continue
-        if verificar(item, fuentes, generar):
-            resultado.append(item)
-            ids.add(item["id"])
+        resultado.append(item)
+        ids.add(item["id"])
         if len(resultado) == cantidad:
             break
-    return resultado
+    return verificar_lote(resultado, fuentes, generar)
 
 
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:

@@ -1,0 +1,225 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { modoDelPedido, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
+import { TEMAS, temaPorId } from "@/lib/temas";
+import RespuestaQuiz, { etiquetaOpcion } from "./RespuestaQuiz";
+import FotoManuscrita from "./FotoManuscrita";
+import "./pluma.css";
+import "./practica.css";
+import "./quiz.css";
+
+type Pasado = { id: string; titulo: string; terminado: boolean };
+type Accion = "guardar" | "pausar" | "entregar";
+const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
+
+export default function QuizPractico({ pedido, idInicial }: { pedido: string; idInicial?: string }) {
+  const [modo, setModo] = useState(modoDelPedido(pedido));
+  const [temas, setTemas] = useState<string[]>([]);
+  const [historial, setHistorial] = useState<Pasado[]>([]);
+  const [errorHistorial, setErrorHistorial] = useState(false);
+  const [vista, setVista] = useState<VistaQuiz | null>(null);
+  const [respuestas, setRespuestas] = useState<RespuestasQuiz>({});
+  const [minutos, setMinutos] = useState(0);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmar, setConfirmar] = useState(false);
+  const bloqueo = useRef(false);
+  const autorreloj = useRef<number | null>(null);
+  const cargado = useRef(false);
+  const preguntas = vista?.secciones.flatMap((seccion) =>
+    seccion.items.map((item) => ({ item, seccion: seccion.titulo }))) ?? [];
+  const posicion = vista?.posicion ?? 0;
+  const actual = preguntas[posicion];
+  const restante = Math.max(0, (vista?.finaliza ? vista.finaliza - ahora : vista?.restante) ?? 0);
+
+  async function enviar(cuerpo: Record<string, unknown>) {
+    if (bloqueo.current) return;
+    bloqueo.current = true;
+    setOcupado(true);
+    setError("");
+    try {
+      const res = await fetch("/api/quiz", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "No pude abrir el quiz.");
+      const nueva = data as VistaQuiz;
+      setVista(nueva);
+      setRespuestas(nueva.respuestas);
+      setAhora(Date.now());
+      setConfirmar(false);
+      if (cuerpo.accion === "armar" || cuerpo.accion === "abrir") {
+        setMinutos(nueva.tiempos[1]);
+        history.replaceState(null, "", `/quiz?id=${nueva.id}`);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No pude abrir el quiz.");
+    } finally {
+      bloqueo.current = false;
+      setOcupado(false);
+    }
+  }
+
+  useEffect(() => {
+    if (cargado.current) return;
+    cargado.current = true;
+    if (idInicial) void enviar({ accion: "abrir", id: idInicial });
+    fetch("/api/quiz", { cache: "no-store" }).then(async (res) => {
+      if (!res.ok) throw Error("historial");
+      setHistorial((await res.json()).intentos);
+    }).catch(() => setErrorHistorial(true));
+  }, [idInicial]);
+
+  useEffect(() => {
+    if (!vista?.finaliza) return;
+    const id = window.setInterval(() => setAhora(Date.now()), 500);
+    return () => window.clearInterval(id);
+  }, [vista?.finaliza]);
+
+  useEffect(() => {
+    if (!vista?.finaliza || restante > 0 || ocupado || autorreloj.current === vista.finaliza) return;
+    autorreloj.current = vista.finaliza;
+    void enviar({ accion: "entregar", id: vista.id, respuestas: {}, posicion: vista.posicion, version: vista.version });
+  }, [vista, restante, ocupado]);
+
+  const responder = (accion: Accion, destino = posicion) => {
+    if (vista) void enviar({ accion, id: vista.id, respuestas, posicion: destino, version: vista.version });
+  };
+  const reloj = [Math.floor(restante / 60_000), Math.floor(restante / 1000) % 60]
+    .map((n) => n.toString().padStart(2, "0")).join(":");
+
+  return <main className="pluma-shell quiz-shell">
+    <section className="practica" aria-labelledby="quiz-titulo">
+      <header className="practica-cab">
+        <div><p className="practica-kicker">Pluma Académica</p>
+          <h2 id="quiz-titulo">{vista?.titulo ?? "Quiz práctico"}</h2></div>
+        <Link className="practica-btn" href="/">Volver al chat</Link>
+      </header>
+      {error && <p className="practica-msg aviso" role="alert">{error}</p>}
+      {!vista ? <>
+        <form className="practica-tarjeta" onSubmit={(evento) => {
+          evento.preventDefault();
+          void enviar({ accion: "armar", modo, temas, pedido });
+        }}>
+          <h2>¿Qué quieres practicar?</h2>
+          <div className="practica-acciones">
+            {(["temas", "parcial", "final"] as const).map((opcion) => <label key={opcion} className="quiz-modo">
+              <input type="radio" name="modo" checked={modo === opcion} onChange={() => setModo(opcion)} disabled={ocupado} />
+              {opcion === "temas" ? "Por tema" : `Simulacro de ${opcion}`}
+            </label>)}
+          </div>
+          {modo === "temas" && <fieldset className="quiz-temas">
+            <legend>{pedido ? "Elige los temas o usa tu pedido del chat." : "Elige uno o más temas."}</legend>
+            {TEMAS.filter((tema) => tema.id !== "lecturas").map((tema) => <label key={tema.id}>
+              <input type="checkbox" checked={temas.includes(tema.id)} disabled={ocupado} onChange={(e) =>
+                setTemas((prev) => e.target.checked ? [...prev, tema.id] : prev.filter((id) => id !== tema.id))} />
+              {tema.nombre}
+            </label>)}
+          </fieldset>}
+          <div className="practica-acciones"><button className="practica-btn principal"
+            disabled={ocupado || (modo === "temas" && !temas.length && !pedido)}>
+            {ocupado ? "Preparando ejercicios…" : "Preparar quiz"}
+          </button></div>
+        </form>
+        {!!historial.length && <article className="practica-tarjeta"><h2>Mis quizzes</h2>
+          {historial.map((intento) => <button className="quiz-intento" key={intento.id} disabled={ocupado}
+            onClick={() => void enviar({ accion: "abrir", id: intento.id })}>
+            {intento.titulo} <span>{intento.terminado ? "Ver resultado" : "Continuar"}</span>
+          </button>)}
+        </article>}
+        {errorHistorial && <p className="practica-sub">No se pudo cargar el historial.</p>}
+      </> : vista.resultados ? <Resultados vista={vista} /> : vista.entregado ? (
+        <article className="practica-tarjeta"><h2>Quiz entregado</h2>
+          <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
+          <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
+            onClick={() => responder("entregar")}>{ocupado ? "Corrigiendo…" : "Ver corrección"}</button></div>
+        </article>
+      ) : vista.restante === null ? (
+        <article className="practica-tarjeta">
+          <h2>Elige el tiempo</h2>
+          <p>{preguntas.length} preguntas. Verás el puntaje y la corrección al entregar.</p>
+          <div className="practica-acciones">{vista.tiempos.map((m) => <label key={m} className="quiz-modo">
+            <input type="radio" name="minutos" checked={minutos === m} onChange={() => setMinutos(m)} disabled={ocupado} />
+            {m} min
+          </label>)}</div>
+          <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
+            onClick={() => void enviar({ accion: "reloj", id: vista.id, minutos })}>Empezar</button></div>
+        </article>
+      ) : vista.finaliza === null ? (
+        <article className="practica-tarjeta"><h2>Quiz en pausa</h2><p>Tiempo restante {reloj}</p>
+          <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
+            onClick={() => void enviar({ accion: "reanudar", id: vista.id })}>Reanudar</button></div>
+        </article>
+      ) : actual && (
+        <article className="practica-tarjeta">
+          <div className="quiz-progreso">
+            <div><p className="practica-fase">{actual.seccion}</p><p>Pregunta {posicion + 1} de {preguntas.length}</p></div>
+            <span className="quiz-reloj" role="timer" aria-label={`Tiempo restante ${reloj}`}>{reloj}</span>
+          </div>
+          <h2>{actual.item.enunciado}</h2>
+          <RespuestaQuiz item={actual.item} valores={respuestas[actual.item.id] ?? {}} ocupado={ocupado || restante <= 0}
+            elegir={(id, valor) => setRespuestas((prev) => ({ ...prev,
+              [actual.item.id]: { ...prev[actual.item.id], [id]: valor },
+            }))} />
+          {actual.item.formato === "redaccion" && <FotoManuscrita key={actual.item.id}
+            tema={actual.item.tema} desactivado={ocupado || restante <= 0}
+            usarTexto={(texto) => setRespuestas((prev) => ({ ...prev, [actual.item.id]: { respuesta: texto } }))} />}
+          {confirmar && <div className="practica-msg info" role="status">
+            <p>Al entregar se cerrará el quiz. Puedes volver a tus respuestas antes de confirmar.</p>
+            <div className="practica-acciones">
+              <button className="practica-btn principal" disabled={ocupado} onClick={() => responder("entregar")}>Confirmar entrega</button>
+              <button className="practica-btn" disabled={ocupado} onClick={() => setConfirmar(false)}>Seguir respondiendo</button>
+            </div>
+          </div>}
+          {!confirmar && <div className="practica-acciones">
+            <button className="practica-btn" disabled={ocupado || !posicion || restante <= 0}
+              onClick={() => responder("guardar", posicion - 1)}>Anterior</button>
+            <button className="practica-btn principal" disabled={ocupado || posicion === preguntas.length - 1 || restante <= 0}
+              onClick={() => responder("guardar", posicion + 1)}>Siguiente</button>
+            <button className="practica-btn" disabled={ocupado || restante <= 0} onClick={() => responder("pausar")}>Pausar</button>
+            <button className="practica-btn" disabled={ocupado}
+              onClick={() => restante <= 0 ? responder("entregar") : setConfirmar(true)}>
+              {ocupado && restante <= 0 ? "Corrigiendo…" : "Entregar"}
+            </button>
+          </div>}
+        </article>
+      )}
+    </section>
+  </main>;
+}
+
+function Resultados({ vista }: { vista: VistaQuiz }) {
+  const resultados = vista.resultados ?? [];
+  const items = new Map(vista.secciones.flatMap((s) => s.items).map((i) => [i.id, i]));
+  return <>
+    <article className="practica-tarjeta"><h2>Resultado</h2>
+      <p className="quiz-puntaje">{numero.format(resultados.reduce((n, r) => n + r.puntos, 0))}
+        {" / "}{numero.format(resultados.reduce((n, r) => n + r.maximo, 0))} puntos</p>
+      <Link className="practica-btn quiz-nuevo" href="/quiz">Preparar otro quiz</Link>
+    </article>
+    {resultados.map((resultado) => {
+      const item = items.get(resultado.id)!;
+      const etiqueta = (id: string) => item.campos.find((c) => c.id === id)?.etiqueta ?? id;
+      const respuesta = (id: string, valor: string) => id === "limite" || item.campos.find((c) => c.id === id)?.opciones.length
+        ? etiquetaOpcion(item, valor) : valor;
+      return <article className="practica-tarjeta" key={resultado.id}>
+        <p className="practica-fase">{temaPorId(resultado.tema)?.nombre} · {numero.format(resultado.puntos)} / {numero.format(resultado.maximo)}</p>
+        <h2>{item.enunciado}</h2>
+        {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
+        {resultado.mal.length > 0 && <ul>{resultado.mal.map((id) => <li key={id}>
+          {etiqueta(id)} · {respuesta(id, vista.respuestas[item.id]?.[id] ?? "") || "Sin respuesta"}
+        </li>)}</ul>}
+        {resultado.faltas.length > 0 && <ul>{resultado.faltas.map((falta, i) => <li key={i}>
+          {falta.escrita} → {falta.correcta}
+        </li>)}</ul>}
+        {resultado.clave && <div><h3>Respuesta correcta</h3><ul>
+          {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
+        </ul></div>}
+        {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
+      </article>;
+    })}
+  </>;
+}

@@ -1,0 +1,84 @@
+import { z } from "zod";
+
+const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones", "adjetivos",
+  "adverbios", "normativa", "redaccion", "texto", "eleccion"]);
+const respuesta = z.record(z.string().max(20), z.string().max(5000));
+const respuestas = z.record(z.string().max(30), respuesta);
+export const modoQuiz = z.enum(["parcial", "final", "temas"]);
+
+export const pedidoQuiz = z.discriminatedUnion("accion", [
+  z.object({ accion: z.literal("armar"), modo: modoQuiz, temas: z.array(z.string().max(30)).max(21),
+    pedido: z.string().max(300).optional() }),
+  z.object({ accion: z.literal("abrir"), id: z.string().uuid() }),
+  z.object({ accion: z.literal("reloj"), id: z.string().uuid(), minutos: z.number().int().positive() }),
+  z.object({ accion: z.literal("reanudar"), id: z.string().uuid() }),
+  z.object({ accion: z.enum(["guardar", "pausar", "entregar"]), id: z.string().uuid(),
+    respuestas, posicion: z.number().int().min(0).max(30), version: z.number().int().positive() }),
+]);
+
+const campo = z.object({ id: z.string(), etiqueta: z.string(), opciones: z.array(z.string()) });
+const item = z.object({ id: z.string(), tema: z.string(), formato, enunciado: z.string(), texto: z.string() });
+const itemPrivado = item.passthrough();
+const secciones = z.array(z.object({
+  titulo: z.string(), puntos: z.number().positive(), items: z.array(itemPrivado).min(1),
+})).min(1).max(8);
+const resultado = z.object({
+  id: z.string(), tema: z.string(), formato, puntos: z.number(), maximo: z.number(), tipoError: z.string(),
+  fraccion: z.number(), mal: z.array(z.string()),
+  faltas: z.array(z.object({ escrita: z.string(), correcta: z.string() })),
+  clave: respuesta.optional(), explicacion: z.string(),
+});
+
+export const armado = z.object({
+  ok: z.literal(true), secciones, tiempos: z.array(z.number().int().positive()).length(3),
+  vistas: z.array(item.extend({ campos: z.array(campo) })),
+});
+export const corregido = z.object({ ok: z.literal(true), resultados: z.array(resultado) });
+export const estadoQuiz = armado.omit({ ok: true }).extend({
+  respuestas, posicion: z.number().int(), restante: z.number().nullable(), finaliza: z.number().nullable(),
+  resultados: z.array(resultado).nullable(),
+  entregado: z.boolean().default(false),
+});
+
+export type EstadoQuiz = z.infer<typeof estadoQuiz>;
+export type ItemQuiz = z.infer<typeof armado>["vistas"][number];
+export type RespuestasQuiz = z.infer<typeof respuestas>;
+
+export function vistaQuiz(id: string, titulo: string, version: number, estado: EstadoQuiz) {
+  const { vistas, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado } = estado;
+  return { id, titulo, version, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado,
+    secciones: estado.secciones.map((s) => ({
+      titulo: s.titulo,
+      puntos: s.puntos,
+      items: s.items.map((i) => vistas.find((v) => v.id === i.id)!),
+    })),
+  };
+}
+export type VistaQuiz = ReturnType<typeof vistaQuiz>;
+
+export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz): RespuestasQuiz {
+  return Object.fromEntries(estado.vistas.map((item) => [
+    item.id,
+    Object.fromEntries(item.campos.map((campo) => {
+      const texto = recibidas[item.id]?.[campo.id]?.trim() ?? "";
+      return [campo.id, campo.opciones.length && !campo.opciones.includes(texto) ? "" : texto];
+    })),
+  ]));
+}
+
+export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
+  if (/^(parcial|final)$/i.test(pedido.trim())) return pedido.trim().toLowerCase() as "parcial" | "final";
+  const evaluacion = pedido.match(/\b(?:para (?:mi |el )?|(?:simulacro|examen|evaluaci[oó]n) (?:de |del )?)(parcial|final)\b/i);
+  if (evaluacion?.[1]) return evaluacion[1].toLowerCase() as "parcial" | "final";
+  return "temas";
+}
+
+export function pideQuiz(texto: string): boolean {
+  return /\b(hazme|quiero|puedes|dame|arma|genera|prepara|crea|necesito|practicar|practiquemos|simular|hagamos)\b.{0,75}\b(quiz|cuestionario|simulacro|examen|prueba|parcial|final)\b/i.test(texto)
+    || /^(quiz|cuestionario|simulacro|examen|prueba)\b/i.test(texto.trim());
+}
+
+export function pideFoto(texto: string): boolean {
+  return /\b(?:foto|imagen|jpe?g|pdf|a mano|manuscrit[oa])\b/i.test(texto)
+    && /\b(?:revis[ae]\w*|sub[ei]\w*|carg[ae]\w*|adjunt[ae]\w*|tengo|corrig[ea]\w*)\b/i.test(texto);
+}

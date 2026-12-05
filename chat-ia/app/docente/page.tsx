@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Panel } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
+import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
 import { armarPractica, type FilaEvento } from "@/lib/practica-panel";
 import { armarPanel, consultas, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import { createClient } from "@/lib/supabase/server";
@@ -134,7 +135,13 @@ async function leerDatos() {
 }
 
 async function VistaPanel({ conDemo }: { conDemo: boolean }) {
-  const { error, turnos, pruebas, practicas } = await leerDatos();
+  const supabase = await createClient();
+  const [{ error, turnos, pruebas, practicas }, quizzes, fotos, erroresFoto] = await Promise.all([
+    leerDatos(),
+    supabase.rpc("quiz_practico_docente", { p_dias: DIAS }),
+    supabase.rpc("fotos_docente"),
+    supabase.rpc("foto_errores_docente", { p_dias: 7 }),
+  ]);
   if (error) {
     return (
       <main className="flex flex-1 items-center justify-center p-8">
@@ -158,6 +165,10 @@ async function VistaPanel({ conDemo }: { conDemo: boolean }) {
           <PanelPractica datos={armarPractica(practicas, { incluirDemo: conDemo })} />
         </div>
       )}
+      <div className="mx-auto grid max-w-6xl gap-5 px-8 pb-8">
+        {quizzes.data && <PanelQuizzes filas={quizzes.data} />}
+        {fotos.data && erroresFoto.data && <PanelFotos filas={fotos.data} errores={erroresFoto.data} />}
+      </div>
     </main>
   );
 }

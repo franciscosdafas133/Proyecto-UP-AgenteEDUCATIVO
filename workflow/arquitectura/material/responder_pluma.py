@@ -76,7 +76,7 @@ Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta 
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
 Si el tema no está en los pasajes ni en esa consulta, escribe [SIN_SOPORTE], di en español que no tienes soporte en el material del curso, sugiere consultar al docente y no des la respuesta ni la regla. No inventes. No cites blogs ni foros.
 Si la política del turno es social (saludo, agradecimiento o despedida), responde en una o dos frases cordiales y ofrece ayuda con el curso. No expliques nada del material ni escribas [P#] ni [SIN_SOPORTE].
-Si la política del turno es no_tengo_soporte, escribe una frase clara al alumno (nunca dejes la respuesta vacía ni escribas el nombre de la política). Ejemplo: «No tengo soporte en el material del curso para eso; consulta con tu docente.» No completes con conocimiento general.
+Si la política del turno es no_tengo_soporte, di: «Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.»
 La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2]. No mezcles [P#] con inventos. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
@@ -187,7 +187,7 @@ def es_seguimiento(texto: str) -> bool:
     return len(limpio) < 40 and "?" not in limpio
 
 
-FRASE_SIN_SOPORTE = "No tengo soporte en el material del curso para eso; consulta con tu docente."
+FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
 
 
 def ancla_del_hilo(usuarios: list[str]) -> str:
@@ -781,6 +781,20 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
         nota = nota_de_revision(rev, mensajes_usuario(messages), politica)
         if nota:
             extra = f"{extra}\n\n{nota}"
+        ultimos = " ".join(str(m.get("content", "")) for m in messages[-2:])
+        if con_material and materiales and re.search(r"\breto\b", ultimos, re.I):
+            from ejercicios import TEMAS, publico
+            from quiz_practico import banco_aprobado
+            from random import choice
+            pagina = materiales[0]["page"]
+            temas = [id for id, t in TEMAS.items() if t["desde"] <= pagina <= t["hasta"]]
+            items = [i for id in temas for i in banco_aprobado(id)
+                     if i["formato"] in ("texto", "normativa", "conjunciones", "eleccion")]
+            if items:
+                ejemplo = publico(choice(items))
+                extra += ("\nSi vas a plantear un reto, usa este ejercicio comprobado como ejemplo e indica "
+                          "el nivel con la escala habitual. No reveles la clave.\n"
+                          + json.dumps(ejemplo, ensure_ascii=False))
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
     return {
         "rae": rae,
