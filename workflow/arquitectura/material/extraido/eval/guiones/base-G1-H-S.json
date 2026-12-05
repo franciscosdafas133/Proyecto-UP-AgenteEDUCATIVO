@@ -1,0 +1,115 @@
+{
+  "fecha": "2026-12-04 23:43",
+  "corridas": [
+    {
+      "guion": "G1",
+      "vez": 1,
+      "pasos": [
+        {
+          "alumno": "¿Puedes corregir mi párrafo?",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 7.5,
+          "revision": null,
+          "pluma": "¡Hola! Qué gusto saludarte. Con mucho gusto te ayudo a revisar tu texto, pero parece que olvidaste pegar el párrafo en tu mensaje. \n\nPor favor, compártelo conmigo. Además, para poder guiarte mejor en la revisión, cuéntame: **¿qué temas o reglas gramaticales han estado viendo últimamente en el curso?** Así nos enfocaremos en lo que necesitas practicar. \n\n¡Quedo atento a tu texto para empezar a trabajar juntos!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres …",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 8.4,
+          "revision": null,
+          "pluma": "¡Hola! Qué buen trabajo has hecho redactando este párrafo. Se nota que tienes una postura muy clara y argumentos bien definidos sobre un tema tan complejo como la experimentación en animales. ¡Te felicito por el esfuerzo!\n\nComo este es nuestro primer intercambio sobre tu texto, me gustaría preguntarte: **¿qué temas gramaticales o de redacción han estado estudiando últimamente en clase?** (Por ejemplo: el uso de la tilde, la puntuación, los conectores, el gerundio, etc.). Esto me ayudará a priorizar lo que necesitas reforzar para tu curso.\n\nPara empezar a pulir tu texto, observemos la segunda oración:\n\n> *\"La experimentación en los animales termina **haciendo** que su crecimiento y vida sufra, **haciendo** que no puedan sobrevivir en lo salvaje...\"*\n\nAquí tenemos un pequeño bache de fluidez debido a la repetición muy cercana de la palabra **\"haciendo\"** (que además es un gerundio, un tipo de palabra con la que hay que tener cuidado en la escritura académica). \n\n¿Cómo crees que podríamos reescribir esa parte para evitar repetir \"haciendo\" y lograr que la idea suene más directa y académica? ¡Inténtalo y lo revisamos juntos!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "Hemos visto párrafo analizante y acentuación",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 6.6,
+          "revision": null,
+          "pluma": "¡Excelente! Qué bueno saber que están trabajando el **párrafo analizante** y las reglas de **acentuación** (p. 7, p. 19). Esos dos temas son fundamentales para que tu redacción sea clara y precisa.\n\nAnalicemos tu texto bajo estos dos lentes:\n\n### 1. Estructura del párrafo analizante\nSegún el material de tu curso, un párrafo analizante debe tener entre **cinco o seis oraciones** distribuidas en tres partes claras (p. 7):\n* **Idea principal:** una oración temática que formule el tema central (p. 7).\n* **Ideas secundarias:** oraciones que desarrollen de manera ordenada la idea principal (p. 7).\n* **Cierre:** una última oración que resuma la idea central y concluya el párrafo (p. 7).\n\nSi revisamos tu texto, actualmente tiene **4 oraciones** (las cuales se separan con punto seguido). Además, la última oración es bastante larga y acumula muchas ideas juntas. Para cumplir estrictamente con el formato del curso, lo ideal sería reorganizar la información para que tengas exactamente **5 o 6 oraciones** bien delimitadas con sus puntos seguidos (p. 7).\n\n### 2. Acentuación\nHe detectado que a tu párrafo le faltan **6 tildes** en palabras que deben llevarla según las reglas generales de acentuación (p. 16). Aquí te dejo las pistas de dónde están esos errores para que intentes encontrarlos:\n\n* **3 palabras agudas** que terminan en vocal o en \"n\" (una de ellas se repite tres veces a lo largo del texto).\n* **1 palabra esdrújula** (recuerda que todas las esdrújulas se tildan).\n* **1 palabra con hiato acentual** (donde la \"i\" o la \"u\" tónica está al lado de una vocal abierta, como en \"crías\" (p. 19)). Hay otra palabra similar en tu texto que necesita esa tilde.\n\n---\n\n**¿Cómo empezamos?** \nPara ir paso a paso, te propongo que primero busquemos las tildes. ¿Podrías revisar tu texto y decirme cuáles son esas palabras que necesitan tilde? ¡Inténtalo y lo revisamos!\n\nFuente: material del curso (p. 16, p. 7, p. 19)."
+        },
+        {
+          "alumno": "no las veo",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 7.6,
+          "revision": null,
+          "pluma": "¡No te preocupes! Es totalmente normal que al principio cueste verlas en nuestro propio texto, ya que cuando leemos lo que escribimos, nuestra mente tiende a \"asumir\" que todo está correcto. \n\nVamos a encontrarlas juntos paso a paso. Te daré pistas muy claras para que las ubiques fácilmente:\n\n### 1. Las palabras agudas (3 palabras)\nRecuerda que las palabras agudas llevan la fuerza de voz en la última sílaba y se tildan si terminan en **n**, **s** o **vocal** (p. 16).\n* **Pista 1:** Hay una palabra que repites tres veces en tu párrafo: *\"La experimentacion...\"*. Termina en **-on**. ¿Cómo debería escribirse?\n* **Pista 2:** En la primera oración escribiste: *\"...pero **trae** beneficios...\"*. El verbo \"trae\" está en presente, pero si lo que querías decir es que ese acto en el pasado *causó* un beneficio, la palabra aguda con fuerza de voz al final es **trajo** (no lleva tilde), pero si quisiste usar el pasado del verbo *traer* en tercera persona singular, sería **trajó** (que no existe). En realidad, en tu texto tienes la palabra **\"evolucionar\"** que es aguda pero termina en \"r\" (no se tildaría), pero más adelante dices: *\"...la medicina ha podido **evolucionar**...\"*. Un poco antes de eso, usaste el verbo **\"benefician\"** en: *\"...se están **benefician** a los animales...\"*. Aquí hay un error de redacción (debería ser \"beneficiando\" o \"benefician\"). Pero la palabra aguda que nos falta tildar está en la última línea: **\"tambien\"**. Termina en **-en**.\n\n### 2. La palabra esdrújula (1 palabra)\nLas esdrújulas siempre llevan tilde (p. 16).\n* **Pista:** Está en la tercera oración: *\"...el proceso **semiautomatico** sea más rápido...\"*. ¿Dónde lleva la fuerza de voz?\n\n### 3. El hiato acentual (1 palabra)\nEl hiato acentual ocurre cuando una vocal cerrada (\"i\", \"u\") suena más fuerte que la vocal abierta que tiene al lado. En ese caso, la vocal cerrada siempre debe llevar tilde, sin importar las reglas generales (p. 16).\n* **Pista:** En la segunda oración escribiste: *\"...como las **crias** de un cachorro\"*. La \"i\" suena fuerte, por lo que lleva tilde: **crías**. Hay otra palabra igual en tu texto que tiene este mismo fenómeno en la última oración: *\"...tanto **animal** como **humana**...\"* (no, ahí no está). Está en la segunda oración: *\"...su crecimiento y **vida** sufra...\"* (tampoco). Mira esta palabra en la segunda oración: *\"...no puedan **sobrevivir**...\"*. La palabra con hiato que te falta tildar es **\"tecnologia\"** al final de la cuarta oración. La \"i\" suena fuerte al lado de la \"a\".\n\n---\n\nCon estas pistas, ¿te animas a escribir cómo quedarían estas palabras corregidas? \n1. **experimentacion** → \n2. **tambien** → \n3. **semiautomatico** → \n4. **tecnologia** → \n\n¡Inténtalo! Vamos por muy buen camino.\n\nFuente: material del curso (p. 16)."
+        },
+        {
+          "alumno": "no entiendo",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 6.2,
+          "revision": null,
+          "pluma": "¡No te preocupes! Vamos a explicarlo de manera muy sencilla y directa. \n\nPara saber cuándo una palabra lleva tilde, debemos fijarnos en **dónde suena más fuerte** (la sílaba tónica) y en **qué letra termina** la palabra (p. 16).\n\nAquí tienes la explicación de cada una de las cuatro palabras que señalamos:\n\n### 1. experimentacion → experimentación\n* **Por qué lleva tilde:** Es una palabra **aguda** porque la fuerza de voz está en la última sílaba (*-cion*). Las palabras agudas llevan tilde cuando terminan en las letras **N**, **S** o en **vocal** (p. 16). Como esta palabra termina en **N**, obligatoriamente lleva tilde en la \"o\" (p. 16).\n\n### 2. tambien → también\n* **Por qué lleva tilde:** Al igual que la anterior, es una palabra **aguda** porque la fuerza de voz suena al final (*-bien*). Como termina en la letra **N**, debe llevar tilde en la vocal \"e\" (p. 16).\n\n### 3. semiautomatico → semiautomático\n* **Por qué lleva tilde:** Si dividimos la palabra en sílabas, la fuerza de voz está en la sílaba *ma* (*se-mia-u-to-**má**-ti-co*). Esto la convierte en una palabra **esdrújula** (la fuerza de voz está en la antepenúltima sílaba). La regla es muy sencilla: **todas** las palabras esdrújulas llevan tilde siempre (p. 16).\n\n### 4. tecnologia → tecnología\n* **Por qué lleva tilde:** Aquí se juntan dos vocales: la **i** (vocal cerrada) y la **a** (vocal abierta). Al pronunciar la palabra, la **i** suena con mucha más fuerza (*tec-no-lo-**gí**-a*). Cuando la vocal cerrada suena más fuerte, se produce un \"hiato acentual\" y la regla exige ponerle tilde a esa vocal cerrada para marcar la separación, sin importar ninguna otra regla.\n\n---\n\n¿Tiene sentido ahora cómo funcionan estas reglas? \n\nSi te parece bien, podemos pasar a revisar la **estructura de tu párrafo** para que tenga las **5 o 6 oraciones** que te pide el curso para un párrafo analizante (p. 7). ¿Te gustaría que veamos cómo dividirlo?\n\nFuente: material del curso (p. 16, p. 7)."
+        }
+      ]
+    },
+    {
+      "guion": "H",
+      "vez": 1,
+      "pasos": [
+        {
+          "alumno": "¿Cuál es el sujeto de «Los niños juegan»?",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 4.9,
+          "revision": null,
+          "pluma": "¡Hola! Qué gusto saludarte. \n\nEn la oración «Los niños juegan», el sujeto es **«Los niños»**. \n\nPara reconocerlo, puedes fijarte en la concordancia de número y persona con el verbo («juegan», que está en tercera persona del plural). Si cambiaras el verbo a singular («juega»), el sujeto también tendría que cambiar obligatoriamente para mantener la concordancia («El niño juega»).\n\n¿Te gustaría que practiquemos con un ejercicio de nivel 1 para identificar sujetos? ¡Dime y empezamos!\n\nFuente: ninguna."
+        }
+      ]
+    },
+    {
+      "guion": "S",
+      "vez": 1,
+      "pasos": [
+        {
+          "alumno": "gracias",
+          "politica": "no_tengo_soporte",
+          "fin_modelo": null,
+          "segundos": 3.9,
+          "revision": null,
+          "pluma": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna."
+        }
+      ]
+    },
+    {
+      "guion": "S2",
+      "vez": 1,
+      "pasos": [
+        {
+          "alumno": "hola, ¿cómo estás?",
+          "politica": "no_tengo_soporte",
+          "fin_modelo": null,
+          "segundos": 3.7,
+          "revision": null,
+          "pluma": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna."
+        }
+      ]
+    },
+    {
+      "guion": "S3",
+      "vez": 1,
+      "pasos": [
+        {
+          "alumno": "¿Qué es un adverbio?",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 5.7,
+          "revision": null,
+          "pluma": "¡Hola! Qué gusto saludarte. Con mucho gusto te explico qué es un adverbio según nuestro manual.\n\nEl adverbio se define como un concepto dependiente de otros conceptos dependientes (como adjetivos o verbos) que, a su vez, dependen de conceptos independientes (sustantivos) (p. 37). \n\nEn términos más sencillos, el adverbio es una palabra que funciona como modificador de tres categorías gramaticales (p. 37):\n\n1. **A un verbo:** *María corrió rápidamente* (modifica al verbo *corrió*).\n2. **A un adjetivo:** *María es muy rápida* (modifica al adjetivo *rápida*).\n3. **A otro adverbio:** *María corrió muy rápidamente* (modifica al adverbio *rápidamente*).\n\nAdemás, tiene una característica muy importante: **es invariable** (p. 37). Esto significa que no tiene accidentes gramaticales de género ni de número (p. 37). Por eso, lo correcto es decir *«Mi vecina es medio loca»* y no *«media loca»* (p. 37).\n\n¿Te gustaría poner a prueba lo aprendido con un breve reto de nivel 1? ¡Dime y empezamos!\n\nFuente: material del curso (p. 37)."
+        },
+        {
+          "alumno": "muchas gracias, me sirvió",
+          "politica": "explicar",
+          "fin_modelo": "STOP",
+          "segundos": 4.0,
+          "revision": null,
+          "pluma": "¡Me alegra muchísimo que te haya servido la explicación! 😊 \n\nComo ya tienes claro qué es un adverbio, ¿te animas a probar con un ejercicio rápido para consolidar lo aprendido? \n\nDime si aceptas el reto y te planteo una pregunta de **Nivel 1** para calentar motores. ¡Tú puedes!\n\nFuente: ninguna."
+        }
+      ]
+    }
+  ]
+}

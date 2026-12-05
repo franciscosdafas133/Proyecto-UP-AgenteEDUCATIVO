@@ -1,0 +1,34 @@
+{
+  "nota": "Párrafos para medir la revisión de textos (E1, E4). Las tildes esperadas son las únicas que faltan; cualquier otra tilde señalada es un falso positivo. Las diacríticas se cuentan aparte: el verificador no puede probarlas por regla.",
+  "temas": "Hemos visto párrafo analizante y acentuación",
+  "casos": [
+    {
+      "id": "real-01",
+      "archivo": "parrafo-real-01.txt",
+      "origen": "Párrafo real de estudiante, transcrito del PDF «Pruebas de Pluma Académica 4 dic» (intento #1).",
+      "tildes_faltantes": [],
+      "diacriticas": []
+    },
+    {
+      "id": "real-01-sin-tildes",
+      "archivo": "parrafo-real-01-sin-tildes.txt",
+      "origen": "El mismo párrafo con tres tildes quitadas a propósito: esdrújula, aguda en n e hiato.",
+      "tildes_faltantes": [["numero", "número"], ["tambien", "también"], ["tecnologia", "tecnología"]],
+      "diacriticas": []
+    },
+    {
+      "id": "p02",
+      "archivo": "parrafo-02.txt",
+      "origen": "Escrito para la prueba: dos esdrújulas sin tilde; el resto de tildes está bien.",
+      "tildes_faltantes": [["critico", "crítico"], ["jovenes", "jóvenes"]],
+      "diacriticas": []
+    },
+    {
+      "id": "p03",
+      "archivo": "parrafo-03.txt",
+      "origen": "Escrito para la prueba: una esdrújula, una aguda en s y una aguda en n sin tilde, más una diacrítica (mas/más).",
+      "tildes_faltantes": [["climatico", "climático"], ["Ademas", "Además"], ["poblacion", "población"]],
+      "diacriticas": [["mas", "más"]]
+    }
+  ]
+}
