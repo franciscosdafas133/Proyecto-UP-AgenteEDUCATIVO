@@ -9,114 +9,92 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Clasifique la estructura 'Yo lo hago y tu revisalo' según la cantidad de verbos, corrija las tildes faltantes y explique su clasificación.",
-        "reformulacion": "¿Es 'Yo lo hago y tu revisalo' una oración simple o compuesta? Corrija la ortografía y explique por qué.",
-        "partes": [
-          {
-            "texto": "Es una oración compuesta porque tiene más de un verbo.",
-            "claves": [
-              "compues",
-              "verbo"
-            ],
-            "pregunta": "¿Cómo se clasifica la oración según el número de verbos que posee?"
-          },
-          {
-            "texto": "Los verbos son 'hago' y 'revísalo'.",
-            "claves": [
-              "verbos",
-              "hago",
-              "revisal"
-            ],
-            "pregunta": "¿Cuáles son los verbos presentes en la estructura?"
-          },
-          {
-            "texto": "Se escribe 'tú' con tilde y 'revísalo' con tilde.",
-            "claves": [
-              "escribe",
-              "tilde",
-              "revisal"
-            ],
-            "pregunta": "¿Qué palabras requieren tilde en la oración?"
-          }
-        ],
-        "hueco": "La oración compuesta se caracteriza por tener ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Considerar que es una oración simple porque se une con la conjunción 'y'.",
-            "claves": [
-              "conside",
-              "simple",
-              "conjunc"
-            ],
-            "repregunta": "¿Cuántos verbos presenta la estructura para determinar si es simple o compuesta?"
-          }
-        ],
-        "pista": "Fíjese en la cantidad de verbos que contiene la estructura y en las reglas de acentuación de los pronombres y palabras esdrújulas.",
-        "opciones": [
-          "Es compuesta porque tiene dos verbos, y se escribe 'tú' y 'revísalo'.",
-          "Es simple porque expresa una sola idea unida por 'y', y se escribe 'tu' y 'revisalo'.",
-          "Es compuesta porque tiene un solo verbo principal, y se escribe 'tú' y 'revisalo'."
-        ],
-        "correcta": 0,
-        "idea": "Es una oración compuesta porque presenta más de un verbo ('hago' y 'revísalo'), y se debe tildar 'tú' por ser pronombre personal y 'revísalo' por ser una palabra esdrújula.",
-        "frase": "compuesta (más de un verbo): Yo lo hago y tú revísalo.",
-        "pagina": 90,
-        "pasaje": "ORACIÓN, PROPOSICIÓN, LOCUCIÓN I. CLASIFICACIÓN DE ORACIÓN POR LA FORMA a) según la cantidad de verbos • simple (un solo verbo): José llegó más temprano que lo usual. Eludir irresponsablemente el problema les ha costado mucho. • compuesta (más de un verbo): Yo lo hago y tú revísalo. Ella debatirá contigo el tema donde sea. b) según la presencia de sujeto y predicado • bimembre (cuenta con sujeto y predicado): A muchos gustaban P/S las nuevas canciones de la banda. ST/P Ninguna medida habíamos aplicado hasta ese momento. • unimembre (no es posible la distinción entre sujeto y predicado): OU – P Siempre llueve mucho en esa región. OU – P Quizás haya habido nuevas noticias del abogado. II. DEFINICIÓN DE ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Esta definición engloba los casos de las oraciones unimembres y compuestas. Ojalá P/S Ricardo S/P venga m…"
-      },
-      "comprobacion": {
-        "pregunta": "Clasifique la estructura 'Ella debatira contigo el tema donde sea' según la cantidad de verbos, corrija las tildes faltantes y explique su clasificación.",
-        "reformulacion": "¿Es 'Ella debatira contigo el tema donde sea' una oración simple o compuesta? Corrija la ortografía y explique por qué.",
+        "pregunta": "Clasifique la oración «Yo lo hago y tú revísalo» por su forma y explique por qué.",
+        "reformulacion": "¿Cómo se clasifica la oración «Yo lo hago y tú revísalo» según su estructura verbal y cuál es la razón?",
         "partes": [
           {
             "texto": "Es una oración compuesta.",
             "claves": [
               "compues"
             ],
-            "pregunta": "¿Cómo se clasifica esta oración según el número de verbos?"
+            "pregunta": "¿Qué tipo de oración es según la cantidad de verbos?"
           },
           {
-            "texto": "Tiene los verbos 'debatirá' y 'sea'.",
+            "texto": "Presenta más de un verbo.",
             "claves": [
-              "verbos",
-              "debatir"
+              "present",
+              "verbo"
             ],
-            "pregunta": "¿Cuáles son los verbos que contiene?"
-          },
-          {
-            "texto": "Se debe escribir 'debatirá' con tilde.",
-            "claves": [
-              "escribi",
-              "debatir",
-              "tilde"
-            ],
-            "pregunta": "¿Qué palabra requiere corrección ortográfica?"
+            "pregunta": "¿Por qué se clasifica de esa manera?"
           }
         ],
-        "hueco": "Una oración con más de un verbo se clasifica como ___.",
+        "hueco": "Es una oración ___ porque presenta más de un verbo.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Clasificarla como simple al pensar que 'donde sea' no aporta un verbo real.",
+            "texto": "Es una oración simple porque expresa una sola idea.",
             "claves": [
-              "clasifi",
               "simple",
-              "pensar",
-              "aporta",
-              "verbo",
-              "real"
+              "expresa",
+              "sola",
+              "idea"
             ],
-            "repregunta": "¿El verbo 'sea' cuenta como un verbo dentro de la oración?"
+            "repregunta": "¿Cuántos verbos conjugados encuentras en la oración?"
           }
         ],
-        "pista": "Identifique todos los verbos conjugados en la oración y aplique las reglas de tildación general.",
+        "pista": "Fíjate en la cantidad de verbos que aparecen en la oración.",
         "opciones": [
-          "Es compuesta porque tiene los verbos 'debatirá' y 'sea', y se tilda 'debatirá'.",
-          "Es simple porque solo tiene el verbo 'debatirá', y se escribe sin tilde.",
-          "Es compuesta porque tiene tres verbos, y no lleva tildes."
+          "Es una oración compuesta porque presenta más de un verbo.",
+          "Es una oración simple porque tiene un solo sujeto.",
+          "Es una oración unimembre porque no se puede dividir."
         ],
         "correcta": 0,
-        "idea": "Es una oración compuesta porque contiene más de un verbo ('debatirá' y 'sea'), y se debe tildar 'debatirá' por ser palabra aguda terminada en vocal.",
+        "idea": "Es una oración compuesta porque presenta más de un verbo.",
+        "frase": "compuesta (más de un verbo): Yo lo hago y tú revísalo.",
+        "pagina": 90,
+        "pasaje": "ORACIÓN, PROPOSICIÓN, LOCUCIÓN I. CLASIFICACIÓN DE ORACIÓN POR LA FORMA a) según la cantidad de verbos • simple (un solo verbo): José llegó más temprano que lo usual. Eludir irresponsablemente el problema les ha costado mucho. • compuesta (más de un verbo): Yo lo hago y tú revísalo. Ella debatirá contigo el tema donde sea. b) según la presencia de sujeto y predicado • bimembre (cuenta con sujeto y predicado): A muchos gustaban P/S las nuevas canciones de la banda. ST/P Ninguna medida habíamos aplicado hasta ese momento. • unimembre (no es posible la distinción entre sujeto y predicado): OU – P Siempre llueve mucho en esa región. OU – P Quizás haya habido nuevas noticias del abogado. II. DEFINICIÓN DE ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Esta definición engloba los casos de las oraciones unimembres y compuestas. Ojalá P/S Ricardo S/P venga m…"
+      },
+      "comprobacion": {
+        "pregunta": "Clasifique la oración «Ella debatirá contigo el tema donde sea» por su forma y explique por qué.",
+        "reformulacion": "¿Qué clase de oración es «Ella debatirá contigo el tema donde sea» por su número de verbos y cuál es el motivo?",
+        "partes": [
+          {
+            "texto": "Es una oración compuesta.",
+            "claves": [
+              "compues"
+            ],
+            "pregunta": "¿Cómo se clasifica esta oración por su forma?"
+          },
+          {
+            "texto": "Presenta más de un verbo.",
+            "claves": [
+              "present",
+              "verbo"
+            ],
+            "pregunta": "¿Cuál es la justificación de esta clasificación?"
+          }
+        ],
+        "hueco": "Es una oración ___ porque tiene más de un verbo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es una oración simple porque tiene un solo sujeto.",
+            "claves": [
+              "simple",
+              "solo",
+              "sujeto"
+            ],
+            "repregunta": "¿Cuántas acciones o verbos se realizan en total?"
+          }
+        ],
+        "pista": "Cuenta los verbos que contiene la oración.",
+        "opciones": [
+          "Es una oración simple porque tiene un solo sentido.",
+          "Es una oración compuesta porque tiene más de un verbo.",
+          "Es una oración bimembre porque tiene sujeto y predicado."
+        ],
+        "correcta": 1,
+        "idea": "Es una oración compuesta porque tiene más de un verbo.",
         "frase": "Ella debatirá contigo el tema donde sea.",
         "pagina": 90,
         "pasaje": "ORACIÓN, PROPOSICIÓN, LOCUCIÓN I. CLASIFICACIÓN DE ORACIÓN POR LA FORMA a) según la cantidad de verbos • simple (un solo verbo): José llegó más temprano que lo usual. Eludir irresponsablemente el problema les ha costado mucho. • compuesta (más de un verbo): Yo lo hago y tú revísalo. Ella debatirá contigo el tema donde sea. b) según la presencia de sujeto y predicado • bimembre (cuenta con sujeto y predicado): A muchos gustaban P/S las nuevas canciones de la banda. ST/P Ninguna medida habíamos aplicado hasta ese momento. • unimembre (no es posible la distinción entre sujeto y predicado): OU – P Siempre llueve mucho en esa región. OU – P Quizás haya habido nuevas noticias del abogado. II. DEFINICIÓN DE ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Esta definición engloba los casos de las oraciones unimembres y compuestas. Ojalá P/S Ricardo S/P venga m…"
@@ -124,317 +102,152 @@
     },
     {
       "principal": {
-        "pregunta": "Analice la diferencia entre '(Lo resolveremos), pero (ayudanos)' y '[Lo resolveremos]. [Ayudanos].' en términos de autonomía sintáctica, corrija la tilde faltante y explique qué unidad representa cada elemento entre paréntesis y corchetes.",
-        "reformulacion": "¿Qué diferencia hay entre usar coma y punto en esas estructuras, cómo se llaman sus partes, y qué tilde falta?",
+        "pregunta": "Identifique y clasifique la locución en la oración «Comí ají de gallina».",
+        "reformulacion": "¿Cuál es la locución en «Comí ají de gallina» y a qué clase pertenece?",
         "partes": [
           {
-            "texto": "Las unidades entre paréntesis son proposiciones sin autonomía sintáctica.",
+            "texto": "La locución es «ají de gallina».",
             "claves": [
-              "unidade",
-              "parente",
-              "proposi",
-              "autonom",
-              "sintact"
+              "locucio",
+              "gallina"
             ],
-            "pregunta": "¿Cómo se definen las unidades que forman parte de la oración compuesta separadas por una conjunción?"
+            "pregunta": "¿Cuál es la construcción estable y fija en la oración?"
           },
           {
-            "texto": "Las unidades entre corchetes son oraciones con autonomía sintáctica.",
+            "texto": "Es una locución sustantiva.",
             "claves": [
-              "unidade",
-              "corchet",
-              "oracion",
-              "autonom",
-              "sintact"
+              "locucio",
+              "sustant"
             ],
-            "pregunta": "¿Qué son las unidades separadas por un punto?"
-          },
-          {
-            "texto": "Se debe escribir 'ayúdanos' con tilde.",
-            "claves": [
-              "escribi",
-              "ayudano",
-              "tilde"
-            ],
-            "pregunta": "¿Qué palabra requiere tilde por ser esdrújula?"
+            "pregunta": "¿Cómo se clasifica esta locución según su función gramatical?"
           }
         ],
-        "hueco": "La proposición es una unidad de sentido sin ___ que forma parte de una oración compuesta.",
+        "hueco": "La locución es «ají de gallina» y es una locución ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que las proposiciones entre paréntesis tienen autonomía sintáctica por tener sentido completo.",
+            "texto": "Es una locución verbal porque acompaña al verbo comer.",
             "claves": [
-              "creer",
-              "proposi",
-              "parente",
-              "autonom",
-              "sintact",
-              "tener"
+              "locucio",
+              "verbal",
+              "acompan",
+              "verbo",
+              "comer"
             ],
-            "repregunta": "¿Qué elemento les falta a las proposiciones para ser consideradas oraciones independientes?"
+            "repregunta": "¿Qué categoría gramatical reemplaza la frase 'ají de gallina' en la oración?"
           }
         ],
-        "pista": "Observe el signo de puntuación que separa a las unidades de sentido y recuerde la definición de autonomía sintáctica.",
+        "pista": "Busca un grupo de palabras que funcione como un solo nombre o sustantivo.",
         "opciones": [
-          "Entre paréntesis son proposiciones sin autonomía sintáctica y entre corchetes son oraciones con autonomía; se tilda 'ayúdanos'.",
-          "Ambas son oraciones porque tienen sentido completo, y se escribe 'ayudanos' sin tilde.",
-          "Entre paréntesis son oraciones compuestas y entre corchetes son locuciones; se tilda 'ayúdanos'."
+          "La locución es «ají de gallina» y es una locución sustantiva.",
+          "La locución es «Comí ají» y es una locución verbal.",
+          "La locución es «de gallina» y es una locución adjetiva."
         ],
         "correcta": 0,
-        "idea": "Las formas entre paréntesis son proposiciones porque carecen de autonomía sintáctica dentro de una oración compuesta, mientras que entre corchetes son oraciones independientes con autonomía sintáctica; además, se debe tildar 'ayúdanos' por ser esdrújula.",
-        "frase": "La proposición es una unidad de sentido sin autonomía sintáctica que forma parte de una oración compuesta.",
+        "idea": "La locución es «ají de gallina» y es una locución sustantiva.",
+        "frase": "Comí ají de gallina. [locución sustantiva]",
         "pagina": 91,
-        "pasaje": "III. DEFINICIÓN DE PROPOSICIÓN La proposición es una unidad de sentido sin autonomía sintáctica que forma parte de una oración compuesta. (Lo resolveremos), pero (ayúdanos). Si entre las dos unidades de sentido hay punto, se trata de dos oraciones porque presentan autonomía sintáctica. [Lo resolveremos]. [Ayúdanos]. IV. DEFINICIÓN DE LOCUCIÓN La locución es una construcción estable y fija que funciona como una categoría gramatical. Comí ají de gallina. [locución sustantiva] Produce un programa en vivo. [locución adjetiva] De vez en cuando nos visitaba. [locución adverbial] Ambos se dieron cuenta de la trampa. [locución verbal] Es fácil; en consecuencia, se resolverá. [locución conjuntiva] Lo había dejado junto al escritorio. [locución preposicional] V. TIPOS DE ORACIÓN COMPUESTA 1. Oración compuesta por coordinación • conjunciones coordinantes (copulativas, disyuntivas, adversativas, con…"
+        "pasaje": "…. (Lo resolveremos), pero (ayúdanos). Si entre las dos unidades de sentido hay punto, se trata de dos oraciones porque presentan autonomía sintáctica. [Lo resolveremos]. [Ayúdanos]. IV. DEFINICIÓN DE LOCUCIÓN La locución es una construcción estable y fija que funciona como una categoría gramatical. Comí ají de gallina. [locución sustantiva] Produce un programa en vivo. [locución adjetiva] De vez en cuando nos visitaba. [locución adverbial] Ambos se dieron cuenta de la trampa. [locución verbal] Es fácil; en consecuencia, se resolverá. [locución conjuntiva] Lo había dejado junto al escritorio. [locución preposicional] V. TIPOS DE ORACIÓN COMPUESTA 1. Oración compuesta por coordinación • conjunciones coordinantes (copulativas, disyuntivas, adversativas, consecutivas): (Los alumnos no entregaron el informe) ni (tampoco habían leído los textos). ¿(Lo harás tú solo) u (otros participarán tambi…"
       },
       "comprobacion": {
-        "pregunta": "En la estructura '(Los alumnos no entregaron el informe) ni (tampoco habian leido los textos)', determine qué tipo de unidades son las que están entre paréntesis, corrija la tilde faltante y justifique su respuesta.",
-        "reformulacion": "¿Qué son los elementos entre paréntesis en esa oración compuesta, qué palabra lleva tilde y por qué?",
+        "pregunta": "Identifique y clasifique la locución en la oración «De vez en cuando nos visitaba».",
+        "reformulacion": "¿Qué locución hay en «De vez en cuando nos visitaba» y de qué tipo es?",
         "partes": [
           {
-            "texto": "Son proposiciones coordinadas.",
+            "texto": "La locución es «De vez en cuando».",
             "claves": [
-              "proposi",
-              "coordin"
+              "locucio"
             ],
-            "pregunta": "¿Cómo se llaman las unidades de sentido sin autonomía dentro de esta oración compuesta?"
+            "pregunta": "¿Cuál es la frase fija en esta oración?"
           },
           {
-            "texto": "Carecen de autonomía sintáctica.",
+            "texto": "Es una locución adverbial.",
             "claves": [
-              "carecen",
-              "autonom",
-              "sintact"
+              "locucio",
+              "adverbi"
             ],
-            "pregunta": "¿Qué propiedad sintáctica les falta a estas unidades al estar unidas por 'ni'?"
-          },
-          {
-            "texto": "Se debe tildar 'habían'.",
-            "claves": [
-              "tildar",
-              "habian"
-            ],
-            "pregunta": "¿Qué palabra requiere tilde en el segundo paréntesis?"
+            "pregunta": "¿A qué categoría gramatical equivale esta frase fija?"
           }
         ],
-        "hueco": "Las unidades de sentido sin autonomía sintáctica que forman parte de una oración compuesta se denominan ___.",
+        "hueco": "La locución es «De vez en cuando» y es una locución ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Llamarlas oraciones independientes porque cada una tiene su propio verbo.",
+            "texto": "Es una locución conjuntiva porque une dos ideas.",
             "claves": [
-              "llamarl",
-              "oracion",
-              "indepen",
-              "propio",
-              "verbo"
+              "locucio",
+              "conjunt",
+              "ideas"
             ],
-            "repregunta": "¿Están estas unidades separadas por un punto para poder ser independientes?"
+            "repregunta": "¿Esta frase indica tiempo o sirve para conectar dos proposiciones?"
           }
         ],
-        "pista": "Fíjese en el conector 'ni' que une ambas partes y en la acentuación de la combinación de vocales en el verbo 'habian'.",
+        "pista": "Piensa en qué tipo de información (tiempo, modo, lugar) aporta esta frase fija.",
         "opciones": [
-          "Son proposiciones sin autonomía sintáctica, y se tilda 'habían'.",
-          "Son oraciones con autonomía sintáctica, y se escribe 'habian' sin tilde.",
-          "Son locuciones verbales coordinadas, y se tilda 'habían'."
+          "La locución es «nos visitaba» y es una locución verbal.",
+          "La locución es «De vez en cuando» y es una locución adverbial.",
+          "La locución es «De vez» y es una locución preposicional."
         ],
-        "correcta": 0,
-        "idea": "Son proposiciones porque son unidades de sentido sin autonomía sintáctica que forman parte de una oración compuesta, y se debe tildar 'habían' por presentar hiato acentual.",
-        "frase": "(Los alumnos no entregaron el informe) ni (tampoco habían leído los textos).",
+        "correcta": 1,
+        "idea": "La locución es «De vez en cuando» y es una locución adverbial.",
+        "frase": "De vez en cuando nos visitaba. [locución adverbial]",
         "pagina": 91,
-        "pasaje": "…mpa. [locución verbal] Es fácil; en consecuencia, se resolverá. [locución conjuntiva] Lo había dejado junto al escritorio. [locución preposicional] V. TIPOS DE ORACIÓN COMPUESTA 1. Oración compuesta por coordinación • conjunciones coordinantes (copulativas, disyuntivas, adversativas, consecutivas): (Los alumnos no entregaron el informe) ni (tampoco habían leído los textos). ¿(Lo harás tú solo) u (otros participarán también)? (Ojalá se haya solucionado pronto); sin embargo, (nadie lo cree probable). (Ello casi nunca pasaba), de modo que (les parecería irrelevante nuestro relato). • yuxtaposición (punto y coma, dos puntos, coma enumerativa): (Descubrimos dos errores); (estos eran sumamente graves). (Los directores te han asignado este asunto): (quizás te interese más a ti). (Cada mañana, despierto), (me baño), (desayuno algo ligero) y (voy al trabajo). 87…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "Clasifique la oración 'Quizas haya habido nuevas noticias del abogado' según la presencia de sujeto y predicado, corrija la tilde faltante y explique su respuesta.",
-        "reformulacion": "¿Es 'Quizas haya habido nuevas noticias del abogado' bimembre o unimembre? Corrija la ortografía y explique por qué.",
-        "partes": [
-          {
-            "texto": "Es una oración unimembre.",
-            "claves": [
-              "unimemb"
-            ],
-            "pregunta": "¿Cómo se clasifica la oración si no se puede dividir en sujeto y predicado?"
-          },
-          {
-            "texto": "Presenta el verbo impersonal 'haber'.",
-            "claves": [
-              "present",
-              "verbo",
-              "imperso",
-              "haber"
-            ],
-            "pregunta": "¿Qué tipo de verbo es 'haya habido' en esta oración?"
-          },
-          {
-            "texto": "Se escribe 'Quizás' con tilde.",
-            "claves": [
-              "escribe",
-              "quizas",
-              "tilde"
-            ],
-            "pregunta": "¿Qué palabra requiere tilde al inicio de la oración?"
-          }
-        ],
-        "hueco": "En la oración unimembre no es posible la distinción entre ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Clasificarla como bimembre asumiendo que 'nuevas noticias del abogado' es el sujeto.",
-            "claves": [
-              "clasifi",
-              "bimembr",
-              "asumien",
-              "nuevas",
-              "noticia",
-              "abogado"
-            ],
-            "repregunta": "¿Se puede conjugar el verbo 'haber' en plural con ese elemento, o funciona como objeto directo de un verbo impersonal?"
-          }
-        ],
-        "pista": "Analice si el verbo 'haber' funciona como principal e impersonal, y revise las reglas de tildación de palabras agudas.",
-        "opciones": [
-          "Es unimembre porque usa el verbo impersonal 'haber', y se tilda 'Quizás'.",
-          "Es bimembre porque el sujeto es 'nuevas noticias', y se escribe 'Quizas' sin tilde.",
-          "Es unimembre porque no tiene verbos, y se tilda 'Quizás'."
-        ],
-        "correcta": 0,
-        "idea": "Es una oración unimembre porque no es posible la distinción entre sujeto y predicado al usar el verbo impersonal 'haber', y se debe tildar 'Quizás' por ser aguda terminada en 's'.",
-        "frase": "Quizás haya habido nuevas noticias del abogado.",
-        "pagina": 90,
-        "pasaje": "…ia de sujeto y predicado • bimembre (cuenta con sujeto y predicado): A muchos gustaban P/S las nuevas canciones de la banda. ST/P Ninguna medida habíamos aplicado hasta ese momento. • unimembre (no es posible la distinción entre sujeto y predicado): OU – P Siempre llueve mucho en esa región. OU – P Quizás haya habido nuevas noticias del abogado. II. DEFINICIÓN DE ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Esta definición engloba los casos de las oraciones unimembres y compuestas. Ojalá P/S Ricardo S/P venga mañana. ST/P Ojalá venga mañana. OU – P Hizo mucho calor el verano pasado. (Lo resolveremos), pero (ayúdanos). 86…"
-      },
-      "comprobacion": {
-        "pregunta": "Clasifique la oración 'Le llovieron tomates al cantante' según la presencia de sujeto y predicado, y explique detalladamente su respuesta considerando el uso del verbo.",
-        "reformulacion": "¿Es 'Le llovieron tomates al cantante' bimembre o unimembre? Explique por qué basándose en el significado del verbo.",
-        "partes": [
-          {
-            "texto": "Es una oración bimembre.",
-            "claves": [
-              "bimembr"
-            ],
-            "pregunta": "¿Cómo se clasifica esta oración según la presencia de sujeto y predicado?"
-          },
-          {
-            "texto": "El verbo 'llovieron' se emplea en sentido figurado.",
-            "claves": [
-              "verbo",
-              "llovier",
-              "emplea",
-              "sentido",
-              "figurad"
-            ],
-            "pregunta": "¿De qué manera se está utilizando el verbo meteorológico en este caso?"
-          },
-          {
-            "texto": "El sujeto es 'tomates'.",
-            "claves": [
-              "sujeto",
-              "tomates"
-            ],
-            "pregunta": "¿Cuál es el sujeto que concuerda en plural con el verbo?"
-          }
-        ],
-        "hueco": "Los verbos meteorológicos pueden ser personales cuando se emplean en ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Clasificarla como unimembre porque 'llover' es un verbo meteorológico.",
-            "claves": [
-              "clasifi",
-              "unimemb",
-              "llover",
-              "verbo",
-              "meteoro"
-            ],
-            "repregunta": "¿El verbo 'llovieron' mantiene su significado de fenómeno de la naturaleza o se usa de forma figurada con un sujeto plural?"
-          }
-        ],
-        "pista": "Observe si el verbo meteorológico se refiere al clima real o si tiene un sujeto con el que concuerda en número y persona.",
-        "opciones": [
-          "Es bimembre porque el verbo se usa en sentido figurado y 'tomates' es el sujeto.",
-          "Es unimembre porque 'llover' siempre es un verbo impersonal meteorológico.",
-          "Es bimembre porque tiene un objeto directo, aunque no tiene sujeto."
-        ],
-        "correcta": 0,
-        "idea": "Es una oración bimembre porque el verbo meteorológico 'llover' se emplea en sentido figurado, lo que permite identificar a 'tomates' como el sujeto de la oración.",
-        "frase": "Le llovieron P/S tomates S/P al cantante.",
-        "pagina": 92,
-        "pasaje": "…z). Me sorprendió (cuán lejos quedaba el lugar) al comienzo. VI. ORACIONES UNIMEMBRES Las oraciones unimembres suelen presentar verbos impersonales. • verbos meteorológicos: OU – P Ayer nevó mucho. OU – P Anochece temprano en el pueblo. * Pueden ser personales cuando se emplean en sentido figurado: Le llovieron P/S tomates S/P al cantante. ST/P He amanecido resfriada. • ser, hacer y estar cuando expresan tiempo o clima: OU – P Ya era muy tarde. OU – P Definitivamente, hará mucho calor. OU – P Todavía está muy oscuro. • haber como verbo principal (no auxiliar): OU – P Hay un grave problema. OU – P Recientemente, ha habido algunos inconvenientes. • verbos precedidos por se como marca de verbo impersonal: OU – P Se entrevistó a los políticos. OU – P En la universidad, se estudia mucho. 1 En los ejemplos, solo se han encerrado entre paréntesis las proposiciones subordinadas. 88…"
+        "pasaje": "…ta de dos oraciones porque presentan autonomía sintáctica. [Lo resolveremos]. [Ayúdanos]. IV. DEFINICIÓN DE LOCUCIÓN La locución es una construcción estable y fija que funciona como una categoría gramatical. Comí ají de gallina. [locución sustantiva] Produce un programa en vivo. [locución adjetiva] De vez en cuando nos visitaba. [locución adverbial] Ambos se dieron cuenta de la trampa. [locución verbal] Es fácil; en consecuencia, se resolverá. [locución conjuntiva] Lo había dejado junto al escritorio. [locución preposicional] V. TIPOS DE ORACIÓN COMPUESTA 1. Oración compuesta por coordinación • conjunciones coordinantes (copulativas, disyuntivas, adversativas, consecutivas): (Los alumnos no entregaron el informe) ni (tampoco habían leído los textos). ¿(Lo harás tú solo) u (otros participarán también)? (Ojalá se haya solucionado pronto); sin embargo, (nadie lo cree probable). (Ello casi n…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras la diferencia entre una oración unimembre y una bimembre, y proponga un ejemplo original de oración unimembre que use el verbo 'hacer' para expresar el clima.",
-    "reformulacion": "¿Cómo se diferencian las oraciones unimembres de las bimembres? Dé un ejemplo propio con el verbo 'hacer' referido al clima.",
+    "pregunta": "Explique qué es una proposición según el texto y escriba un ejemplo original.",
+    "reformulacion": "¿Cómo define el texto una proposición y qué ejemplo podría dar?",
     "partes": [
       {
-        "texto": "La bimembre tiene sujeto y predicado, y la unimembre no permite esa distinción.",
+        "texto": "Es una unidad de sentido sin autonomía sintáctica.",
         "claves": [
-          "bimembr",
-          "sujeto",
-          "predica",
-          "unimemb",
-          "permite",
-          "distinc"
+          "unidad",
+          "sentido",
+          "autonom",
+          "sintact"
         ],
-        "pregunta": "¿Cuál es la diferencia fundamental en la estructura de ambos tipos de oraciones?"
+        "pregunta": "¿Qué caracteriza a la proposición en términos de su independencia?"
       },
       {
-        "texto": "El verbo 'hacer' debe expresar tiempo o clima de forma impersonal.",
+        "texto": "Forma parte de una oración compuesta.",
         "claves": [
-          "verbo",
-          "hacer",
-          "expresa",
-          "tiempo",
-          "clima",
-          "forma"
+          "forma",
+          "parte",
+          "compues"
         ],
-        "pregunta": "¿Qué condición debe cumplir el verbo 'hacer' para formar una oración unimembre?"
-      },
-      {
-        "texto": "Un ejemplo es 'Hace mucho frío hoy'.",
-        "claves": [
-          "ejemplo",
-          "hace",
-          "mucho",
-          "frio"
-        ],
-        "pregunta": "¿Qué ejemplo original puede proponer que use 'hacer' para el clima?"
+        "pregunta": "¿Dónde se encuentra típicamente una proposición?"
       }
     ],
-    "hueco": "Las oraciones unimembres no permiten la distinción entre ___.",
+    "hueco": "La proposición es una unidad de sentido ___ que forma parte de una oración compuesta.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Creer que 'hacer' siempre forma oraciones unimembres, incluso cuando tiene un sujeto que realiza una acción.",
+        "texto": "Es una oración independiente que lleva punto.",
         "claves": [
-          "creer",
-          "hacer",
-          "siempre",
-          "forma",
-          "oracion",
-          "unimemb"
+          "indepen",
+          "lleva",
+          "punto"
         ],
-        "repregunta": "En 'Él hace su tarea', ¿el verbo 'hace' expresa tiempo o clima, o tiene un sujeto activo?"
+        "repregunta": "Si lleva punto y tiene independencia, ¿sigue siendo una proposición o se convierte en oración?"
       }
     ],
-    "pista": "Repase las condiciones bajo las cuales los verbos 'ser', 'hacer' y 'estar' se consideran impersonales en las oraciones unimembres.",
+    "pista": "Recuerde la diferencia de autonomía entre la oración y la proposición.",
     "opciones": [
-      "La bimembre tiene sujeto y predicado, la unimembre no; un ejemplo es 'Hace mucho frío'.",
-      "La unimembre tiene sujeto tácito y la bimembre no; un ejemplo es 'Él hace calor'.",
-      "La bimembre tiene dos verbos y la unimembre uno; un ejemplo es 'Hará su trabajo'."
+      "Es una oración simple que tiene sentido completo por sí sola.",
+      "La proposición es una unidad de sentido sin autonomía sintáctica que forma parte de una oración compuesta.",
+      "Es una frase fija que funciona como una categoría gramatical."
     ],
-    "correcta": 0,
-    "idea": "La oración bimembre permite distinguir sujeto y predicado, mientras que en la unimembre no es posible realizar esta distinción; un ejemplo con 'hacer' es 'Hace mucho frío hoy'.",
-    "frase": "unimembre (no es posible la distinción entre sujeto y predicado)",
-    "pagina": 90,
-    "pasaje": "…compuesta (más de un verbo): Yo lo hago y tú revísalo. Ella debatirá contigo el tema donde sea. b) según la presencia de sujeto y predicado • bimembre (cuenta con sujeto y predicado): A muchos gustaban P/S las nuevas canciones de la banda. ST/P Ninguna medida habíamos aplicado hasta ese momento. • unimembre (no es posible la distinción entre sujeto y predicado): OU – P Siempre llueve mucho en esa región. OU – P Quizás haya habido nuevas noticias del abogado. II. DEFINICIÓN DE ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Esta definición engloba los casos de las oraciones unimembres y compuestas. Ojalá P/S Ricardo S/P venga mañana. ST/P Ojalá venga mañana. OU – P Hizo mucho calor el verano pasado. (Lo resolveremos), pero (ayúdanos). 86…"
+    "correcta": 1,
+    "idea": "La proposición es una unidad de sentido sin autonomía sintáctica que forma parte de una oración compuesta.",
+    "frase": "La proposición es una unidad de sentido sin autonomía sintáctica que forma parte de una oración compuesta.",
+    "pagina": 91,
+    "pasaje": "III. DEFINICIÓN DE PROPOSICIÓN La proposición es una unidad de sentido sin autonomía sintáctica que forma parte de una oración compuesta. (Lo resolveremos), pero (ayúdanos). Si entre las dos unidades de sentido hay punto, se trata de dos oraciones porque presentan autonomía sintáctica. [Lo resolveremos]. [Ayúdanos]. IV. DEFINICIÓN DE LOCUCIÓN La locución es una construcción estable y fija que funciona como una categoría gramatical. Comí ají de gallina. [locución sustantiva] Produce un programa en vivo. [locución adjetiva] De vez en cuando nos visitaba. [locución adverbial] Ambos se dieron cuenta de la trampa. [locución verbal] Es fácil; en consecuencia, se resolverá. [locución conjuntiva] Lo había dejado junto al escritorio. [locución preposicional] V. TIPOS DE ORACIÓN COMPUESTA 1. Oración compuesta por coordinación • conjunciones coordinantes (copulativas, disyuntivas, adversativas, con…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

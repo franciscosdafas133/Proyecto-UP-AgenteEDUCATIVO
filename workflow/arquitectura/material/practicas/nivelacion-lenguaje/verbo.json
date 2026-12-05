@@ -9,86 +9,68 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la oración \"María compro la comida\", escribe el verbo correctamente con su tilde, identifica su lexema y explica el procedimiento exacto para obtenerlo.",
-        "reformulacion": "¿Cómo se escribe correctamente el verbo en \"María compro la comida\" y cuál es su raíz o lexema?",
+        "pregunta": "En la forma verbal 'trabajó', ¿cuál es el lexema, cuál es el morfema y cómo se obtuvo ese lexema?",
+        "reformulacion": "¿Cómo se dividen las partes de 'trabajó' y de dónde sale su raíz?",
         "partes": [
           {
-            "texto": "El verbo correcto es 'compró' con tilde en la 'o'.",
-            "claves": [
-              "verbo",
-              "correct",
-              "compro",
-              "tilde"
-            ],
-            "pregunta": "¿Cómo se escribe correctamente el verbo de la oración en tiempo pasado?"
-          },
-          {
-            "texto": "Su lexema es 'compr-'.",
+            "texto": "El lexema es 'trabaj-' y el morfema es '-ó'.",
             "claves": [
               "lexema",
-              "compr"
+              "trabaj",
+              "morfema"
             ],
-            "pregunta": "¿Cuál es la raíz o lexema de este verbo?"
+            "pregunta": "¿Cuáles son las dos partes morfológicas de esta forma verbal?"
           },
           {
-            "texto": "Se obtiene al eliminar la terminación '-ar' del infinitivo 'comprar'.",
+            "texto": "Se obtiene tras eliminar la terminación '-ar' al infinitivo 'trabajar'.",
             "claves": [
               "obtiene",
               "elimina",
               "termina",
               "infinit",
-              "comprar"
+              "trabaja"
             ],
-            "pregunta": "¿Cómo se extrae el lexema a partir del infinitivo del verbo?"
+            "pregunta": "¿Cómo se calcula la raíz de este verbo?"
           }
         ],
-        "hueco": "El lexema de \"compró\" se obtiene tras ___ la terminación -ar al infinitivo \"comprar\".",
+        "hueco": "El lexema es 'trabaj-' y el morfema es '-ó'; el lexema se obtiene tras ___ la terminación -ar al infinitivo.",
         "errores": [
           {
             "id": "e1",
-            "texto": "El estudiante puede pensar que el lexema es 'compro' completo.",
+            "texto": "El lexema es 'trabajó' y no tiene morfema porque es una sola palabra.",
             "claves": [
-              "pensar",
               "lexema",
-              "compro",
-              "complet"
+              "trabajo",
+              "morfema",
+              "sola"
             ],
-            "repregunta": "Si el lexema contiene el significado léxico y se le quita la terminación del infinitivo, ¿puede la desinencia de conjugación formar parte del lexema?"
+            "repregunta": "¿Qué partes componen morfológicamente a los verbos conjugados según el texto?"
           }
         ],
-        "pista": "Piensa en el infinitivo del verbo y qué letras debes quitarle al final para hallar su raíz.",
+        "pista": "Revisa la sección de morfología donde se explica cómo se divide una forma simple y cómo se halla su raíz.",
         "opciones": [
-          "El verbo es 'compró' y su lexema es 'compr-', obtenido al quitar '-ar' a 'comprar'.",
-          "El verbo es 'compro' sin tilde y su lexema es 'compro-' porque no cambia.",
-          "El verbo es 'compró' y su lexema es 'comprar' porque es el infinitivo."
+          "El lexema es trabaj- y el morfema es -ó, obtenido al quitar -ar a trabajar.",
+          "El lexema es trabaja y el morfema es ó, obtenido al separar la última letra.",
+          "El lexema es trabaj y el morfema es ó, obtenido al buscar el verbo en el diccionario."
         ],
         "correcta": 0,
-        "idea": "El verbo correcto es \"compró\" (con tilde) y su lexema es \"compr-\", el cual se obtiene al eliminar la terminación \"-ar\" de su infinitivo \"comprar\".",
+        "idea": "El lexema es 'trabaj-' y el morfema es '-ó'; el lexema se obtiene al quitar la terminación '-ar' al infinitivo 'trabajar'.",
         "frase": "Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo.",
         "pagina": 51,
         "pasaje": "…portamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
       },
       "comprobacion": {
-        "pregunta": "En la oración \"El tren partio a las seis\", escribe el verbo correctamente con su tilde, identifica su lexema y explica cómo lo obtuviste.",
-        "reformulacion": "¿Cuál es la escritura correcta del verbo en \"El tren partio a las seis\" y cuál es su lexema?",
+        "pregunta": "En la forma verbal 'partía', ¿cuál es el lexema, cuál es el morfema y cómo se obtuvo ese lexema?",
+        "reformulacion": "¿Cuáles son las partes de 'partía' y cómo se halla su raíz?",
         "partes": [
           {
-            "texto": "El verbo correcto es 'partió' con tilde.",
-            "claves": [
-              "verbo",
-              "correct",
-              "partio",
-              "tilde"
-            ],
-            "pregunta": "¿Cómo se escribe correctamente el verbo en pasado?"
-          },
-          {
-            "texto": "Su lexema es 'part-'.",
+            "texto": "El lexema es 'part-' y el morfema es '-ía'.",
             "claves": [
               "lexema",
-              "part"
+              "part",
+              "morfema"
             ],
-            "pregunta": "¿Cuál es el lexema de este verbo?"
+            "pregunta": "¿Cuáles son las partes de esta palabra?"
           },
           {
             "texto": "Se obtiene al quitar la terminación '-ir' al infinitivo 'partir'.",
@@ -99,31 +81,30 @@
               "infinit",
               "partir"
             ],
-            "pregunta": "¿Qué se le debe restar al infinitivo para hallar el lexema?"
+            "pregunta": "¿De qué manera se extrae la raíz en este caso?"
           }
         ],
-        "hueco": "El lexema de \"partió\" es ___ y se obtiene del infinitivo \"partir\".",
+        "hueco": "El lexema es 'part-' y el morfema es '-ía'; el lexema se obtiene tras ___ la terminación -ir al infinitivo.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que el lexema es 'partió' o 'parti'.",
+            "texto": "El lexema es 'partí' y el morfema es 'a'.",
             "claves": [
-              "creer",
               "lexema",
-              "partio",
-              "parti"
+              "parti",
+              "morfema"
             ],
-            "repregunta": "Si la desinencia indica los accidentes gramaticales, ¿debe incluirse la vocal de la conjugación en el lexema?"
+            "repregunta": "Si el infinitivo es 'partir', ¿qué letras quedan al quitarle la terminación de infinitivo?"
           }
         ],
-        "pista": "Busca el infinitivo de la acción de irse en tren y remueve su terminación de tercera conjugación.",
+        "pista": "Aplica la regla de quitar la terminación del infinitivo correspondiente a este verbo.",
         "opciones": [
-          "El verbo es 'partió' y su lexema es 'part-', que resulta de quitar '-ir' a 'partir'.",
-          "El verbo es 'partio' y su lexema es 'partio' porque es una forma simple.",
-          "El verbo es 'partió' y su lexema es 'parti-' porque mantiene la vocal."
+          "El lexema es part- y el morfema es -ía, obtenido al quitar -ir a partir.",
+          "El lexema es partí- y el morfema es -a, obtenido al separar la última vocal.",
+          "El lexema es par- y el morfema es -tía, obtenido al quitar la terminación -tir."
         ],
         "correcta": 0,
-        "idea": "El verbo correcto es \"partió\" y su lexema es \"part-\", obtenido al eliminar la terminación \"-ir\" de su infinitivo \"partir\".",
+        "idea": "El lexema es 'part-' y el morfema es '-ía'; el lexema se obtiene al quitar la terminación '-ir' al infinitivo 'partir'.",
         "frase": "Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo.",
         "pagina": 51,
         "pasaje": "…portamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
@@ -131,135 +112,127 @@
     },
     {
       "principal": {
-        "pregunta": "En la oración \"Esta semana, ha llovido todos los días\", identifica el verbo, indica si es una forma simple o compuesta, y explica cómo se compone morfológicamente según el texto.",
-        "reformulacion": "¿Cuál es el verbo en \"Esta semana, ha llovido todos los días\" y cuáles son sus componentes morfológicos?",
+        "pregunta": "En la expresión 'has trabajado', ¿se trata de una forma simple o compuesta, y cuáles son sus componentes morfológicos?",
+        "reformulacion": "¿Qué tipo de forma verbal es 'has trabajado' y cómo se dividen sus partes?",
         "partes": [
           {
-            "texto": "El verbo es 'ha llovido' y es una forma compuesta.",
+            "texto": "Es una forma compuesta de dos palabras.",
             "claves": [
-              "verbo",
-              "llovido",
               "forma",
               "compues"
             ],
-            "pregunta": "¿Cuál es el verbo de la oración y qué tipo de forma presenta?"
+            "pregunta": "¿Qué tipo de forma verbal es por su estructura?"
           },
           {
-            "texto": "Se compone de un verbo auxiliar ('ha', del verbo haber) y un participio ('llovido').",
+            "texto": "Tiene el verbo auxiliar 'has' como morfema y el participio 'trabajado'.",
             "claves": [
-              "compone",
               "verbo",
               "auxilia",
-              "haber",
+              "morfema",
               "partici",
-              "llovido"
+              "trabaja"
             ],
-            "pregunta": "¿Qué dos palabras forman esta estructura verbal?"
+            "pregunta": "¿Cuáles son los dos componentes principales de esta forma?"
           },
           {
-            "texto": "El participio contiene el lexema 'llov-' y el morfema de participio '-ido'.",
+            "texto": "El participio tiene el lexema 'trabaj-' y el morfema de participio '-ado'.",
             "claves": [
               "partici",
-              "contien",
               "lexema",
-              "llov",
+              "trabaj",
               "morfema",
               "partici"
             ],
-            "pregunta": "¿Cómo se dividen morfológicamente los componentes del participio?"
+            "pregunta": "¿Cómo se divide internamente el participio?"
           }
         ],
-        "hueco": "Las formas compuestas se componen de dos palabras: ___ más el participio del verbo principal.",
+        "hueco": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'has' y el ___ 'trabajado'.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Considerar que solo 'llovido' es el verbo y 'ha' es una palabra independiente sin valor verbal.",
+            "texto": "Es una forma simple porque 'has' y 'trabajado' funcionan como un solo verbo sin dividirse.",
             "claves": [
-              "conside",
+              "forma",
+              "simple",
+              "trabaja",
+              "funcion",
               "solo",
-              "llovido",
-              "verbo",
-              "indepen",
-              "valor"
+              "verbo"
             ],
-            "repregunta": "Si las formas compuestas constan de dos palabras, ¿puede el verbo auxiliar quedar fuera del análisis del verbo conjugado?"
+            "repregunta": "¿Cuántas palabras componen esta estructura y qué dice el texto sobre las formas de dos palabras?"
           }
         ],
-        "pista": "Revisa la sección de morfología donde se explica la estructura de las formas compuestas de dos palabras.",
+        "pista": "Observa el número de palabras y compáralo con el esquema de morfología de las formas compuestas.",
         "opciones": [
-          "El verbo es 'ha llovido', una forma compuesta por el verbo auxiliar 'haber' y el participio 'llovido'.",
-          "El verbo es 'llovido' y 'ha' es una preposición que lo acompaña.",
-          "El verbo es 'ha llovido', una forma simple donde 'ha' es el lexema y 'llovido' el morfema."
+          "Es una forma compuesta con el auxiliar has y el participio trabajado.",
+          "Es una forma simple porque expresa una sola acción realizada en el pasado.",
+          "Es una forma compuesta que tiene dos lexemas distintos unidos por un nexo."
         ],
         "correcta": 0,
-        "idea": "El verbo es \"ha llovido\", es una forma compuesta de dos palabras que se compone de un morfema (verbo auxiliar \"haber\") y el participio del verbo principal (\"llovido\", que contiene el lexema \"llov-\" y el morfema de participio \"-ido\").",
+        "idea": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'has' (morfema) y el participio 'trabajado' (con lexema 'trabaj-' y morfema de participio '-ado').",
         "frase": "trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras:",
         "pagina": 51,
         "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
       },
       "comprobacion": {
-        "pregunta": "En la oración \"Habían intentado robarse esa antigua joya\", identifica el verbo conjugado en forma compuesta y explica detalladamente sus componentes morfológicos.",
-        "reformulacion": "¿Cuál es el verbo compuesto en la oración y cómo se divide morfológicamente?",
+        "pregunta": "En la expresión 'había partido', ¿se trata de una forma simple o compuesta, y cuáles son sus componentes morfológicos?",
+        "reformulacion": "¿Qué clase de forma es 'había partido' y cómo se estructuran sus partes?",
         "partes": [
           {
-            "texto": "El verbo es 'habían intentado' y es una forma compuesta.",
+            "texto": "Es una forma compuesta.",
             "claves": [
-              "verbo",
-              "habian",
-              "intenta",
               "forma",
               "compues"
             ],
-            "pregunta": "¿Cuál es el verbo conjugado en esta oración?"
+            "pregunta": "¿Qué tipo de forma verbal es?"
           },
           {
-            "texto": "Tiene el verbo auxiliar 'habían' y el participio 'intentado'.",
+            "texto": "Tiene el verbo auxiliar 'había' y el participio 'partido'.",
             "claves": [
               "verbo",
               "auxilia",
-              "habian",
+              "habia",
               "partici",
-              "intenta"
+              "partido"
             ],
-            "pregunta": "¿Cuáles son las dos palabras que integran esta forma compuesta?"
+            "pregunta": "¿Qué elementos la integran?"
           },
           {
-            "texto": "El participio se divide en el lexema 'intent-' y el morfema de participio '-ado'.",
+            "texto": "El participio se compone del lexema 'part-' y el morfema de participio '-ido'.",
             "claves": [
               "partici",
-              "divide",
+              "compone",
               "lexema",
-              "intent",
+              "part",
               "morfema",
               "partici"
             ],
-            "pregunta": "¿Cómo se descompone morfológicamente el participio de este verbo?"
+            "pregunta": "¿Cómo se descompone el participio?"
           }
         ],
-        "hueco": "En \"habían intentado\", la palabra \"habían\" funciona como morfema de ___ .",
+        "hueco": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'había' y el ___ 'partido'.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que 'habían' es el lexema porque va primero en la forma compuesta.",
+            "texto": "Es una forma simple porque 'había' es el verbo principal.",
             "claves": [
-              "pensar",
-              "habian",
-              "lexema",
-              "primero",
               "forma",
-              "compues"
+              "simple",
+              "habia",
+              "verbo",
+              "princip"
             ],
-            "repregunta": "Si el lexema contiene el significado léxico del verbo principal, ¿puede estar en el verbo auxiliar 'haber'?"
+            "repregunta": "Si la estructura tiene el verbo haber más un participio, ¿qué tipo de forma es según el texto?"
           }
         ],
-        "pista": "Fíjate en el ejemplo de \"has trabajado\" en el texto y cómo se etiqueta cada una de sus dos palabras.",
+        "pista": "Fíjate en la presencia del verbo auxiliar haber y el participio del verbo principal.",
         "opciones": [
-          "El verbo es 'habían intentado', compuesto por el verbo auxiliar 'habían' y el participio 'intentado'.",
-          "El verbo es 'habían' y su lexema es 'hab-', mientras que 'intentado' es un adjetivo.",
-          "El verbo es 'intentado' y 'habían' es un adverbio de tiempo."
+          "Es una forma compuesta con el auxiliar había y el participio partido.",
+          "Es una forma simple porque solo el primer elemento contiene los accidentes.",
+          "Es una forma compuesta donde ambos elementos son verbos auxiliares."
         ],
         "correcta": 0,
-        "idea": "El verbo es \"habían intentado\", una forma compuesta constituida por el morfema de verbo auxiliar \"habían\" (del verbo haber) y el participio \"intentado\" (con lexema \"intent-\" y morfema de participio \"-ado\").",
+        "idea": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'había' (morfema) y el participio 'partido' (con lexema 'part-' y morfema de participio '-ido').",
         "frase": "trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras:",
         "pagina": 51,
         "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
@@ -267,206 +240,172 @@
     },
     {
       "principal": {
-        "pregunta": "En la oración \"Es este un trabajo muy arduo de realizar; por eso, solo trabajo ahí a medio tiempo\", identifica cuál de las dos palabras \"trabajo\" funciona como verbo, justifica tu elección y señala si expresa un comportamiento o un estado del sujeto.",
-        "reformulacion": "¿Cuál \"trabajo\" es el verbo en la oración, por qué y qué expresa respecto al sujeto?",
+        "pregunta": "En la oración 'Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto', corrija las formas verbales incorrectas y explique por qué.",
+        "reformulacion": "¿Cómo deben escribirse los verbos mal conjugados en esa oración y cuál es el motivo?",
         "partes": [
           {
-            "texto": "El segundo 'trabajo' es el verbo.",
+            "texto": "Deben escribirse 'obtuvimos' y 'reharemos'.",
             "claves": [
-              "segundo",
-              "trabajo",
-              "verbo"
+              "escribi",
+              "obtuvim",
+              "reharem"
             ],
-            "pregunta": "¿Cuál de las dos apariciones de la palabra es la que funciona como verbo?"
+            "pregunta": "¿Cuáles son las formas correctas de los verbos?"
           },
           {
-            "texto": "Funciona como núcleo del predicado y expresa el comportamiento del sujeto.",
+            "texto": "Son errores de conjugación de los verbos obtener y rehacer.",
             "claves": [
-              "funcion",
-              "nucleo",
-              "predica",
-              "expresa",
-              "comport",
-              "sujeto"
+              "errores",
+              "conjuga",
+              "verbos",
+              "obtener",
+              "rehacer"
             ],
-            "pregunta": "¿Qué función cumple este verbo en la oración y qué expresa sobre el sujeto?"
-          },
-          {
-            "texto": "El primer 'trabajo' es un sustantivo porque está precedido por el determinante 'un'.",
-            "claves": [
-              "primer",
-              "trabajo",
-              "sustant",
-              "precedi",
-              "determi"
-            ],
-            "pregunta": "¿Por qué la primera palabra 'trabajo' no puede ser el verbo?"
+            "pregunta": "¿Por qué se deben cambiar esas palabras?"
           }
         ],
-        "hueco": "El verbo suele expresar ___ del sujeto, como ocurre con el segundo \"trabajo\" en la oración.",
+        "hueco": "Deben escribirse 'obtuvimos' y 'reharemos', porque las formas originales presentan ___ de conjugación.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Clasificar ambos 'trabajo' como verbos porque ambos provienen de la acción de trabajar.",
+            "texto": "Debe escribirse 'obtenemos' y 'rehaceremos' porque mantienen la raíz del infinitivo.",
             "claves": [
-              "clasifi",
-              "ambos",
-              "trabajo",
-              "verbos",
-              "provien",
-              "accion"
+              "escribi",
+              "obtenem",
+              "rehacer",
+              "mantien",
+              "raiz",
+              "infinit"
             ],
-            "repregunta": "Si el primer 'trabajo' está acompañado por el artículo 'un', ¿puede seguir funcionando como el núcleo del predicado de la oración?"
+            "repregunta": "¿Cuál es la conjugación correcta de estos verbos irregulares según la lista de errores corregidos?"
           }
         ],
-        "pista": "Observa el contexto de cada palabra: una está acompañada por \"un\" y la otra realiza la acción principal de la segunda sección de la frase.",
+        "pista": "Revisa la lista de ejercicios de corrección de conjugación verbal para identificar las formas correctas de obtener y rehacer.",
         "opciones": [
-          "El segundo 'trabajo' es el verbo porque es el núcleo del predicado y expresa el comportamiento del sujeto.",
-          "Ambos son verbos porque se refieren a la acción de trabajar en diferentes tiempos.",
-          "El primer 'trabajo' es el verbo porque inicia la descripción de la actividad."
+          "Deben escribirse obtuvimos y reharemos porque las formas originales están mal conjugadas.",
+          "Debe escribirse obtenemos y rehaceremos para mantener la regularidad del verbo.",
+          "Debe escribirse obtuvimos y rehaceremos porque solo el primer verbo era incorrecto."
         ],
         "correcta": 0,
-        "idea": "El segundo \"trabajo\" es el verbo porque funciona como núcleo del predicado y expresa el comportamiento del sujeto (\"yo\"), mientras que el primero es un sustantivo precedido por el artículo \"un\".",
-        "frase": "Suele expresar comportamiento del sujeto:",
-        "pagina": 51,
-        "pasaje": "VERBO I. DEFINICIÓN El verbo es una categoría determinante en la estructura oracional. No solo es el núcleo del predicado, sino también el centro de la oración. Suele expresar comportamiento del sujeto: María S/P compró la comida. N No obstante, los verbos de estado no expresan comportamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia)…"
+        "idea": "Deben escribirse 'obtuvimos' y 'reharemos', porque 'obtenimos' y 'rehaceremos' son conjugaciones incorrectas de los verbos obtener y rehacer.",
+        "frase": "Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto.",
+        "pagina": 62,
+        "pasaje": "IX. Corrija los errores de conjugación verbal en las siguientes oraciones. 1. Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto. 2. Yo atestigúo que él es una persona huraña que siempre se aisla del resto. 3. El agente de viajes dedució que tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cum…"
       },
       "comprobacion": {
-        "pregunta": "En la oración \"Debido a que has pedido participar, haz el pedido mensual esta vez\", identifica las palabras \"pedido\", determina cuál de ellas forma parte de un verbo y justifica tu respuesta basándote en la estructura de las formas compuestas.",
-        "reformulacion": "¿Cuál de las palabras \"pedido\" pertenece al verbo en la oración y cómo lo sabes por su estructura?",
+        "pregunta": "En la oración 'Al camarero no le satisfació en absoluto la mezquina propina que le entregastes', corrija las formas verbales incorrectas y explique por qué.",
+        "reformulacion": "¿Cómo se escriben correctamente los verbos erróneos en esa frase y por qué?",
         "partes": [
           {
-            "texto": "El primer 'pedido' es parte del verbo compuesto 'has pedido'.",
+            "texto": "Deben escribirse 'satisfizo' y 'entregaste'.",
             "claves": [
-              "primer",
-              "pedido",
-              "parte",
-              "verbo",
-              "compues"
+              "escribi",
+              "satisfi",
+              "entrega"
             ],
-            "pregunta": "¿Cuál de los dos términos 'pedido' se integra en la estructura de un verbo?"
+            "pregunta": "¿Cuáles son las palabras corregidas?"
           },
           {
-            "texto": "Se combina con el verbo auxiliar 'has' para formar una estructura de dos palabras.",
+            "texto": "Son formas incorrectas de conjugación de satisfacer y entregar.",
             "claves": [
-              "combina",
-              "verbo",
-              "auxilia",
-              "formar",
-              "estruct"
+              "formas",
+              "incorre",
+              "conjuga",
+              "satisfa",
+              "entrega"
             ],
-            "pregunta": "¿Con qué elemento se acompaña el primer 'pedido' para constituir el verbo?"
-          },
-          {
-            "texto": "El segundo 'pedido' es un sustantivo acompañado por el artículo 'el'.",
-            "claves": [
-              "segundo",
-              "pedido",
-              "sustant",
-              "acompan",
-              "articul"
-            ],
-            "pregunta": "¿Por qué el segundo 'pedido' no se considera un verbo en esta oración?"
+            "pregunta": "¿Cuál es la razón del cambio?"
           }
         ],
-        "hueco": "En \"has pedido\", la palabra \"pedido\" funciona como el ___ del verbo principal en una forma compuesta.",
+        "hueco": "Deben escribirse 'satisfizo' y 'entregaste', porque las formas originales son ___ de conjugación.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Afirmar que el segundo 'pedido' es un verbo en forma simple porque expresa una acción que se debe hacer.",
+            "texto": "Debe escribirse 'satisfació' y 'entregaste' porque 'satisfació' es regular.",
             "claves": [
-              "afirmar",
-              "segundo",
-              "pedido",
-              "verbo",
-              "forma",
-              "simple"
+              "escribi",
+              "satisfa",
+              "entrega",
+              "satisfa",
+              "regular"
             ],
-            "repregunta": "Si el segundo 'pedido' está precedido por el artículo 'el', ¿puede ser un verbo conjugado?"
+            "repregunta": "¿El verbo satisfacer se conjuga como hacer (hizo) o de forma regular?"
           }
         ],
-        "pista": "Busca cuál de las dos palabras \"pedido\" está inmediatamente precedida por una forma del verbo auxiliar \"haber\".",
+        "pista": "Presta atención a la conjugación irregular de satisfacer en pretérito y a la desinencia de la segunda persona del pretérito de entregar.",
         "opciones": [
-          "El primer 'pedido' es parte del verbo compuesto 'has pedido', mientras que el segundo es un sustantivo precedido por 'el'.",
-          "El segundo 'pedido' es el verbo porque está en modo imperativo junto a 'haz'.",
-          "Ambos son verbos porque expresan la acción de pedir en diferentes modos."
+          "Deben escribirse satisfizo y entregaste porque las formas originales son incorrectas.",
+          "Deben escribirse satisfació y entregaste porque solo el segundo tenía una s de más.",
+          "Deben escribirse satisfizo y entregastes porque el segundo verbo ya es correcto."
         ],
         "correcta": 0,
-        "idea": "El primer \"pedido\" forma parte del verbo compuesto \"has pedido\" (junto al auxiliar \"has\"), mientras que el segundo \"pedido\" es un sustantivo precedido por el artículo \"el\".",
-        "frase": "haber + participio (verbo auxiliar) (del verbo principal) III.",
-        "pagina": 51,
-        "pasaje": "…accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
+        "idea": "Deben escribirse 'satisfizo' y 'entregaste', porque 'satisfació' y 'entregastes' son conjugaciones incorrectas.",
+        "frase": "Al camarero no le satisfació en absoluto la mezquina propina que le entregastes.",
+        "pagina": 62,
+        "pasaje": "…tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cumplido los objetivos antes de que se adecue el reglamento. 12. Vacearon su maleta y retuvieron los insumos que le di para que produciera su licor. 13. Si Roberto fuese…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras qué es un verbo, cuáles son sus dos componentes morfológicos principales y escribe un ejemplo original de una oración con un verbo en forma simple, señalando sus partes.",
-    "reformulacion": "¿Cómo definirías el verbo y sus partes morfológicas, y qué ejemplo propio de verbo simple puedes proponer identificando su lexema y morfema?",
+    "pregunta": "Explique la diferencia entre un verbo que expresa comportamiento del sujeto y un verbo de estado, y escriba un ejemplo de cada uno basado en el texto.",
+    "reformulacion": "¿Cómo se diferencian los verbos de comportamiento de los de estado y cuáles son sus ejemplos?",
     "partes": [
       {
-        "texto": "El verbo es el núcleo del predicado y centro de la oración.",
+        "texto": "Los verbos de comportamiento expresan la acción o conducta del sujeto, mientras que los de estado no lo hacen.",
         "claves": [
-          "verbo",
-          "nucleo",
-          "predica",
-          "centro"
+          "verbos",
+          "comport",
+          "expresa",
+          "accion",
+          "conduct",
+          "sujeto"
         ],
-        "pregunta": "¿Qué papel desempeña el verbo en la estructura de la oración?"
+        "pregunta": "¿Cuál es la diferencia conceptual entre ambos tipos de verbos?"
       },
       {
-        "texto": "Se compone de lexema (raíz) y morfema (accidentes).",
+        "texto": "Ejemplos del texto son 'María compró la comida' (comportamiento) y 'María está molesta' (estado).",
         "claves": [
-          "compone",
-          "lexema",
-          "raiz",
-          "morfema",
-          "acciden"
+          "ejemplo",
+          "texto",
+          "maria",
+          "compro",
+          "comida",
+          "comport"
         ],
-        "pregunta": "¿Cuáles son las dos partes morfológicas que constituyen un verbo conjugado?"
-      },
-      {
-        "texto": "En 'corremos', 'corr-' es el lexema y '-emos' es el morfema.",
-        "claves": [
-          "corremo",
-          "corr",
-          "lexema",
-          "emos",
-          "morfema"
-        ],
-        "pregunta": "¿Cómo se dividen estas partes en un ejemplo propio de forma simple?"
+        "pregunta": "¿Qué ejemplos ilustran cada caso según el pasaje?"
       }
     ],
-    "hueco": "El verbo es una categoría determinante en la estructura oracional que funciona como el ___ del predicado.",
+    "hueco": "Los verbos de comportamiento expresan la conducta del sujeto, mientras que los verbos de ___ no expresan comportamiento.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Definir el verbo únicamente como una acción, ignorando que existen verbos de estado o impersonales.",
+        "texto": "Todos los verbos expresan comportamiento del sujeto, por lo que no hay diferencia real.",
         "claves": [
-          "definir",
-          "verbo",
-          "unicame",
-          "accion",
-          "ignoran",
-          "existen"
+          "todos",
+          "verbos",
+          "expresa",
+          "comport",
+          "sujeto",
+          "diferen"
         ],
-        "repregunta": "Si verbos como 'está' o 'ha llovido' no expresan acciones del sujeto, ¿es correcto definir al verbo solo como una acción?"
+        "repregunta": "¿Qué dice el texto sobre los verbos de estado como 'está'?"
       }
     ],
-    "pista": "Recuerda la definición sintáctica del verbo al inicio del tema y cómo se dividen sus partes en formas simples.",
+    "pista": "Busca en la definición de verbo al inicio del primer pasaje, donde se contrasta el comportamiento con el estado.",
     "opciones": [
-      "El verbo es el núcleo del predicado y centro de la oración, compuesto por lexema y morfema; por ejemplo, en 'cantamos', 'cant-' es el lexema y '-amos' el morfema.",
-      "El verbo es solo la acción que realiza el sujeto, compuesto por infinitivo y gerundio; por ejemplo, 'corriendo'.",
-      "El verbo es el sujeto de la oración, compuesto por sustantivo y adjetivo; por ejemplo, 'el perro'."
+      "Los de comportamiento expresan conducta y los de estado no; ejemplos: compró y está.",
+      "Los de comportamiento son verbos de acción y los de estado son verbos impersonales sin sujeto.",
+      "No hay diferencia porque ambos funcionan siempre como núcleo del predicado en la oración."
     ],
     "correcta": 0,
-    "idea": "El verbo es el núcleo del predicado y centro de la oración; se compone de lexema (raíz con significado) y morfema (accidentes gramaticales). Un ejemplo es \"Nosotros corremos\", donde \"corr-\" es el lexema y \"-emos\" es el morfema (desinencia).",
-    "frase": "El verbo es una categoría determinante en la estructura oracional. No solo es el núcleo del predicado, sino también el centro de la oración.",
+    "idea": "Los verbos de comportamiento expresan lo que hace el sujeto (como 'compró'), mientras que los de estado no expresan comportamiento (como 'está'); ejemplos del texto son 'María compró la comida' y 'María está molesta'.",
+    "frase": "N No obstante, los verbos de estado no expresan comportamiento del sujeto:",
     "pagina": 51,
     "pasaje": "VERBO I. DEFINICIÓN El verbo es una categoría determinante en la estructura oracional. No solo es el núcleo del predicado, sino también el centro de la oración. Suele expresar comportamiento del sujeto: María S/P compró la comida. N No obstante, los verbos de estado no expresan comportamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia)…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

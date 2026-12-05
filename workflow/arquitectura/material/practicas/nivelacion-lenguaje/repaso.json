@@ -9,122 +9,123 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la oracion «La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar», identifique los dos errores de normativa, escriba la forma correcta de cada uno y explique la regla aplicada.",
-        "reformulacion": "¿Que palabras estan mal empleadas en el fragmento sobre la arquera y como deben corregirse?",
+        "pregunta": "En la oración «La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar», ¿cómo deben corregirse las palabras «media» y «onceavo» y por qué?",
+        "reformulacion": "¿Qué errores de gramática y vocabulario hay en «media lenta» y «onceavo lugar» y cómo se escriben correctamente?",
         "partes": [
           {
-            "texto": "El adverbio «medio» es invariable y no debe concordar en genero con el adjetivo.",
+            "texto": "Debe escribirse «medio lenta» y «undécimo».",
             "claves": [
-              "adverbi",
+              "escribi",
               "medio",
-              "invaria",
-              "concord",
-              "genero",
-              "adjetiv"
+              "lenta",
+              "undecim"
             ],
-            "pregunta": "¿Como se comporta el elemento que modifica al adjetivo lenta en cuanto a su genero?"
+            "pregunta": "¿Cuáles son las formas correctas de escribir ambas palabras en esta oración?"
           },
           {
-            "texto": "Se debe usar el ordinal «undecimo» en lugar del partitivo «onceavo» para indicar orden.",
+            "texto": "«medio» es un adverbio invariable cuando modifica a un adjetivo.",
             "claves": [
-              "usar",
-              "ordinal",
-              "undecim",
-              "lugar",
-              "partiti",
-              "onceavo"
+              "medio",
+              "adverbi",
+              "invaria",
+              "modific",
+              "adjetiv"
             ],
-            "pregunta": "¿Que tipo de palabra se requiere para indicar la posicion en una carrera?"
+            "pregunta": "¿Qué categoría gramatical tiene «medio» en este contexto y cómo afecta esto a su flexión?"
+          },
+          {
+            "texto": "«undécimo» es el ordinal correcto para indicar orden, mientras que «onceavo» es un partitivo.",
+            "claves": [
+              "undecim",
+              "ordinal",
+              "correct",
+              "indicar",
+              "orden",
+              "mientra"
+            ],
+            "pregunta": "¿Qué diferencia hay entre un ordinal y un partitivo al indicar una posición en una carrera?"
           }
         ],
-        "hueco": "Se debe cambiar «media» por «medio» porque es un adverbio invariable, y «onceavo» por «___» porque los partitivos no funcionan como ordinales.",
+        "hueco": "La forma correcta es ___ lenta porque es un adverbio invariable.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que «media» concuerda con «lenta» por ser femenino.",
+            "texto": "Escribir «media lenta» pensando que debe concordar en género femenino con «arquera».",
             "claves": [
-              "pensar",
+              "escribi",
               "media",
-              "concuer",
               "lenta",
-              "femenin"
+              "pensand",
+              "concord",
+              "genero"
             ],
-            "repregunta": "Si la palabra funciona como adverbio modificando a un adjetivo, ¿posee variacion de genero?"
+            "repregunta": "¿El término «medio» aquí funciona como un adjetivo que califica o como un adverbio que modifica la intensidad de «lenta»?"
           },
           {
             "id": "e2",
-            "texto": "Creer que los sufijos partitivos como «-avo» pueden usarse para expresar orden o posicion.",
+            "texto": "Usar «onceavo» para indicar la posición de llegada en la carrera.",
             "claves": [
-              "creer",
-              "sufijos",
-              "partiti",
-              "usarse",
-              "expresa",
-              "orden"
+              "usar",
+              "onceavo",
+              "indicar",
+              "posicio",
+              "llegada",
+              "carrera"
             ],
-            "repregunta": "¿Los terminos que dividen una fraccion son los mismos que se usan para enumerar una sucesion?"
+            "repregunta": "¿Los sufijos partitivos como «-avo» sirven para indicar orden o para señalar las partes en que se divide una unidad?"
           }
         ],
-        "pista": "Fijese en la categoria gramatical de la palabra que califica a «lenta» y en la diferencia entre fraccion y orden numerico.",
+        "pista": "Fíjate en la categoría gramatical de «medio» cuando acompaña a un adjetivo y en la diferencia entre ordinales y partitivos.",
         "opciones": [
-          "Se debe corregir a «medio lenta» y «undecimo lugar» porque los adverbios son invariables y los partitivos no indican orden.",
-          "Se debe corregir a «media lenta» y «decimo primer lugar» porque el adjetivo debe concordar y el ordinal es opcional.",
-          "Se debe corregir a «medio lenta» y «onceavo lugar» porque solo el adverbio presenta error de concordancia."
+          "Debe ser «medio lenta» porque «medio» es un adverbio invariable, y «undécimo» porque se necesita un ordinal para indicar orden.",
+          "Debe ser «media lenta» para que concuerde con arquera, y «onceavo» porque es el número que sigue al décimo.",
+          "Debe ser «medio lenta» porque es adjetivo, y «onceavo» porque los ordinales terminan en -avo."
         ],
         "correcta": 0,
-        "idea": "Se debe cambiar «media» por «medio» porque es un adverbio invariable, y «onceavo» por «undecimo» porque los partitivos no funcionan como ordinales.",
+        "idea": "Debe escribirse «medio lenta» porque «medio» funciona como un adverbio invariable ante un adjetivo, y «undécimo» porque para indicar orden se deben usar ordinales y no partitivos.",
         "frase": "La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella.",
         "pagina": 160,
         "pasaje": "…que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. Tomó la fatal decisión de dirigirse a lo profundo de la selva con escacez de recursos. II. La exhuberancia de la selv…"
       },
       "comprobacion": {
-        "pregunta": "En la oracion «La tienda donde venden los albums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras», identifique los errores de normativa, escriba la forma correcta y explique por que.",
-        "reformulacion": "¿Cuales son los errores en la frase sobre la tienda y como se corrigen?",
+        "pregunta": "En la oración «Esa joven media loca siempre sube al veinteavo piso», ¿cómo deben corregirse las palabras «media» y «veinteavo»?",
+        "reformulacion": "¿Cómo se escriben correctamente «media loca» y «veinteavo piso»?",
         "partes": [
           {
-            "texto": "El plural de album es albumes.",
+            "texto": "Debe escribirse «medio loca» y «vigésimo».",
             "claves": [
-              "plural",
-              "album",
-              "albumes"
+              "escribi",
+              "medio",
+              "loca",
+              "vigesim"
             ],
-            "pregunta": "¿Como se forma el plural de las palabras terminadas en consonante como album?"
-          },
-          {
-            "texto": "Se debe emplear el ordinal vigesimo en lugar del partitivo veinteavo.",
-            "claves": [
-              "emplear",
-              "ordinal",
-              "vigesim",
-              "lugar",
-              "partiti",
-              "veintea"
-            ],
-            "pregunta": "¿Cual es la palabra adecuada para referirse al piso numero veinte en una sucesion?"
+            "pregunta": "¿Cuáles son las formas corregas de corregir ambas palabras?"
           }
         ],
-        "hueco": "Se debe corregir «albums» a «albumes» para el plural correcto, y «veinteavo» a «___» porque no se deben usar partitivos como ordinales.",
+        "hueco": "Se debe escribir ___ loca y ___ piso.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Mantener «albums» agregando solo una s.",
+            "texto": "Mantener «media loca» por concordancia de género con «joven».",
             "claves": [
               "mantene",
-              "albums",
-              "agregan",
-              "solo"
+              "media",
+              "loca",
+              "concord",
+              "genero",
+              "joven"
             ],
-            "repregunta": "¿Es correcto formar el plural de palabras llanas terminadas en m o b agregando solo una s en español?"
+            "repregunta": "¿Cambia de forma el adverbio «medio» según el género del adjetivo al que acompaña?"
           }
         ],
-        "pista": "Preste atencion a la formacion del plural de sustantivos terminados en consonante y a la designacion de los pisos de un edificio.",
+        "pista": "Aplica las mismas reglas de invariabilidad del adverbio y el uso de ordinales en lugar de partitivos para los pisos.",
         "opciones": [
-          "Se debe corregir a «albumes» y «vigesimo» porque el plural requiere -es y el piso requiere un ordinal.",
-          "Se debe corregir a «albums» and «veinteavo» porque ambas formas estan aceptadas en el habla coloquial.",
-          "Se debe corregir a «albumes» y «veinteavo» porque solo el sustantivo presenta un error de escritura."
+          "Debe escribirse «medio loca» y «vigésimo».",
+          "Debe escribirse «media loca» y «veinteavo».",
+          "Debe escribirse «medio loca» y «veintavo»."
         ],
         "correcta": 0,
-        "idea": "Se debe corregir «albums» a «albumes» para el plural correcto, y «veinteavo» a «vigesimo» porque no se deben usar partitivos como ordinales.",
+        "idea": "Debe escribirse «medio loca» y «vigésimo piso» porque «medio» es un adverbio invariable y para los pisos se usan ordinales.",
         "frase": "La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras.",
         "pagina": 160,
         "pasaje": "VI. NORMATIVA Identifique los errores de normativa en las siguientes oraciones. Solo se considerará la información que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. To…"
@@ -132,272 +133,176 @@
     },
     {
       "principal": {
-        "pregunta": "En la oracion «Se paso media mañana soportando los comentarios desatinados de la persona que estaba detras suyo», identifique el error de normativa, escriba la forma correcta y explique la regla.",
-        "reformulacion": "¿Que error gramatical hay al final de la frase sobre los comentarios desatinados y como se soluciona?",
+        "pregunta": "En la oración «Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron», ¿cómo debe corregirse el verbo «cabió» y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta del verbo «caber» en esa oración y cuál es el motivo del cambio?",
         "partes": [
           {
-            "texto": "Los adverbios de ubicación no pueden ser modificados por adjetivos posesivos.",
+            "texto": "Debe escribirse «cupo».",
             "claves": [
-              "adverbi",
-              "ubicaci",
-              "modific",
-              "adjetiv",
-              "posesiv"
+              "escribi",
+              "cupo"
             ],
-            "pregunta": "¿Que tipo de palabra es detras y que tipo de modificador tiene prohibido recibir?"
+            "pregunta": "¿Cuál es la forma verbal correcta para reemplazar «cabió»?"
           },
           {
-            "texto": "Se debe emplear una estructura con preposicion y pronombre personal como «detras de ella».",
-            "claves": [
-              "emplear",
-              "estruct",
-              "preposi",
-              "pronomb",
-              "persona",
-              "detras"
-            ],
-            "pregunta": "¿Como se debe formular la relacion de lugar usando la preposicion de?"
-          }
-        ],
-        "hueco": "Se debe cambiar «detras suyo» por «___» porque los adverbios de lugar no admiten determinantes posesivos.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Considerar que «detras suyo» es correcto por analogia con «al lado suyo».",
-            "claves": [
-              "conside",
-              "detras",
-              "suyo",
-              "correct",
-              "analogi",
-              "lado"
-            ],
-            "repregunta": "¿Es «detras» un sustantivo como «lado» para poder admitir un posesivo?"
-          }
-        ],
-        "pista": "Analice si la palabra que indica ubicacion es un sustantivo o un adverbio, y que tipo de complemento requiere.",
-        "opciones": [
-          "Se debe cambiar a «detras de ella» porque los adverbios no se combinan con posesivos.",
-          "Se debe cambiar a «detras de suyo» para mantener el sentido de pertenencia.",
-          "Se debe mantener «detras suyo» porque concuerda con la tercera persona."
-        ],
-        "correcta": 0,
-        "idea": "Se debe cambiar «detras suyo» por «detras de ella» (o «detras de el») porque los adverbios de lugar no admiten determinantes posesivos.",
-        "frase": "Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo.",
-        "pagina": 165,
-        "pasaje": "…el por qué de su reticencia, ignorándola luego para proceder con el plan. c) Si habríamos sido mejores amigos, nos habría pedido de que lo ayudáramos. d) A pesar de que componieran nuevas canciones, no había con que tocarlas. e) Nos entretenimos mucho participando en ese taller el fin de semana. f) Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oracion «El sospechoso corria con el botin mientras el policia iba detras suyo sin perderlo de vista», identifique el error, escriba la correccion y justifique.",
-        "reformulacion": "¿Como se corrige la expresion de ubicacion del policia respecto al sospechoso?",
-        "partes": [
-          {
-            "texto": "La forma correcta requiere la preposicion de seguida del pronombre personal el.",
-            "claves": [
-              "forma",
-              "correct",
-              "requier",
-              "preposi",
-              "seguida",
-              "pronomb"
-            ],
-            "pregunta": "¿Que construccion preposicional debe sustituir al posesivo?"
-          }
-        ],
-        "hueco": "Se debe corregir «detras suyo» por «___» porque los adverbios de lugar no se acompañan de pronombres posesivos.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Aceptar «detras suyo» argumentando que se refiere a la tercera persona.",
-            "claves": [
-              "aceptar",
-              "detras",
-              "suyo",
-              "argumen",
-              "refiere",
-              "tercera"
-            ],
-            "repregunta": "¿Permite la gramatica que un adverbio posea algo o a alguien?"
-          }
-        ],
-        "pista": "Recuerde la regla sobre la incompatibilidad de los adverbios de espacio con los adjetivos posesivos.",
-        "opciones": [
-          "Se debe corregir a «detras de el» porque los adverbios de lugar exigen complementos preposicionales con pronombre personal.",
-          "Se debe corregir a «detras de si» porque se refiere al mismo sujeto de la accion.",
-          "Se debe corregir a «detras suyo» porque es una excepcion permitida en la narracion."
-        ],
-        "correcta": 0,
-        "idea": "Se debe corregir «detras suyo» por «detras de el» porque los adverbios de lugar no se acompañan de pronombres posesivos.",
-        "frase": "Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo.",
-        "pagina": 165,
-        "pasaje": "…el por qué de su reticencia, ignorándola luego para proceder con el plan. c) Si habríamos sido mejores amigos, nos habría pedido de que lo ayudáramos. d) A pesar de que componieran nuevas canciones, no había con que tocarlas. e) Nos entretenimos mucho participando en ese taller el fin de semana. f) Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "En la oracion «Lamentablemente, el celeberrimo invitado no cabio en la silla que le ofrecieron», identifique el error en el verbo, escriba la forma correcta y explique por que se produce.",
-        "reformulacion": "¿Cual es el error de conjugacion en la frase sobre el invitado y como debe escribirse ese verbo?",
-        "partes": [
-          {
-            "texto": "El verbo caber es irregular y no sigue la conjugacion de los verbos regulares terminados en -er.",
+            "texto": "El verbo «caber» es irregular.",
             "claves": [
               "verbo",
               "caber",
-              "irregul",
-              "sigue",
-              "conjuga",
-              "verbos"
+              "irregul"
             ],
-            "pregunta": "¿Que tipo de verbo es caber segun la regularidad de su raiz?"
+            "pregunta": "¿Qué tipo de verbo es «caber» según su conjugación?"
           },
           {
-            "texto": "La tercera persona del singular del preteterito perfecto simple de caber es cupo.",
+            "texto": "La conjugación correcta en pretérito perfecto simple es «cupo».",
             "claves": [
-              "tercera",
-              "persona",
-              "singula",
-              "pretete",
+              "conjuga",
+              "correct",
+              "preteri",
               "perfect",
-              "simple"
+              "simple",
+              "cupo"
             ],
-            "pregunta": "¿Cual es la forma conjugada correcta para la tercera persona en tiempo pasado?"
+            "pregunta": "¿En qué tiempo y persona verbal se debe conjugar para que tenga sentido en la oración?"
           }
         ],
-        "hueco": "Se debe cambiar «cabio» por «___» porque el verbo caber es irregular y su preteterito perfecto simple cambia su raiz.",
+        "hueco": "La forma correcta del verbo es ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Regularizar el verbo como «cabio» siguiendo el modelo de comer (comio).",
-            "claves": [
-              "regular",
-              "verbo",
-              "cabio",
-              "siguien",
-              "modelo",
-              "comer"
-            ],
-            "repregunta": "Si el verbo caber fuera regular, ¿mantendria su raiz intacta en todos los tiempos?"
-          }
-        ],
-        "pista": "Piense en la irregularidad del verbo caber en el tiempo pasado (pretérito perfecto simple).",
-        "opciones": [
-          "Se debe cambiar a «cupo» porque el verbo caber es irregular en el preteterito perfecto simple.",
-          "Se debe cambiar a «cabio» porque es la forma regular aceptada por la norma culta.",
-          "Se debe cambiar a «quepo» porque es la forma que corresponde al pasado del verbo."
-        ],
-        "correcta": 0,
-        "idea": "Se debe cambiar «cabio» por «cupo» porque el verbo caber es irregular y su preteterito perfecto simple cambia su raiz a cup-.",
-        "frase": "Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron.",
-        "pagina": 165,
-        "pasaje": "…os desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oracion «Ayer yo no cabi en el asiento del avion porque el espacio era muy reducido», identifique el error de conjugacion, escriba la forma correcta y explique la regla.",
-        "reformulacion": "¿Como se conjuga correctamente en primera persona del pasado el verbo caber en la frase del avion?",
-        "partes": [
-          {
-            "texto": "La primera persona del singular en preteterito perfecto simple es cupe.",
-            "claves": [
-              "primera",
-              "persona",
-              "singula",
-              "pretete",
-              "perfect",
-              "simple"
-            ],
-            "pregunta": "¿Como se conjuga el verbo caber para el pronombre yo en tiempo pasado?"
-          }
-        ],
-        "hueco": "Se debe corregir «cabi» por «___» porque la primera persona del preteterito perfecto simple del verbo irregular caber exige esa raiz.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Creer que «cabi» es correcto por analogia con verbos regulares como parti.",
+            "texto": "Creer que «cabió» es correcto por analogía con verbos regulares de la segunda conjugación.",
             "claves": [
               "creer",
-              "cabi",
+              "cabio",
               "correct",
               "analogi",
               "verbos",
               "regular"
             ],
-            "repregunta": "¿Sigue el verbo caber el patron de los verbos regulares en el pasado?"
+            "repregunta": "¿El verbo «caber» sigue el modelo de conjugación de los verbos regulares en el pasado?"
           }
         ],
-        "pista": "Cuidado con la trampa de regularizar la primera persona del singular en el pasado.",
+        "pista": "Recuerda que el verbo «caber» cambia su raíz al conjugarse en pasado.",
         "opciones": [
-          "Se debe corregir a «cupe» porque la primera persona del pasado de caber es irregular.",
-          "Se debe corregir a «cabi» porque es la forma regular que corresponde al pronombre yo.",
-          "Se debe corregir a «quepas» porque es la forma adecuada para expresar la primera persona."
+          "Debe escribirse «cupo» porque «caber» es un verbo irregular en pretérito perfecto simple.",
+          "Debe escribirse «cabió» porque es un verbo regular de la segunda conjugación.",
+          "Debe escribirse «cabía» porque es el pretérito imperfecto que corresponde."
         ],
         "correcta": 0,
-        "idea": "Se debe corregir «cabi» por «cupe» porque la primera persona del preteterito perfecto simple del verbo irregular caber exige la raiz cup-.",
+        "idea": "Debe escribirse «cupo» porque el verbo «caber» es irregular y su conjugación en pretérito perfecto simple de tercera persona es «cupo».",
         "frase": "Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron.",
         "pagina": 165,
         "pasaje": "…os desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «Nos entretenimos mucho participando en ese taller el fin de semana», ¿cómo debe corregirse el verbo «entretenimos»?",
+        "reformulacion": "¿Cuál es la forma correcta de «entretenimos» en esa frase?",
+        "partes": [
+          {
+            "texto": "Debe escribirse «entretuvimos».",
+            "claves": [
+              "escribi",
+              "entretu"
+            ],
+            "pregunta": "¿Cuál es la forma conjugada correcta del verbo?"
+          }
+        ],
+        "hueco": "La forma correcta es ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir «entretenimos» siguiendo la conjugación regular de los verbos terminados en -er.",
+            "claves": [
+              "escribi",
+              "entrete",
+              "siguien",
+              "conjuga",
+              "regular",
+              "verbos"
+            ],
+            "repregunta": "¿Cómo se conjuga el verbo «tener» en pasado para la primera persona del plural?"
+          }
+        ],
+        "pista": "El verbo «entretener» se conjuga igual que el verbo «tener».",
+        "opciones": [
+          "Debe escribirse «entretuvimos».",
+          "Debe escribirse «entretenimos».",
+          "Debe escribirse «entretuvimos» o «entretenimos» indistintamente."
+        ],
+        "correcta": 0,
+        "idea": "Debe escribirse «entretuvimos» porque el verbo «entretener» sigue la conjugación irregular de «tener».",
+        "frase": "Nos entretenimos mucho participando en ese taller el fin de semana.",
+        "pagina": 165,
+        "pasaje": "…cil hacerlo sino reciben el apoyo de inversionistas. b) Nadie entendía el por qué de su reticencia, ignorándola luego para proceder con el plan. c) Si habríamos sido mejores amigos, nos habría pedido de que lo ayudáramos. d) A pesar de que componieran nuevas canciones, no había con que tocarlas. e) Nos entretenimos mucho participando en ese taller el fin de semana. f) Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras la regla general sobre la conjugacion de verbos irregulares como caber en el pasado y la invariabilidad de los adverbios como medio, y proponga un ejemplo original para cada caso.",
-    "reformulacion": "¿Como resumiria las reglas de los verbos irregulares en pasado y de los adverbios, y que ejemplos inventaria para ilustrarlas?",
+    "pregunta": "Explica con tus propias palabras la regla de concordancia del adverbio «medio» y escribe un ejemplo original donde se aplique correctamente.",
+    "reformulacion": "¿Cómo funciona el término «medio» cuando acompaña a un adjetivo y cómo sería un ejemplo de esto?",
     "partes": [
       {
-        "texto": "Los verbos irregulares alteran su raiz o desinencias respecto al modelo regular.",
-        "claves": [
-          "verbos",
-          "irregul",
-          "alteran",
-          "raiz",
-          "desinen",
-          "respect"
-        ],
-        "pregunta": "¿Que caracteriza a un verbo irregular al momento de ser conjugado?"
-      },
-      {
-        "texto": "Los adverbios son palabras invariables que no admiten variacion de genero ni numero.",
+        "texto": "El adverbio «medio» es invariable.",
         "claves": [
           "adverbi",
-          "invaria",
-          "admiten",
-          "variaci",
+          "medio",
+          "invaria"
+        ],
+        "pregunta": "¿Qué característica de flexión tiene el adverbio «medio»?"
+      },
+      {
+        "texto": "No cambia de género ni número.",
+        "claves": [
+          "cambia",
           "genero",
           "numero"
         ],
-        "pregunta": "¿Que ocurre con la concordancia de los adverbios cuando modifican a un adjetivo femenino o plural?"
+        "pregunta": "¿Qué variaciones gramaticales evita tener este adverbio?"
+      },
+      {
+        "texto": "Un ejemplo correcto es «ellas están medio cansadas».",
+        "claves": [
+          "ejemplo",
+          "correct",
+          "ellas",
+          "estan",
+          "medio",
+          "cansada"
+        ],
+        "pregunta": "¿Cómo se aplicaría esta regla en un ejemplo con un adjetivo femenino plural?"
       }
     ],
-    "hueco": "Los verbos irregulares cambian su raiz al conjugarse en pasado y los adverbios permanecen ___ sin concordar en genero o numero.",
+    "hueco": "El adverbio ___ no varía en género ni número.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Pensar que todos los verbos en español se conjugan de forma regular en el pasado.",
+        "texto": "Hacer concordar «medio» en femenino o plural («medias locas»).",
         "claves": [
-          "pensar",
-          "todos",
-          "verbos",
-          "espanol",
-          "conjuga",
-          "forma"
+          "hacer",
+          "concord",
+          "medio",
+          "femenin",
+          "plural",
+          "medias"
         ],
-        "repregunta": "¿Tienen todos los verbos la misma raiz en sus formas de pasado que en su infinitivo?"
+        "repregunta": "¿Los adverbios tienen flexión de género y número?"
       }
     ],
-    "pista": "Sintetice las normas de variacion morfologica para verbos irregulares y adverbios de cantidad.",
+    "pista": "Recuerda la categoría gramatical de «medio» cuando modifica a un adjetivo.",
     "opciones": [
-      "Los verbos irregulares modifican su raiz en la conjugacion y los adverbios son invariables.",
-      "Todos los verbos mantienen su raiz en el pasado y los adverbios concuerdan con el sustantivo.",
-      "Los verbos irregulares solo cambian en el presente y los adverbios varian segun el adjetivo."
+      "El adverbio «medio» es invariable y no cambia de género ni número; por ejemplo: «ellas están medio cansadas».",
+      "El adjetivo «medio» debe concordar siempre con el sustantivo; por ejemplo: «ellas están medias cansadas».",
+      "El adverbio «medio» cambia solo en plural; por ejemplo: «ellas están medio cansadas»."
     ],
     "correcta": 0,
-    "idea": "Los verbos irregulares cambian su raiz al conjugarse en pasado (como caber a cupo) y los adverbios permanecen invariables sin concordar en genero o numero.",
+    "idea": "El adverbio «medio» es invariable, por lo que no cambia de género ni número al modificar a un adjetivo, como en «ellas están medio cansadas».",
     "frase": "La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras.",
     "pagina": 160,
     "pasaje": "VI. NORMATIVA Identifique los errores de normativa en las siguientes oraciones. Solo se considerará la información que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. To…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

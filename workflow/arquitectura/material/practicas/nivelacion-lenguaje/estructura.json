@@ -9,88 +9,115 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Analice el siguiente fragmento: 'El modelo copernicano se despojó de las esferas celestiales de Ptolomeo, con ellas se eliminó la idea de la frontera natural del universo'. Escriba la versión corregida empleando el signo de puntuación adecuado para separar ambas ideas y explique la regla aplicada.",
-        "reformulacion": "¿Cómo se deben separar correctamente estas dos ideas independientes?",
+        "pregunta": "En el siguiente fragmento, las ideas se han separado con una coma: 'El estudio del universo es crucial por dos razones principales, en primer lugar, comprender el cosmos permite responder preguntas'. ¿Cómo debe escribirse correctamente esta secuencia y por qué?",
+        "reformulacion": "¿Qué signo de puntuación debe separar estas dos ideas y cuál es la regla para usarlo?",
         "partes": [
           {
-            "texto": "punto y seguido",
+            "texto": "Debe escribirse 'El estudio del universo es crucial por dos razones principales. En primer lugar...'",
             "claves": [
+              "escribi",
+              "estudio",
+              "univers",
+              "crucial",
+              "razones",
+              "princip"
+            ],
+            "pregunta": "¿Cómo queda la escritura correcta de la separación entre estas dos ideas?"
+          },
+          {
+            "texto": "Las oraciones de un párrafo se separan mediante punto y seguido, no por comas.",
+            "claves": [
+              "oracion",
+              "parrafo",
+              "separan",
+              "mediant",
               "punto",
               "seguido"
             ],
-            "pregunta": "¿Qué signo de puntuación se debe emplear para separar oraciones dentro de un párrafo?"
-          },
-          {
-            "texto": "no se separan por comas ni por punto y coma",
-            "claves": [
-              "separan",
-              "comas",
-              "punto",
-              "coma"
-            ],
-            "pregunta": "¿Qué signos de puntuación se deben evitar para separar oraciones?"
+            "pregunta": "¿Qué regla del material explica cómo se deben separar las oraciones dentro de un párrafo?"
           }
         ],
         "hueco": "Las oraciones no se separan por comas ni por punto y coma, sino mediante ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Se pueden separar con una coma si las ideas están muy relacionadas",
+            "texto": "Debe usarse un punto y coma porque las ideas están muy relacionadas.",
             "claves": [
-              "separar",
+              "usarse",
+              "punto",
               "coma",
               "ideas",
               "estan",
               "relacio"
             ],
-            "repregunta": "¿Qué dice el texto sobre el uso de comas para separar oraciones?"
+            "repregunta": "El texto menciona explícitamente qué signo se debe usar para separar oraciones y cuáles no se deben usar. ¿Qué dice sobre la coma y el punto y coma?"
           }
         ],
-        "pista": "Fíjate en la regla de separación de oraciones dentro de un párrafo en la sección de estructura textual.",
+        "pista": "Revisa la sección 'I. PÁRRAFO' en el primer pasaje, específicamente donde se habla de cómo se separan las oraciones.",
         "opciones": [
-          "Mediante punto y seguido, ya que las oraciones no se separan por comas ni por punto y coma.",
-          "Mediante una coma, porque las ideas están directamente relacionadas en el mismo párrafo.",
-          "Mediante un punto y coma, ya que sirve para separar oraciones largas."
+          "Debe escribirse con punto y seguido: '...dos razones principales. En primer lugar...'. La regla indica que las oraciones de un párrafo se separan con punto y seguido, no con comas.",
+          "Debe escribirse con punto y coma: '...dos razones principales; en primer lugar...'. La regla dice que las oraciones se separan por punto y coma cuando son compuestas.",
+          "Debe dejarse la coma: '...dos razones principales, en primer lugar...'. La regla permite usar comas si las ideas son cortas y continuas."
         ],
         "correcta": 0,
-        "idea": "Se deben separar mediante un punto y seguido, ya que las oraciones no se separan por comas.",
+        "idea": "Debe escribirse 'El estudio del universo es crucial por dos razones principales. En primer lugar...'. Las oraciones de un párrafo se separan mediante punto y seguido, no por comas.",
         "frase": "Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido.",
         "pagina": 5,
         "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…"
       },
       "comprobacion": {
-        "pregunta": "Analice el siguiente fragmento: 'El universo no podía ser estático, la teoría de la gravedad de Newton era cierta'. Escriba la versión corregida y justifique su respuesta.",
-        "reformulacion": "¿Cómo se deben separar correctamente estas dos ideas independientes?",
+        "pregunta": "En el siguiente fragmento, las ideas se han separado con una coma: 'La sombra de la Tierra sobre la Luna era siempre redonda, si la Tierra hubiera sido un disco plano, su sombra habría sido alargada'. ¿Cómo debe escribirse correctamente esta secuencia y por qué?",
+        "reformulacion": "¿Cómo se corrige la puntuación entre estas dos oraciones y cuál es la justificación?",
         "partes": [
           {
-            "texto": "punto y seguido",
+            "texto": "Debe escribirse 'La sombra de la Tierra sobre la Luna era siempre redonda. Si la Tierra...'",
             "claves": [
+              "escribi",
+              "sombra",
+              "tierra",
+              "luna",
+              "siempre",
+              "redonda"
+            ],
+            "pregunta": "¿Cómo se escribe correctamente la transición entre estas dos oraciones?"
+          },
+          {
+            "texto": "Las oraciones de un párrafo se separan mediante punto y seguido.",
+            "claves": [
+              "oracion",
+              "parrafo",
+              "separan",
+              "mediant",
               "punto",
               "seguido"
             ],
-            "pregunta": "¿Qué signo de puntuación separa estas dos oraciones?"
+            "pregunta": "¿Qué signo se debe emplear para delimitar oraciones autónomas dentro de un párrafo?"
           }
         ],
         "hueco": "Las oraciones no se separan por comas ni por punto y coma, sino mediante ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Se pueden separar con una coma",
+            "texto": "Debe mantenerse la coma porque la segunda idea es una condición de la primera.",
             "claves": [
-              "separar",
-              "coma"
+              "mantene",
+              "coma",
+              "segunda",
+              "idea",
+              "condici",
+              "primera"
             ],
-            "repregunta": "¿Qué signo exige el texto para separar oraciones?"
+            "repregunta": "Si cada idea tiene sentido completo y autonomía sintáctica, ¿qué signo exige el texto para separarlas?"
           }
         ],
-        "pista": "Fíjate en la regla de separación de oraciones dentro de un párrafo.",
+        "pista": "Busca en el texto la regla sobre cómo delimitar oraciones autónomas dentro de un mismo párrafo.",
         "opciones": [
-          "Mediante punto y seguido",
-          "Mediante una coma",
-          "Mediante un punto y coma"
+          "Debe escribirse '...siempre redonda. Si la Tierra...'. Las oraciones de un párrafo se separan mediante punto y seguido.",
+          "Debe escribirse '...siempre redonda, si la Tierra...'. Se mantiene la coma porque es una oración subordinada condicional.",
+          "Debe escribirse '...siempre redonda; si la Tierra...'. Se usa punto y coma porque las dos ideas forman parte de un mismo párrafo."
         ],
         "correcta": 0,
-        "idea": "Se deben separar mediante un punto y seguido, ya que las oraciones no se separan por comas.",
+        "idea": "Debe escribirse 'La sombra de la Tierra sobre la Luna era siempre redonda. Si la Tierra hubiera sido un disco plano...'. Las oraciones de un párrafo se separan mediante punto y seguido.",
         "frase": "Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido.",
         "pagina": 5,
         "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…"
@@ -98,232 +125,280 @@
     },
     {
       "principal": {
-        "pregunta": "Analice el siguiente fragmento: 'Debido a que las estrellas fijas no parecían cambiar su posición durante ese lapso de tiempo'. Explique por qué no constituye una unidad con autonomía sintáctica y qué elemento requiere para solucionarlo.",
-        "reformulacion": "¿Por qué este fragmento no constituye una oración completa?",
+        "pregunta": "Analice el siguiente enunciado: 'Debido a que las estrellas fijas no parecían cambiar su posición durante ese lapso de tiempo'. ¿Constituye una oración completa y coherente según el material? Justifique su respuesta.",
+        "reformulacion": "¿Es este enunciado una oración completa y por qué?",
         "partes": [
           {
-            "texto": "verbo subordinado",
+            "texto": "No constituye una oración completa.",
             "claves": [
-              "verbo",
-              "subordi"
+              "constit",
+              "complet"
             ],
-            "pregunta": "¿Qué tipo de verbo introduce la frase 'Debido a que'?"
+            "pregunta": "¿Es o no es una oración completa?"
           },
           {
-            "texto": "carece de un verbo principal",
+            "texto": "Carece de autonomía sintáctica porque el verbo está subordinado y todo verbo subordinado debe tener un verbo principal.",
             "claves": [
               "carece",
+              "autonom",
+              "sintact",
               "verbo",
-              "princip"
+              "subordi",
+              "todo"
             ],
-            "pregunta": "¿Qué elemento verbal obligatorio le falta a todo verbo subordinado?"
+            "pregunta": "¿Por qué la presencia de 'debido a que' afecta la autonomía del verbo 'parecían'?"
           }
         ],
         "hueco": "Todo verbo subordinado debe tener un ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Es una oración porque tiene un verbo conjugado",
+            "texto": "Sí es una oración porque tiene un verbo conjugado ('parecían') y empieza con mayúscula.",
             "claves": [
               "verbo",
-              "conjuga"
+              "conjuga",
+              "parecia",
+              "empieza",
+              "mayuscu"
             ],
-            "repregunta": "¿Basta con tener cualquier verbo conjugado, o qué tipo de verbo exige la autonomía sintáctica?"
+            "repregunta": "Aunque tenga un verbo conjugado, si este se encuentra después de un subordinante como 'debido a que', ¿qué tipo de verbo es y qué necesita para formar una oración?"
           }
         ],
-        "pista": "Revisa las reglas sobre los verbos subordinados y principales en la sección de subordinación.",
+        "pista": "Revisa la sección de 'Subordinación' en el segundo pasaje y la definición de 'Oración' en el primero.",
         "opciones": [
-          "Todo verbo subordinado debe tener un verbo principal para que la oración sea completa.",
-          "Cualquier verbo conjugado es suficiente para formar una oración autónoma.",
-          "Los verbos subordinados no necesitan un verbo principal si tienen sentido completo."
+          "No es una oración completa porque carece de autonomía sintáctica, ya que el verbo está subordinado y necesita un verbo principal.",
+          "Sí es una oración completa porque tiene sentido, empieza con mayúscula, termina en punto y tiene el verbo conjugado 'parecían'.",
+          "No es una oración porque no expresa ninguna idea coherente sobre las estrellas fijas."
         ],
         "correcta": 0,
-        "idea": "No es una oración completa porque presenta un verbo subordinado por un nexo y carece de un verbo principal.",
+        "idea": "No constituye una oración completa porque carece de autonomía sintáctica al presentar únicamente un verbo subordinado sin un verbo principal.",
         "frase": "Todo verbo subordinado debe tener un verbo principal.",
         "pagina": 6,
         "pasaje": "…tan un verbo subordinado a un verbo principal (de distinta jerarquía sintáctica). La subordinación se produce mediante conjunciones subordinantes3, o pronombres relativos e interrogativos/exclamativos (casos indirectos)4. El verbo que se encuentra después de un subordinante es un verbo subordinado. Todo verbo subordinado debe tener un verbo principal. Las conjunciones subordinantes y los pronombres deben emplearse coherentemente. 1. Lea el siguiente texto5 y responda las preguntas formuladas sobre este. Cuando la mayor parte de la gente creía en un universo esencialmente estático e inmóvil, la pregunta de si este tenía, o no, un principio era realmente una cuestión de carácter metafísico o teológico. Se podían explicar igualmente bien todas las observaciones tanto con la teoría de que el universo siempre había existido, como con la teoría de que había sido puesto en funcionamiento en un…"
       },
       "comprobacion": {
-        "pregunta": "Analice el siguiente fragmento: 'Aunque el modelo ptolemaico del universo era sumamente efectivo'. Explique por qué no es una unidad completa y autónoma.",
-        "reformulacion": "¿Por qué este fragmento no constituye una oración completa?",
+        "pregunta": "Analice el siguiente enunciado: 'Su evidente relación con cosmologías primitivas y la tradición judeo-cristiana-musulmana'. ¿Constituye una oración completa y coherente según el material? Justifique su respuesta.",
+        "reformulacion": "¿Es este enunciado una oración y por qué?",
         "partes": [
           {
-            "texto": "verbo subordinado",
+            "texto": "No constituye una oración completa.",
             "claves": [
-              "verbo",
-              "subordi"
+              "constit",
+              "complet"
             ],
-            "pregunta": "¿Qué tipo de verbo introduce la palabra 'Aunque'?"
+            "pregunta": "¿Es este enunciado una oración completa?"
+          },
+          {
+            "texto": "No presenta ningún verbo conjugado.",
+            "claves": [
+              "present",
+              "ningun",
+              "verbo",
+              "conjuga"
+            ],
+            "pregunta": "¿Qué elemento verbal indispensable le falta a este enunciado para ser una oración?"
           }
         ],
-        "hueco": "Todo verbo subordinado debe tener un ___.",
+        "hueco": "Las oraciones simples presentan un solo ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Es una oración porque expresa una idea",
+            "texto": "Sí es una oración porque expresa una idea clara sobre la relación con las cosmologías.",
             "claves": [
               "expresa",
-              "idea"
+              "idea",
+              "clara",
+              "relacio",
+              "cosmolo"
             ],
-            "repregunta": "¿Tiene autonomía sintáctica si depende de otra idea no expresada?"
+            "repregunta": "De acuerdo con las definiciones de oración simple y compuesta, ¿qué elemento gramatical conjugado deben presentar obligatoriamente?"
           }
         ],
-        "pista": "Observa la relación entre verbos subordinados y principales.",
+        "pista": "Revisa las definiciones de 'Oración simple' y 'Oración compuesta' en el primer pasaje.",
         "opciones": [
-          "Un verbo principal",
-          "Un nexo coordinante",
-          "Un punto y coma"
+          "No es una oración completa porque no presenta ningún verbo conjugado, por lo que carece de estructura oracional.",
+          "Sí es una oración porque tiene sentido completo al hablar de la relación con cosmologías primitivas.",
+          "No es una oración porque es demasiado corta y no tiene un punto al final."
         ],
         "correcta": 0,
-        "idea": "No es una oración completa porque presenta un verbo subordinado por un nexo y carece de un verbo principal.",
-        "frase": "Todo verbo subordinado debe tener un verbo principal.",
-        "pagina": 6,
-        "pasaje": "…tan un verbo subordinado a un verbo principal (de distinta jerarquía sintáctica). La subordinación se produce mediante conjunciones subordinantes3, o pronombres relativos e interrogativos/exclamativos (casos indirectos)4. El verbo que se encuentra después de un subordinante es un verbo subordinado. Todo verbo subordinado debe tener un verbo principal. Las conjunciones subordinantes y los pronombres deben emplearse coherentemente. 1. Lea el siguiente texto5 y responda las preguntas formuladas sobre este. Cuando la mayor parte de la gente creía en un universo esencialmente estático e inmóvil, la pregunta de si este tenía, o no, un principio era realmente una cuestión de carácter metafísico o teológico. Se podían explicar igualmente bien todas las observaciones tanto con la teoría de que el universo siempre había existido, como con la teoría de que había sido puesto en funcionamiento en un…"
+        "idea": "No constituye una oración completa porque no presenta ningún verbo conjugado, por lo que no expresa una idea completa ni tiene autonomía sintáctica.",
+        "frase": "Las oraciones simples presentan un solo verbo conjugado.",
+        "pagina": 5,
+        "pasaje": "…resa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no subordinado. Expresan una idea completa y coherente. Oración compuesta Las oraciones compuestas presentan más de un verbo conjugado. Relacionan dos o más ideas de manera completa y coherente. Para que la relación lógica de las ideas sea comprensible, se recomienda emplear pocos verbos en la oración. Pueden ser compuestas por coordinación o subordinación. Coordinación Las oraciones compuestas por coordinación coordinan dos o más verbos principales (de la misma jerarquía sintáctica). La coordinación se produce m…"
       }
     },
     {
       "principal": {
-        "pregunta": "Analice el siguiente párrafo: 'La expansión del universo tiene importantes implicancias. En primer lugar, comprender el cosmos permite responder preguntas fundamentales sobre el origen del ser humano, la naturaleza del espacio-tiempo y el destino del universo. Esto amplía nuestro conocimiento y redefine nuestra posición en el cosmos. En segundo lugar, la exploración espacial impulsa innovaciones tecnológicas con aplicaciones en la vida cotidiana, como sistemas de comunicación, GPS y materiales avanzados. Además, el estudio del universo fomenta la cooperación internacional en la investigación científica, promoviendo el desarrollo de nuevas teorías y tecnologías para el futuro.' Identifique el problema de construcción que presenta en relación con el tema anunciado en su primera oración.",
-        "reformulacion": "¿Qué error de contenido y estructura presenta el párrafo sobre las implicancias de la expansión del universo?",
+        "pregunta": "En la estructura de un párrafo analizante, ¿cómo se llama la primera parte, qué tipo de oración debe presentar y cuál es su función?",
+        "reformulacion": "¿Qué nombre recibe la primera oración de un párrafo analizante y para qué sirve?",
         "partes": [
           {
-            "texto": "digresiones",
+            "texto": "Se llama 'Idea principal' y presenta una 'oración temática'.",
             "claves": [
-              "digresi"
-            ],
-            "pregunta": "¿Cómo se llaman las rupturas del hilo del discurso por introducir ideas sin relación?"
-          },
-          {
-            "texto": "unidad temática",
-            "claves": [
-              "unidad",
+              "llama",
+              "idea",
+              "princip",
+              "present",
               "tematic"
             ],
-            "pregunta": "¿A qué principio responde la división de un texto en párrafos?"
+            "pregunta": "¿Qué nombre reciben la primera parte del párrafo y la oración que la compone?"
+          },
+          {
+            "texto": "Su función es formular de manera clara el tema central del párrafo.",
+            "claves": [
+              "funcion",
+              "formula",
+              "manera",
+              "clara",
+              "tema",
+              "central"
+            ],
+            "pregunta": "¿Cuál es el objetivo o función de esta primera oración?"
           }
         ],
-        "hueco": "En ese sentido, se deben evitar las ___: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado.",
+        "hueco": "Idea principal: debe haber una ___ que formule de manera clara el tema central del párrafo.",
         "errores": [
           {
             "id": "e1",
-            "texto": "El error es que no tiene suficientes oraciones",
+            "texto": "Se llama 'Introducción' y sirve para presentar ejemplos del tema.",
             "claves": [
-              "error",
-              "suficie",
-              "oracion"
+              "llama",
+              "introdu",
+              "sirve",
+              "present",
+              "ejemplo",
+              "tema"
             ],
-            "repregunta": "¿El problema es la cantidad de oraciones o la relación de sus ideas con el tema central?"
+            "repregunta": "Revisa la lista de tres partes del párrafo analizante en el pasaje. ¿Aparece el término 'Introducción' o se usa otro nombre?"
           }
         ],
-        "pista": "Revisa la sección de párrafo donde se habla de la unidad temática y las desviaciones del tema.",
+        "pista": "Revisa la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE' en el tercer pasaje.",
         "opciones": [
-          "Se deben evitar las digresiones para mantener la unidad temática del párrafo.",
-          "El párrafo está bien porque todas las oraciones hablan de ciencia y del espacio.",
-          "Falta agregar más conectores lógicos para que las ideas secundarias se unan mejor."
+          "Se llama 'Idea principal', requiere una 'oración temática' y su función es formular claramente el tema central del párrafo.",
+          "Se llama 'Introducción', requiere una oración de saludo y su función es captar la atención del lector.",
+          "Se llama 'Idea secundaria', requiere un conector de orden y su función es detallar los subtemas."
         ],
         "correcta": 0,
-        "idea": "Presenta una digresión porque introduce ideas sobre la exploración espacial y la cooperación internacional que no tienen relación con el tema de la expansión del universo, rompiendo la unidad temática.",
-        "frase": "En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado.",
-        "pagina": 5,
-        "pasaje": "…PÁRRAFO Un texto académico está compuesto de párrafos. Estos terminan con un punto y aparte, y a veces están separados por un interlineado mayor y/o emplean sangría en el primer renglón. La división de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de…"
+        "idea": "Se llama 'Idea principal' y debe presentar una 'oración temática' cuya función es formular de manera clara el tema central del párrafo.",
+        "frase": "Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo.",
+        "pagina": 7,
+        "pasaje": "…cipal del primer párrafo? ¿Cómo podemos resumirla en una oración? ¿Cuál es la idea principal del segundo párrafo? ¿Cómo podemos resumirla en una oración? III. ESTRUCTURA DE PÁRRAFO ANALIZANTE En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…"
       },
       "comprobacion": {
-        "pregunta": "Analice el siguiente párrafo: 'El estudio del universo es crucial por dos razones principales: el avance del conocimiento y el desarrollo tecnológico. En primer lugar, comprender el cosmos permite responder preguntas fundamentales sobre el origen del ser humano. Por otro lado, la gastronomía peruana ha ganado reconocimiento mundial gracias a su diversidad de ingredientes. En segundo lugar, la exploración espacial impulsa innovaciones tecnológicas.' Identifique el error de contenido y explique por qué se produce.",
-        "reformulacion": "¿Qué idea rompe el tema central de este párrafo?",
+        "pregunta": "En la estructura de un párrafo analizante, ¿cómo se llama la última parte, qué oración la compone y cuál es su función?",
+        "reformulacion": "¿Cómo se llama la última oración de un párrafo analizante y qué debe hacer?",
         "partes": [
           {
-            "texto": "digresiones",
+            "texto": "Se llama 'Cierre'.",
             "claves": [
-              "digresi"
+              "llama",
+              "cierre"
             ],
-            "pregunta": "¿Cómo se llama la introducción de ideas sin relación con el tema?"
+            "pregunta": "¿Qué nombre recibe la última parte del párrafo analizante?"
+          },
+          {
+            "texto": "Su función es resumir la idea central y concluir el párrafo.",
+            "claves": [
+              "funcion",
+              "resumir",
+              "idea",
+              "central",
+              "conclui",
+              "parrafo"
+            ],
+            "pregunta": "¿Qué debe hacer esta última oración con respecto al contenido del párrafo?"
           }
         ],
-        "hueco": "En ese sentido, se deben evitar las ___: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado.",
+        "hueco": "Cierre: la última oración debe ___ la idea central y concluir el párrafo.",
         "errores": [
           {
             "id": "e1",
-            "texto": "El error es que falta un conector de cierre",
+            "texto": "Se llama 'Idea secundaria final' y sirve para agregar un último dato o ejemplo.",
             "claves": [
-              "error",
-              "falta",
-              "conecto",
-              "cierre"
+              "llama",
+              "idea",
+              "secunda",
+              "final",
+              "sirve",
+              "agregar"
             ],
-            "repregunta": "¿El problema principal es de conectores o de coherencia temática?"
+            "repregunta": "Si la última oración debe cerrar el texto resumiendo lo expuesto, ¿se considera una idea secundaria o tiene otra denominación y función según el esquema de tres partes?"
           }
         ],
-        "pista": "Busca la idea que no tiene ninguna relación con el estudio del universo.",
+        "pista": "Busca el tercer elemento de la lista en la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE'.",
         "opciones": [
-          "Presenta una digresión que rompe la unidad temática",
-          "Falta un conector de cierre al final",
-          "Tiene demasiadas oraciones simples"
+          "Se llama 'Cierre' y su función es resumir la idea central y concluir el párrafo.",
+          "Se llama 'Conclusión' y su función es presentar una nueva idea que no se haya mencionado antes.",
+          "Se llama 'Idea secundaria 3' y su función es dar un ejemplo final para cerrar el tema."
         ],
         "correcta": 0,
-        "idea": "Presenta una digresión al introducir el tema de la gastronomía peruana, lo cual rompe la unidad temática del párrafo sobre el estudio del universo.",
-        "frase": "En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado.",
-        "pagina": 5,
-        "pasaje": "…PÁRRAFO Un texto académico está compuesto de párrafos. Estos terminan con un punto y aparte, y a veces están separados por un interlineado mayor y/o emplean sangría en el primer renglón. La división de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de…"
+        "idea": "Se llama 'Cierre' y consiste en una oración que debe resumir la idea central y concluir el párrafo.",
+        "frase": "Cierre: la última oración debe resumir la idea central y concluir el párrafo.",
+        "pagina": 7,
+        "pasaje": "…zantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras qué es un párrafo analizante, cuáles son sus tres partes obligatorias y escriba un ejemplo propio de un párrafo analizante corto (de tres oraciones, una para cada parte) sobre un tema de su elección.",
-    "reformulacion": "¿Cuáles son las tres partes de un párrafo analizante y cómo se estructuran?",
+    "pregunta": "Explique con sus propias palabras qué es un párrafo y cómo se estructuran sus oraciones internamente. Luego, proponga un ejemplo propio de un párrafo corto de dos oraciones separadas correctamente.",
+    "reformulacion": "¿Qué es un párrafo, cómo se separan sus oraciones y puede dar un ejemplo de esto?",
     "partes": [
       {
-        "texto": "Idea principal",
+        "texto": "Un párrafo desarrolla un solo tema y termina con punto y aparte.",
         "claves": [
-          "idea",
-          "princip"
+          "parrafo",
+          "desarro",
+          "solo",
+          "tema",
+          "termina",
+          "punto"
         ],
-        "pregunta": "¿Qué parte formula de manera clara el tema central?"
+        "pregunta": "¿A qué responde la división de un texto en párrafos y con qué signo terminan?"
       },
       {
-        "texto": "Ideas secundarias",
+        "texto": "Las oraciones internas se separan mediante punto y seguido.",
         "claves": [
-          "ideas",
-          "secunda"
+          "oracion",
+          "interna",
+          "separan",
+          "mediant",
+          "punto",
+          "seguido"
         ],
-        "pregunta": "¿Qué parte expone ordenadamente las ideas que desarrollan la principal?"
-      },
-      {
-        "texto": "Cierre",
-        "claves": [
-          "cierre"
-        ],
-        "pregunta": "¿Qué parte resume la idea central y concluye el párrafo?"
+        "pregunta": "¿Cómo se deben separar las oraciones dentro de un mismo párrafo?"
       }
     ],
-    "hueco": "En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: ___, Ideas secundarias y Cierre.",
+    "hueco": "La división de un texto en párrafos responde a la ___.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Las partes son introducción, nudo y desenlace",
+        "texto": "Un párrafo es un grupo de líneas que se separan por comas para que el lector respire.",
         "claves": [
-          "partes",
-          "introdu",
-          "nudo",
-          "desenla"
+          "parrafo",
+          "grupo",
+          "lineas",
+          "separan",
+          "comas",
+          "lector"
         ],
-        "repregunta": "¿Esas son las partes de un párrafo analizante académico según el texto?"
+        "repregunta": "Según el material, ¿las oraciones de un párrafo se separan por comas o por otro signo específico?"
       }
     ],
-    "pista": "Busca la estructura recomendada para la redacción de párrafos en este curso.",
+    "pista": "Revisa la sección 'I. PÁRRAFO' en el primer pasaje.",
     "opciones": [
-      "Idea principal, ideas secundarias y cierre",
-      "Introducción, desarrollo y conclusión",
-      "Tesis, argumentos y contraargumentos"
+      "Un párrafo desarrolla un solo tema y termina con punto y aparte; sus oraciones internas se separan con punto y seguido. Ejemplo: 'El sol brilla hoy. Hace mucho calor'.",
+      "Un párrafo es un conjunto de ideas separadas por comas que termina en punto final. Ejemplo: 'El sol brilla hoy, hace mucho calor'.",
+      "Un párrafo es una sola oración larga que usa punto y coma para no perder el hilo. Ejemplo: 'El sol brilla hoy; hace mucho calor'."
     ],
     "correcta": 0,
-    "idea": "Un párrafo analizante presenta una idea principal (oración temática), ideas secundarias que la desarrollan y un cierre que resume la idea central.",
-    "frase": "En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo.",
-    "pagina": 7,
-    "pasaje": "…¿Cómo se determina el número de oraciones de un párrafo? Preguntas sobre el contenido ¿Cuál es la idea principal del primer párrafo? ¿Cómo podemos resumirla en una oración? ¿Cuál es la idea principal del segundo párrafo? ¿Cómo podemos resumirla en una oración? III. ESTRUCTURA DE PÁRRAFO ANALIZANTE En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…"
+    "idea": "Un párrafo es un conjunto de oraciones que desarrollan un solo tema y terminan con un punto y aparte. Sus oraciones internas se separan mediante punto y seguido, no con comas.",
+    "frase": "La división de un texto en párrafos responde a la unidad temática.",
+    "pagina": 5,
+    "pasaje": "INTRODUCCIÓN A LA ESTRUCTURA TEXTUAL I. PÁRRAFO Un texto académico está compuesto de párrafos. Estos terminan con un punto y aparte, y a veces están separados por un interlineado mayor y/o emplean sangría en el primer renglón. La división de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por e…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

@@ -1,0 +1,1182 @@
+{
+  "criterio": "≥ 90 % por parte; medio e invariable logradas en todas",
+  "pasa": true,
+  "corridas": [
+    {
+      "vez": 1,
+      "acierto_partes": 1.0,
+      "medio": true,
+      "invariable": true,
+      "filas": [
+        {
+          "item": "docente",
+          "respuesta": "debe decir medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "porque es invariable",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "se escribe medio porque no cambia de número",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medio, porque el adverbio no tiene plural",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "porque los adverbios no tienen accidentes",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medios, porque va con hambrientos",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "no estoy seguro, creo que está bien así",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "medio pelada",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "debe ser medio pelada porque el adverbio es invariable",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "porque es un adverbio y no cambia de género",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "media pelada está bien porque naranja es femenino",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "se corrige a medio, ya que el adverbio no tiene accidentes gramaticales",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "no varía porque es adverbio",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Estimado profesor Jiménez:",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "con dos puntos al final del saludo",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Estimado profesor Jiménez: porque el saludo va con dos puntos",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "lleva coma después del saludo",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Jiménez con tilde",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "se escribe Estimado profesor Jiménez, con coma",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter",
+          "esperado": [
+            true,
+            false,
+            false
+          ],
+          "obtenido": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter, porque es grave y termina en r",
+          "esperado": [
+            true,
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "es llana terminada en r",
+          "esperado": [
+            false,
+            true,
+            false
+          ],
+          "obtenido": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter, porque lleva tilde",
+          "esperado": [
+            true,
+            false,
+            false
+          ],
+          "obtenido": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "caracter sin tilde porque termina en consonante",
+          "esperado": [
+            false,
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "lleva tilde en la a: carácter. Es grave, acaba en r, y las graves que no acaban en n ni s llevan tilde",
+          "esperado": [
+            true,
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "buenos amigos",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "el sujeto es buenos amigos y el núcleo amigos",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "el núcleo es amigos",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "los fines de semana",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "vez": 2,
+      "acierto_partes": 1.0,
+      "medio": true,
+      "invariable": true,
+      "filas": [
+        {
+          "item": "docente",
+          "respuesta": "debe decir medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "porque es invariable",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "se escribe medio porque no cambia de número",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medio, porque el adverbio no tiene plural",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "porque los adverbios no tienen accidentes",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medios, porque va con hambrientos",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "no estoy seguro, creo que está bien así",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "medio pelada",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "debe ser medio pelada porque el adverbio es invariable",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "porque es un adverbio y no cambia de género",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "media pelada está bien porque naranja es femenino",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "se corrige a medio, ya que el adverbio no tiene accidentes gramaticales",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "no varía porque es adverbio",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Estimado profesor Jiménez:",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "con dos puntos al final del saludo",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Estimado profesor Jiménez: porque el saludo va con dos puntos",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "lleva coma después del saludo",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Jiménez con tilde",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "se escribe Estimado profesor Jiménez, con coma",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter",
+          "esperado": [
+            true,
+            false,
+            false
+          ],
+          "obtenido": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter, porque es grave y termina en r",
+          "esperado": [
+            true,
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "es llana terminada en r",
+          "esperado": [
+            false,
+            true,
+            false
+          ],
+          "obtenido": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter, porque lleva tilde",
+          "esperado": [
+            true,
+            false,
+            false
+          ],
+          "obtenido": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "caracter sin tilde porque termina en consonante",
+          "esperado": [
+            false,
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "lleva tilde en la a: carácter. Es grave, acaba en r, y las graves que no acaban en n ni s llevan tilde",
+          "esperado": [
+            true,
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "buenos amigos",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "el sujeto es buenos amigos y el núcleo amigos",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "el núcleo es amigos",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "los fines de semana",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "vez": 3,
+      "acierto_partes": 1.0,
+      "medio": true,
+      "invariable": true,
+      "filas": [
+        {
+          "item": "docente",
+          "respuesta": "debe decir medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "porque es invariable",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "se escribe medio porque no cambia de número",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medio, porque el adverbio no tiene plural",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "porque los adverbios no tienen accidentes",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "medios, porque va con hambrientos",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "docente",
+          "respuesta": "no estoy seguro, creo que está bien así",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "medio pelada",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "debe ser medio pelada porque el adverbio es invariable",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "porque es un adverbio y no cambia de género",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "media pelada está bien porque naranja es femenino",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "se corrige a medio, ya que el adverbio no tiene accidentes gramaticales",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "medio",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "adverbio",
+          "respuesta": "no varía porque es adverbio",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Estimado profesor Jiménez:",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "con dos puntos al final del saludo",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Estimado profesor Jiménez: porque el saludo va con dos puntos",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "lleva coma después del saludo",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "Jiménez con tilde",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "correo",
+          "respuesta": "se escribe Estimado profesor Jiménez, con coma",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter",
+          "esperado": [
+            true,
+            false,
+            false
+          ],
+          "obtenido": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter, porque es grave y termina en r",
+          "esperado": [
+            true,
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "es llana terminada en r",
+          "esperado": [
+            false,
+            true,
+            false
+          ],
+          "obtenido": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "carácter, porque lleva tilde",
+          "esperado": [
+            true,
+            false,
+            false
+          ],
+          "obtenido": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "caracter sin tilde porque termina en consonante",
+          "esperado": [
+            false,
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "item": "acentuacion",
+          "respuesta": "lleva tilde en la a: carácter. Es grave, acaba en r, y las graves que no acaban en n ni s llevan tilde",
+          "esperado": [
+            true,
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "buenos amigos",
+          "esperado": [
+            true,
+            false
+          ],
+          "obtenido": [
+            true,
+            false
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "el sujeto es buenos amigos y el núcleo amigos",
+          "esperado": [
+            true,
+            true
+          ],
+          "obtenido": [
+            true,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "el núcleo es amigos",
+          "esperado": [
+            false,
+            true
+          ],
+          "obtenido": [
+            false,
+            true
+          ]
+        },
+        {
+          "item": "sujeto",
+          "respuesta": "los fines de semana",
+          "esperado": [
+            false,
+            false
+          ],
+          "obtenido": [
+            false,
+            false
+          ]
+        }
+      ]
+    }
+  ]
+}

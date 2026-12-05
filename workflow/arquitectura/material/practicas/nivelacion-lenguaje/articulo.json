@@ -9,93 +9,205 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Escribe el articulo que debe acompañar a la palabra 'habla' en singular y explica por que se selecciona esa forma considerando su genero.",
-        "reformulacion": "¿Que articulo se coloca antes de 'habla' y por que?",
+        "pregunta": "¿Cómo debe escribirse la expresión \"la aula\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"la aula\" y cuál es el motivo?",
         "partes": [
           {
-            "texto": "Se emplea el articulo 'el'.",
+            "texto": "Debe escribirse \"el aula\".",
             "claves": [
-              "emplea",
-              "articul"
+              "escribi",
+              "aula"
             ],
-            "pregunta": "¿Cual es el articulo singular que se antepone a esta palabra?"
+            "pregunta": "¿Cómo se escribe correctamente la expresión?"
           },
           {
-            "texto": "Porque comienza con 'a' tonica.",
+            "texto": "El artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con \"a\" tónica.",
             "claves": [
-              "comienz",
-              "tonica"
+              "articul",
+              "femenin",
+              "anteced",
+              "sustant",
+              "femenin",
+              "comienz"
             ],
-            "pregunta": "¿Con que tipo de sonido empieza la palabra 'habla'?"
+            "pregunta": "¿Qué característica tiene el sustantivo \"aula\" en su inicio y género que exige este cambio?"
           }
         ],
-        "hueco": "El articulo femenino ___ antecede a sustantivos femeninos que comienzan con a- tonica.",
+        "hueco": "Debe escribirse \"el aula\" porque el artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con ___ tónica.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Se debe usar 'la' porque la palabra es femenina.",
+            "texto": "Debe escribirse \"la aula\" porque es un sustantivo femenino.",
             "claves": [
-              "usar",
+              "escribi",
+              "aula",
+              "sustant",
               "femenin"
             ],
-            "repregunta": "Si el sustantivo empieza con 'a' tonica, ¿que regla especial se aplica para el articulo singular?"
+            "repregunta": "¿Con qué sonido y acento empieza la palabra \"aula\"?"
           }
         ],
-        "pista": "Revisa la seccion de Genero y Numero, especificamente la regla para sustantivos femeninos que inician con la vocal 'a' acentuada.",
+        "pista": "Fíjate en la primera sílaba de \"aula\" y dónde lleva la fuerza de voz.",
         "opciones": [
-          "el",
-          "la",
-          "lo"
+          "Debe escribirse \"el aula\" porque es un sustantivo femenino que empieza con a tónica.",
+          "Debe escribirse \"la aula\" porque aula es un sustantivo femenino y debe concordar.",
+          "Debe escribirse \"el aula\" porque aula es un sustantivo masculino en singular."
         ],
         "correcta": 0,
-        "idea": "Se emplea el articulo femenino 'el' porque 'habla' es un sustantivo femenino que comienza con 'a' tonica.",
+        "idea": "Debe escribirse \"el aula\" porque el artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con \"a\" tónica.",
         "frase": "El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada",
         "pagina": 33,
         "pasaje": "…ivo, carece de contenido léxico y va antepuesto al sustantivo. II. GÉNERO Y NÚMERO Los artículos se pueden clasificar según sus accidentes gramaticales de género y número: NÚMERO SINGULAR PLURAL GÉNERO MASCULINO el los FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…"
       },
       "comprobacion": {
-        "pregunta": "Escribe el articulo para la frase '___ buena habla' y explica por que se utiliza esa forma.",
-        "reformulacion": "¿Que articulo acompaña a 'buena habla' y por que?",
+        "pregunta": "¿Cómo debe escribirse la expresión \"la hada\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"la hada\" y cuál es la razón?",
         "partes": [
           {
-            "texto": "Se emplea el articulo 'la'.",
+            "texto": "Debe escribirse \"el hada\".",
             "claves": [
-              "emplea",
-              "articul"
+              "escribi",
+              "hada"
             ],
-            "pregunta": "¿Que articulo se usa ahora que hay una palabra en medio?"
+            "pregunta": "¿Cómo se escribe correctamente la expresión?"
           },
           {
-            "texto": "Porque hay un adjetivo entre ambos.",
+            "texto": "Comienza con \"a\" tónica aunque tenga una \"h\" antes.",
             "claves": [
-              "adjetiv",
-              "ambos"
+              "comienz",
+              "tonica",
+              "aunque",
+              "tenga",
+              "antes"
             ],
-            "pregunta": "¿Que elemento se ha colocado entre el articulo y el sustantivo?"
+            "pregunta": "¿Qué ocurre con la pronunciación y la letra inicial de \"hada\"?"
           }
         ],
-        "hueco": "Si entre ambos hay una o mas palabras, se emplea simplemente el articulo femenino ___.",
+        "hueco": "Debe escribirse \"el hada\" porque el artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con a- tónica incluso si hay una ___ antes.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Se mantiene 'el' porque la palabra sigue siendo 'habla'.",
+            "texto": "Debe escribirse \"la hada\" porque empieza con la letra h.",
             "claves": [
-              "mantien",
-              "sigue",
-              "siendo",
-              "habla"
+              "escribi",
+              "hada",
+              "empieza",
+              "letra"
             ],
-            "repregunta": "¿Que ocurre con el articulo si entre este y el sustantivo hay una o mas palabras?"
+            "repregunta": "¿Qué regla se aplica cuando la palabra empieza con el sonido \"a\" acentuado?"
           }
         ],
-        "pista": "Observa que pasa cuando se interpone una palabra como 'temible' o 'buena' entre el articulo y el sustantivo.",
+        "pista": "Observa la letra inicial de \"hada\" y cómo suena su primera sílaba.",
         "opciones": [
-          "la",
-          "el",
-          "lo"
+          "Debe escribirse \"la hada\" porque la h impide que se junten las dos a.",
+          "Debe escribirse \"el hada\" porque comienza con a tónica aunque tenga una h antes.",
+          "Debe escribirse \"el hada\" porque hada es un sustantivo masculino."
+        ],
+        "correcta": 1,
+        "idea": "Debe escribirse \"el hada\" porque el artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con \"a\" tónica incluso si hay una \"h\" antes.",
+        "frase": "El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada",
+        "pagina": 33,
+        "pasaje": "…ivo, carece de contenido léxico y va antepuesto al sustantivo. II. GÉNERO Y NÚMERO Los artículos se pueden clasificar según sus accidentes gramaticales de género y número: NÚMERO SINGULAR PLURAL GÉNERO MASCULINO el los FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "¿Cómo debe escribirse la expresión \"el temible aula\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"el temible aula\" y cuál es la regla?",
+        "partes": [
+          {
+            "texto": "Debe escribirse \"la temible aula\".",
+            "claves": [
+              "escribi",
+              "temible",
+              "aula"
+            ],
+            "pregunta": "¿Cómo se escribe correctamente la frase?"
+          },
+          {
+            "texto": "Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino \"la\".",
+            "claves": [
+              "ambos",
+              "emplea",
+              "simplem",
+              "articul",
+              "femenin"
+            ],
+            "pregunta": "¿Qué pasa con el artículo cuando se interpone un adjetivo entre este y el sustantivo?"
+          }
+        ],
+        "hueco": "Debe escribirse \"la temible aula\" porque si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Debe escribirse \"el temible aula\" porque aula empieza con a tónica.",
+            "claves": [
+              "escribi",
+              "temible",
+              "aula",
+              "empieza",
+              "tonica"
+            ],
+            "repregunta": "¿Por qué usarías \"el\" si el sustantivo ya no está inmediatamente después del artículo?"
+          }
+        ],
+        "pista": "Mira si el artículo está justo al lado del sustantivo \"aula\" o si hay otra palabra en medio.",
+        "opciones": [
+          "Debe escribirse \"el temible aula\" porque aula sigue siendo femenino con a tónica.",
+          "Debe escribirse \"la temible aula\" porque al haber una palabra en medio se usa el artículo femenino la.",
+          "Debe escribirse \"la temible aula\" porque temible es un adjetivo femenino."
+        ],
+        "correcta": 1,
+        "idea": "Debe escribirse \"la temible aula\" porque si entre el artículo y el sustantivo hay una o más palabras, se emplea simplemente el artículo femenino \"la\".",
+        "frase": "Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada",
+        "pagina": 33,
+        "pasaje": "…FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…"
+      },
+      "comprobacion": {
+        "pregunta": "¿Cómo debe escribirse la expresión \"el pequeña hada\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"el pequeña hada\" y por qué cambia el artículo?",
+        "partes": [
+          {
+            "texto": "Debe escribirse \"la pequeña hada\".",
+            "claves": [
+              "escribi",
+              "pequena",
+              "hada"
+            ],
+            "pregunta": "¿Cómo se escribe correctamente la frase?"
+          },
+          {
+            "texto": "Hay una palabra interpuesta entre el artículo y el sustantivo.",
+            "claves": [
+              "interpu",
+              "articul",
+              "sustant"
+            ],
+            "pregunta": "¿Qué elemento se interpone entre el artículo y \"hada\"?"
+          }
+        ],
+        "hueco": "Debe escribirse \"la pequeña hada\" porque si entre el artículo y el sustantivo hay una o más palabras, se emplea simplemente el artículo femenino ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Debe escribirse \"el pequeña hada\" porque hada empieza con h.",
+            "claves": [
+              "escribi",
+              "pequena",
+              "hada",
+              "empieza"
+            ],
+            "repregunta": "¿Es correcto usar \"el\" si el adjetivo \"pequeña\" se interpone?"
+          }
+        ],
+        "pista": "Revisa si el artículo \"el\" está modificando directamente y de forma adyacente a \"hada\".",
+        "opciones": [
+          "Debe escribirse \"la pequeña hada\" porque hay una palabra interpuesta entre el artículo y el sustantivo.",
+          "Debe escribirse \"el pequeña hada\" porque hada empieza con h.",
+          "Debe escribirse \"la pequeña hada\" porque hada es masculino."
         ],
         "correcta": 0,
-        "idea": "Se emplea el articulo 'la' porque hay un adjetivo interpuesto entre el articulo y el sustantivo femenino.",
+        "idea": "Debe escribirse \"la pequeña hada\" porque si entre el artículo y el sustantivo hay una o más palabras, se emplea simplemente el artículo femenino \"la\".",
         "frase": "Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada",
         "pagina": 33,
         "pasaje": "…FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…"
@@ -103,269 +215,172 @@
     },
     {
       "principal": {
-        "pregunta": "Corrige la frase 'ir a el aula' aplicando la regla de union de palabras correspondiente y explica que fenomeno ocurre.",
-        "reformulacion": "¿Como se unen la preposicion 'a' y el articulo 'el' en esa frase?",
+        "pregunta": "En la frase \"la distancia... es corta y la camino rápidamente\", ¿qué categoría gramatical (artículo o pronombre) tiene cada \"la\" y por qué?",
+        "reformulacion": "¿Qué tipo de palabra es \"la\" en \"la distancia\" y en \"la camino\", y cuál es la justificación?",
         "partes": [
           {
-            "texto": "Se escribe 'al aula'.",
-            "claves": [
-              "escribe",
-              "aula"
-            ],
-            "pregunta": "¿Como queda la frase corregida?"
-          },
-          {
-            "texto": "El articulo 'el' se contrae ante la preposicion 'a'.",
-            "claves": [
-              "articul",
-              "contrae",
-              "preposi"
-            ],
-            "pregunta": "¿Que le sucede al articulo 'el' cuando va despues de la preposicion 'a'?"
-          }
-        ],
-        "hueco": "El articulo el —masculino o femenino— se contrae ante las preposiciones ___ y de.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "No se debe contraer porque 'aula' es femenino.",
-            "claves": [
-              "contrae",
-              "aula",
-              "femenin"
-            ],
-            "repregunta": "Segun el texto, ¿el articulo 'el' que se contrae puede ser tanto masculino como femenino?"
-          }
-        ],
-        "pista": "Busca la seccion sobre contracciones y fijate si la regla distingue entre el origen masculino o femenino del articulo 'el'.",
-        "opciones": [
-          "a",
-          "en",
-          "con"
-        ],
-        "correcta": 0,
-        "idea": "Se debe escribir 'al aula' porque el articulo 'el' se contrae ante la preposicion 'a'.",
-        "frase": "El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del",
-        "pagina": 34,
-        "pasaje": "III. CONTRACCIONES El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del IV. ARTÍCULOS Y PRONOMBRES PERSONALES (LO, LA, LOS, LAS) Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos: ARTÍCULOS PRONOMBRES Modificador directo de sustantivos: - la casa - la muy bella casa Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado Antes de los relativos que y cual(es): - lo que te dije - los cuales han visto Como enclíticos de verbos (sobre todo, imperativos) y verboides (infinitivos y gerundios): - hazlo - comprarlas - pidiéndolos Antes de preposiciones: - los de la vez pasada - lo sin solución 30"
-      },
-      "comprobacion": {
-        "pregunta": "Corrige la frase 'el libro de el estudiante' y explica la regla aplicada.",
-        "reformulacion": "¿Como se combinan 'de' y 'el' en esa frase?",
-        "partes": [
-          {
-            "texto": "Se escribe 'del estudiante'.",
-            "claves": [
-              "escribe"
-            ],
-            "pregunta": "¿Como queda la combinacion de la preposicion y el articulo?"
-          },
-          {
-            "texto": "Se produce la contraccion 'del'.",
-            "claves": [
-              "produce",
-              "contrac"
-            ],
-            "pregunta": "¿Que forma resulta de sumar 'de' mas 'el'?"
-          }
-        ],
-        "hueco": "de + el = ___",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Se deja separado como 'de el' para mantener la claridad.",
-            "claves": [
-              "deja",
-              "separad",
-              "mantene",
-              "clarida"
-            ],
-            "repregunta": "¿Que regla obliga a fusionar la preposicion 'de' con el articulo 'el'?"
-          }
-        ],
-        "pista": "Revisa la tabla de contracciones para la preposicion 'de'.",
-        "opciones": [
-          "del",
-          "de el",
-          "al"
-        ],
-        "correcta": 0,
-        "idea": "Se escribe 'del estudiante' porque el articulo 'el' se contrae despues de la preposicion 'de'.",
-        "frase": "de + el = del",
-        "pagina": 34,
-        "pasaje": "III. CONTRACCIONES El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del IV. ARTÍCULOS Y PRONOMBRES PERSONALES (LO, LA, LOS, LAS) Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos: ARTÍCULOS PRONOMBRES Modificador directo de sustantivos: - la casa - la muy bella casa Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado Antes de los relativos que y cual(es): - lo que te dije - los cuales han visto Como enclíticos de verbos (sobre todo, imperativos) y verboides (infinitivos y gerundios): - hazlo - comprarlas - pidiéndolos Antes de preposiciones: - los de la vez pasada - lo sin solución 30"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "En la oracion 'La casa que compramos la diseñe yo', identifica la funcion de cada 'la' y explica la diferencia.",
-        "reformulacion": "¿Que papel cumple el primer 'la' y que papel cumple el segundo 'la'?",
-        "partes": [
-          {
-            "texto": "El primer 'la' es un articulo que modifica a 'casa'.",
+            "texto": "El primer \"la\" es artículo y el segundo es pronombre.",
             "claves": [
               "primer",
               "articul",
-              "modific",
-              "casa"
+              "segundo",
+              "pronomb"
             ],
-            "pregunta": "¿Que funcion tiene el primer 'la' al estar junto a un sustantivo?"
+            "pregunta": "¿Qué categoría tiene cada uno de los \"la\"?"
           },
           {
-            "texto": "El segundo 'la' es un pronombre proclitico antes de 'diseñe'.",
+            "texto": "El primero es modificador directo de un sustantivo y el segundo es proclítico antes de un verbo conjugado.",
             "claves": [
+              "primero",
+              "modific",
+              "directo",
+              "sustant",
               "segundo",
-              "pronomb",
-              "proclit",
-              "antes",
-              "disene"
+              "proclit"
             ],
-            "pregunta": "¿Que categoria tiene el segundo 'la' al ubicarse antes de un verbo conjugado?"
+            "pregunta": "¿Cómo se justifica la función de cada uno según lo que acompaña?"
           }
         ],
-        "hueco": "Las palabras lo, la, los, las pueden ser articulos o ___ personales objetivos",
+        "hueco": "El primer \"la\" es un artículo por ser modificador directo de un sustantivo, mientras que el segundo es un pronombre por aparecer como ___ antes de un verbo conjugado.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Ambos son articulos porque tienen la misma forma.",
+            "texto": "Ambos son artículos porque tienen la misma forma.",
             "claves": [
               "ambos",
               "articul",
               "misma",
               "forma"
             ],
-            "repregunta": "Si uno acompaña a un sustantivo y el otro va antes de un verbo conjugado, ¿pueden pertenecer a la misma categoria gramatical?"
+            "repregunta": "¿Por qué el segundo \"la\" sería artículo si acompaña al verbo \"camino\"?"
           }
         ],
-        "pista": "Consulta la seccion que compara articulos y pronombres personales, prestando atencion a que tipo de palabra acompaña a cada uno.",
+        "pista": "Fíjate en qué tipo de palabra sigue inmediatamente a cada \"la\" (un sustantivo o un verbo conjugado).",
         "opciones": [
-          "pronombres",
-          "adjetivos",
-          "sustantivos"
+          "El primer 'la' es artículo porque modifica a 'distancia', y el segundo es pronombre porque va antes del verbo 'camino'.",
+          "Ambos son artículos porque 'la' siempre es un artículo femenino singular.",
+          "El primer 'la' es pronombre y el segundo es artículo porque 'camino' es un sustantivo."
         ],
         "correcta": 0,
-        "idea": "El primer 'la' es un articulo porque modifica directamente al sustantivo 'casa', mientras que el segundo 'la' es un pronombre personal porque funciona como proclitico antes del verbo conjugado 'diseñe'.",
-        "frase": "Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos:",
+        "idea": "El primer \"la\" es un artículo porque es modificador directo del sustantivo \"distancia\", y el segundo \"la\" es un pronombre porque funciona como proclítico antes del verbo conjugado \"camino\".",
+        "frase": "Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado",
         "pagina": 34,
         "pasaje": "III. CONTRACCIONES El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del IV. ARTÍCULOS Y PRONOMBRES PERSONALES (LO, LA, LOS, LAS) Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos: ARTÍCULOS PRONOMBRES Modificador directo de sustantivos: - la casa - la muy bella casa Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado Antes de los relativos que y cual(es): - lo que te dije - los cuales han visto Como enclíticos de verbos (sobre todo, imperativos) y verboides (infinitivos y gerundios): - hazlo - comprarlas - pidiéndolos Antes de preposiciones: - los de la vez pasada - lo sin solución 30"
       },
       "comprobacion": {
-        "pregunta": "En la frase 'lo que te dije no lo repitas', determina la categoria de cada 'lo' y justifica tu respuesta.",
-        "reformulacion": "¿Cual 'lo' es articulo y cual es pronombre en esa frase?",
+        "pregunta": "En la oración \"Los dulces me ponen de buen humor, pero solo los como al fin del día\", ¿qué categoría gramatical tiene cada \"los\" y por qué?",
+        "reformulacion": "¿Qué función cumplen los dos \"los\" en esa oración y cómo se explica?",
         "partes": [
           {
-            "texto": "El primer 'lo' es articulo antes del relativo 'que'.",
+            "texto": "El primer \"los\" es artículo y el segundo es pronombre.",
             "claves": [
               "primer",
               "articul",
-              "antes",
-              "relativ"
+              "segundo",
+              "pronomb"
             ],
-            "pregunta": "¿Que es 'lo' cuando antecede al relativo 'que'?"
+            "pregunta": "¿Qué categoría tiene cada \"los\"?"
           },
           {
-            "texto": "El segundo 'lo' es pronombre antes del verbo 'repitas'.",
+            "texto": "El primero modifica al sustantivo \"dulces\" y el segundo es proclítico antes del verbo \"como\".",
             "claves": [
+              "primero",
+              "modific",
+              "sustant",
+              "dulces",
               "segundo",
-              "pronomb",
-              "antes",
-              "verbo",
-              "repitas"
+              "proclit"
             ],
-            "pregunta": "¿Que es 'lo' cuando se coloca antes de un verbo conjugado?"
+            "pregunta": "¿Qué palabras acompañan a cada \"los\" para determinar su función?"
           }
         ],
-        "hueco": "Antes de los relativos que y cual(es): lo que te ___",
+        "hueco": "El primer \"los\" es artículo por modificar a un sustantivo, y el segundo es pronombre por ser ___ antes de un verbo conjugado.",
         "errores": [
           {
             "id": "e1",
-            "texto": "El primer 'lo' es pronombre porque no acompaña a un sustantivo.",
+            "texto": "Ambos son pronombres porque se refieren a los dulces.",
             "claves": [
-              "primer",
+              "ambos",
               "pronomb",
-              "acompan",
-              "sustant"
+              "refiere",
+              "dulces"
             ],
-            "repregunta": "Segun el cuadro de la pagina 34, ¿que categoria tiene 'lo' cuando aparece antes del relativo 'que'?"
+            "repregunta": "¿Qué palabra acompaña al primer \"los\" y qué categoría tiene esa palabra?"
           }
         ],
-        "pista": "Revisa los ejemplos de la columna de 'Articulos' en la seccion IV, especificamente los que van antes de relativos.",
+        "pista": "Observa si \"dulces\" y \"como\" son sustantivos o verbos.",
         "opciones": [
-          "dije",
-          "hagas",
-          "quieras"
+          "Ambos son artículos porque se refieren a los dulces en plural.",
+          "El primer 'los' es artículo porque acompaña al sustantivo 'dulces', y el segundo es pronombre porque es proclítico antes de 'como'.",
+          "El primer 'los' es pronombre y el segundo es artículo porque 'como' es un sustantivo."
         ],
-        "correcta": 0,
-        "idea": "El primer 'lo' es un articulo porque se ubica antes del relativo 'que', y el segundo 'lo' es un pronombre personal porque actua como proclitico antes del verbo 'repitas'.",
-        "frase": "- lo que te dije",
+        "correcta": 1,
+        "idea": "El primer \"los\" es un artículo porque modifica directamente al sustantivo \"dulces\", y el segundo \"los\" es un pronombre porque es un proclítico antes del verbo conjugado \"como\".",
+        "frase": "Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado",
         "pagina": 34,
         "pasaje": "III. CONTRACCIONES El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del IV. ARTÍCULOS Y PRONOMBRES PERSONALES (LO, LA, LOS, LAS) Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos: ARTÍCULOS PRONOMBRES Modificador directo de sustantivos: - la casa - la muy bella casa Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado Antes de los relativos que y cual(es): - lo que te dije - los cuales han visto Como enclíticos de verbos (sobre todo, imperativos) y verboides (infinitivos y gerundios): - hazlo - comprarlas - pidiéndolos Antes de preposiciones: - los de la vez pasada - lo sin solución 30"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus palabras que es un articulo, cuales son sus accidentes gramaticales y escribe un ejemplo original donde se use un articulo neutro.",
-    "reformulacion": "Define el articulo, menciona sus accidentes y da un ejemplo con 'lo'.",
+    "pregunta": "Explique con sus propias palabras qué es un artículo y cómo se diferencia de un pronombre personal, y escriba un ejemplo original de cada uno.",
+    "reformulacion": "¿Cómo definiría el artículo frente al pronombre y qué ejemplos propios puede proponer?",
     "partes": [
       {
-        "texto": "Es una categoria dependiente del sustantivo.",
+        "texto": "El artículo modifica a un sustantivo y el pronombre acompaña a un verbo.",
         "claves": [
-          "categor",
-          "dependi",
-          "sustant"
+          "articul",
+          "modific",
+          "sustant",
+          "pronomb",
+          "acompan",
+          "verbo"
         ],
-        "pregunta": "¿De que palabra depende el articulo?"
+        "pregunta": "¿A qué tipo de palabras acompaña cada uno?"
       },
       {
-        "texto": "Asume los accidentes de genero y numero.",
+        "texto": "Ejemplos propios como \"la mesa\" (artículo) y \"la compré\" (pronombre).",
         "claves": [
-          "asume",
-          "acciden",
-          "genero",
-          "numero"
+          "ejemplo",
+          "propios",
+          "mesa",
+          "articul",
+          "compre",
+          "pronomb"
         ],
-        "pregunta": "¿Que accidentes gramaticales comparte con el sustantivo?"
-      },
-      {
-        "texto": "Carece de contenido lexico y va antepuesto.",
-        "claves": [
-          "carece",
-          "conteni",
-          "lexico",
-          "antepue"
-        ],
-        "pregunta": "¿Que diferencia al articulo del adjetivo?"
+        "pregunta": "¿Qué ejemplos originales ilustran esta diferencia?"
       }
     ],
-    "hueco": "Al igual que el adjetivo, el articulo es una categoria dependiente de un sustantivo, y asume sus accidentes gramaticales de ___ y numero",
+    "hueco": "El artículo es una categoría dependiente de un sustantivo, mientras que el pronombre funciona como proclítico o ___ de un verbo.",
     "errores": [
       {
         "id": "e1",
-        "texto": "El articulo tiene significado propio como el adjetivo.",
+        "texto": "El artículo y el pronombre son lo mismo porque usan las mismas palabras.",
         "claves": [
           "articul",
-          "signifi",
-          "propio",
-          "adjetiv"
+          "pronomb",
+          "mismo",
+          "usan",
+          "mismas"
         ],
-        "repregunta": "Segun la definicion del texto, ¿el articulo posee contenido lexico o carece de el?"
+        "repregunta": "¿Cómo se puede decir que son lo mismo si uno acompaña a sustantivos y el otro a verbos?"
       }
     ],
-    "pista": "Lee el primer parrafo de la seccion I para recordar la definicion basica y la relacion del articulo con el sustantivo.",
+    "pista": "Piensa en la palabra que va después de \"la\" en \"la casa\" frente a \"la vi\".",
     "opciones": [
-      "género",
-      "persona",
-      "tiempo"
+      "El artículo acompaña a sustantivos como en 'la carta', y el pronombre acompaña a verbos como en 'la envié'.",
+      "El artículo y el pronombre son idénticos y se usan indistintamente en oraciones como 'la casa' y 'la vi'.",
+      "El artículo es masculino y el pronombre es femenino, por ejemplo 'el niño' y 'la niña'."
     ],
     "correcta": 0,
-    "idea": "El articulo es una categoria dependiente del sustantivo que asume sus accidentes de genero y numero, carece de contenido lexico, se antepone al sustantivo, y un ejemplo de articulo neutro es 'lo dificil'.",
-    "frase": "DEFINICIÓN Al igual que el adjetivo, el artículo es una categoría dependiente de un sustantivo, y asume sus accidentes gramaticales de género y número:",
+    "idea": "El artículo es una categoría dependiente que modifica a un sustantivo, mientras que el pronombre personal objetivo funciona como proclítico o enclítico de un verbo.",
+    "frase": "Al igual que el adjetivo, el artículo es una categoría dependiente de un sustantivo, y asume sus accidentes gramaticales de género y número",
     "pagina": 33,
     "pasaje": "ARTÍCULO I. DEFINICIÓN Al igual que el adjetivo, el artículo es una categoría dependiente de un sustantivo, y asume sus accidentes gramaticales de género y número: los procesos químicos la débil idea artículo sustantivo adjetivo artículo adjetivo sustantivo masculino plural femenino singular No obstante, a diferencia del adjetivo, carece de contenido léxico y va antepuesto al sustantivo. II. GÉNERO Y NÚMERO Los artículos se pueden clasificar según sus accidentes gramaticales de género y número: NÚMERO SINGULAR PLURAL GÉNERO MASCULINO el los FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simp…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }
