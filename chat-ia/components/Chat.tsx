@@ -447,7 +447,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                       <div className="pluma-foto-cab">
                         <div>
                           <h2 id="foto-titulo">Revisar texto a mano</h2>
-                          <p className="practica-sub">Una página en JPEG o PDF: un párrafo, oraciones o un ejercicio resuelto.</p>
+                          <p className="practica-sub">Una página en JPEG, PNG o PDF: un párrafo, oraciones o un ejercicio resuelto.</p>
                         </div>
                         <button type="button" className="practica-btn" onClick={() => setFoto(null)}>Cerrar</button>
                       </div>

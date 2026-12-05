@@ -10,6 +10,30 @@ import "./practica.css";
 import "./quiz.css";
 
 type Pasado = { id: string; titulo: string; terminado: boolean };
+
+// Pasos reales de armar(): si falta el banco, el servidor genera ejercicios y los vuelve a resolver
+// para comprobar la clave. El servidor no informa el avance, así que el texto sigue al tiempo.
+const PASOS_ARMADO: [number, string][] = [
+  [0, "Buscando el material de los temas elegidos…"],
+  [6, "Creando ejercicios nuevos con el manual…"],
+  [25, "Comprobando que la respuesta de cada ejercicio sea correcta…"],
+  [60, "Sigue comprobando. Cuando un tema no tiene ejercicios listos de antemano, puede tardar hasta dos minutos."],
+];
+
+function PreparandoQuiz() {
+  const [segundos, setSegundos] = useState(0);
+  useEffect(() => {
+    const inicio = Date.now();
+    const id = window.setInterval(() => setSegundos(Math.floor((Date.now() - inicio) / 1000)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const paso = PASOS_ARMADO.filter(([desde]) => segundos >= desde).at(-1)?.[1] ?? PASOS_ARMADO[0][1];
+  return <div className="quiz-preparando" role="status" aria-live="polite">
+    <div className="quiz-preparando-barra" aria-hidden="true"><span /></div>
+    <p>{paso}</p>
+    <small>{segundos} s</small>
+  </div>;
+}
 type Accion = "guardar" | "pausar" | "entregar";
 const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
@@ -25,6 +49,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   const [minutos, setMinutos] = useState(0);
   const [ahora, setAhora] = useState(() => Date.now());
   const [ocupado, setOcupado] = useState(false);
+  const [armando, setArmando] = useState(false);
   const [error, setError] = useState("");
   const [confirmar, setConfirmar] = useState(false);
   const bloqueo = useRef(false);
@@ -40,6 +65,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
     if (bloqueo.current) return;
     bloqueo.current = true;
     setOcupado(true);
+    setArmando(cuerpo.accion === "armar");
     setError("");
     try {
       const res = await fetch("/api/quiz", {
@@ -58,6 +84,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
     } finally {
       bloqueo.current = false;
       setOcupado(false);
+      setArmando(false);
     }
   }
 
@@ -135,6 +162,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
             disabled={ocupado || (modo === "temas" && !temas.length && !pedido)}>
             {ocupado ? "Preparando ejercicios…" : "Preparar quiz"}
           </button></div>
+          {armando && <PreparandoQuiz />}
         </form>
         {!!historial.length && <article className="practica-tarjeta"><h2>Mis quizzes</h2>
           {historial.map((intento) => <button className="quiz-intento" key={intento.id} disabled={ocupado}
@@ -153,6 +181,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
         <article className="practica-tarjeta">
           <h2>Elige el tiempo</h2>
           <p>{preguntas.length} preguntas. Verás el puntaje y la corrección al entregar.</p>
+          {vista.aviso && <p className="practica-msg info">{vista.aviso}</p>}
           <div className="practica-acciones">{vista.tiempos.map((m) => <label key={m} className="quiz-modo">
             <input type="radio" name="minutos" checked={minutos === m} onChange={() => setMinutos(m)} disabled={ocupado} />
             {m} min

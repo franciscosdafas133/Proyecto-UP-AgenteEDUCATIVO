@@ -109,6 +109,20 @@ class EjerciciosTest(unittest.TestCase):
         self.assertEqual(quiz.tiempos("temas", 6, 0), [15, 20, 30])
         self.assertEqual(sum(s["puntos"] for s in quiz.planificar("final", [])), 20)
 
+    def test_entrega_lo_comprobado_desde_la_mitad(self):
+        banco = [e.preparar({
+            "formato": "texto", "enunciado": f"Escribe la palabra {i} con la tilde correspondiente.",
+            "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "árbol"}],
+        }, "acentuacion") for i in range(4)]
+        # Sin pasajes, la generación en vivo no aporta nada: quedan los 4 ítems del banco de 7 pedidos.
+        armado = quiz.armar("temas", ["acentuacion"], [], None, lambda: {}, lambda _: banco)
+        self.assertTrue(armado["ok"])
+        self.assertEqual(len(armado["vistas"]), 4)
+        self.assertEqual(armado["secciones"][0]["puntos"], 4)
+        self.assertIn("4 de 7", armado["aviso"])
+        corto = quiz.armar("temas", ["acentuacion"], [], None, lambda: {}, lambda _: banco[:3])
+        self.assertFalse(corto["ok"])
+
     def test_lectura_conserva_las_faltas(self):
         import base64
         original = "El arbol crece cerca del rio.\nUn fragmento [ilegible]."

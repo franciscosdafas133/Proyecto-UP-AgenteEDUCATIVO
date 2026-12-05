@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RevisionFoto } from "@/app/api/foto/route";
-import { prepararFoto } from "@/lib/preparar-foto";
+import { prepararFoto, TIPOS_FOTO } from "@/lib/preparar-foto";
 import { temaPorId } from "@/lib/temas";
 
 type Lectura = { id: string; token: string; texto: string };
@@ -74,10 +74,10 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
   const bloqueado = Boolean(ocupado) || desactivado;
   return <div className="quiz-foto" aria-busy={Boolean(ocupado)}>
     <div className="practica-acciones">
-      <input ref={archivo} type="file" accept="image/jpeg,application/pdf,.jpg,.jpeg,.pdf" hidden
+      <input ref={archivo} type="file" accept={TIPOS_FOTO} hidden
         onChange={(e) => { const file = e.target.files?.[0]; if (file) void leer(file); }} />
       <button type="button" className="practica-btn" disabled={bloqueado}
-        onClick={() => archivo.current?.click()}>{lectura || resultado ? "Cargar otra página" : "Cargar JPEG o PDF"}</button>
+        onClick={() => archivo.current?.click()}>{lectura || resultado ? "Cargar otra página" : "Cargar imagen o PDF"}</button>
     </div>
     {ocupado && <p role="status">{ocupado}</p>}
     {error && <p className="practica-msg aviso" role="alert">{error}</p>}

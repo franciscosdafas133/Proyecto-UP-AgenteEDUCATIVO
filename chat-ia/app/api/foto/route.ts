@@ -67,7 +67,7 @@ export async function POST(req: Request) {
   try {
     if (req.headers.get("content-type") === "image/jpeg") {
       const imagen = await jpeg(req);
-      if (!imagen) return json({ error: "Elige una imagen JPEG o un PDF de una página." }, 400);
+      if (!imagen) return json({ error: "Elige una imagen JPEG o PNG, o un PDF de una página." }, 400);
       const { data: perfil, error: errorPerfil } = await supabase.from("perfiles").select("rol, es_demo")
         .eq("user_id", user.id).maybeSingle();
       if (errorPerfil) return json({ error: "No pude abrir la revisión de fotos." }, 502);
