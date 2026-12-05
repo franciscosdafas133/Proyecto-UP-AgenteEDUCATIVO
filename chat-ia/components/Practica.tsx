@@ -115,7 +115,8 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
           </div>
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
         </header>
-        {error && <button type="button" className="practica-btn principal" onClick={() => void enviar("iniciar")}>Reintentar</button>}
+        {error && <button type="button" className="practica-btn principal" disabled={ocupado} aria-busy={ocupado}
+          onClick={() => void enviar("iniciar")}>Reintentar</button>}
       </section>
     );
   }
@@ -202,22 +203,24 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
 
         <div className="practica-acciones">
           {puede("siguiente") || (vista.acciones.includes("siguiente") && ocupado) ? (
-            <button type="button" className="practica-btn principal" disabled={ocupado} onClick={() => void enviar("siguiente")}>
+            <button type="button" className="practica-btn principal" disabled={ocupado}
+              aria-busy={cargando === "siguiente"} onClick={() => void enviar("siguiente")}>
               {cargando === "siguiente" ? "…" : "Siguiente"}
             </button>
           ) : !fin && (
             <>
-              <button type="button" className="practica-btn principal" disabled={!puede("responder") || !texto.trim()} onClick={responder}>
+              <button type="button" className="practica-btn principal" disabled={!puede("responder") || !texto.trim()}
+                aria-busy={cargando === "responder"} onClick={responder}>
                 {cargando === "responder" ? "Revisando…" : "Responder"}
               </button>
               {vista.acciones.includes("ayuda") && (
-                <button type="button" className="practica-btn" disabled={!puede("ayuda")} onClick={() => void enviar("ayuda")}>Pedir ayuda</button>
+                <button type="button" className="practica-btn" disabled={!puede("ayuda")} aria-busy={cargando === "ayuda"} onClick={() => void enviar("ayuda")}>Pedir ayuda</button>
               )}
               {vista.acciones.includes("no_se") && (
-                <button type="button" className="practica-btn" disabled={!puede("no_se")} onClick={() => void enviar("no_se")}>No sé</button>
+                <button type="button" className="practica-btn" disabled={!puede("no_se")} aria-busy={cargando === "no_se"} onClick={() => void enviar("no_se")}>No sé</button>
               )}
               {vista.acciones.includes("repasar") && (
-                <button type="button" className="practica-btn" disabled={!puede("repasar")} onClick={() => void enviar("repasar")}>
+                <button type="button" className="practica-btn" disabled={!puede("repasar")} aria-busy={cargando === "repasar"} onClick={() => void enviar("repasar")}>
                   {vista.fase === "cierre" ? "Terminar" : "Seguir y repasar después"}
                 </button>
               )}

@@ -93,6 +93,41 @@
 .practica-btn.principal:hover:not(:disabled) { color: var(--pluma-on-accent); filter: brightness(1.08); }
 .practica-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* El botón que espera al servidor: un brillo recorre su borde. Los demás quedan apagados. */
+@property --pluma-giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.practica-btn[aria-busy="true"], .quiz-intento[aria-busy="true"] {
+  position: relative;
+  opacity: 1;
+  cursor: progress;
+  animation: pluma-brillo-pulso 1.6s ease-in-out infinite;
+}
+.practica-btn[aria-busy="true"]::before, .quiz-intento[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--pluma-giro), transparent 0 45%,
+    var(--pluma-accent) 65%, var(--pluma-highlight) 82%, #fff 90%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: pluma-brillo-giro 1.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes pluma-brillo-giro { to { --pluma-giro: 360deg; } }
+@keyframes pluma-brillo-pulso {
+  0%, 100% { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--pluma-highlight) 35%, transparent); }
+  50% { box-shadow: 0 0 16px 2px color-mix(in srgb, var(--pluma-highlight) 70%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practica-btn[aria-busy="true"], .quiz-intento[aria-busy="true"] {
+    animation: none;
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--pluma-highlight) 55%, transparent);
+  }
+  .practica-btn[aria-busy="true"]::before, .quiz-intento[aria-busy="true"]::before { animation: none; }
+}
+
 /* La escalera solo indica el nivel: la ayuda se lee en la tarjeta (E5). */
 .practica-ayuda { display: grid; gap: 0.5rem; }
 .practica-escalera { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; list-style: none; padding: 0; margin: 0; }
