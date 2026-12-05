@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Revisar as RevisarCliente } from "@/components/docente/Revisar";
-import type { Consulta, Panel as Datos } from "@/lib/panel";
+import type { Consulta, Panel as Datos, PuntoTema } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
 const AZUL = "#0061ff";
 const AMBAR = "#b45309";
 const BAJO = 0.6;
+const COLORES_TEMA = ["#0061ff", "#67e7ff", "#b45309", "#7a1f34", "#c5d0e6"];
 
 const dia = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short", timeZone: "UTC" });
 const fechaHora = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" });
@@ -65,6 +66,92 @@ function recorte(texto: string, largo = 200) {
   return texto.length > largo ? `${texto.slice(0, largo - 1)}…` : texto;
 }
 
+function Tendencia({
+  semanas,
+  maximo,
+  tendencia,
+}: {
+  semanas: Datos["semanas"];
+  maximo: number;
+  tendencia: Datos["tendencia"];
+}) {
+  const serie = serieDeTemas(semanas);
+  const suben = tendencia.filter((fila) => fila.delta > 0);
+  const bajan = tendencia.filter((fila) => fila.delta < 0);
+  return (
+    <div>
+      <div className="flex h-40 items-end gap-2 border-b border-[#d4e1f7]">
+        {semanas.map((semana) => {
+          const { partes, otros } = partesDeSemana(semana.porTema, serie);
+          const tituloTemas = semana.porTema.map((punto) => `${punto.nombre}: ${punto.n}`).join(", ");
+          return (
+            <div
+              key={semana.inicio}
+              className="flex h-full flex-1 flex-col justify-end"
+              title={`Semana del ${dia.format(new Date(`${semana.inicio}T00:00:00Z`))}: ${semana.preguntas} preguntas. ${tituloTemas}`}
+            >
+              {semana.preguntas > 0 && <span className="mb-1 text-center text-xs tabular-nums text-[#44608f]">{semana.preguntas}</span>}
+              <div className="flex flex-col-reverse overflow-hidden rounded-t-[4px]" style={{ height: `${(semana.preguntas / maximo) * 100}%`, minHeight: semana.preguntas ? 4 : 0 }}>
+                {partes.map((valor, i) =>
+                  valor > 0 ? <div key={serie[i].id} style={{ height: `${(valor / semana.preguntas) * 100}%`, background: serie[i].color }} /> : null,
+                )}
+                {otros > 0 && <div style={{ height: `${(otros / semana.preguntas) * 100}%`, background: COLORES_TEMA[4] }} />}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex gap-2">
+        {semanas.map((semana) => (
+          <span key={semana.inicio} className="flex-1 text-center text-[11px] text-[#44608f]">
+            {dia.format(new Date(`${semana.inicio}T00:00:00Z`))}
+          </span>
+        ))}
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#44608f]">
+        {serie.map((item) => (
+          <li key={item.id} className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ background: item.color }} />
+            {item.nombre}
+          </li>
+        ))}
+        <li className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: COLORES_TEMA[4] }} />
+          Otros
+        </li>
+      </ul>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Sube esta semana</p>
+          {suben.length === 0 ? <p className="mt-1 text-sm text-[#44608f]">Ningún tema sube.</p> : (
+            <ul className="mt-1 space-y-1 text-sm">
+              {suben.map((fila) => (
+                <li key={fila.id} className="flex justify-between gap-3">
+                  <span>{fila.nombre}</span>
+                  <span className="tabular-nums text-[#b45309]">+{fila.delta}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Baja esta semana</p>
+          {bajan.length === 0 ? <p className="mt-1 text-sm text-[#44608f]">Ningún tema baja.</p> : (
+            <ul className="mt-1 space-y-1 text-sm">
+              {bajan.map((fila) => (
+                <li key={fila.id} className="flex justify-between gap-3">
+                  <span>{fila.nombre}</span>
+                  <span className="tabular-nums text-[#0061ff]">{fila.delta}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Barra({ etiqueta, valor, maximo, detalle }: { etiqueta: string; valor: number; maximo: number; detalle?: string }) {
   return (
     <li className="text-sm" title={`${etiqueta}: ${valor}`}>
@@ -85,13 +172,77 @@ function Revisar({ consulta }: { consulta: Consulta }) {
   return <RevisarCliente key={`${consulta.turnoId}-${String(consulta.validado)}`} turnoId={consulta.turnoId} validado={consulta.validado} />;
 }
 
+function serieDeTemas(semanas: Datos["semanas"]) {
+  const totales = new Map<string, { nombre: string; n: number }>();
+  for (const semana of semanas) {
+    for (const punto of semana.porTema) {
+      const previo = totales.get(punto.id) ?? { nombre: punto.nombre, n: 0 };
+      previo.n += punto.n;
+      totales.set(punto.id, previo);
+    }
+  }
+  const top = [...totales.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 4);
+  return top.map(([id, valor], i) => ({ id, nombre: valor.nombre, color: COLORES_TEMA[i] }));
+}
+
+function partesDeSemana(puntos: PuntoTema[], serie: { id: string }[]) {
+  const ids = new Set(serie.map((item) => item.id));
+  const partes = serie.map((item) => puntos.find((punto) => punto.id === item.id)?.n ?? 0);
+  const otros = puntos.filter((punto) => !ids.has(punto.id)).reduce((suma, punto) => suma + punto.n, 0);
+  return { partes, otros };
+}
+
+function repartoDeTemas(semanas: Datos["semanas"]) {
+  const serie = serieDeTemas(semanas);
+  const partes = serie.map((item) => ({ ...item, n: 0 }));
+  let otros = 0;
+  let total = 0;
+  for (const semana of semanas) {
+    total += semana.preguntas;
+    const corte = partesDeSemana(semana.porTema, serie);
+    corte.partes.forEach((n, i) => {
+      partes[i].n += n;
+    });
+    otros += corte.otros;
+  }
+  const filas = partes.filter((fila) => fila.n > 0);
+  if (otros > 0) filas.push({ id: "otros", nombre: "Otros", color: COLORES_TEMA[4], n: otros });
+  return { total, filas };
+}
+
+function Reparto({ semanas }: { semanas: Datos["semanas"] }) {
+  const { total, filas } = repartoDeTemas(semanas);
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Parte de las preguntas</p>
+      <p className="mt-1 text-sm leading-6 text-[#44608f]">Cuántas preguntas caen en cada tema, sobre el total de estas 8 semanas.</p>
+      {total === 0 ? (
+        <p className="mt-3 text-sm text-[#44608f]">Sin preguntas en estas 8 semanas.</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {filas.map((fila) => (
+            <li key={fila.id} className="text-sm" title={`${fila.n} de ${total} preguntas`}>
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: fila.color }} />
+                  <span className="truncate">{fila.nombre}</span>
+                </span>
+                <span className="shrink-0 tabular-nums text-[#44608f]">{fila.n} · {pct(fila.n / total)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function Panel({ datos }: { datos: Datos }) {
-  const { resumen, temas, frecuentes, vacios, semanas, franjas, alumnos, ayuda, valoraciones, erroresIA, acciones } = datos;
+  const { resumen, temas, frecuentes, vacios, semanas, tendencia, alumnos, ayuda, valoraciones, erroresIA, acciones } = datos;
   const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
   const guiadas = ayuda.pistas + ayuda.soluciones;
   const maxPreguntas = Math.max(1, ...temas.map((t) => t.preguntas));
   const maxSemana = Math.max(1, ...semanas.map((s) => s.preguntas));
-  const totalFranjas = franjas.reduce((s, f) => s + f.preguntas, 0);
   const conErrores = temas.filter((t) => t.fallos.length > 0).sort((a, b) => b.fallos.length - a.fallos.length);
   const conPracticas = temas.some((t) => t.respuestas > 0);
 
@@ -418,48 +569,14 @@ export function Panel({ datos }: { datos: Datos }) {
         </Seccion>
       </div>
 
-      <Seccion id="uso" titulo="Cuándo usan Pluma" ayuda="Preguntas por semana (últimas 8) y por franja horaria, hora de Lima.">
+      <Seccion
+        id="uso"
+        titulo="Tendencia por tema"
+        ayuda="La altura de cada barra es la cantidad de preguntas de esa semana. El color es el tema. A la derecha, la parte que cada tema representa del total."
+      >
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-          <div>
-            <div className="flex h-40 items-end gap-2 border-b border-[#d4e1f7]">
-              {semanas.map((semana) => (
-                <div
-                  key={semana.inicio}
-                  className="group relative flex h-full flex-1 flex-col justify-end"
-                  title={`Semana del ${dia.format(new Date(`${semana.inicio}T00:00:00Z`))}: ${semana.preguntas} preguntas de ${semana.alumnos} alumnos`}
-                >
-                  {semana.preguntas > 0 && <span className="mb-1 text-center text-xs tabular-nums text-[#44608f]">{semana.preguntas}</span>}
-                  <div
-                    className="rounded-t-[4px] group-hover:opacity-80"
-                    style={{ height: `${(semana.preguntas / maxSemana) * 100}%`, minHeight: semana.preguntas ? 4 : 0, background: AZUL }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex gap-2">
-              {semanas.map((semana) => (
-                <span key={semana.inicio} className="flex-1 text-center text-[11px] text-[#44608f]">
-                  {dia.format(new Date(`${semana.inicio}T00:00:00Z`))}
-                </span>
-              ))}
-            </div>
-          </div>
-          <ul className="space-y-3">
-            {franjas.map((franja) => {
-              const parte = totalFranjas ? franja.preguntas / totalFranjas : 0;
-              return (
-                <li key={franja.nombre} className="text-sm" title={`${franja.preguntas} preguntas`}>
-                  <div className="flex justify-between">
-                    <span>{franja.nombre}</span>
-                    <span className="tabular-nums text-[#44608f]">{pct(totalFranjas ? parte : null)}</span>
-                  </div>
-                  <div className="mt-1 h-2 rounded-full bg-[#eef3fc]">
-                    <div className="h-2 rounded-full" style={{ width: `${parte * 100}%`, background: AZUL }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <Tendencia semanas={semanas} maximo={maxSemana} tendencia={tendencia} />
+          <Reparto semanas={semanas} />
         </div>
       </Seccion>
 

@@ -65,14 +65,41 @@ def _tiene(tokens: list[str], claves: list[str]) -> bool:
 
 
 def copia_material(texto: str, fuentes: list[str], n: int = 6) -> bool:
-    """La respuesta repite 6 palabras seguidas del material."""
-    respuesta = " " + " ".join(fichas(texto)) + " "
+    """La respuesta está hecha, en su mayor parte, con frases seguidas del material.
+
+    Reusar seis palabras del curso dentro de una explicación propia no es copiar:
+    el alumno tiene que usar esa terminología. Es copia cuando la mitad o más de
+    sus palabras sigue al material y son al menos seis.
+    """
+    respuesta = fichas(texto)
+    if len(respuesta) < n:
+        return False
+    copiadas = [False] * len(respuesta)
     for fuente in fuentes:
         palabras = fichas(fuente)
-        for i in range(len(palabras) - n + 1):
-            if " " + " ".join(palabras[i : i + n]) + " " in respuesta:
-                return True
-    return False
+        if len(palabras) < n:
+            continue
+        indice: dict[tuple[str, ...], list[int]] = {}
+        for j in range(len(palabras) - n + 1):
+            indice.setdefault(tuple(palabras[j : j + n]), []).append(j)
+        i = 0
+        while i <= len(respuesta) - n:
+            sitios = indice.get(tuple(respuesta[i : i + n]))
+            if not sitios:
+                i += 1
+                continue
+            largo = n
+            for j in sitios:
+                k = n
+                while i + k < len(respuesta) and j + k < len(palabras) and respuesta[i + k] == palabras[j + k]:
+                    k += 1
+                if k > largo:
+                    largo = k
+            for t in range(i, i + largo):
+                copiadas[t] = True
+            i += largo
+    tomadas = sum(copiadas)
+    return tomadas >= n and tomadas / len(respuesta) >= 0.5
 
 
 # ---------- Banco ----------
@@ -393,10 +420,49 @@ def clasificar_llm(item: dict, texto: str, generar_json) -> dict:
     return {"partes": [bool(x) for x in logradas], "error": error if error in ids else None}
 
 
+def _vocabulario_correcto(item: dict) -> set[str]:
+    trozos = [item.get("idea") or ""]
+    for parte in item["partes"]:
+        trozos.append(parte["texto"])
+        trozos.extend(parte["claves"])
+    return set(fichas(" ".join(trozos)))
+
+
+def _es_del_tema(token: str, correctas: set[str]) -> bool:
+    """La clave también nombra la respuesta buena: no distingue el error."""
+    if token in correctas:
+        return True
+    if len(token) < 5:
+        return False
+    return any(len(c) >= 5 and (token.startswith(c) or c.startswith(token)) for c in correctas)
+
+
+def _claves_distintivas(claves: list[str], correctas: set[str]) -> list[str]:
+    salida = []
+    for clave in claves or []:
+        partes = fichas(clave)
+        if partes and not all(_es_del_tema(p, correctas) for p in partes):
+            salida.append(clave)
+    return salida
+
+
+def _cubre(tokens: list[str], claves: list[str]) -> bool:
+    """Una palabra suelta no cumple una parte que pide varias claves."""
+    utiles = [c for c in claves or [] if fichas(c)]
+    if not utiles:
+        return False
+    aciertos = sum(1 for c in utiles if _tiene(tokens, [c]))
+    return aciertos >= (1 if len(utiles) == 1 else 2)
+
+
 def clasificar_palabras(item: dict, texto: str) -> dict:
     tokens = fichas(texto)
-    error = next((e["id"] for e in item["errores"] if _tiene(tokens, e["claves"])), None)
-    return {"partes": [_tiene(tokens, p["claves"]) for p in item["partes"]], "error": error}
+    correctas = _vocabulario_correcto(item)
+    error = next(
+        (e["id"] for e in item["errores"] if _tiene(tokens, _claves_distintivas(e["claves"], correctas))),
+        None,
+    )
+    return {"partes": [_cubre(tokens, p["claves"]) for p in item["partes"]], "error": error}
 
 
 def clasificar(item: dict, texto: str, generar_json=None) -> tuple[str, list[bool], str | None, str]:

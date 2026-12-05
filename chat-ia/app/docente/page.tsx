@@ -6,17 +6,9 @@ import { Panel } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
 import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
 import { armarPractica, type FilaEvento } from "@/lib/practica-panel";
-import { armarPanel, consultas, type FilaPrueba, type FilaTurno } from "@/lib/panel";
+import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import { createClient } from "@/lib/supabase/server";
 import { temaPorId } from "@/lib/temas";
-
-type Conversacion = {
-  sesion_id: string;
-  alumno: string;
-  inicio: string;
-  turnos: number;
-  preview: string | null;
-};
 
 type Turno = {
   rol: string;
@@ -24,19 +16,15 @@ type Turno = {
   creado: string;
 };
 
-type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string };
+type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string; senal?: string; error?: string };
+
+const SENALES = [
+  { id: "solucion", nombre: "Pidió la solución sin intentar" },
+  { id: "pulgar", nombre: "Pulgar abajo" },
+  { id: "respaldo", nombre: "Sin respaldo en el manual" },
+] as const;
 
 const DIAS = 120;
-
-const fecha = new Intl.DateTimeFormat("es-PE", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Lima",
-});
-
-function hora(valor: string) {
-  return fecha.format(new Date(valor));
-}
 
 function enlace(base: Parametros, cambios: Parametros) {
   const todo = { ...base, ...cambios };
@@ -175,58 +163,116 @@ async function VistaPanel({ conDemo }: { conDemo: boolean }) {
 
 async function VistaConversaciones({ parametros, persistentes }: { parametros: Parametros; persistentes: Parametros }) {
   const supabase = await createClient();
-  const { data: listaRaw } = await supabase.rpc("conversaciones_docente");
-  let lista = (listaRaw ?? []) as Conversacion[];
-
+  const { turnos } = await leerDatos();
+  const conDemo = persistentes.demo === "1";
+  const lista = consultas(conDemo ? turnos : turnos.filter((fila) => !fila.de_demo));
   const tema = temaPorId(parametros.tema);
-  if (tema) {
-    const { turnos } = await leerDatos();
-    const conTema = new Set(consultas(turnos).filter((c) => c.tema.id === tema.id).map((c) => c.sesionId));
-    lista = lista.filter((fila) => conTema.has(fila.sesion_id));
-  }
-
-  const elegida = lista.find((fila) => fila.sesion_id === parametros.sesion) ?? lista[0] ?? null;
+  const senal = SENALES.find((item) => item.id === parametros.senal)?.id;
+  const tipoError = parametros.error;
+  const filtradas = filtrarConsultas(lista, { temaId: tema?.id, tipoError, senal });
+  const ejemplos = ejemplosPorTema(filtradas, 3);
+  const tipos = tiposDeError(lista);
+  const temas = [...new Map(lista.map((consulta) => [consulta.tema.id, consulta.tema])).values()].sort((a, b) =>
+    a.nombre.localeCompare(b.nombre, "es"),
+  );
+  const elegidaId = parametros.sesion ?? ejemplos[0]?.ejemplos[0]?.sesionId ?? null;
+  const elegida = ejemplos.flatMap((grupo) => grupo.ejemplos).find((item) => item.sesionId === elegidaId)
+    ?? (elegidaId ? { sesionId: elegidaId, alumno: "Conversación", texto: "" } : null);
   const { data: hiloRaw } = elegida
-    ? await supabase.rpc("hilo_docente", { p_sesion: elegida.sesion_id })
+    ? await supabase.rpc("hilo_docente", { p_sesion: elegida.sesionId })
     : { data: [] };
   const hilo = (hiloRaw ?? []) as Turno[];
-  const base: Parametros = { ...persistentes, vista: "conversaciones", tema: tema?.id };
+  const base: Parametros = { ...persistentes, vista: "conversaciones", tema: tema?.id, senal, error: tipoError };
+  const hayFiltro = Boolean(tema || senal || tipoError);
 
   return (
     <div className="flex min-h-0 flex-1">
-      <aside className="flex w-[22rem] shrink-0 flex-col border-r border-[#d4e1f7] bg-white">
+      <aside className="flex w-[24rem] shrink-0 flex-col border-r border-[#d4e1f7] bg-white">
         <div className="border-b border-[#d4e1f7] px-5 py-4">
           <p className="text-sm leading-5 text-[#44608f]">
-            {lista.length} {lista.length === 1 ? "conversación" : "conversaciones"}
-            {tema ? ` sobre ${tema.nombre}` : ""}. Aquí se lee lo que el alumno escribió y lo que respondió Pluma.
+            Por tema, hasta 3 preguntas típicas ya agrupadas. No es la lista completa de hilos.
           </p>
-          {tema && (
+          {temas.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {temas.map((item) => {
+                const activo = tema?.id === item.id;
+                return (
+                  <Link
+                    key={item.id}
+                    href={enlace(base, { tema: activo ? undefined : item.id, sesion: undefined })}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-[#0061ff] text-white" : "bg-[#eef3fc] text-[#00286b] hover:bg-[#e7f0ff]"}`}
+                  >
+                    {item.nombre}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {SENALES.map((item) => {
+              const activo = senal === item.id;
+              return (
+                <Link
+                  key={item.id}
+                  href={enlace(base, { senal: activo ? undefined : item.id, sesion: undefined })}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-[#0061ff] text-white" : "bg-[#eef3fc] text-[#00286b] hover:bg-[#e7f0ff]"}`}
+                >
+                  {item.nombre}
+                </Link>
+              );
+            })}
+          </div>
+          {tipos.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {tipos.map((tipo) => {
+                const activo = tipoError === tipo;
+                return (
+                  <Link
+                    key={tipo}
+                    href={enlace(base, { error: activo ? undefined : tipo, sesion: undefined })}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-[#0e1f45] text-white" : "bg-[#eef3fc] text-[#00286b] hover:bg-[#e7f0ff]"}`}
+                  >
+                    {tipo}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+          {hayFiltro && (
             <Link href={enlace(persistentes, { vista: "conversaciones" })} className="mt-2 inline-block text-xs font-semibold text-[#0061ff] hover:underline">
-              Quitar el filtro de tema
+              Quitar filtros
             </Link>
           )}
         </div>
-        <nav className="scroll-thin flex-1 space-y-1 overflow-y-auto p-3">
-          {lista.map((fila) => {
-            const activa = fila.sesion_id === elegida?.sesion_id;
-            return (
-              <Link
-                key={fila.sesion_id}
-                href={enlace(base, { sesion: fila.sesion_id })}
-                className={`block rounded-2xl px-3 py-3 transition ${activa ? "bg-[#0061ff] text-white" : "hover:bg-[#e7f0ff]"}`}
-              >
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-sm font-semibold">{fila.alumno}</span>
-                  <span className={`shrink-0 text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>{fila.turnos}</span>
-                </span>
-                <span className={`mt-1 block text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>{hora(fila.inicio)}</span>
-                <span className={`mt-2 line-clamp-2 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#00286b]"}`}>
-                  {fila.preview || "Sin texto"}
-                </span>
-              </Link>
-            );
-          })}
-          {lista.length === 0 && <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">Todavía no hay conversaciones guardadas.</p>}
+        <nav className="scroll-thin flex-1 space-y-3 overflow-y-auto p-3">
+          {ejemplos.map((grupo) => (
+            <div key={grupo.tema.id}>
+              <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#44608f]">{grupo.tema.nombre}</p>
+              <div className="mt-1 space-y-1">
+                {grupo.ejemplos.map((ejemplo) => {
+                  const activa = ejemplo.sesionId === elegida?.sesionId;
+                  return (
+                    <Link
+                      key={`${grupo.tema.id}-${ejemplo.sesionId}-${ejemplo.texto}`}
+                      href={enlace(base, { sesion: ejemplo.sesionId })}
+                      className={`block rounded-2xl px-3 py-3 transition ${activa ? "bg-[#0061ff] text-white" : "hover:bg-[#e7f0ff]"}`}
+                    >
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-sm font-semibold">{ejemplo.alumno}</span>
+                        <span className={`shrink-0 text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
+                          {ejemplo.alumnos} {ejemplo.alumnos === 1 ? "alumno" : "alumnos"}
+                        </span>
+                      </span>
+                      <span className={`mt-2 line-clamp-3 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#00286b]"}`}>
+                        {ejemplo.texto}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {ejemplos.length === 0 && <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">Ningún caso coincide con estos filtros.</p>}
         </nav>
       </aside>
 
@@ -236,9 +282,8 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
               Conversación
             </p>
-            <h2 className="text-lg font-semibold">{elegida ? elegida.alumno : "Elige una conversación"}</h2>
+            <h2 className="text-lg font-semibold">{elegida ? elegida.alumno : "Elige un caso"}</h2>
           </div>
-          {elegida && <p className="text-sm text-[#44608f]">{hora(elegida.inicio)}</p>}
         </header>
         <div className="scroll-thin flex-1 space-y-4 overflow-y-auto px-8 py-8">
           {hilo.map((turno, indice) => {
