@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { leerConversaciones } from "@/lib/conversaciones";
 import { enlaceQuiz, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
@@ -12,6 +10,7 @@ import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
+import FotoManuscrita from "./FotoManuscrita";
 import { MenuIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
@@ -31,10 +30,11 @@ function pidePasoAPaso(texto: string): Tema | undefined {
 }
 
 export default function Chat({ usuarioId }: { usuarioId: string }) {
-  const router = useRouter();
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
+  // Revisión de un texto a mano: tarjeta dentro de la conversación, no se guarda en el historial.
+  const [foto, setFoto] = useState<{ archivo?: File; clave: number } | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState("");
@@ -182,6 +182,13 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     setQuiz({ ...apertura, clave: Date.now() });
   };
 
+  const revisarFoto = (archivo?: File) => {
+    setQuiz(null);
+    setPractica(null);
+    setFoto({ archivo, clave: Date.now() });
+    requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: "end" }));
+  };
+
   const practicar = (tema: Tema | "elegir") => {
     setQuiz(null);
     setPractica(tema);
@@ -204,7 +211,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       return;
     }
     if (pideFoto(text)) {
-      router.push("/foto");
+      revisarFoto();
       return;
     }
     if (pideQuiz(text)) {
@@ -257,9 +264,16 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     if (tema && tema.id !== SIN_TEMA.id) setPractica(tema);
   }, []);
 
-  /* /quiz redirige aquí con ?quiz=<pedido> o ?quizId=<intento>: el quiz se abre dentro del chat. */
+  /* /quiz redirige aquí con ?quiz=<pedido> o ?quizId=<intento>: el quiz se abre dentro del chat.
+     /foto redirige con ?foto: se abre la tarjeta para cargar la página. */
   useEffect(() => {
     const url = new URL(window.location.href);
+    if (url.searchParams.has("foto")) {
+      url.searchParams.delete("foto");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      setFoto({ clave: Date.now() });
+      return;
+    }
     if (!url.searchParams.has("quiz") && !url.searchParams.has("quizId")) return;
     const pedido = (url.searchParams.get("quiz") ?? "").slice(0, 300);
     const id = url.searchParams.get("quizId") ?? undefined;
@@ -343,7 +357,6 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           <div className="pluma-header-actions">
             <button type="button" className="pluma-exit" onClick={() => abrirQuiz()}
               title="Practica con un quiz o un simulacro de examen">Quiz</button>
-            <Link className="pluma-exit" href="/foto">Revisar foto</Link>
             <button type="button" className="pluma-exit" onClick={() => { stop(); practicar("elegir"); }}
               title="Practica un tema con preguntas guiadas">Practicar</button>
             <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>
@@ -370,10 +383,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             onSelect={(id) => {
               if (isStreaming) stop();
               setActiveId(id);
+              setFoto(null);
               setError(null);
               setSidebarOpen(false);
             }}
-            onNew={newChat}
+            onNew={() => { setFoto(null); newChat(); }}
             onClose={() => setSidebarOpen(false)}
           />
 
@@ -407,7 +421,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             </div>
 
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
-              {messages.length === 0 ? (
+              {messages.length === 0 && !foto ? (
                 <EmptyState onPick={send} onPracticar={() => practicar("elegir")} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
@@ -427,6 +441,18 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                     );
                   })}
                   {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
+                  {foto && (
+                    <section className="practica-tarjeta pluma-foto" aria-labelledby="foto-titulo">
+                      <div className="pluma-foto-cab">
+                        <div>
+                          <h2 id="foto-titulo">Revisar texto a mano</h2>
+                          <p className="practica-sub">Una página en JPEG o PDF: un párrafo, oraciones o un ejercicio resuelto.</p>
+                        </div>
+                        <button type="button" className="practica-btn" onClick={() => setFoto(null)}>Cerrar</button>
+                      </div>
+                      <FotoManuscrita key={foto.clave} archivoInicial={foto.archivo} />
+                    </section>
+                  )}
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
@@ -438,7 +464,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               )}
             </div>
 
-            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible />
+            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible onAdjuntar={revisarFoto} />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
           )}

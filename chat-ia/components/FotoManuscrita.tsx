@@ -1,14 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RevisionFoto } from "@/app/api/foto/route";
 import { prepararFoto } from "@/lib/preparar-foto";
 import { temaPorId } from "@/lib/temas";
 
 type Lectura = { id: string; token: string; texto: string };
 
-export default function FotoManuscrita({ usarTexto, tema, desactivado = false }: {
+export default function FotoManuscrita({ usarTexto, tema, desactivado = false, archivoInicial }: {
   usarTexto?: (texto: string) => void; tema?: string; desactivado?: boolean;
+  /** Archivo elegido con el clip del chat: se lee apenas aparece la tarjeta. */
+  archivoInicial?: File;
 }) {
   const archivo = useRef<HTMLInputElement>(null);
   const [lectura, setLectura] = useState<Lectura | null>(null);
@@ -39,6 +41,13 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false }:
       if (archivo.current) archivo.current.value = "";
     }
   }
+
+  const inicial = useRef(archivoInicial);
+  useEffect(() => {
+    if (inicial.current) void leer(inicial.current);
+    inicial.current = undefined;
+    // El archivo inicial se lee una sola vez.
+  }, []);
 
   async function confirmar(corregida: boolean) {
     if (!lectura || !texto.trim()) return;
@@ -87,7 +96,7 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false }:
       <h3>Revisión</h3><p className="quiz-texto">{resultado.comentario}</p>
       {resultado.solucion && <><h3>Solución del ejercicio</h3><p className="quiz-texto">{resultado.solucion}</p></>}
       {resultado.errores.map((e, i) => <div key={i} className="practica-msg info">
-        <b>{e.tipo}</b> · {temaPorId(e.tema)?.nombre}{e.pagina ? ` · p. ${e.pagina}` : ""}
+        <b>{e.tipo}</b>{temaPorId(e.tema)?.nombre !== e.tipo ? ` · ${temaPorId(e.tema)?.nombre ?? e.tema}` : ""}{e.pagina ? ` · p. ${e.pagina}` : ""}
         <p>{e.fragmento} → {e.correccion || "eliminar"}</p>
       </div>)}
     </>}
