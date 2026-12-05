@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { TEMAS, type Tema } from "@/lib/temas";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
-import Link from "next/link";
 import "./practica.css";
 
 const ESCALERA = ["Dónde mirar", "Elige la que se parece", "Una frase del material", "El material completo"];
@@ -46,7 +45,9 @@ export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) =>
   );
 }
 
-export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSalir: () => void; onOtro: () => void }) {
+export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
+  tema: Tema; onSalir: () => void; onOtro: () => void; onQuiz: (pedido: string) => void;
+}) {
   const [vista, setVista] = useState<Vista | null>(null);
   const [practicaId, setPracticaId] = useState<string | null>(null);
   const [texto, setTexto] = useState("");
@@ -225,8 +226,8 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
           {fin && (
             <>
               <button type="button" className="practica-btn principal" onClick={onOtro}>Practicar otro tema</button>
-              {tema.id !== "lecturas" && <Link className="practica-btn"
-                href={`/quiz?pedir=${encodeURIComponent(tema.id)}`}>Quiz del mismo tema</Link>}
+              {tema.id !== "lecturas" && <button type="button" className="practica-btn"
+                onClick={() => onQuiz(tema.id)}>Quiz del mismo tema</button>}
               <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
             </>
           )}

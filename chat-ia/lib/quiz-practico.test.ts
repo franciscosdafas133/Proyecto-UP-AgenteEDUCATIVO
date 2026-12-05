@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modoDelPedido, pideFoto, pideQuiz } from "./quiz-practico";
+import { enlaceQuiz, modoDelPedido, pideFoto, pideQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -20,5 +20,19 @@ describe("entrada desde el chat", () => {
     expect(modoDelPedido("Quiero un quiz sobre los signos al final de una oración")).toBe("temas");
     expect(pideQuiz("¿Cuándo termina el párrafo?")).toBe(false);
     expect(pideFoto("¿Qué categoría gramatical tiene la palabra foto?")).toBe(false);
+  });
+});
+
+describe("enlaces al quiz dentro del chat", () => {
+  const origen = "https://pluma.example/";
+  it("reconoce el enlace que da Pluma y el de un intento guardado", () => {
+    expect(enlaceQuiz("/quiz?pedir=voz%20pasiva", origen)).toEqual({ pedido: "voz pasiva" });
+    expect(enlaceQuiz("/quiz", origen)).toEqual({ pedido: "" });
+    expect(enlaceQuiz("https://pluma.example/quiz/?id=abc", origen)).toEqual({ pedido: "", id: "abc" });
+  });
+  it("deja pasar los demás enlaces", () => {
+    expect(enlaceQuiz("/repaso", origen)).toBeNull();
+    expect(enlaceQuiz("https://otro.example/quiz?pedir=coma", origen)).toBeNull();
+    expect(enlaceQuiz("https://dle.rae.es/quiz", origen)).toBeNull();
   });
 });
