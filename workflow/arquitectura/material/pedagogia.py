@@ -53,7 +53,7 @@ def es_contexto(texto: str) -> bool:
 SOCIAL = set(
     "hola holi buenas buenos buen dia dias tardes noches gracias muchas mil muchisimas ok okay vale perfecto genial "
     "chevere bacan chao adios hasta luego pronto manana nos vemos me sirvio ayudo mucho entendido listo excelente "
-    "super que tal como estas esta usted bien muy todo saludos profe pluma y tu igualmente".split()
+    "super que tal como estas esta usted bien muy todo saludos profe pluma y tu igualmente por ayuda".split()
 )
 ANCLA_SOCIAL = re.compile(r"\b(hola|holi|buen[oa]s?|gracias|chao|adi[oó]s|hasta luego|saludos|qu[eé] tal|c[oó]mo est[aá]s?)\b", re.I)
 

@@ -1,0 +1,2156 @@
+{
+  "mediciones": [
+    {
+      "consulta": "¿Cómo distingo una idea temática de una idea secundaria?",
+      "esperado": true,
+      "grupo": "estructura",
+      "score": 0.6997737288475037,
+      "paginas": [
+        7,
+        5,
+        8,
+        6,
+        107
+      ]
+    },
+    {
+      "consulta": "¿Qué es un párrafo analizante?",
+      "esperado": true,
+      "grupo": "estructura",
+      "score": 0.7503985166549683,
+      "paginas": [
+        7,
+        8,
+        48,
+        69,
+        5
+      ]
+    },
+    {
+      "consulta": "¿Cómo sé si un párrafo tiene unidad temática?",
+      "esperado": true,
+      "grupo": "estructura",
+      "score": 0.737784743309021,
+      "paginas": [
+        7,
+        5,
+        8,
+        11,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Cuándo corresponde usar punto y seguido para organizar un párrafo?",
+      "esperado": true,
+      "grupo": "estructura",
+      "score": 0.7099596261978149,
+      "paginas": [
+        89,
+        85,
+        5,
+        88,
+        87
+      ]
+    },
+    {
+      "consulta": "¿Qué debe tener «Mientras ellos esperaban» para ser una oración completa?",
+      "esperado": true,
+      "grupo": "estructura",
+      "score": 0.6985754370689392,
+      "paginas": [
+        46,
+        95,
+        112,
+        88,
+        101
+      ]
+    },
+    {
+      "consulta": "¿Qué es un hiato acentual?",
+      "esperado": true,
+      "grupo": "acentuacion",
+      "score": 0.7389723658561707,
+      "paginas": [
+        13,
+        12,
+        17,
+        16,
+        19
+      ]
+    },
+    {
+      "consulta": "¿En qué casos llevan tilde las graves?",
+      "esperado": true,
+      "grupo": "acentuacion",
+      "score": 0.7431352138519287,
+      "paginas": [
+        12,
+        16,
+        14,
+        13,
+        18
+      ]
+    },
+    {
+      "consulta": "Separa las sílabas de «estudiáis» e identifica el triptongo.",
+      "esperado": true,
+      "grupo": "acentuacion",
+      "score": 0.7311725616455078,
+      "paginas": [
+        17,
+        12,
+        13,
+        16,
+        18
+      ]
+    },
+    {
+      "consulta": "¿Cuándo se distingue con tilde «tu» de «tú»?",
+      "esperado": true,
+      "grupo": "acentuacion",
+      "score": 0.7253159284591675,
+      "paginas": [
+        14,
+        12,
+        13,
+        16,
+        18
+      ]
+    },
+    {
+      "consulta": "¿Cómo se acentúan los adverbios acabados en -mente?",
+      "esperado": true,
+      "grupo": "acentuacion",
+      "score": 0.7283292412757874,
+      "paginas": [
+        12,
+        13,
+        16,
+        14,
+        157
+      ]
+    },
+    {
+      "consulta": "¿Qué es el sustantivo?",
+      "esperado": true,
+      "grupo": "sustantivo",
+      "score": 0.7426835298538208,
+      "paginas": [
+        20,
+        22,
+        33,
+        25,
+        98
+      ]
+    },
+    {
+      "consulta": "¿Cuál es el plural de «régimen»?",
+      "esperado": true,
+      "grupo": "sustantivo",
+      "score": 0.6746897101402283,
+      "paginas": [
+        21,
+        23,
+        36,
+        16,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Qué función cumple el sustantivo en el sintagma nominal?",
+      "esperado": true,
+      "grupo": "sustantivo",
+      "score": 0.7103232145309448,
+      "paginas": [
+        20,
+        98,
+        99,
+        104,
+        25
+      ]
+    },
+    {
+      "consulta": "¿Cuál es la diferencia entre «el capital» y «la capital»?",
+      "esperado": true,
+      "grupo": "sustantivo",
+      "score": 0.6812307834625244,
+      "paginas": [
+        33,
+        34,
+        35,
+        159,
+        36
+      ]
+    },
+    {
+      "consulta": "Identifica los sustantivos de «Rosa cerró la ventana».",
+      "esperado": true,
+      "grupo": "sustantivo",
+      "score": 0.707943320274353,
+      "paginas": [
+        20,
+        22,
+        33,
+        44,
+        36
+      ]
+    },
+    {
+      "consulta": "¿Qué grados tiene el adjetivo?",
+      "esperado": true,
+      "grupo": "adjetivo",
+      "score": 0.7341363430023193,
+      "paginas": [
+        27,
+        26,
+        29,
+        25,
+        28
+      ]
+    },
+    {
+      "consulta": "Clasifica el numeral «tercero».",
+      "esperado": true,
+      "grupo": "adjetivo",
+      "score": 0.7225560545921326,
+      "paginas": [
+        26,
+        29,
+        44,
+        28,
+        161
+      ]
+    },
+    {
+      "consulta": "¿Qué sustantivo modifica «verde» en «la puerta verde»?",
+      "esperado": true,
+      "grupo": "adjetivo",
+      "score": 0.6752627491950989,
+      "paginas": [
+        25,
+        20,
+        159,
+        112,
+        57
+      ]
+    },
+    {
+      "consulta": "Corrige «una alumna media cansada».",
+      "esperado": true,
+      "grupo": "adjetivo",
+      "score": 0.6961989402770996,
+      "paginas": [
+        42,
+        50,
+        46,
+        155,
+        88
+      ]
+    },
+    {
+      "consulta": "Da un ejemplo de adjetivo en grado positivo.",
+      "esperado": true,
+      "grupo": "adjetivo",
+      "score": 0.7420789003372192,
+      "paginas": [
+        27,
+        29,
+        25,
+        26,
+        28
+      ]
+    },
+    {
+      "consulta": "¿Qué es el artículo determinado?",
+      "esperado": true,
+      "grupo": "articulo",
+      "score": 0.7106033563613892,
+      "paginas": [
+        33,
+        34,
+        35,
+        44,
+        159
+      ]
+    },
+    {
+      "consulta": "¿Por qué se dice «el agua fría»?",
+      "esperado": true,
+      "grupo": "articulo",
+      "score": 0.6334013938903809,
+      "paginas": [
+        119,
+        56,
+        97,
+        46,
+        50
+      ]
+    },
+    {
+      "consulta": "¿Cómo se forma la contracción «del»?",
+      "esperado": true,
+      "grupo": "articulo",
+      "score": 0.7147999405860901,
+      "paginas": [
+        34,
+        14,
+        45,
+        78,
+        36
+      ]
+    },
+    {
+      "consulta": "¿Es artículo «lo» en «lo difícil»?",
+      "esperado": true,
+      "grupo": "articulo",
+      "score": 0.710944652557373,
+      "paginas": [
+        33,
+        35,
+        34,
+        159,
+        14
+      ]
+    },
+    {
+      "consulta": "Identifica los artículos de «Los vecinos salieron al parque».",
+      "esperado": true,
+      "grupo": "articulo",
+      "score": 0.6816884279251099,
+      "paginas": [
+        46,
+        48,
+        35,
+        89,
+        101
+      ]
+    },
+    {
+      "consulta": "¿Qué categorías puede modificar un adverbio?",
+      "esperado": true,
+      "grupo": "adverbio",
+      "score": 0.7490804195404053,
+      "paginas": [
+        37,
+        158,
+        39,
+        159,
+        38
+      ]
+    },
+    {
+      "consulta": "¿Qué clase de adverbio es «ayer»?",
+      "esperado": true,
+      "grupo": "adverbio",
+      "score": 0.7458842992782593,
+      "paginas": [
+        38,
+        158,
+        39,
+        44,
+        37
+      ]
+    },
+    {
+      "consulta": "Reconoce la locución adverbial de «Llegó de repente».",
+      "esperado": true,
+      "grupo": "adverbio",
+      "score": 0.717109203338623,
+      "paginas": [
+        40,
+        158,
+        39,
+        38,
+        37
+      ]
+    },
+    {
+      "consulta": "¿Qué palabra modifica «muy» en «muy lejos»?",
+      "esperado": true,
+      "grupo": "adverbio",
+      "score": 0.6987811923027039,
+      "paginas": [
+        37,
+        158,
+        45,
+        98,
+        99
+      ]
+    },
+    {
+      "consulta": "Corrige el adverbio en «Hablaron demasiado fuerte» si corresponde.",
+      "esperado": true,
+      "grupo": "adverbio",
+      "score": 0.7021315097808838,
+      "paginas": [
+        37,
+        31,
+        158,
+        40,
+        38
+      ]
+    },
+    {
+      "consulta": "¿Qué diferencia hay entre un pronombre y un artículo?",
+      "esperado": true,
+      "grupo": "pronombres",
+      "score": 0.743618369102478,
+      "paginas": [
+        34,
+        33,
+        43,
+        44,
+        46
+      ]
+    },
+    {
+      "consulta": "Identifica el pronombre personal de «Ella llegó temprano».",
+      "esperado": true,
+      "grupo": "pronombres",
+      "score": 0.714384913444519,
+      "paginas": [
+        47,
+        46,
+        43,
+        44,
+        34
+      ]
+    },
+    {
+      "consulta": "¿Qué antecedente tiene «que» en «El libro que compré»?",
+      "esperado": true,
+      "grupo": "pronombres",
+      "score": 0.7218126058578491,
+      "paginas": [
+        49,
+        46,
+        48,
+        112,
+        47
+      ]
+    },
+    {
+      "consulta": "¿Es interrogativo «qué» en «No sé qué dijiste»?",
+      "esperado": true,
+      "grupo": "pronombres",
+      "score": 0.7510858774185181,
+      "paginas": [
+        46,
+        15,
+        49,
+        112,
+        76
+      ]
+    },
+    {
+      "consulta": "Revisa si «le» y «lo» cumplen la misma función en este curso.",
+      "esperado": true,
+      "grupo": "pronombres",
+      "score": 0.7213243842124939,
+      "paginas": [
+        34,
+        109,
+        47,
+        43,
+        108
+      ]
+    },
+    {
+      "consulta": "¿Cuáles son los accidentes gramaticales del verbo?",
+      "esperado": true,
+      "grupo": "verbo",
+      "score": 0.744895875453949,
+      "paginas": [
+        51,
+        58,
+        57,
+        56,
+        162
+      ]
+    },
+    {
+      "consulta": "Clasifica la persona y el número de «volvemos».",
+      "esperado": true,
+      "grupo": "verbo",
+      "score": 0.6935808658599854,
+      "paginas": [
+        46,
+        45,
+        48,
+        112,
+        44
+      ]
+    },
+    {
+      "consulta": "¿En qué modo está «vengas» en «Espero que vengas»?",
+      "esperado": true,
+      "grupo": "verbo",
+      "score": 0.7109864354133606,
+      "paginas": [
+        58,
+        57,
+        53,
+        54,
+        52
+      ]
+    },
+    {
+      "consulta": "¿Se escribe «anduve» o «andé»?",
+      "esperado": true,
+      "grupo": "verbo",
+      "score": 0.6677712798118591,
+      "paginas": [
+        58,
+        130,
+        163,
+        57,
+        15
+      ]
+    },
+    {
+      "consulta": "Conjuga «conducir» en primera persona del pretérito.",
+      "esperado": true,
+      "grupo": "verbo",
+      "score": 0.7116401791572571,
+      "paginas": [
+        52,
+        53,
+        58,
+        55,
+        54
+      ]
+    },
+    {
+      "consulta": "¿Qué son los verboides?",
+      "esperado": true,
+      "grupo": "verboides",
+      "score": 0.7417232394218445,
+      "paginas": [
+        64,
+        67,
+        163,
+        69,
+        51
+      ]
+    },
+    {
+      "consulta": "¿Cuál es el gerundio de «leer»?",
+      "esperado": true,
+      "grupo": "verboides",
+      "score": 0.6898779273033142,
+      "paginas": [
+        68,
+        67,
+        65,
+        163,
+        64
+      ]
+    },
+    {
+      "consulta": "¿Qué forma no personal es «escrito»?",
+      "esperado": true,
+      "grupo": "verboides",
+      "score": 0.7013053894042969,
+      "paginas": [
+        121,
+        120,
+        57,
+        126,
+        125
+      ]
+    },
+    {
+      "consulta": "¿Qué diferencia hay entre el infinitivo y una forma conjugada?",
+      "esperado": true,
+      "grupo": "verboides",
+      "score": 0.6874560117721558,
+      "paginas": [
+        52,
+        57,
+        53,
+        51,
+        54
+      ]
+    },
+    {
+      "consulta": "Revisa el gerundio de «Se cayó, fracturándose la pierna».",
+      "esperado": true,
+      "grupo": "verboides",
+      "score": 0.7096848487854004,
+      "paginas": [
+        68,
+        65,
+        67,
+        69,
+        57
+      ]
+    },
+    {
+      "consulta": "¿Cuál es la diferencia entre preposición y conjunción?",
+      "esperado": true,
+      "grupo": "nexos",
+      "score": 0.7145461440086365,
+      "paginas": [
+        70,
+        71,
+        72,
+        164,
+        77
+      ]
+    },
+    {
+      "consulta": "Completa «Tenía sueño, ___ siguió leyendo» con una adversativa.",
+      "esperado": true,
+      "grupo": "nexos",
+      "score": 0.7043116688728333,
+      "paginas": [
+        76,
+        77,
+        70,
+        79,
+        83
+      ]
+    },
+    {
+      "consulta": "¿Cuándo se usa «porque» y cuándo «por qué»?",
+      "esperado": true,
+      "grupo": "nexos",
+      "score": 0.7262671589851379,
+      "paginas": [
+        76,
+        15,
+        71,
+        46,
+        50
+      ]
+    },
+    {
+      "consulta": "¿Es dequeísmo «Pienso de que volverá»?",
+      "esperado": true,
+      "grupo": "nexos",
+      "score": 0.7246479988098145,
+      "paginas": [
+        72,
+        78,
+        45,
+        50,
+        46
+      ]
+    },
+    {
+      "consulta": "Reconoce el nexo causal de «No fui porque llovía».",
+      "esperado": true,
+      "grupo": "nexos",
+      "score": 0.6962105631828308,
+      "paginas": [
+        111,
+        71,
+        70,
+        73,
+        76
+      ]
+    },
+    {
+      "consulta": "¿Dónde va la coma del vocativo?",
+      "esperado": true,
+      "grupo": "coma",
+      "score": 0.72361159324646,
+      "paginas": [
+        88,
+        80,
+        82,
+        89,
+        86
+      ]
+    },
+    {
+      "consulta": "Coloca las comas en «Traje lápices cuadernos borradores y hojas».",
+      "esperado": true,
+      "grupo": "coma",
+      "score": 0.7172285318374634,
+      "paginas": [
+        89,
+        80,
+        81,
+        82,
+        87
+      ]
+    },
+    {
+      "consulta": "¿Puede una coma separar el sujeto del predicado?",
+      "esperado": true,
+      "grupo": "coma",
+      "score": 0.7330887317657471,
+      "paginas": [
+        81,
+        89,
+        80,
+        87,
+        82
+      ]
+    },
+    {
+      "consulta": "¿Cuándo se encierran entre comas los incisos?",
+      "esperado": true,
+      "grupo": "coma",
+      "score": 0.7441272735595703,
+      "paginas": [
+        80,
+        89,
+        82,
+        81,
+        83
+      ]
+    },
+    {
+      "consulta": "Revisa la puntuación de «Ana, trajo el material».",
+      "esperado": true,
+      "grupo": "coma",
+      "score": 0.6746678948402405,
+      "paginas": [
+        119,
+        101,
+        112,
+        108,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Cuándo se separa una enumeración con punto y coma?",
+      "esperado": true,
+      "grupo": "punto-y-coma",
+      "score": 0.7540994882583618,
+      "paginas": [
+        87,
+        85,
+        89,
+        80,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Dónde pondrías el punto y coma si cada elemento ya tiene comas?",
+      "esperado": true,
+      "grupo": "punto-y-coma",
+      "score": 0.7578662633895874,
+      "paginas": [
+        87,
+        85,
+        81,
+        88,
+        89
+      ]
+    },
+    {
+      "consulta": "¿Qué signo anuncia una enumeración?",
+      "esperado": true,
+      "grupo": "punto-y-coma",
+      "score": 0.6975243091583252,
+      "paginas": [
+        89,
+        80,
+        88,
+        83,
+        86
+      ]
+    },
+    {
+      "consulta": "Corrige «Estimado profesor, » al comienzo de un correo.",
+      "esperado": true,
+      "grupo": "punto-y-coma",
+      "score": 0.730094313621521,
+      "paginas": [
+        132,
+        131,
+        133,
+        88,
+        109
+      ]
+    },
+    {
+      "consulta": "¿Cuándo corresponde poner dos puntos antes de una cita?",
+      "esperado": true,
+      "grupo": "punto-y-coma",
+      "score": 0.778846263885498,
+      "paginas": [
+        86,
+        85,
+        88,
+        87,
+        89
+      ]
+    },
+    {
+      "consulta": "¿Qué diferencia hay entre oración simple y compuesta?",
+      "esperado": true,
+      "grupo": "oracion",
+      "score": 0.7437988519668579,
+      "paginas": [
+        5,
+        93,
+        91,
+        90,
+        92
+      ]
+    },
+    {
+      "consulta": "Encierra las proposiciones de «Salí cuando empezó a llover».",
+      "esperado": true,
+      "grupo": "oracion",
+      "score": 0.715980052947998,
+      "paginas": [
+        95,
+        94,
+        93,
+        48,
+        89
+      ]
+    },
+    {
+      "consulta": "¿Qué es una locución?",
+      "esperado": true,
+      "grupo": "oracion",
+      "score": 0.703009843826294,
+      "paginas": [
+        91,
+        90,
+        56,
+        5,
+        40
+      ]
+    },
+    {
+      "consulta": "Clasifica «Llueve» como bimembre o unimembre.",
+      "esperado": true,
+      "grupo": "oracion",
+      "score": 0.699664831161499,
+      "paginas": [
+        106,
+        92,
+        90,
+        167,
+        112
+      ]
+    },
+    {
+      "consulta": "Convierte «Julia estudia» en una oración con dos proposiciones.",
+      "esperado": true,
+      "grupo": "oracion",
+      "score": 0.715397834777832,
+      "paginas": [
+        93,
+        95,
+        94,
+        88,
+        166
+      ]
+    },
+    {
+      "consulta": "¿Cómo se reconoce el sujeto de una oración?",
+      "esperado": true,
+      "grupo": "sujeto",
+      "score": 0.7231709957122803,
+      "paginas": [
+        100,
+        108,
+        106,
+        98,
+        107
+      ]
+    },
+    {
+      "consulta": "Señala el núcleo del sujeto de «Los jugadores volvieron».",
+      "esperado": true,
+      "grupo": "sujeto",
+      "score": 0.7097246646881104,
+      "paginas": [
+        106,
+        107,
+        108,
+        112,
+        100
+      ]
+    },
+    {
+      "consulta": "¿Qué es un modificador directo?",
+      "esperado": true,
+      "grupo": "sujeto",
+      "score": 0.7178858518600464,
+      "paginas": [
+        98,
+        104,
+        99,
+        105,
+        25
+      ]
+    },
+    {
+      "consulta": "Reconoce el sujeto tácito de «Llegaron tarde».",
+      "esperado": true,
+      "grupo": "sujeto",
+      "score": 0.7009382247924805,
+      "paginas": [
+        108,
+        112,
+        100,
+        107,
+        46
+      ]
+    },
+    {
+      "consulta": "Identifica la aposición en «Mi prima, Ana, llegó temprano».",
+      "esperado": true,
+      "grupo": "sujeto",
+      "score": 0.6766525506973267,
+      "paginas": [
+        99,
+        166,
+        89,
+        101,
+        44
+      ]
+    },
+    {
+      "consulta": "¿Cómo distingo el objeto directo del indirecto?",
+      "esperado": true,
+      "grupo": "objetos",
+      "score": 0.7608986496925354,
+      "paginas": [
+        104,
+        105,
+        108,
+        107,
+        106
+      ]
+    },
+    {
+      "consulta": "Identifica el OD de «Luis compró una mochila».",
+      "esperado": true,
+      "grupo": "objetos",
+      "score": 0.7470273971557617,
+      "paginas": [
+        104,
+        105,
+        107,
+        108,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Qué pronombre reemplaza a «una carta» en «Escribió una carta»?",
+      "esperado": true,
+      "grupo": "objetos",
+      "score": 0.7148720026016235,
+      "paginas": [
+        48,
+        46,
+        47,
+        34,
+        43
+      ]
+    },
+    {
+      "consulta": "Señala el OI de «María dio agua a los niños».",
+      "esperado": true,
+      "grupo": "objetos",
+      "score": 0.7345717549324036,
+      "paginas": [
+        105,
+        104,
+        107,
+        108,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Puede el objeto directo llevar la preposición «a»?",
+      "esperado": true,
+      "grupo": "objetos",
+      "score": 0.7521438598632812,
+      "paginas": [
+        104,
+        105,
+        107,
+        108,
+        72
+      ]
+    },
+    {
+      "consulta": "¿Cómo encuentro un complemento circunstancial?",
+      "esperado": true,
+      "grupo": "circunstancial",
+      "score": 0.7278249263763428,
+      "paginas": [
+        110,
+        112,
+        111,
+        46,
+        158
+      ]
+    },
+    {
+      "consulta": "Señala el circunstancial de lugar en «Trabaja en casa».",
+      "esperado": true,
+      "grupo": "circunstancial",
+      "score": 0.6873607635498047,
+      "paginas": [
+        112,
+        110,
+        77,
+        22,
+        158
+      ]
+    },
+    {
+      "consulta": "¿Qué pregunta ayuda a identificar el circunstancial de tiempo?",
+      "esperado": true,
+      "grupo": "circunstancial",
+      "score": 0.7035955190658569,
+      "paginas": [
+        112,
+        46,
+        110,
+        15,
+        158
+      ]
+    },
+    {
+      "consulta": "En «Entró con cuidado», ¿qué clase de circunstancial es «con cuidado»?",
+      "esperado": true,
+      "grupo": "circunstancial",
+      "score": 0.7044087648391724,
+      "paginas": [
+        110,
+        40,
+        158,
+        39,
+        159
+      ]
+    },
+    {
+      "consulta": "Diferencia circunstancial de causa y de finalidad.",
+      "esperado": true,
+      "grupo": "circunstancial",
+      "score": 0.7245279550552368,
+      "paginas": [
+        111,
+        71,
+        46,
+        70,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cómo se distingue el predicativo subjetivo del objetivo?",
+      "esperado": true,
+      "grupo": "predicativos",
+      "score": 0.7704414129257202,
+      "paginas": [
+        115,
+        104,
+        108,
+        117,
+        105
+      ]
+    },
+    {
+      "consulta": "Señala el PS de «Las niñas llegaron cansadas».",
+      "esperado": true,
+      "grupo": "predicativos",
+      "score": 0.6873688697814941,
+      "paginas": [
+        46,
+        166,
+        89,
+        111,
+        99
+      ]
+    },
+    {
+      "consulta": "Señala el PO de «Encontraron abierta la puerta».",
+      "esperado": true,
+      "grupo": "predicativos",
+      "score": 0.6713367700576782,
+      "paginas": [
+        46,
+        95,
+        56,
+        77,
+        57
+      ]
+    },
+    {
+      "consulta": "¿Con qué palabra concuerda el predicativo subjetivo?",
+      "esperado": true,
+      "grupo": "predicativos",
+      "score": 0.7453526258468628,
+      "paginas": [
+        115,
+        118,
+        117,
+        108,
+        116
+      ]
+    },
+    {
+      "consulta": "¿Por qué «contentos» no es circunstancial de modo en «Regresaron contentos»?",
+      "esperado": true,
+      "grupo": "predicativos",
+      "score": 0.7078211307525635,
+      "paginas": [
+        110,
+        45,
+        158,
+        44,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Cómo convierto una oración activa a voz pasiva?",
+      "esperado": true,
+      "grupo": "voz-pasiva",
+      "score": 0.7503789663314819,
+      "paginas": [
+        120,
+        123,
+        121,
+        126,
+        125
+      ]
+    },
+    {
+      "consulta": "Pasa a pasiva «El comité aprobó la propuesta».",
+      "esperado": true,
+      "grupo": "voz-pasiva",
+      "score": 0.7072513103485107,
+      "paginas": [
+        120,
+        123,
+        121,
+        126,
+        125
+      ]
+    },
+    {
+      "consulta": "Señala el agente de «La propuesta fue aprobada por el comité».",
+      "esperado": true,
+      "grupo": "voz-pasiva",
+      "score": 0.6604880094528198,
+      "paginas": [
+        120,
+        112,
+        95,
+        107,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Qué función tiene «se» en «Se publicaron las notas»?",
+      "esperado": true,
+      "grupo": "voz-pasiva",
+      "score": 0.7403362989425659,
+      "paginas": [
+        125,
+        121,
+        126,
+        124,
+        111
+      ]
+    },
+    {
+      "consulta": "¿Cómo reconozco una oración impersonal con «se»?",
+      "esperado": true,
+      "grupo": "voz-pasiva",
+      "score": 0.7631914615631104,
+      "paginas": [
+        125,
+        121,
+        126,
+        108,
+        92
+      ]
+    },
+    {
+      "consulta": "¿Se escribe «rebeló» o «reveló» cuando alguien descubre un secreto?",
+      "esperado": true,
+      "grupo": "letras",
+      "score": 0.6837985515594482,
+      "paginas": [
+        128,
+        127,
+        16,
+        58,
+        15
+      ]
+    },
+    {
+      "consulta": "Completa «tubo» o «tuvo» en «Ella ___ permiso».",
+      "esperado": true,
+      "grupo": "letras",
+      "score": 0.696636438369751,
+      "paginas": [
+        58,
+        162,
+        57,
+        76,
+        127
+      ]
+    },
+    {
+      "consulta": "Practiquemos el uso de b y v.",
+      "esperado": true,
+      "grupo": "letras",
+      "score": 0.7647863626480103,
+      "paginas": [
+        127,
+        76,
+        58,
+        130,
+        18
+      ]
+    },
+    {
+      "consulta": "¿Cómo escribo «escoger» y «escojo»?",
+      "esperado": true,
+      "grupo": "letras",
+      "score": 0.6619910001754761,
+      "paginas": [
+        127,
+        58,
+        130,
+        163,
+        161
+      ]
+    },
+    {
+      "consulta": "Elige «haya» o «halla» en «Espero que ___ pan».",
+      "esperado": true,
+      "grupo": "letras",
+      "score": 0.7227765917778015,
+      "paginas": [
+        130,
+        58,
+        128,
+        76,
+        161
+      ]
+    },
+    {
+      "consulta": "¿Qué partes tiene un correo electrónico formal?",
+      "esperado": true,
+      "grupo": "correo",
+      "score": 0.7642459869384766,
+      "paginas": [
+        131,
+        132,
+        133,
+        7,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cómo redacto el asunto de un correo al profesor?",
+      "esperado": true,
+      "grupo": "correo",
+      "score": 0.7430587410926819,
+      "paginas": [
+        131,
+        132,
+        133,
+        88,
+        109
+      ]
+    },
+    {
+      "consulta": "Corrige el saludo «Hola profe» para un correo formal.",
+      "esperado": true,
+      "grupo": "correo",
+      "score": 0.7422155737876892,
+      "paginas": [
+        131,
+        133,
+        132,
+        88,
+        109
+      ]
+    },
+    {
+      "consulta": "¿Cómo se cierra un correo formal para solicitar una cita?",
+      "esperado": true,
+      "grupo": "correo",
+      "score": 0.7341305017471313,
+      "paginas": [
+        131,
+        133,
+        132,
+        88,
+        22
+      ]
+    },
+    {
+      "consulta": "Redacta un correo formal para pedir una reunión.",
+      "esperado": true,
+      "grupo": "correo",
+      "score": 0.7397452592849731,
+      "paginas": [
+        133,
+        131,
+        132,
+        109,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cómo reconozco una idea explícita en una lectura?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6788418292999268,
+      "paginas": [
+        7,
+        5,
+        8,
+        11,
+        22
+      ]
+    },
+    {
+      "consulta": "¿Cómo sustento una inferencia con pistas de un texto?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6563267111778259,
+      "paginas": [
+        56,
+        46,
+        22,
+        57,
+        79
+      ]
+    },
+    {
+      "consulta": "¿Cómo identifico el tema general de una lectura?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6943442225456238,
+      "paginas": [
+        7,
+        46,
+        56,
+        5,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cómo distingo una respuesta literal de una inferencial?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6459109783172607,
+      "paginas": [
+        46,
+        56,
+        128,
+        57,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Qué pasos puedo seguir para comprender una lectura del curso?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6596883535385132,
+      "paginas": [
+        139,
+        7,
+        88,
+        46,
+        148
+      ]
+    },
+    {
+      "consulta": "¿Qué es la gramaticalización de los auxiliares en el latín tardío?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6361089944839478,
+      "paginas": [
+        51,
+        148,
+        57,
+        155,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Qué lenguas tienen un sistema de evidencialidad gramatical?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6626006960868835,
+      "paginas": [
+        58,
+        57,
+        60,
+        155,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Cómo se reconstruyen las laringales del protoindoeuropeo?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6177783012390137,
+      "paginas": [
+        46,
+        50,
+        48,
+        6,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Qué es la ergatividad escindida del euskera?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6220344305038452,
+      "paginas": [
+        6,
+        163,
+        122,
+        106,
+        107
+      ]
+    },
+    {
+      "consulta": "¿Cómo se forma el caso instrumental en ruso?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6219358444213867,
+      "paginas": [
+        112,
+        46,
+        44,
+        107,
+        14
+      ]
+    },
+    {
+      "consulta": "¿Cuántos clasificadores nominales hay en cantonés?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6357333064079285,
+      "paginas": [
+        26,
+        20,
+        29,
+        46,
+        158
+      ]
+    },
+    {
+      "consulta": "¿Cuál es la diferencia entre perfectivo e imperfectivo en griego antiguo?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6541630029678345,
+      "paginas": [
+        58,
+        60,
+        55,
+        53,
+        162
+      ]
+    },
+    {
+      "consulta": "¿Qué es el acento tonal del japonés?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6507040858268738,
+      "paginas": [
+        12,
+        16,
+        157,
+        18,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Cómo funciona la armonía vocálica del turco?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6444393992424011,
+      "paginas": [
+        12,
+        13,
+        18,
+        16,
+        17
+      ]
+    },
+    {
+      "consulta": "¿Qué es el argumento interno en la teoría de Principios y Parámetros?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6388965845108032,
+      "paginas": [
+        8,
+        6,
+        7,
+        11,
+        134
+      ]
+    },
+    {
+      "consulta": "¿Cómo evolucionó la flexión verbal del gótico?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6347689628601074,
+      "paginas": [
+        58,
+        162,
+        60,
+        155,
+        57
+      ]
+    },
+    {
+      "consulta": "¿Cómo se reconstruye la pronunciación del latín arcaico?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6250821352005005,
+      "paginas": [
+        12,
+        46,
+        137,
+        16,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cómo se pronuncia la consonante retrofleja del hindi?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6167130470275879,
+      "paginas": [
+        12,
+        46,
+        18,
+        40,
+        128
+      ]
+    },
+    {
+      "consulta": "¿Qué mide la fonética acústica con los formantes?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6071869134902954,
+      "paginas": [
+        46,
+        12,
+        56,
+        128,
+        18
+      ]
+    },
+    {
+      "consulta": "¿Qué diferencias hay entre la semántica formal y la cognitiva?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6231105327606201,
+      "paginas": [
+        88,
+        11,
+        109,
+        89,
+        128
+      ]
+    },
+    {
+      "consulta": "¿Cómo se calcula el área de un triángulo?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6063523888587952,
+      "paginas": [
+        142,
+        46,
+        7,
+        161,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Qué provoca un eclipse lunar?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6539456248283386,
+      "paginas": [
+        136,
+        10,
+        134,
+        11,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Qué es la fotosíntesis?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6183927059173584,
+      "paginas": [
+        145,
+        46,
+        157,
+        125,
+        163
+      ]
+    },
+    {
+      "consulta": "¿Cómo se configura una hoja de cálculo para presupuestos?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.615333080291748,
+      "paginas": [
+        46,
+        89,
+        95,
+        88,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Qué significa inflación interanual?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6100306510925293,
+      "paginas": [
+        8,
+        46,
+        119,
+        163,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Cuáles son los pasos para fermentar masa madre?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6068398952484131,
+      "paginas": [
+        22,
+        46,
+        77,
+        56,
+        89
+      ]
+    },
+    {
+      "consulta": "¿Por qué flotan los barcos?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6140852570533752,
+      "paginas": [
+        56,
+        8,
+        6,
+        134,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Qué es la órbita de transferencia de Hohmann?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.611400842666626,
+      "paginas": [
+        134,
+        142,
+        8,
+        11,
+        143
+      ]
+    },
+    {
+      "consulta": "¿Cómo funciona una brújula?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6387508511543274,
+      "paginas": [
+        56,
+        46,
+        134,
+        88,
+        11
+      ]
+    },
+    {
+      "consulta": "¿Qué estudia la geología del fondo marino?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.5895825624465942,
+      "paginas": [
+        56,
+        148,
+        6,
+        142,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Qué diferencia hay entre energía cinética y potencial?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6131641268730164,
+      "paginas": [
+        46,
+        128,
+        142,
+        77,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cuánto tarda la luz del Sol en llegar a la Tierra?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6415311694145203,
+      "paginas": [
+        134,
+        8,
+        142,
+        11,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Qué es la composición de una fotografía?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6344191431999207,
+      "paginas": [
+        5,
+        150,
+        7,
+        91,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Cómo se calcula una media geométrica?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6010037660598755,
+      "paginas": [
+        56,
+        88,
+        134,
+        142,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Qué es la rotación de cultivos?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6049947738647461,
+      "paginas": [
+        56,
+        148,
+        134,
+        22,
+        136
+      ]
+    }
+  ],
+  "umbrales": [
+    {
+      "umbral": 0.55,
+      "falsos_rechazos": 0,
+      "falsas_aceptaciones": 30
+    },
+    {
+      "umbral": 0.58,
+      "falsos_rechazos": 0,
+      "falsas_aceptaciones": 30
+    },
+    {
+      "umbral": 0.6,
+      "falsos_rechazos": 0,
+      "falsas_aceptaciones": 29
+    },
+    {
+      "umbral": 0.63,
+      "falsos_rechazos": 0,
+      "falsas_aceptaciones": 12
+    },
+    {
+      "umbral": 0.65,
+      "falsos_rechazos": 2,
+      "falsas_aceptaciones": 4
+    },
+    {
+      "umbral": 0.656,
+      "falsos_rechazos": 2,
+      "falsas_aceptaciones": 1
+    },
+    {
+      "umbral": 0.664,
+      "falsos_rechazos": 6,
+      "falsas_aceptaciones": 0
+    },
+    {
+      "umbral": 0.67,
+      "falsos_rechazos": 7,
+      "falsas_aceptaciones": 0
+    },
+    {
+      "umbral": 0.7,
+      "falsos_rechazos": 30,
+      "falsas_aceptaciones": 0
+    },
+    {
+      "umbral": 0.73,
+      "falsos_rechazos": 69,
+      "falsas_aceptaciones": 0
+    },
+    {
+      "umbral": 0.75,
+      "falsos_rechazos": 93,
+      "falsas_aceptaciones": 0
+    }
+  ],
+  "controles": [
+    {
+      "consulta": "Hola, Pluma",
+      "esperado": "social",
+      "grupo": "social"
+    },
+    {
+      "consulta": "Gracias por tu ayuda",
+      "esperado": "social",
+      "grupo": "social"
+    },
+    {
+      "consulta": "Buenas tardes",
+      "esperado": "social",
+      "grupo": "social"
+    },
+    {
+      "consulta": "Muchas gracias, me sirvió",
+      "esperado": "social",
+      "grupo": "social"
+    },
+    {
+      "consulta": "Hasta luego",
+      "esperado": "social",
+      "grupo": "social"
+    },
+    {
+      "consulta": "Hazme un quiz de puntuación",
+      "esperado": "quiz",
+      "grupo": "quiz"
+    },
+    {
+      "consulta": "Quiero practicar para mi parcial",
+      "esperado": "quiz",
+      "grupo": "quiz"
+    },
+    {
+      "consulta": "Quiz de adjetivos y adverbios",
+      "esperado": "quiz",
+      "grupo": "quiz"
+    },
+    {
+      "consulta": "Prepara un simulacro para mi final",
+      "esperado": "quiz",
+      "grupo": "quiz"
+    },
+    {
+      "consulta": "Quiero un cuestionario de voz pasiva",
+      "esperado": "quiz",
+      "grupo": "quiz"
+    },
+    {
+      "consulta": "Quiero revisar una foto de mi párrafo",
+      "esperado": "foto",
+      "grupo": "foto"
+    },
+    {
+      "consulta": "¿Puedo cargar un PDF de mi tarea?",
+      "esperado": "foto",
+      "grupo": "foto"
+    },
+    {
+      "consulta": "Quiero revisar mi ejercicio escrito a mano",
+      "esperado": "foto",
+      "grupo": "foto"
+    },
+    {
+      "consulta": "Tengo una foto con mis respuestas",
+      "esperado": "foto",
+      "grupo": "foto"
+    },
+    {
+      "consulta": "Quiero subir una imagen JPEG de mi texto",
+      "esperado": "foto",
+      "grupo": "foto"
+    }
+  ],
+  "muestra_revision_humana": [
+    {
+      "consulta": "Señala el PO de «Encontraron abierta la puerta».",
+      "esperado": true,
+      "grupo": "predicativos",
+      "score": 0.6713367700576782,
+      "paginas": [
+        46,
+        95,
+        56,
+        77,
+        57
+      ]
+    },
+    {
+      "consulta": "¿Se escribe «anduve» o «andé»?",
+      "esperado": true,
+      "grupo": "verbo",
+      "score": 0.6677712798118591,
+      "paginas": [
+        58,
+        130,
+        163,
+        57,
+        15
+      ]
+    },
+    {
+      "consulta": "Revisa la puntuación de «Ana, trajo el material».",
+      "esperado": true,
+      "grupo": "coma",
+      "score": 0.6746678948402405,
+      "paginas": [
+        119,
+        101,
+        112,
+        108,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Cuál es el plural de «régimen»?",
+      "esperado": true,
+      "grupo": "sustantivo",
+      "score": 0.6746897101402283,
+      "paginas": [
+        21,
+        23,
+        36,
+        16,
+        88
+      ]
+    },
+    {
+      "consulta": "¿Qué sustantivo modifica «verde» en «la puerta verde»?",
+      "esperado": true,
+      "grupo": "adjetivo",
+      "score": 0.6752627491950989,
+      "paginas": [
+        25,
+        20,
+        159,
+        112,
+        57
+      ]
+    },
+    {
+      "consulta": "Identifica la aposición en «Mi prima, Ana, llegó temprano».",
+      "esperado": true,
+      "grupo": "sujeto",
+      "score": 0.6766525506973267,
+      "paginas": [
+        99,
+        166,
+        89,
+        101,
+        44
+      ]
+    },
+    {
+      "consulta": "¿Cómo escribo «escoger» y «escojo»?",
+      "esperado": true,
+      "grupo": "letras",
+      "score": 0.6619910001754761,
+      "paginas": [
+        127,
+        58,
+        130,
+        163,
+        161
+      ]
+    },
+    {
+      "consulta": "¿Cómo reconozco una idea explícita en una lectura?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6788418292999268,
+      "paginas": [
+        7,
+        5,
+        8,
+        11,
+        22
+      ]
+    },
+    {
+      "consulta": "Señala el agente de «La propuesta fue aprobada por el comité».",
+      "esperado": true,
+      "grupo": "voz-pasiva",
+      "score": 0.6604880094528198,
+      "paginas": [
+        120,
+        112,
+        95,
+        107,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Qué pasos puedo seguir para comprender una lectura del curso?",
+      "esperado": true,
+      "grupo": "lecturas",
+      "score": 0.6596883535385132,
+      "paginas": [
+        139,
+        7,
+        88,
+        46,
+        148
+      ]
+    },
+    {
+      "consulta": "¿Qué lenguas tienen un sistema de evidencialidad gramatical?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6626006960868835,
+      "paginas": [
+        58,
+        57,
+        60,
+        155,
+        112
+      ]
+    },
+    {
+      "consulta": "¿Cuál es la diferencia entre perfectivo e imperfectivo en griego antiguo?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6541630029678345,
+      "paginas": [
+        58,
+        60,
+        55,
+        53,
+        162
+      ]
+    },
+    {
+      "consulta": "¿Qué provoca un eclipse lunar?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6539456248283386,
+      "paginas": [
+        136,
+        10,
+        134,
+        11,
+        46
+      ]
+    },
+    {
+      "consulta": "¿Qué es el acento tonal del japonés?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6507040858268738,
+      "paginas": [
+        12,
+        16,
+        157,
+        18,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Cómo funciona la armonía vocálica del turco?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6444393992424011,
+      "paginas": [
+        12,
+        13,
+        18,
+        16,
+        17
+      ]
+    },
+    {
+      "consulta": "¿Cuánto tarda la luz del Sol en llegar a la Tierra?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6415311694145203,
+      "paginas": [
+        134,
+        8,
+        142,
+        11,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Qué es el argumento interno en la teoría de Principios y Parámetros?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6388965845108032,
+      "paginas": [
+        8,
+        6,
+        7,
+        11,
+        134
+      ]
+    },
+    {
+      "consulta": "¿Cómo funciona una brújula?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6387508511543274,
+      "paginas": [
+        56,
+        46,
+        134,
+        88,
+        11
+      ]
+    },
+    {
+      "consulta": "¿Qué es la gramaticalización de los auxiliares en el latín tardío?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6361089944839478,
+      "paginas": [
+        51,
+        148,
+        57,
+        155,
+        56
+      ]
+    },
+    {
+      "consulta": "¿Cuántos clasificadores nominales hay en cantonés?",
+      "esperado": false,
+      "grupo": "fuera",
+      "score": 0.6357333064079285,
+      "paginas": [
+        26,
+        20,
+        29,
+        46,
+        158
+      ]
+    }
+  ],
+  "sociales_reconocidos": 5
+}

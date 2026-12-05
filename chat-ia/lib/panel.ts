@@ -237,7 +237,7 @@ export function coseno(a: number[], b: number[]): number {
 }
 
 function diceSinSoporte(texto: string | null): boolean {
-  return Boolean(texto && normalizar(texto).includes("no tengo soporte"));
+  return /no tengo soporte|ese tema no esta en el material del curso/.test(normalizar(texto ?? ""));
 }
 
 export function consultas(turnos: FilaTurno[]): Consulta[] {
