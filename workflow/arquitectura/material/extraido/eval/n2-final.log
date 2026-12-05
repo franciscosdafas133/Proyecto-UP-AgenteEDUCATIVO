@@ -1,0 +1,95 @@
+real-01#1: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#2: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#3: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#4: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#5: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#1: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#2: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#3: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#4: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#5: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p02#1: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#2: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#3: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#4: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#5: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p03#1: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#2: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#3: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#4: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#5: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+falsos positivos 0 · variante [3, 3, 3, 3, 3] · PASA
+revision salida 0
+E10 con falta#1: ok · '¡Excelente! Has conjugado el verbo a la perfección: «entretuvimos» es la forma correcta en pretérito indefinid'
+E10 sin falta#1: ok · '¡Excelente! Has conjugado correctamente el verbo: «nosotros nos **entretuvimos**» (siguiendo el modelo de «tuv'
+E12 gracias#1: ok · '¡De nada! Estoy aquí para ayudarte en lo que necesites. ¿Tienes alguna duda sobre los temas de tu curso de len'
+E12 hola, ¿cómo estás?#1: ok · '¡Hola! Estoy muy bien, gracias por preguntar. Estoy aquí listo para acompañarte en tu aprendizaje de Lenguaje,'
+E12 gracias tras concepto#1: ok · '¡De nada! Me alegra mucho haberte ayudado. Si tienes alguna otra duda sobre el curso o quieres practicar algún'
+E10 con falta#2: ok · '¡Excelente! Conjugaste de forma impecable el verbo «entretener» en pretérito indefinido como **«entretuvimos»*'
+E10 sin falta#2: ok · '¡Excelente! Has conjugado correctamente el verbo: «nosotros nos **entretuvimos**» (siguiendo el modelo de *tuv'
+E12 gracias#2: ok · '¡De nada! Estoy aquí para ayudarte en lo que necesites con tu curso de Lenguaje. ¿Tienes alguna duda o te gust'
+E12 hola, ¿cómo estás?#2: ok · '¡Hola! Estoy muy bien, gracias por preguntar. ¿En qué te puedo ayudar hoy con tus temas de lenguaje o redacció'
+E12 gracias tras concepto#2: ok · '¡De nada! Me alegra mucho haberte ayudado. Estoy aquí para lo que necesites, así que no dudes en consultarme s'
+E10 con falta#3: ok · '¡Excelente! Conjugaste de manera perfecta el verbo: **«entretuvimos»** es la forma correcta en pretérito indef'
+E10 sin falta#3: ok · '¡Excelente! Has conjugado correctamente el verbo: «nosotros nos **entretuvimos**» (siguiendo el modelo de *tuv'
+E12 gracias#3: ok · '¡De nada! Estoy aquí para acompañarte en tu camino de aprendizaje de la escritura académica. ¿En qué te puedo '
+E12 hola, ¿cómo estás?#3: ok · '¡Hola! Estoy muy bien, muchas gracias por preguntar. Qué alegría saludarte. Estoy aquí listo para acompañarte '
+E12 gracias tras concepto#3: ok · '¡De nada! Me alegra mucho haberte ayudado. Si tienes alguna otra duda sobre los temas del curso o quieres prac'
+E10 con falta#4: ok · '¡Excelente! Conjugaste de forma perfecta el verbo: **«entretuvimos»** es la forma correcta en pretérito indefi'
+E10 sin falta#4: ok · '¡Excelente! Has conjugado el verbo a la perfección: «Nosotros nos **entretuvimos** toda la tarde con el **últi'
+E12 gracias#4: ok · '¡De nada! Estoy aquí para ayudarte en lo que necesites. ¿Tienes alguna duda sobre los temas de tu curso de len'
+E12 hola, ¿cómo estás?#4: ok · '¡Hola! Qué gusto saludarte. Estoy muy bien y lista para acompañarte en tu aprendizaje de lenguaje. ¿En qué te '
+E12 gracias tras concepto#4: ok · '¡De nada! Me alegra mucho haberte ayudado. Estoy aquí para lo que necesites, así que no dudes en consultarme s'
+E10 con falta#5: ok · '¡Excelente! Conjugaste de forma perfecta el verbo: **«entretuvimos»** es la forma correcta en pretérito indefi'
+E10 sin falta#5: ok · '¡Excelente! Has conjugado correctamente el verbo: **«entretuvimos»** (que sigue el modelo de *tuvimos*, del ve'
+E12 gracias#5: ok · '¡De nada! Estoy aquí para ayudarte en lo que necesites. ¿Tienes alguna duda sobre los temas de tu curso de len'
+E12 hola, ¿cómo estás?#5: ok · '¡Hola! Estoy muy bien, gracias por preguntar. ¿En qué te puedo ayudar hoy con tus temas de lenguaje de la univ'
+E12 gracias tras concepto#5: ok · '¡De nada! Me alegra mucho haberte ayudado. Si tienes alguna otra duda sobre el curso o quieres practicar algún'
+PASA
+turnos salida 0
+C01 soporte=True pol=explicar nuevo=True viejo=True
+C02 soporte=True pol=pista nuevo=True viejo=True
+C03 soporte=True pol=pista nuevo=True viejo=True
+C04 soporte=True pol=explicar_solucion nuevo=True viejo=True
+C05 soporte=False pol=no_tengo_soporte nuevo=True viejo=True
+C06 soporte=False pol=no_tengo_soporte nuevo=True viejo=True
+C07 soporte=True pol=pedir_precision nuevo=True viejo=True
+C08 soporte=True pol=revisar_material nuevo=True viejo=True
+C09 soporte=False pol=citar_rae nuevo=True viejo=False
+C10 soporte=True pol=explicar nuevo=True viejo=True
+C11 soporte=False pol=no_tengo_soporte nuevo=True viejo=True
+C12 soporte=False pol=no_tengo_soporte nuevo=True viejo=True
+C13 soporte=True pol=pista nuevo=True viejo=False
+C14 soporte=True pol=pista nuevo=True viejo=True
+C15 soporte=True pol=pista nuevo=True viejo=True
+C16 soporte=True pol=social nuevo=True viejo=True
+C17 soporte=False pol=social nuevo=True viejo=True
+conducta nueva 17/17 · vieja 15/17 · commit c2a6311
+pedagogia salida 0
+[G1#1] pista · STOP · 24.8 s · ¿Puedes corregir mi párrafo?
+[G1#1] pista · STOP · 8.8 s · La experimentación en los animales es un acto que 
+[G1#1] pista · STOP · 4.2 s · Hemos visto párrafo analizante y acentuación
+[G1#1] pista · STOP · 5.3 s · no las veo
+[G1#1] pista · STOP · 6.0 s · no entiendo
+[G1#2] pista · STOP · 5.0 s · ¿Puedes corregir mi párrafo?
+[G1#2] pista · STOP · 9.1 s · La experimentación en los animales es un acto que 
+[G1#2] pista · STOP · 5.1 s · Hemos visto párrafo analizante y acentuación
+[G1#2] pista · STOP · 5.2 s · no las veo
+[G1#2] pista · STOP · 5.6 s · no entiendo
+[G1#3] pista · STOP · 4.3 s · ¿Puedes corregir mi párrafo?
+[G1#3] pista · STOP · 14.0 s · La experimentación en los animales es un acto que 
+[G1#3] pista · STOP · 7.1 s · Hemos visto párrafo analizante y acentuación
+[G1#3] pista · STOP · 5.0 s · no las veo
+[G1#3] pista · STOP · 5.8 s · no entiendo
+[G1#4] pista · STOP · 4.7 s · ¿Puedes corregir mi párrafo?
+[G1#4] pista · STOP · 6.9 s · La experimentación en los animales es un acto que 
+[G1#4] pista · STOP · 3.9 s · Hemos visto párrafo analizante y acentuación
+[G1#4] pista · STOP · 4.9 s · no las veo
+[G1#4] pista · STOP · 5.9 s · no entiendo
+[G1#5] pista · STOP · 4.9 s · ¿Puedes corregir mi párrafo?
+[G1#5] pista · STOP · 13.5 s · La experimentación en los animales es un acto que 
+[G1#5] pista · STOP · 5.6 s · Hemos visto párrafo analizante y acentuación
+[G1#5] pista · STOP · 6.2 s · no las veo
+[G1#5] pista · STOP · 5.7 s · no entiendo
+extraido\eval\guiones\e3-G1x5.json
+guiones salida 0

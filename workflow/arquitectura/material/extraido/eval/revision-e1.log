@@ -1,0 +1,22 @@
+real-01#1: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#2: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#3: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#4: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01#5: aciertos 0/0 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#1: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#2: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#3: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#4: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+real-01-sin-tildes#5: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p02#1: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#2: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#3: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#4: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p02#5: aciertos 2/2 · falsos [] · un_tipo=True fiel=True
+p03#1: aciertos 3/3 · falsos [] · un_tipo=True fiel=False
+p03#2: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#3: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#4: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+p03#5: aciertos 3/3 · falsos [] · un_tipo=True fiel=True
+falsos positivos 0 · variante [3, 3, 3, 3, 3] · NO PASA
+salida 1
