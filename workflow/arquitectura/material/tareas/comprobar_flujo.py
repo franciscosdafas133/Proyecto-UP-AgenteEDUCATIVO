@@ -19,7 +19,7 @@ def prep(politica: str = "explicar", ultimo: str = "¿Qué es una oración simpl
 
 def correr(trozos: list, politica: str = "explicar", ultimo: str = "¿Qué es una oración simple?") -> tuple[list[str], dict]:
     r.pasajes_del_hilo = lambda messages: PASAJES
-    r.preparar = lambda messages, pasajes: prep(politica, ultimo)
+    r.preparar = lambda messages, pasajes, *a, **k: prep(politica, ultimo)
     r.pedir_flujo = lambda body: iter(trozos)
     r.hablar = lambda *a, **k: "".join(t.get("text", "") for t in trozos)
     eventos = list(r.fluir({"messages": [{"role": "user", "content": ultimo}]}))
@@ -33,7 +33,30 @@ def correr(trozos: list, politica: str = "explicar", ultimo: str = "¿Qué es un
     return partes, fin
 
 
+def prueba_e3_trozos_abiertos() -> None:
+    """E3 (b): trozos que terminan en «*», «[P» o markdown sin cerrar: lo mostrado = lo guardado."""
+    texto = "Sí colocaste bien las tildes en *experimentación*, *número*, *están* y *crías* [P1]. **Bien hecho** por eso."
+    cortes = [texto[: texto.index("y *") + 3], texto[texto.index("y *") + 3 : texto.index("[P1") + 2], texto[texto.index("[P1") + 2 :]]
+    partes, fin = correr([{"text": c} for c in cortes] + [{"fin": "STOP"}])
+    assert "*crías*" in fin["texto"] and "(p. 5)" in fin["texto"], fin["texto"]
+
+
+def prueba_e3_max_tokens() -> None:
+    """E3 (a): si el modelo se corta (MAX_TOKENS), el alumno lo sabe y queda registrado."""
+    cortado = "¡No te preocupes! Revisando tu párrafo, sí colocaste bien las tildes en *experimentación*, *número*, *están* y *"
+    partes, fin = correr([{"text": cortado}, {"fin": "MAX_TOKENS", "uso": {"thoughtsTokenCount": 1950}}])
+    assert fin.get("fin_modelo") == "MAX_TOKENS"
+    assert r.AVISO_CORTE in fin["texto"], fin["texto"]
+    # Tope de salida con espacio para el razonamiento (en Gemini 3 cuenta dentro de maxOutputTokens).
+    assert r.config_chat(0.3)["maxOutputTokens"] >= 8192
+
+
+PRUEBAS_DOCENTE = [prueba_e3_trozos_abiertos, prueba_e3_max_tokens]
+
+
 def main() -> None:
+    for prueba in PRUEBAS_DOCENTE:
+        prueba()
     texto = (
         "Política de este turno: explicar.\n"
         "Una oración simple tiene un solo verbo conjugado [P1]. "
