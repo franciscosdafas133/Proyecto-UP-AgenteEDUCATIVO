@@ -174,6 +174,10 @@ def preparar(raw: dict, tema: str) -> dict | None:
                     and not acentuacion.verificar_palabra(escrita, correccion)[0]):
                     return None
         item["soluciones"] = claves
+        if formato == "sintaxis" and len(claves) == 1 and raw.get("tramos"):
+            if not tramos_validos(raw["tramos"], claves[0], len(texto.split())):
+                return None
+            item["tramos"] = raw["tramos"]
     item["explicacion"] = str(raw.get("explicacion") or "")[:1300]
     sello = json.dumps([tema, formato, normalizar(enunciado), normalizar(texto)], ensure_ascii=False)
     item["id"] = hashlib.sha256(sello.encode()).hexdigest()[:24]
@@ -339,6 +343,64 @@ def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], gene
 TILDE_EVALUADA = {"acentuacion"}
 
 
+def cortes_sintaxis(clave: dict, longitud: int) -> list[int]:
+    cortes = [0]
+    for campo in ("limite", "limite2"):
+        posicion = clave.get(campo, "").split(" ", 1)[0]
+        if posicion.isdecimal():
+            cortes.append(int(posicion))
+    return [*cortes, longitud]
+
+
+def tramos_validos(tramos, clave: dict, longitud: int) -> bool:
+    posiciones = sorted(int(k) for k in clave if k.isdecimal())
+    if not isinstance(tramos, list) or len(tramos) != len(posiciones):
+        return False
+    cortes = cortes_sintaxis(clave, longitud)
+    anterior = -1
+    for posicion, tramo in zip(posiciones, tramos):
+        if not isinstance(tramo, dict) or tramo.get("sigla") != clave[str(posicion)]:
+            return False
+        inicio, fin = tramo.get("inicio"), tramo.get("fin")
+        if type(inicio) is not int or type(fin) is not int or not anterior < inicio <= posicion <= fin < longitud:
+            return False
+        if any(inicio < corte <= fin for corte in cortes):
+            return False
+        anterior = fin
+    return True
+
+
+def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
+    """Devuelve una clave equivalente en las palabras elegidas por el alumno."""
+    posiciones = sorted(int(k) for k in clave if k.isdecimal())
+    longitud = len(item["texto"].split())
+    cortes = cortes_sintaxis(clave, longitud)
+    tramos = item.get("tramos")
+    ajustada = clave.copy()
+    usadas = set()
+    for i, posicion in enumerate(posiciones):
+        campo = str(posicion)
+        sigla = normalizar(clave[campo])
+        if normalizar(respuesta[campo]) == sigla:
+            continue  # Las posiciones originales son exclusivas de su propia sigla.
+        if tramos:
+            inicio, fin = tramos[i]["inicio"], tramos[i]["fin"]
+        else:
+            inicio = max(c for c in cortes if c <= posicion)
+            fin = min(c for c in cortes if c > posicion) - 1
+            if i:
+                inicio = max(inicio, posiciones[i - 1] + 1)
+            if i + 1 < len(posiciones):
+                fin = min(fin, posiciones[i + 1] - 1)
+        # De izquierda a derecha: una misma marca no puntúa en dos construcciones.
+        for palabra in range(inicio, fin + 1):
+            if palabra not in usadas and normalizar(respuesta[str(palabra)]) == sigla:
+                ajustada[str(palabra)] = ajustada.pop(campo)
+                usadas.add(palabra)
+                break
+    return ajustada
+
+
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     formato = item["formato"]
     respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
@@ -348,6 +410,8 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     tolera_tildes = formato in ("texto", "conjunciones", "normativa") and item["tema"] not in TILDE_EVALUADA
     opciones = []
     for clave in item["soluciones"]:
+        if formato == "sintaxis":
+            clave = ubicar_siglas(item, clave, respuesta)
         faltas = []
         mal = []
         aciertos = 0

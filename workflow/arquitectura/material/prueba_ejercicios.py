@@ -28,6 +28,38 @@ class EjerciciosTest(unittest.TestCase):
         self.assertEqual(e.comparar(item, {"limite": "1 P/S", "limite2": "3 S/P", "2": "N"})["fraccion"], 1)
         self.assertLess(e.comparar(item, {"limite": "1 P/S", "2": "N"})["fraccion"], 1)
 
+    def test_sigla_en_cualquier_palabra_del_tramo_documentado(self):
+        clave = {"limite": "5 S/P", "0": "MD", "1": "N", "4": "MI"}
+        crudo = {
+            "formato": "sintaxis", "enunciado": "Analiza el sujeto.",
+            "texto": "El grupo de la tarde volvió.", "soluciones": [clave],
+            "tramos": [{"sigla": "MD", "inicio": 0, "fin": 0}, {"sigla": "N", "inicio": 1, "fin": 1},
+                       {"sigla": "MI", "inicio": 2, "fin": 4}],
+        }
+        item = e.preparar(crudo, "sujeto")
+        self.assertNotIn("tramos", e.publico(item))
+        for palabra in ("2", "3", "4", "5"):
+            respuesta = {"limite": "5 S/P", "0": "MD", "1": "N", palabra: "MI"}
+            resultado = e.comparar(item, respuesta)
+            self.assertEqual(resultado["fraccion"], .75 if palabra == "5" else 1)
+            if palabra != "5":
+                self.assertEqual(resultado["clave"], respuesta)
+                self.assertEqual(resultado["mal"], [])
+        self.assertEqual(item["soluciones"], [clave])
+        crudo["tramos"][-1]["fin"] = 5
+        self.assertIsNone(e.preparar(crudo, "sujeto"))
+
+    def test_sin_tramos_una_marca_cuenta_una_vez_y_respeta_ambos_cortes(self):
+        item = e.preparar({
+            "formato": "sintaxis", "enunciado": "Marca los modificadores.",
+            "texto": "Volvieron ayer los tres pequeños gatos del refugio juntos.",
+            "soluciones": [{"limite": "2 P/S", "limite2": "8 S/P", "2": "MD", "4": "MD"}],
+        }, "sujeto")
+        cortes = {"limite": "2 P/S", "limite2": "8 S/P"}
+        self.assertEqual(e.comparar(item, {**cortes, "3": "MD"})["fraccion"], .75)
+        self.assertEqual(e.comparar(item, {**cortes, "3": "MD", "5": "MD"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {**cortes, "1": "MD", "8": "MD"})["fraccion"], .5)
+
     def test_puntuacion_acepta_signo_opcional_y_detecta_extras(self):
         item = e.preparar({
             "formato": "puntuacion", "enunciado": "Coloca las comas.",
@@ -122,6 +154,35 @@ class EjerciciosTest(unittest.TestCase):
         self.assertIn("4 de 7", armado["aviso"])
         corto = quiz.armar("temas", ["acentuacion"], [], None, lambda: {}, lambda _: banco[:3])
         self.assertFalse(corto["ok"])
+
+    def test_banco_remoto_si_no_hay_carpeta_local(self):
+        import os
+        import tempfile
+        crudo = {"formato": "texto", "enunciado": "Escribe la palabra con tilde.", "texto": "arbol",
+                 "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "árbol"}]}
+        anterior = (os.environ.get("PLUMA_BANCO_QUIZ"), quiz._descargar_banco, dict(quiz._remoto))
+        try:
+            os.environ["PLUMA_BANCO_QUIZ"] = tempfile.mkdtemp()
+            quiz._remoto.update(banco=None, intento=-1e9)
+            quiz._descargar_banco = lambda: {"acentuacion": {"estado": "aprobado", "tema": "acentuacion",
+                                                             "ejercicios": [crudo]}}
+            self.assertEqual(len(quiz.banco_aprobado("acentuacion")), 1)
+            self.assertEqual(quiz.banco_aprobado("coma"), [])
+            # Si la descarga falla, no hay banco (generación en vivo) y no se reintenta en cada pedido.
+            quiz._remoto.update(banco=None, intento=-1e9)
+            llamadas = []
+            quiz._descargar_banco = lambda: llamadas.append(1)
+            self.assertEqual(quiz.banco_aprobado("acentuacion"), [])
+            self.assertEqual(quiz.banco_aprobado("acentuacion"), [])
+            self.assertEqual(len(llamadas), 1)
+        finally:
+            if anterior[0] is None:
+                os.environ.pop("PLUMA_BANCO_QUIZ", None)
+            else:
+                os.environ["PLUMA_BANCO_QUIZ"] = anterior[0]
+            quiz._descargar_banco = anterior[1]
+            quiz._remoto.clear()
+            quiz._remoto.update(anterior[2])
 
     def test_lectura_conserva_las_faltas(self):
         import base64

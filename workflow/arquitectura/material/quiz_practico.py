@@ -6,18 +6,54 @@ from pathlib import Path
 import json
 import os
 import random
+import sys
+import threading
+import time
+import urllib.request
 
 import ejercicios as e
 import revision
 import socratico
 
+# El banco sale de los solucionarios del curso, que no pueden ir al repositorio (es público).
+# En producción se lee de un bucket privado de Supabase; en local, de una carpeta.
+OBJETO_BANCO = "solucionarios/banco-quiz.json"
+REINTENTO_BANCO_S = 300
+_remoto: dict = {"banco": None, "intento": 0.0}
+_candado_remoto = threading.Lock()
+
+
+def _descargar_banco() -> dict | None:
+    url = (os.environ.get("SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or "").strip().rstrip("/")
+    clave = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
+    if not url or not clave:
+        return None
+    objeto = os.environ.get("PLUMA_BANCO_QUIZ_OBJETO", OBJETO_BANCO)
+    req = urllib.request.Request(f"{url}/storage/v1/object/{objeto}",
+                                 headers={"apikey": clave, "Authorization": f"Bearer {clave}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            datos = json.loads(resp.read().decode())
+    except (OSError, ValueError) as exc:  # sin banco, el quiz sigue con la generación en vivo
+        sys.stderr.write(f"banco quiz: no se pudo descargar ({type(exc).__name__})\n")
+        return None
+    temas = datos.get("temas") if isinstance(datos, dict) else None
+    return temas if isinstance(temas, dict) else None
+
+
+def banco_remoto() -> dict:
+    """Bancos por tema desde Supabase. Una descarga por proceso; si falla, se reintenta cada 5 minutos."""
+    with _candado_remoto:
+        if _remoto["banco"] is None and time.monotonic() - _remoto["intento"] >= REINTENTO_BANCO_S:
+            _remoto["intento"] = time.monotonic()
+            _remoto["banco"] = _descargar_banco()
+        return _remoto["banco"] or {}
+
 
 def banco_aprobado(tema: str) -> list[dict]:
     carpeta = Path(os.environ.get("PLUMA_BANCO_QUIZ", str(e.ROOT / "practicas" / e.CURSO["id"] / "quiz")))
     ruta = carpeta / f"{tema}.json"
-    if not ruta.is_file():
-        return []
-    banco = e.objeto(ruta.read_text(encoding="utf-8"))
+    banco = e.objeto(ruta.read_text(encoding="utf-8")) if ruta.is_file() else banco_remoto().get(tema) or {}
     if banco.get("estado") != "aprobado" or banco.get("tema") != tema:
         return []
     return [item for crudo in banco.get("ejercicios", []) if (item := e.preparar(crudo, tema))]
