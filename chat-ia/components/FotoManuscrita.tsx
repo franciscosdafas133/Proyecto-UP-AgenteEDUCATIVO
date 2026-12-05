@@ -77,7 +77,7 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
       <input ref={archivo} type="file" accept={TIPOS_FOTO} hidden
         onChange={(e) => { const file = e.target.files?.[0]; if (file) void leer(file); }} />
       <button type="button" className="practica-btn" disabled={bloqueado}
-        onClick={() => archivo.current?.click()}>{lectura || resultado ? "Cargar otra página" : "Cargar imagen o PDF"}</button>
+        aria-busy={Boolean(ocupado) && !lectura} onClick={() => archivo.current?.click()}>{lectura || resultado ? "Cargar otra página" : "Cargar imagen o PDF"}</button>
     </div>
     {ocupado && <p role="status">{ocupado}</p>}
     {error && <p className="practica-msg aviso" role="alert">{error}</p>}
@@ -87,7 +87,7 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
       </label> : <><h3>Lo que leyó Pluma</h3><p className="practica-cita quiz-texto">{texto}</p></>}
       <div className="practica-acciones">
         <button type="button" className="practica-btn principal" disabled={bloqueado || !texto.trim()}
-          onClick={() => void confirmar(editando)}>{editando ? "Confirmar lectura corregida" : "Sí, es lo que escribí"}</button>
+          aria-busy={Boolean(ocupado)} onClick={() => void confirmar(editando)}>{editando ? "Confirmar lectura corregida" : "Sí, es lo que escribí"}</button>
         {!editando && <button type="button" className="practica-btn" disabled={bloqueado}
           onClick={() => setEditando(true)}>Corregir la lectura</button>}
       </div>

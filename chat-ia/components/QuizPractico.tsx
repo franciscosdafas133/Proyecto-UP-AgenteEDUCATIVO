@@ -50,6 +50,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   const [ahora, setAhora] = useState(() => Date.now());
   const [ocupado, setOcupado] = useState(false);
   const [armando, setArmando] = useState(false);
+  const [boton, setBoton] = useState("");
   const [error, setError] = useState("");
   const [confirmar, setConfirmar] = useState(false);
   const bloqueo = useRef(false);
@@ -61,10 +62,12 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   const actual = preguntas[posicion];
   const restante = Math.max(0, (vista?.finaliza ? vista.finaliza - ahora : vista?.restante) ?? 0);
 
-  async function enviar(cuerpo: Record<string, unknown>) {
+  // `cual` marca el botón que espera la respuesta: solo ese brilla.
+  async function enviar(cuerpo: Record<string, unknown>, cual = String(cuerpo.accion)) {
     if (bloqueo.current) return;
     bloqueo.current = true;
     setOcupado(true);
+    setBoton(cual);
     setArmando(cuerpo.accion === "armar");
     setError("");
     try {
@@ -85,6 +88,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
       bloqueo.current = false;
       setOcupado(false);
       setArmando(false);
+      setBoton("");
     }
   }
 
@@ -124,9 +128,10 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
     void enviar({ accion: "entregar", id: vista.id, respuestas, posicion: vista.posicion, version: vista.version });
   }, [vista, restante, ocupado, respuestas]);
 
-  const responder = (accion: Accion, destino = posicion) => {
-    if (vista) void enviar({ accion, id: vista.id, respuestas, posicion: destino, version: vista.version });
+  const responder = (accion: Accion, destino = posicion, cual: string = accion) => {
+    if (vista) void enviar({ accion, id: vista.id, respuestas, posicion: destino, version: vista.version }, cual);
   };
+  const espera = (cual: string) => ocupado && boton === cual;
   const reloj = [Math.floor(restante / 60_000), Math.floor(restante / 1000) % 60]
     .map((n) => n.toString().padStart(2, "0")).join(":");
 
@@ -158,7 +163,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
             </label>)}
           </fieldset>}
           {modo === "temas" && temas.length > 8 && <p className="practica-sub">Se elegirán ocho de los temas marcados para este intento.</p>}
-          <div className="practica-acciones"><button className="practica-btn principal"
+          <div className="practica-acciones"><button className="practica-btn principal" aria-busy={espera("armar")}
             disabled={ocupado || (modo === "temas" && !temas.length && !pedido)}>
             {ocupado ? "Preparando ejercicios…" : "Preparar quiz"}
           </button></div>
@@ -166,7 +171,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
         </form>
         {!!historial.length && <article className="practica-tarjeta"><h2>Mis quizzes</h2>
           {historial.map((intento) => <button className="quiz-intento" key={intento.id} disabled={ocupado}
-            onClick={() => void enviar({ accion: "abrir", id: intento.id })}>
+            aria-busy={espera(`abrir:${intento.id}`)}
+            onClick={() => void enviar({ accion: "abrir", id: intento.id }, `abrir:${intento.id}`)}>
             {intento.titulo} <span>{intento.terminado ? "Ver resultado" : "Continuar"}</span>
           </button>)}
         </article>}
@@ -175,7 +181,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
         <article className="practica-tarjeta"><h2>Quiz entregado</h2>
           <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
-            onClick={() => responder("entregar")}>{ocupado ? "Corrigiendo…" : "Ver corrección"}</button></div>
+            aria-busy={espera("entregar")} onClick={() => responder("entregar")}>{ocupado ? "Corrigiendo…" : "Ver corrección"}</button></div>
         </article>
       ) : vista.restante === null ? (
         <article className="practica-tarjeta">
@@ -187,12 +193,12 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
             {m} min
           </label>)}</div>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
-            onClick={() => void enviar({ accion: "reloj", id: vista.id, minutos })}>Empezar</button></div>
+            aria-busy={espera("reloj")} onClick={() => void enviar({ accion: "reloj", id: vista.id, minutos })}>Empezar</button></div>
         </article>
       ) : vista.finaliza === null ? (
         <article className="practica-tarjeta"><h2>Quiz en pausa</h2><p>Tiempo restante {reloj}</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
-            onClick={() => void enviar({ accion: "reanudar", id: vista.id })}>Reanudar</button></div>
+            aria-busy={espera("reanudar")} onClick={() => void enviar({ accion: "reanudar", id: vista.id })}>Reanudar</button></div>
         </article>
       ) : actual && (
         <article className="practica-tarjeta">
@@ -211,17 +217,19 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
           {confirmar && <div className="practica-msg info" role="status">
             <p>Al entregar se cerrará el quiz. Puedes volver a tus respuestas antes de confirmar.</p>
             <div className="practica-acciones">
-              <button className="practica-btn principal" disabled={ocupado} onClick={() => responder("entregar")}>Confirmar entrega</button>
+              <button className="practica-btn principal" disabled={ocupado} aria-busy={espera("entregar")}
+                onClick={() => responder("entregar")}>Confirmar entrega</button>
               <button className="practica-btn" disabled={ocupado} onClick={() => setConfirmar(false)}>Seguir respondiendo</button>
             </div>
           </div>}
           {!confirmar && <div className="practica-acciones">
             <button className="practica-btn" disabled={ocupado || !posicion || restante <= 0}
-              onClick={() => responder("guardar", posicion - 1)}>Anterior</button>
+              aria-busy={espera("anterior")} onClick={() => responder("guardar", posicion - 1, "anterior")}>Anterior</button>
             <button className="practica-btn principal" disabled={ocupado || posicion === preguntas.length - 1 || restante <= 0}
-              onClick={() => responder("guardar", posicion + 1)}>Siguiente</button>
-            <button className="practica-btn" disabled={ocupado || restante <= 0} onClick={() => responder("pausar")}>Pausar</button>
-            <button className="practica-btn" disabled={ocupado}
+              aria-busy={espera("siguiente")} onClick={() => responder("guardar", posicion + 1, "siguiente")}>Siguiente</button>
+            <button className="practica-btn" disabled={ocupado || restante <= 0} aria-busy={espera("pausar")}
+              onClick={() => responder("pausar")}>Pausar</button>
+            <button className="practica-btn" disabled={ocupado} aria-busy={espera("entregar")}
               onClick={() => restante <= 0 ? responder("entregar") : setConfirmar(true)}>
               {ocupado && restante <= 0 ? "Corrigiendo…" : "Entregar"}
             </button>
