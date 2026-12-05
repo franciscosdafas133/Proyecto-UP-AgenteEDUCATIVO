@@ -65,6 +65,8 @@ class EjerciciosTest(unittest.TestCase):
                 self.assertTrue(all(formato in e.FORMATOS[tema] for tema in temas))
         self.assertEqual(e.opciones_tema("Quiz de punto y coma, voz pasiva y acentuación"),
                          ["punto-y-coma", "voz-pasiva", "acentuacion"])
+        self.assertEqual(e.opciones_tema("Para mi práctica calificada número 2"), e.PRACTICAS_CALIFICADAS["2"])
+        self.assertEqual(e.opciones_tema("PC1"), e.PRACTICAS_CALIFICADAS["1"])
 
     def test_selecciona_siete_items_sin_repetir_el_intento_anterior(self):
         banco = [e.preparar({

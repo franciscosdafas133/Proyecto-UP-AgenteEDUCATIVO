@@ -5,6 +5,7 @@ describe("entrada desde el chat", () => {
   it.each([
     "Hazme un quiz de puntuación", "Quiero practicar para mi parcial", "Quiz de adjetivos y adverbios",
     "Prepara un simulacro para mi final", "Quiero un cuestionario de voz pasiva",
+    "Quiero practicar para mi práctica calificada 2", "PC1",
   ])("abre el quiz para %s", (p) => expect(pideQuiz(p)).toBe(true));
 
   it.each([

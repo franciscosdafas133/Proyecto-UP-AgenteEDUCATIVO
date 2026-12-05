@@ -18,6 +18,7 @@ if not RUTA_CURSO.is_file():
 CURSO = json.loads(RUTA_CURSO.read_text(encoding="utf-8"))
 TEMAS = {tema["id"]: tema for tema in CURSO["temas"] if tema["id"] != "lecturas"}
 TEMARIOS = json.loads((ROOT / "temarios_quiz.json").read_text(encoding="utf-8"))
+PRACTICAS_CALIFICADAS = TEMARIOS.pop("practicas-calificadas")
 
 SIGLAS = ("N", "NS", "NP", "MD", "MI", "Ap.", "OD", "OI", "C", "PS", "PO",
           "A", "MP", "M.Imp.", "MD (Ap.)", "MI (c.c.)")
@@ -225,6 +226,9 @@ def opciones_tema(pedido: str) -> list[str]:
     limpio = socratico.normalizar(pedido)
     if pedido.strip() in TEMAS:
         return [pedido.strip()]
+    practica = re.search(r"\b(?:pc|practica calificada(?: numero)?)\s*([1-3])\b", limpio)
+    if practica:
+        return PRACTICAS_CALIFICADAS[practica[1]]
     encontrados: list[tuple[int, int, str]] = []
     for id, tema in TEMAS.items():
         for clave in (id, *tema["claves"]):

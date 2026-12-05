@@ -79,6 +79,7 @@ export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
 export function pideQuiz(texto: string): boolean {
   return /\b(hazme|quiero|puedes|dame|arma|genera|prepara|crea|necesito|practicar|practiquemos|simular|hagamos)\b.{0,75}\b(quiz|cuestionario|simulacro|examen|prueba|parcial|final)\b/i.test(texto)
     || /^(quiz|cuestionario|simulacro|examen|prueba)\b/i.test(texto.trim())
+    || /^(?:(?:quiero )?practicar )?(?:para (?:mi |la )?)?(?:pc|pr[aá]ctica calificada(?: n[uú]mero)?)\s*[1-3][.?!]?$/i.test(texto.trim())
     || /^para (?:mi|el) (?:parcial|final)[.?!]?$/i.test(texto.trim());
 }
 

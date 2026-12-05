@@ -59,7 +59,8 @@ def alinear(imagen: bytes) -> list[dict]:
     dato = pluma.pedir({
         "systemInstruction": {"parts": [{"text": PROMPT}]},
         "contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": carga}}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": 8192},
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0,
+                             "maxOutputTokens": 12288, "thinkingConfig": {"thinkingLevel": "minimal"}},
     })
     candidato = dato["candidates"][0]
     if candidato.get("finishReason") != "STOP":
