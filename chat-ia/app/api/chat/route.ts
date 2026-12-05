@@ -4,6 +4,7 @@ import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
+import { trasReemplazo } from "@/lib/reemplazo";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
@@ -221,7 +222,8 @@ async function responderServidor(
         const data = await flujo.fin;
         if (data.fin_modelo && data.fin_modelo !== "STOP") console.error("chat fin del modelo", data.fin_modelo);
         if (!signal.aborted && (data.texto ?? "").trim()) await guardar(data);
-        const extra = (data.texto ?? "").slice(recibido.length);
+        // Tras un reemplazo, lo que ve el alumno es solo lo que sigue al separador.
+        const extra = (data.texto ?? "").slice(trasReemplazo(recibido).length);
         if (extra) controller.enqueue(new TextEncoder().encode(extra));
         controller.close();
       } catch {
