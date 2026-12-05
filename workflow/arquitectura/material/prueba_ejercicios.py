@@ -19,6 +19,15 @@ class EjerciciosTest(unittest.TestCase):
         self.assertEqual(e.comparar(item, {"limite": "2 S/P", "1": "N", "2": "N"})["fraccion"], 1)
         self.assertEqual(e.comparar(item, {"limite": "2 P/S", "1": "N"})["fraccion"], .5)
 
+    def test_predicado_en_dos_tramos(self):
+        item = e.preparar({
+            "formato": "sintaxis", "enunciado": "Distingue el sujeto y el predicado, y señala el núcleo del sujeto.",
+            "texto": "Entraron varios vecinos por la puerta lateral.",
+            "soluciones": [{"limite": "1 P/S", "limite2": "3 S/P", "2": "N"}],
+        }, "sujeto")
+        self.assertEqual(e.comparar(item, {"limite": "1 P/S", "limite2": "3 S/P", "2": "N"})["fraccion"], 1)
+        self.assertLess(e.comparar(item, {"limite": "1 P/S", "2": "N"})["fraccion"], 1)
+
     def test_puntuacion_acepta_signo_opcional_y_detecta_extras(self):
         item = e.preparar({
             "formato": "puntuacion", "enunciado": "Coloca las comas.",

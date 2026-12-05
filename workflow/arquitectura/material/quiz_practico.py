@@ -41,7 +41,8 @@ def planificar(modo: str, temas: list[str]) -> list[dict]:
     elif len(temas) == 2:
         cantidades = [3, 3]
     else:
-        temas = temas[:8]
+        if len(temas) > 8:
+            temas = random.sample(temas, 8)
         cantidades = [8 // len(temas) + (i < 8 % len(temas)) for i in range(len(temas))]
     return [{"titulo": e.TEMAS[tema]["nombre"], "puntos": cantidad, "cantidad": cantidad,
              "formatos": formatos_para(tema), "temas": [tema]} for tema, cantidad in zip(temas, cantidades)]

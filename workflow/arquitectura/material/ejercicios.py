@@ -85,7 +85,9 @@ def campos(item: dict) -> list[dict]:
     palabras = item["texto"].split()
     if formato == "sintaxis":
         limites = [f"{i} {sigla}" for i in range(1, len(palabras)) for sigla in LIMITES]
+        posteriores = [f"{i} S/P" for i in range(1, len(palabras))]
         return [campo("limite", "Límite entre sujeto y predicado", [*limites, "ST/P", "OU – P"]),
+                campo("limite2", "Vuelta al predicado", posteriores),
                 *[campo(str(i), palabra, SIGLAS) for i, palabra in enumerate(palabras)]]
     if formato in ("puntuacion", "proposiciones"):
         opciones = SIGNOS if formato == "puntuacion" else ("(", ")", ")(")
@@ -158,6 +160,18 @@ def preparar(raw: dict, tema: str) -> dict | None:
             if not all(isinstance(v, str) and v.strip() and len(v) <= 800
                        and (not posibles[k] or v in posibles[k]) for k, v in clave.items()):
                 return None
+            if formato == "sintaxis" and "limite2" in clave:
+                inicio = clave["limite"].split()
+                fin = clave["limite2"].split()
+                if len(inicio) != 2 or inicio[1] != "P/S" or int(inicio[0]) >= int(fin[0]):
+                    return None
+            if tema == "acentuacion" and formato == "texto" and list(clave) == ["0"]:
+                escrita, correccion = item["texto"], clave["0"]
+                if (re.fullmatch(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+", escrita)
+                    and acentuacion.solo_difiere_en_tildes(escrita, correccion)
+                    and normalizar(escrita) != normalizar(correccion)
+                    and not acentuacion.verificar_palabra(escrita, correccion)[0]):
+                    return None
         item["soluciones"] = claves
     item["explicacion"] = str(raw.get("explicacion") or "")[:1300]
     sello = json.dumps([tema, formato, normalizar(enunciado), normalizar(texto)], ensure_ascii=False)
@@ -176,8 +190,9 @@ ESQUEMA = """Cada ejercicio usa formato, enunciado, texto (contexto sin respuest
   Solo para elegir homófonas o la consigna «marque con un aspa» del repaso.
 - sintaxis: texto es la oración. Usa un índice de palabra (empieza en cero) por cada sigla
   solicitada en la consigna. Añade "limite": "3 S/P" si hay 3 palabras antes del corte
-  (también P/S, ST/P y OU – P). Usa N para ambos núcleos, evita sujetos discontinuos
-  y consigna solo las funciones que se califican.
+  (también P/S, ST/P y OU – P). Si el predicado se retoma después del sujeto, usa
+  "limite":"3 P/S" y "limite2":"5 S/P". En los demás casos omite limite2.
+  Usa N para ambos núcleos y consigna solo las funciones que se califican.
 - puntuacion y proposiciones: cada clave es la cantidad de palabras antes del signo, empieza en 0.
   En puntuacion coloca solo signos internos (, ; : .); en proposiciones permite "(" , ")" y ")(".
   Los signos opcionales generan una solución alternativa completa.
@@ -259,33 +274,30 @@ def verificado(item: dict, fuentes: list[dict], generar) -> bool:
         pedido = json.dumps({"ejercicio": publico(item), "manual": fuentes}, ensure_ascii=False)
         modelo = objeto(generar(sistema, pedido))
         requisitos = modelo.get("requisitos")
-        return modelo.get("viable") is True and bool(modelo.get("respuesta")) and bool(requisitos)
+        return (modelo.get("viable") is True and isinstance(modelo.get("respuesta"), str)
+                and bool(modelo["respuesta"].strip()) and isinstance(requisitos, list) and bool(requisitos))
     return soluciones_coinciden(item["soluciones"], resolver(item, fuentes, generar))
 
 
 def verificar_lote(items: list[dict], fuentes: list[dict], generar) -> list[dict]:
-    if not items:
-        return []
+    redacciones = [i for i in items if i["formato"] == "redaccion" and verificado(i, fuentes, generar)]
+    cerrados = [i for i in items if i["formato"] != "redaccion"]
+    if not cerrados:
+        return redacciones
     sistema = (
         "Resuelve cada ejercicio solo con el manual. "
         'Devuelve un objeto JSON {"resultados": [{"id": "...", "soluciones": [...]}]}. '
-        "Para redacción usa también respuesta, requisitos y viable en lugar de soluciones. "
-        "Devuelve una respuesta modelo y los requisitos efectivamente satisfechos. "
         "Conserva el id exacto del ejercicio.\n" + ESQUEMA
     )
-    pedido = json.dumps({"ejercicios": [publico(i) for i in items], "manual": fuentes}, ensure_ascii=False)
+    pedido = json.dumps({"ejercicios": [publico(i) for i in cerrados], "manual": fuentes}, ensure_ascii=False)
     datos = lista_json(generar(sistema, pedido), "resultados")
     por_id = {r.get("id"): r for r in datos if isinstance(r, dict) and isinstance(r.get("id"), str)}
-    verificados = []
-    for item in items:
+    verificados = {i["id"] for i in redacciones}
+    for item in cerrados:
         res = por_id.get(item["id"], {})
-        if item["formato"] == "redaccion":
-            valido = res.get("viable") is True and bool(res.get("respuesta")) and bool(res.get("requisitos"))
-        else:
-            valido = soluciones_coinciden(item["soluciones"], res.get("soluciones"))
-        if valido:
-            verificados.append(item)
-    return verificados
+        if soluciones_coinciden(item["soluciones"], res.get("soluciones")):
+            verificados.add(item["id"])
+    return [i for i in items if i["id"] in verificados]
 
 
 def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], generar, ejemplos=None,
@@ -345,6 +357,8 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
                 mal.append(id)
         if formato != "sintaxis":
             mal.extend(id for id, texto in respuesta.items() if texto and id not in clave)
+        elif respuesta["limite2"] and "limite2" not in clave:
+            mal.append("limite2")
         puntaje = max(0.0, (aciertos - sum(id not in clave for id in mal)) / len(clave))
         resultado = {"fraccion": max(0.0, puntaje - min(0.50, len(faltas) * 0.25)), "mal": mal,
                      "faltas": faltas, "clave": clave, "explicacion": item["explicacion"]}

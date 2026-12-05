@@ -60,7 +60,10 @@ export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz)
   return Object.fromEntries(estado.vistas.map((item) => [
     item.id,
     Object.fromEntries(item.campos.map((campo) => {
-      const texto = recibidas[item.id]?.[campo.id]?.trim() ?? "";
+      const valores = recibidas[item.id] ?? {};
+      const texto = valores[campo.id]?.trim() ?? "";
+      if (campo.id === "limite2" && (!valores.limite?.endsWith(" P/S")
+        || Number(texto.split(" ")[0]) <= Number(valores.limite.split(" ")[0]))) return [campo.id, ""];
       return [campo.id, campo.opciones.length && !campo.opciones.includes(texto) ? "" : texto];
     })),
   ]));
@@ -75,7 +78,8 @@ export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
 
 export function pideQuiz(texto: string): boolean {
   return /\b(hazme|quiero|puedes|dame|arma|genera|prepara|crea|necesito|practicar|practiquemos|simular|hagamos)\b.{0,75}\b(quiz|cuestionario|simulacro|examen|prueba|parcial|final)\b/i.test(texto)
-    || /^(quiz|cuestionario|simulacro|examen|prueba)\b/i.test(texto.trim());
+    || /^(quiz|cuestionario|simulacro|examen|prueba)\b/i.test(texto.trim())
+    || /^para (?:mi|el) (?:parcial|final)[.?!]?$/i.test(texto.trim());
 }
 
 export function pideFoto(texto: string): boolean {

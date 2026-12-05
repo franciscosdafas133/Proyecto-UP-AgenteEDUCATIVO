@@ -35,6 +35,9 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
   if (item.formato === "sintaxis") {
     return <>
       <label className="quiz-campo">Límite entre sujeto y predicado {selector("limite")}</label>
+      {valores.limite?.endsWith(" P/S") && <label className="quiz-campo">Vuelta al predicado (si corresponde)
+        {selector("limite2")}
+      </label>}
       <div className="quiz-palabras">
         {palabras.map((palabra, i) => <label key={i}>{palabra}
           {selector(String(i), `Sigla de ${palabra}, palabra ${i + 1}`, !valores.limite)}</label>)}

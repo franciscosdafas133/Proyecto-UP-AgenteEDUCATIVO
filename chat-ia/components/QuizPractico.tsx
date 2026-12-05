@@ -119,6 +119,7 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
               {tema.nombre}
             </label>)}
           </fieldset>}
+          {modo === "temas" && temas.length > 8 && <p className="practica-sub">Se elegirán ocho de los temas marcados para este intento.</p>}
           <div className="practica-acciones"><button className="practica-btn principal"
             disabled={ocupado || (modo === "temas" && !temas.length && !pedido)}>
             {ocupado ? "Preparando ejercicios…" : "Preparar quiz"}

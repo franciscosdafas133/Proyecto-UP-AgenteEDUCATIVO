@@ -699,7 +699,7 @@ REVISION_CAIDA = (
 
 
 def generar_revision(sistema: str, usuario: str) -> str:
-    return generar(token(), sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
+    return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
 
 
 def iniciar_revision(messages: list[dict], previo) -> dict | None:
