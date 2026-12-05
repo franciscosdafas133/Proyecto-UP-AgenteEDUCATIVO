@@ -32,6 +32,8 @@ const resultado = z.object({
 export const armado = z.object({
   ok: z.literal(true), secciones, tiempos: z.array(z.number().int().positive()).length(3),
   vistas: z.array(item.extend({ campos: z.array(campo) })),
+  // El quiz salió con menos preguntas de las pedidas (generación en vivo incompleta).
+  aviso: z.string().max(300).optional(),
 });
 export const corregido = z.object({ ok: z.literal(true), resultados: z.array(resultado) });
 export const estadoQuiz = armado.omit({ ok: true }).extend({
@@ -45,8 +47,8 @@ export type ItemQuiz = z.infer<typeof armado>["vistas"][number];
 export type RespuestasQuiz = z.infer<typeof respuestas>;
 
 export function vistaQuiz(id: string, titulo: string, version: number, estado: EstadoQuiz) {
-  const { vistas, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado } = estado;
-  return { id, titulo, version, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado,
+  const { vistas, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado, aviso } = estado;
+  return { id, titulo, version, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado, aviso,
     secciones: estado.secciones.map((s) => ({
       titulo: s.titulo,
       puntos: s.puntos,
@@ -106,6 +108,6 @@ export function pideQuiz(texto: string): boolean {
 }
 
 export function pideFoto(texto: string): boolean {
-  return /\b(?:foto|imagen|jpe?g|pdf|a mano|manuscrit[oa])\b/i.test(texto)
+  return /\b(?:foto|imagen|jpe?g|png|pdf|a mano|manuscrit[oa])\b/i.test(texto)
     && /\b(?:revis[ae]\w*|sub[ei]\w*|carg[ae]\w*|adjunt[ae]\w*|tengo|corrig[ea]\w*)\b/i.test(texto);
 }

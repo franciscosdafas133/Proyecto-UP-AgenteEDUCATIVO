@@ -103,17 +103,31 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar, corpus, b
                 return True
         return False
 
+    incompleto = False
     if tareas:
         with ThreadPoolExecutor(max_workers=min(4, len(tareas))) as pool:
             futuros = [pool.submit(completar, *t) for t in tareas]
-            if not all([f.result() for f in futuros]):
-                return {"ok": False, "error": "No encontré suficientes ejercicios comprobados para este quiz. Intenta con otro tema."}
+            incompleto = not all([f.result() for f in futuros])
+    pedidas = sum(regla["cantidad"] for regla in plan)
+    secciones = [s for s in secciones if s["items"]]
+    obtenidas = sum(len(s["items"]) for s in secciones)
+    # Si la generación en vivo no completa el quiz, se entrega con lo comprobado, desde la mitad.
+    if obtenidas * 2 < pedidas:
+        return {"ok": False, "error": "No logré comprobar suficientes ejercicios para este quiz. "
+                                      "Vuelve a intentarlo en un momento o elige otro tema."}
+    if incompleto and modo not in e.TEMARIOS:
+        for seccion in secciones:
+            seccion["puntos"] = len(seccion["items"])
     ids = [i["id"] for s in secciones for i in s["items"]]
     if len(set(ids)) != len(ids):
         return {"ok": False, "error": "No encontré suficientes ejercicios distintos. Vuelve a intentar."}
     redacciones = sum(i["formato"] == "redaccion" for s in secciones for i in s["items"])
-    return {"ok": True, "secciones": secciones, "tiempos": tiempos(modo, len(ids), redacciones),
-            "vistas": [e.publico(i) for s in secciones for i in s["items"]]}
+    armado = {"ok": True, "secciones": secciones, "tiempos": tiempos(modo, len(ids), redacciones),
+              "vistas": [e.publico(i) for s in secciones for i in s["items"]]}
+    if obtenidas < pedidas:
+        armado["aviso"] = (f"Este quiz tiene {obtenidas} de {pedidas} preguntas: no logré comprobar más "
+                           "ejercicios a tiempo. Todas las que ves están comprobadas.")
+    return armado
 
 
 def corregir_redaccion(item, texto, fuentes, generar):

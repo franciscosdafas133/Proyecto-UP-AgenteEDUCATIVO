@@ -26,3 +26,16 @@
 .quiz-texto { white-space: pre-wrap; }
 .quiz-nuevo { width: fit-content; }
 .quiz-foto { display: grid; gap: .65rem; }
+.quiz-preparando { display: grid; gap: .4rem; margin-top: 1rem; }
+.quiz-preparando p { margin: 0; }
+.quiz-preparando small { color: var(--pluma-muted); font-variant-numeric: tabular-nums; }
+.quiz-preparando-barra { position: relative; height: .3rem; overflow: hidden; border-radius: 999px; background: var(--pluma-line); }
+.quiz-preparando-barra span {
+  position: absolute; inset-block: 0; width: 35%;
+  border-radius: inherit; background: var(--pluma-accent);
+  animation: quiz-preparando 1.4s ease-in-out infinite;
+}
+@keyframes quiz-preparando { from { left: -35%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .quiz-preparando-barra span { animation: none; left: 0; width: 100%; opacity: .5; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { TIPOS_FOTO } from "@/lib/preparar-foto";
 import { ClipIcon, SendIcon, StopIcon } from "./icons";
 
 interface Props {
@@ -35,14 +36,14 @@ export default function Composer({ onSend, onStop, isStreaming, visible, onAdjun
   return (
     <div className="pluma-composer">
       <div className="pluma-composer-field">
-        <input ref={archivo} type="file" accept="image/jpeg,application/pdf,.jpg,.jpeg,.pdf" hidden
+        <input ref={archivo} type="file" accept={TIPOS_FOTO} hidden
           onChange={(e) => {
             const elegido = e.target.files?.[0];
             e.target.value = "";
             if (elegido) onAdjuntar(elegido);
           }} />
         <button type="button" onClick={() => archivo.current?.click()} className="pluma-adjuntar"
-          title="Revisar un texto escrito a mano (JPEG o PDF de una página)"
+          title="Revisar un texto escrito a mano (JPEG, PNG o PDF de una página)"
           aria-label="Adjuntar foto o PDF de un texto a mano">
           <ClipIcon className="h-5 w-5" />
         </button>

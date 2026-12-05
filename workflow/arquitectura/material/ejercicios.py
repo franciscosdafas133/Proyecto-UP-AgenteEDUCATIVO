@@ -194,7 +194,9 @@ ESQUEMA = """Cada ejercicio usa formato, enunciado, texto (contexto sin respuest
   (también P/S, ST/P y OU – P). Si el predicado se retoma después del sujeto, usa
   "limite":"3 P/S" y "limite2":"5 S/P". En los demás casos omite limite2.
   Usa N para ambos núcleos y consigna solo las funciones que se califican.
-- puntuacion y proposiciones: cada clave es la cantidad de palabras antes del signo, empieza en 0.
+- puntuacion y proposiciones: cada clave es la cantidad de palabras que hay antes del signo. Cuenta
+  las palabras desde 1: "3" pone el signo después de la tercera palabra y "0", antes de la primera.
+  En «Si llueve mañana, iremos» la coma va en "3".
   En puntuacion coloca solo signos internos (, ; : .); en proposiciones permite "(" , ")" y ")(".
   Los signos opcionales generan una solución alternativa completa.
 - adjetivos y adverbios: cada clave es el índice de la palabra que modifica y el valor es el índice
