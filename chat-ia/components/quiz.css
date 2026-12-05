@@ -39,3 +39,12 @@
 @media (prefers-reduced-motion: reduce) {
   .quiz-preparando-barra span { animation: none; left: 0; width: 100%; opacity: .5; }
 }
+.quiz-marcar { display: flex; flex-wrap: wrap; gap: .4rem; }
+.quiz-marcar button {
+  padding: .3rem .55rem; border-radius: .5rem; cursor: pointer;
+  background: var(--pluma-bg); color: var(--pluma-ink); border: 1px solid var(--pluma-line);
+}
+.quiz-marcar button.marcada {
+  background: var(--pluma-accent); border-color: var(--pluma-accent); color: #fff; font-weight: 600;
+}
+.quiz-marcar button:focus-visible { outline: 2px solid var(--pluma-accent); outline-offset: 2px; }

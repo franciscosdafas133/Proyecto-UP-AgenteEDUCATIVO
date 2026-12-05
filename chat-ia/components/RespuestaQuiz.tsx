@@ -52,6 +52,17 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
       </span>)}
     </div>;
   }
+  if (item.formato === "marcar") {
+    // Valor «x» = marcada; vacío = sin marcar. Es la clave que guarda el banco.
+    return <div className="quiz-marcar" role="group" aria-label={item.enunciado}>
+      {palabras.map((palabra, i) => {
+        const marcada = valores[String(i)] === "x";
+        return <button type="button" key={i} aria-pressed={marcada} disabled={ocupado}
+          className={marcada ? "marcada" : undefined}
+          onClick={() => elegir(String(i), marcada ? "" : "x")}>{palabra}</button>;
+      })}
+    </div>;
+  }
   if (item.formato === "adjetivos" || item.formato === "adverbios") {
     return <>
       <p className="practica-cita">{item.texto}</p>

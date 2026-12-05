@@ -11,13 +11,12 @@ import "./quiz.css";
 
 type Pasado = { id: string; titulo: string; terminado: boolean };
 
-// Pasos reales de armar(): si falta el banco, el servidor genera ejercicios y los vuelve a resolver
-// para comprobar la clave. El servidor no informa el avance, así que el texto sigue al tiempo.
+// armar() solo elige del banco de los solucionarios; tarda unos segundos (más si el servidor recién arranca
+// y descarga el banco). El servidor no informa el avance, así que el texto sigue al tiempo.
 const PASOS_ARMADO: [number, string][] = [
-  [0, "Buscando el material de los temas elegidos…"],
-  [6, "Creando ejercicios nuevos con el manual…"],
-  [25, "Comprobando que la respuesta de cada ejercicio sea correcta…"],
-  [60, "Sigue comprobando. Cuando un tema no tiene ejercicios listos de antemano, puede tardar hasta dos minutos."],
+  [0, "Eligiendo ejercicios del banco del curso…"],
+  [8, "Cargando el banco de ejercicios…"],
+  [30, "Está tardando más de lo normal. Si no carga, vuelve a intentarlo en un momento."],
 ];
 
 function PreparandoQuiz() {
@@ -253,10 +252,26 @@ function Resultados({ vista, onOtro }: { vista: VistaQuiz; onOtro: () => void })
       const etiqueta = (id: string) => item.campos.find((c) => c.id === id)?.etiqueta ?? id;
       const respuesta = (id: string, valor: string) => id === "limite" || item.campos.find((c) => c.id === id)?.opciones.length
         ? etiquetaOpcion(item, valor) : valor;
-      return <article className="practica-tarjeta" key={resultado.id}>
+      const cabecera = <>
         <p className="practica-fase">{temaPorId(resultado.tema)?.nombre} · {numero.format(resultado.puntos)} / {numero.format(resultado.maximo)}</p>
         <h2>{item.enunciado}</h2>
         {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
+      </>;
+      if (item.formato === "marcar") {
+        const clave = new Set(Object.keys(resultado.clave ?? {}));
+        const sobran = resultado.mal.filter((id) => !clave.has(id));
+        const faltan = resultado.mal.filter((id) => clave.has(id));
+        const lista = (ids: string[]) => ids.map(etiqueta).join(", ");
+        return <article className="practica-tarjeta" key={resultado.id}>
+          {cabecera}
+          {faltan.length > 0 && <p>Faltó marcar: {lista(faltan)}</p>}
+          {sobran.length > 0 && <p>Marcaste de más: {lista(sobran)}</p>}
+          <div><h3>Respuesta correcta</h3><p>{lista([...clave])}</p></div>
+          {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
+        </article>;
+      }
+      return <article className="practica-tarjeta" key={resultado.id}>
+        {cabecera}
         {resultado.mal.length > 0 && <ul>{resultado.mal.map((id) => <li key={id}>
           {etiqueta(id)} · {respuesta(id, vista.respuestas[item.id]?.[id] ?? "") || "Sin respuesta"}
         </li>)}</ul>}

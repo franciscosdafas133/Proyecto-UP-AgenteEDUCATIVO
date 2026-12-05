@@ -184,6 +184,68 @@ class EjerciciosTest(unittest.TestCase):
             quiz._remoto.clear()
             quiz._remoto.update(anterior[2])
 
+    def test_marcar_palabras_resta_las_marcadas_de_mas(self):
+        item = e.preparar({"formato": "marcar", "enunciado": "Marque los adjetivos de la oración.",
+                           "texto": "Las terribles palabras de la mente criminal.",
+                           "soluciones": [{"1": "x", "6": "x"}]}, "adjetivo")
+        self.assertEqual(e.publico(item)["campos"][1], {"id": "1", "etiqueta": "terribles", "opciones": ["x"]})
+        self.assertEqual(e.comparar(item, {"1": "x", "6": "x"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"1": "x"})["fraccion"], .5)
+        self.assertEqual(e.comparar(item, {"1": "x", "6": "x", "2": "x"})["fraccion"], .5)
+        self.assertEqual(e.comparar(item, {"1": "x", "6": "x"})["revisar"], [])
+
+    def test_plural_dentro_de_la_oracion_sin_modelo(self):
+        item = e.preparar({"formato": "texto", "revision": "contiene", "enunciado": "Redacte una oración con el plural de «bisturí».",
+                           "texto": "bisturí", "campos": [{"etiqueta": "Tu oración"}],
+                           "soluciones": [{"0": "bisturíes"}, {"0": "bisturís"}]}, "sustantivo")
+        self.assertEqual(e.comparar(item, {"0": "El cirujano limpió los bisturís con cuidado."})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"0": "Los Bisturíes estaban listos."})["fraccion"], 1)
+        mal = e.comparar(item, {"0": "Los bisturiés estaban listos."})
+        self.assertEqual(mal["fraccion"], 0)
+        self.assertEqual(mal["revisar"], [])  # lo evaluado es la forma: no se consulta al modelo
+
+    def test_lista_en_otro_orden_sin_modelo(self):
+        item = e.preparar({"formato": "texto", "enunciado": "Escriba los sustantivos que solo se usan en plural.",
+                           "texto": "Compraron víveres para las nupcias.", "campos": [{"etiqueta": "Sustantivos"}],
+                           "soluciones": [{"0": "víveres, nupcias"}]}, "sustantivo")
+        self.assertEqual(e.comparar(item, {"0": "nupcias y víveres"})["fraccion"], 1)
+
+    def test_respuesta_abierta_va_al_modelo_una_sola_vez(self):
+        item = e.preparar({"formato": "texto", "enunciado": "Clasifique la locución.", "texto": "no obstante",
+                           "campos": [{"etiqueta": "Clasificación"}], "soluciones": [{"0": "conjuntiva"}]}, "oracion")
+        otro = e.preparar({"formato": "texto", "enunciado": "Clasifique la locución.", "texto": "a ciegas",
+                           "campos": [{"etiqueta": "Clasificación"}], "soluciones": [{"0": "adverbial"}]}, "oracion")
+        self.assertEqual(e.comparar(item, {"0": "locución conjuntiva"})["revisar"], ["0"])
+        llamadas = []
+        def generar(sistema, pedido):
+            casos = json.loads(pedido)["casos"]
+            llamadas.append(len(casos))
+            return json.dumps({"casos": [{"id": c["id"], "correcta": c["respuesta"].endswith("conjuntiva"),
+                                          "motivo": "Es la misma clase."} for c in casos]})
+        secciones = [{"titulo": "Oración", "puntos": 2, "items": [item, otro]}]
+        resultados = quiz.corregir(secciones, {item["id"]: {"0": "locución conjuntiva"},
+                                               otro["id"]: {"0": "sustantiva"}}, generar, lambda: {})
+        self.assertEqual(llamadas, [2])
+        self.assertEqual([r["puntos"] for r in resultados], [1, 0])
+        self.assertIn("también es válida", resultados[0]["explicacion"])
+        self.assertNotIn("revisar", resultados[0])
+        # Si el modelo falla, queda la corrección por clave.
+        fallida = quiz.corregir(secciones, {item["id"]: {"0": "locución conjuntiva"}}, lambda *a: 1 / 0, lambda: {})
+        self.assertEqual(fallida[0]["puntos"], 0)
+
+    def test_ortografia_evaluada_no_va_al_modelo(self):
+        item = e.preparar({"formato": "texto", "enunciado": "Complete con b o v.", "texto": "a___undante",
+                           "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "abundante"}]}, "letras")
+        self.assertEqual(e.comparar(item, {"0": "avundante"})["revisar"], [])
+        self.assertEqual(e.comparar(item, {"0": "copioso"})["revisar"], ["0"])
+
+    def test_el_quiz_no_genera_ejercicios(self):
+        def no_llamar(*_):
+            self.fail("El quiz no debe generar ejercicios")
+        vacio = quiz.armar("temas", ["correo"], [], no_llamar, no_llamar, lambda _: [])
+        self.assertFalse(vacio["ok"])
+        self.assertIn("banco del curso", vacio["error"])
+
     def test_lectura_conserva_las_faltas(self):
         import base64
         original = "El arbol crece cerca del rio.\nUn fragmento [ilegible]."

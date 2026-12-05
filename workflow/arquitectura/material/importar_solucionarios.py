@@ -204,7 +204,14 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
     formato = crudo.get("formato")
     enunciado = str(crudo.get("enunciado") or "").strip()
     base = {"formato": formato, "enunciado": enunciado, "explicacion": crudo.get("explicacion") or ""}
+    if formato == "marcar":
+        texto = str(crudo.get("texto") or "")
+        marcadas = crudo.get("marcadas") or []
+        if not marcadas:
+            raise Problema("no hay palabras marcadas")
+        return {**base, "texto": texto, "soluciones": [{str(i): e.MARCA for i in marcadas}]}, [texto], []
     if formato == "texto":
+        base["revision"] = crudo.get("revision") or "abierta"
         respuestas = crudo.get("respuestas")
         if not isinstance(respuestas, list) or not respuestas:
             raise Problema("faltan respuestas")
@@ -292,6 +299,7 @@ class Fuente:
         alumno = re.sub(r"⟦c:(.*?)⟧", "", alumno, flags=re.S)
         alumno = sin_silabas(MARCA.sub(r"\1", alumno))
         self.lineas = plano.splitlines()
+        self.crudas = texto.splitlines()
         self.palabras = palabras(plano)
         self.palabras_alumno = palabras(alumno)
         self.tildes = con_tildes(plano)
@@ -325,6 +333,74 @@ def fiel(crudo: dict, convertido: dict, oraciones: list[str], respuestas: list[s
     if convertido["formato"] == "puntuacion" and not any(fuente.puntuada(convertido["texto"], c) for c in convertido["soluciones"]):
         faltas.append("los signos no coinciden con el Word")
     return faltas
+
+
+# ---------- ejercicios que se adaptan a lo que el solucionario sí responde ----------
+
+CONSIGNA_MARCAR = {
+    "adjetivos": "Marque los adjetivos calificativos, numerales y gentilicios de la oración.",
+    "adverbios": "Marque los adverbios de la oración.",
+}
+
+
+def marcadas_en_word(oracion: str, fuente: "Fuente") -> tuple[str, list[int]] | None:
+    """Busca la oración en el Word y devuelve sus palabras resaltadas (⟦h:…⟧), por posición."""
+    buscada = palabras(oracion)
+    for linea in fuente.crudas:
+        if palabras(MARCA.sub(r"\1", linea)) != buscada:
+            continue
+        # Cada palabra resaltada lleva un aviso pegado; después se quitan las demás marcas.
+        avisada = re.sub(r"⟦h:(.*?)⟧", lambda m: " ".join("\x01" + p for p in m.group(1).split()), linea)
+        tokens = MARCA.sub(r"\1", avisada).split()
+        marcadas = [i for i, t in enumerate(tokens) if "\x01" in t]
+        texto = " ".join(t.replace("\x01", "") for t in tokens)
+        return (texto, marcadas) if marcadas else None
+    return None
+
+
+def formas_en_modelo(palabra: str, modelo: str) -> list[str]:
+    """Formas de la palabra pedida dentro de la oración del solucionario (álbum → álbumes; bisturíes/bisturís)."""
+    raiz = palabras(palabra)[:4]
+    formas = []
+    for token in re.findall(r"[\wáéíóúüñÁÉÍÓÚÜÑ/]+", modelo):
+        for forma in token.split("/"):
+            # El plural nunca es más corto que el singular: evita tomar «para» como plural de «paraguas».
+            if (forma and palabras(forma)[:4] == raiz and len(palabras(forma)) >= len(palabras(palabra))
+                    and forma not in formas):
+                formas.append(forma)
+    return formas
+
+
+def adaptar(crudo: dict, fuente: "Fuente") -> dict | None:
+    formato = crudo.get("formato")
+    if formato in CONSIGNA_MARCAR and crudo.get("marcado"):
+        oracion = re.sub(r"\[→[^\]]*\]", "", str(crudo["marcado"]))
+        hallado = marcadas_en_word(oracion, fuente)
+        if hallado:
+            texto, marcadas = hallado
+            return {"formato": "marcar", "enunciado": CONSIGNA_MARCAR[formato], "texto": texto, "marcadas": marcadas}
+    if formato != "redaccion" or not crudo.get("respuesta_modelo"):
+        return None
+    consigna = str(crudo.get("consigna") or "")
+    requisitos = [str(r).strip() for r in crudo.get("requisitos") or []]
+    modelo = str(crudo["respuesta_modelo"]).strip()
+    explicacion = f"Oración del solucionario: {modelo}"
+    if "plural" in consigna.casefold() and len(requisitos) == 1:
+        formas = formas_en_modelo(requisitos[0], modelo)
+        if formas:
+            # Se evalúa el plural: basta con que la oración del alumno lo contenga.
+            return {"formato": "texto", "revision": "contiene", "texto": requisitos[0],
+                    "enunciado": f"Redacte una oración simple con el plural de «{requisitos[0]}».",
+                    "respuestas": [{"pregunta": "Tu oración", "correcta": formas[0], "tambien_valen": formas[1:]}],
+                    "explicacion": explicacion}
+    if "grado" in consigna.casefold() and len(requisitos) == 2:
+        # Hay varias formas válidas (bellísimo, muy bello…): si no coincide, decide el modelo.
+        adjetivo, grado = requisitos
+        return {"formato": "texto", "revision": "abierta", "texto": "",
+                "enunciado": f"Redacte una oración simple con el adjetivo «{adjetivo}» en grado {grado}.",
+                "respuestas": [{"pregunta": "Tu oración", "correcta": modelo, "tambien_valen": []}],
+                "explicacion": explicacion}
+    return None
 
 
 # ---------- principal ----------
@@ -385,6 +461,9 @@ def main() -> int:
                 cuenta["tema no válido"] += 1
                 problemas[ruta.stem].append(f"{lugar}: tema no válido «{tema}»")
                 continue
+            adaptado = adaptar(crudo, fuente) if fuente else None
+            if adaptado:
+                crudo = {**adaptado, "tema": tema, "fuente": crudo.get("fuente")}
             if crudo.get("dudoso"):
                 cuenta["dudoso"] += 1
                 problemas[ruta.stem].append(f"{lugar}: dudoso. {str(crudo.get('nota') or '')[:200]}")
