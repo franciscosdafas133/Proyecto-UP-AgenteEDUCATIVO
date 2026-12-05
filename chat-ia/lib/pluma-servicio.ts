@@ -9,6 +9,8 @@ export type FinFlujo = {
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
+  // finishReason de Gemini cuando no es STOP (p. ej. MAX_TOKENS): la respuesta se cortó.
+  fin_modelo?: string;
 };
 
 type EventoFlujo = { tipo: "trozo"; texto?: string } | FinFlujo | { tipo: "error" };
@@ -93,10 +95,10 @@ function arrancar(): Promise<string> {
 export async function asegurarServidor(): Promise<string> {
   if (s.hijo && s.hijo.exitCode === null && s.base) return s.base;
   if (!s.arrancando) {
-    const pendiente = arrancar();
-    s.arrancando = pendiente.finally(() => {
+    const pendiente = arrancar().finally(() => {
       if (s.arrancando === pendiente) s.arrancando = null;
     });
+    s.arrancando = pendiente;
   }
   return s.arrancando;
 }

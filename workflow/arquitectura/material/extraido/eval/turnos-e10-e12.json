@@ -1,0 +1,185 @@
+{
+  "pasa": true,
+  "filas": [
+    {
+      "caso": "E10 con falta",
+      "vez": 1,
+      "nota": true,
+      "senala": true,
+      "ok": true,
+      "texto": "¡Excelente! Has conjugado el verbo a la perfección: «entretuvimos» es la forma correcta en pretérito indefinido. \n\nSolo un detalle con la acentuación: recuerda que **último** y **capítulo** llevan tilde por ser palabras esdrújulas (las cuales siempre se tildan).\n\n¿Te gustaría que probemos con otro ejercicio para seguir practicando?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 sin falta",
+      "vez": 1,
+      "nota": false,
+      "ok": true,
+      "texto": "¡Excelente! Has conjugado correctamente el verbo: «nosotros nos **entretuvimos**» (siguiendo el modelo de «tuvimos») (p. 46). Además, completaste de forma muy natural con «el **último** capítulo». \n\n¡Has superado con éxito este reto de nivel 3! ¿Te gustaría que probemos con otro ejercicio de normativa o prefieres revisar algún tema específico del manual?\n\nFuente: material del curso (p. 46)."
+    },
+    {
+      "caso": "E12 gracias",
+      "vez": 1,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Estoy aquí para ayudarte en lo que necesites. ¿Tienes alguna duda sobre los temas de tu curso de lenguaje o te gustaría revisar algún tema en particular?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 hola, ¿cómo estás?",
+      "vez": 1,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡Hola! Estoy muy bien, gracias por preguntar. Estoy aquí listo para acompañarte en tu aprendizaje de Lenguaje, ¿en qué te puedo ayudar hoy con el curso?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias tras concepto",
+      "vez": 1,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Me alegra mucho haberte ayudado. Si tienes alguna otra duda sobre el curso o quieres practicar algún tema, aquí estaré para apoyarte. ¡Muchos éxitos!\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 con falta",
+      "vez": 2,
+      "nota": true,
+      "senala": true,
+      "ok": true,
+      "texto": "¡Excelente! Conjugaste de forma impecable el verbo «entretener» en pretérito indefinido como **«entretuvimos»**. ¡Muy bien hecho!\n\nSolo un detalle con la acentuación: recuerda que **«último»** y **«capítulo»** llevan tilde por ser palabras esdrújulas, las cuales siempre se tildan.\n\n¿Te gustaría que pasemos a un reto de nivel superior o prefieres practicar otro tema?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 sin falta",
+      "vez": 2,
+      "nota": false,
+      "ok": true,
+      "texto": "¡Excelente! Has conjugado correctamente el verbo: «nosotros nos **entretuvimos**» (siguiendo el modelo de *tuvimos*). Además, completaste muy bien el sentido de la oración con «el **último** capítulo». \n\n¡Has superado con éxito este reto de nivel 3! ¿Te gustaría que probemos con otro ejercicio de normativa o prefieres revisar algún tema específico del manual?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias",
+      "vez": 2,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Estoy aquí para ayudarte en lo que necesites con tu curso de Lenguaje. ¿Tienes alguna duda o te gustaría revisar algún tema hoy?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 hola, ¿cómo estás?",
+      "vez": 2,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡Hola! Estoy muy bien, gracias por preguntar. ¿En qué te puedo ayudar hoy con tus temas de lenguaje o redacción de la universidad?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias tras concepto",
+      "vez": 2,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Me alegra mucho haberte ayudado. Estoy aquí para lo que necesites, así que no dudes en consultarme si tienes más preguntas sobre el curso. ¡Muchos éxitos!\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 con falta",
+      "vez": 3,
+      "nota": true,
+      "senala": true,
+      "ok": true,
+      "texto": "¡Excelente! Conjugaste de manera perfecta el verbo: **«entretuvimos»** es la forma correcta en pretérito indefinido. \n\nSolo un detalle con la acentuación de las otras palabras: recuerda que **«último»** y **«capítulo»** llevan tilde por ser palabras esdrújulas, las cuales siempre se tildan.\n\n¿Te gustaría que probemos con otro reto de normativa o prefieres revisar algún tema específico?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 sin falta",
+      "vez": 3,
+      "nota": false,
+      "ok": true,
+      "texto": "¡Excelente! Has conjugado correctamente el verbo: «nosotros nos **entretuvimos**» (siguiendo el modelo de *tuvimos*). Además, completaste muy bien el sentido de la oración con «el **último** capítulo». \n\n¡Has superado con éxito este reto de nivel 3! ¿Te gustaría que probemos con otro ejercicio de normativa o prefieres revisar algún tema específico del manual?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias",
+      "vez": 3,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Estoy aquí para acompañarte en tu camino de aprendizaje de la escritura académica. ¿En qué te puedo ayudar hoy con tus temas del curso?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 hola, ¿cómo estás?",
+      "vez": 3,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡Hola! Estoy muy bien, muchas gracias por preguntar. Qué alegría saludarte. Estoy aquí listo para acompañarte y ayudarte con cualquier duda o tema de lenguaje que quieras revisar hoy, ¿en qué te puedo colaborar?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias tras concepto",
+      "vez": 3,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Me alegra mucho haberte ayudado. Si tienes alguna otra duda sobre los temas del curso o quieres practicar un poco más, aquí estaré para apoyarte.\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 con falta",
+      "vez": 4,
+      "nota": true,
+      "senala": true,
+      "ok": true,
+      "texto": "¡Excelente! Conjugaste de forma perfecta el verbo: **«entretuvimos»** es la forma correcta en pretérito indefinido. \n\nSolo un pequeño detalle con la acentuación de las otras palabras: recuerda que **«último»** y **«capítulo»** llevan tilde por ser palabras esdrújulas, las cuales siempre se tildan.\n\n¿Te gustaría que probemos con otro reto de normativa o prefieres revisar algún tema específico?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 sin falta",
+      "vez": 4,
+      "nota": false,
+      "ok": true,
+      "texto": "¡Excelente! Has conjugado el verbo a la perfección: «Nosotros nos **entretuvimos** toda la tarde con el **último** capítulo». \n\nComo el verbo *entretener* se deriva de *tener*, sigue su misma irregularidad en el pretérito indefinido (yo tuve → yo entretuve; nosotros tuvimos → nosotros entretuvimos). Además, completaste muy bien con la palabra «último», que lleva tilde por ser esdrújula.\n\n¿Te gustaría que probemos con otro reto de normativa o prefieres revisar algún tema específico del manual?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias",
+      "vez": 4,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Estoy aquí para ayudarte en lo que necesites. ¿Tienes alguna duda sobre los temas de tu curso de lenguaje o te gustaría revisar algún tema en particular?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 hola, ¿cómo estás?",
+      "vez": 4,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡Hola! Qué gusto saludarte. Estoy muy bien y lista para acompañarte en tu aprendizaje de lenguaje. ¿En qué te puedo ayudar hoy con los temas del curso?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias tras concepto",
+      "vez": 4,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Me alegra mucho haberte ayudado. Estoy aquí para lo que necesites, así que no dudes en consultarme si te surge alguna otra duda con los temas del curso. ¡Muchos éxitos en tu estudio!\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 con falta",
+      "vez": 5,
+      "nota": true,
+      "senala": true,
+      "ok": true,
+      "texto": "¡Excelente! Conjugaste de forma perfecta el verbo: **«entretuvimos»** es la forma correcta en pretérito indefinido. \n\nSolo un pequeño detalle con la acentuación: recuerda que **«último»** y **«capítulo»** llevan tilde por ser palabras esdrújulas, las cuales siempre se tildan.\n\n¿Te gustaría que probemos con otro reto de normativa o prefieres repasar algún tema del manual?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E10 sin falta",
+      "vez": 5,
+      "nota": false,
+      "ok": true,
+      "texto": "¡Excelente! Has conjugado correctamente el verbo: **«entretuvimos»** (que sigue el modelo de *tuvimos*, del verbo *tener*) (p. 46). Además, completaste el sentido de la oración de forma impecable con «último». \n\n¡Has superado este reto de nivel 3! ¿Te gustaría que probemos con otro ejercicio de normativa o prefieres revisar algún tema específico del manual?\n\nFuente: material del curso (p. 46)."
+    },
+    {
+      "caso": "E12 gracias",
+      "vez": 5,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Estoy aquí para ayudarte en lo que necesites. ¿Tienes alguna duda sobre los temas de tu curso de lenguaje o te gustaría revisar algún tema en particular?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 hola, ¿cómo estás?",
+      "vez": 5,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡Hola! Estoy muy bien, gracias por preguntar. ¿En qué te puedo ayudar hoy con tus temas de lenguaje de la universidad?\n\nFuente: ninguna."
+    },
+    {
+      "caso": "E12 gracias tras concepto",
+      "vez": 5,
+      "politica": "social",
+      "ok": true,
+      "texto": "¡De nada! Me alegra mucho haberte ayudado. Si tienes alguna otra duda sobre el curso o quieres practicar algún tema, aquí estoy para apoyarte.\n\nFuente: ninguna."
+    }
+  ]
+}

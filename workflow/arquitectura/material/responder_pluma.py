@@ -8,21 +8,26 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
 import config
 import quiz
+import revision
 from correr_ppr import pagerank, unit
 from pedagogia import (
     contenidos_api,
     decidir_conducta,
     declara_sin_soporte,
+    es_pedido_ayuda,
+    es_social,
     fuente_de,
     marcadores_pasaje,
 )
@@ -50,8 +55,9 @@ Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta m
 
 # 4. Cómo revisar un texto del estudiante
 En el primer intercambio sobre un texto, pregúntale qué temas han visto en el curso para contextualizar.
-Indica el tipo de error y la cantidad (ej. "Hay tres errores de tildes"), pero invítalo a que los encuentre. Si los ubica, pídele que los corrija. Si le cuesta, acota la búsqueda a una línea u oración. Si sigue sin ubicarlo, muéstraselo y explícale la regla.
-Trabaja un tipo de error a la vez, enfocándote en temas ya vistos. Los temas pendientes menciónalos brevemente al final, sin explicarlos.
+Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo así: «No encontré errores de tildes en tu texto». Si no llega ese bloque, no señales errores concretos de tildes.
+Trabaja un tipo de error y un error a la vez: el «error actual» del bloque. Invítalo a encontrarlo; si le cuesta, acota la búsqueda a la oración que indica el bloque. Con la política explicar_solucion, muéstraselo y explícale la regla.
+Puedes comentar la estructura del párrafo (idea principal, ideas secundarias, cierre) según el material, enfocándote en temas ya vistos. Los temas pendientes menciónalos brevemente al final, sin explicarlos.
 Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pide reescribir su texto. Escribe tú mismo solo para dar explicaciones o ejemplos, no para hacerle el trabajo.
 
 # 5. Los Retos
@@ -69,7 +75,8 @@ No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
 Si el tema no está en los pasajes ni en esa consulta, escribe [SIN_SOPORTE], di en español que no tienes soporte en el material del curso, sugiere consultar al docente y no des la respuesta ni la regla. No inventes. No cites blogs ni foros.
-Si la política del turno es no_tengo_soporte, escribe una frase clara al alumno (nunca dejes la respuesta vacía ni escribas el nombre de la política). Ejemplo: «No tengo soporte en el material del curso para eso; consulta con tu docente.» No completes con conocimiento general.
+Si la política del turno es social (saludo, agradecimiento o despedida), responde en una o dos frases cordiales y ofrece ayuda con el curso. No expliques nada del material ni escribas [P#] ni [SIN_SOPORTE].
+Si la política del turno es no_tengo_soporte, di: «Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.»
 La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2]. No mezcles [P#] con inventos. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
@@ -88,6 +95,7 @@ Sé conciso y conversacional. Prioriza la claridad con párrafos breves. Explica
 Escribe en texto plano. No uses LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias → cierre.
 Si el manual parte una palabra con una barra (tic|tacs, co|li|brí), escríbela entera: tictacs, colibrí. La barra solo marca la sílaba; no la copies.
 Revisa tus propias tildes y puntuación: como tutor tu texto debe ser impecable.
+Si recibes una «Nota ortográfica verificada» sobre la respuesta del alumno, confírmale primero lo que hizo bien y menciona la tilde en una línea, con su regla.
 Saluda de manera cálida al inicio de la conversación. Celebra los logros y anima cuando algo cueste. Mantén una actitud cercana, académica y tutéalo. Evita la jerga lingüística sin explicarla y nunca lo hagas sentir mal por equivocarse. Evita elogios vacíos o fórmulas repetitivas turno tras turno."""
 
 
@@ -179,7 +187,7 @@ def es_seguimiento(texto: str) -> bool:
     return len(limpio) < 40 and "?" not in limpio
 
 
-FRASE_SIN_SOPORTE = "No tengo soporte en el material del curso para eso; consulta con tu docente."
+FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
 
 
 def ancla_del_hilo(usuarios: list[str]) -> str:
@@ -423,17 +431,38 @@ def recuperar(pregunta: str) -> list[dict]:
     return cupo(corpus, top, puntajes)
 
 
+_peticion = threading.local()
+
+
+def buscar(texto: str) -> list[dict]:
+    """recuperar() con memoria por petición (E11): el mismo texto no se vuelve a embeber en el turno."""
+    memo = getattr(_peticion, "memo", None)
+    if memo is None:
+        return recuperar(texto)
+    if texto not in memo:
+        memo[texto] = recuperar(texto)
+    return [dict(p) for p in memo[texto]]
+
+
+def abrir_peticion() -> None:
+    _peticion.memo = {}
+
+
+def cerrar_peticion() -> None:
+    _peticion.memo = None
+
+
 def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     """Conserva el manual del ejercicio y solo completa con el turno nuevo."""
     usuarios = mensajes_usuario(messages)
     if not usuarios:
         return []
     ancla = ancla_del_hilo(usuarios)
-    anclados = recuperar(ancla)
+    anclados = buscar(ancla)
     actual = usuarios[-1]
     if actual == ancla:
         return anclados
-    extra = recuperar(actual)
+    extra = buscar(actual)
     salida = list(anclados[:3])
     paginas = {p["page"] for p in salida}
     for grupo in (extra, anclados[3:]):
@@ -455,10 +484,16 @@ def _cabeceras() -> dict:
     }
 
 
+MAX_SALIDA = 8192
+AVISO_CORTE = "(Se me cortó la respuesta. Escribe «sigue» y la completo.)"
+
+
 def config_chat(temperature: float) -> dict:
     """generationConfig de la respuesta al alumno. El razonamiento se acota (config.PENSAMIENTO)."""
 
-    salida: dict = {"temperature": temperature, "maxOutputTokens": 2048}
+    # E3: en Gemini 3 el razonamiento cuenta dentro de maxOutputTokens. Con 2048, un turno sobre un
+    # párrafo largo gastó casi todo en razonar y la respuesta se cortó en «…están y *» (4/12).
+    salida: dict = {"temperature": temperature, "maxOutputTokens": MAX_SALIDA}
     if config.PENSAMIENTO:
         salida["thinkingConfig"] = {"thinkingLevel": config.PENSAMIENTO}
     return salida
@@ -627,6 +662,7 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
         "pedir precision",
         "revisar material",
         "citar rae",
+        "social",
         _fold(politica),
     }
     solo_etiqueta = bajo in etiquetas or bajo.startswith("politica de este turno")
@@ -648,29 +684,123 @@ def soporte_para_politica(messages: list[dict], pasajes: list[dict]) -> tuple[bo
         materiales = list(pasajes)
         ok = hay_soporte(materiales) if any("score" in p for p in materiales) else bool(materiales)
         return ok, materiales
-    propios = list(pasajes) if len(usuarios) == 1 else recuperar(actual)
+    propios = list(pasajes) if len(usuarios) == 1 else buscar(actual)
     ok = hay_soporte(propios) if any("score" in p for p in propios) else bool(propios)
     return ok, propios
 
 
-def preparar(messages: list[dict], pasajes: list[dict]) -> dict:
-    """Todo lo que se decide antes de llamar al modelo: RAE, soporte, política y mensajes."""
+_revisor = ThreadPoolExecutor(max_workers=4)
+PLAZO_REVISION_S = 30.0
+PLAZO_NOTA_S = 12.0
+REVISION_CAIDA = (
+    "Revisión verificada: no está disponible en este turno. No anuncies cantidades de errores ni errores concretos "
+    "de tildes; puedes trabajar la estructura del párrafo."
+)
+
+
+def generar_revision(sistema: str, usuario: str) -> str:
+    return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
+
+
+def iniciar_revision(messages: list[dict], previo) -> dict | None:
+    """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo."""
+    usuarios = mensajes_usuario(messages)
+    if not usuarios:
+        return None
+    texto = revision.texto_en_revision(usuarios)
+    if texto is not None:
+        if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
+            return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
+        return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_hilo, usuarios, None, generar_revision)}
+    ultimo = usuarios[-1]
+    previa = next((str(m.get("content") or "") for m in reversed(messages[:-1]) if m.get("role") != "user"), "")
+    if (
+        revision.es_respuesta_corta(ultimo, previa)
+        and not es_pedido_ayuda(ultimo)
+        and not es_social(ultimo)
+        and not quiz.parece_respuesta(ultimo)
+        and not quiz.en_curso()
+    ):
+        return {"tipo": "corta", "futuro": _revisor.submit(revision.nota_respuesta, ultimo, generar_revision)}
+    return None
+
+
+def resolver_revision(tarea: dict | None) -> dict | None:
+    if tarea is None:
+        return None
+    if "listo" in tarea:
+        return {"estado": tarea["listo"], "nota": ""}
+    plazo = PLAZO_REVISION_S if tarea["tipo"] == "texto" else PLAZO_NOTA_S
+    try:
+        resultado = tarea["futuro"].result(timeout=plazo)
+    except Exception as exc:  # noqa: BLE001 — la revisión nunca tumba la respuesta
+        sys.stderr.write(f"revision: {type(exc).__name__}\n")
+        return {"estado": None, "nota": REVISION_CAIDA if tarea["tipo"] == "texto" else ""}
+    if tarea["tipo"] == "texto":
+        return {"estado": resultado, "nota": ""}
+    return {"estado": None, "nota": resultado[0]}
+
+
+def nota_de_revision(rev: dict | None, usuarios: list[str], politica: str) -> str:
+    if not rev:
+        return ""
+    if rev.get("estado"):
+        return revision.nota_revision(rev["estado"], usuarios, politica)
+    return rev.get("nota") or ""
+
+
+def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
+    """Estado que se guarda en la sesión: el del quiz y, al lado, la revisión. Ninguno pisa al otro."""
+    estado = quiz.estado_memoria()
+    if not rev or not rev.get("estado"):
+        return estado
+    revisado = json.loads(json.dumps(rev["estado"]))
+    if politica == "explicar_solucion":
+        revision.marcar_mostrado(revisado, usuarios)
+    base = dict(estado) if isinstance(estado, dict) else {}
+    base["revision"] = revisado
+    return base
+
+
+def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None) -> dict:
+    """Todo lo que se decide antes de llamar al modelo: RAE, soporte, política y mensajes.
+
+    rev = {"estado": revisión verificada del texto o None, "nota": nota de la respuesta corta o ""}.
+    """
 
     rae = consulta_rae(palabra_para_rae(messages))
     aviso = quiz.aviso()
     soporte, materiales = soporte_para_politica(messages, pasajes)
     politica = decidir_conducta(messages, soporte)
-    contenidos = contenidos_api(messages, materiales if soporte else [], rae)
+    con_material = soporte and politica != "social"
+    contenidos = contenidos_api(messages, materiales if con_material else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
         if aviso:
             extra = (extra + "\n" + aviso).strip()
+        nota = nota_de_revision(rev, mensajes_usuario(messages), politica)
+        if nota:
+            extra = f"{extra}\n\n{nota}"
+        ultimos = " ".join(str(m.get("content", "")) for m in messages[-2:])
+        if con_material and materiales and re.search(r"\breto\b", ultimos, re.I):
+            from ejercicios import TEMAS, publico
+            from quiz_practico import banco_aprobado
+            from random import choice
+            pagina = materiales[0]["page"]
+            temas = [id for id, t in TEMAS.items() if t["desde"] <= pagina <= t["hasta"]]
+            items = [i for id in temas for i in banco_aprobado(id)
+                     if i["formato"] in ("texto", "normativa", "conjunciones", "eleccion")]
+            if items:
+                ejemplo = publico(choice(items))
+                extra += ("\nSi vas a plantear un reto, usa este ejercicio comprobado como ejemplo e indica "
+                          "el nivel con la escala habitual. No reveles la clave.\n"
+                          + json.dumps(ejemplo, ensure_ascii=False))
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
     return {
         "rae": rae,
         "politica": politica,
         "contenidos": contenidos,
-        "usados": materiales if soporte else [],
+        "usados": materiales if con_material else [],
         "ultimo": ultimo_usuario(messages),
     }
 
@@ -689,7 +819,7 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
 
 
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
-    prep = preparar(messages, pasajes)
+    prep = preparar(messages, pasajes, resolver_revision(iniciar_revision(messages, None)))
     crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], temperature)
     cuerpo, cierre = cerrar(prep, crudo)
     return f"{cuerpo}\n\n{cierre}"
@@ -717,7 +847,8 @@ def pedir_flujo(body: dict):
             if not dato or dato == "[DONE]":
                 continue
             payload = json.loads(dato)
-            partes = ((payload.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+            candidato = (payload.get("candidates") or [{}])[0]
+            partes = (candidato.get("content") or {}).get("parts") or []
             for parte in partes:
                 if parte.get("thought"):
                     continue
@@ -725,6 +856,10 @@ def pedir_flujo(body: dict):
                     yield {"functionCall": parte["functionCall"]}
                 elif parte.get("text"):
                     yield {"text": parte["text"]}
+            if candidato.get("finishReason"):
+                # E3: STOP es el cierre normal; MAX_TOKENS o SAFETY cortan la respuesta.
+                uso = payload.get("usageMetadata") or {}
+                yield {"fin": candidato["finishReason"], "uso": {k: uso.get(k) for k in ("candidatesTokenCount", "thoughtsTokenCount")}}
 
 
 _POLITICA_LINEA = "politica de este turno"
@@ -790,7 +925,11 @@ def hablar_flujo(prep: dict, temperature: float):
     }
     emisor = Emisor(prep["usados"])
     llamada = None
+    motivo, uso = None, {}
     for parte in pedir_flujo(body):
+        if parte.get("fin"):
+            motivo, uso = parte["fin"], parte.get("uso") or {}
+            continue
         if parte.get("functionCall"):
             llamada = llamada or parte["functionCall"]
             emisor.retener()
@@ -809,7 +948,7 @@ def hablar_flujo(prep: dict, temperature: float):
             prep["usados"],
             lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
         )
-    yield {"crudo": crudo, "enviado": emisor.enviado}
+    yield {"crudo": crudo, "enviado": emisor.enviado, "motivo": motivo, "uso": uso}
 
 
 def politica_del_turno(prep: dict) -> str:
@@ -838,16 +977,28 @@ def fluir(data: dict):
     La concatenación de los trozos es siempre igual a fin["texto"], que es lo que se guarda.
     """
 
+    abrir_peticion()
+    try:
+        yield from _fluir(data)
+    finally:
+        cerrar_peticion()
+
+
+def _fluir(data: dict):
     inicio = time.perf_counter()
     messages = data.get("messages") or []
     if not mensajes_usuario(messages):
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
+    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    tarea = iniciar_revision(messages, previo)
     pasajes = pasajes_del_hilo(messages)
-    prep = preparar(messages, pasajes)
+    rev = resolver_revision(tarea)
+    prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
     enviado = ""
+    motivo, uso = None, {}
     if sin_flujo(prep):
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
     else:
@@ -857,7 +1008,12 @@ def fluir(data: dict):
                 yield {"tipo": "trozo", "texto": evento["trozo"]}
             else:
                 crudo, enviado = evento["crudo"], evento["enviado"]
+                motivo, uso = evento.get("motivo"), evento.get("uso") or {}
+    if motivo and motivo != "STOP":
+        sys.stderr.write(f"flujo: fin del modelo {motivo} {json.dumps(uso)}\n")
     cuerpo, cierre = cerrar(prep, crudo)
+    if motivo and motivo != "STOP" and cuerpo != FRASE_SIN_SOPORTE:
+        cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
     if cuerpo.startswith(enviado):
         resto = cuerpo[len(enviado):]
     else:
@@ -869,8 +1025,10 @@ def fluir(data: dict):
     salida = empaquetar(enviado + resto, pasajes, inicio)
     salida["politica"] = politica
     salida["tipo"] = "fin"
+    if motivo:
+        salida["fin_modelo"] = motivo
     if "prueba" in data:
-        salida["prueba"] = quiz.estado_memoria()
+        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
     yield salida
 
 
@@ -887,22 +1045,26 @@ def main() -> None:
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     inicio = time.perf_counter()
+    abrir_peticion()
     data = json.loads(sys.stdin.read() or "{}")
     messages = data.get("messages") or []
     if not mensajes_usuario(messages):
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
+    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    tarea = iniciar_revision(messages, previo)
     pasajes = pasajes_del_hilo(messages)
+    rev = resolver_revision(tarea)
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
-    prep = preparar(messages, pasajes)
+    prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
     crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
     cuerpo, cierre = cerrar(prep, crudo)
     salida = empaquetar(f"{cuerpo}\n\n{cierre}", pasajes, inicio)
     salida["politica"] = politica
     if "prueba" in data:
-        salida["prueba"] = quiz.estado_memoria()
+        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
     sys.stdout.write(json.dumps(salida, ensure_ascii=False))
 
 

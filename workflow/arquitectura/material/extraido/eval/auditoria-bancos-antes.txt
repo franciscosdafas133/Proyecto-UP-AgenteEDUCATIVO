@@ -1,0 +1,70 @@
+estructura: 0 violaciones (borrador)
+acentuacion: 1 violaciones (borrador)
+  - caso 3 principal: la opción correcta no responde la parte 2
+sustantivo: 4 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 1
+  - caso 1 comprobacion: la opción correcta no responde la parte 1
+  - caso 1 comprobacion: la opción correcta no responde la parte 2
+  - cierre: la opción correcta no responde la parte 1
+adjetivo: 7 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 1
+  - caso 1 comprobacion: la opción correcta no responde la parte 1
+  - caso 2 principal: la opción correcta no responde la parte 2
+  - caso 2 comprobacion: la opción correcta no responde la parte 1
+  - caso 3 comprobacion: la opción correcta no responde la parte 1
+  - caso 3 comprobacion: la opción correcta no responde la parte 2
+  - cierre: la opción correcta no responde la parte 1
+articulo: 13 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 1
+  - caso 1 principal: la opción correcta no responde la parte 2
+  - caso 1 comprobacion: la opción correcta no responde la parte 1
+  - caso 1 comprobacion: la opción correcta no responde la parte 2
+  - caso 2 principal: la opción correcta no responde la parte 1
+  - caso 2 principal: la opción correcta no responde la parte 2
+  - caso 2 comprobacion: la opción correcta no responde la parte 1
+  - caso 2 comprobacion: la opción correcta no responde la parte 2
+  - caso 3 principal: la opción correcta no responde la parte 1
+  - caso 3 comprobacion: la opción correcta no responde la parte 1
+  - caso 3 comprobacion: la opción correcta no responde la parte 2
+  - cierre: la opción correcta no responde la parte 1
+  - cierre: la opción correcta no responde la parte 3
+adverbio: 2 violaciones (borrador)
+  - caso 1 principal: la parte 1 mezcla forma y justificación
+  - caso 2 comprobacion: la opción correcta no responde la parte 1
+pronombres: 1 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 3
+verbo: 0 violaciones (borrador)
+verboides: 0 violaciones (borrador)
+nexos: 4 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 1
+  - caso 1 comprobacion: la opción correcta no responde la parte 1
+  - caso 3 principal: la opción correcta no responde la parte 1
+  - caso 3 comprobacion: la opción correcta no responde la parte 1
+coma: 0 violaciones (borrador)
+punto-y-coma: 1 violaciones (borrador)
+  - cierre: la opción correcta no responde la parte 2
+oracion: 1 violaciones (borrador)
+  - cierre: la opción correcta no responde la parte 2
+sujeto: 0 violaciones (borrador)
+objetos: 1 violaciones (borrador)
+  - caso 2 principal: la opción correcta no responde la parte 2
+circunstancial: 0 violaciones (borrador)
+predicativos: 7 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 2
+  - caso 1 comprobacion: la opción correcta no responde la parte 1
+  - caso 2 principal: la opción correcta no responde la parte 1
+  - caso 2 comprobacion: la opción correcta no responde la parte 2
+  - caso 3 principal: la opción correcta no responde la parte 1
+  - caso 3 comprobacion: la opción correcta no responde la parte 2
+  - cierre: la opción correcta no responde la parte 1
+voz-pasiva: 0 violaciones (borrador)
+letras: 0 violaciones (borrador)
+correo: 3 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 2
+  - caso 1 comprobacion: la opción correcta no responde la parte 1
+  - cierre: la opción correcta no responde la parte 1
+lecturas: 2 violaciones (borrador)
+  - caso 1 principal: la opción correcta no responde la parte 1
+  - caso 2 principal: la opción correcta no responde la parte 1
+repaso: 0 violaciones (borrador)
+bancos 22 · violaciones 47

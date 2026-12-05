@@ -1,0 +1,27 @@
+{
+  "parcial": {
+    "conjunciones": ["nexos"],
+    "normativa": ["acentuacion", "sustantivo", "adjetivo", "articulo", "adverbio", "pronombres", "verbo", "verboides", "nexos"],
+    "puntuacion": ["coma", "punto-y-coma"],
+    "proposiciones": ["oracion"],
+    "sintaxis": ["sujeto"],
+    "adjetivos": ["adjetivo"],
+    "adverbios": ["adverbio"],
+    "redaccion": ["estructura"]
+  },
+  "final": {
+    "conjunciones": ["nexos"],
+    "normativa": ["letras", "repaso", "voz-pasiva", "verboides", "correo", "verbo", "pronombres"],
+    "puntuacion": ["coma", "punto-y-coma"],
+    "proposiciones": ["oracion"],
+    "sintaxis": ["sujeto", "objetos", "circunstancial", "predicativos", "voz-pasiva"],
+    "adjetivos": ["adjetivo"],
+    "adverbios": ["adverbio"],
+    "redaccion": ["estructura", "correo", "repaso"]
+  },
+  "practicas-calificadas": {
+    "1": ["estructura", "acentuacion", "sustantivo", "adjetivo", "articulo", "adverbio", "pronombres"],
+    "2": ["verbo", "verboides", "nexos", "coma", "punto-y-coma", "oracion", "sujeto"],
+    "3": ["objetos", "circunstancial", "predicativos", "voz-pasiva", "letras", "correo", "repaso"]
+  }
+}

@@ -219,6 +219,7 @@ async function responderServidor(
           controller.enqueue(value);
         }
         const data = await flujo.fin;
+        if (data.fin_modelo && data.fin_modelo !== "STOP") console.error("chat fin del modelo", data.fin_modelo);
         if (!signal.aborted && (data.texto ?? "").trim()) await guardar(data);
         const extra = (data.texto ?? "").slice(recibido.length);
         if (extra) controller.enqueue(new TextEncoder().encode(extra));

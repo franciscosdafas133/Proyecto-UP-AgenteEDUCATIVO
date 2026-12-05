@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      foto_metricas: {
+        Row: {
+          id: string
+          comprobante: string
+          estado: string
+          errores: Json
+          de_prueba: boolean
+          creado: string
+        }
+        Insert: {
+          id?: string
+          comprobante: string
+          estado: string
+          errores?: Json
+          de_prueba?: boolean
+          creado?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["foto_metricas"]["Insert"]>
+        Relationships: []
+      }
+      quiz_intentos: {
+        Row: {
+          id: string
+          user_id: string
+          curso_id: string
+          titulo: string
+          estado: Json
+          version: number
+          terminado: boolean
+          de_prueba: boolean
+          creado: string
+          actualizado: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          curso_id: string
+          titulo: string
+          estado: Json
+          version?: number
+          terminado?: boolean
+          de_prueba?: boolean
+          creado?: string
+          actualizado?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["quiz_intentos"]["Insert"]>
+        Relationships: []
+      }
       cursos: {
         Row: {
           fin_semestre: string
@@ -414,6 +462,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      fotos_docente: {
+        Args: Record<PropertyKey, never>
+        Returns: { estado: string; total: number }[]
+      }
+      foto_errores_docente: {
+        Args: { p_dias?: number }
+        Returns: { tema: string; tipo: string; total: number }[]
+      }
+      quiz_practico_docente: {
+        Args: { p_dias?: number }
+        Returns: {
+          tema: string
+          formato: string
+          tipo_error: string
+          respuestas: number
+          con_error: number
+          puntos: number
+          maximo: number
+        }[]
+      }
       borrar_mis_datos: { Args: Record<PropertyKey, never>; Returns: number }
       conversaciones_docente: {
         Args: Record<PropertyKey, never>

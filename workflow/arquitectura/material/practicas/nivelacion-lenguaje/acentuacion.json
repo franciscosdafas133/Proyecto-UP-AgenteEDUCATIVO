@@ -9,105 +9,108 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Escribe correctamente la palabra cesped y explica por qué lleva o no tilde según su clasificación por el acento.",
-        "reformulacion": "¿Cómo se escribe cesped con o sin tilde y cuál es el motivo?",
+        "pregunta": "En la frase «el caracter iconico del simbolo», ¿cómo debe escribirse la palabra «caracter» y por qué?",
+        "reformulacion": "¿Lleva tilde la palabra «caracter» y cuál es el motivo?",
         "partes": [
           {
-            "texto": "Es una palabra grave porque su penúltima sílaba es acentuada.",
+            "texto": "Debe escribirse «carácter».",
             "claves": [
-              "grave",
-              "penulti",
-              "silaba",
-              "acentua"
+              "escribi",
+              "caracte"
             ],
-            "pregunta": "¿Cuál es la sílaba tónica de esta palabra y cómo se clasifica por ello?"
+            "pregunta": "¿Cómo se escribe correctamente la palabra?"
           },
           {
-            "texto": "Lleva tilde porque termina en la consonante d, que no es n ni s.",
+            "texto": "Es una palabra grave que termina en la consonante -r.",
+            "claves": [
+              "grave",
+              "termina",
+              "consona"
+            ],
+            "pregunta": "¿Qué tipo de palabra es según su sílaba acentuada y en qué letra termina?"
+          },
+          {
+            "texto": "Lleva tilde porque las graves se tildan cuando terminan en consonante que no sea -n ni -s.",
+            "claves": [
+              "lleva",
+              "tilde",
+              "graves",
+              "tildan",
+              "termina",
+              "consona"
+            ],
+            "pregunta": "¿Cuál es la regla de acentuación para este tipo de palabras?"
+          }
+        ],
+        "hueco": "Debe escribirse «carácter» con tilde porque es una palabra ___ que termina en una consonante distinta de -n o -s.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "No lleva tilde porque termina en consonante.",
             "claves": [
               "lleva",
               "tilde",
               "termina",
               "consona"
             ],
-            "pregunta": "¿En qué letra termina la palabra y qué regla de acentuación se aplica según esa terminación?"
+            "repregunta": "¿Las palabras graves que terminan en consonantes distintas a -n o -s llevan tilde?"
           }
         ],
-        "hueco": "Las palabras graves llevan tilde cuando terminan en ___ (excepto -n y -s).",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Pensar que es aguda porque termina en consonante.",
-            "claves": [
-              "pensar",
-              "aguda",
-              "termina",
-              "consona"
-            ],
-            "repregunta": "Si la fuerza de voz estuviera en la última sílaba, ¿cómo sonaría la palabra?"
-          }
-        ],
-        "pista": "Fíjate en la sílaba donde recae la fuerza de voz y en la letra final de la palabra.",
+        "pista": "Fíjate en la penúltima sílaba de la palabra y en la letra con la que termina.",
         "opciones": [
-          "Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación).",
-          "Llevan tilde siempre sin importar en qué letra terminen.",
-          "Llevan tilde solo si terminan en vocal o en las consonantes -n o -s."
+          "Debe escribirse «carácter» con tilde porque es una palabra grave que termina en la consonante r, que no es n ni s.",
+          "Se escribe «caracter» sin tilde porque las palabras graves que terminan en consonante nunca llevan tilde.",
+          "Debe escribirse «caráctér» con doble tilde porque tiene dos sílabas fuertes."
         ],
         "correcta": 0,
-        "idea": "Se escribe césped con tilde porque es una palabra grave que termina en una consonante distinta de n o s.",
+        "idea": "Debe escribirse «carácter» con tilde porque es una palabra grave que termina en una consonante distinta de -n o -s.",
         "frase": "Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación).",
         "pagina": 12,
         "pasaje": "…ÓN EJEMPLOS Agudas palabras cuya última sílaba es acentuada Llevan tilde cuando terminan en vocal, o cuando terminan en las consonantes -n o -s (excepto cuando -s está precedida de otra consonante). colibrí reloj balón además feliz tictacs Graves / Llanas palabras cuya penúltima sílaba es acentuada Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación). césped canon González Gonzales bíceps vóley Esdrújulas palabras cuya antepenúltima sílaba es acentuada Siempre llevan tilde. esdrújula hábitat díselo Sobresdrújulas palabras cuya sílaba acentuada es anterior a la antepenúltima Siempre llevan tilde. cómetelas devuélvemelo Monosílabos palabras de una sola sílaba No llevan tilde, salvo en los casos de tilde diacrítica. fe vi mas / más tu / tú II. DIPTONGOS, HIA…"
       },
       "comprobacion": {
-        "pregunta": "Escribe correctamente la palabra caracter en la frase 'el caracter iconico' y explica por qué lleva o no tilde.",
-        "reformulacion": "¿Lleva tilde la palabra caracter en esa frase? Justifica tu respuesta.",
+        "pregunta": "En la frase «Me resulta dificil recordar», ¿cómo debe escribirse la palabra «dificil» y por qué?",
+        "reformulacion": "¿Lleva tilde la palabra «dificil» y cuál es la razón?",
         "partes": [
           {
-            "texto": "Es una palabra grave porque la penúltima sílaba es la acentuada.",
+            "texto": "Debe escribirse «difícil».",
             "claves": [
-              "grave",
-              "penulti",
-              "silaba",
-              "acentua"
+              "escribi",
+              "dificil"
             ],
-            "pregunta": "¿Dónde lleva la fuerza de voz esta palabra?"
+            "pregunta": "¿Cómo se escribe correctamente la palabra?"
           },
           {
-            "texto": "Lleva tilde porque termina en la consonante r.",
+            "texto": "Es una palabra grave que termina en la consonante -l.",
             "claves": [
-              "lleva",
-              "tilde",
+              "grave",
               "termina",
               "consona"
             ],
-            "pregunta": "¿Cuál es la última letra de la palabra y qué regla se aplica?"
+            "pregunta": "¿Qué tipo de palabra es y en qué letra termina?"
           }
         ],
-        "hueco": "Las palabras graves llevan tilde cuando terminan en ___ (excepto -n y -s).",
+        "hueco": "Debe escribirse «difícil» con tilde porque es una palabra ___ que termina en la consonante -l.",
         "errores": [
           {
             "id": "e1",
-            "texto": "No ponerle tilde por creer que las palabras graves que terminan en consonante nunca se tildan.",
+            "texto": "Se escribe «dificil» sin tilde.",
             "claves": [
-              "ponerle",
-              "tilde",
-              "creer",
-              "graves",
-              "termina",
-              "consona"
+              "escribe",
+              "dificil",
+              "tilde"
             ],
-            "repregunta": "¿Qué dice la regla sobre este tipo de palabras cuando terminan en una consonante como la de este caso?"
+            "repregunta": "¿Qué regla se aplica a las palabras graves que terminan en -l?"
           }
         ],
-        "pista": "Identifica la sílaba tónica de la palabra y revisa la consonante final.",
+        "pista": "Observa la sílaba tónica de la palabra y su última letra.",
         "opciones": [
-          "Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación).",
-          "Llevan tilde cuando terminan en vocal, -n o -s.",
-          "Siempre llevan tilde sin excepciones."
+          "Debe escribirse «difícil» con tilde porque es una palabra grave que termina en la consonante l.",
+          "Se escribe «dificil» sin tilde porque termina en consonante.",
+          "Debe escribirse «dificíl» con tilde en la i final porque es aguda."
         ],
         "correcta": 0,
-        "idea": "Se escribe carácter con tilde porque es una palabra grave que termina en la consonante r, la cual no es n ni s.",
+        "idea": "Debe escribirse «difícil» con tilde porque es una palabra grave que termina en la consonante -l, que no es -n ni -s.",
         "frase": "Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación).",
         "pagina": 12,
         "pasaje": "…ÓN EJEMPLOS Agudas palabras cuya última sílaba es acentuada Llevan tilde cuando terminan en vocal, o cuando terminan en las consonantes -n o -s (excepto cuando -s está precedida de otra consonante). colibrí reloj balón además feliz tictacs Graves / Llanas palabras cuya penúltima sílaba es acentuada Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación). césped canon González Gonzales bíceps vóley Esdrújulas palabras cuya antepenúltima sílaba es acentuada Siempre llevan tilde. esdrújula hábitat díselo Sobresdrújulas palabras cuya sílaba acentuada es anterior a la antepenúltima Siempre llevan tilde. cómetelas devuélvemelo Monosílabos palabras de una sola sílaba No llevan tilde, salvo en los casos de tilde diacrítica. fe vi mas / más tu / tú II. DIPTONGOS, HIA…"
@@ -115,9 +118,17 @@
     },
     {
       "principal": {
-        "pregunta": "Escribe correctamente la palabra raiz y explica por qué lleva o no tilde.",
-        "reformulacion": "¿Cómo se escribe raiz y cuál es la regla que determina su acentuación?",
+        "pregunta": "En la lista de palabras, ¿cómo debe escribirse «maiz» y por qué?",
+        "reformulacion": "¿Lleva tilde la palabra «maiz» y cuál es la regla que lo explica?",
         "partes": [
+          {
+            "texto": "Debe escribirse «maíz».",
+            "claves": [
+              "escribi",
+              "maiz"
+            ],
+            "pregunta": "¿Cómo se escribe correctamente la palabra?"
+          },
           {
             "texto": "Tiene un hiato acentual formado por una vocal abierta átona y una vocal cerrada tónica.",
             "claves": [
@@ -128,7 +139,7 @@
               "abierta",
               "atona"
             ],
-            "pregunta": "¿Qué tipo de encuentro vocálico ocurre en esta palabra y cuál vocal suena más fuerte?"
+            "pregunta": "¿Qué tipo de encuentro vocálico ocurre en esta palabra y cuál vocal es la tónica?"
           },
           {
             "texto": "Siempre lleva tilde sobre la vocal cerrada tónica sin seguir las reglas generales.",
@@ -140,85 +151,83 @@
               "cerrada",
               "tonica"
             ],
-            "pregunta": "¿Dónde se coloca la tilde en este tipo de encuentro vocálico y qué pasa con las reglas generales?"
+            "pregunta": "¿Dónde se coloca la tilde en este tipo de hiato y qué pasa con las reglas generales?"
           }
         ],
-        "hueco": "El hiato acentual no sigue las reglas generales de acentuación y siempre lleva tilde sobre la ___.",
+        "hueco": "Debe escribirse «maíz» con tilde porque presenta un ___ acentual con la vocal cerrada tónica.",
         "errores": [
           {
             "id": "e1",
-            "texto": "No tildarla por ser una palabra aguda terminada en z.",
+            "texto": "No lleva tilde porque es una palabra aguda que termina en z.",
             "claves": [
-              "tildarl",
+              "lleva",
+              "tilde",
               "aguda",
               "termina"
             ],
-            "repregunta": "Si hay un encuentro de vocales donde la que es habitualmente débil suena más fuerte, ¿se aplican las reglas generales?"
+            "repregunta": "¿Se aplican las reglas generales de acentuación cuando hay un hiato de vocal abierta átona y vocal cerrada tónica?"
           }
         ],
-        "pista": "Observa si las dos vocales se pronuncian en la misma sílaba o en sílabas distintas, y cuál de ellas es la tónica.",
+        "pista": "Identifica si las dos vocales se pronuncian en la misma sílaba o en sílabas diferentes, y cuál de ellas suena más fuerte.",
         "opciones": [
-          "Siempre lleva tilde sobre la vocal cerrada tónica.",
-          "Sigue las reglas generales de acentuación.",
-          "Lleva tilde solo si termina en vocal, n o s."
+          "Debe escribirse «maíz» con tilde porque tiene un hiato acentual y siempre se tilda la vocal cerrada tónica.",
+          "Se escribe «maiz» sin tilde porque es una palabra aguda que termina en z y estas no se tildan.",
+          "Debe escribirse «máiz» con tilde en la a porque es la vocal abierta."
         ],
         "correcta": 0,
-        "idea": "Se escribe raíz con tilde porque presenta un hiato acentual con la vocal cerrada tónica i, por lo que siempre lleva tilde sin seguir las reglas generales.",
+        "idea": "Debe escribirse «maíz» con tilde porque presenta un hiato acentual con la vocal cerrada tónica, por lo que siempre lleva tilde sobre dicha vocal sin seguir las reglas generales.",
         "frase": "Siempre lleva tilde sobre la vocal cerrada tónica.",
         "pagina": 13,
         "pasaje": "…r chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los elementos del término compuesto se escriben juntos, s…"
       },
       "comprobacion": {
-        "pregunta": "Escribe correctamente la palabra grua y explica por qué lleva o no tilde.",
-        "reformulacion": "¿Cómo se escribe grua y qué regla de acentuación se le aplica?",
+        "pregunta": "En la lista de palabras, ¿cómo debe escribirse «reune» y por qué?",
+        "reformulacion": "¿Lleva tilde la palabra «reune» y cuál es el motivo?",
         "partes": [
           {
-            "texto": "Presenta un hiato acentual de vocal cerrada tónica y vocal abierta átona.",
+            "texto": "Debe escribirse «reúne».",
+            "claves": [
+              "escribi",
+              "reune"
+            ],
+            "pregunta": "¿Cómo se escribe correctamente la palabra?"
+          },
+          {
+            "texto": "Presenta un hiato acentual de vocal abierta átona y vocal cerrada tónica.",
             "claves": [
               "present",
               "hiato",
               "acentua",
               "vocal",
-              "cerrada",
-              "tonica"
+              "abierta",
+              "atona"
             ],
-            "pregunta": "¿Qué tipo de vocales se encuentran en la palabra y cuál es la tónica?"
-          },
-          {
-            "texto": "Lleva tilde en la u por ser la vocal cerrada tónica.",
-            "claves": [
-              "lleva",
-              "tilde",
-              "vocal",
-              "cerrada",
-              "tonica"
-            ],
-            "pregunta": "¿Sobre qué vocal se debe colocar la tilde en este caso?"
+            "pregunta": "¿Qué fenómeno vocálico ocurre entre la e y la u?"
           }
         ],
-        "hueco": "El hiato acentual no sigue las reglas generales de acentuación. Siempre lleva tilde sobre la ___.",
+        "hueco": "Debe escribirse «reúne» con tilde porque tiene un ___ acentual.",
         "errores": [
           {
             "id": "e1",
-            "texto": "No ponerle tilde por ser una palabra grave terminada en vocal.",
+            "texto": "No lleva tilde porque es una palabra grave que termina en vocal.",
             "claves": [
-              "ponerle",
+              "lleva",
               "tilde",
               "grave",
               "termina",
               "vocal"
             ],
-            "repregunta": "¿Este tipo de encuentro vocálico sigue las reglas generales de las palabras graves?"
+            "repregunta": "¿Este tipo de hiato sigue las reglas generales de acentuación?"
           }
         ],
-        "pista": "Determina si la vocal 'u' o la vocal 'a' es la que lleva la fuerza de voz.",
+        "pista": "Fíjate en la pronunciación de las vocales contiguas e y u.",
         "opciones": [
-          "Siempre lleva tilde sobre la vocal cerrada tónica.",
-          "Sigue las reglas generales de acentuación.",
-          "No lleva tilde por terminar en vocal."
+          "Debe escribirse «reúne» con tilde porque tiene un hiato acentual con la vocal cerrada tónica.",
+          "Se escribe «reune» sin tilde porque es grave y termina en vocal.",
+          "Debe escribirse «réune» con tilde en la e porque es la vocal abierta."
         ],
         "correcta": 0,
-        "idea": "Se escribe grúa con tilde porque tiene un hiato acentual con la vocal cerrada tónica u, la cual siempre se tilda.",
+        "idea": "Debe escribirse «reúne» con tilde porque tiene un hiato acentual y la vocal cerrada tónica siempre lleva tilde.",
         "frase": "Siempre lleva tilde sobre la vocal cerrada tónica.",
         "pagina": 13,
         "pasaje": "…r chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los elementos del término compuesto se escriben juntos, s…"
@@ -226,11 +235,19 @@
     },
     {
       "principal": {
-        "pregunta": "Escribe correctamente la oración Quiero que me de mi dinero y explica la acentuación de las palabras de y mi.",
-        "reformulacion": "¿Qué palabras de la oración Quiero que me de mi dinero deben llevar tilde y por qué?",
+        "pregunta": "En la oración «Quiero que me de mi dinero», ¿cómo deben escribirse las palabras «de» y «mi» y por qué?",
+        "reformulacion": "¿Llevan tilde las palabras «de» y «mi» en esa oración y cuál es la justificación?",
         "partes": [
           {
-            "texto": "La palabra dé lleva tilde diacrítica por ser una forma del verbo dar.",
+            "texto": "Debe escribirse «dé» con tilde y «mi» sin tilde.",
+            "claves": [
+              "escribi",
+              "tilde"
+            ],
+            "pregunta": "¿Cómo deben escribirse ambas palabras?"
+          },
+          {
+            "texto": "«dé» lleva tilde diacrítica por ser una forma del verbo dar.",
             "claves": [
               "lleva",
               "tilde",
@@ -238,104 +255,94 @@
               "forma",
               "verbo"
             ],
-            "pregunta": "¿Qué función cumple la palabra 'de' en esta oración y cómo se diferencia de la preposición?"
+            "pregunta": "¿Qué categoría gramatical tiene «de» en esta oración y por qué se tilda?"
           },
           {
-            "texto": "La palabra mi no lleva tilde porque es un posesivo.",
+            "texto": "«mi» no lleva tilde porque es un determinante posesivo.",
             "claves": [
               "lleva",
               "tilde",
+              "determi",
               "posesiv"
             ],
-            "pregunta": "¿Qué función cumple la palabra 'mi' antes de 'dinero' y lleva tilde en ese caso?"
+            "pregunta": "¿Qué función cumple «mi» al acompañar a «dinero»?"
           }
         ],
-        "hueco": "Se escribe dé con tilde cuando corresponde al ___.",
+        "hueco": "Debe escribirse «dé» con tilde porque es el verbo dar, y «mi» sin tilde porque funciona como ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Poner tilde a mi pensando que siempre se tilda por ser monosílabo de primera persona.",
+            "texto": "Ambas llevan tilde porque son monosílabos tónicos.",
             "claves": [
-              "poner",
+              "ambas",
+              "llevan",
               "tilde",
-              "pensand",
-              "siempre",
-              "tilda",
-              "monosil"
+              "monosil",
+              "tonicos"
             ],
-            "repregunta": "En la oración, ¿'mi' reemplaza a una persona o acompaña al sustantivo 'dinero'?"
+            "repregunta": "¿El posesivo «mi» lleva tilde según la tabla de tilde diacrítica?"
           }
         ],
-        "pista": "Distingue entre el verbo dar y la preposición, y entre el pronombre personal y el posesivo.",
+        "pista": "Revisa la tabla de tilde diacrítica para el verbo dar y para el posesivo que acompaña a un sustantivo.",
         "opciones": [
-          "dé verbo dar",
-          "de preposición",
-          "dé pronombre personal"
+          "Debe escribirse «dé» con tilde por ser el verbo dar, y «mi» sin tilde por ser un posesivo.",
+          "Debe escribirse «de» sin tilde por ser preposición, y «mí» con tilde por ser pronombre.",
+          "Ambas deben llevar tilde, escribiéndose «dé» y «mí» porque son palabras importantes."
         ],
         "correcta": 0,
-        "idea": "Se escribe 'dé' con tilde porque es el verbo dar, mientras que 'mi' no lleva tilde porque funciona como adjetivo posesivo.",
+        "idea": "Debe escribirse «dé» con tilde porque es el verbo dar, y «mi» sin tilde porque funciona como adjetivo posesivo.",
         "frase": "dé verbo dar",
         "pagina": 14,
         "pasaje": "…abajas. mi posesivo mi trabajo mi sustantivo nota musical acorde de mi mayor mí pronombre personal Trabaja para mí.1 té sustantivo infusión beber té te pronombre personal Juan te vio. se pronombre personal Se ha caído. sé verbos saber y ser Solo yo lo sé. Sé más astuto. de preposición libro de Juan dé verbo dar Ojalá le dé el libro. si conjunciones Lo hará si se lo pido. Le preguntó si lo haría. Está más feliz que si hubiera ido. si sustantivo nota musical concierto en si bemol sí adverbio de afirmación Sí lo hará. sí sustantivo consentimiento, aprobación, permiso Ya tengo el sí de mi jefe. sí pronombre personal para sí mismo más adverbio/adjetivo de cantidad asunto más grave más personas que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el…"
       },
       "comprobacion": {
-        "pregunta": "Escribe correctamente la oración Esa taza de te es para ti, y esta es para mi y explica la acentuación de te, ti y mi.",
-        "reformulacion": "¿Cómo se tildan las palabras te, ti y mi en esa oración y por qué?",
+        "pregunta": "En la oración «Esa taza de te es para ti, y esta es para mi», ¿cómo deben escribirse las palabras «te», «ti» y «mi» y por qué?",
+        "reformulacion": "¿Qué palabras de «te», «ti» y «mi» llevan tilde en esa oración y por qué?",
         "partes": [
           {
-            "texto": "La palabra té lleva tilde por ser el sustantivo que significa infusión.",
+            "texto": "Debe escribirse «té» con tilde, «ti» sin tilde y «mí» con tilde.",
+            "claves": [
+              "escribi",
+              "tilde"
+            ],
+            "pregunta": "¿Cómo se escriben las tres palabras?"
+          },
+          {
+            "texto": "«té» lleva tilde por ser sustantivo, «mí» por ser pronombre personal, y «ti» no lleva tilde diacrítica.",
             "claves": [
               "lleva",
               "tilde",
               "sustant",
-              "signifi",
-              "infusio"
-            ],
-            "pregunta": "¿Qué significa la palabra 'te' en 'taza de te' y cómo se acentúa?"
-          },
-          {
-            "texto": "La palabra mí lleva tilde por ser pronombre personal.",
-            "claves": [
-              "lleva",
-              "tilde",
-              "pronomb",
-              "persona"
-            ],
-            "pregunta": "¿Qué función cumple 'mi' al final de la oración y cómo se diferencia del posesivo?"
-          },
-          {
-            "texto": "La palabra ti no lleva tilde porque el pronombre personal ti no la requiere.",
-            "claves": [
-              "lleva",
-              "tilde",
               "pronomb",
               "persona",
-              "requier"
+              "diacrit"
             ],
-            "pregunta": "¿Qué regla especial se aplica al pronombre personal 'ti' respecto a la tilde diacrítica?"
+            "pregunta": "¿Qué funciones gramaticales justifican la acentuación de cada una?"
           }
         ],
-        "hueco": "El pronombre personal ___ no lleva tilde diacrítica.",
+        "hueco": "Debe escribirse «té» con tilde por ser el sustantivo, «ti» sin tilde porque el pronombre ___ no lleva tilde diacrítica, y «mí» con tilde por ser pronombre.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Poner tilde a ti por analogía con mí y tí.",
+            "texto": "La palabra «ti» debe llevar tilde porque es un pronombre personal al igual que «mí».",
             "claves": [
-              "poner",
+              "llevar",
               "tilde",
-              "analogi"
+              "pronomb",
+              "persona",
+              "igual"
             ],
-            "repregunta": "¿Qué dice la nota al pie del texto sobre el pronombre personal ti?"
+            "repregunta": "¿Qué dice la nota al pie sobre el pronombre personal ti?"
           }
         ],
-        "pista": "Revisa la nota al pie de la tabla de tilde diacrítica para el pronombre de segunda persona singular.",
+        "pista": "Consulta la tabla de tilde diacrítica para la infusión y los pronombres personales, prestando atención a la nota sobre el pronombre ti.",
         "opciones": [
-          "El pronombre personal ti no lleva tilde diacrítica.",
-          "El pronombre personal ti lleva tilde diacrítica.",
-          "El pronombre personal ti se tilda como mí."
+          "Debe escribirse «té» con tilde por ser sustantivo, «ti» sin tilde porque nunca lleva, y «mí» con tilde por ser pronombre.",
+          "Debe escribirse «te» sin tilde, «tí» con tilde y «mi» sin tilde porque todos son pronombres.",
+          "Todas llevan tilde («té», «tí», «mí») porque son monosílabos que funcionan como pronombres o sustantivos."
         ],
         "correcta": 0,
-        "idea": "Se escribe 'té' con tilde por ser el sustantivo de infusión, 'mí' con tilde por ser pronombre personal, y 'ti' sin tilde porque el pronombre ti no lleva tilde diacrítica.",
+        "idea": "Debe escribirse «té» con tilde por ser el sustantivo de la infusión, «ti» sin tilde porque el pronombre ti nunca la lleva, y «mí» con tilde por ser pronombre personal.",
         "frase": "El pronombre personal ti no lleva tilde diacrítica.",
         "pagina": 14,
         "pasaje": "…que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el joven que vino que conjunciones Me dijo que no vendría. peor que antes Estuvo grita que grita. 1 El pronombre personal ti no lleva tilde diacrítica. 10…"
@@ -343,64 +350,63 @@
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras la diferencia entre la acentuación de un diptongo y la de un hiato acentual, y escribe un ejemplo original de cada uno.",
-    "reformulacion": "¿Cómo se diferencian las reglas de tildación de los diptongos frente a los hiatos acentuales? Da un ejemplo de cada uno.",
+    "pregunta": "Explica con tus palabras la regla general de acentuación de las palabras agudas y escribe un ejemplo propio que no aparezca en los pasajes.",
+    "reformulacion": "¿Cuándo llevan tilde las palabras agudas y puedes dar un ejemplo nuevo?",
     "partes": [
       {
-        "texto": "El diptongo sigue las reglas generales de acentuación.",
+        "texto": "Tienen la última sílaba acentuada y llevan tilde si terminan en vocal, -n o -s.",
         "claves": [
-          "diptong",
-          "sigue",
-          "reglas",
-          "general",
-          "acentua"
+          "ultima",
+          "silaba",
+          "acentua",
+          "llevan",
+          "tilde",
+          "termina"
         ],
-        "pregunta": "¿Qué reglas rigen la acentuación de los diptongos?"
+        "pregunta": "¿Cuál es la definición y la regla de tildación de las agudas?"
       },
       {
-        "texto": "El hiato acentual no sigue las reglas generales y siempre lleva tilde en la vocal cerrada tónica.",
+        "texto": "Un ejemplo propio es «café» o «sofá».",
         "claves": [
-          "hiato",
-          "acentua",
-          "sigue",
-          "reglas",
-          "general",
-          "siempre"
+          "ejemplo",
+          "propio",
+          "cafe",
+          "sofa"
         ],
-        "pregunta": "¿Cómo se acentúa un hiato acentual y qué pasa con las reglas generales?"
+        "pregunta": "¿Qué palabra que no esté en el texto sirve como ejemplo?"
       }
     ],
-    "hueco": "El hiato acentual ___ de acentuación.",
+    "hueco": "Las palabras agudas tienen la ___ sílaba acentuada y llevan tilde si terminan en vocal, -n o -s.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Creer que todos los hiatos se tildan siempre sin importar el tipo de vocales.",
+        "texto": "Las agudas siempre llevan tilde sin importar en qué letra terminen.",
         "claves": [
-          "creer",
-          "todos",
-          "hiatos",
-          "tildan",
+          "agudas",
           "siempre",
-          "importa"
+          "llevan",
+          "tilde",
+          "importa",
+          "letra"
         ],
-        "repregunta": "¿Qué reglas siguen los hiatos de dos vocales iguales o dos vocales abiertas distintas?"
+        "repregunta": "¿Qué pasa con palabras como «reloj» o «feliz» que son agudas?"
       }
     ],
-    "pista": "Compara cómo se comportan los diptongos y los hiatos acentuales respecto a las reglas generales de agudas, graves y esdrújulas.",
+    "pista": "Revisa la primera fila de la tabla de clasificación de acentuación general.",
     "opciones": [
-      "No sigue las reglas generales de acentuación.",
-      "Sigue las reglas generales de acentuación.",
-      "Sigue las reglas de las esdrújulas."
+      "Las agudas se acentúan en la última sílaba y llevan tilde si terminan en vocal, n o s, como por ejemplo «sofá».",
+      "Las agudas llevan tilde siempre que terminen en cualquier consonante, como por ejemplo «papel».",
+      "Las agudas son las que tienen el acento en la penúltima sílaba y llevan tilde si terminan en vocal, como «canto»."
     ],
     "correcta": 0,
-    "idea": "El diptongo sigue las reglas generales de acentuación, mientras que el hiato acentual no las sigue y siempre lleva tilde sobre la vocal cerrada tónica.",
-    "frase": "No sigue las reglas generales de acentuación.",
-    "pagina": 13,
-    "pasaje": "…gue las reglas generales de acentuación. poseer chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los element…"
+    "idea": "Las palabras agudas tienen el acento en la última sílaba y llevan tilde si terminan en vocal, o en las consonantes -n o -s (salvo si la -s está precedida de otra consonante).",
+    "frase": "Llevan tilde cuando terminan en vocal, o cuando terminan en las consonantes -n o -s (excepto cuando -s está precedida de otra consonante).",
+    "pagina": 12,
+    "pasaje": "ACENTUACIÓN I. REGLAS GENERALES DE ACENTUACIÓN CLASIFICACIÓN DEFINICIÓN ACENTUACIÓN EJEMPLOS Agudas palabras cuya última sílaba es acentuada Llevan tilde cuando terminan en vocal, o cuando terminan en las consonantes -n o -s (excepto cuando -s está precedida de otra consonante). colibrí reloj balón además feliz tictacs Graves / Llanas palabras cuya penúltima sílaba es acentuada Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación). césped canon González Gonzales bíceps vóley Esdrújulas palabras cuya antepenúltima sílaba es acentuada Siempre llevan tilde. esdrújula hábitat díselo Sobresdrújulas palabras cuya sílaba acentuada es anterior a la antepenúltima Siempre llevan tilde. cómetelas devuélvemelo Monosílabos palabras de una sola sílaba No llevan tilde, s…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

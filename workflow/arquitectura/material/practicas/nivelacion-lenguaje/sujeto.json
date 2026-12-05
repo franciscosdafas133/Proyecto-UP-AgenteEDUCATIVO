@@ -9,344 +9,325 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la oración «Fumar en lugares públicos está prohibido en varios países», ¿cuál es el sujeto y qué tipo de elemento funciona como su núcleo?",
-        "reformulacion": "¿De quién o de qué se habla en la oración «Fumar en lugares públicos está prohibido en varios países» y cuál es la palabra principal de esa sección?",
+        "pregunta": "En la oración \"Siempre me visitan buenos amigos los fines de semana\", ¿cuál es el sujeto y cuál es su núcleo?",
+        "reformulacion": "In la oración \"Siempre me visitan buenos amigos los fines de semana\", ¿quiénes realizan la acción de visitar y cuál es la palabra principal de ese grupo?",
         "partes": [
           {
-            "texto": "El sujeto de la oración es «Fumar en lugares públicos».",
+            "texto": "El sujeto es \"buenos amigos\".",
             "claves": [
               "sujeto",
-              "fumar",
-              "lugares",
-              "publico"
+              "buenos",
+              "amigos"
             ],
-            "pregunta": "¿Qué es aquello que está prohibido en varios países según la oración?"
+            "pregunta": "¿Cuál es el sujeto completo de la oración?"
           },
           {
-            "texto": "El núcleo del sujeto es «Fumar».",
+            "texto": "El núcleo es \"amigos\".",
             "claves": [
               "nucleo",
-              "sujeto",
-              "fumar"
+              "amigos"
             ],
-            "pregunta": "¿Cuál es la palabra principal y central dentro del sujeto que acabas de identificar?"
-          },
-          {
-            "texto": "El núcleo funciona como un sintagma infinitivo.",
-            "claves": [
-              "nucleo",
-              "funcion",
-              "sintagm",
-              "infinit"
-            ],
-            "pregunta": "¿Qué tipo de elemento verbal no conjugado terminado en -ar realiza la función de sustantivo en este sujeto?"
+            "pregunta": "¿Cuál es la palabra principal o núcleo de ese sujeto?"
           }
         ],
-        "hueco": "El sujeto es «Fumar en lugares públicos» y su núcleo es «Fumar», el cual funciona como un ___.",
+        "hueco": "El sujeto de la oración es \"buenos amigos\" y su núcleo es el sustantivo \"___\".",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que el sujeto es «varios países» porque se encuentra al final de la oración.",
+            "texto": "El sujeto es \"los fines de semana\".",
             "claves": [
-              "creer",
               "sujeto",
-              "varios",
-              "paises",
-              "encuent",
-              "final"
+              "fines",
+              "semana"
             ],
-            "repregunta": "¿Son los «varios países» los que realizan la acción de estar prohibidos, o es la acción de fumar la que tiene esa condición?"
+            "repregunta": "¿Los \"fines de semana\" son quienes realizan la acción de visitar, o es el momento en que ocurre?"
           }
         ],
-        "pista": "Busca el verbo no conjugado terminado en -ar que encabeza el sujeto y funciona como un sustantivo.",
+        "pista": "Busca quién realiza la acción del verbo \"visitan\" y cuál es el sustantivo principal de ese grupo.",
         "opciones": [
-          "El sujeto es «Fumar en lugares públicos» y su núcleo es «Fumar», un sintagma infinitivo.",
-          "El sujeto es «varios países» y su núcleo es «países», un sustantivo común.",
-          "El sujeto es «lugares públicos» y su núcleo es «lugares», un adjetivo sustantivado."
+          "El sujeto es \"buenos amigos\" y el núcleo es \"amigos\".",
+          "El sujeto es \"los fines de semana\" y el núcleo es \"fines\".",
+          "El sujeto es \"buenos\" y el núcleo es \"amigos\"."
         ],
         "correcta": 0,
-        "idea": "El sujeto es «Fumar en lugares públicos» y su núcleo es «Fumar», el cual funciona como un sintagma infinitivo.",
-        "frase": "El tomar dos litros de agua al día S/P contribuye a una vida saludable.",
+        "idea": "El sujeto es \"buenos amigos\" y su núcleo es el sustantivo \"amigos\".",
+        "frase": "Siempre me visitan P/S buenos amigos S/P los fines de semana.",
         "pagina": 98,
-        "pasaje": "…me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastante exigente. MD N N Lo ominoso S/P surgía a cada momento en esa vie…"
+        "pasaje": "…os litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastante exigente. MD N N Lo ominoso S/P surgía a cada momento en esa vieja casa. MD N N 94…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «El tomar dos litros de agua al día contribuye a una vida saludable», identifica el sujeto y su núcleo.",
-        "reformulacion": "¿Cuál es el sujeto y su palabra principal en la oración «El tomar dos litros de agua al día contribuye a una vida saludable»?",
+        "pregunta": "En la oración \"Por precaución, algunos guardamos nuestras pertenencias bajo llave\", ¿cuál es el sujeto y qué tipo de palabra es su núcleo?",
+        "reformulacion": "¿Quiénes realizan la acción de guardar en esa oración y qué clase de palabra funciona como núcleo?",
         "partes": [
           {
-            "texto": "El sujeto es «El tomar dos litros de agua al día».",
+            "texto": "El sujeto es \"algunos\".",
             "claves": [
               "sujeto",
-              "tomar",
-              "litros",
-              "agua"
+              "algunos"
             ],
-            "pregunta": "¿Qué es lo que contribuye a una vida saludable en esta oración?"
+            "pregunta": "¿Quiénes realizan la acción de guardar?"
           },
           {
-            "texto": "El núcleo del sujeto es «tomar».",
+            "texto": "El núcleo es un pronombre en función sustantiva.",
             "claves": [
               "nucleo",
-              "sujeto",
-              "tomar"
+              "pronomb",
+              "funcion",
+              "sustant"
             ],
-            "pregunta": "¿Cuál es la palabra central no conjugada que funciona como el eje de todo el sujeto?"
+            "pregunta": "¿Qué tipo de palabra es \"algunos\" en este sujeto?"
           }
         ],
-        "hueco": "El sujeto es «El tomar dos litros de agua al día» y su núcleo es «___».",
+        "hueco": "El sujeto es \"algunos\" y su núcleo es un ___ en función sustantiva.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que el núcleo del sujeto es «agua» o «vida» por ser sustantivos comunes.",
+            "texto": "El sujeto es \"nuestras pertenencias\".",
             "claves": [
-              "pensar",
-              "nucleo",
               "sujeto",
-              "agua",
-              "vida",
-              "sustant"
+              "nuestra",
+              "pertene"
             ],
-            "repregunta": "¿Es el «agua» por sí sola la que realiza la acción de contribuir, o es el acto de «tomar» esa cantidad lo que lo hace?"
+            "repregunta": "¿Las \"pertenencias\" son las que guardan, o son lo que es guardado por alguien más?"
           }
         ],
-        "pista": "Identifica la acción en infinitivo que se presenta al inicio de la oración acompañada por un artículo.",
+        "pista": "Fíjate en el pronombre que realiza la acción de \"guardamos\".",
         "opciones": [
-          "El sujeto es «El tomar dos litros de agua al día» y su núcleo es «tomar».",
-          "El sujeto es «una vida saludable» y su núcleo es «vida».",
-          "El sujeto es «dos litros de agua» y su núcleo es «litros»."
+          "El sujeto es \"algunos\" y su núcleo es un pronombre en función sustantiva.",
+          "El sujeto es \"nuestras pertenencias\" y su núcleo es un sustantivo.",
+          "El sujeto es \"Por precaución\" y su núcleo es un pronombre."
         ],
         "correcta": 0,
-        "idea": "El sujeto es «El tomar dos litros de agua al día» y su núcleo es «tomar», que es un sintagma infinitivo.",
-        "frase": "El tomar dos litros de agua al día S/P contribuye a una vida saludable.",
+        "idea": "El sujeto es \"algunos\" y su núcleo es un pronombre en función sustantiva.",
+        "frase": "Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave.",
         "pagina": 98,
-        "pasaje": "…me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastante exigente. MD N N Lo ominoso S/P surgía a cada momento en esa vie…"
+        "pasaje": "…úcleo indirectamente, con preposición] Núcleo (N) • Sustantivo: Policías S/P capturaron al fugitivo en esa casa abandonada. N N Mañana en la tarde, P/S María José S/P ya me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiá…"
       }
     },
     {
       "principal": {
-        "pregunta": "En la oración «Héroes como esos ya han desaparecido del mundo actual», identifica el sujeto, su núcleo y el tipo de modificador que lo acompaña.",
-        "reformulacion": "¿Cuál es el sujeto en «Héroes como esos ya han desaparecido del mundo actual», cuál es su palabra principal y cómo se clasifica el elemento que lo acompaña?",
+        "pregunta": "En la oración \"Negocios sin licencia recibirán una multa impuesta por la Municipalidad\", ¿cuál es el sujeto y qué tipo de modificador es \"sin licencia\" y por qué?",
+        "reformulacion": "¿Cuál es el sujeto de la oración y cómo modifica \"sin licencia\" al núcleo?",
         "partes": [
           {
-            "texto": "El sujeto es «Héroes como esos» y su núcleo es «Héroes».",
-            "claves": [
-              "sujeto",
-              "heroes",
-              "nucleo"
-            ],
-            "pregunta": "¿Quiénes han desaparecido del mundo actual y cuál es el sustantivo principal de ese grupo?"
-          },
-          {
-            "texto": "El modificador es «como esos», que es una construcción comparativa.",
-            "claves": [
-              "modific",
-              "constru",
-              "compara"
-            ],
-            "pregunta": "¿Qué tipo de modificador indirecto se utiliza para establecer una relación de semejanza mediante la palabra «como»?"
-          }
-        ],
-        "hueco": "El sujeto es «Héroes como esos», donde «como esos» funciona como un modificador indirecto de tipo ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Clasificar «como esos» como un modificador directo al no ver una preposición tradicional.",
-            "claves": [
-              "clasifi",
-              "modific",
-              "directo",
-              "preposi",
-              "tradici"
-            ],
-            "repregunta": "¿El nexo «como» une el elemento directamente como un adjetivo, o introduce una comparación que lo convierte en indirecto?"
-          }
-        ],
-        "pista": "Presta atención a la palabra que introduce la relación de semejanza entre el núcleo y el pronombre.",
-        "opciones": [
-          "El sujeto es «Héroes como esos», con núcleo «Héroes» y un modificador indirecto que es una construcción comparativa.",
-          "El sujeto es «Héroes como esos», con núcleo «Héroes» y un modificador directo que es un adjetivo.",
-          "El sujeto es «el mundo actual», con núcleo «mundo» y un modificador directo."
-        ],
-        "correcta": 0,
-        "idea": "El sujeto es «Héroes como esos», su núcleo es «Héroes» y tiene un modificador indirecto que funciona como una construcción comparativa.",
-        "frase": "Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades.",
-        "pagina": 99,
-        "pasaje": "…Modificador indirecto (MI) • Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oración «Negocios sin licencia recibirán una multa impuesta por la Municipalidad», identifica el sujeto, su núcleo y su modificador.",
-        "reformulacion": "¿Cuál es el sujeto, su núcleo y su modificador en la oración «Negocios sin licencia recibirán una multa impuesta por la Municipalidad»?",
-        "partes": [
-          {
-            "texto": "El sujeto es «Negocios sin licencia» y su núcleo es «Negocios».",
+            "texto": "El sujeto es \"Negocios sin licencia\".",
             "claves": [
               "sujeto",
               "negocio",
-              "licenci",
-              "nucleo",
-              "negocio"
+              "licenci"
             ],
-            "pregunta": "¿Quiénes recibirán una multa y cuál es el sustantivo principal de esa frase?"
+            "pregunta": "¿Cuál es el sujeto completo de la oración?"
           },
           {
-            "texto": "El modificador es «sin licencia», que es un sintagma preposicional.",
+            "texto": "\"sin licencia\" es un modificador indirecto.",
+            "claves": [
+              "licenci",
+              "modific",
+              "indirec"
+            ],
+            "pregunta": "¿Qué tipo de modificador es \"sin licencia\"?"
+          },
+          {
+            "texto": "Modifica al núcleo indirectamente con una preposición.",
             "claves": [
               "modific",
-              "licenci",
-              "sintagm",
+              "nucleo",
+              "indirec",
               "preposi"
             ],
-            "pregunta": "¿Qué tipo de modificador indirecto se une al núcleo mediante la preposición «sin»?"
+            "pregunta": "¿Por qué se clasifica como modificador indirecto?"
           }
         ],
-        "hueco": "El sujeto es «Negocios sin licencia», donde «sin licencia» es un modificador indirecto que consiste en un ___.",
+        "hueco": "El sujeto es \"Negocios sin licencia\" y \"sin licencia\" es un modificador ___ porque modifica al núcleo con una preposición.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Considerar «sin licencia» como un modificador directo porque califica el estado de los negocios.",
+            "texto": "\"sin licencia\" es un modificador directo porque va junto al sustantivo.",
             "claves": [
-              "conside",
               "licenci",
               "modific",
               "directo",
-              "calific",
-              "estado"
+              "junto",
+              "sustant"
             ],
-            "repregunta": "¿La frase «sin licencia» se une al núcleo de forma directa, o requiere de una preposición para enlazarse?"
+            "repregunta": "¿La frase \"sin licencia\" se une al núcleo directamente o utiliza la preposición \"sin\" de enlace?"
           }
         ],
-        "pista": "Observa la palabra «sin» que encabeza el modificador y determina qué función cumple gramaticalmente.",
+        "pista": "Observa si hay una preposición que conecte \"licencia\" con el núcleo \"Negocios\".",
         "opciones": [
-          "El sujeto es «Negocios sin licencia», con núcleo «Negocios» y un modificador indirecto (sintagma preposicional).",
-          "El sujeto es «Negocios sin licencia», con núcleo «Negocios» y un modificador directo (adjetivo).",
-          "El sujeto es «una multa impuesta», con núcleo «multa» y un modificador indirecto."
+          "El sujeto es \"Negocios sin licencia\" y \"sin licencia\" es un modificador indirecto porque modifica al núcleo con una preposición.",
+          "El sujeto es \"Negocios sin licencia\" y \"sin licencia\" es un modificador directo porque no tiene verbo.",
+          "El sujeto es \"una multa impuesta\" y \"sin licencia\" es un modificador indirecto porque tiene un adjetivo."
         ],
         "correcta": 0,
-        "idea": "El sujeto es «Negocios sin licencia», su núcleo es «Negocios» y su modificador es «sin licencia», que es un modificador indirecto por ser un sintagma preposicional.",
+        "idea": "El sujeto es \"Negocios sin licencia\" y \"sin licencia\" es un modificador indirecto porque modifica al núcleo con una preposición.",
         "frase": "Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad.",
         "pagina": 99,
         "pasaje": "…nversábamos tranquilamente S/P eran escasos en ese pueblo. N MD N • Aposición:1 ¿Resolvió finalmente P/S don Mario S/P ese problema? [sustantivo] N N MD (Ap.) Ellas, las hermanas de Ricardo, S/P nunca lo dirían. [sintagma sustantivo] N MD (Ap.) N Modificador indirecto (MI) • Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración \"Casas y edificios como estos aumentan el precio de las propiedades\", ¿cuál es el sujeto y qué tipo de modificador es \"como estos\"?",
+        "reformulacion": "¿Cuál es el sujeto de la oración y qué clase de modificador es la frase comparativa \"como estos\"?",
+        "partes": [
+          {
+            "texto": "El sujeto es \"Casas y edificios como estos\".",
+            "claves": [
+              "sujeto",
+              "casas",
+              "edifici"
+            ],
+            "pregunta": "¿Cuál es el sujeto completo?"
+          },
+          {
+            "texto": "\"como estos\" es un modificador indirecto.",
+            "claves": [
+              "modific",
+              "indirec"
+            ],
+            "pregunta": "¿Qué tipo de modificador es \"como estos\"?"
+          },
+          {
+            "texto": "Es una construcción comparativa.",
+            "claves": [
+              "constru",
+              "compara"
+            ],
+            "pregunta": "¿Qué tipo específico de modificador indirecto es?"
+          }
+        ],
+        "hueco": "La frase \"como estos\" es un modificador indirecto que funciona como ___ comparativa.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "\"como estos\" es un modificador directo porque es un adjetivo.",
+            "claves": [
+              "modific",
+              "directo",
+              "adjetiv"
+            ],
+            "repregunta": "¿La palabra \"como\" introduce una comparación o funciona como un simple adjetivo directo?"
+          }
+        ],
+        "pista": "Revisa la clasificación de los modificadores indirectos que usan nexos comparativos como \"como\".",
+        "opciones": [
+          "El sujeto es \"Casas y edificios como estos\" y \"como estos\" es un modificador indirecto que funciona como construcción comparativa.",
+          "El sujeto es \"el precio de las propiedades\" y \"como estos\" es un modificador directo.",
+          "El sujeto es \"Casas y edificios como estos\" y \"como estos\" es un modificador directo por ser adjetivo."
+        ],
+        "correcta": 0,
+        "idea": "El sujeto es \"Casas y edificios como estos\" y \"como estos\" es un modificador indirecto que funciona como construcción comparativa.",
+        "frase": "Casas y edificios como estos S/P aumentan el precio de las propiedades.",
+        "pagina": 99,
+        "pasaje": "…• Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…"
       }
     },
     {
       "principal": {
-        "pregunta": "En la oración «Úrsula Garcés, la esposa del cartero, no halló su escondite», identifica el sujeto, su núcleo y analiza la estructura de sus modificadores.",
-        "reformulacion": "¿Cuál es el sujeto en «Úrsula Garcés, la esposa del cartero, no halló su escondite», cuál es su núcleo y qué tipo de modificador es la frase que va entre comas?",
+        "pregunta": "En la oración \"Me parecía innecesario partir tan temprano hacia la playa\", ¿cuál es el sujeto y qué estructura tiene su núcleo?",
+        "reformulacion": "¿Qué elemento funciona como sujeto en esa oración y qué tipo de palabra es su núcleo?",
         "partes": [
           {
-            "texto": "El sujeto es «Úrsula Garcés, la esposa del cartero» y su núcleo es «Úrsula Garcés».",
+            "texto": "El sujeto es \"partir tan temprano hacia la playa\".",
             "claves": [
               "sujeto",
-              "ursula",
-              "garces",
-              "esposa",
-              "cartero",
-              "nucleo"
+              "partir",
+              "tempran",
+              "hacia",
+              "playa"
             ],
-            "pregunta": "¿Quién no halló su escondite y cuál es el nombre propio que funciona como núcleo?"
+            "pregunta": "¿Cuál es el sujeto completo de la oración?"
           },
           {
-            "texto": "El modificador es «la esposa del cartero», que funciona como una aposición.",
+            "texto": "Su núcleo es un sintagma infinitivo.",
             "claves": [
-              "modific",
-              "esposa",
-              "cartero",
-              "funcion",
-              "aposici"
+              "nucleo",
+              "sintagm",
+              "infinit"
             ],
-            "pregunta": "¿Cómo se llama el modificador directo que es un sintagma sustantivo que explica al núcleo y es precedido por este?"
+            "pregunta": "¿Qué estructura o tipo de palabra es el núcleo \"partir\"?"
           }
         ],
-        "hueco": "El sujeto es «Úrsula Garcés, la esposa del cartero», donde la frase entre comas funciona como una ___.",
+        "hueco": "El sujeto es \"partir tan temprano hacia la playa\" y su núcleo es un ___ infinitivo.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Confundir la aposición con un modificador indirecto debido a la presencia de la preposición «del» dentro de la frase explicativa.",
+            "texto": "El sujeto es \"Me\" porque es a quien le parecía innecesario.",
             "claves": [
-              "confund",
-              "aposici",
-              "modific",
-              "indirec",
-              "debido",
-              "presenc"
+              "sujeto",
+              "quien",
+              "parecia",
+              "inneces"
             ],
-            "repregunta": "¿Toda la frase «la esposa del cartero» se une al núcleo «Úrsula Garcés» mediante una preposición, o es un sintagma sustantivo que se coloca directamente al lado del núcleo?"
+            "repregunta": "¿El pronombre \"me\" puede funcionar como sujeto de la oración, o el sujeto es la acción que resulta innecesaria?"
           }
         ],
-        "pista": "Recuerda que este modificador es un sintagma sustantivo que suele ir entre comas y cuyo núcleo siempre le precede.",
+        "pista": "Pregúntate qué es lo que \"parecía innecesario\". El verbo \"partir\" está en infinitivo.",
         "opciones": [
-          "El sujeto es «Úrsula Garcés, la esposa del cartero», con núcleo «Úrsula Garcés» y una aposición como modificador.",
-          "El sujeto es «Úrsula Garcés, la esposa del cartero», con núcleo «Úrsula Garcés» y un modificador indirecto.",
-          "El sujeto es «su escondite», con núcleo «escondite» y un modificador directo."
+          "El sujeto es \"partir tan temprano hacia la playa\" y su núcleo es un sintagma infinitivo.",
+          "El sujeto es \"Me\" y su núcleo es un pronombre personal.",
+          "El sujeto es \"innecesario\" y su núcleo es un adjetivo."
         ],
         "correcta": 0,
-        "idea": "El sujeto es «Úrsula Garcés, la esposa del cartero», su núcleo es «Úrsula Garcés» y tiene como modificador una aposición («la esposa del cartero»).",
-        "frase": "El núcleo siempre precede a la aposición.",
-        "pagina": 99,
-        "pasaje": "…ia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…"
+        "idea": "El sujeto es \"partir tan temprano hacia la playa\" y su núcleo es un sintagma infinitivo.",
+        "frase": "Me parecía innecesario P/S partir tan temprano hacia la playa.",
+        "pagina": 98,
+        "pasaje": "…esa casa abandonada. N N Mañana en la tarde, P/S María José S/P ya me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastan…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «Me decepciona sobremanera ese periodista argentino que habla en la radio», identifica el sujeto y analiza detalladamente todos sus modificadores.",
-        "reformulacion": "¿Cuál es el sujeto en «Me decepciona sobremanera ese periodista argentino que habla en la radio» y qué tipos de modificadores acompañan a su núcleo?",
+        "pregunta": "En la oración \"Ojalá no le haya importado al profesor que faltáramos a la clase de ayer\", ¿cuál es el sujeto y qué estructura tiene?",
+        "reformulacion": "¿Qué elemento realiza la función de sujeto en esa oración y qué tipo de proposición es?",
         "partes": [
           {
-            "texto": "El sujeto es «ese periodista argentino que habla en la radio» y su núcleo es «periodista».",
+            "texto": "El sujeto es \"que faltáramos a la clase de ayer\".",
             "claves": [
               "sujeto",
-              "periodi",
-              "argenti",
-              "habla",
-              "radio",
-              "nucleo"
+              "faltara",
+              "clase",
+              "ayer"
             ],
-            "pregunta": "¿Qué o quién causa la decepción en la oración y cuál es el sustantivo principal?"
+            "pregunta": "¿Qué es lo que \"no le ha importado\" al profesor?"
           },
           {
-            "texto": "Los modificadores directos son «ese», «argentino» y «que habla en la radio».",
+            "texto": "Es una proposición subordinada sustantiva.",
             "claves": [
-              "modific",
-              "directo",
-              "argenti",
-              "habla",
-              "radio"
+              "proposi",
+              "subordi",
+              "sustant"
             ],
-            "pregunta": "¿Cuáles son los tres elementos que modifican directamente al núcleo sin emplear preposiciones para unirse a él?"
+            "pregunta": "¿Qué estructura gramatical tiene este sujeto que empieza con \"que\"?"
           }
         ],
-        "hueco": "En el sujeto «ese periodista argentino que habla en la radio», el elemento «que habla en la radio» es una ___ que funciona como modificador directo.",
+        "hueco": "El sujeto es \"que faltáramos a la clase de ayer\" y es una ___ subordinada sustantiva.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que «que habla en la radio» es un modificador indirecto por ser una frase larga o por empezar con un nexo.",
+            "texto": "El sujeto es \"al profesor\" porque es la persona afectada.",
             "claves": [
-              "creer",
-              "habla",
-              "radio",
-              "modific",
-              "indirec",
-              "frase"
+              "sujeto",
+              "profeso",
+              "persona",
+              "afectad"
             ],
-            "repregunta": "¿La frase «que habla en la radio» se une al núcleo «periodista» mediante una preposición, o funciona directamente como un adjetivo?"
+            "repregunta": "¿Puede un elemento encabezado por la preposición \"a\" (\"al profesor\") ser el sujeto de la oración?"
           }
         ],
-        "pista": "Analiza si la frase que empieza con «que» califica directamente al sustantivo «periodista» sin usar preposiciones.",
+        "pista": "Recuerda que el sujeto no siempre va al inicio y nunca empieza con una preposición como \"al\". Pregúntate qué es lo que no importó.",
         "opciones": [
-          "El sujeto es «ese periodista argentino que habla en la radio», con núcleo «periodista» y tres modificadores directos (incluyendo una proposición subordinada adjetiva).",
-          "El sujeto es «ese periodista argentino que habla en la radio», con núcleo «periodista» y un modificador indirecto.",
-          "El sujeto es «Me decepciona sobremanera», con núcleo «decepciona» y modificadores directos."
+          "El sujeto es \"que faltáramos a la clase de ayer\" y es una proposición subordinada sustantiva.",
+          "El sujeto es \"al profesor\" y es un sintagma preposicional.",
+          "El sujeto es \"Ojalá\" y es una proposición subordinada sustantiva."
         ],
         "correcta": 0,
-        "idea": "El sujeto es «ese periodista argentino que habla en la radio», su núcleo es «periodista», y tiene tres modificadores directos: «ese» (pronombre en función adjetiva), «argentino» (adjetivo) y «que habla en la radio» (proposición subordinada adjetiva).",
-        "frase": "Me satisfacen siempre P/S informes que alguien escriba con pasión.",
-        "pagina": 99,
-        "pasaje": "…o. N MD N Actitudes suyas S/P te habrían resultado algo ofensivas. N MD N • Sintagma adjetivo: Quizás P/S muy raros paquetes S/P también lleguen sorpresivamente a tu casa. MD N N Tampoco existe P/S evidencia hallada en la escena del crimen S/P hasta ahora. N N MD • Proposición subordinada adjetiva: Me satisfacen siempre P/S informes que alguien escriba con pasión. N N MD Lugares donde conversábamos tranquilamente S/P eran escasos en ese pueblo. N MD N • Aposición:1 ¿Resolvió finalmente P/S don Mario S/P ese problema? [sustantivo] N N MD (Ap.) Ellas, las hermanas de Ricardo, S/P nunca lo dirían. [sintagma sustantivo] N MD (Ap.) N Modificador indirecto (MI) • Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con…"
+        "idea": "El sujeto es \"que faltáramos a la clase de ayer\" y es una proposición subordinada sustantiva.",
+        "frase": "Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer.",
+        "pagina": 98,
+        "pasaje": "…as bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastante exigente. MD N N Lo ominoso S/P surgía a cada momento en esa vieja casa. MD N N 94…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras la diferencia entre un modificador directo (MD) y un modificador indirecto (MI) del sujeto, y escribe un ejemplo original donde se muestren ambos modificadores.",
-    "reformulacion": "¿Cómo se diferencian el modificador directo y el modificador indirecto en el sujeto, y cómo se verían juntos en un ejemplo inventado por ti?",
+    "pregunta": "Explica qué es el modificador directo (MD) y el modificador indirecto (MI) del sujeto, y escribe un ejemplo original de sujeto que contenga ambos modificadores.",
+    "reformulacion": "¿Cómo se diferencian el modificador directo y el indirecto en el sujeto, y cómo sería una oración propia que use ambos?",
     "partes": [
       {
         "texto": "El modificador directo modifica al núcleo directamente, sin preposición.",
@@ -358,7 +339,7 @@
           "directa",
           "preposi"
         ],
-        "pregunta": "¿Cómo se relaciona el modificador directo con el núcleo del sujeto?"
+        "pregunta": "¿Cómo se define el modificador directo?"
       },
       {
         "texto": "El modificador indirecto modifica al núcleo indirectamente, con preposición.",
@@ -370,40 +351,51 @@
           "indirec",
           "preposi"
         ],
-        "pregunta": "¿Qué elemento gramatical requiere el modificador indirecto para enlazarse con el núcleo?"
+        "pregunta": "¿Cómo se define el modificador indirecto?"
+      },
+      {
+        "texto": "Un ejemplo original con ambos es \"La casa de madera se cayó\".",
+        "claves": [
+          "ejemplo",
+          "origina",
+          "ambos",
+          "casa",
+          "madera",
+          "cayo"
+        ],
+        "pregunta": "¿Cuál es tu ejemplo original donde se usen ambos modificadores?"
       }
     ],
-    "hueco": "El modificador directo se une al núcleo sin preposición, mientras que el modificador indirecto lo hace ___ mediante una preposición o comparación.",
+    "hueco": "El modificador directo modifica al núcleo directamente, ___ preposición, mientras que el modificador indirecto lo hace con preposición.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Pensar que la diferencia radica únicamente en la posición (antes o después del núcleo) o en la longitud de las palabras.",
+        "texto": "El modificador directo es un adjetivo y el indirecto es un verbo.",
         "claves": [
-          "pensar",
-          "diferen",
-          "radica",
-          "unicame",
-          "posicio",
-          "antes"
+          "modific",
+          "directo",
+          "adjetiv",
+          "indirec",
+          "verbo"
         ],
-        "repregunta": "¿Un adjetivo largo colocado después del núcleo se convierte en modificador indirecto solo por su posición o tamaño?"
+        "repregunta": "¿Los verbos pueden ser modificadores del núcleo del sujeto, o pertenecen al predicado?"
       }
     ],
-    "pista": "Revisa las definiciones iniciales de MD y MI en el material de estudio, prestando atención al uso de preposiciones.",
+    "pista": "Revisa las definiciones de MD y MI al inicio del pasaje de la página 98.",
     "opciones": [
-      "El modificador directo se une al núcleo sin preposición, y el modificador indirecto se une con preposición o nexo comparativo.",
-      "El modificador directo siempre va antes del núcleo, y el modificador indirecto siempre va después.",
-      "El modificador directo es siempre un adjetivo, y el modificador indirecto es siempre un sustantivo."
+      "El modificador directo modifica al núcleo directamente sin preposición, el indirecto lo hace con preposición, y un ejemplo es \"La casa de madera se cayó\".",
+      "El modificador directo es un adjetivo y el indirecto es un verbo, y un ejemplo es \"El perro corre rápido\".",
+      "El modificador directo va antes del núcleo y el indirecto va después, y un ejemplo es \"Juan y María cantan\"."
     ],
     "correcta": 0,
-    "idea": "El modificador directo se une al núcleo directamente, sin preposición, mientras que el modificador indirecto lo hace indirectamente, con preposición o mediante una construcción comparativa.",
+    "idea": "El modificador directo modifica al núcleo directamente sin preposición, el indirecto lo hace con preposición, y un ejemplo es \"La casa de madera se cayó\".",
     "frase": "Modificador directo (MD) [modifica al núcleo directamente, sin preposición] Núcleo (N) Modificador indirecto (MI) [modifica al núcleo indirectamente, con preposición]",
     "pagina": 98,
     "pasaje": "SUJETO Modificador directo (MD) [modifica al núcleo directamente, sin preposición] Núcleo (N) Modificador indirecto (MI) [modifica al núcleo indirectamente, con preposición] Núcleo (N) • Sustantivo: Policías S/P capturaron al fugitivo en esa casa abandonada. N N Mañana en la tarde, P/S María José S/P ya me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (M…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

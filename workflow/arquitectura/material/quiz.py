@@ -9,6 +9,7 @@ import json
 import re
 import threading
 from pathlib import Path
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent
 ESTADO = ROOT / "extraido" / "quiz-activo.json"
@@ -17,8 +18,7 @@ DECLARACIONES = [
     {
         "name": "hacer_quiz",
         "description": (
-            "Arma una prueba de opción múltiple con los pasajes del manual "
-            "y devuelve solo la primera pregunta, sin la respuesta."
+            "Abre el quiz práctico con el tema o simulacro que pidió el estudiante."
         ),
         "parameters": {
             "type": "OBJECT",
@@ -26,10 +26,6 @@ DECLARACIONES = [
                 "tema": {
                     "type": "STRING",
                     "description": "Tema del curso que el estudiante quiere practicar.",
-                },
-                "cantidad": {
-                    "type": "INTEGER",
-                    "description": "Número de preguntas, entre 1 y 10. Si no lo dice, 5.",
                 },
             },
             "required": ["tema"],
@@ -168,134 +164,11 @@ def _mostrar(estado: dict) -> str:
     )
 
 
-def _parse(raw: str) -> dict:
-    texto = raw.strip()
-    if texto.startswith("```"):
-        texto = re.sub(r"^```(?:json)?", "", texto).strip()
-        texto = re.sub(r"```$", "", texto).strip()
-    try:
-        return json.loads(texto)
-    except json.JSONDecodeError:
-        inicio = texto.find("[")
-        if inicio == -1:
-            raise
-        decodificador = json.JSONDecoder()
-        items = []
-        i = inicio + 1
-        while i < len(texto):
-            while i < len(texto) and texto[i] in " \n\r\t,":
-                i += 1
-            if i >= len(texto) or texto[i] == "]":
-                break
-            try:
-                obj, fin = decodificador.raw_decode(texto, i)
-            except json.JSONDecodeError:
-                break
-            if isinstance(obj, dict):
-                items.append(obj)
-            i = fin
-        if not items:
-            raise
-        return {"preguntas": items}
-
-
-def _opciones(raw) -> dict[str, str] | None:
-    """Normaliza A/B/C aunque el modelo mande minúsculas o una lista."""
-    if isinstance(raw, dict):
-        mapa = {}
-        for clave, valor in raw.items():
-            letra = str(clave).strip().upper()[:1]
-            if letra in "ABC":
-                mapa[letra] = str(valor or "").strip()
-        if all(mapa.get(letra) for letra in "ABC"):
-            return {letra: mapa[letra] for letra in "ABC"}
-        return None
-    if isinstance(raw, list) and len(raw) >= 3:
-        textos = [str(item or "").strip() for item in raw[:3]]
-        if all(textos):
-            return {"A": textos[0], "B": textos[1], "C": textos[2]}
-    return None
-
-
-def _preguntas_validas(data: dict, cantidad: int) -> list[dict]:
-    preguntas = []
-    for item in data.get("preguntas") or []:
-        if not isinstance(item, dict):
-            continue
-        opciones = _opciones(item.get("opciones"))
-        correcta = str(item.get("correcta") or "").strip().upper()[:1]
-        enunciado = str(item.get("enunciado") or "").strip()
-        if not opciones or correcta not in "ABC" or not enunciado:
-            continue
-        preguntas.append(
-            {
-                "enunciado": enunciado,
-                "opciones": opciones,
-                "correcta": correcta,
-                "por_que": str(item.get("por_que") or "").strip(),
-            }
-        )
-        if len(preguntas) >= cantidad:
-            break
-    return preguntas
-
-
-MAX_ANTERIORES = 10
-
-
-def _anteriores(previo: dict | None) -> list[dict]:
-    """Una prueba nueva no borra las de antes: la sala docente las necesita."""
-    if not isinstance(previo, dict):
-        return []
-    lista = [p for p in previo.get("anteriores") or [] if isinstance(p, dict)]
-    if previo.get("preguntas") and previo.get("indice", 0) > 0:
-        lista.append({clave: valor for clave, valor in previo.items() if clave != "anteriores"})
-    return lista[-MAX_ANTERIORES:]
-
-
 def hacer(pasajes: list[dict], tema: str, cantidad: int, generar_json) -> str:
-    tema = (tema or "el material del curso").strip()
-    try:
-        cantidad = int(cantidad)
-    except (TypeError, ValueError):
-        cantidad = 5
-    cantidad = min(10, max(1, cantidad))
-    if not pasajes:
-        return "No pude armar la prueba con el material de ese tema. Prueba con otro tema del curso."
-    bloques = []
-    for src in pasajes:
-        bloques.append(f"{src['title']}\n{str(src['text'])[:1500]}")
-    sistema = (
-        "Armas una prueba de opción múltiple solo con los pasajes del manual. "
-        "No inventes reglas que esos pasajes no digan. "
-        "Cada ítem tiene un enunciado, tres opciones y una sola correcta. "
-        "No menciones páginas. No copies la barra con la que el manual separa sílabas: escribe la palabra entera. "
-        'Responde solo JSON {"preguntas":[{"enunciado":"","opciones":{"A":"","B":"","C":""},"correcta":"A","por_que":""}]}.'
-    )
-    usuario = f"Tema: {tema}\nCantidad: {cantidad}\n\nPasajes:\n\n" + "\n\n".join(bloques)
-    preguntas: list[dict] = []
-    for intento in range(2):
-        try:
-            data = _parse(generar_json(sistema, usuario))
-        except (json.JSONDecodeError, SystemExit, TypeError, ValueError):
-            continue
-        if not isinstance(data, dict):
-            continue
-        preguntas = _preguntas_validas(data, cantidad)
-        if preguntas:
-            break
-    if not preguntas:
-        return "No pude armar la prueba con el material de ese tema. Prueba con otro tema del curso."
-    estado = {
-        "tema": tema,
-        "preguntas": preguntas,
-        "indice": 0,
-        "aciertos": 0,
-        "terminado": False,
-        "anteriores": _anteriores(cargar()),
-    }
-    guardar(estado)
-    return f"Prueba sobre {tema}. Una pregunta por turno.\n\n" + _mostrar(estado)
+    del pasajes, cantidad, generar_json
+    consulta = urlencode({"pedir": tema.strip()[:300]}) if tema.strip() else ""
+    enlace = f"/quiz?{consulta}" if consulta else "/quiz"
+    return f"[Abre el quiz práctico]({enlace}) para elegir el tiempo y empezar."
 
 
 def calificar(respuesta: str) -> str:

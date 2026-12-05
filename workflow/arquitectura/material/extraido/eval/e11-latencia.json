@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-05",
+  "tramo": "pasajes_del_hilo + soporte_para_politica, turno 2 con pregunta nueva, Vertex real",
+  "sin_memoria": [
+    2572,
+    2291,
+    2453,
+    2450,
+    2252
+  ],
+  "con_memoria": [
+    1097,
+    1421,
+    1347,
+    1171,
+    1106
+  ],
+  "mediana_sin": 2450,
+  "mediana_con": 1171
+}

@@ -1,0 +1,126 @@
+"""Pruebas locales del banco y de la corrección de claves."""
+
+import json
+import unittest
+
+import ejercicios as e
+import foto
+import quiz_practico as quiz
+
+
+class EjerciciosTest(unittest.TestCase):
+    def test_sintaxis_califica_solo_las_siglas_solicitadas(self):
+        item = e.preparar({
+            "formato": "sintaxis", "enunciado": "Separa sujeto y predicado y marca el núcleo del sujeto.",
+            "texto": "Los atletas llegaron temprano.",
+            "soluciones": [{"limite": "2 S/P", "1": "N"}],
+        }, "sujeto")
+        self.assertNotIn("soluciones", e.publico(item))
+        self.assertEqual(e.comparar(item, {"limite": "2 S/P", "1": "N", "2": "N"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"limite": "2 P/S", "1": "N"})["fraccion"], .5)
+
+    def test_predicado_en_dos_tramos(self):
+        item = e.preparar({
+            "formato": "sintaxis", "enunciado": "Distingue el sujeto y el predicado, y señala el núcleo del sujeto.",
+            "texto": "Entraron varios vecinos por la puerta lateral.",
+            "soluciones": [{"limite": "1 P/S", "limite2": "3 S/P", "2": "N"}],
+        }, "sujeto")
+        self.assertEqual(e.comparar(item, {"limite": "1 P/S", "limite2": "3 S/P", "2": "N"})["fraccion"], 1)
+        self.assertLess(e.comparar(item, {"limite": "1 P/S", "2": "N"})["fraccion"], 1)
+
+    def test_puntuacion_acepta_signo_opcional_y_detecta_extras(self):
+        item = e.preparar({
+            "formato": "puntuacion", "enunciado": "Coloca las comas.",
+            "texto": "Ahora Lucía puedes participar.",
+            "soluciones": [{"2": ","}, {"1": ",", "2": ","}],
+        }, "coma")
+        self.assertEqual(e.comparar(item, {"2": ","})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"1": ",", "2": ","})["fraccion"], 1)
+        self.assertLess(e.comparar(item, {"2": ",", "3": ","})["fraccion"], 1)
+
+    def test_penaliza_solo_tildes_verificadas(self):
+        item = e.preparar({
+            "formato": "texto", "enunciado": "Escribe el plural de la palabra.",
+            "texto": "Rindió dos ___ el lunes (examen).",
+            "campos": [{"etiqueta": "Plural"}],
+            "soluciones": [{"0": "exámenes"}],
+        }, "sustantivo")
+        resultado = e.comparar(item, {"0": "examenes"})
+        self.assertEqual(resultado["fraccion"], .75)
+        self.assertEqual(resultado["faltas"], [{"escrita": "examenes", "correcta": "exámenes"}])
+
+    def test_en_acentuacion_la_tilde_es_la_respuesta(self):
+        item = e.preparar({
+            "formato": "texto", "enunciado": "Escribe la palabra con la tilde que le corresponde.",
+            "texto": "arbol", "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "árbol"}],
+        }, "acentuacion")
+        self.assertEqual(e.comparar(item, {"0": "árbol"})["fraccion"], 1)
+        resultado = e.comparar(item, {"0": "arbol"})
+        self.assertEqual(resultado["fraccion"], 0)
+        self.assertEqual(resultado["mal"], ["0"])
+        self.assertEqual(resultado["faltas"], [])
+
+    def test_repetir_el_error_del_texto_no_cuenta_como_correccion(self):
+        item = e.preparar({
+            "formato": "normativa", "enunciado": "Localiza el error y escribe la corrección.",
+            "texto": "Los estudiantes resolvieron el problema agilmente.",
+            "campos": [{"etiqueta": "Error"}, {"etiqueta": "Corrección"}],
+            "soluciones": [{"0": "agilmente", "1": "ágilmente"}],
+        }, "repaso")
+        self.assertEqual(e.comparar(item, {"0": "agilmente", "1": "ágilmente"})["fraccion"], 1)
+        resultado = e.comparar(item, {"0": "agilmente", "1": "agilmente"})
+        self.assertEqual(resultado["fraccion"], .5)
+        self.assertEqual(resultado["mal"], ["1"])
+
+    def test_verificacion_independiente_no_envia_clave(self):
+        item = e.preparar({
+            "formato": "conjunciones", "enunciado": "Completa con una conjunción adversativa.",
+            "texto": "Tiene prisa, ___ esperará en la fila.",
+            "campos": [{"etiqueta": "Conjunción"}], "soluciones": [{"0": "pero"}],
+        }, "nexos")
+        def generar(sistema, pedido):
+            self.assertNotIn("soluciones", json.loads(pedido)["ejercicio"])
+            return '{"soluciones":[{"0":"y"}]}'
+        self.assertFalse(e.verificado(item, [], generar))
+
+    def test_temarios_cubren_las_ocho_secciones_con_temas_validos(self):
+        for secciones in e.TEMARIOS.values():
+            self.assertEqual(set(secciones), {s[0] for s in e.SECCIONES})
+            for formato, temas in secciones.items():
+                self.assertTrue(all(formato in e.FORMATOS[tema] for tema in temas))
+        self.assertEqual(e.opciones_tema("Quiz de punto y coma, voz pasiva y acentuación"),
+                         ["punto-y-coma", "voz-pasiva", "acentuacion"])
+        self.assertEqual(e.opciones_tema("Para mi práctica calificada número 2"), e.PRACTICAS_CALIFICADAS["2"])
+        self.assertEqual(e.opciones_tema("PC1"), e.PRACTICAS_CALIFICADAS["1"])
+
+    def test_selecciona_siete_items_sin_repetir_el_intento_anterior(self):
+        banco = [e.preparar({
+            "formato": "texto", "enunciado": f"Escribe la palabra {i} con la tilde correspondiente.",
+            "campos": [{"etiqueta": "Palabra"}], "soluciones": [{"0": "árbol"}],
+        }, "acentuacion") for i in range(15)]
+        anteriores = [i["id"] for i in banco[:7]]
+        def no_llamar(*_):
+            self.fail("El banco aprobado es suficiente para el segundo intento")
+        armado = quiz.armar("temas", ["acentuacion"], anteriores, no_llamar, no_llamar, lambda _: banco)
+        self.assertTrue(armado["ok"])
+        self.assertEqual(len(armado["vistas"]), 7)
+        self.assertTrue(set(anteriores).isdisjoint(i["id"] for i in armado["vistas"]))
+        self.assertEqual(quiz.tiempos("temas", 8, 0), [15, 25, 40])
+        self.assertEqual(quiz.tiempos("temas", 6, 0), [15, 20, 30])
+        self.assertEqual(sum(s["puntos"] for s in quiz.planificar("final", [])), 20)
+
+    def test_lectura_conserva_las_faltas(self):
+        import base64
+        original = "El arbol crece cerca del rio.\nUn fragmento [ilegible]."
+        jpeg = base64.b64encode(b"\xff\xd8\xff\xd9").decode()
+        def gemini(cuerpo):
+            self.assertEqual(cuerpo["contents"][0]["parts"][0]["inlineData"]["mimeType"], "image/jpeg")
+            return {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+                {"text": json.dumps({"legible": True, "texto": original})},
+            ]}}]}
+        self.assertEqual(foto.transcribir(jpeg, gemini)["texto"], original)
+        self.assertFalse(foto.transcribir("JPEG inválido", gemini)["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

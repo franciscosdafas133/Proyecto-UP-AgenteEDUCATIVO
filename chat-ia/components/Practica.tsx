@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { TEMAS, type Tema } from "@/lib/temas";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
+import Link from "next/link";
 import "./practica.css";
 
 const ESCALERA = ["Dónde mirar", "Elige la que se parece", "Una frase del material", "El material completo"];
@@ -53,6 +54,8 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
   const [error, setError] = useState<string | null>(null);
   const pregunta = useRef<HTMLHeadingElement>(null);
   const caja = useRef<HTMLTextAreaElement>(null);
+  const ayudaRef = useRef<HTMLDivElement>(null);
+  const mensajesRef = useRef<HTMLDivElement>(null);
   const iniciado = useRef(false);
 
   const enviar = useCallback(async (accion: Accion, extra: { texto?: string; opcion?: number } = {}) => {
@@ -69,6 +72,12 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
       setPracticaId(data.practicaId);
       setVista((previa) => {
         if (previa?.pregunta !== data.vista.pregunta) setTimeout(() => pregunta.current?.focus(), 0);
+        // E5: la ayuda recién abierta se muestra donde el alumno está mirando.
+        else if ((data.vista.nivel ?? 0) > (previa?.nivel ?? 0)) setTimeout(() => {
+          const destino = ayudaRef.current ?? mensajesRef.current;
+          destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          destino?.focus({ preventScroll: true });
+        }, 0);
         return data.vista;
       });
       if (accion === "responder" || accion === "siguiente" || accion === "repasar") setTexto("");
@@ -140,7 +149,7 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
           </>
         )}
 
-        <div aria-live="polite" className="practica-mensajes">
+        <div aria-live="polite" className="practica-mensajes" ref={mensajesRef} tabIndex={-1}>
           {vista.mensajes.map((m, i) => (
             <p key={i} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
           ))}
@@ -150,6 +159,26 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
             </blockquote>
           )}
         </div>
+
+        {!fin && vista.fase !== "cierre" && (
+          <div className="practica-ayuda" aria-label="Ayuda">
+            <ol className="practica-escalera" aria-label={`Ayuda ${vista.nivel ?? 0} de 4`}>
+              {ESCALERA.map((nombre, i) => {
+                const nivel = i + 1;
+                const disponible = vista.niveles?.includes(nivel);
+                return (
+                  <li key={nombre} data-activo={(vista.nivel ?? 0) >= nivel && disponible ? "" : undefined}
+                    data-fuera={disponible ? undefined : ""}>
+                    {nombre}
+                  </li>
+                );
+              })}
+            </ol>
+            {vista.ayuda && !yaDicha(vista) && (
+              <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} ocupado={ocupado} onElegir={(i) => void enviar("opcion", { opcion: i })} />
+            )}
+          </div>
+        )}
 
         {!fin && vista.acciones.includes("responder") && (
           <>
@@ -196,29 +225,13 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
           {fin && (
             <>
               <button type="button" className="practica-btn principal" onClick={onOtro}>Practicar otro tema</button>
+              {tema.id !== "lecturas" && <Link className="practica-btn"
+                href={`/quiz?pedir=${encodeURIComponent(tema.id)}`}>Quiz del mismo tema</Link>}
               <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
             </>
           )}
         </div>
       </article>
-
-      {!fin && vista.fase !== "cierre" && (
-        <aside className="practica-ayuda" aria-label="Ayuda">
-          <ol className="practica-escalera">
-            {ESCALERA.map((nombre, i) => {
-              const nivel = i + 1;
-              const disponible = vista.niveles?.includes(nivel);
-              return (
-                <li key={nombre} data-activo={(vista.nivel ?? 0) >= nivel && disponible ? "" : undefined}
-                  data-fuera={disponible ? undefined : ""}>
-                  {nombre}
-                </li>
-              );
-            })}
-          </ol>
-          {vista.ayuda && <CajaAyuda ayuda={vista.ayuda} ocupado={ocupado} onElegir={(i) => void enviar("opcion", { opcion: i })} />}
-        </aside>
-      )}
 
       {fin && vista.repasar && vista.repasar.length > 0 && (
         <section className="practica-construido">
@@ -244,11 +257,22 @@ export default function Practica({ tema, onSalir, onOtro }: { tema: Tema; onSali
   );
 }
 
-function CajaAyuda({ ayuda, ocupado, onElegir }: { ayuda: Ayuda; ocupado: boolean; onElegir: (i: number) => void }) {
+// La pista de nivel 1 ya viene en el mensaje de la tarjeta: no se repite en la caja.
+function yaDicha(vista: Vista): boolean {
+  const ayuda = vista.ayuda;
+  return ayuda?.tipo === "pista" && vista.mensajes.some((m) => m.texto.includes(ayuda.texto));
+}
+
+function CajaAyuda({ ayuda, ocupado, onElegir, ref }: {
+  ayuda: Ayuda;
+  ocupado: boolean;
+  onElegir: (i: number) => void;
+  ref?: Ref<HTMLDivElement>;
+}) {
   if (ayuda.tipo === "opciones") {
     return (
-      <div className="practica-caja" aria-live="polite">
-        <p>¿Cuál de estas frases coincide con el material?</p>
+      <div className="practica-caja" ref={ref} tabIndex={-1}>
+        <p>¿Cuál de estas respuestas coincide con el material?</p>
         <div className="practica-opciones">
           {ayuda.opciones.map((opcion, i) => (
             <button key={i} type="button" disabled={ocupado} aria-pressed={ayuda.elegida === i} onClick={() => onElegir(i)}>
@@ -260,10 +284,10 @@ function CajaAyuda({ ayuda, ocupado, onElegir }: { ayuda: Ayuda; ocupado: boolea
     );
   }
   if (ayuda.tipo === "pista") {
-    return <div className="practica-caja" aria-live="polite"><p>{ayuda.texto}</p></div>;
+    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>Dónde mirar:</strong> {ayuda.texto}</p></div>;
   }
   return (
-    <div className="practica-caja" aria-live="polite">
+    <div className="practica-caja" ref={ref} tabIndex={-1}>
       <blockquote className="practica-cita">
         «{ayuda.texto}»<footer>{ayuda.tipo === "idea" ? "La idea completa" : "Material del curso"}, p. {ayuda.pagina}</footer>
       </blockquote>

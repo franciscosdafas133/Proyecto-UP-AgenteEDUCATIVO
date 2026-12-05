@@ -9,17 +9,17 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la oración «Los alumnos estaban medios hambrientos», ¿cómo debe escribirse la palabra «medios» y por qué?",
-        "reformulacion": "¿Por qué es incorrecto decir «medios hambrientos» y cómo se corrige?",
+        "pregunta": "¿Cómo debe corregirse la expresión \"media pelada\" en la oración \"La naranja que está media pelada es la más pura de todas\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"media pelada\" y cuál es la razón de este cambio?",
         "partes": [
           {
-            "texto": "Debe escribirse «medio» porque es un adverbio.",
+            "texto": "Debe escribirse \"medio pelada\".",
             "claves": [
               "escribi",
               "medio",
-              "adverbi"
+              "pelada"
             ],
-            "pregunta": "¿Qué categoría gramatical es la palabra que modifica a 'hambrientos'?"
+            "pregunta": "¿Cómo se escribe correctamente la expresión analizada?"
           },
           {
             "texto": "El adverbio es invariable y carece de accidentes gramaticales.",
@@ -30,74 +30,87 @@
               "acciden",
               "gramati"
             ],
-            "pregunta": "¿Qué característica tienen los adverbios respecto al género y al número?"
+            "pregunta": "¿Qué característica del adverbio impide que cambie de género o número?"
           }
         ],
         "hueco": "A diferencia de otras categorías, el adverbio es ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que debe concordar en plural con 'hambrientos' porque modifica a un adjetivo plural.",
+            "texto": "Se debe mantener \"media pelada\" porque concuerda con el sustantivo femenino.",
             "claves": [
-              "pensar",
-              "concord",
-              "plural",
-              "hambrie",
-              "modific",
-              "adjetiv"
+              "mantene",
+              "media",
+              "pelada",
+              "concuer",
+              "sustant",
+              "femenin"
             ],
-            "repregunta": "Si esta clase de palabras no cambia de forma, ¿puede concordar con un adjetivo plural?"
+            "repregunta": "Si la palabra analizada modifica a un adjetivo y funciona como adverbio, ¿debe concordar en género con el sustantivo?"
           }
         ],
-        "pista": "Revisa la sección sobre los accidentes del adverbio y su variabilidad.",
+        "pista": "Revisa la sección II sobre los accidentes del adverbio y cómo afecta esto a su terminación.",
         "opciones": [
-          "Debe ser 'medio' porque el adverbio es invariable y carece de accidentes gramaticales.",
-          "Debe ser 'medios' para concordar en plural con el adjetivo 'hambrientos'.",
-          "Debe ser 'media' porque concuerda con el género de la oración."
+          "Debe escribirse \"medio pelada\" porque el adverbio es invariable y carece de accidentes gramaticales.",
+          "Debe escribirse \"media pelada\" para mantener la concordancia de género femenino con el sustantivo naranja.",
+          "Debe escribirse \"mediamente pelada\" porque todos los adverbios de modo deben terminar en -mente."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse «medio» porque es un adverbio y, al ser una categoría invariable, carece de accidentes gramaticales como el número.",
-        "frase": "A diferencia de otras categorías, el adverbio es invariable.",
+        "idea": "Debe escribirse \"medio pelada\" porque el adverbio es invariable y carece de accidentes gramaticales como el género.",
+        "frase": "A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número",
         "pagina": 37,
         "pasaje": "…niño sumamente torpe sustantivo adverbio adjetivo concepto concepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «La naranja que está media pelada es la más pura», ¿cómo debe corregirse la palabra «media» y por qué?",
-        "reformulacion": "¿Cuál es el error al decir «media pelada» y cómo se soluciona?",
+        "pregunta": "¿Cómo debe corregirse la expresión \"medios hambrientos\" en la oración \"Los alumnos estaban medios hambrientos\" y por qué?",
+        "reformulacion": "¿Cómo se escribe correctamente \"medios hambrientos\" y cuál es la justificación?",
         "partes": [
           {
-            "texto": "Debe cambiarse a «medio» por ser un adverbio.",
+            "texto": "Debe escribirse \"medio hambrientos\".",
             "claves": [
-              "cambiar",
+              "escribi",
               "medio",
-              "adverbi"
+              "hambrie"
             ],
-            "pregunta": "¿Qué tipo de palabra es la que determina la intensidad de 'pelada'?"
+            "pregunta": "¿Cuál es la forma correcta de la expresión?"
+          },
+          {
+            "texto": "El adverbio carece de accidentes gramaticales y no puede tener una terminación que sugiera número.",
+            "claves": [
+              "adverbi",
+              "carece",
+              "acciden",
+              "gramati",
+              "tener",
+              "termina"
+            ],
+            "pregunta": "¿Por qué el adverbio no puede terminar en plural en este caso?"
           }
         ],
-        "hueco": "Carece de ___ gramaticales, por lo que no puede tener una terminación que sugiera género o número",
+        "hueco": "El adverbio carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que debe concordar en femenino con 'naranja' o 'pelada'.",
+            "texto": "Debe escribirse \"medios hambrientos\" porque concuerda en plural con el sujeto.",
             "claves": [
-              "creer",
-              "concord",
-              "femenin",
-              "naranja",
-              "pelada"
+              "escribi",
+              "medios",
+              "hambrie",
+              "concuer",
+              "plural",
+              "sujeto"
             ],
-            "repregunta": "Si los adverbios no tienen terminaciones de género, ¿es correcto que varíen según el sustantivo?"
+            "repregunta": "Si la palabra modifica al adjetivo \"hambrientos\", ¿debe adoptar el número plural?"
           }
         ],
-        "pista": "Observa el ejemplo de 'Mi vecina es media loca' en el texto.",
+        "pista": "Observa si el elemento que modifica a \"hambrientos\" puede variar en número.",
         "opciones": [
-          "Debe ser 'medio' porque los adverbios no tienen flexión de género.",
-          "Debe ser 'media' porque concuerda con el sustantivo femenino 'naranja'.",
-          "Debe ser 'mediamente' porque es el único modo de modificar a un adjetivo."
+          "Debe escribirse \"medios hambrientos\" porque debe concordar en plural con el sujeto de la oración.",
+          "Debe escribirse \"medio hambrientos\" porque el adverbio es invariable y carece de accidentes gramaticales.",
+          "Debe escribirse \"medio hambriento\" cambiando también el adjetivo a singular para que no haya discordancia."
         ],
-        "correcta": 0,
-        "idea": "Debe corregirse a «medio» porque funciona como un adverbio que modifica al adjetivo «pelada» y no posee flexión de género.",
+        "correcta": 1,
+        "idea": "Debe escribirse \"medio hambrientos\" porque el adverbio es invariable y no tiene accidentes de número.",
         "frase": "Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número",
         "pagina": 37,
         "pasaje": "…ncepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos…"
@@ -105,91 +118,101 @@
     },
     {
       "principal": {
-        "pregunta": "En la frase «José es muy generoso, tan es así que donó su ropa», ¿es correcto usar «tan es así»? Explica cómo debe escribirse y por qué.",
-        "reformulacion": "¿Cómo se corrige la expresión «tan es así» en esa oración y cuál es la regla?",
+        "pregunta": "¿Cómo debe corregirse la expresión \"tan es así\" en la oración \"Corrió muy velozmente, tan es así que llegó en primer lugar\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"tan es así\" y cuál es la regla que se aplica?",
         "partes": [
           {
-            "texto": "Debe escribirse «tanto es así».",
+            "texto": "Debe escribirse \"tanto es así\".",
             "claves": [
               "escribi",
               "tanto"
             ],
-            "pregunta": "¿Cuál es la forma correcta de la expresión antes del verbo?"
+            "pregunta": "¿Cómo se escribe correctamente la frase corregida?"
           },
           {
-            "texto": "Los adverbios apocopan delante de adjetivos o adverbios, pero no delante de verbos.",
+            "texto": "Los adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos.",
             "claves": [
               "adverbi",
               "apocopa",
+              "solo",
               "delante",
               "adjetiv",
-              "adverbi",
-              "verbos"
+              "adverbi"
             ],
-            "pregunta": "¿Ante qué tipo de palabras se mantiene la forma completa de la palabra?"
+            "pregunta": "¿Ante qué categoría gramatical está prohibido que se apocope el adverbio \"tanto\"?"
           }
         ],
         "hueco": "Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que 'tan' es correcto porque suena más natural o corto.",
+            "texto": "Es correcto \"tan es así\" porque \"tan\" es la forma natural de intensificar el verbo.",
             "claves": [
-              "creer",
               "correct",
-              "suena",
+              "forma",
               "natural",
-              "corto"
+              "intensi",
+              "verbo"
             ],
-            "repregunta": "Si la palabra que sigue es un verbo, ¿se puede usar la forma corta?"
+            "repregunta": "¿Permite la regla gramatical apocopar \"tanto\" directamente antes del verbo \"es\"?"
           }
         ],
-        "pista": "Fíjate en la sección de Apócope y qué categoría gramatical sigue a la palabra en cuestión.",
+        "pista": "Revisa la sección III sobre la apócope y fíjate qué palabra sigue inmediatamente a \"tan\" en la oración original.",
         "opciones": [
-          "Debe ser 'tanto es así' porque no se apocopa delante de un verbo.",
-          "Debe ser 'tan es así' porque la apócope es obligatoria en todos los casos.",
-          "Debe ser 'tan así es' porque el orden de las palabras no afecta la apócope."
+          "Debe escribirse \"tanto es así\" porque la apócope no se realiza delante de verbos.",
+          "Es correcto \"tan es así\" porque \"tan\" modifica directamente al adverbio \"así\" que está al final.",
+          "Debe escribirse \"tan así es\" porque la apócope es obligatoria en cualquier posición de la frase."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse «tanto es así» porque el adverbio «tanto» no se apocopa delante de un verbo como «es».",
+        "idea": "Debe escribirse \"tanto es así\" porque estos adverbios no se apocopan delante de verbos.",
         "frase": "Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos",
         "pagina": 37,
         "pasaje": "…s, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 31. 33…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «La clase será poco clara, tanto así es que pocos la entenderán», ¿es correcta la expresión «tanto así es»? Justifica tu respuesta.",
-        "reformulacion": "¿Qué error presenta la frase «tanto así es» y cómo se corrige según las reglas de apócope?",
+        "pregunta": "¿Cómo debe corregirse la expresión \"tanto así es\" en la oración \"La próxima clase será poco clara, tanto así es que solo pocos la entenderán\" y por qué?",
+        "reformulacion": "¿Cuál es la forma correcta de \"tanto así es\" y cuál es la justificación?",
         "partes": [
           {
-            "texto": "Debe corregirse a «tan así es».",
+            "texto": "Debe escribirse \"tan así es\".",
             "claves": [
-              "corregi"
+              "escribi"
             ],
-            "pregunta": "¿Cómo debe transformarse la expresión cuando precede directamente a 'así'?"
+            "pregunta": "¿Cuál es la forma correcta de la expresión?"
+          },
+          {
+            "texto": "La apócope es obligada antes del adverbio \"así\".",
+            "claves": [
+              "apocope",
+              "obligad",
+              "antes",
+              "adverbi"
+            ],
+            "pregunta": "¿Qué ocurre con el adverbio \"tanto\" cuando se coloca inmediatamente antes de \"así\"?"
           }
         ],
-        "hueco": "En este caso, la apócope es ___ antes del adverbio así",
+        "hueco": "En este caso, la apócope es ___ antes del adverbio así.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que 'tanto así es' es correcto porque 'tanto' no se apocopa.",
+            "texto": "Debe mantenerse \"tanto así es\" porque \"tanto\" modifica al verbo \"es\".",
             "claves": [
-              "pensar",
+              "mantene",
               "tanto",
-              "correct",
-              "apocopa"
+              "modific",
+              "verbo"
             ],
-            "repregunta": "Cuando la palabra se encuentra inmediatamente antes de 'así', ¿qué nos dice el texto sobre la obligatoriedad del cambio?"
+            "repregunta": "En la secuencia \"tanto así\", ¿\"tanto\" está modificando directamente al verbo \"es\" o al adverbio \"así\"?"
           }
         ],
-        "pista": "Busca la regla específica para cuando el adverbio acompaña directamente a 'así'.",
+        "pista": "Lee la regla específica sobre la posición del adverbio \"tanto\" antes de \"así\" en la sección III.",
         "opciones": [
-          "Es incorrecta, debe ser 'tan así es' porque la apócope es obligada antes de 'así'.",
-          "Es correcta, porque 'tanto' nunca debe apocoparse en esa posición.",
-          "Es incorrecta, debe ser 'tanto es así' porque el orden no se puede alterar."
+          "Debe mantenerse \"tanto así es\" porque no se puede apocopar antes de un verbo como \"es\".",
+          "Debe escribirse \"tan así es\" porque la apócope es obligada antes del adverbio \"así\".",
+          "Debe escribirse \"tan es así\" porque el orden de las palabras no altera la regla de apócope."
         ],
-        "correcta": 0,
-        "idea": "Es incorrecta; debe escribirse «tan así es» porque la apócope es obligatoria antes del adverbio «así».",
+        "correcta": 1,
+        "idea": "Debe escribirse \"tan así es\" porque la apócope es obligada antes del adverbio \"así\".",
         "frase": "En este caso, la apócope es obligada antes del adverbio así",
         "pagina": 37,
         "pasaje": "…loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 31. 33…"
@@ -197,175 +220,169 @@
     },
     {
       "principal": {
-        "pregunta": "En la oración «A mí también no me gusta la sopa», ¿qué corrección se debe realizar y bajo qué regla?",
-        "reformulacion": "¿Por qué no se puede decir «también no» y qué palabra debe usarse en su lugar?",
+        "pregunta": "¿Cómo debe corregirse el uso de \"También... no\" en la oración \"También esa compañía no contaba con el dinero suficiente para hacerlo\" y por qué?",
+        "reformulacion": "¿Qué palabra debe reemplazar a \"También\" cuando acompaña a una negación y por qué?",
         "partes": [
           {
-            "texto": "Se debe usar el adverbio de negación «tampoco».",
+            "texto": "Debe escribirse \"Tampoco esa compañía contaba\".",
             "claves": [
-              "usar",
-              "adverbi",
-              "negacio",
-              "tampoco"
+              "escribi",
+              "tampoco",
+              "compani",
+              "contaba"
             ],
-            "pregunta": "¿Qué adverbio de negación sustituye a la combinación incorrecta?"
+            "pregunta": "¿Qué adverbio de negación debe sustituir a \"También... no\"?"
           },
           {
-            "texto": "No se debe emplear el adverbio de afirmación «también» junto al de negación «no».",
+            "texto": "No se debe emplear el adverbio de afirmación también junto al adverbio de negación no.",
             "claves": [
               "emplear",
               "adverbi",
               "afirmac",
               "tambien",
               "junto",
-              "negacio"
+              "adverbi"
             ],
-            "pregunta": "¿Qué palabras de sentido opuesto no deben juntarse según el texto?"
+            "pregunta": "¿Qué combinación de adverbios de afirmación y negación está prohibida en la norma?"
           }
         ],
-        "hueco": "No se debe emplear el adverbio de afirmación también junto al adverbio de ___.",
+        "hueco": "No se debe emplear el adverbio de afirmación también junto al adverbio de ___ no.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que 'también no' es válido para enfatizar la coincidencia en una negación.",
+            "texto": "Es correcto usar \"También... no\" porque enfatiza que la compañía comparte la misma situación negativa.",
             "claves": [
-              "pensar",
+              "correct",
+              "usar",
               "tambien",
-              "valido",
               "enfatiz",
-              "coincid",
-              "negacio"
+              "compani",
+              "compart"
             ],
-            "repregunta": "Para coincidir en un rechazo o idea negativa, ¿qué término específico se debe emplear?"
+            "repregunta": "¿Es normativamente aceptable usar el adverbio de afirmación \"también\" al lado de la negación \"no\"?"
           }
         ],
-        "pista": "Busca en la sección de Clases la advertencia sobre el uso de 'también' y 'no'.",
+        "pista": "Busca en la sección IV (Clases) la advertencia específica sobre el uso de \"también\" y \"no\".",
         "opciones": [
-          "Se debe usar 'tampoco' porque no se permite usar 'también' junto a 'no'.",
-          "Se debe usar 'también no' porque es la forma estándar de negar una coincidencia.",
-          "Se debe usar 'no también' invirtiendo el orden de los adverbios."
+          "Debe escribirse \"Tampoco esa compañía contaba\" porque no se debe emplear \"también\" junto al adverbio de negación \"no\".",
+          "Es correcto \"También esa compañía no contaba\" porque \"también\" afirma la existencia de la negación.",
+          "Debe escribirse \"Sí tampoco esa compañía contaba\" para mantener la afirmación y la negación juntas."
         ],
         "correcta": 0,
-        "idea": "Debe cambiarse «también no» por «tampoco» porque no se debe emplear el adverbio de afirmación junto al de negación.",
-        "frase": "No se debe emplear el adverbio de afirmación también junto al adverbio de negación no.",
+        "idea": "Debe escribirse \"Tampoco esa compañía contaba\" porque no se debe emplear el adverbio de afirmación \"también\" junto al adverbio de negación \"no\".",
+        "frase": "No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco",
         "pagina": 38,
         "pasaje": "…D / GRADO mucho (muy), tanto (tan), poco, medio, bastante, apenas, demasiado, más, menos, solo, harto, casi ORDEN primeramente, primero, últimamente AFIRMACIÓN sí, también, efectivamente, claro, cierto NEGACIÓN no, tampoco DUDA / POSIBILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «A ella también no le gusta el té, pero a mí sí me gusta también», corrige los errores de adverbios si los hay y justifica tu respuesta.",
-        "reformulacion": "¿Qué palabras deben cambiarse en esa oración para que cumpla con las normas de los adverbios?",
+        "pregunta": "¿Requiere alguna corrección el uso de \"también\" y \"no\" en la oración \"A mí también me gusta el café, pero no tengo dinero\" y por qué?",
+        "reformulacion": "¿Es correcto el uso de \"también\" y \"no\" en esta oración o se debe cambiar por \"tampoco\"?",
         "partes": [
           {
-            "texto": "El primer «también no» debe ser «tampoco».",
+            "texto": "No requiere corrección.",
             "claves": [
-              "primer",
-              "tambien",
-              "tampoco"
+              "requier",
+              "correcc"
             ],
-            "pregunta": "¿Qué corrección requiere la primera parte de la oración que expresa coincidencia negativa?"
+            "pregunta": "¿Se debe realizar algún cambio en la oración?"
+          },
+          {
+            "texto": "El adverbio \"también\" no está junto al adverbio de negación \"no\" modificando la misma idea.",
+            "claves": [
+              "adverbi",
+              "tambien",
+              "junto",
+              "adverbi",
+              "negacio",
+              "modific"
+            ],
+            "pregunta": "¿Están \"también\" y \"no\" funcionando juntos como una sola estructura de negación en este caso?"
           }
         ],
-        "hueco": "En estos casos, lo correcto es usar el adverbio de negación ___",
+        "hueco": "No se debe emplear el adverbio de afirmación también ___ al adverbio de negación no.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Cambiar ambos 'también' por 'tampoco' sin notar que el segundo acompaña a una afirmación.",
+            "texto": "Debe cambiarse \"también\" por \"tampoco\" porque la oración contiene la palabra \"no\".",
             "claves": [
               "cambiar",
-              "ambos",
               "tambien",
               "tampoco",
-              "notar",
-              "segundo"
+              "contien"
             ],
-            "repregunta": "Si la segunda parte de la oración es afirmativa ('sí me gusta'), ¿corresponde usar un adverbio de negación ahí?"
+            "repregunta": "¿La sola presencia de la palabra \"no\" en cualquier parte de la oración obliga a cambiar \"también\" por \"tampoco\"?"
           }
         ],
-        "pista": "Analiza por separado la parte negativa y la parte afirmativa de la oración.",
+        "pista": "Analiza si \"también\" y \"no\" están modificando al mismo elemento o si están en proposiciones distintas.",
         "opciones": [
-          "Se debe cambiar el primer 'también no' por 'tampoco', y dejar el segundo 'también' igual.",
-          "Se deben cambiar ambos 'también' por 'tampoco' para mantener la concordancia.",
-          "No se debe realizar ningún cambio porque la oración es completamente correcta."
+          "Debe cambiarse por \"A mí tampoco me gusta el café\" porque aparece la palabra \"no\" al final.",
+          "No requiere corrección porque \"también\" y \"no\" no se emplean juntos para negar la misma acción.",
+          "Debe eliminarse \"también\" para evitar la redundancia con la negación \"no\"."
         ],
-        "correcta": 0,
-        "idea": "Se debe cambiar el primer «también no» por «tampoco», mientras que el segundo «también» se mantiene porque expresa una afirmación correcta.",
-        "frase": "En estos casos, lo correcto es usar el adverbio de negación tampoco",
+        "correcta": 1,
+        "idea": "No requiere corrección porque \"también\" no se está empleando junto al adverbio de negación \"no\" para negar la misma acción.",
+        "frase": "No se debe emplear el adverbio de afirmación también junto al adverbio de negación no",
         "pagina": 38,
-        "pasaje": "…s, solo, harto, casi ORDEN primeramente, primero, últimamente AFIRMACIÓN sí, también, efectivamente, claro, cierto NEGACIÓN no, tampoco DUDA / POSIBILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…"
+        "pasaje": "…D / GRADO mucho (muy), tanto (tan), poco, medio, bastante, apenas, demasiado, más, menos, solo, harto, casi ORDEN primeramente, primero, últimamente AFIRMACIÓN sí, también, efectivamente, claro, cierto NEGACIÓN no, tampoco DUDA / POSIBILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras qué es un adverbio, menciona al menos dos de sus clases y escribe una oración original donde uses una locución adverbial de los pasajes.",
-    "reformulacion": "¿Cómo definirías el adverbio y sus clases, y qué ejemplo propio con locución adverbial puedes proponer?",
+    "pregunta": "Explique con sus propias palabras qué es un adverbio según su variabilidad y escriba un ejemplo original donde se use correctamente un adverbio de cantidad modificando a un adjetivo femenino plural.",
+    "reformulacion": "¿Cómo definiría la variabilidad del adverbio y cuál sería un ejemplo de adverbio de cantidad con un adjetivo femenino plural?",
     "partes": [
       {
-        "texto": "Es una categoría invariable que modifica a verbos, adjetivos u otros adverbios.",
+        "texto": "El adverbio es invariable y carece de accidentes gramaticales.",
         "claves": [
-          "categor",
-          "invaria",
-          "modific",
-          "verbos",
-          "adjetiv",
-          "otros"
-        ],
-        "pregunta": "¿Cuál es la definición y función principal del adverbio?"
-      },
-      {
-        "texto": "Tiene clases como tiempo, lugar, modo, cantidad, entre otras.",
-        "claves": [
-          "clases",
-          "tiempo",
-          "lugar",
-          "modo",
-          "cantida",
-          "otras"
-        ],
-        "pregunta": "¿Cuáles son algunas de las clasificaciones de los adverbios según su significado?"
-      },
-      {
-        "texto": "Ejemplo original con una locución adverbial como «a hurtadillas» o «en un santiamén».",
-        "claves": [
-          "ejemplo",
-          "origina",
-          "locucio",
           "adverbi",
-          "hurtadi",
-          "santiam"
+          "invaria",
+          "carece",
+          "acciden",
+          "gramati"
         ],
-        "pregunta": "¿Cómo emplearías una de las expresiones de más de una palabra listadas en el texto en una oración propia?"
+        "pregunta": "¿Cómo se define el adverbio según sus accidentes?"
+      },
+      {
+        "texto": "\"Ellas están muy contentas\".",
+        "claves": [
+          "ellas",
+          "estan",
+          "content"
+        ],
+        "pregunta": "¿Cuál es un ejemplo original donde el adverbio de cantidad permanezca invariable ante un adjetivo femenino plural?"
       }
     ],
-    "hueco": "Las locuciones adverbiales son adverbios de ___.",
+    "hueco": "El adverbio es ___ porque carece de accidentes gramaticales.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Definir el adverbio como una palabra variable que concuerda con el sustantivo.",
+        "texto": "El adverbio varía para concordar con el adjetivo, por ejemplo \"bastantes contentas\".",
         "claves": [
-          "definir",
           "adverbi",
-          "variabl",
-          "concuer",
-          "sustant"
+          "varia",
+          "concord",
+          "adjetiv",
+          "ejemplo",
+          "bastant"
         ],
-        "repregunta": "Si esta clase de palabras no cambia de forma, ¿puede adaptarse al género o número de un sustantivo?"
+        "repregunta": "Si el adverbio carece de accidentes, ¿puede cambiar a plural para concordar con un adjetivo plural?"
       }
     ],
-    "pista": "Revisa las definiciones, la tabla de clases y la lista de locuciones de más de una palabra.",
+    "pista": "Recuerda la regla de invariabilidad del adverbio y cómo se comporta cuando acompaña a adjetivos en plural o femenino.",
     "opciones": [
-      "Es una palabra invariable que modifica verbos, adjetivos o adverbios, con clases como tiempo y lugar, y se agrupa en locuciones de varias palabras.",
-      "Es una palabra variable que concuerda con el sustantivo en género y número.",
-      "Es un tipo de adjetivo que solo sirve para indicar el tiempo en que ocurren las acciones."
+      "El adverbio es invariable porque carece de accidentes gramaticales, por ejemplo: \"Ellas están bastante contentas\".",
+      "El adverbio es variable y debe concordar con el adjetivo, por ejemplo: \"Ellas están bastantes contentas\".",
+      "El adverbio es invariable pero cambia de género, por ejemplo: \"Ellas están media contentas\"."
     ],
     "correcta": 0,
-    "idea": "El adverbio es una categoría invariable que modifica a verbos, adjetivos u otros adverbios, existiendo clases como tiempo o lugar, y se puede usar en locuciones como «a hurtadillas».",
-    "frase": "Las locuciones adverbiales son adverbios de más de una palabra",
-    "pagina": 38,
-    "pasaje": "…ILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…"
+    "idea": "El adverbio es invariable porque carece de accidentes gramaticales de género y número, como en \"Ellas están muy contentas\".",
+    "frase": "A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número",
+    "pagina": 37,
+    "pasaje": "…niño sumamente torpe sustantivo adverbio adjetivo concepto concepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

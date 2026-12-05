@@ -45,3 +45,6 @@ workflow/arquitectura/adaptacion-espanol/hipporag/reproduce/dataset/**
 
 # Exámenes pasados: solo sirven de molde para el simulacro; no se versionan.
 workflow/arquitectura/material/examenes/
+
+# Material del curso con soluciones: solo local, nunca en el repositorio público.
+Solucionarios/

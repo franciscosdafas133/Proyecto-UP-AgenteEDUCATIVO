@@ -9,334 +9,368 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la oración «Ayer Lucía te entregó su parte del trabajo», ¿cuál es la circunstancia, de qué tipo es y por qué?",
-        "reformulacion": "¿Qué palabra indica cuándo ocurrió la acción en esa oración y qué clase de circunstancia es?",
+        "pregunta": "En la oración 'El tren parte temprano', identifique el complemento circunstancial y determine su tipo.",
+        "reformulacion": "¿Cuál es la palabra que indica una circunstancia en 'El tren parte temprano' y de qué tipo es?",
         "partes": [
           {
-            "texto": "Ayer",
+            "texto": "El complemento circunstancial es 'temprano'.",
             "claves": [
-              "ayer"
+              "complem",
+              "circuns",
+              "tempran"
             ],
-            "pregunta": "¿Qué palabra de la oración señala el momento del suceso?"
+            "pregunta": "¿Cuál es la palabra que funciona como circunstancia en la oración?"
           },
           {
-            "texto": "tiempo",
+            "texto": "Es de tipo tiempo.",
             "claves": [
+              "tipo",
               "tiempo"
             ],
-            "pregunta": "¿A qué categoría semántica pertenece esta indicación de momento?"
+            "pregunta": "¿Qué circunstancia semántica expresa esa palabra respecto al verbo?"
           }
         ],
-        "hueco": "La palabra \"Ayer\" funciona como una circunstancia de ___ porque señala el momento de la acción.",
+        "hueco": "El complemento circunstancial es 'temprano' y es de tipo ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Confundirla con una circunstancia de lugar.",
+            "texto": "El complemento es 'tren' y es de tipo lugar.",
             "claves": [
-              "confund",
-              "circuns",
+              "complem",
+              "tren",
+              "tipo",
               "lugar"
             ],
-            "repregunta": "¿Acaso esa palabra responde a la pregunta 'dónde' o a la pregunta 'cuándo'?"
+            "repregunta": "¿El sustantivo 'tren' indica cuándo o dónde se realiza la acción del verbo?"
           }
         ],
-        "pista": "Fíjese en la palabra que sitúa la acción en un punto del calendario o del reloj.",
+        "pista": "Fíjese en la palabra que modifica al verbo indicando cuándo ocurre la acción.",
         "opciones": [
-          "\"Ayer\" es una circunstancia de tiempo porque señala cuándo ocurrió la entrega.",
-          "\"Ayer\" es una circunstancia de modo porque explica cómo se entregó el trabajo.",
-          "\"Lucía\" es una circunstancia de lugar porque indica el origen del sujeto."
+          "El complemento circunstancial es 'temprano' y es de tipo tiempo.",
+          "El complemento circunstancial es 'tren' y es de tipo lugar.",
+          "El complemento circunstancial es 'parte' y es de tipo modo."
         ],
         "correcta": 0,
-        "idea": "La palabra \"Ayer\" es una circunstancia de tiempo porque indica el momento en que se realiza la acción del verbo.",
+        "idea": "El complemento circunstancial es 'temprano' y es de tipo tiempo.",
         "frase": "tiempo: El tren S/P parte temprano.",
         "pagina": 110,
         "pasaje": "…del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma prepos…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «El tren parte temprano», identifique la circunstancia, su tipo y justifique su respuesta.",
-        "reformulacion": "¿Qué palabra modifica al verbo indicando el momento en «El tren parte temprano» y qué tipo de circunstancia es?",
+        "pregunta": "En la oración 'Ellos habían viajado lejos', identifique el complemento circunstancial y determine su tipo.",
+        "reformulacion": "¿Qué palabra funciona como circunstancia en 'Ellos habían viajado lejos' y qué tipo de circunstancia es?",
         "partes": [
           {
-            "texto": "temprano",
+            "texto": "El complemento circunstancial es 'lejos'.",
             "claves": [
-              "tempran"
+              "complem",
+              "circuns",
+              "lejos"
             ],
-            "pregunta": "¿Qué palabra modifica al verbo 'parte' indicando el momento?"
+            "pregunta": "¿Qué palabra indica la circunstancia en esta oración?"
           },
           {
-            "texto": "tiempo",
+            "texto": "Es de tipo lugar.",
             "claves": [
+              "tipo",
+              "lugar"
+            ],
+            "pregunta": "¿Qué tipo de circunstancia semántica expresa esa palabra?"
+          }
+        ],
+        "hueco": "El complemento circunstancial es 'lejos' y es de tipo ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "El complemento es 'habían' y es de tipo tiempo.",
+            "claves": [
+              "complem",
+              "habian",
+              "tipo",
               "tiempo"
             ],
-            "pregunta": "¿Qué tipo de circunstancia semántica expresa esta palabra?"
+            "repregunta": "¿Es 'habían' un verbo auxiliar o indica una circunstancia de espacio?"
           }
         ],
-        "hueco": "En la oración, \"temprano\" es una circunstancia de ___ porque indica cuándo parte el tren.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Pensar que es de modo.",
-            "claves": [
-              "pensar",
-              "modo"
-            ],
-            "repregunta": "¿'Temprano' describe la manera en que se mueve el tren o el momento en que sale?"
-          }
-        ],
-        "pista": "Busque la palabra que modifica al verbo \"parte\" indicando el momento.",
+        "pista": "Busque la palabra que señala el espacio o la ubicación respecto al verbo.",
         "opciones": [
-          "\"temprano\" es una circunstancia de tiempo porque indica cuándo ocurre la partida.",
-          "\"temprano\" es una circunstancia de modo porque indica la velocidad del tren.",
-          "\"tren\" es una circunstancia de lugar porque es un vehículo de transporte."
+          "El complemento circunstancial es 'viajado' y es de tipo modo.",
+          "El complemento circunstancial es 'lejos' y es de tipo lugar.",
+          "El complemento circunstancial es 'Ellos' y es de tipo compañía."
         ],
-        "correcta": 0,
-        "idea": "La palabra \"temprano\" es una circunstancia de tiempo porque señala el momento respecto del verbo.",
-        "frase": "El tren S/P parte temprano.",
+        "correcta": 1,
+        "idea": "El complemento circunstancial es 'lejos' y es de tipo lugar.",
+        "frase": "lugar: Ellos S/P habían viajado lejos.",
         "pagina": 110,
-        "pasaje": "…o. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional…"
+        "pasaje": "…guna circunstancia semántica —locativa, temporal, modal, cuantitativa, entre otras— respecto del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un…"
       }
     },
     {
       "principal": {
-        "pregunta": "En la oración «El corrector revisa el texto con un lapicero rojo», ¿cuál es el sintagma que funciona como circunstancia, de qué tipo es y por qué?",
-        "reformulacion": "¿Qué grupo de palabras indica el objeto utilizado para revisar y qué tipo de circunstancia constituye?",
+        "pregunta": "Corrija la oración 'Ana con un amigo estudian' y explique por qué es incorrecta según las reglas del sujeto y la preposición 'con'.",
+        "reformulacion": "¿Cómo debe escribirse correctamente 'Ana con un amigo estudian' y cuál es el error en el uso de 'con'?",
         "partes": [
           {
-            "texto": "con un lapicero rojo",
+            "texto": "Debe escribirse 'Ana y un amigo estudian'.",
             "claves": [
-              "lapicer",
-              "rojo"
+              "escribi",
+              "amigo",
+              "estudia"
             ],
-            "pregunta": "¿Qué grupo de palabras indica el objeto con el que se realiza la revisión?"
+            "pregunta": "¿Cómo se escribe la oración de forma correcta usando una conjunción?"
           },
           {
-            "texto": "instrumento",
-            "claves": [
-              "instrum"
-            ],
-            "pregunta": "¿Qué tipo de circunstancia semántica representa el objeto usado para la acción?"
-          }
-        ],
-        "hueco": "El sintagma \"con un lapicero rojo\" es una circunstancia de ___ porque indica el objeto usado para revisar.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Confundirlo con circunstancia de compañía.",
-            "claves": [
-              "confund",
-              "circuns",
-              "compani"
-            ],
-            "repregunta": "¿El lapicero es un ser que acompaña al corrector o es el objeto inanimado que este utiliza?"
-          }
-        ],
-        "pista": "Observe el sintagma preposicional que introduce el objeto físico con el que se ejecuta la acción de revisar.",
-        "opciones": [
-          "\"con un lapicero rojo\" es una circunstancia de instrumento porque indica el objeto con el que se realiza la acción.",
-          "\"con un lapicero rojo\" es una circunstancia de compañía porque el lapicero acompaña al corrector.",
-          "\"con un lapicero rojo\" es una circunstancia de materia porque indica de qué está hecho el texto."
-        ],
-        "correcta": 0,
-        "idea": "El sintagma \"con un lapicero rojo\" es una circunstancia de instrumento porque señala el objeto empleado para realizar la acción.",
-        "frase": "Eso S/P se cocina con la sartén. N C",
-        "pagina": 110,
-        "pasaje": "…ndía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oración «Eso se cocina con la sartén», identifique la circunstancia, su tipo y justifique su respuesta.",
-        "reformulacion": "¿Qué elemento indica el utensilio usado para cocinar en esa oración y qué tipo de circunstancia es?",
-        "partes": [
-          {
-            "texto": "con la sartén",
-            "claves": [
-              "sarten"
-            ],
-            "pregunta": "¿Qué sintagma señala el utensilio con el que se cocina?"
-          },
-          {
-            "texto": "instrumento",
-            "claves": [
-              "instrum"
-            ],
-            "pregunta": "¿Qué tipo de circunstancia semántica expresa el uso de este utensilio?"
-          }
-        ],
-        "hueco": "El sintagma \"con la sartén\" funciona como circunstancia de ___ porque señala el utensilio de cocina.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Confundirlo con materia.",
-            "claves": [
-              "confund",
-              "materia"
-            ],
-            "repregunta": "¿La sartén es un ingrediente que se consume en la comida o es el utensilio de cocina?"
-          }
-        ],
-        "pista": "Busque el sintagma preposicional que indica el objeto físico empleado para cocinar.",
-        "opciones": [
-          "\"con la sartén\" es una circunstancia de instrumento porque señala el utensilio empleado para cocinar.",
-          "\"con la sartén\" es una circunstancia de materia porque es el componente físico del plato.",
-          "\"con la sartén\" es una circunstancia de modo porque explica la manera de cocinar."
-        ],
-        "correcta": 0,
-        "idea": "El sintagma \"con la sartén\" es una circunstancia de instrumento porque indica el utensilio empleado para cocinar.",
-        "frase": "Eso S/P se cocina con la sartén.",
-        "pagina": 110,
-        "pasaje": "…ndía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "En la oración «Pese a la crisis, la empresa ha registrado ganancias», ¿cuál es la circunstancia, de qué tipo es y por qué?",
-        "reformulacion": "¿Qué grupo de palabras indica un obstáculo que no impide la acción y qué tipo de circunstancia es?",
-        "partes": [
-          {
-            "texto": "Pese a la crisis",
-            "claves": [
-              "pese",
-              "crisis"
-            ],
-            "pregunta": "¿Qué sintagma introduce la dificultad que no impidió registrar ganancias?"
-          },
-          {
-            "texto": "concesión",
-            "claves": [
-              "concesi"
-            ],
-            "pregunta": "¿Qué tipo de circunstancia semántica expresa una dificultad superada?"
-          }
-        ],
-        "hueco": "El sintagma \"Pese a la crisis\" es una circunstancia de ___ porque señala un obstáculo que no impidió el resultado.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Confundirlo con causa.",
-            "claves": [
-              "confund",
-              "causa"
-            ],
-            "repregunta": "¿La crisis es el motivo por el cual se registraron ganancias, o es un obstáculo que se superó?"
-          }
-        ],
-        "pista": "Busque la expresión que introduce una dificultad o contraposición que no llega a impedir la acción principal.",
-        "opciones": [
-          "\"Pese a la crisis\" es una circunstancia de concesión porque indica un obstáculo que no impide la acción del verbo.",
-          "\"Pese a la crisis\" es una circunstancia de causa porque explica la razón de las ganancias.",
-          "\"Pese a la crisis\" es una circunstancia de modo porque describe cómo trabaja la empresa."
-        ],
-        "correcta": 0,
-        "idea": "El sintagma \"Pese a la crisis\" es una circunstancia de concesión porque expresa una dificultad o impedimento que no evita que se realice la acción.",
-        "frase": "Pese a la crisis, P/S la empresa S/P ha registrado ganancias. C N",
-        "pagina": 111,
-        "pasaje": "…s. N C • medio: Los directores S/P coordinaban vía correo electrónico. N C ST/P Me entero a través de mis vecinos de todos los chismes. N C • destinatario: Ella S/P trabaja para un ciego. N C ST/P Le comprará un regalo para su tía. N C • concesión: ST/P Jugamos el partido a pesar del mal clima. N C Pese a la crisis, P/S la empresa S/P ha registrado ganancias. C N • duda, posibilidad o deseo: Quizás P/S Juan S/P haya logrado su cometido. C N ST/P Ojalá vinieras más frecuentemente a vernos. C N • afirmación: ST/P Sí lo haremos. C N Tú S/P nos decías eso también. N C • negación: Muchas personas S/P no superan las pruebas. C N Tampoco me habrían convencido P/S los otros. C N 107…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oración «Ana con un amigo estudian», explique si el sintagma «con un amigo» es una circunstancia de compañía correcta y justifique su respuesta según las normas del material.",
-        "reformulacion": "¿Es correcto considerar «con un amigo» como circunstancia de compañía en esa oración específica?",
-        "partes": [
-          {
-            "texto": "incorrecto emplear con en el sujeto",
+            "texto": "Es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
             "claves": [
               "incorre",
               "emplear",
-              "sujeto"
-            ],
-            "pregunta": "¿Por qué no se puede usar la preposición 'con' dentro del sujeto con valor de unión?"
-          },
-          {
-            "texto": "emplear la conjunción copulativa y",
-            "claves": [
-              "emplear",
-              "conjunc",
+              "sujeto",
+              "asignan",
+              "valor",
               "copulat"
             ],
-            "pregunta": "¿Qué alternativas correctas propone el texto para expresar esta idea?"
+            "pregunta": "¿Por qué no se puede usar la preposición 'con' en esa posición del sujeto?"
           }
         ],
-        "hueco": "Es incorrecto emplear \"con\" en el sujeto asignándole a la preposición un valor ___ en lugar de usar la conjunción \"y\".",
+        "hueco": "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole a la preposición un valor ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que sí es una circunstancia de compañía válida en esa oración.",
+            "texto": "Es correcto porque 'con' funciona como conjunción en el sujeto.",
             "claves": [
-              "pensar",
-              "circuns",
-              "compani",
-              "valida"
+              "correct",
+              "funcion",
+              "conjunc",
+              "sujeto"
             ],
-            "repregunta": "¿En qué parte de la oración se encuentra 'con un amigo' y qué valor se le está asignando a la preposición?"
+            "repregunta": "¿Qué dice la nota al pie sobre usar 'con' en el sujeto con valor copulativo?"
           }
         ],
-        "pista": "Revise la nota al pie sobre el uso de la preposición \"con\" en el sujeto y su valor copulativo.",
+        "pista": "Revise la nota al pie sobre el uso incorrecto de la preposición 'con' en el sujeto.",
         "opciones": [
-          "Es incorrecto porque se emplea \"con\" en el sujeto asignándole un valor copulativo, cuando lo correcto es usar la conjunción \"y\" o colocarlo en el predicado.",
-          "Es correcto porque \"con un amigo\" siempre funciona como circunstancia de compañía sin importar su posición.",
-          "Es incorrecto porque \"con un amigo\" es una circunstancia de instrumento y no de compañía."
+          "Debe escribirse 'Ana con su amigo estudian' porque 'con' debe llevar un posesivo.",
+          "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
+          "Debe escribirse 'Ana estudian con un amigo' porque el verbo siempre debe ir en plural."
         ],
-        "correcta": 0,
-        "idea": "El sintagma \"con un amigo\" no es una circunstancia de compañía correcta porque está empleado incorrectamente en el sujeto asignándole un valor copulativo a la preposición.",
+        "correcta": 1,
+        "idea": "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
         "frase": "Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo.",
         "pagina": 110,
         "pasaje": "…sforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…"
+      },
+      "comprobacion": {
+        "pregunta": "Corrija la oración 'El profesor con el alumno resuelven la guía' aplicando la misma regla sobre el sujeto.",
+        "reformulacion": "¿Cómo se escribe correctamente 'El profesor con el alumno resuelven la guía'?",
+        "partes": [
+          {
+            "texto": "Debe escribirse 'El profesor y el alumno resuelven la guía'.",
+            "claves": [
+              "escribi",
+              "profeso",
+              "alumno",
+              "resuelv",
+              "guia"
+            ],
+            "pregunta": "¿Cuál es la forma correcta de la oración usando la conjunción copulativa?"
+          },
+          {
+            "texto": "No se debe usar 'con' en el sujeto con valor copulativo.",
+            "claves": [
+              "usar",
+              "sujeto",
+              "valor",
+              "copulat"
+            ],
+            "pregunta": "¿Qué regla impide usar 'con' en el sujeto en este caso?"
+          }
+        ],
+        "hueco": "Debe escribirse 'El profesor y el alumno resuelven la guía' porque es incorrecto emplear 'con' en el ___ asignándole un valor copulativo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Debe escribirse 'El profesor con el alumno resuelve la guía' manteniendo 'con'.",
+            "claves": [
+              "escribi",
+              "profeso",
+              "alumno",
+              "resuelv",
+              "guia",
+              "manteni"
+            ],
+            "repregunta": "¿Sigue siendo correcto usar 'con' en el sujeto si solo cambiamos el número del verbo?"
+          }
+        ],
+        "pista": "Aplique la regla de la conjunción copulativa 'y' para corregir el sujeto.",
+        "opciones": [
+          "Debe escribirse 'El profesor y el alumno resuelven la guía' porque es incorrecto usar 'con' en el sujeto con valor copulativo.",
+          "Debe escribirse 'El profesor con el alumno resuelve la guía' porque el sujeto es singular.",
+          "Debe escribirse 'El profesor resuelven la guía con el alumno' para mantener el verbo igual."
+        ],
+        "correcta": 0,
+        "idea": "Debe escribirse 'El profesor y el alumno resuelven la guía' porque no se debe usar 'con' en el sujeto con valor copulativo.",
+        "frase": "Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado",
+        "pagina": 110,
+        "pasaje": "…400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración 'Los directores coordinaban vía correo electrónico', identifique el complemento circunstancial y determine su tipo.",
+        "reformulacion": "¿Cuál es el complemento circunstancial en 'Los directores coordinaban vía correo electrónico' y qué clase de circunstancia es?",
+        "partes": [
+          {
+            "texto": "El complemento circunstancial es 'vía correo electrónico'.",
+            "claves": [
+              "complem",
+              "circuns",
+              "correo",
+              "electro"
+            ],
+            "pregunta": "¿Qué frase funciona como circunstancia en la oración?"
+          },
+          {
+            "texto": "Es de tipo medio.",
+            "claves": [
+              "tipo",
+              "medio"
+            ],
+            "pregunta": "¿Qué tipo de circunstancia semántica representa según la clasificación del texto?"
+          }
+        ],
+        "hueco": "El complemento circunstancial es 'vía correo electrónico' y es de tipo ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "El complemento es 'vía correo electrónico' y es de tipo instrumento.",
+            "claves": [
+              "complem",
+              "correo",
+              "electro",
+              "tipo",
+              "instrum"
+            ],
+            "repregunta": "¿El correo electrónico es un objeto físico o el canal a través del cual se comunican?"
+          }
+        ],
+        "pista": "Busque la circunstancia que indica el canal o vía a través del cual se realiza la coordinación.",
+        "opciones": [
+          "El complemento circunstancial es 'vía correo electrónico' y es de tipo instrumento.",
+          "El complemento circunstancial es 'vía correo electrónico' y es de tipo medio.",
+          "El complemento circunstancial es 'coordinaban' y es de tipo modo."
+        ],
+        "correcta": 1,
+        "idea": "El complemento circunstancial es 'vía correo electrónico' y es de tipo medio.",
+        "frase": "medio: Los directores S/P coordinaban vía correo electrónico.",
+        "pagina": 111,
+        "pasaje": "…/P Constrúyelo sin cemento. N C Eso S/P se cocina con harina. N C • finalidad: ST/P Lo hace con el objetivo de estar contento. N C Nosotros S/P te lo habíamos ocultado para tu provecho. N C • causa: Por mera curiosidad, P/S algunos S/P entraron a la casa. C N Él S/P ha muerto de tuberculosis. N C • medio: Los directores S/P coordinaban vía correo electrónico. N C ST/P Me entero a través de mis vecinos de todos los chismes. N C • destinatario: Ella S/P trabaja para un ciego. N C ST/P Le comprará un regalo para su tía. N C • concesión: ST/P Jugamos el partido a pesar del mal clima. N C Pese a la crisis, P/S la empresa S/P ha registrado ganancias. C N • duda, posibilidad o deseo: Quizás P/S Juan S/P haya logrado su cometido. C N ST/P Ojalá vinieras más frecuentemente a vernos. C N • afirmación: ST/P Sí lo haremos. C N Tú S/P nos decías eso también. N C • negación: Muchas personas S/P no sup…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración 'Eso se cocina con la sartén', identifique el complemento circunstancial y determine su tipo.",
+        "reformulacion": "¿Cuál es el complemento circunstancial en 'Eso se cocina con la sartén' y de qué tipo es?",
+        "partes": [
+          {
+            "texto": "El complemento circunstancial es 'con la sartén'.",
+            "claves": [
+              "complem",
+              "circuns",
+              "sarten"
+            ],
+            "pregunta": "¿Qué frase indica la circunstancia en esta oración?"
+          },
+          {
+            "texto": "Es de tipo instrumento.",
+            "claves": [
+              "tipo",
+              "instrum"
+            ],
+            "pregunta": "¿Qué tipo de circunstancia semántica expresa el uso de un utensilio como la sartén?"
+          }
+        ],
+        "hueco": "El complemento circunstancial es 'con la sartén' y es de tipo ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "El complemento es 'con la sartén' y es de tipo materia.",
+            "claves": [
+              "complem",
+              "sarten",
+              "tipo",
+              "materia"
+            ],
+            "repregunta": "¿La sartén es el ingrediente de la comida o el utensilio usado para cocinarla?"
+          }
+        ],
+        "pista": "Piense si la sartén es un ingrediente o un utensilio de trabajo.",
+        "opciones": [
+          "El complemento circunstancial es 'con la sartén' y es de tipo materia.",
+          "El complemento circunstancial es 'con la sartén' y es de tipo instrumento.",
+          "El complemento circunstancial es 'Eso' y es de tipo medio."
+        ],
+        "correcta": 1,
+        "idea": "El complemento circunstancial es 'con la sartén' y es de tipo instrumento.",
+        "frase": "instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén.",
+        "pagina": 110,
+        "pasaje": "…mos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras qué es una circunstancia o complemento circunstancial y proponga un ejemplo original de circunstancia de finalidad.",
-    "reformulacion": "¿Cómo definiría el complemento circunstancial y qué ejemplo inventaría para la finalidad?",
+    "pregunta": "Explique con sus propias palabras qué es un complemento circunstancial y proponga un ejemplo original que contenga un circunstancial de finalidad.",
+    "reformulacion": "¿Qué define al complemento circunstancial y cómo sería un ejemplo propio con circunstancial de finalidad?",
     "partes": [
       {
-        "texto": "modificador monovalente del núcleo del predicado",
+        "texto": "Es un modificador monovalente del núcleo del predicado que indica alguna circunstancia semántica respecto del verbo.",
         "claves": [
           "modific",
           "monoval",
           "nucleo",
-          "predica"
+          "predica",
+          "alguna",
+          "circuns"
         ],
-        "pregunta": "¿Cómo se define sintácticamente la circunstancia respecto al núcleo del predicado?"
+        "pregunta": "¿Cómo se define sintáctica y semánticamente el complemento circunstancial?"
       },
       {
-        "texto": "indica alguna circunstancia semántica respecto del verbo",
+        "texto": "Un ejemplo con circunstancial de finalidad es 'Estudió mucho para su examen'.",
         "claves": [
-          "alguna",
+          "ejemplo",
           "circuns",
-          "semanti",
-          "respect",
-          "verbo"
+          "finalid",
+          "estudio",
+          "mucho",
+          "examen"
         ],
-        "pregunta": "¿Qué tipo de información aporta respecto al verbo?"
+        "pregunta": "¿Cuál es un ejemplo original que use un circunstancial que indique el propósito o fin?"
       }
     ],
-    "hueco": "La circunstancia es un modificador ___ del núcleo del predicado que indica alguna circunstancia semántica respecto del verbo.",
+    "hueco": "El complemento circunstancial es un modificador ___ del núcleo del predicado que indica alguna circunstancia semántica respecto del verbo.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Definirlo como un modificador bivalente o del sujeto.",
+        "texto": "Es un modificador del sujeto que indica cómo es el sustantivo.",
         "claves": [
-          "definir",
           "modific",
-          "bivalen",
-          "sujeto"
+          "sujeto",
+          "sustant"
         ],
-        "repregunta": "¿La circunstancia modifica a dos elementos a la vez o es un modificador monovalente del núcleo del predicado?"
+        "repregunta": "¿El complemento circunstancial modifica al sustantivo del sujeto o al verbo del predicado?"
       }
     ],
-    "pista": "Busque la definición exacta al inicio del tema \"Predicado II - Circunstancia\".",
+    "pista": "Defina el complemento basándose en su relación con el verbo y use 'para' o 'con el objetivo de' en su ejemplo.",
     "opciones": [
-      "Es un modificador monovalente del núcleo del predicado que indica alguna circunstancia semántica respecto del verbo.",
-      "Es un modificador bivalente que concuerda con el sujeto y el verbo al mismo tiempo.",
-      "Es un elemento exclusivo del sujeto que determina al núcleo sustantivo."
+      "Es un modificador del sujeto que califica al sustantivo, y un ejemplo es 'El carro es azul'.",
+      "Es un modificador monovalente del núcleo del predicado que indica una circunstancia semántica respecto del verbo, y un ejemplo de finalidad es 'Estudió mucho para su examen'.",
+      "Es un tipo de objeto directo que recibe la acción, y un ejemplo es 'Compré un regalo para mi tía'."
     ],
-    "correcta": 0,
-    "idea": "La circunstancia es un modificador monovalente del núcleo del predicado que indica alguna circunstancia semántica respecto del verbo, y un ejemplo de finalidad es \"Estudió para su examen\".",
+    "correcta": 1,
+    "idea": "El complemento circunstancial es un modificador del núcleo del predicado que indica una circunstancia semántica respecto del verbo, y un ejemplo de finalidad es 'Estudió mucho para su examen'.",
     "frase": "La circunstancia o complemento circunstancial es un modificador monovalente del núcleo del predicado que indica alguna circunstancia semántica —locativa, temporal, modal, cuantitativa, entre otras— respecto del verbo.",
     "pagina": 110,
     "pasaje": "PREDICADO II – CIRCUNSTANCIA – La circunstancia o complemento circunstancial es un modificador monovalente del núcleo del predicado que indica alguna circunstancia semántica —locativa, temporal, modal, cuantitativa, entre otras— respecto del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrum…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

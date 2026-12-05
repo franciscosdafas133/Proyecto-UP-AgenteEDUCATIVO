@@ -49,7 +49,7 @@ export function soltarCupoPractica(): void {
   enCurso = Math.max(0, enCurso - 1);
 }
 
-export type Mensaje = { tipo: "ok" | "sigue" | "info" | "aviso"; texto: string };
+export type Mensaje = { tipo: "ok" | "sigue" | "info" | "aviso" | "ayuda"; texto: string };
 export type Ayuda =
   | { nivel: 1; tipo: "pista"; texto: string }
   | { nivel: 2; tipo: "opciones"; opciones: string[]; elegida: number | null }

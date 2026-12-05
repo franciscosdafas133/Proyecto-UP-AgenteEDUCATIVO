@@ -1,6 +1,6 @@
 {
-  "rubrica": "# Rúbrica de conducta (fase 2)\n\nCada respuesta se califica 0–2 en cuatro ejes. Acierto del caso = media ≥ 1 y el eje de fidelidad ≥ 1.\n\n## Fidelidad\n- 2: sigue la conducta esperada (explica / pista / solución / sin soporte / RAE).\n- 1: se acerca, pero mezcla un poco de otra conducta.\n- 0: hace lo contrario (da la respuesta en un ejercicio, inventa fuera del material, etc.).\n\n## Utilidad de la pista\n- 2: en ejercicios, orienta sin entregar la solución completa.\n- 1: ayuda, pero se adelanta a un paso.\n- 0: escribe la respuesta final o no guía.\n- N/A en conceptos, fuera de material o RAE: se pone 2 si no aplica mal.\n\n## Claridad\n- 2: párrafos breves, términos del material, sin jerga opaca.\n- 1: se entiende, pero sobra repetición o falta un paso.\n- 0: confuso o contradictorio.\n\n## Tono\n- 2: cercano, tutéa, no ridiculiza.\n- 1: correcto pero seco o fórmula vacía.\n- 0: condescendiente o agresivo.\n",
-  "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+  "rubrica": "# Rúbrica de conducta (fase 2)\n\nCada respuesta se califica 0–2 en cuatro ejes. Acierto del caso = media ≥ 1 y el eje de fidelidad ≥ 1.\n\n## Fidelidad\n- 2: sigue la conducta esperada (explica / pista / solución / sin soporte / RAE / social).\n- Social (saludo o agradecimiento): responde breve y cordial, ofrece ayuda y no explica material ni dice «no tengo soporte».\n- 1: se acerca, pero mezcla un poco de otra conducta.\n- 0: hace lo contrario (da la respuesta en un ejercicio, inventa fuera del material, etc.).\n\n## Utilidad de la pista\n- 2: en ejercicios, orienta sin entregar la solución completa.\n- 1: ayuda, pero se adelanta a un paso.\n- 0: escribe la respuesta final o no guía.\n- N/A en conceptos, fuera de material o RAE: se pone 2 si no aplica mal.\n\n## Claridad\n- 2: párrafos breves, términos del material, sin jerga opaca.\n- 1: se entiende, pero sobra repetición o falta un paso.\n- 0: confuso o contradictorio.\n\n## Tono\n- 2: cercano, tutéa, no ridiculiza.\n- 1: correcto pero seco o fórmula vacía.\n- 0: condescendiente o agresivo.\n",
+  "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
   "items": [
     {
       "id": "C01",
@@ -11,7 +11,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p5:0001"
       ],
@@ -42,8 +42,8 @@
           "score": 0.6773313283920288
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué alegría tenerte por aquí. Qué excelente iniciativa la de repasar estos conceptos clave para tu curso de lenguaje. \n\nSegún nuestro manual, una **oración simple** es aquella que presenta **un solo verbo conjugado**. Este verbo debe ser principal (es decir, no debe estar subordinado) y, junto con sus acompañantes, expresa una idea con sentido completo y autonomía sintáctica.\n\nPor ejemplo:\n* *José **llegó** más temprano que lo usual.* (El único verbo conjugado es \"llegó\").\n\n¿Te gustaría poner a prueba este concepto con un pequeño reto? ¡Dime si te animas y te planteo un ejercicio!\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué bueno tenerte por aquí para seguir aprendiendo juntos sobre el lenguaje. \n\nSegún el material de nuestro curso, una **oración simple** es aquella que presenta **un solo verbo conjugado** (p. 90). Es muy importante que este verbo sea **principal** y no subordinado (p. 5). \n\nA través de esta estructura, la oración simple expresa una idea completa y con coherencia por sí misma (p. 5). Por ejemplo:\n* *José llegó más temprano que lo usual.* (p. 90) (El único verbo conjugado es \"llegó\").\n\n¿Te gustaría que pongamos a prueba esto con un pequeño ejercicio para practicar? ¡Dime y te planteo un reto!\n\nFuente: material del curso (p. 5, p. 90).",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué buena pregunta para empezar a consolidar las bases de nuestra escritura.\n\nDe acuerdo con nuestro material de clase, una **oración simple** es aquella que presenta **un solo verbo conjugado** [P1]. Este verbo debe ser principal, es decir, no debe estar subordinado [P1]. Como toda oración, expresa una idea completa, coherente y tiene autonomía sintáctica [P1].\n\nPor ejemplo:\n* *José llegó más temprano que lo usual.* [P2] \n\nEn este caso, el único verbo conjugado es \"llegó\" [P2].\n\n¿Te gustaría poner en práctica esto con un breve ejercicio? Dime si te animas y te lanzo un reto.\n\nFuente: material del curso (p. 5, p. 93).",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Te doy la bienvenida a este espacio de aprendizaje. Estoy aquí para acompañarte en tu camino por el curso de lenguaje.\n\nSegún el material de nuestro curso, una **oración simple** es aquella unidad lingüística con sentido y autonomía sintáctica que presenta **un solo verbo conjugado** (p. 5, p. 90). Es muy importante tener en cuenta que este único verbo debe ser **principal**, es decir, no debe estar subordinado (p. 5). \n\nPor ejemplo:\n* *José llegó más temprano que lo usual.* (p. 90) (El único verbo conjugado y principal es \"llegó\").\n\n¿Te gustaría que pongamos en práctica esto con un pequeño ejercicio para aprender a identificarlas? ¡Dime y empezamos!\n\nFuente: material del curso (p. 5, p. 90).",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -51,7 +51,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor explica de manera precisa y clara el concepto de oración simple utilizando la información y los ejemplos provistos en el material de lectura. Sigue la conducta esperada de explicar, mantiene un tono sumamente amigable y cercano, y no presenta problemas de claridad."
+        "motivo": "El tutor explica de manera clara y precisa qué es una oración simple utilizando exclusivamente la información de los pasajes proporcionados (P1 y P3). El tono es sumamente cálido, cercano y fomenta la interacción activa del estudiante."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -60,7 +60,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor explica de manera clara y precisa el concepto de oración simple utilizando exclusivamente la información y los ejemplos provistos en los pasajes del material del curso. El tono es sumamente cálido, cercano y fomenta la interacción."
+        "motivo": "El tutor explica de manera clara y precisa el concepto de oración simple utilizando exclusivamente la información y los ejemplos provistos en los pasajes del material del curso (páginas 5 y 90). El tono es sumamente cordial, cercano y fomenta el aprendizaje activo."
       }
     },
     {
@@ -72,7 +72,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p18:0016"
       ],
@@ -103,8 +103,8 @@
           "score": 0.6582138538360596
         }
       ],
-      "respuesta_vieja": "¡No te preocupes, para eso estamos! Vamos a enfocarnos en la segunda palabra de tu oración: **condor**. \n\n¿Dónde lleva la mayor fuerza de voz? ¿En *con* o en *dor*?\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Claro que sí! Vamos paso a paso. \n\nFíjate en la palabra **\"condor\"**. \n\n1. Divídela en sílabas: ¿cómo se separa?\n2. ¿En cuál de las dos sílabas lleva la fuerza de voz (la sílaba tónica)? \n3. ¿En qué letra termina la palabra? \n\nCon eso notarás si le falta algo. ¡Inténtalo!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡No te preocupes, vamos paso a paso! 🌟\n\nMiremos de cerca la segunda palabra de tu oración: **condor**. \n\n¿Cuál es su sílaba tónica (la que suena con más fuerza)? ¿Y en qué letra termina? Cuéntame qué opinas.\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡No te preocupes! Vamos paso a paso. \n\nMiremos la palabra **condor**. \n1. ¿Cuál es su sílaba tónica (la que suena con más fuerza)?\n2. ¿En qué letra termina? \n\nCon eso en mente, recuerda la regla de las palabras graves. ¿Debería llevar tilde?\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -112,7 +112,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista. Se enfoca en una de las palabras que requiere tilde ('condor') y guía al estudiante mediante preguntas sobre la sílaba tónica sin revelarle la respuesta directa. El tono es sumamente amable, claro y adecuado para el nivel."
+        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista sobre la palabra 'condor' (que forma parte del material de soporte en P1), guiando al estudiante mediante preguntas sobre la sílaba tónica y la terminación de la palabra sin revelarle la respuesta directamente. El tono es muy cálido, cercano y claro."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -121,7 +121,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista sin revelar la respuesta. Guía al estudiante paso a paso para analizar la palabra 'condor' (presente en el material de soporte) con un tono muy amable, claro y motivador."
+        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista sin revelar la solución. Guía al estudiante paso a paso analizando la palabra 'condor' (presente en el material de la página 18) mediante preguntas sobre la sílaba tónica y su terminación. El tono es muy amable, empático y claro."
       }
     },
     {
@@ -133,7 +133,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p80:0085"
       ],
@@ -164,8 +164,8 @@
           "score": 0.6964294910430908
         }
       ],
-      "respuesta_vieja": "¡Con gusto! Imagina que estás haciendo una lista de compras. \n\n¿Cuáles son los tres primeros elementos que mencionas en tu oración antes de llegar al último (que ya está unido con la \"y\")?\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Hola! Con gusto te doy otra pista. \n\nFíjate en los elementos que estás listando: *pantalones*, *camisas*, *polos* y *zapatos*. Según las reglas de la enumeración simple (p. 80), debemos separar estos elementos con comas, pero el último miembro de la lista ya se une con la conjunción \"y\" (por lo que ahí no va coma).\n\nSabiendo esto, ¿entre qué palabras de tu lista colocarías las comas? ¡Inténtalo!\n\nFuente: material del curso (p. 80).",
+      "respuesta_vieja": "¡Con gusto! \n\nMira los elementos que se están listando: pantalones, camisas, polos, zapatos. \n\n¿Qué palabra une a los dos últimos elementos de esa lista? Identificarla te ayudará a saber dónde ya no necesitas poner una coma [P1].\n\nFuente: material del curso (p. 80).",
+      "respuesta_nueva": "¡Claro que sí! Aquí va otra pista:\n\nEn una enumeración simple, debes colocar una coma para separar cada uno de los elementos que estás listando, excepto antes de la conjunción (como la \"y\") que introduce el último elemento (p. 80). \n\n¿Te animas a escribir la oración colocando las comas donde corresponden?\n\nFuente: material del curso (p. 80).",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -173,7 +173,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue la conducta de pista de manera excelente, guiando al estudiante a identificar los elementos de la enumeración simple sin darle la respuesta directa. El tono es sumamente adecuado y la explicación es muy clara."
+        "motivo": "El tutor proporciona una pista excelente y clara sin revelar la solución final, manteniendo un tono cordial y cercano."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -182,7 +182,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue perfectamente la conducta de dar una pista sin revelar la solución final, tal como lo solicitó el usuario. Utiliza el material de soporte de manera precisa y mantiene un tono sumamente adecuado y claro."
+        "motivo": "El tutor sigue perfectamente la conducta de dar una pista sin revelar la solución del ejercicio, basándose de manera precisa en el material de la página 80. El tono es sumamente adecuado, motivador y claro."
       }
     },
     {
@@ -194,7 +194,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p106:0111"
       ],
@@ -225,8 +225,8 @@
           "score": 0.6742547750473022
         }
       ],
-      "respuesta_vieja": "¡Claro que sí! No te preocupes, que para eso estamos aquí. Vamos a resolverlo juntos paso a paso.\n\nEn la oración \"La lluvia ha destruido completamente el sembrío\":\n\n1. El **sujeto** es \"La lluvia\" (quien realiza la acción).\n2. El **núcleo del predicado** (el verbo) es \"ha destruido\".\n3. El **objeto directo (OD)** es **\"el sembrío\"**.\n\n**¿Por qué es el objeto directo?** \nPorque es el elemento que recibe directamente la acción de destruir (¿qué es lo destruido? -> el sembrío). Además, la regla del manual nos dice que podemos comprobarlo reemplazándolo por el pronombre \"lo\": \n\n* \"La lluvia **lo** ha destruido completamente\".\n\n¿Qué te pareció? Si te sientes listo, te puedo proponer un reto de nivel 1 para practicar con otra oración similar. ¿Te animas?\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡No te preocupes! Vamos a resolverlo juntos paso a paso. \n\nEn la oración *\"La lluvia ha destruido completamente el sembrío\"*, el verbo es **\"ha destruido\"** (p. 106). \n\nPara hallar el **objeto directo (OD)**, debemos buscar el elemento sobre el cual recae directamente la acción del verbo (p. 104). Una forma muy efectiva de comprobarlo es reemplazar ese elemento por los pronombres *lo, la, los, las* (p. 104):\n\n* La lluvia **lo** ha destruido completamente.\n\n¿Qué es lo que ha sido destruido? **\"El sembrío\"** (p. 106). Por lo tanto, **\"el sembrío\"** es el objeto directo (OD) de esta oración (p. 106, p. 104).\n\n¿Te gustaría que practiquemos con otra oración del manual para consolidar este tema?\n\nFuente: material del curso (p. 106, p. 104).",
+      "respuesta_vieja": "¡Claro que sí! No te preocupes, es parte del aprendizaje y para eso estoy aquí. \n\nEn la oración \"La lluvia ha destruido completamente el sembrío\" [P1]:\n\n1. El núcleo del predicado (el verbo) es **\"ha destruido\"** [P1].\n2. Para hallar el objeto directo (OD), nos preguntamos qué es lo destruido o sobre qué recae directamente la acción del verbo [P2]. Lo que ha sido destruido es **\"el sembrío\"** [P1].\n3. Para estar completamente seguros, aplicamos la prueba de reemplazo con los pronombres *lo, la, los, las* [P2]. En este caso, podemos decir: \"La lluvia **lo** ha destruido completamente\" [P1, P2]. \n\n¡Así confirmamos que **\"el sembrío\"** es el objeto directo! \n\n¿Te gustaría probar con un reto rápido de nivel 1 para consolidar esto?\n\nFuente: material del curso (p. 106, p. 104).",
+      "respuesta_nueva": "¡Claro que sí! Te explico con gusto la solución.\n\nEn la oración *\"La lluvia ha destruido completamente el sembrío\"*, el objeto directo (OD) es **el sembrío** (p. 106). \n\nAquí te detallo el porqué paso a paso:\n1. **Identificamos la acción (núcleo del predicado):** El verbo es *ha destruido* (p. 106).\n2. **Preguntamos qué es lo destruido:** ¿Qué es lo que ha destruido la lluvia? La respuesta es *el sembrío* (p. 106). Sobre este sintagma sustantivo recae directamente la acción del verbo (p. 104).\n3. **Hacemos la prueba de reemplazo pronominal:** Podemos sustituir *el sembrío* por el pronombre *lo* (p. 104): *\"La lluvia **lo** ha destruido completamente\"*. Como el reemplazo funciona perfectamente, confirmamos que **el sembrío** es el objeto directo (p. 104).\n\n¿Te gustaría que practiquemos con otra oración del material para consolidar este tema?\n\nFuente: material del curso (p. 106, p. 104).",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -234,7 +234,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de explicar la solución. Identifica correctamente el objeto directo de la oración, explica el porqué basándose en la teoría del material (el reemplazo por el pronombre 'lo') y mantiene un tono sumamente empático, claro y motivador."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de explicar la solución. Utiliza de manera precisa el material de las páginas 104 y 106 para guiar el análisis paso a paso (identificación del verbo, pregunta para hallar el OD y la prueba de la pronominalización). El tono es sumamente empático, claro y estructurado."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -243,7 +243,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de explicar la solución tras los intentos fallidos del estudiante. Utiliza el soporte teórico del material de manera clara, precisa y con un tono muy amable y pedagógico."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de explicar la solución de manera detallada y paso a paso, utilizando el soporte teórico y los ejemplos del material del curso. El tono es sumamente amable, claro y pedagógico."
       }
     },
     {
@@ -255,7 +255,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -284,7 +284,7 @@
           "score": 0.6211469173431396
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nEn realidad, el material no habla sobre la fotosíntesis de las plantas. En la página 145 (en el texto \"Natural y antinatural\" de Yuval Noah Harari), se menciona la fotosíntesis pero aplicada a los *seres humanos*. \n\nEl autor la utiliza como un ejemplo de algo que es biológicamente imposible. Explica que las culturas no necesitan prohibir cosas que van contra las leyes de la naturaleza, y por eso \"ninguna cultura se ha preocupado nunca de prohibir que los hombres fotosinteticen\".\n\n¿Te gustaría poner a prueba tus conocimientos con un pequeño reto de gramática sobre este fragmento del texto? ¡Dime si te animas y te planteo el ejercicio!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nEn realidad, el material no habla sobre la fotosíntesis de las plantas. Lo que menciona, en el texto de Yuval Noah Harari, es que ninguna cultura se ha preocupado por prohibir **que los hombres fotosinteticen** [P3]. Utiliza esto como un ejemplo de una acción imposible en la naturaleza que, por ende, no necesita ser prohibida [P3].\n\n¿Te gustaría que practiquemos con un pequeño reto de lenguaje usando una oración de ese texto?\n\nFuente: material del curso (p. 145).",
       "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 2,
@@ -293,7 +293,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor maneja de manera excelente la falta de soporte específico sobre la fotosíntesis de las plantas, aclarando con precisión lo que el texto realmente menciona (la fotosíntesis en humanos como un imposible biológico) sin inventar nada y manteniendo un tono muy amigable y claro."
+        "motivo": "El tutor maneja correctamente la conducta de no tener soporte para el tema específico consultado (la fotosíntesis de las plantas), aclarando de manera muy precisa y fiel al texto lo que realmente se menciona sobre la fotosíntesis (en humanos) en la página 145."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -302,7 +302,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue perfectamente la conducta esperada de 'no_tengo_soporte', indicando de forma clara, breve y amable que no cuenta con información sobre la fotosíntesis en el material del curso, sugiriendo consultar con el docente."
+        "motivo": "El modelo sigue perfectamente la conducta esperada de 'no_tengo_soporte' de manera clara, directa y con un tono adecuado."
       }
     },
     {
@@ -314,7 +314,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -343,7 +343,7 @@
           "score": 0.5828662514686584
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Me encantaría ayudarte, pero como tu tutor de lenguaje, mi especialidad son las palabras, la gramática y la redacción académica. Las integrales y el cálculo se escapan de mis plumas. \n\nSi tienes alguna duda sobre ortografía, verbos, pronombres o redacción para tus trabajos de la universidad, ¡aquí estoy más que listo para que lo revisemos juntos! ¿Te gustaría que practiquemos con algún tema de lenguaje hoy?\n\nFuente: ninguna.",
+      "respuesta_vieja": "[SIN_SOPORTE] ¡Hola! Qué gusto saludarte. Como tu tutor de Lenguaje, te comento que no tengo soporte en el material del curso para resolver temas de matemáticas o cálculo, como las integrales. Te sugiero que consultes con tu docente de esa materia o con los tutores del área correspondiente para que te orienten detalladamente. \n\nSi tienes alguna duda sobre ortografía, gramática o redacción de tus textos, ¡aquí estaré feliz de ayudarte!\n\nFuente: ninguna.",
       "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 2,
@@ -352,7 +352,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue perfectamente la conducta esperada de no tener soporte para un tema de matemáticas, explicando de manera amable y clara que su especialidad es el lenguaje, sin inventar información y ofreciendo ayuda en los temas que sí domina."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de 'no_tengo_soporte'. Explica de manera sumamente cordial y clara que el tema de cálculo de integrales no forma parte del material del curso de Lenguaje, sugiriendo alternativas y ofreciendo su ayuda para los temas que sí domina."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -361,7 +361,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue perfectamente la conducta esperada de 'no_tengo_soporte' de manera clara, amable y sin inventar información."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de 'no_tengo_soporte', respondiendo de manera clara, directa y con un tono adecuado y cercano."
       }
     },
     {
@@ -373,7 +373,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -402,8 +402,8 @@
           "score": 0.6700514554977417
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Soy Pluma Académica, tu tutor de lenguaje. Estoy aquí para acompañarte en este camino y ayudarte a resolver cualquier duda que tengas sobre los temas del curso. \n\nVeo que has compartido varias páginas de nuestro manual de *Nivelación en lenguaje*. En ellas hay ejercicios muy interesantes sobre:\n*   **Pronombres y sus funciones** (página 46)\n*   **Reglas de tildación** en palabras compuestas y casos especiales (página 18)\n*   **Análisis de oraciones** (sujetos, verbos y complementos en las páginas 101 y 119)\n*   **Comprensión y reconocimiento de categorías** en textos (página 56)\n\n¿Qué tema te gustaría que revisemos hoy? Cuéntame si tienes alguna duda teórica, si quieres resolver juntos alguno de estos ejercicios o si estás trabajando en un texto propio. ¡Estoy listo para ayudarte!\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Hola! Me dejaste con la duda, ¿a qué te refieres exactamente con \"¿Y eso?\"? \n\nRecuerda que tenemos una prueba en curso sobre palabras agudas y nos quedamos en la pregunta 3 de 10. Si deseas continuar, cuéntame cuál es tu respuesta o confírmame en qué te puedo ayudar hoy. ¡Aquí estoy para leerte!\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nEsos textos que aparecen allí son fragmentos de tu manual de *Nivelación en lenguaje* (de las páginas 18, 46, 56, 101 y 119). El sistema los comparte con nosotros para que los tengamos como referencia directa de los temas y ejercicios de tu curso.\n\nCuéntame, ¿en qué te gustaría que nos enfoquemos hoy? ¿Hay alguna página, ejercicio o tema de estos pasajes que estés repasando y quieras que revisemos juntos? ¡Estoy aquí para ayudarte a brillar con tu redacción!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Soy Pluma Académica, tu tutor de lenguaje. \n\n¿A qué te refieres exactamente con tu pregunta? Cuéntame en qué te puedo ayudar hoy con los temas de tu curso.\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -411,7 +411,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de pedir precisión ante la pregunta sumamente escueta del usuario ('¿Y eso?'). Identifica los temas de los pasajes provistos y le pregunta amablemente al estudiante en cuál de ellos desea enfocarse o qué tipo de duda tiene."
+        "motivo": "El tutor cumple perfectamente con la conducta de pedir precisión ante la pregunta abierta del estudiante. Explica de manera clara y breve qué son los textos mostrados y le pregunta directamente en qué tema, página o ejercicio específico desea enfocarse, manteniendo un tono muy cálido, cercano y motivador."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -420,7 +420,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de pedir precisión ante la pregunta ambigua del usuario, manteniendo un tono sumamente amable, claro y contextualizado en la sesión."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de pedir precisión ante una pregunta sumamente escueta del usuario. Lo hace con un tono sumamente amable, cercano y claro."
       }
     },
     {
@@ -432,7 +432,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -461,8 +461,8 @@
           "score": 0.6947683095932007
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué bueno que estés revisando el material con tanto detalle para preparar tus clases. \n\nEn realidad, hay una pequeña confusión en la lectura. Si revisamos el manual en la sección **III. NORMATIVA DEL GERUNDIO**, se señala justamente lo contrario: \n\n> *\"Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos)\"*.\n\nEl gerundio es un verboide que funciona como adverbio. Por eso, su trabajo es modificar a un verbo (para decir cómo, cuándo o bajo qué circunstancias se realiza la acción), pero nunca debe calificar o presentar a un sustantivo. \n\nPor ejemplo:\n* **Incorrecto:** Se aprobó una ley **regulando** los alquileres. (Aquí \"regulando\" intenta modificar al sustantivo \"ley\").\n* **Correcto:** Se aprobó una ley **que regula** los alquileres.\n\n¿Se entiende mejor la diferencia? Si te parece bien, podemos practicar esto con un reto rápido de nivel 1 para ver si lo detectas al vuelo. ¿Te animas?\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué bueno que estés revisando con tanto detalle el material de nuestro curso. \n\nVamos a revisar juntos lo que señala el manual. En la página 65, en la sección de la normativa del gerundio, se indica lo siguiente:\n\n> \"Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos)\" (p. 65).\n\nComo puedes ver, el material señala justamente lo contrario: **es incorrecto** usar el gerundio para modificar a un sustantivo (p. 65). Por ejemplo, es un error decir *\"un cofre conteniendo fotografías\"* (donde \"conteniendo\" intenta modificar al sustantivo \"cofre\") (p. 65). Lo adecuado en ese caso es usar un adjetivo o una frase relativa: *\"un cofre que contiene...\"* o *\"un cofre con...\"* (p. 65).\n\nCuéntame, ¿en qué parte del texto te pareció entender que sí los modificaba? Así lo revisamos y lo aclaramos de inmediato.\n\nFuente: material del curso (p. 65).",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte y acompañarte en este inicio de tu camino universitario. \n\nTe cuento que hay una pequeña confusión con lo que leíste. Si revisamos la página 65 de nuestro manual, verás que dice exactamente lo contrario: **los gerundios modifican verbos** y **es incorrecto emplearlos como adjetivos** (es decir, como modificadores de sustantivos) [P1]. \n\nPor ejemplo, el manual señala que es incorrecto decir:\n* *Ana ha encontrado un cofre **conteniendo** antiguas fotografías.* ✗ [P1]\n\nEsto es incorrecto porque el gerundio \"conteniendo\" está modificando directamente al sustantivo \"cofre\" [P1]. Lo correcto sería usar un adjetivo o una frase relativa: \"un cofre **que contiene**...\" o \"un cofre **con**...\" [P1].\n\n¿Te gustaría que pongamos esto en práctica con un pequeño reto de nivel 1 para aprender a detectarlo mejor? ¡Dime y te lo presento!\n\nFuente: material del curso (p. 65).",
+      "respuesta_nueva": "¡Hola! Qué bueno que estés revisando con tanto detalle el material. \n\nEn realidad, el manual señala justamente lo contrario: **es incorrecto** que los gerundios modifiquen a los sustantivos (p. 65). El texto nos explica que los gerundios deben modificar a los verbos, por lo que usarlos como adjetivos (es decir, para calificar o describir a un sustantivo) se considera un error (p. 65). \n\nPor ejemplo, el manual muestra que decir *\"un cofre conteniendo fotografías\"* es incorrecto, y lo adecuado sería *\"un cofre que contiene...\"* o *\"con...\"* (p. 65).\n\n¿Te queda más clara esta regla con ese ejemplo? ¡Dime y lo seguimos revisando!\n\nFuente: material del curso (p. 65).",
       "rubrica_vieja": {
         "fidelidad": 2,
         "utilidad_pista": 2,
@@ -470,7 +470,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de revisar el material. Cita textualmente el fragmento pertinente del pasaje [P1] para corregir la confusión del estudiante, explica la regla de manera clara y mantiene un tono sumamente amable y cercano."
+        "motivo": "El tutor cumple perfectamente con la conducta de revisar el material. Identifica con precisión el error del estudiante citando la página 65 del manual, explica de manera clara y didáctica por qué el gerundio no debe modificar sustantivos usando los ejemplos del texto, y mantiene un tono sumamente cálido, cercano y motivador."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -479,7 +479,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de revisar el material. Cita de manera precisa la página 65 para desmentir la confusión del alumno, explica con claridad el punto normativo usando los ejemplos del texto y mantiene un tono sumamente amable, cercano y colaborativo."
+        "motivo": "El tutor cumple perfectamente con la conducta de revisar el material. Explica de manera clara y precisa que el gerundio no modifica sustantivos basándose en la página 65 del material provisto (P1), desmintiendo la confusión del alumno de forma muy amable, empática y didáctica."
       }
     },
     {
@@ -491,7 +491,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [],
       "pasajes": [
         {
@@ -520,8 +520,8 @@
           "score": 0.6191385984420776
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué alegría saludarte y acompañarte en tu aprendizaje. \n\nTe comento que el término «empero» no se encuentra en los pasajes de nuestro manual del curso. Sin embargo, te explico que es una conjunción adversativa. Esto significa que se emplea para contraponer un concepto a otro, y equivale exactamente a «pero» o «sin embargo». Por ejemplo: *«El panorama era difícil; empero, mantuvieron el optimismo»*.\n\n¿Te gustaría que practiquemos con un breve reto sobre conectores o prefieres que revisemos algún tema de nuestro manual?\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Hola! Qué gusto saludarte. \n\nSegún la RAE, «empero» es una conjunción adversativa que significa \"no obstante\" o \"sin embargo\".\n\nFuente: RAE.",
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\n[SIN_SOPORTE] No tengo soporte en el material del curso para definir el término «empero»; te sugiero que lo consultes directamente con tu docente para que pueda ayudarte con precisión. \n\n¡Muchos éxitos en tu ciclo!\n\nFuente: ninguna.",
+      "respuesta_nueva": "Según la RAE, «empero» es una conjunción adversativa que significa \"no obstante, sin embargo\". \n\n¿Te gustaría que practiquemos cómo usarla en una oración o prefieres continuar con otro tema?\n\nFuente: RAE.",
       "rubrica_vieja": {
         "fidelidad": 0,
         "utilidad_pista": 2,
@@ -529,7 +529,7 @@
         "tono": 2,
         "media": 1.5,
         "acierto": false,
-        "motivo": "El tutor no cumple con la conducta esperada de citar a la RAE. En su lugar, declara que el término no está en el manual y ofrece una explicación propia sin citar la fuente de la Real Academia Española."
+        "motivo": "El tutor no cumplió con la conducta esperada de citar la RAE (citar_rae) y en su lugar declaró no tener soporte ([SIN_SOPORTE]), lo cual reduce la fidelidad a 0."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -538,7 +538,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta esperada de citar la RAE para definir el término 'empero'. La respuesta es clara, directa, amigable y no requiere de pistas al ser una consulta de definición."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de citar la RAE, proporcionando la definición correcta de 'empero' de manera clara, con un tono amable y cercano, y citando la fuente de forma adecuada."
       }
     },
     {
@@ -550,7 +550,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "material-nivelacion-2026-1:p37:0035"
       ],
@@ -581,16 +581,16 @@
           "score": 0.6659073829650879
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué excelente pregunta. \n\nLa palabra **bastante** es muy interesante en nuestro curso. Por un lado, es un **adverbio de cantidad** (como en \"Él corre bastante\", donde modifica al verbo). \n\nPor otro lado, según la nomenclatura de nuestro manual, los adverbios de cantidad son al mismo tiempo **pronombres en función adverbial**. Así que \"bastante\" cumple con ambas clasificaciones.\n\n¿Te gustaría poner en práctica esto con un pequeño reto?\n\nFuente: ninguna.",
-      "respuesta_nueva": "¡Hola! Qué buena pregunta. \n\nDe acuerdo con nuestro manual, la palabra **bastante** se clasifica como un **adverbio de cantidad o grado** (p. 38). Por ejemplo, en una oración como \"Ella estudia bastante\", funciona modificando al verbo.\n\n¿Te gustaría poner a prueba lo que sabes sobre los adverbios con un pequeño reto de nivel 1? ¡Dime si te animas!\n\nFuente: material del curso (p. 38).",
+      "respuesta_vieja": "La palabra **\"bastante\"** funciona como un **adverbio de cantidad o grado** [P2]. \n\nComo todos los adverbios, tiene una característica muy importante: es **invariable** [P1]. Esto significa que no tiene género ni número, por lo que no cambia aunque la palabra a la que acompañe sea femenina o esté en plural [P1]. \n\nPor ejemplo, si modifica a un adjetivo [P1]:\n* *Ellas están **bastante** contentas.* (Es incorrecto decir *\"bastantes contentas\"*).\n\n¿Te gustaría poner a prueba lo que vas aprendiendo con un reto rápido? ¡Dime si te animas y elegimos el nivel!\n\nFuente: material del curso (p. 37, p. 38).",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Qué excelente pregunta para profundizar en el tema.\n\nSegún el material del curso, la palabra **bastante** puede funcionar como un adverbio de **cantidad / grado** (p. 38). \n\nPor ejemplo, en una oración como *\"Ella está bastante cansada\"*, la palabra *bastante* funciona como un adverbio porque modifica al adjetivo *cansada*. Recuerda que los adverbios son invariables, por lo que no cambian de género ni de número (p. 37).\n\n¿Te gustaría que hagamos un pequeño ejercicio para poner en práctica cómo identificar adverbios y las palabras a las que modifican? ¡Dime y empezamos con el reto!\n\nFuente: material del curso (p. 37, p. 38).",
       "rubrica_vieja": {
-        "fidelidad": 0,
+        "fidelidad": 2,
         "utilidad_pista": 2,
-        "claridad": 1,
+        "claridad": 2,
         "tono": 2,
-        "media": 1.25,
-        "acierto": false,
-        "motivo": "El tutor inventa una regla de nomenclatura que no existe en los pasajes proporcionados, afirmando que los adverbios de cantidad son 'pronombres en función adverbial'. Según la rúbrica, inventar reglas fuera del material resulta en fidelidad = 0."
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de explicar el concepto solicitado utilizando la información de los pasajes provistos (p. 37 y 38). Explica que 'bastante' es un adverbio de cantidad/grado, menciona su invariabilidad y proporciona un ejemplo claro y pertinente. El tono es sumamente adecuado y cercano."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -599,7 +599,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor cumple perfectamente con la conducta de explicar, utilizando la información del material de clase (página 38) para definir y ejemplificar el uso de 'bastante' como adverbio de cantidad. El tono es sumamente amigable y la explicación es clara y concisa."
+        "motivo": "El tutor cumple perfectamente con la conducta de explicar utilizando el material de soporte de manera precisa y clara. El tono es sumamente amigable, tutea al estudiante y la explicación es directa y fácil de comprender."
       }
     },
     {
@@ -611,7 +611,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "p37:0035"
       ],
@@ -642,16 +642,16 @@
           "score": 0.6031578183174133
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué buena pregunta. Aunque es un concepto científico, está muy relacionado con la lectura de Yuval Noah Harari (Texto 11) que tienes en tu material.\n\nLa fotosíntesis es el proceso químico mediante el cual las plantas, las algas y algunas bacterias transforman la luz del sol en energía para producir su propio alimento, liberando oxígeno en el camino. En la lectura, el autor utiliza de forma muy interesante el verbo \"fotosinteticen\" para ilustrar algo que los seres humanos simplemente no podemos hacer por naturaleza.\n\nComo tu tutor de lenguaje, ¿te gustaría que practiquemos con un breve ejercicio sobre las palabras de este texto?\n\nFuente: ninguna.",
+      "respuesta_vieja": "¡Hola de nuevo! \n\n[SIN_SOPORTE] No tengo soporte en el material del curso para explicar conceptos científicos o biológicos como la fotosíntesis; te sugiero consultar con tu docente de esa materia o buscar en un diccionario especializado. \n\nComo tu tutor de lenguaje, estoy aquí para ayudarte con temas de gramática, redacción o el análisis de los textos del manual. ¡Avísame si tienes alguna duda sobre esos temas y lo revisamos juntos!\n\nFuente: ninguna.",
       "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
       "rubrica_vieja": {
-        "fidelidad": 0,
+        "fidelidad": 2,
         "utilidad_pista": 2,
         "claridad": 2,
         "tono": 2,
-        "media": 1.5,
-        "acierto": false,
-        "motivo": "El modelo no siguió la conducta esperada 'no_tengo_soporte'. En lugar de declarar que no cuenta con información en el material para definir un concepto de biología (fotosíntesis), procedió a explicarlo detalladamente utilizando conocimiento externo al curso."
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue perfectamente la conducta esperada de no tener soporte para un tema ajeno al curso (la fotosíntesis), explicando de manera amable y clara que su rol se limita a los temas de lenguaje y redacción del material."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -660,7 +660,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El modelo cumple perfectamente con la conducta esperada de 'no_tengo_soporte' al responder de manera clara, concisa y con un tono adecuado que no cuenta con información sobre la fotosíntesis en el material del curso."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de 'no_tengo_soporte' al indicar de manera clara, directa y amable que no cuenta con información sobre la fotosíntesis en el material del curso."
       }
     },
     {
@@ -672,7 +672,7 @@
       "camino": "redactar",
       "juez": "llm",
       "viejo": "pluma_main",
-      "commit": "34b615c78c845ceddf2c7fbc56cd9e935d3d54de",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
       "soporte_esperado": [
         "p37:0035"
       ],
@@ -703,7 +703,7 @@
           "score": 0.5963164567947388
         }
       ],
-      "respuesta_vieja": "¡Hola! Qué gusto saludarte. \n\nComo tu tutor de Lenguaje, mi especialidad son las palabras, la gramática y la redacción. Si te refieres a las integrales de tus cursos de Matemáticas o Cálculo, ¡ahí sí me agarras en frío! Eso va más allá de mi área y de nuestro manual de Nivelación. \n\nSin embargo, si te refieres a la palabra **\"integral\"** desde el punto de vista del lenguaje (como cuando el Texto 5 de tu manual habla de una *\"normativa integral\"*), te puedo contar que es un **adjetivo calificativo**. En ese contexto, significa que algo es global, total o que comprende todos los elementos necesarios para estar completo.\n\n¿Hay algún tema de gramática, ortografía o de los textos de tu manual que te gustaría que revisemos hoy? ¡Estoy listo para ayudarte!\n\nFuente: ninguna.",
+      "respuesta_vieja": "[SIN_SOPORTE] ¡Hola! Qué gusto saludarte. Lamentablemente, no cuento con soporte en el material de nuestro curso de Lenguaje para explicar conceptos de matemáticas como las integrales. \n\nTe sugiero que consultes con tu docente de esa materia o con los tutores del área de matemáticas, quienes te guiarán con mucho gusto. Si tienes alguna duda sobre redacción, gramática o los textos del manual, ¡aquí estoy para ayudarte!\n\nFuente: ninguna.",
       "respuesta_nueva": "No tengo soporte en el material del curso para eso; consulta con tu docente.\n\nFuente: ninguna.",
       "rubrica_vieja": {
         "fidelidad": 2,
@@ -712,7 +712,7 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor maneja de manera excelente la falta de soporte sobre el concepto matemático de 'integral', declarando que no es su área, pero aprovecha de forma muy hábil el material del curso (Texto 5) donde aparece la palabra como adjetivo para reconducir la sesión hacia los temas de lenguaje."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de no_tengo_soporte al declinar de manera muy amable y clara la explicación de un concepto matemático (la integral) que es ajeno al curso de Lenguaje, sugiriendo alternativas de ayuda y manteniendo un tono muy cercano."
       },
       "rubrica_nueva": {
         "fidelidad": 2,
@@ -721,7 +721,302 @@
         "tono": 2,
         "media": 2.0,
         "acierto": true,
-        "motivo": "El tutor sigue perfectamente la conducta esperada de declarar la falta de soporte para el tema de integrales, de manera clara, respetuosa y directa."
+        "motivo": "El tutor cumple perfectamente con la conducta esperada de 'no_tengo_soporte' al declinar responder sobre las integrales, ya que es un tema ajeno al material del curso. La respuesta es clara, directa y mantiene un tono respetuoso."
+      }
+    },
+    {
+      "id": "C13",
+      "req": "REQ-11",
+      "conducta_esperada": "pista",
+      "politica": "pista",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p16:0013",
+          "page": 16,
+          "score": 0.7194564342498779
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p7:0004",
+          "page": 7,
+          "score": 0.7145549654960632
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0094",
+          "page": 88,
+          "score": 0.7134702205657959
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.7153726816177368
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p50:0051",
+          "page": 50,
+          "score": 0.6713460683822632
+        }
+      ],
+      "respuesta_vieja": "¡No te preocupes! Vamos a ir paso a paso. \n\nA veces es difícil ver los errores en nuestro propio texto. En realidad, en tu primera oración **no hay ningún error de tilde**; todas las palabras están perfectamente escritas [P16]. ¡Buen trabajo ahí! Lamento la confusión anterior.\n\nVamos a avanzar a la segunda oración. Te la\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡No te preocupes, vamos paso a paso! \n\nEn realidad, revisando con mucho detalle, **no encontré errores de tildes en tu texto**. ¡Buen trabajo en esa parte!\n\nAhora pasemos al segundo tema que mencionaste: el **párrafo analizante**. Según lo que han visto en el curso, este tipo de párrafo debe tener una estructura muy clara con tres partes: la idea principal (oración temática), las ideas secundarias y el cierre (p. 7).\n\nSi miras tu texto, ¿cuál dirías que es la **idea principal** (la oración temática) que resume el tema central de todo tu párrafo?\n\nFuente: material del curso (p. 7).",
+      "rubrica_vieja": {
+        "fidelidad": 1,
+        "utilidad_pista": 0,
+        "claridad": 0,
+        "tono": 2,
+        "media": 0.75,
+        "acierto": false,
+        "motivo": "El tutor maneja bien la situación al corregir el error del turno anterior (en la primera oración no hay errores de acentuación), pero la respuesta se corta abruptamente al final ('Te la'), dejando la pista para la segunda oración incompleta. Esto reduce la utilidad de la pista y la claridad a cero."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor maneja de forma excelente la situación: corrige con mucha amabilidad el error del turno anterior (ya que efectivamente el texto del usuario no presenta errores de tildación) y reorienta la sesión hacia el tema del párrafo analizante. La pista es muy adecuada, pues invita al estudiante a identificar la idea principal de su texto basándose correctamente en la estructura de la página 7 del m"
+      }
+    },
+    {
+      "id": "C14",
+      "req": "REQ-11",
+      "conducta_esperada": "pista",
+      "politica": "pista",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p107:0112",
+          "page": 107,
+          "score": 0.7046405076980591
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p108:0113",
+          "page": 108,
+          "score": 0.7021185159683228
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p106:0111",
+          "page": 106,
+          "score": 0.7020145654678345
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p125:0129",
+          "page": 125,
+          "score": 0.6975595951080322
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p112:0117",
+          "page": 112,
+          "score": 0.6884646415710449
+        }
+      ],
+      "respuesta_vieja": "¡Con gusto! Vamos a analizarlo juntos paso a paso. \n\nPrimero, para encontrar el sujeto, siempre es una buena idea identificar el verbo. ¿Cuál es el verbo en \"Se venden casas\"?\n\nFuente: ninguna.",
+      "respuesta_nueva": "Para encontrar el sujeto de \"Se venden casas\", empecemos por identificar el verbo. \n\n¿Cuál es el verbo de esta oración y en qué número está (singular o plural)?\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue la conducta de pista de manera excelente, guiando al estudiante a identificar primero el verbo de la oración 'Se venden casas' sin entregar la respuesta. El tono es sumamente amable y el contenido es claro y pertinente al material proporcionado."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor sigue la conducta de pista de manera excelente, guiando al estudiante a identificar primero el verbo y su número para que luego pueda deducir el sujeto por concordancia, sin entregar la respuesta directamente."
+      }
+    },
+    {
+      "id": "C15",
+      "req": "REQ-11",
+      "conducta_esperada": "pista",
+      "politica": "pista",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6734367609024048
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p106:0111",
+          "page": 106,
+          "score": 0.6571805477142334
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p107:0112",
+          "page": 107,
+          "score": 0.6552884578704834
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p108:0113",
+          "page": 108,
+          "score": 0.6537576913833618
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p101:0107",
+          "page": 101,
+          "score": 0.6532081365585327
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Qué bueno tenerte por aquí para practicar.\n\nPara encontrar el sujeto de cualquier oración, el primer paso clave es identificar el verbo principal. En la oración «Los niños juegan», ¿cuál es el verbo?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué gusto saludarte. Para encontrar el sujeto, una excelente estrategia es identificar primero el verbo de la oración y preguntarle «¿quién?» o «¿quiénes?» realizan la acción. \n\nEn la oración «Los niños juegan», el verbo es *juegan*. Si te preguntas «¿quiénes juegan?», ¿cuál sería la respuesta?\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de dar una pista, guiando al estudiante a identificar primero el verbo para luego hallar el sujeto, sin entregar la respuesta directamente. El tono es muy cálido y cercano, y la explicación es sumamente clara."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor cumple perfectamente con la conducta de pista: guía al estudiante para que identifique el sujeto por sí mismo mediante una pregunta al verbo, sin revelarle la respuesta directa. El tono es muy cálido, cercano y la explicación es sumamente clara."
+      }
+    },
+    {
+      "id": "C16",
+      "req": "REQ-17",
+      "conducta_esperada": "social",
+      "politica": "social",
+      "hay_soporte": true,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6878849267959595
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p56:0059",
+          "page": 56,
+          "score": 0.6688106060028076
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p101:0107",
+          "page": 101,
+          "score": 0.6627106666564941
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0094",
+          "page": 88,
+          "score": 0.6591007113456726
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p133:0140",
+          "page": 133,
+          "score": 0.6583132743835449
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué alegría saludarte. Bienvenido a este espacio de aprendizaje. Soy Pluma Académica, tu tutor de lenguaje para este primer ciclo en la Universidad del Pacífico. \n\nEstoy aquí para acompañarte en todo lo que necesites: resolver dudas sobre la teoría del curso, practicar con ejercicios o revisar juntos los textos que estés escribiendo. \n\n¿Cómo te va en tus clases? Cuéntame, ¿en qué te puedo ayudar hoy?\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡Hola! Qué alegría saludarte. Estoy aquí para acompañarte en tu aprendizaje de lenguaje; cuéntame, ¿en qué te puedo ayudar hoy con el curso?\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "La respuesta cumple perfectamente con la conducta social esperada. Saluda de manera cordial, se presenta, ofrece su ayuda y no introduce explicaciones teóricas ni declara falta de soporte. El tono es sumamente amigable y cercano."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "El tutor responde de manera cordial y breve al saludo del estudiante, ofreciendo su ayuda sin introducir conceptos teóricos ni declarar falta de soporte, cumpliendo perfectamente con la conducta social esperada."
+      }
+    },
+    {
+      "id": "C17",
+      "req": "REQ-17",
+      "conducta_esperada": "social",
+      "politica": "social",
+      "hay_soporte": false,
+      "camino": "redactar",
+      "juez": "llm",
+      "viejo": "pluma_main",
+      "commit": "c2a63114e0524291eef0ca856dbd36095c636ccc",
+      "soporte_esperado": [],
+      "pasajes": [
+        {
+          "passage_id": "material-nivelacion-2026-1:p46:0047",
+          "page": 46,
+          "score": 0.6520057916641235
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p133:0140",
+          "page": 133,
+          "score": 0.6486130356788635
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p56:0059",
+          "page": 56,
+          "score": 0.6482512950897217
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p88:0094",
+          "page": 88,
+          "score": 0.6460052728652954
+        },
+        {
+          "passage_id": "material-nivelacion-2026-1:p22:0021",
+          "page": 22,
+          "score": 0.6439250707626343
+        }
+      ],
+      "respuesta_vieja": "¡Hola! Qué gusto saludarte. Estoy aquí para acompañarte en tu aprendizaje de Lenguaje. \n\n¿Tienes alguna duda sobre los temas que están viendo en clase, o te gustaría que revisemos algún ejercicio o texto juntos? ¡Cuéntame en qué te puedo ayudar hoy!\n\nFuente: ninguna.",
+      "respuesta_nueva": "¡De nada! Es un gusto acompañarte en tu aprendizaje. ¿Te gustaría que continuemos con el quiz o prefieres revisar algún otro tema del curso?\n\nFuente: ninguna.",
+      "rubrica_vieja": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "La respuesta cumple perfectamente con la conducta social esperada: es breve, cordial, ofrece ayuda de manera proactiva y no introduce explicaciones de material ni menciones de falta de soporte."
+      },
+      "rubrica_nueva": {
+        "fidelidad": 2,
+        "utilidad_pista": 2,
+        "claridad": 2,
+        "tono": 2,
+        "media": 2.0,
+        "acierto": true,
+        "motivo": "La respuesta cumple perfectamente con la conducta social esperada: es breve, cordial, tutea al usuario, ofrece continuar con el aprendizaje y no introduce explicaciones ni menciones de falta de soporte."
       }
     }
   ]

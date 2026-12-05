@@ -51,7 +51,8 @@ def main() -> None:
     }
 
     def generar_json(sistema: str, usuario: str) -> str:
-        return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=16384)
+        # El razonamiento cuenta dentro del tope: con 16384 el JSON del banco salía cortado (sujeto, 4/12).
+        return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=32768)
 
     def uno(tema: dict) -> tuple[str, str]:
         fuentes = socratico.pasajes_tema(corpus, int(tema["desde"]), int(tema["hasta"]))

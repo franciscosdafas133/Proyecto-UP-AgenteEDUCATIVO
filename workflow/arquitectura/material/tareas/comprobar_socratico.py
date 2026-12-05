@@ -30,7 +30,12 @@ def item_crudo(pregunta: str, idea: str, claves: list[str]) -> dict:
         "errores": [{"texto": "cree que el sujeto es quien siente", "claves": ["hermano"], "repregunta": "¿El verbo concuerda con «hermano»?"}],
         "hueco": "El sujeto es ___ porque concuerda con el verbo.",
         "pista": "Fíjate en el número del verbo.",
-        "opciones": ["El sujeto concuerda con el verbo.", "El sujeto es quien siente.", "El sujeto va siempre primero."],
+        # La correcta responde la pregunta entera: toca una clave de cada parte (E6).
+        "opciones": [
+            f"El sujeto es «{claves[0] if claves else 'ese'}» porque concuerda con el verbo.",
+            "El sujeto es quien siente.",
+            "El sujeto va siempre primero.",
+        ],
         "correcta": 0,
         "frase": "El sujeto es la palabra o grupo de palabras que concuerda en número y persona con el verbo.",
     }
@@ -62,7 +67,124 @@ def falso(partes, error=None):
     return lambda sistema, usuario: json.dumps({"partes": partes, "error": error})
 
 
+# ---------- Casos de la prueba docente del 4/12 ----------
+
+PASAJE_ADV = (
+    "El adverbio es una categoría invariable: carece de accidentes gramaticales de género y número. "
+    "Por eso se dice que los alumnos estaban medio hambrientos y no medios hambrientos."
+)
+FUENTES_ADV = [{"page": 37, "title": "Adverbio", "text": PASAJE_ADV}]
+
+
+def adverbio_crudo() -> dict:
+    """El ítem del intento #3, con las partes separadas (forma / justificación)."""
+    return {
+        "pregunta": "En la oración «Los alumnos estaban medios hambrientos», ¿cómo debe escribirse la palabra «medios» y por qué?",
+        "reformulacion": "¿Qué cambiarías en «medios hambrientos» y por qué?",
+        "idea": "Debe escribirse medio, porque el adverbio es invariable y no cambia de número.",
+        "partes": [
+            {"texto": "Debe escribirse «medio».", "claves": ["medio"], "pregunta": "¿Cómo quedaría bien escrita esa palabra?"},
+            {"texto": "Es invariable: no cambia de número.", "claves": ["invariable", "no cambia", "no varia"],
+             "pregunta": "¿Por qué esa palabra no puede ir en plural?"},
+        ],
+        "errores": [{"texto": "cree que concuerda con hambrientos", "claves": ["concuerda"],
+                     "repregunta": "¿Esa palabra cambia de forma según la palabra que acompaña?"}],
+        "hueco": "Debe escribirse medio porque es ___.",
+        "pista": "Piensa si esa palabra cambia de forma como los adjetivos.",
+        "opciones": [
+            "Debe escribirse «medio», porque esa palabra no cambia de número.",
+            "Debe escribirse «medios», para ir en plural con «hambrientos».",
+            "Debe escribirse «media», porque va con el género de la oración.",
+        ],
+        "correcta": 0,
+        "frase": "El adverbio es una categoría invariable: carece de accidentes gramaticales de género y número.",
+    }
+
+
+def banco_adverbio() -> dict:
+    item = s._item(adverbio_crudo(), FUENTES_ADV)
+    assert item is not None
+    return {"formato": 1, "tema": {"id": "adverbio", "nombre": "Adverbio", "desde": 37, "hasta": 38},
+            "casos": [{"principal": item, "comprobacion": item}], "cierre": item}
+
+
+def prueba_e5_ayuda_visible() -> None:
+    """E5: la ayuda de nivel 1 trae el contenido de la pista en el mensaje, no solo el nombre del escalón."""
+    b = banco_adverbio()
+    _, v, e = s.paso(b, s.nuevo_estado(), "ayuda")
+    assert e["rama"] == "ayuda" and v["nivel"] == 1
+    texto = v["mensajes"][-1]["texto"]
+    assert "Piensa si esa palabra cambia de forma" in texto, texto
+    assert texto.startswith("Ayuda 1 de 4"), texto
+
+
+def prueba_e7_acumula() -> None:
+    """E7: «debe decir medio» y luego «porque es invariable» completan la idea entre los dos mensajes."""
+    b = banco_adverbio()
+    est, v, e = s.paso(b, s.nuevo_estado(), "responder", "debe decir medio", generar_json=falso([True, False]))
+    assert e["rama"] == "parcial", e
+    est, v, e = s.paso(b, est, "responder", "porque es invariable", generar_json=falso([False, True]))
+    assert e["rama"] == "completa" and e["resultado"] == "construida", e
+    guardada = est["ideas"][-1]["texto"]
+    assert "medio" in guardada and "invariable" in guardada, guardada
+
+
+def prueba_e9_no_se_con_avance() -> None:
+    """E9: «no sé» después de un avance pide lo que falta, no la pregunta entera otra vez."""
+    b = banco_adverbio()
+    item = b["casos"][0]["principal"]
+    est, v, e = s.paso(b, s.nuevo_estado(), "responder", "debe decir medio", generar_json=falso([True, False]))
+    est, v, e = s.paso(b, est, "no_se")
+    texto = " ".join(m["texto"] for m in v["mensajes"])
+    assert item["partes"][1]["pregunta"] in texto, texto
+    assert "de otra forma" not in texto and not v["alt"], (texto, v["alt"])
+    assert "Ya tienes" in texto, texto
+    # Sin avance se mantiene la reformulación.
+    _, v, _ = s.paso(b, s.nuevo_estado(), "no_se")
+    assert v["alt"]
+
+
+def prueba_e8_parte_sin_mezcla() -> None:
+    """E8: si la pregunta pide corregir y justificar, la forma correcta va sola en su parte."""
+    assert s._item(adverbio_crudo(), FUENTES_ADV) is not None
+    mezclada = adverbio_crudo()
+    mezclada["partes"][0]["texto"] = "Debe escribirse «medio» porque es un adverbio."
+    assert s._item(mezclada, FUENTES_ADV) is None
+    assert "forma y justificación" in " ".join(s.problemas_item(s._armar(mezclada, FUENTES_ADV)))
+
+
+def prueba_e6_opcion_completa() -> None:
+    """E6: la opción correcta del nivel 2 responde la pregunta entera (toca cada parte)."""
+    corta = adverbio_crudo()
+    corta["opciones"][0] = "Debe escribirse «medio»."
+    assert s._item(corta, FUENTES_ADV) is None
+    assert "opción correcta" in " ".join(s.problemas_item(s._armar(corta, FUENTES_ADV)))
+
+
+def prueba_opciones_como_objetos() -> None:
+    """Hallazgo al regenerar: el modelo puede mandar las opciones como objetos con su marca de correcta."""
+    crudo = adverbio_crudo()
+    crudo["opciones"] = [{"texto": t, "correcta": i == 0} for i, t in enumerate(crudo["opciones"])]
+    del crudo["correcta"]
+    item = s._item(crudo, FUENTES_ADV)
+    assert item and item["opciones"][0].startswith("Debe escribirse «medio»") and item["correcta"] == 0
+    roto = {**s._armar(adverbio_crudo(), FUENTES_ADV), "opciones": ["{'texto': 'x'}", "b", "c"]}
+    assert "una opción no es texto" in s.problemas_item(roto)
+
+
+PRUEBAS_DOCENTE = [
+    prueba_opciones_como_objetos,
+    prueba_e5_ayuda_visible,
+    prueba_e7_acumula,
+    prueba_e9_no_se_con_avance,
+    prueba_e8_parte_sin_mezcla,
+    prueba_e6_opcion_completa,
+]
+
+
 def main() -> None:
+    for prueba in PRUEBAS_DOCENTE:
+        prueba()
     b = banco()
     item = b["casos"][0]["principal"]
     assert item["pagina"] == 98 and item["frase"] in PASAJE
@@ -197,22 +319,29 @@ def main() -> None:
 
 
 # Respuestas como las escribiría un alumno que sabe el tema, y la confusión típica.
+# (caso del banco, respuesta buena, error típico). En acentuación se usa el caso 1: el error
+# frecuente del caso 0 solo repite claves de la respuesta buena y no se distingue sin modelo.
 DICCIONARIO = {
     "sujeto": (
-        "El sujeto es fumar en lugares públicos. El núcleo es fumar y funciona como sintagma infinitivo.",
-        "El sujeto es varios países porque está al final de la oración.",
+        0,
+        "El sujeto es buenos amigos y su núcleo es amigos, porque concuerda con el verbo visitan.",
+        "El sujeto es los fines de semana porque está al final de la oración.",
     ),
     "acentuacion": (
-        "Se escribe césped. Es grave, la penúltima sílaba es la acentuada, y lleva tilde porque termina en consonante distinta de n o s.",
-        "Es aguda porque termina en consonante, así que no lleva tilde.",
+        1,
+        "Debe escribirse maíz. Es un hiato acentual formado por la vocal abierta a, que es átona, "
+        "y la vocal cerrada i, que es tónica; por eso siempre lleva tilde.",
+        "No lleva tilde porque maiz es aguda y termina en z.",
     ),
     "coma": (
-        "María Alejandra, prepárate para la llegada de tu padre. Se usa la coma de vocativo.",
-        "No se pone coma porque María Alejandra es el sujeto que realiza la acción.",
+        0,
+        "María Alejandra, prepárate para la llegada de tu padre. Se coloca coma porque María Alejandra funciona como vocativo.",
+        "No lleva coma porque es el sujeto de la oración.",
     ),
     "verbo": (
-        "El verbo correcto es compró, con tilde. Su lexema es compr. Se obtiene al eliminar la terminación del infinitivo comprar.",
-        "El lexema es compro completo, sin quitar la terminación.",
+        0,
+        "El lexema es trabaj- y el morfema es -ó. Se obtiene al eliminar la terminación del infinitivo trabajar.",
+        "El lexema es trabajó completo y no tiene morfema porque es una sola palabra.",
     ),
 }
 
@@ -256,12 +385,12 @@ def diccionario_y_estres() -> None:
             est, _, _ = s.paso(banco, est, "siguiente")
         assert est["terminado"], tema
 
-    for tema, (bien, mal) in DICCIONARIO.items():
+    for tema, (caso, bien, mal) in DICCIONARIO.items():
         banco = next(b for nombre, b in bancos if nombre == tema)
-        item = banco["casos"][0]["principal"]
+        item = banco["casos"][caso]["principal"]
         assert s.clasificar(item, bien)[0] == "completa", (tema, bien)
         assert s.clasificar(item, mal)[0] == "error", (tema, mal)
-        est, _, e = s.paso(banco, s.nuevo_estado(), "responder", bien)
+        est, _, e = s.paso(banco, {**s.nuevo_estado(), "caso": caso}, "responder", bien)
         assert e["resultado"] == "construida", (tema, e)
 
     rng = random.Random(4)

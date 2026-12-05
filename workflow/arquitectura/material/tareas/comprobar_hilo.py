@@ -75,7 +75,39 @@ def pasajes_hilo_cache(mensajes: list[dict], base: dict, cache: dict) -> list[di
     return salida
 
 
+def prueba_e11_un_embedding_por_texto() -> None:
+    """E11: dentro de una petición, el mismo texto se busca una sola vez. Dos turnos nuevos = 2 llamadas."""
+    llamadas: list[list[str]] = []
+    rng = np.random.default_rng(0)
+    guardados = {n: getattr(rp, n) for n in ("embed_query", "token", "pedir_flujo", "hablar", "generar")}
+
+    def embed_falso(access, textos):
+        llamadas.append(list(textos))
+        return access, [list(rng.standard_normal(768)) for _ in textos]
+
+    texto = "Un adverbio modifica al verbo, al adjetivo o a otro adverbio, según el material del curso. [P1]"
+    try:
+        rp.embed_query = embed_falso
+        rp.token = lambda: "x"
+        rp.pedir_flujo = lambda body: iter([{"text": texto}, {"fin": "STOP"}])
+        rp.hablar = lambda *a, **k: texto
+        rp.generar = lambda *a, **k: '{"errores": []}'
+        mensajes = [{"role": "user", "content": "¿Qué es un adverbio?"}]
+        list(rp.fluir({"messages": mensajes}))
+        mensajes += [{"role": "assistant", "content": texto}, {"role": "user", "content": "¿Qué es un sustantivo?"}]
+        list(rp.fluir({"messages": mensajes}))
+    finally:
+        for nombre, valor in guardados.items():
+            setattr(rp, nombre, valor)
+    assert len(llamadas) == 2, f"{len(llamadas)} llamadas: {llamadas}"
+
+
+PRUEBAS_DOCENTE = [prueba_e11_un_embedding_por_texto]
+
+
 def main() -> None:
+    for prueba in PRUEBAS_DOCENTE:
+        prueba()
     for t in SEGUIMIENTOS:
         assert rp.es_seguimiento(t), t
     for t in CAMBIOS_TEMA:

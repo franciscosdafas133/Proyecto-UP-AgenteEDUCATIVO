@@ -14,6 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import responder_pluma
 import socratico
+import quiz_practico
+import foto
 
 
 def rss_propio() -> int:
@@ -81,11 +83,12 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError:
             self._json(400, {"ok": False})
             return
-        if camino == "/v1/socratico":
+        motores = {"/v1/socratico": socratico.servicio, "/v1/quiz": quiz_practico.servicio, "/v1/foto": foto.servicio}
+        if camino in motores:
             try:
-                self._json(200, socratico.servicio(data))
-            except (SystemExit, KeyError, TypeError, ValueError, IndexError):
-                sys.stderr.write("servidor socratico error\n")
+                self._json(200, motores[camino](data))
+            except (SystemExit, KeyError, TypeError, ValueError, IndexError, OSError):
+                sys.stderr.write(f"servidor {camino} error\n")
                 self._json(400, {"ok": False})
             return
         try:

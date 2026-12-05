@@ -9,330 +9,398 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En el encabezado de un correo formal escribes «Estimada profesora Lopez,» para iniciar el mensaje. ¿Qué signo de puntuación debe cerrar esta fórmula de saludo y cómo debe escribirse la palabra «Lopez»?",
-        "reformulacion": "¿Cómo se debe puntuar el saludo inicial y qué tilde le falta al apellido de la profesora?",
+        "pregunta": "En el saludo \"Estimado profesor Jimenez,\" se ha cometido un error de puntuación. ¿Cómo debe escribirse este saludo y qué signo de puntuación debe utilizarse según la estructura formal?",
+        "reformulacion": "¿Qué signo debe ir al final del saludo \"Estimado profesor Jimenez\" en un correo formal?",
         "partes": [
           {
-            "texto": "Se deben usar dos puntos al final del saludo.",
+            "texto": "Debe escribirse \"Estimado profesor Jiménez:\".",
             "claves": [
-              "usar",
-              "puntos",
-              "final",
-              "saludo"
+              "escribi",
+              "estimad",
+              "profeso",
+              "jimenez"
             ],
-            "pregunta": "¿Qué signo de puntuación se coloca inmediatamente después del vocativo de encabezamiento?"
+            "pregunta": "¿Cómo se escribe correctamente el saludo con su tilde y signo final?"
           },
           {
-            "texto": "El apellido López requiere tilde.",
+            "texto": "La fórmula de saludo requiere dos puntos de vocativo de encabezamiento.",
             "claves": [
-              "apellid",
-              "lopez",
+              "formula",
+              "saludo",
               "requier",
-              "tilde"
+              "puntos",
+              "vocativ",
+              "encabez"
             ],
-            "pregunta": "¿Qué corrección ortográfica requiere el apellido de la profesora?"
+            "pregunta": "¿Qué regla de puntuación se aplica específicamente al saludo de un correo formal?"
           }
         ],
-        "hueco": "La fórmula de saludo debe cerrarse con ___ de vocativo de encabezamiento.",
+        "hueco": "Debe escribirse \"Estimado profesor Jiménez:\" porque la fórmula de saludo requiere ___ de vocativo de encabezamiento.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Usar una coma después del saludo porque es común en otros idiomas.",
+            "texto": "Usar una coma al final del saludo.",
             "claves": [
               "usar",
               "coma",
-              "despues",
-              "saludo",
-              "comun",
-              "otros"
+              "final",
+              "saludo"
             ],
-            "repregunta": "¿Qué signo específico exige la estructura formal en español según el texto?"
+            "repregunta": "¿Qué signo indica la estructura formal para la fórmula de saludo en la lista de elementos?"
           }
         ],
-        "pista": "Revisa la estructura de un correo electrónico formal en la primera parte del material, específicamente lo que se indica entre paréntesis al lado de la fórmula de saludo.",
+        "pista": "Revisa la lista de elementos de la estructura de un correo electrónico formal.",
         "opciones": [
-          "dos puntos de vocativo de encabezamiento",
-          "una coma de despedida",
-          "un punto y aparte"
+          "Debe escribirse \"Estimado profesor Jiménez:\" porque la estructura exige usar dos puntos de vocativo de encabezamiento.",
+          "Debe escribirse \"Estimado profesor Jiménez,\" porque en las cartas y correos siempre se coloca una coma de saludo.",
+          "Debe escribirse \"Estimado profesor Jiménez.\" porque el saludo es una oración completa y debe cerrar con un punto final."
         ],
         "correcta": 0,
-        "idea": "La fórmula de saludo debe cerrarse con dos puntos y el apellido López debe llevar tilde por ser una palabra llana terminada en consonante distinta de n o s.",
+        "idea": "Debe escribirse \"Estimado profesor Jiménez:\" porque la fórmula de saludo en un correo formal requiere dos puntos de vocativo de encabezamiento.",
         "frase": "Fórmula de saludo (con dos puntos de vocativo de encabezamiento)",
         "pagina": 131,
         "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…"
       },
       "comprobacion": {
-        "pregunta": "Si un estudiante escribe «Estimado profesor Jimenez.» para iniciar su correo, ¿qué correcciones de puntuación y ortografía debe realizar?",
-        "reformulacion": "¿Qué cambios necesita el saludo «Estimado profesor Jimenez.» para ser formal y correcto?",
+        "pregunta": "Corrija el saludo \"Estimada profesora Lopez,\" y explique qué regla de puntuación se aplica en esta parte del correo.",
+        "reformulacion": "¿Cómo se escribe correctamente el saludo \"Estimada profesora Lopez,\"?",
         "partes": [
           {
-            "texto": "Reemplazar el punto por dos puntos.",
-            "claves": [
-              "reempla",
-              "punto",
-              "puntos"
-            ],
-            "pregunta": "¿Qué signo debe cerrar el saludo en lugar del punto?"
-          },
-          {
-            "texto": "Escribir Jiménez con tilde.",
+            "texto": "Debe escribirse \"Estimada profesora López:\".",
             "claves": [
               "escribi",
-              "jimenez",
-              "tilde"
+              "estimad",
+              "profeso",
+              "lopez"
             ],
-            "pregunta": "¿Cómo se debe escribir ortográficamente el apellido del profesor?"
+            "pregunta": "¿Cómo se escribe la forma corregida del saludo con su tilde y signo correspondiente?"
+          },
+          {
+            "texto": "La fórmula de saludo debe cerrarse con dos puntos de vocativo de encabezamiento.",
+            "claves": [
+              "formula",
+              "saludo",
+              "cerrars",
+              "puntos",
+              "vocativ",
+              "encabez"
+            ],
+            "pregunta": "¿Qué signo de puntuación exige la estructura formal para el encabezamiento?"
           }
         ],
-        "hueco": "El saludo formal al docente debe redactarse como ___.",
+        "hueco": "Debe escribirse \"Estimada profesora López:\" porque la fórmula de saludo debe cerrarse con ___ de vocativo de encabezamiento.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Dejar el punto porque ya cierra la frase de saludo.",
+            "texto": "Mantener la coma al final del saludo.",
             "claves": [
-              "dejar",
-              "punto",
-              "cierra",
-              "frase",
+              "mantene",
+              "coma",
+              "final",
               "saludo"
             ],
-            "repregunta": "¿El uso del punto es el establecido para los vocativos de encabezamiento en este tipo de correos?"
+            "repregunta": "¿Qué signo de puntuación se especifica explícitamente para el vocativo de encabezamiento?"
           }
         ],
-        "pista": "Observa el saludo del segundo ejemplo en el material.",
+        "pista": "Observa los ejemplos de Juliana Pérez y Raúl Portillo para ver qué signo va después del nombre del profesor.",
         "opciones": [
-          "Estimado profesor Jiménez:",
-          "Estimado profesor Jimenez.",
-          "Estimado profesor Jiménez,"
+          "Debe escribirse \"Estimada profesora López,\" ya que la coma es el signo estándar para separar el saludo del cuerpo.",
+          "Debe escribirse \"Estimada profesora López:\" porque la estructura formal exige dos puntos de vocativo de encabezamiento.",
+          "Debe escribirse \"Estimada profesora López\" sin ningún signo de puntuación para no recargar el texto."
         ],
-        "correcta": 0,
-        "idea": "Se debe cambiar el punto final por dos puntos y colocar tilde en la palabra Jiménez.",
-        "frase": "Estimado profesor Jiménez:",
-        "pagina": 131,
-        "pasaje": "…leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para: Leandro Jiménez Huamán <l.jimenezh@up.edu.pe> Asunto: Entrega de ejercicio de redacción Estimado profesor Jiménez: Soy Raúl Portillo, de la sección B del curso Nivelación en Lenguaje. Adjunto a este correo el ejercicio de redacción que solicitó en clase. Atentamente, Raúl Portillo Vidal (000-654-321) 127…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "Al final del cuerpo del correo, el estudiante escribe la despedida «Saludos cordiales» y en la línea siguiente su firma. ¿Qué signo de puntuación falta en la despedida?",
-        "reformulacion": "¿Qué signo debe acompañar a la palabra de despedida antes de la firma?",
-        "partes": [
-          {
-            "texto": "Se debe colocar una coma después de la despedida.",
-            "claves": [
-              "colocar",
-              "coma",
-              "despues",
-              "despedi"
-            ],
-            "pregunta": "¿Qué signo de puntuación se indica entre paréntesis al lado de la despedida en la estructura?"
-          }
-        ],
-        "hueco": "La estructura del correo formal indica que la despedida debe ir con ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "No colocar ningún signo de puntuación o usar un punto.",
-            "claves": [
-              "colocar",
-              "ningun",
-              "signo",
-              "puntuac",
-              "usar",
-              "punto"
-            ],
-            "repregunta": "¿Qué signo gráfico se muestra explícitamente después de la despedida en el primer ejemplo?"
-          }
-        ],
-        "pista": "Revisa los elementos de la estructura de un correo electrónico formal en la lista inicial.",
-        "opciones": [
-          "coma",
-          "dos puntos",
-          "punto"
-        ],
-        "correcta": 0,
-        "idea": "La despedida de un correo electrónico formal debe cerrarse con una coma.",
-        "frase": "Despedida (con coma)",
+        "correcta": 1,
+        "idea": "Debe escribirse \"Estimada profesora López:\" porque la fórmula de saludo de un correo formal debe cerrarse con dos puntos.",
+        "frase": "Fórmula de saludo (con dos puntos de vocativo de encabezamiento)",
         "pagina": 131,
         "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…"
-      },
-      "comprobacion": {
-        "pregunta": "Un estudiante finaliza su correo escribiendo «Atentamente» sin ningún signo, seguido de su firma en el siguiente renglón. ¿Cómo debe corregir esta despedida?",
-        "reformulacion": "¿Qué le falta a la palabra «Atentamente» antes de la firma?",
-        "partes": [
-          {
-            "texto": "Colocar una coma después de Atentamente.",
-            "claves": [
-              "colocar",
-              "coma",
-              "despues",
-              "atentam"
-            ],
-            "pregunta": "¿Qué signo de puntuación se observa en el segundo ejemplo después de la palabra Atentamente?"
-          }
-        ],
-        "hueco": "La palabra Atentamente debe ir seguida de una ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Poner un punto final después de Atentamente.",
-            "claves": [
-              "poner",
-              "punto",
-              "final",
-              "despues",
-              "atentam"
-            ],
-            "repregunta": "¿La estructura formal de despedida requiere un punto o una coma?"
-          }
-        ],
-        "pista": "Fíjate en la despedida del segundo ejemplo del material.",
-        "opciones": [
-          "Atentamente,",
-          "Atentamente.",
-          "Atentamente:"
-        ],
-        "correcta": 0,
-        "idea": "Se debe colocar una coma inmediatamente después de la palabra Atentamente.",
-        "frase": "Atentamente,",
-        "pagina": 131,
-        "pasaje": "…lo Vidal <rg.portillov@alum.up.edu.pe> Para: Leandro Jiménez Huamán <l.jimenezh@up.edu.pe> Asunto: Entrega de ejercicio de redacción Estimado profesor Jiménez: Soy Raúl Portillo, de la sección B del curso Nivelación en Lenguaje. Adjunto a este correo el ejercicio de redacción que solicitó en clase. Atentamente, Raúl Portillo Vidal (000-654-321) 127…"
       }
     },
     {
       "principal": {
-        "pregunta": "Un estudiante redacta un correo donde escribe el saludo, el cuerpo, la despedida y la firma de corrido, sin dejar líneas vacías entre ellos. ¿Qué regla de presentación del texto está incumpliendo?",
-        "reformulacion": "¿Qué debe haber entre cada una de las partes del texto de un correo formal?",
+        "pregunta": "En el cierre de un correo se escribe \"Saludos cordiales,Juliana Pérez\" todo junto en líneas consecutivas. ¿Cómo debe estructurarse la despedida y la firma, y qué debe haber entre ellas?",
+        "reformulacion": "¿Cómo se organiza el espacio entre la despedida y la firma en un correo formal?",
         "partes": [
           {
-            "texto": "Debe haber un renglón en blanco.",
+            "texto": "Debe escribirse \"Saludos cordiales,\" seguido de un renglón en blanco y luego la firma.",
             "claves": [
-              "haber",
+              "escribi",
+              "saludos",
+              "cordial",
+              "seguido",
               "renglon",
               "blanco"
             ],
-            "pregunta": "¿Qué espacio se debe considerar entre las partes del texto?"
+            "pregunta": "¿Cómo se distribuyen físicamente la despedida y la firma en el papel o pantalla?"
+          },
+          {
+            "texto": "Debe haber un renglón en blanco entre cada una de las partes del texto y la despedida lleva coma.",
+            "claves": [
+              "haber",
+              "renglon",
+              "blanco",
+              "partes",
+              "texto",
+              "despedi"
+            ],
+            "pregunta": "¿Qué regla de espaciado y qué signo de puntuación se aplican a la despedida?"
           }
         ],
-        "hueco": "Debe haber un ___ entre cada una de las partes del texto.",
+        "hueco": "Debe dejarse un ___ entre la despedida con coma y la firma del emisor.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Escribir todo en un solo párrafo continuo para ahorrar espacio.",
+            "texto": "Escribir la despedida y la firma juntas sin dejar espacios.",
             "claves": [
               "escribi",
-              "todo",
-              "solo",
-              "parrafo",
-              "continu",
-              "ahorrar"
+              "despedi",
+              "firma",
+              "juntas",
+              "dejar",
+              "espacio"
             ],
-            "repregunta": "¿Qué consideración de espaciado se menciona en la lista de aspectos a considerar?"
+            "repregunta": "¿Qué regla de espaciado se menciona en las consideraciones?"
           }
         ],
-        "pista": "Revisa la primera viñeta de las consideraciones en el material.",
+        "pista": "Lee las consideraciones sobre el diseño del texto.",
         "opciones": [
-          "renglón en blanco",
-          "párrafo continuo",
-          "espacio de sangría"
+          "Debe escribirse \"Saludos cordiales,\" y en la línea inmediatamente siguiente la firma, sin dejar espacios vacíos.",
+          "Debe escribirse \"Saludos cordiales,\" dejar un renglón en blanco y luego colocar la firma, ya que debe haber un renglón en blanco entre cada parte.",
+          "Debe escribirse \"Saludos cordiales\" sin coma, y luego tres renglones en blanco antes de la firma para que se vea ordenado."
         ],
-        "correcta": 0,
-        "idea": "Se debe dejar un renglón en blanco entre cada una de las partes del texto del correo electrónico.",
+        "correcta": 1,
+        "idea": "Debe escribirse \"Saludos cordiales,\" seguido de un renglón en blanco y luego la firma, porque debe haber un renglón en blanco entre cada una de las partes del texto y la despedida lleva coma.",
         "frase": "Debe haber un renglón en blanco entre cada una de las partes del texto.",
         "pagina": 132,
         "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…"
       },
       "comprobacion": {
-        "pregunta": "Un estudiante envía un correo impecable en su redacción y espaciado, pero lo hace desde su cuenta personal de Gmail para comunicarse con su profesor de la UP. ¿Qué falta contra las consideraciones del correo formal está cometiendo?",
-        "reformulacion": "¿Desde qué cuenta se debe enviar el correo electrónico formal según las pautas?",
+        "pregunta": "Un estudiante termina su correo escribiendo \"Atentamente Raul Portillo\". Corrija esta sección indicando la puntuación y el espaciado correctos.",
+        "reformulacion": "¿Cómo se escribe y espacia correctamente la despedida \"Atentamente Raul Portillo\"?",
         "partes": [
           {
-            "texto": "Se debe enviar desde la cuenta institucional.",
+            "texto": "Debe escribirse \"Atentamente,\" seguido de un renglón en blanco y luego \"Raúl Portillo\".",
             "claves": [
-              "enviar",
-              "cuenta",
-              "institu"
+              "escribi",
+              "atentam",
+              "seguido",
+              "renglon",
+              "blanco",
+              "luego"
             ],
-            "pregunta": "¿Qué tipo de cuenta de correo se debe emplear para el envío?"
+            "pregunta": "¿Cómo debe quedar escrita la despedida y el nombre del emisor con su respectivo espacio?"
+          },
+          {
+            "texto": "La despedida requiere una coma y las partes deben estar separadas por un renglón en blanco.",
+            "claves": [
+              "despedi",
+              "requier",
+              "coma",
+              "partes",
+              "estar",
+              "separad"
+            ],
+            "pregunta": "¿Qué signo lleva la despedida y qué separación debe haber entre esta y la firma?"
           }
         ],
-        "hueco": "Envíe el correo desde su ___ de la UP.",
+        "hueco": "Debe escribirse \"Atentamente,\" con coma, dejando un ___ antes de colocar el nombre del emisor.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Usar cualquier correo personal siempre que esté bien redactado.",
+            "texto": "Omitir la coma en la despedida o juntar las líneas.",
             "claves": [
-              "usar",
-              "cualqui",
-              "correo",
-              "persona",
-              "siempre",
-              "bien"
+              "omitir",
+              "coma",
+              "despedi",
+              "juntar",
+              "lineas"
             ],
-            "repregunta": "¿Qué indica la última viñeta de las consideraciones sobre el origen del envío?"
+            "repregunta": "¿Qué signo de puntuación debe acompañar a la despedida según la estructura formal?"
           }
         ],
-        "pista": "Revisa la última viñeta de las consideraciones en el material.",
+        "pista": "Revisa la estructura de la despedida y las consideraciones de espaciado.",
         "opciones": [
-          "cuenta institucional",
-          "cuenta personal",
-          "cuenta de red social"
+          "Debe escribirse \"Atentamente,\" seguido de un renglón en blanco y luego \"Raúl Portillo\", aplicando la coma en la despedida y el espacio entre partes.",
+          "Debe escribirse \"Atentamente Raúl Portillo\" en un solo renglón para ahorrar espacio en el correo.",
+          "Debe escribirse \"Atentamente:\" con dos puntos, un renglón en blanco y luego \"Raúl Portillo\" con su código."
         ],
         "correcta": 0,
-        "idea": "El correo electrónico formal debe ser enviado desde la cuenta institucional de la UP.",
-        "frase": "Envíe el correo desde su cuenta institucional de la UP.",
+        "idea": "Debe escribirse \"Atentamente,\" seguido de un renglón en blanco y luego \"Raúl Portillo\", porque la despedida lleva coma y debe haber un renglón en blanco entre las partes.",
+        "frase": "Despedida (con coma)",
+        "pagina": 131,
+        "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En el ejercicio 4 se inicia el correo con \"Hola miss,\". ¿Por qué es inadecuado este inicio en un correo formal y cómo debería reemplazarse según las normas del texto?",
+        "reformulacion": "¿Por qué no se debe usar \"Hola miss,\" en un correo formal y qué se debe poner en su lugar?",
+        "partes": [
+          {
+            "texto": "Debe reemplazarse por \"Estimada profesora:\".",
+            "claves": [
+              "reempla",
+              "estimad",
+              "profeso"
+            ],
+            "pregunta": "¿Cuál es la forma correcta de saludar formalmente a la docente?"
+          },
+          {
+            "texto": "El uso de \"Hola miss\" no cumple con emplear un léxico adecuado al contexto formal.",
+            "claves": [
+              "hola",
+              "miss",
+              "cumple",
+              "emplear",
+              "lexico",
+              "adecuad"
+            ],
+            "pregunta": "¿Qué consideración sobre el vocabulario se incumple al usar expresiones como \"Hola miss\"?"
+          }
+        ],
+        "hueco": "El saludo \"Hola miss,\" debe cambiarse por \"Estimada profesora:\" porque se debe emplear un ___ al contexto formal.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Considerar que \"Hola miss\" es aceptable si se le cambia la puntuación.",
+            "claves": [
+              "conside",
+              "hola",
+              "miss",
+              "aceptab",
+              "cambia",
+              "puntuac"
+            ],
+            "repregunta": "¿Qué tipo de léxico se exige emplear en las consideraciones?"
+          }
+        ],
+        "pista": "Lee las consideraciones sobre el tipo de vocabulario que se debe usar.",
+        "opciones": [
+          "Es inadecuado porque \"miss\" es un término en inglés; debe cambiarse por \"Hola profesora:\" para mantener el idioma español.",
+          "Es inadecuado porque no emplea un léxico adecuado al contexto formal; debe reemplazarse por una fórmula como \"Estimada profesora:\" con dos puntos.",
+          "Es adecuado porque es un trato cercano, solo se debe corregir la coma por dos puntos escribiendo \"Hola miss:\"."
+        ],
+        "correcta": 1,
+        "idea": "Es inadecuado porque no emplea un léxico adecuado al contexto formal; debe reemplazarse por una fórmula de saludo formal como \"Estimada profesora:\" seguida de dos puntos.",
+        "frase": "Emplee un léxico adecuado al contexto formal.",
         "pagina": 132,
-        "pasaje": "…ente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porque en la pregunta 3 s…"
+        "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…"
+      },
+      "comprobacion": {
+        "pregunta": "En el ejercicio 2 se lee: \"Profe me acabo de dar cuenta que tengo un examen medico...\". Identifique el error de léxico en el saludo y proponga la corrección formal correspondiente.",
+        "reformulacion": "¿Cómo debe corregirse el saludo \"Profe\" para que sea adecuado a un correo formal?",
+        "partes": [
+          {
+            "texto": "Debe escribirse \"Estimado profesor:\".",
+            "claves": [
+              "escribi",
+              "estimad",
+              "profeso"
+            ],
+            "pregunta": "¿Cuál es la fórmula de saludo formal que debe reemplazar al término abreviado?"
+          },
+          {
+            "texto": "Se debe evitar el lenguaje coloquial como \"Profe\" para mantener un léxico adecuado al contexto formal.",
+            "claves": [
+              "evitar",
+              "lenguaj",
+              "coloqui",
+              "profe",
+              "mantene",
+              "lexico"
+            ],
+            "pregunta": "¿Por qué no se permite el uso de abreviaciones familiares como \"Profe\" en este tipo de comunicación?"
+          }
+        ],
+        "hueco": "El término \"Profe\" debe reemplazarse por \"Estimado profesor:\" para cumplir con el requisito de emplear un ___ al contexto formal.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Escribir \"Profe:\" con dos puntos creyendo que solo falla la puntuación.",
+            "claves": [
+              "escribi",
+              "profe",
+              "puntos",
+              "creyend",
+              "solo",
+              "falla"
+            ],
+            "repregunta": "¿El término \"Profe\" pertenece a un registro formal o coloquial?"
+          }
+        ],
+        "pista": "Revisa las consideraciones sobre el léxico y compáralo con los saludos de los ejemplos.",
+        "opciones": [
+          "Debe corregirse a \"Estimado profesor:\" porque \"Profe\" es un término coloquial que no se ajusta al léxico adecuado al contexto formal.",
+          "Debe corregirse a \"Profe:\" agregando los dos puntos, ya que el término es perfectamente aceptable en la universidad.",
+          "Debe cambiarse a \"Hola profesor,\" porque mantiene la cercanía sin usar abreviaturas."
+        ],
+        "correcta": 0,
+        "idea": "Debe corregirse a \"Estimado profesor:\" porque el término \"Profe\" no corresponde a un léxico adecuado al contexto formal.",
+        "frase": "Emplee un léxico adecuado al contexto formal.",
+        "pagina": 132,
+        "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras cuáles son las cinco partes de la estructura de un correo electrónico formal y escribe un ejemplo breve de un saludo y una despedida correctos.",
-    "reformulacion": "¿Cuáles son los cinco elementos estructurales de un correo formal y cómo se ejemplifican su saludo y despedida?",
+    "pregunta": "Explique con sus propias palabras cuáles son los requisitos de estructura, espaciado y léxico que debe cumplir un correo electrónico formal, y escriba un ejemplo breve de un saludo y despedida correctos aplicando estas reglas.",
+    "reformulacion": "¿Qué características de estructura, espacio y vocabulario debe tener un correo formal? Dé un ejemplo de saludo y despedida.",
     "partes": [
       {
-        "texto": "Las cinco partes son asunto, saludo, cuerpo, despedida y firma.",
+        "texto": "Debe incluir saludo con dos puntos, despedida con coma, firma, renglones en blanco entre partes y léxico formal.",
         "claves": [
-          "cinco",
-          "partes",
-          "asunto",
+          "incluir",
           "saludo",
-          "cuerpo",
-          "despedi"
+          "puntos",
+          "despedi",
+          "coma",
+          "firma"
         ],
-        "pregunta": "¿Cuáles son los cinco elementos de la estructura de un correo formal?"
+        "pregunta": "¿Qué elementos de puntuación, espaciado y vocabulario caracterizan al correo formal?"
+      },
+      {
+        "texto": "Ejemplo correcto: \"Estimado profesor Jiménez:\" y \"Atentamente,\".",
+        "claves": [
+          "ejemplo",
+          "correct",
+          "estimad",
+          "profeso",
+          "jimenez",
+          "atentam"
+        ],
+        "pregunta": "¿Cómo se escribirían un saludo y una despedida que cumplan con estas normas?"
       }
     ],
-    "hueco": "La estructura de un correo electrónico formal consta de asunto preciso, fórmula de saludo, cuerpo del correo, despedida y ___.",
+    "hueco": "Un correo formal requiere un saludo con ___ de vocativo, una despedida con ___ y un ___ en blanco entre cada parte.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Omitir el asunto o la firma por considerarlos opcionales.",
+        "texto": "Omitir los renglones en blanco o usar comas en el saludo.",
         "claves": [
           "omitir",
-          "asunto",
-          "firma",
-          "conside",
-          "opciona"
+          "renglon",
+          "blanco",
+          "usar",
+          "comas",
+          "saludo"
         ],
-        "repregunta": "¿Qué elementos componen la estructura obligatoria según la lista del material?"
+        "repregunta": "¿Qué reglas específicas de puntuación y espaciado se detallan en la estructura y consideraciones?"
       }
     ],
-    "pista": "Revisa la lista de la estructura de un correo electrónico formal al inicio del tema.",
+    "pista": "Sintetiza la estructura y las consideraciones generales del correo formal.",
     "opciones": [
-      "Firma",
-      "Posdata",
-      "Anexo"
+      "Debe tener saludo con dos puntos, despedida con coma, renglones en blanco entre partes y léxico formal; por ejemplo, \"Estimado profesor Jiménez:\" y \"Atentamente,\".",
+      "Solo requiere un lenguaje respetuoso y firma al final, por ejemplo: \"Hola profesor,\" y \"Saludos\".",
+      "Debe escribirse todo de corrido para que no ocupe espacio, usando \"Estimado profesor,\" y \"Atentamente:\"."
     ],
     "correcta": 0,
-    "idea": "Las partes son el asunto preciso, la fórmula de saludo, el cuerpo, la despedida y la firma; un ejemplo correcto es 'Estimado profesor:' y 'Atentamente,'.",
-    "frase": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma",
+    "idea": "Un correo formal debe tener un asunto preciso, saludo con dos puntos, cuerpo con datos y motivo, despedida con coma, firma, renglones en blanco entre partes y léxico formal. Un ejemplo es \"Estimado profesor Jiménez:\" y \"Atentamente,\".",
+    "frase": "Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma",
     "pagina": 131,
     "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

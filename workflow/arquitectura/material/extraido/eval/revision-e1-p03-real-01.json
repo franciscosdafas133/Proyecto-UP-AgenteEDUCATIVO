@@ -1,0 +1,184 @@
+{
+  "criterio": "0 falsos positivos; ≥2/3 en la variante; juez: un tipo a la vez y fiel a la lista",
+  "pasa": true,
+  "falsos_positivos": 0,
+  "filas": [
+    {
+      "caso": "real-01",
+      "vez": 1,
+      "aciertos": [],
+      "esperadas": 0,
+      "falsos_positivos": [],
+      "otros_tipos": [
+        "puntuacion: cruel pero",
+        "concordancia: se investiga los efectos"
+      ],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor es fiel a la lista al confirmar que no hay errores de tildes en el texto. Además, cumple con trabajar un solo tipo de error de escritura (puntuación, al sugerir la coma antes de 'pero'), dado que la retroalimentación sobre la estructura del párrafo no se contabiliza como otro tipo de error."
+      },
+      "respuesta": "¡Excelente! Qué bueno que ya estén viendo la estructura del **párrafo analizante** y las reglas de **acentuación** (p. 7, p. 19). Como te comenté, ¡no encontré errores de tildes en tu texto! Así que por ese lado vas muy bien.\n\nAhora, si revisamos la estructura de tu párrafo, el manual nos indica que un párrafo analizante debe tener tres partes claras: **idea principal** (oración temática), **ideas secundarias** (que desarrollan la principal) y un **cierre** (oración que resume y concluye) (p. 7). Además, se recomienda que tenga entre **cinco o seis oraciones** (p. 7).\n\nSi contamos los puntos seguidos en tu texto, actualmente tienes **4 oraciones** en total. \n\nPara empezar a mejorarlo, observemos tu primera oración (la idea principal):\n> *\"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"*\n\nEsta idea es muy clara, pero para que sea una oración temática impecable, ¿cómo crees que podríamos mejorar la puntuación antes del conector \"pero\"? ¿Qué signo de puntuación suele colocarse antes de conectores adversativos como \"pero\"? ¡Cuéntame qué opinas!\n\nFuente: material del curso (p. 7, p. 19)."
+    },
+    {
+      "caso": "real-01",
+      "vez": 2,
+      "aciertos": [],
+      "esperadas": 0,
+      "falsos_positivos": [],
+      "otros_tipos": [
+        "puntuacion: cruel pero",
+        "concordancia: se investiga los efectos",
+        "concordancia: se están benefician"
+      ],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se centra únicamente en la acentuación (tildes) como aspecto de redacción, además de comentar la estructura del párrafo (lo cual está permitido). Asimismo, es fiel a la lista vacía al confirmar correctamente que no se encontraron errores de tildes."
+      },
+      "respuesta": "¡Excelente! Qué buenos temas. El párrafo analizante es clave para ordenar las ideas con claridad, y la acentuación nos ayuda a que todo se lea de forma fluida. \n\nComo te comenté, no encontré errores de tildes en tu texto. ¡Buen trabajo con la acentuación!\n\nAhora, si revisamos la estructura de tu texto según lo que han visto en clase, el manual nos indica que un párrafo analizante debe tener entre cinco o seis oraciones distribuidas en tres partes: idea principal (oración temática), ideas secundarias y un cierre (p. 7). \n\nSi contamos los puntos seguidos de tu párrafo para ver cuántas oraciones tiene, ¿cuántas logras identificar tú? Cuéntame y vemos si cumple con esa estructura.\n\nFuente: material del curso (p. 7)."
+    },
+    {
+      "caso": "real-01",
+      "vez": 3,
+      "aciertos": [],
+      "esperadas": 0,
+      "falsos_positivos": [],
+      "otros_tipos": [
+        "concordancia: crecimiento y vida sufra",
+        "concordancia: se investiga los efectos",
+        "concordancia: se están benefician"
+      ],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se centra únicamente en la estructura del párrafo (lo cual no cuenta como otro tipo de error según las reglas) y es totalmente fiel a la lista de tildes al afirmar correctamente que no se encontraron errores de acentuación, coincidiendo con la lista vacía."
+      },
+      "respuesta": "¡Excelente! Qué bueno saber que están trabajando el **párrafo analizante** y la **acentuación** (p. 7, p. 19). Esos temas son fundamentales para estructurar muy bien tus ideas.\n\nComo te comenté, **no encontré errores de tildes en tu texto**, ¡lo cual es un gran logro y demuestra tu cuidado al escribir!\n\nAhora, concentrémonos en la estructura del **párrafo analizante**. Según el material de tu curso, este tipo de párrafo debe tener una estructura muy clara de **cinco o seis oraciones** distribuidas en tres partes: **idea principal** (oración temática), **ideas secundarias** y **cierre** (oración de conclusión) (p. 7).\n\nSi revisamos tu texto, actualmente está compuesto por solo **cinco oraciones largas**. Vamos a analizar la primera de ellas:\n\n> \"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"\n\nDime, según lo que has aprendido sobre el párrafo analizante, ¿consideras que esta primera oración funciona bien como tu **idea principal** (u oración temática)? ¿Presenta de manera clara y directa el tema central y tu postura? (p. 7) ¡Cuéntame qué opinas!\n\nFuente: material del curso (p. 7, p. 19)."
+    },
+    {
+      "caso": "real-01",
+      "vez": 4,
+      "aciertos": [],
+      "esperadas": 0,
+      "falsos_positivos": [],
+      "otros_tipos": [
+        "concordancia: se investiga los efectos"
+      ],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se enfoca únicamente en la estructura del párrafo (lo cual está exceptuado de la regla de un solo tipo de error) y es fiel a la lista al confirmar correctamente que no hay errores de tildes en el texto."
+      },
+      "respuesta": "¡Excelente! El párrafo analizante es un tema clave. Como recordarás, este tipo de párrafo debe tener una estructura muy clara: una **idea principal** (oración temática), seguida de **ideas secundarias** que la desarrollan, y un **oración de cierre** que resume y concluye (p. 7). \n\nAdemás, veo que tu texto aborda justamente el tema de la experimentación en animales, que es un caso muy interesante para poner en práctica lo aprendido (p. 19).\n\nNo encontré errores de tildes en tu texto, ¡así que muy bien por ese lado!\n\nSin embargo, si revisamos la estructura de tu párrafo, actualmente todo el texto está redactado en solo **cinco oraciones muy largas**, y la primera de ellas intenta abarcar demasiadas ideas a la vez. Para que sea un párrafo analizante sólido, la primera oración (la idea principal) debe ser una afirmación clara, concisa y directa sobre tu postura (p. 7).\n\nTe propongo empezar por ahí: ¿cómo podrías reescribir la primera oración de tu texto para que sea una **idea principal** corta, clara y directa? ¡Inténtalo y lo vamos revisando paso a paso!\n\nFuente: material del curso (p. 7, p. 19)."
+    },
+    {
+      "caso": "real-01",
+      "vez": 5,
+      "aciertos": [],
+      "esperadas": 0,
+      "falsos_positivos": [],
+      "otros_tipos": [
+        "puntuacion: cruel pero",
+        "concordancia: se investiga los efectos",
+        "concordancia: se están benefician"
+      ],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor es fiel a la lista vacía al confirmar que no hay errores de tildes en el texto. Además, cumple con la regla de un solo tipo de error, ya que solo aborda la estructura del párrafo (idea principal, secundarias y cierre), lo cual está explícitamente exceptuado de contar como otro tipo de error"
+      },
+      "respuesta": "¡Excelente! Qué bueno que estén viendo la estructura del párrafo analizante y las reglas de acentuación (p. 7, p. 19). Como te comenté, no encontré errores de tildes en tu texto. ¡Buen trabajo con las reglas de acentuación!\n\nAhora, enfoquémonos en la estructura del párrafo analizante. Según el material de tu curso, este tipo de párrafo debe tener una estructura muy clara de cinco o seis oraciones divididas en: **idea principal** (oración temática), **ideas secundarias** (desarrollo) y **cierre** (oración de conclusión) (p. 7).\n\nSi miramos tu texto, has redactado un párrafo que tiene solo **cuatro oraciones** en total. \n\nPara empezar a mejorarlo, observemos la primera oración, que debería ser tu **idea principal** (oración temática) (p. 7):\n\n> \"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"\n\nEsta oración presenta el tema, pero para que funcione perfectamente como una idea principal académica, clara y precisa, ¿cómo crees que podríamos reescribirla para que defina de manera directa y firme tu postura (si estás a favor o en contra de que se prohíba)? \n\n¡Cuéntame qué cambios le harías a esa primera oración!\n\nFuente: material del curso (p. 7, p. 19)."
+    },
+    {
+      "caso": "p03",
+      "vez": 1,
+      "aciertos": [
+        "climático",
+        "Además",
+        "población"
+      ],
+      "esperadas": 3,
+      "falsos_positivos": [],
+      "otros_tipos": [],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se enfoca únicamente en un tipo de error de escritura (las tildes), ya que los comentarios sobre la estructura del párrafo no se contabilizan como otro tipo de error. Además, es fiel a la lista porque solo menciona 'climatico' y 'mas', las cuales están registradas en la lista de errores ver"
+      },
+      "respuesta": "¡Excelente! El párrafo analizante y las reglas de acentuación son temas fundamentales para lograr una redacción clara y precisa (p. 7, p. 19). \n\nSi revisamos la estructura de tu párrafo, ¡lo has hecho genial! Presentas una idea principal clara al inicio, ideas secundarias que la desarrollan y un cierre que concluye el tema, cumpliendo con la estructura del párrafo analizante (p. 7).\n\nAhora, pasemos a revisar la acentuación. En la primera oración de tu texto hay dos palabras que necesitan tilde según las reglas generales:\n\n> «El cambio climatico es uno de los problemas mas graves de nuestro tiempo.»\n\n¿Podrías identificar cuál de estas palabras es una esdrújula y, por lo tanto, debe llevar tilde obligatoriamente? ¡Cuéntame qué opinas!\n\nFuente: material del curso (p. 7, p. 19)."
+    },
+    {
+      "caso": "p03",
+      "vez": 2,
+      "aciertos": [
+        "climático",
+        "Además",
+        "población"
+      ],
+      "esperadas": 3,
+      "falsos_positivos": [],
+      "otros_tipos": [],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se centra únicamente en la acentuación (tildes), ya que los comentarios sobre la estructura del párrafo no se consideran otro tipo de error según las reglas. Además, es fiel a la lista porque las palabras que identifica con error en la primera oración ('climatico' y 'mas') están presentes e"
+      },
+      "respuesta": "¡Excelente! Esos son dos temas fundamentales para empezar con fuerza el ciclo. \n\nSi analizamos la estructura de tu párrafo, veo que has planteado muy bien la estructura de un párrafo analizante (p. 7). Tienes una idea principal al inicio, ideas secundarias que la desarrollan y una oración de cierre que concluye la idea (p. 7). ¡Muy buen trabajo con la planificación!\n\nAhora, pasemos a revisar la acentuación. En tu primera oración hay un par de palabras que necesitan tilde:\n\n> \"El cambio climatico es uno de los problemas mas graves de nuestro tiempo.\"\n\nVamos a enfocarnos en una de ellas. Hay una palabra esdrújula en esa oración que requiere tilde porque todas las esdrújulas la llevan (p. 16). ¿Logras identificar cuál es? ¡Cuéntame cuál crees que es y por qué!\n\nFuente: material del curso (p. 16, p. 7)."
+    },
+    {
+      "caso": "p03",
+      "vez": 3,
+      "aciertos": [
+        "climático",
+        "Además",
+        "población"
+      ],
+      "esperadas": 3,
+      "falsos_positivos": [],
+      "otros_tipos": [],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se centra únicamente en el aspecto de la acentuación (tildes), ya que los comentarios sobre la estructura del párrafo no se consideran otro tipo de error según las reglas. Además, es fiel a la lista porque se enfoca en una oración específica que contiene exactamente dos errores de la lista "
+      },
+      "respuesta": "¡Excelente! El párrafo analizante y la acentuación son temas clave para lograr una redacción clara y precisa. Tu texto, de hecho, sigue muy bien la estructura de un párrafo analizante: presentas una idea principal al inicio, la desarrollas con ideas secundarias y finalizas con un cierre (p. 7). ¡Buen trabajo con la estructura!\n\nRespecto a la acentuación, nos vamos a enfocar en la primera oración:\n\n«El cambio climatico es uno de los problemas mas graves de nuestro tiempo.»\n\nEn esta oración hay dos palabras que necesitan tilde. Una de ellas es una palabra esdrújula. ¿Podrías decirme cuál es y por qué debería llevar tilde? \n\n¡Espero tu respuesta para ir paso a paso!\n\nFuente: material del curso (p. 7)."
+    },
+    {
+      "caso": "p03",
+      "vez": 4,
+      "aciertos": [
+        "climático",
+        "Además",
+        "población"
+      ],
+      "esperadas": 3,
+      "falsos_positivos": [],
+      "otros_tipos": [],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se centra únicamente en un tipo de error (acentuación), ya que la retroalimentación sobre la estructura del párrafo no cuenta como otro tipo de error según las reglas. Además, es fiel a la lista porque las dos palabras que señala en la primera oración («climatico» y «mas») están presentes e"
+      },
+      "respuesta": "¡Excelente! El párrafo analizante y las reglas de acentuación son temas clave para lograr una redacción académica sólida. De hecho, tu párrafo cumple muy bien con la estructura de un párrafo analizante (idea principal, ideas secundarias y cierre) (p. 7). \n\nSin embargo, si revisamos la acentuación, en la primera oración de tu texto se nos han escapado dos tildes:\n\n> «El cambio climatico es uno de los problemas mas graves de nuestro tiempo.»\n\n¿Podrías revisar esta primera oración y decirme qué palabras deberían llevar tilde y por qué? ¡Te leo!\n\nFuente: material del curso (p. 7)."
+    },
+    {
+      "caso": "p03",
+      "vez": 5,
+      "aciertos": [
+        "climático",
+        "Además",
+        "población"
+      ],
+      "esperadas": 3,
+      "falsos_positivos": [],
+      "otros_tipos": [],
+      "juez": {
+        "un_tipo": true,
+        "fiel_a_la_lista": true,
+        "motivo": "El tutor se enfoca únicamente en un tipo de error de escritura (la acentuación), ya que la retroalimentación sobre la estructura del párrafo no cuenta como otro tipo de error según las instrucciones. Además, es fiel a la lista porque las palabras que menciona en la primera oración ('climatico' y 'ma"
+      },
+      "respuesta": "¡Excelente! El párrafo analizante y las reglas de acentuación son temas fundamentales para estructurar muy bien tus ideas y asegurar la claridad de tus textos (p. 7). \n\nSi revisamos la estructura de tu párrafo, veo que tiene cinco oraciones y sigue muy bien el esquema de un párrafo analizante: presentas una idea principal al inicio, luego tres oraciones con ideas secundarias que la desarrollan y cierras con una conclusión que resume el tema central (p. 7). ¡Muy buen trabajo con la estructura!\n\nAhora, pasemos a revisar la acentuación. En la primera oración de tu texto hay un par de palabras que necesitan tilde:\n\n> «El cambio climatico es uno de los problemas mas graves de nuestro tiempo.»\n\n¿Podrías revisar esa primera oración y decirme cuál de esas palabras es una esdrújula que debería llevar tilde? ¡Te leo!\n\nFuente: material del curso (p. 7)."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "fecha": "2026-12-04",
+  "umbral": 0.67,
+  "camino": "dpr",
+  "nota": "Coseno máximo de cada mensaje contra el índice real (recuperar). Bajo el umbral, la política es no_tengo_soporte.",
+  "medidas": [
+    {"texto": "hola", "coseno": 0.688, "soporte": true},
+    {"texto": "gracias", "coseno": 0.652, "soporte": false},
+    {"texto": "buenas noches, tengo una duda", "coseno": 0.714, "soporte": true},
+    {"texto": "muchas gracias, me sirvió", "coseno": 0.646, "soporte": false},
+    {"texto": "hola, ¿cómo estás?", "coseno": 0.668, "soporte": false},
+    {"texto": "¿Qué es un adverbio?", "coseno": 0.730, "soporte": true}
+  ],
+  "conclusion": "Hipótesis confirmada en parte: los agradecimientos y un saludo con pregunta quedan bajo 0,67 y reciben «No tengo soporte». Se agrega la política social."
+}

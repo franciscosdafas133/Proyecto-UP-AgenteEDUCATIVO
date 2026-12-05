@@ -1,0 +1,58 @@
+[
+  {
+    "guion": "G3",
+    "pasos": [
+      {
+        "accion": "iniciar",
+        "pregunta": "¿Cómo debe corregirse la expresión \"media pelada\" en la oración \"La naranja que está media pelada es la más pura de todas\" y por qué?",
+        "captura": "G3-0.png"
+      },
+      {
+        "accion": "responder",
+        "texto": "debe decir medio pelada",
+        "mensajes": [
+          "Vas bien en esto: Debe escribirse \"medio pelada\". ¿Qué característica del adverbio impide que cambie de género o número?"
+        ],
+        "captura": "G3-1.png",
+        "mensaje_sin_scroll": true
+      },
+      {
+        "accion": "responder",
+        "texto": "porque es invariable",
+        "mensajes": [
+          "¡Bien! Ahora compruébalo con un caso nuevo."
+        ],
+        "captura": "G3-2.png",
+        "mensaje_sin_scroll": true
+      }
+    ]
+  },
+  {
+    "guion": "G3b",
+    "pasos": [
+      {
+        "accion": "iniciar",
+        "pregunta": "¿Cómo debe corregirse la expresión \"media pelada\" en la oración \"La naranja que está media pelada es la más pura de todas\" y por qué?",
+        "captura": "G3b-0.png"
+      },
+      {
+        "accion": "responder",
+        "texto": "debe decir medio pelada",
+        "mensajes": [
+          "Vas bien en esto: Debe escribirse \"medio pelada\". ¿Qué característica del adverbio impide que cambie de género o número?"
+        ],
+        "captura": "G3b-1.png",
+        "mensaje_sin_scroll": true
+      },
+      {
+        "accion": "No sé",
+        "texto": "",
+        "mensajes": [
+          "Ya tienes: Debe escribirse \"medio pelada\". Te falta: ¿Qué característica del adverbio impide que cambie de género o número?"
+        ],
+        "captura": "G3b-2.png",
+        "mensaje_sin_scroll": true
+      }
+    ]
+  }
+]

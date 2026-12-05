@@ -9,337 +9,347 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Escribe correctamente la oración «Maria Alejandra preparate para la llegada de tu padre» agregando la coma donde corresponda y explica qué regla justifica su uso.",
-        "reformulacion": "¿Dónde se coloca la coma en «Maria Alejandra preparate para la llegada de tu padre» y por qué?",
+        "pregunta": "En la oración «María Alejandra prepárate para la llegada de tu padre», ¿cómo debe puntuarse y por qué?",
+        "reformulacion": "¿Dónde se debe colocar la coma en la frase de María Alejandra y cuál es el motivo?",
         "partes": [
           {
-            "texto": "María Alejandra, prepárate para la llegada de tu padre",
+            "texto": "Debe escribirse «María Alejandra, prepárate para la llegada de tu padre.»",
             "claves": [
+              "escribi",
               "maria",
               "alejand",
               "prepara",
               "llegada",
               "padre"
             ],
-            "pregunta": "¿Cómo queda la oración con la puntuación correcta?"
+            "pregunta": "¿Cómo queda la oración escrita correctamente con el signo de puntuación necesario?"
           },
           {
-            "texto": "se usa la coma de vocativo",
+            "texto": "Se coloca coma porque «María Alejandra» funciona como vocativo.",
             "claves": [
-              "coma",
-              "vocativ"
-            ],
-            "pregunta": "¿Cómo se llama la función de la palabra que se refiere al destinatario al que nos dirigimos directamente?"
-          }
-        ],
-        "hueco": "Se debe colocar una coma para aislar el ___ en la oración.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "No se pone coma porque María Alejandra es el sujeto que realiza la acción de prepararse.",
-            "claves": [
-              "pone",
+              "coloca",
               "coma",
               "maria",
               "alejand",
-              "sujeto",
-              "realiza"
+              "funcion",
+              "vocativ"
             ],
-            "repregunta": "Si le estamos hablando directamente a ella para darle una orden, ¿estamos hablando de ella o nos estamos dirigiendo a ella?"
+            "pregunta": "¿Qué función cumple el nombre de la persona a la que se le habla directamente en esta oración?"
           }
         ],
-        "pista": "Fíjate en a quién se está dirigiendo directamente el hablante al inicio de la oración.",
+        "hueco": "Se debe aislar con coma el ___ cuando nos dirigimos directamente a alguien.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "No lleva coma porque es el sujeto de la oración.",
+            "claves": [
+              "lleva",
+              "coma",
+              "sujeto"
+            ],
+            "repregunta": "Si fuera el sujeto, ¿le estarías ordenando directamente algo usando su nombre para llamar su atención?"
+          }
+        ],
+        "pista": "Fíjate en la palabra que indica a quién se está dirigiendo directamente el mandato en la oración.",
         "opciones": [
-          "María Alejandra, prepárate para la llegada de tu padre, usando la coma de vocativo.",
-          "María Alejandra prepárate, para la llegada de tu padre, usando la coma de hipérbaton.",
-          "María, Alejandra prepárate para la llegada de tu padre, usando la coma de enumeración."
+          "Debe escribirse «María Alejandra, prepárate para la llegada de tu padre.» porque se usa coma para separar el vocativo.",
+          "Debe escribirse «María Alejandra prepárate, para la llegada de tu padre.» porque separa el verbo del objeto.",
+          "Debe escribirse «María Alejandra prepárate para la llegada de tu padre.» sin comas porque no se puede separar el sujeto del predicado."
         ],
         "correcta": 0,
-        "idea": "Se debe escribir «María Alejandra, prepárate para la llegada de tu padre» porque se usa la coma para aislar el vocativo, que es la persona a la que nos dirigimos.",
+        "idea": "Debe escribirse «María Alejandra, prepárate para la llegada de tu padre.» porque se debe aislar con coma el vocativo, que es la persona a la que se dirige el mensaje.",
         "frase": "Amigos, los invito a una reunión en mi casa.",
         "pagina": 80,
         "pasaje": "…en la oficina, en el barrio. Iremos a un bar, cenaremos en un restaurante o veremos una película. 2. Jerarquía de conjunción copulativa o disyuntiva Ayer fui al mercado, y compré huevos y harina. El reloj viene con brazalete de plata u oro, o con correa de cuero marrón e hilos blancos. 3. Vocativo Amigos, los invito a una reunión en mi casa. Aún estamos esperando, ingeniero Díaz, los planos finales del edificio. Por favor, estudien mucho para el examen, queridos alumnos. 4. Elemento explicativo José, el primo de Roberto, falleció esta mañana. Se unió a la huelga toda la oficina, incluido el más humilde trabajador. De acuerdo con Carlos, este es un buen lugar. 5. Hipérbaton El próximo semestre, el profesor Carranza dictará un seminario en la universidad. En el antiguo museo de la ciudad, encontré una exposición de arte renacentista. Ellos, para tu tranquilidad, te ocultaron la verdad. La…"
       },
       "comprobacion": {
-        "pregunta": "Escribe correctamente la oración «Los horarios estimados estudiantes deben cumplirse a cabalidad» agregando las comas donde corresponda y explica qué regla justifica su uso.",
-        "reformulacion": "¿Dónde se colocan las comas en «Los horarios estimados estudiantes deben cumplirse a cabalidad» y por qué?",
+        "pregunta": "En la oración «¿Cómo resuelves rápidamente una ecuación como esta sabiondo?», ¿cómo debe puntuarse y por qué?",
+        "reformulacion": "¿Dónde se coloca la coma en la pregunta sobre la ecuación y por qué?",
         "partes": [
           {
-            "texto": "Los horarios, estimados estudiantes, deben cumplirse a cabalidad",
+            "texto": "Debe escribirse «¿Cómo resuelves rápidamente una ecuación como esta, sabiondo?»",
             "claves": [
-              "horario",
-              "estimad",
-              "estudia",
-              "cumplir",
-              "cabalid"
+              "escribi",
+              "resuelv",
+              "rapidam",
+              "ecuacio",
+              "sabiond"
             ],
             "pregunta": "¿Cómo queda la oración con la puntuación correcta?"
           },
           {
-            "texto": "se aísla el vocativo con comas",
+            "texto": "Se coloca la coma antes de «sabiondo» porque es un vocativo.",
             "claves": [
-              "aisla",
-              "vocativ",
-              "comas"
+              "coloca",
+              "coma",
+              "antes",
+              "sabiond",
+              "vocativ"
             ],
-            "pregunta": "¿Qué elemento que apela directamente a los oyentes se ha introducido en medio de la oración?"
+            "pregunta": "¿Qué nombre recibe la palabra con la que nos dirigimos al interlocutor al final de la frase?"
           }
         ],
-        "hueco": "Cuando el ___ se ubica en medio de la oración, se debe encerrar entre comas.",
+        "hueco": "El ___ al final de una pregunta también debe separarse con una coma.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Solo se pone una coma antes de estimados estudiantes.",
+            "texto": "No lleva coma porque está dentro de una pregunta.",
             "claves": [
-              "solo",
-              "pone",
+              "lleva",
               "coma",
-              "antes",
-              "estimad",
-              "estudia"
+              "dentro",
+              "pregunt"
             ],
-            "repregunta": "Si la frase a la que nos dirigimos interrumpe la oración principal en el medio, ¿basta con un solo signo para delimitarla?"
+            "repregunta": "¿Acaso las preguntas impiden que usemos comas para dirigirnos a alguien?"
           }
         ],
-        "pista": "Identifica las palabras con las que el emisor se dirige a su público en medio del enunciado.",
+        "pista": "Busca la palabra con la que se apela directamente a la persona que debe resolver la ecuación.",
         "opciones": [
-          "Los horarios, estimados estudiantes, deben cumplirse a cabalidad, aislando el vocativo.",
-          "Los horarios estimados, estudiantes deben cumplirse a cabalidad, aislando el sujeto.",
-          "Los horarios estimados estudiantes, deben cumplirse a cabalidad, aislando el predicado."
+          "Debe escribirse «¿Cómo resuelves rápidamente una ecuación como esta, sabiondo?» porque «sabiondo» es un vocativo.",
+          "Debe escribirse «¿Cómo resuelves, rápidamente una ecuación como esta sabiondo?» porque separa el adverbio.",
+          "Debe escribirse «¿Cómo resuelves rápidamente una ecuación como esta sabiondo?» porque las preguntas no llevan comas internas."
         ],
         "correcta": 0,
-        "idea": "Se debe escribir «Los horarios, estimados estudiantes, deben cumplirse a cabalidad» porque el vocativo se encuentra en medio de la oración y debe aislarse entre comas.",
-        "frase": "Aún estamos esperando, ingeniero Díaz, los planos finales del edificio.",
+        "idea": "Debe escribirse «¿Cómo resuelves rápidamente una ecuación como esta, sabiondo?» porque se debe aislar con coma el vocativo al final de la oración.",
+        "frase": "Por favor, estudien mucho para el examen, queridos alumnos.",
         "pagina": 80,
-        "pasaje": "…, cenaremos en un restaurante o veremos una película. 2. Jerarquía de conjunción copulativa o disyuntiva Ayer fui al mercado, y compré huevos y harina. El reloj viene con brazalete de plata u oro, o con correa de cuero marrón e hilos blancos. 3. Vocativo Amigos, los invito a una reunión en mi casa. Aún estamos esperando, ingeniero Díaz, los planos finales del edificio. Por favor, estudien mucho para el examen, queridos alumnos. 4. Elemento explicativo José, el primo de Roberto, falleció esta mañana. Se unió a la huelga toda la oficina, incluido el más humilde trabajador. De acuerdo con Carlos, este es un buen lugar. 5. Hipérbaton El próximo semestre, el profesor Carranza dictará un seminario en la universidad. En el antiguo museo de la ciudad, encontré una exposición de arte renacentista. Ellos, para tu tranquilidad, te ocultaron la verdad. La coma es prescindible cuando la circunstancia…"
+        "pasaje": "…njunción copulativa o disyuntiva Ayer fui al mercado, y compré huevos y harina. El reloj viene con brazalete de plata u oro, o con correa de cuero marrón e hilos blancos. 3. Vocativo Amigos, los invito a una reunión en mi casa. Aún estamos esperando, ingeniero Díaz, los planos finales del edificio. Por favor, estudien mucho para el examen, queridos alumnos. 4. Elemento explicativo José, el primo de Roberto, falleció esta mañana. Se unió a la huelga toda la oficina, incluido el más humilde trabajador. De acuerdo con Carlos, este es un buen lugar. 5. Hipérbaton El próximo semestre, el profesor Carranza dictará un seminario en la universidad. En el antiguo museo de la ciudad, encontré una exposición de arte renacentista. Ellos, para tu tranquilidad, te ocultaron la verdad. La coma es prescindible cuando la circunstancia es corta: Hoy Raúl ha ido a explorar toda la zona. Por acá nada es igua…"
       }
     },
     {
       "principal": {
-        "pregunta": "Escribe correctamente la oración «Si no vas a la fiesta seras muy descortes» agregando la coma donde corresponda y explica qué regla justifica su uso.",
-        "reformulacion": "¿Dónde se coloca la coma en «Si no vas a la fiesta seras muy descortes» y por qué?",
+        "pregunta": "En la oración «Si no vas a la fiesta serás muy descortés», ¿cómo debe puntuarse y por qué?",
+        "reformulacion": "¿Dónde se coloca la coma en la frase condicional de la fiesta y cuál es la regla?",
         "partes": [
           {
-            "texto": "Si no vas a la fiesta, serás muy descortés",
+            "texto": "Debe escribirse «Si no vas a la fiesta, serás muy descortés.»",
             "claves": [
+              "escribi",
               "fiesta",
               "seras",
               "descort"
             ],
-            "pregunta": "¿Cómo queda la oración escrita correctamente?"
+            "pregunta": "¿Cómo se escribe la oración con la coma colocada correctamente?"
           },
           {
-            "texto": "lleva coma de hipérbaton por estar la proposición subordinada condicional delante de la principal",
+            "texto": "Llega coma de hipérbaton porque la proposición subordinada condicional está delante de la principal.",
             "claves": [
-              "lleva",
+              "llega",
               "coma",
               "hiperba",
-              "estar",
               "proposi",
-              "subordi"
+              "subordi",
+              "condici"
             ],
-            "pregunta": "¿Qué tipo de coma se genera al alterar el orden natural y colocar la condición antes de la idea principal?"
+            "pregunta": "¿Qué tipo de coma se utiliza cuando se altera el orden natural de la oración?"
           }
         ],
         "hueco": "Las proposiciones subordinadas condicionales llevan coma de ___ cuando se colocan delante de la proposición principal.",
         "errores": [
           {
             "id": "e1",
-            "texto": "No lleva coma porque es una oración directa y no requiere pausas.",
+            "texto": "No lleva coma porque es una oración muy corta.",
             "claves": [
               "lleva",
               "coma",
-              "directa",
-              "requier",
-              "pausas"
+              "corta"
             ],
-            "repregunta": "Si la estructura normal sería 'Serás muy descortés si no vas a la fiesta', ¿qué regla se aplica al invertir este orden?"
+            "repregunta": "¿La regla de omitir la coma en circunstancias cortas se aplica cuando hay una condición al inicio?"
           }
         ],
-        "pista": "Observa el orden de las proposiciones: la condición aparece antes de la consecuencia.",
+        "pista": "Observa qué pasa con el orden de las ideas cuando la condición «Si...» aparece al principio de la oración.",
         "opciones": [
-          "Si no vas a la fiesta, serás muy descortés, debido a la coma de hipérbaton por subordinación antepuesta.",
-          "Si no vas, a la fiesta serás muy descortés, debido a la coma de vocativo.",
-          "Si no vas a la fiesta serás, muy descortés, debido a la coma de elemento explicativo."
+          "Debe escribirse «Si no vas a la fiesta, serás muy descortés.» porque la subordinada condicional va antes de la principal y requiere coma de hipérbaton.",
+          "Debe escribirse «Si, no vas a la fiesta serás muy descortés.» porque la coma va después del conector condicional.",
+          "Debe escribirse «Si no vas a la fiesta serás muy descortés.» sin comas porque es una sola idea consecutiva."
         ],
         "correcta": 0,
-        "idea": "Se debe escribir «Si no vas a la fiesta, serás muy descortés» porque las proposiciones subordinadas condicionales llevan coma de hipérbaton cuando se colocan delante de la proposición principal.",
+        "idea": "Debe escribirse «Si no vas a la fiesta, serás muy descortés.» porque la proposición subordinada condicional se coloca delante de la principal, requiriendo coma de hipérbaton.",
         "frase": "Si no vas a la fiesta, serás muy descortés.",
         "pagina": 80,
         "pasaje": "…: No te comportarás como un animal. Ustedes también lo conocían desde mucho antes. Las proposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal: Serás muy descortés si no vas a la fiesta. Si no vas a la fiesta, serás muy descortés. Me han ascendido debido a que trabajo mucho. Debido a que trabajo mucho, me han ascendido. 76…"
       },
       "comprobacion": {
-        "pregunta": "Escribe correctamente la oración «Debido a que trabajo mucho me han ascendido» agregando la coma donde corresponda y explica qué regla justifica su uso.",
-        "reformulacion": "¿Dónde se coloca la coma en «Debido a que trabajo mucho me han ascendido» y por qué?",
+        "pregunta": "En la oración «Aunque muchos políticos conservadores lo nieguen la comunidad científica coincide en que el calentamiento global es un hecho irrebatible», ¿cómo debe puntuarse y por qué?",
+        "reformulacion": "¿Dónde se coloca la coma en la oración sobre el calentamiento global y cuál es la justificación?",
         "partes": [
           {
-            "texto": "Debido a que trabajo mucho, me han ascendido",
+            "texto": "Debe escribirse «Aunque muchos políticos conservadores lo nieguen, la comunidad científica coincide en que el calentamiento global es un hecho irrebatible.»",
             "claves": [
-              "debido",
-              "trabajo",
-              "mucho",
-              "ascendi"
+              "escribi",
+              "aunque",
+              "muchos",
+              "politic",
+              "conserv",
+              "nieguen"
             ],
-            "pregunta": "¿Cómo queda la oración con la puntuación correcta?"
+            "pregunta": "¿Cómo queda la oración con la coma insertada en el lugar correcto?"
           },
           {
-            "texto": "lleva coma de hipérbaton por subordinada causal antepuesta",
-            "claves": [
-              "lleva",
-              "coma",
-              "hiperba",
-              "subordi",
-              "causal",
-              "antepue"
-            ],
-            "pregunta": "¿Qué tipo de relación lógica expresa la frase 'Debido a que' y en qué posición se encuentra respecto a la consecuencia?"
-          }
-        ],
-        "hueco": "Las proposiciones subordinadas por conjunciones causales llevan coma de ___ cuando se colocan delante de la proposición principal.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "No se coloca coma porque la causa y el efecto están unidos directamente.",
+            "texto": "Se coloca coma de hipérbaton porque la proposición subordinada concesiva introducida por «Aunque» está delante de la principal.",
             "claves": [
               "coloca",
               "coma",
-              "causa",
-              "efecto",
-              "estan",
-              "unidos"
+              "hiperba",
+              "proposi",
+              "subordi",
+              "concesi"
             ],
-            "repregunta": "Si la estructura original fuera 'Me han ascendido debido a que trabajo mucho', ¿qué pasa con la puntuación al poner la causa primero?"
+            "pregunta": "¿Qué tipo de proposición subordinada se ha colocado al inicio de la oración antes de la principal?"
           }
         ],
-        "pista": "Identifica la proposición que expresa la causa y nota que se ha colocado al inicio de la oración.",
+        "hueco": "Las proposiciones subordinadas ___ también llevan coma de hipérbaton cuando se colocan delante de la proposición principal.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Lleva coma después de «científica» porque separa el sujeto del verbo.",
+            "claves": [
+              "lleva",
+              "coma",
+              "despues",
+              "cientif",
+              "separa",
+              "sujeto"
+            ],
+            "repregunta": "¿Está permitido colocar una coma directamente entre el sujeto «la comunidad científica» y su verbo «coincide»?"
+          }
+        ],
+        "pista": "Identifica dónde termina la idea introducida por la conjunción concesiva «Aunque» y dónde empieza la idea principal.",
         "opciones": [
-          "Debido a que trabajo mucho, me han ascendido, por coma de hipérbaton.",
-          "Debido a, que trabajo mucho me han ascendido, por coma de vocativo.",
-          "Debido a que trabajo mucho me han, ascendido, por coma de elemento explicativo."
+          "Debe escribirse «Aunque muchos políticos conservadores lo nieguen, la comunidad científica coincide en que el calentamiento global es un hecho irrebatible.» porque la subordinada concesiva va al inicio.",
+          "Debe escribirse «Aunque muchos políticos conservadores lo nieguen la comunidad científica, coincide en que el calentamiento global es un hecho irrebatible.» para separar el sujeto.",
+          "Debe escribirse «Aunque muchos políticos conservadores lo nieguen la comunidad científica coincide en que el calentamiento global, es un hecho irrebatible.» para enfatizar el hecho."
         ],
         "correcta": 0,
-        "idea": "Se debe escribir «Debido a que trabajo mucho, me han ascendido» porque la proposición subordinada causal se ha colocado delante de la principal, requiriendo coma de hipérbaton.",
-        "frase": "Debido a que trabajo mucho, me han ascendido.",
+        "idea": "Debe escribirse «Aunque muchos políticos conservadores lo nieguen, la comunidad científica coincide en que el calentamiento global es un hecho irrebatible.» porque la proposición subordinada concesiva precede a la principal.",
+        "frase": "Las proposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal",
         "pagina": 80,
-        "pasaje": "…oposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal: Serás muy descortés si no vas a la fiesta. Si no vas a la fiesta, serás muy descortés. Me han ascendido debido a que trabajo mucho. Debido a que trabajo mucho, me han ascendido. 76…"
+        "pasaje": "…te ocultaron la verdad. La coma es prescindible cuando la circunstancia es corta: Hoy Raúl ha ido a explorar toda la zona. Por acá nada es igual. La coma no se debe colocar con circunstancias de afirmación o negación: No te comportarás como un animal. Ustedes también lo conocían desde mucho antes. Las proposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal: Serás muy descortés si no vas a la fiesta. Si no vas a la fiesta, serás muy descortés. Me han ascendido debido a que trabajo mucho. Debido a que trabajo mucho, me han ascendido. 76…"
       }
     },
     {
       "principal": {
-        "pregunta": "Escribe correctamente la oración «Su hijo mayor estudia Medicina; el menor Derecho» agregando la coma donde corresponda y explica qué regla justifica su uso.",
-        "reformulacion": "¿Dónde se coloca la coma en «Su hijo mayor estudia Medicina; el menor Derecho» y por qué?",
+        "pregunta": "En la oración «Los vigilantes los encargados de la limpieza los de mantenimiento etc. se sumaron a la huelga general de trabajadores», ¿cómo debe puntuarse y por qué?",
+        "reformulacion": "¿Qué comas se deben colocar en la lista de trabajadores que incluye «etc.» y por qué?",
         "partes": [
           {
-            "texto": "Su hijo mayor estudia Medicina; el menor, Derecho",
-            "claves": [
-              "hijo",
-              "mayor",
-              "estudia",
-              "medicin",
-              "menor",
-              "derecho"
-            ],
-            "pregunta": "¿Cómo se escribe correctamente la oración?"
-          },
-          {
-            "texto": "se usa la coma para reemplazar el verbo omitido",
-            "claves": [
-              "coma",
-              "reempla",
-              "verbo",
-              "omitido"
-            ],
-            "pregunta": "¿Qué palabra se ha evitado repetir en la segunda parte de la oración y qué signo la reemplaza?"
-          }
-        ],
-        "hueco": "Se utiliza la coma para señalar un verbo ___ u omitido.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Se debe poner coma antes de la palabra 'el' para separar las ideas.",
-            "claves": [
-              "poner",
-              "coma",
-              "antes",
-              "separar",
-              "ideas"
-            ],
-            "repregunta": "Si ya hay un punto y coma separando las dos proposiciones, ¿qué palabra falta exactamente en la segunda proposición y dónde debe marcarse su ausencia?"
-          }
-        ],
-        "pista": "Compara la estructura de la primera parte de la oración con la de la segunda parte y nota qué palabra se omitió para evitar la repetición.",
-        "opciones": [
-          "Su hijo mayor estudia Medicina; el menor, Derecho, usando la coma de verbo elidido.",
-          "Su hijo mayor, estudia Medicina; el menor Derecho, usando la coma entre sujeto y predicado.",
-          "Su hijo mayor estudia, Medicina; el menor Derecho, usando la coma de elemento explicativo."
-        ],
-        "correcta": 0,
-        "idea": "Se debe escribir «Su hijo mayor estudia Medicina; el menor, Derecho» porque se coloca una coma para indicar que se ha elidido u omitido el verbo «estudia».",
-        "frase": "Unos trajeron comida; otros, bebidas.",
-        "pagina": 81,
-        "pasaje": "6. Verbo elidido u omitido Unos trajeron comida; otros, bebidas. Los que no vengan mañana, despedidos. 7. Conjunción adversativa o consecutiva simple (o terminada en que) Lo habíamos analizado detenidamente, pero no pudimos entender el asunto. No te centres en sus efectos, sino en las causas del problema. Se trata de un tema bastante complejo, conque nos tomará más tiempo. Su obra recién ha sido publicada, así que pocos conocen al autor. Se puede usar punto y coma en lugar de coma ante las conjunciones adversativas pero, mas y aunque cuando las proposiciones coordinadas son de considerable extensión, y especialmente si alguna de ellas lleva coma(s) interna(s): Aunque no lo creas, nosotros somos bastante compresivos; pero ayer tu tan antipática e incomprensible actitud ante lo ocurrido dejó muchísimo que desear. Cuando las conjunciones adversativas simples pero, mas, aunque, sino no coord…"
-      },
-      "comprobacion": {
-        "pregunta": "Escribe correctamente la oración «A ellos confrontalos directamente» agregando la coma donde corresponda y explica qué regla justifica su uso o su ausencia.",
-        "reformulacion": "¿Lleva coma la oración «A ellos confrontalos directamente»? Explica por qué.",
-        "partes": [
-          {
-            "texto": "A ellos confróntalos directamente",
-            "claves": [
-              "ellos",
-              "confron",
-              "directa"
-            ],
-            "pregunta": "¿Cómo queda la oración escrita correctamente?"
-          },
-          {
-            "texto": "no se debe colocar coma entre el núcleo del predicado y el objeto",
-            "claves": [
-              "colocar",
-              "coma",
-              "nucleo",
-              "predica",
-              "objeto"
-            ],
-            "pregunta": "¿Qué relación gramatical tienen 'A ellos' y 'confróntalos' que impide colocar una coma entre ambos?"
-          }
-        ],
-        "hueco": "Es un error colocar la coma entre el núcleo del predicado y el ___ directo o indirecto.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Se debe escribir 'A ellos, confróntalos directamente' para separar el destinatario.",
+            "texto": "Debe escribirse «Los vigilantes, los encargados de la limpieza, los de mantenimiento, etc., se sumaron a la huelga general de trabajadores.»",
             "claves": [
               "escribi",
-              "ellos",
-              "confron",
-              "directa",
-              "separar",
-              "destina"
+              "vigilan",
+              "encarga",
+              "limpiez",
+              "manteni",
+              "sumaron"
             ],
-            "repregunta": "De acuerdo con las reglas de errores comunes, ¿qué ocurre cuando se coloca una coma entre el núcleo del predicado y el objeto indirecto?"
+            "pregunta": "¿Cómo queda la oración con todas las comas necesarias, incluyendo la de la abreviatura?"
+          },
+          {
+            "texto": "Se colocan comas para separar los elementos de la enumeración simple y una coma después de «etc.» porque es una excepción a la prohibición de separar sujeto y predicado.",
+            "claves": [
+              "colocan",
+              "comas",
+              "separar",
+              "element",
+              "enumera",
+              "simple"
+            ],
+            "pregunta": "¿Por qué se permite colocar una coma antes de la acción principal si hay una lista que termina en abreviatura?"
           }
         ],
-        "pista": "Analiza la función que cumple 'A ellos' respecto al verbo 'confróntalos' y revisa la sección de errores comunes.",
+        "hueco": "Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "No debe llevar coma después de «etc.» porque no se puede separar el sujeto del predicado.",
+            "claves": [
+              "llevar",
+              "coma",
+              "despues",
+              "separar",
+              "sujeto",
+              "predica"
+            ],
+            "repregunta": "¿Qué ocurre con la regla general cuando la lista que realiza la acción termina con esa abreviatura?"
+          }
+        ],
+        "pista": "Revisa las excepciones de la regla que prohíbe separar la parte que realiza la acción de la acción misma.",
         "opciones": [
-          "A ellos confróntalos directamente, sin coma porque no se separa el verbo de su objeto.",
-          "A ellos, confróntalos directamente, con coma para marcar el énfasis.",
-          "A, ellos confróntalos directamente, con coma de hipérbaton."
+          "Debe escribirse «Los vigilantes, los encargados de la limpieza, los de mantenimiento, etc., se sumaron a la huelga general de trabajadores.» porque la enumeración terminada en etc. es una excepción que permite la coma antes del verbo.",
+          "Debe escribirse «Los vigilantes, los encargados de la limpieza, los de mantenimiento, etc. se sumaron a la huelga general de trabajadores.» sin coma después de etc. porque separa sujeto y verbo.",
+          "Debe escribirse «Los vigilantes los encargados de la limpieza los de mantenimiento etc., se sumaron a la huelga general de trabajadores.» con una sola coma al final."
         ],
         "correcta": 0,
-        "idea": "La oración se escribe «A ellos confróntalos directamente» sin ninguna coma, porque es un error colocar coma entre el núcleo del predicado y el objeto directo o indirecto.",
-        "frase": "A ellos, confróntalos directamente. ✗",
+        "idea": "Debe escribirse «Los vigilantes, los encargados de la limpieza, los de mantenimiento, etc., se sumaron a la huelga general de trabajadores.» porque se separan los elementos de la enumeración y se coloca coma después de «etc.» como excepción a la regla del sujeto.",
+        "frase": "Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.:",
         "pagina": 81,
-        "pasaje": "…excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…"
+        "pasaje": "…forzado pero ineficiente, nos está pasando factura. ERRORES COMUNES EN EL USO DE LA COMA 1. Entre sujeto y núcleo del predicado Los libros de Vargas Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «Los jugadores el árbitro los directores técnicos etc. esperaban ansiosos el pitazo inicial», ¿cómo debe puntuarse y por qué?",
+        "reformulacion": "¿Cómo se colocan las comas en la frase de los jugadores y el árbitro que termina en «etc.»?",
+        "partes": [
+          {
+            "texto": "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.»",
+            "claves": [
+              "escribi",
+              "jugador",
+              "arbitro",
+              "directo",
+              "tecnico",
+              "esperab"
+            ],
+            "pregunta": "¿Cómo se escribe la oración completa con la puntuación correcta?"
+          },
+          {
+            "texto": "Se usa coma después de «etc.» porque las enumeraciones que terminan con esta abreviatura son una excepción a la regla que prohíbe separar sujeto y verbo.",
+            "claves": [
+              "coma",
+              "despues",
+              "enumera",
+              "termina",
+              "abrevia",
+              "excepci"
+            ],
+            "pregunta": "¿Qué regla exceptúa a las enumeraciones que terminan en «etc.» de la prohibición de separar el sujeto y el predicado?"
+          }
+        ],
+        "hueco": "Los sujetos con una enumeración terminada en ___ constituyen una excepción a la regla de no colocar coma entre sujeto y predicado.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "No lleva coma después de «etc.» porque «esperaban» es el verbo principal.",
+            "claves": [
+              "lleva",
+              "coma",
+              "despues",
+              "esperab",
+              "verbo",
+              "princip"
+            ],
+            "repregunta": "¿Qué signo de puntuación debe cerrar obligatoriamente una enumeración de sujeto que termina en «etc.» antes de introducir el verbo?"
+          }
+        ],
+        "pista": "Busca en el texto la lista de excepciones para la regla que prohíbe colocar coma entre el sujeto y el núcleo del predicado.",
+        "opciones": [
+          "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.» porque es una excepción de sujeto terminado en etc.",
+          "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc. esperaban ansiosos el pitazo inicial.» porque la coma después de etc. está prohibida.",
+          "Debe escribirse «Los jugadores el árbitro los directores técnicos, etc. esperaban ansiosos el pitazo inicial.» porque solo se pone coma antes de etc."
+        ],
+        "correcta": 0,
+        "idea": "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.» porque los elementos de la enumeración se separan con comas y se coloca coma tras «etc.» por ser excepción.",
+        "frase": "Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.",
+        "pagina": 81,
+        "pasaje": "…Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras en qué consiste el error común de colocar coma entre el sujeto y el núcleo del predicado, y escribe un ejemplo correcto donde se evite este error basándote en el texto.",
-    "reformulacion": "¿Por qué no se debe poner coma entre el sujeto y el verbo, y cómo sería un ejemplo correcto?",
+    "pregunta": "Explica con tus propias palabras la regla general sobre la coma entre el sujeto y el núcleo del predicado, y escribe un ejemplo original que muestre un error común y su corrección.",
+    "reformulacion": "¿Cuál es la norma para usar comas entre el sujeto y el verbo, y cómo se vería un ejemplo incorrecto corregido?",
     "partes": [
       {
-        "texto": "no se debe colocar coma entre el sujeto y el núcleo del predicado",
+        "texto": "No se debe colocar coma entre el sujeto y el núcleo del predicado.",
         "claves": [
           "colocar",
           "coma",
@@ -347,20 +357,22 @@
           "nucleo",
           "predica"
         ],
-        "pregunta": "¿Qué dos partes fundamentales de la oración no deben separarse con una coma?"
+        "pregunta": "¿Cuál es la prohibición principal respecto a la relación entre el sujeto y el verbo?"
       },
       {
-        "texto": "Los libros de Vargas Llosa son muy buenos",
+        "texto": "Un ejemplo de error común es «Los estudiantes, aprobaron» y su forma correcta es «Los estudiantes aprobaron».",
         "claves": [
-          "libros",
-          "vargas",
-          "llosa",
-          "buenos"
+          "ejemplo",
+          "error",
+          "comun",
+          "estudia",
+          "aprobar",
+          "forma"
         ],
-        "pregunta": "¿Cómo se escribe correctamente el ejemplo del texto sin esa coma incorrecta?"
+        "pregunta": "¿Cómo ilustrarías este error común y su respectiva corrección con un ejemplo sencillo?"
       }
     ],
-    "hueco": "Es un error común colocar la coma entre el ___ y el núcleo del predicado.",
+    "hueco": "No se debe colocar coma entre el ___ y el núcleo del predicado.",
     "errores": [
       {
         "id": "e1",
@@ -373,24 +385,24 @@
           "tomar",
           "aire"
         ],
-        "repregunta": "¿La longitud del sujeto o la necesidad de respirar justifican gramaticalmente romper la unión entre el sujeto y su verbo?"
+        "repregunta": "¿La longitud del sujeto o la necesidad de respirar justifican gramaticalmente romper la regla de no separar sujeto y predicado?"
       }
     ],
-    "pista": "Piensa en la relación directa que existe entre quien realiza la acción y el verbo principal de la oración.",
+    "pista": "Revisa la sección de 'Errores comunes en el uso de la coma' para ver qué elementos de la oración nunca deben separarse con este signo.",
     "opciones": [
-      "No se coloca coma entre el sujeto y el núcleo del predicado, como en 'Los libros de Vargas Llosa son muy buenos'.",
-      "Se debe colocar coma siempre después del sujeto, como en 'Los libros de Vargas Llosa, son muy buenos'.",
-      "Solo se omite la coma si el sujeto es corto, como en 'Juan, me visitó'."
+      "No se debe colocar coma entre el sujeto y el núcleo del predicado. Un ejemplo incorrecto es «Mis primos, llegaron tarde» y el correcto es «Mis primos llegaron tarde».",
+      "Se debe colocar coma siempre que el sujeto sea largo para poder respirar. Ejemplo: «El perro de mi vecino, ladra mucho».",
+      "La coma es opcional entre sujeto y verbo si queremos dar énfasis. Ejemplo: «Juan, corre rápido»."
     ],
     "correcta": 0,
-    "idea": "No se debe colocar coma entre el sujeto y el núcleo del predicado porque interrumpe la relación directa entre ellos. Un ejemplo correcto es «Los libros de Vargas Llosa son muy buenos».",
-    "frase": "Los libros de Vargas Llosa, son muy buenos. ✗",
+    "idea": "La regla general prohíbe colocar coma entre el sujeto y el núcleo del predicado, salvo excepciones como elementos explicativos o enumeraciones con etc. Un ejemplo incorrecto es «Mis amigos, viajaron ayer» y su corrección es «Mis amigos viajaron ayer».",
+    "frase": "Entre sujeto y núcleo del predicado",
     "pagina": 81,
-    "pasaje": "…ersativas simples pero, mas, aunque, sino no coordinan proposiciones y solo contraponen dos palabras o expresiones que indican cualidades, no se coloca coma: Su trabajo, esforzado pero ineficiente, nos está pasando factura. ERRORES COMUNES EN EL USO DE LA COMA 1. Entre sujeto y núcleo del predicado Los libros de Vargas Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…"
+    "pasaje": "…desear. Cuando las conjunciones adversativas simples pero, mas, aunque, sino no coordinan proposiciones y solo contraponen dos palabras o expresiones que indican cualidades, no se coloca coma: Su trabajo, esforzado pero ineficiente, nos está pasando factura. ERRORES COMUNES EN EL USO DE LA COMA 1. Entre sujeto y núcleo del predicado Los libros de Vargas Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

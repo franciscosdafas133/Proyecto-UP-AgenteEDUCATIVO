@@ -1,0 +1,43 @@
+[
+  {
+    "guion": "G2",
+    "pasos": [
+      {
+        "accion": "iniciar",
+        "pregunta": "En el saludo \"Estimado profesor Jimenez,\" se ha cometido un error de puntuación. ¿Cómo debe escribirse este saludo y qué signo de puntuación debe utilizarse según la estructura formal?",
+        "captura": "G2-0.png"
+      },
+      {
+        "accion": "Pedir ayuda",
+        "texto": "",
+        "mensajes": [
+          "Ayuda 1 de 4 · Dónde mirar: Revisa la lista de elementos de la estructura de un correo electrónico formal."
+        ],
+        "captura": "G2-1.png",
+        "mensaje_sin_scroll": true
+      },
+      {
+        "accion": "Pedir ayuda",
+        "texto": "",
+        "mensajes": [
+          "Ayuda 2 de 4 · Elige la que se parece: de estas tres respuestas, ¿cuál coincide con el material?"
+        ],
+        "captura": "G2-2.png",
+        "caja": "¿Cuál de estas respuestas coincide con el material?\n\nDebe escribirse \"Estimado profesor Jiménez:\" porque la estructura exige usar dos puntos de vocativo de encabezamiento.\nDebe escribirse \"Estimado profesor Jiménez,\" porque en las cartas y correos siempre se coloca una coma de saludo.\nDebe escribirse \"Estimado profesor Jiménez.\" porque el saludo es una oración completa y debe cerrar con un punto final.",
+        "caja_sin_scroll": true,
+        "mensaje_sin_scroll": true
+      },
+      {
+        "accion": "No sé",
+        "texto": "",
+        "mensajes": [
+          "Te lo pregunto de otra forma."
+        ],
+        "captura": "G2-3.png",
+        "caja": "¿Cuál de estas respuestas coincide con el material?\n\nDebe escribirse \"Estimado profesor Jiménez:\" porque la estructura exige usar dos puntos de vocativo de encabezamiento.\nDebe escribirse \"Estimado profesor Jiménez,\" porque en las cartas y correos siempre se coloca una coma de saludo.\nDebe escribirse \"Estimado profesor Jiménez.\" porque el saludo es una oración completa y debe cerrar con un punto final.",
+        "caja_sin_scroll": true,
+        "mensaje_sin_scroll": true
+      }
+    ]
+  }
+]

@@ -9,11 +9,11 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Convierta la oración activa «Los ingenieros de la fábrica presentarán el nuevo modelo de auto a la prensa» a la primera forma de la voz pasiva (pasiva perifrástica) y explique qué transformación sufre el objeto directo.",
-        "reformulacion": "¿Cómo se escribe en pasiva perifrástica «Los ingenieros de la fábrica presentarán el nuevo modelo de auto a la prensa» y en qué función sintáctica se convierte el objeto directo?",
+        "pregunta": "¿Cómo debe transformarse la oración activa «Los ingenieros de la fábrica presentarán el nuevo modelo de auto a la prensa» a la primera forma de la voz pasiva y qué función asume el objeto directo original?",
+        "reformulacion": "¿Cómo se escribe en pasiva perifrástica la oración de los ingenieros y en qué se convierte el objeto directo?",
         "partes": [
           {
-            "texto": "El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica",
+            "texto": "El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica.",
             "claves": [
               "nuevo",
               "modelo",
@@ -22,344 +22,353 @@
               "present",
               "prensa"
             ],
-            "pregunta": "¿Cómo queda la estructura verbal usando el verbo auxiliar ser en el tiempo correspondiente y el participio?"
+            "pregunta": "¿Cómo queda la oración redactada usando el verbo auxiliar ser y el participio?"
           },
           {
-            "texto": "El objeto directo se transforma en sujeto",
+            "texto": "El objeto directo se convierte en el sujeto.",
             "claves": [
               "objeto",
               "directo",
-              "transfo",
+              "convier",
               "sujeto"
             ],
-            "pregunta": "¿Qué cambio de función sintáctica experimenta el elemento que recibe la acción al pasar a la voz pasiva?"
+            "pregunta": "¿Qué transformación sufre el objeto directo de la voz activa al pasar a la voz pasiva?"
           }
         ],
-        "hueco": "De la voz activa a la pasiva, se produce la transformación por la cual el objeto directo pasa a ser el ___ de la oración.",
+        "hueco": "De la voz activa a la pasiva, el ___ pasa a ser el sujeto.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Usar un tiempo verbal incorrecto como «es presentado» o «fue presentado» en lugar del futuro.",
+            "texto": "Se presentará el nuevo modelo de auto por los ingenieros de la fábrica.",
             "claves": [
-              "usar",
-              "tiempo",
-              "verbal",
-              "incorre",
               "present",
-              "present"
+              "nuevo",
+              "modelo",
+              "auto",
+              "ingenie",
+              "fabrica"
             ],
-            "repregunta": "¿En qué tiempo verbal se encuentra el verbo «presentarán» en la oración activa original?"
+            "repregunta": "¿Esta opción utiliza el verbo auxiliar ser más un participio como exige la primera forma de la voz pasiva?"
           }
         ],
-        "pista": "Preste atención al tiempo futuro del verbo principal y recuerde qué elemento de la oración activa pasa a recibir la acción como sujeto.",
+        "pista": "Fíjate en la estructura de la pasiva perifrástica que emplea el verbo auxiliar ser y el participio del verbo principal.",
         "opciones": [
-          "El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica, donde el objeto directo pasa a ser sujeto.",
-          "El nuevo modelo de auto es presentado a la prensa por los ingenieros de la fábrica, donde el sujeto pasa a ser objeto directo.",
-          "Se presentará el nuevo modelo de auto a la prensa por los ingenieros de la fábrica, donde el objeto directo pasa a ser agente."
+          "El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica, y el objeto directo se convierte en sujeto.",
+          "Se presentará el nuevo modelo de auto por los ingenieros de la fábrica, y el objeto directo se convierte en agente.",
+          "El nuevo modelo de auto es presentado a la prensa por los ingenieros de la fábrica, y el objeto directo se convierte en predicado."
         ],
         "correcta": 0,
-        "idea": "La oración se convierte en «El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica», donde el objeto directo pasa a ser el sujeto de la oración pasiva.",
-        "frase": "De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto",
+        "idea": "Debe escribirse «El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica», donde el objeto directo pasa a ser el sujeto de la oración pasiva.",
+        "frase": "objeto directo > sujeto",
         "pagina": 120,
-        "pasaje": "…dquirió nuevas propiedades el año pasado. N N OD Los soldados S/P custodian muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A ESTAR (como verbo auxiliar) + PARTICIPIO (del verbo principal) Las murallas S/P están custodiadas muy bien por los soldados. N A 116…"
+        "pasaje": "…muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A ESTAR (como verbo auxiliar) + PARTICIPIO (del verbo principal) Las murallas S/P están custodiadas muy bien por los soldados. N A 116…"
       },
       "comprobacion": {
-        "pregunta": "Convierta la oración activa «Los empleados despedidos le exigían a la empresa una indemnización» a la primera forma de la voz pasiva y explique el cambio del objeto directo.",
-        "reformulacion": "En la oración «Los empleados despedidos le exigían a la empresa una indemnización», ¿cómo queda la primera forma pasiva y qué pasa con el objeto directo?",
+        "pregunta": "Convierta la oración «Edificaciones vanguardistas ha diseñado el arquitecto para la inmobiliaria» a la primera forma de la voz pasiva.",
+        "reformulacion": "¿Cómo se escribe en pasiva perifrástica la oración sobre las edificaciones vanguardistas?",
         "partes": [
           {
-            "texto": "Una indemnización le era exigida a la empresa por los empleados despedidos",
+            "texto": "Edificaciones vanguardistas han sido diseñadas por el arquitecto para la inmobiliaria.",
             "claves": [
-              "indemni",
-              "exigida",
-              "empresa",
-              "emplead",
-              "despedi"
+              "edifica",
+              "vanguar",
+              "sido",
+              "disenad",
+              "arquite",
+              "inmobil"
             ],
-            "pregunta": "¿Cómo se conjuga el verbo auxiliar ser en copretérito o pretérito imperfecto junto al participio?"
+            "pregunta": "¿Cómo queda la oración usando el verbo auxiliar ser en el tiempo correspondiente y el participio concordado?"
           }
         ],
-        "hueco": "Al transformar la oración, el objeto directo «una indemnización» se convierte en el ___ de la pasiva perifrástica.",
+        "hueco": "Edificaciones vanguardistas ___ por el arquitecto para la inmobiliaria.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Escribir «fue exigida» cambiando el tiempo verbal del copretérito original.",
+            "texto": "Edificaciones vanguardistas ha sido diseñado por el arquitecto para la inmobiliaria.",
+            "claves": [
+              "edifica",
+              "vanguar",
+              "sido",
+              "disenad",
+              "arquite",
+              "inmobil"
+            ],
+            "repregunta": "¿El participio y el verbo auxiliar concuerdan en número y género con el sujeto plural «edificaciones vanguardistas»?"
+          }
+        ],
+        "pista": "Presta atención a la concordancia en número y género del participio con el nuevo sujeto plural.",
+        "opciones": [
+          "Edificaciones vanguardistas ha sido diseñado por el arquitecto para la inmobiliaria.",
+          "Edificaciones vanguardistas han sido diseñadas por el arquitecto para la inmobiliaria.",
+          "Se han diseñado edificaciones vanguardistas por el arquitecto para la inmobiliaria."
+        ],
+        "correcta": 1,
+        "idea": "Debe escribirse «Edificaciones vanguardistas han sido diseñadas por el arquitecto para la inmobiliaria».",
+        "frase": "SER (como verbo auxiliar) + PARTICIPIO (del verbo principal)",
+        "pagina": 120,
+        "pasaje": "…ado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A ESTAR (como verbo auxiliar) + PARTICIPIO (del verbo principal) Las murallas S/P están custodiadas muy bien por los soldados. N A 116…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración «Se necesita con urgencia nuevas inversiones y proyectos para salir de la crisis», ¿cómo debe corregirse el verbo y por qué?",
+        "reformulacion": "¿Cómo debe escribirse el verbo en esa oración con «se» y cuál es la razón?",
+        "partes": [
+          {
+            "texto": "Debe escribirse «necesitan».",
             "claves": [
               "escribi",
-              "exigida",
-              "cambian",
-              "tiempo",
-              "verbal",
-              "coprete"
+              "necesit"
             ],
-            "repregunta": "¿El verbo «exigían» expresa una acción terminada en el pasado o una acción en desarrollo (copretérito)?"
-          }
-        ],
-        "pista": "Identifique el tiempo verbal de «exigían» para mantener la equivalencia temporal con el verbo auxiliar ser.",
-        "opciones": [
-          "Una indemnización le era exigida a la empresa por los empleados despedidos, donde el objeto directo pasa a ser sujeto.",
-          "Una indemnización le fue exigida a la empresa por los empleados despedidos, donde el objeto directo pasa a ser agente.",
-          "Se exigía una indemnización a la empresa por los empleados despedidos, donde el objeto directo se mantiene igual."
-        ],
-        "correcta": 0,
-        "idea": "La oración queda como «Una indemnización le era exigida a la empresa por los empleados despedidos», donde el objeto directo «una indemnización» se transforma en el sujeto de la pasiva.",
-        "frase": "De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto",
-        "pagina": 120,
-        "pasaje": "…dquirió nuevas propiedades el año pasado. N N OD Los soldados S/P custodian muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A ESTAR (como verbo auxiliar) + PARTICIPIO (del verbo principal) Las murallas S/P están custodiadas muy bien por los soldados. N A 116…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "Corrija la concordancia verbal en la oración «Se necesita con urgencia nuevas inversiones y proyectos para salir de la crisis» y explique por qué se debe realizar ese cambio según las reglas de la voz pasiva.",
-        "reformulacion": "En «Se necesita con urgencia nuevas inversiones y proyectos para salir de la crisis», ¿cómo debe concordar el verbo y por qué?",
-        "partes": [
-          {
-            "texto": "Se necesitan con urgencia nuevas inversiones y proyectos",
-            "claves": [
-              "necesit",
-              "urgenci",
-              "nuevas",
-              "inversi",
-              "proyect"
-            ],
-            "pregunta": "¿Cómo debe conjugarse el verbo para que concuerde con un elemento plural?"
+            "pregunta": "¿Cuál es la forma correcta del verbo en esta oración?"
           },
           {
-            "texto": "El sujeto concuerda en persona y número con el núcleo del predicado",
+            "texto": "El sujeto «nuevas inversiones y proyectos» es plural y debe concordar con el verbo.",
             "claves": [
               "sujeto",
-              "concuer",
-              "persona",
-              "numero",
-              "nucleo",
-              "predica"
+              "nuevas",
+              "inversi",
+              "proyect",
+              "plural",
+              "concord"
             ],
-            "pregunta": "¿Cuál es la regla general de concordancia para el sujeto en la voz pasiva?"
+            "pregunta": "¿Por qué debe cambiar el verbo a plural en relación con el sujeto de la pasiva refleja?"
           }
         ],
-        "hueco": "En la segunda forma de la voz pasiva, el sujeto paciente conjuga el verbo y ___ en persona y número con el núcleo del predicado.",
+        "hueco": "El sujeto conjuga el verbo, y ___ en persona y número con el núcleo del predicado.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Considerar que la oración es impersonal y que por ello el verbo debe permanecer obligatoriamente en singular.",
+            "texto": "Debe mantenerse «necesita» porque es una oración impersonal.",
             "claves": [
-              "conside",
-              "imperso",
-              "ello",
-              "verbo",
-              "permane",
-              "obligat"
+              "mantene",
+              "necesit",
+              "imperso"
             ],
-            "repregunta": "Dado que el elemento «nuevas inversiones y proyectos» no lleva la preposición «a», ¿funciona como sujeto de una pasiva refleja o como objeto de una impersonal?"
+            "repregunta": "¿Tiene esta oración un sujeto paciente plural con el que el verbo deba concordar?"
           }
         ],
-        "pista": "Determine si el elemento «nuevas inversiones y proyectos» es el sujeto de la pasiva refleja y revise su número gramatical.",
+        "pista": "Identifica el sujeto de la pasiva refleja y verifica si concuerda en número con el verbo.",
         "opciones": [
-          "Se necesitan con urgencia nuevas inversiones y proyectos, porque el sujeto paciente es plural y debe concordar con el verbo.",
-          "Se necesita con urgencia nuevas inversiones y proyectos, porque el verbo impersonal siempre va en singular.",
-          "Se necesitan con urgencia nuevas inversiones y proyectos, porque el agente de la acción es plural."
+          "Debe escribirse necesita porque es una oración impersonal sin sujeto.",
+          "Debe escribirse necesitan porque el sujeto nuevas inversiones y proyectos es plural y debe concordar con el verbo.",
+          "Debe escribirse se necesitan porque el objeto directo es plural."
         ],
-        "correcta": 0,
-        "idea": "Debe corregirse a «Se necesitan con urgencia nuevas inversiones y proyectos para salir de la crisis» porque el sujeto de la pasiva refleja es plural y debe concordar en número con el verbo.",
+        "correcta": 1,
+        "idea": "Debe escribirse «necesitan» porque el sujeto «nuevas inversiones y proyectos» es plural y debe concordar en número con el núcleo del predicado.",
         "frase": "El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado.",
         "pagina": 120,
         "pasaje": "VOZ PASIVA VOZ ACTIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es actuante (ejecuta, realiza, hace la acción del verbo). – La acción verbal recae sobre el objeto directo (el OD recibe la acción). Juan S/P adquirió nuevas propiedades el año pasado. N N OD Los soldados S/P custodian muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A…"
       },
       "comprobacion": {
-        "pregunta": "Corrija la concordancia verbal en la oración «Tal vez ya se haya publicado las respuestas del examen de Lenguaje» y explique la regla aplicada.",
-        "reformulacion": "En «Tal vez ya se haya publicado las respuestas del examen de Lenguaje», ¿cuál es el error de concordancia y cómo se soluciona?",
+        "pregunta": "En la oración «Se vieron a muchos famosos borrachos y escandalosos en la fiesta», ¿cómo debe corregirse el verbo y por qué?",
+        "reformulacion": "¿Cómo se escribe correctamente el verbo en la oración de los famosos y cuál es el motivo?",
         "partes": [
           {
-            "texto": "Tal vez ya se hayan publicado las respuestas",
+            "texto": "Debe escribirse «vio».",
             "claves": [
-              "hayan",
-              "publica",
-              "respues"
+              "escribi"
             ],
-            "pregunta": "¿Cómo debe modificarse el verbo auxiliar para que concuerde con el sujeto plural?"
+            "pregunta": "¿Cuál es la forma verbal correcta para esta oración?"
+          },
+          {
+            "texto": "Es una oración impersonal donde «a muchos famosos» funciona como objeto directo.",
+            "claves": [
+              "imperso",
+              "muchos",
+              "famosos",
+              "funcion",
+              "objeto",
+              "directo"
+            ],
+            "pregunta": "¿Qué tipo de oración es debido a la presencia de la preposición «a» y qué función cumple el elemento plural?"
           }
         ],
-        "hueco": "El verbo debe cambiar a plural porque el sujeto paciente «las respuestas» ___ en número con el núcleo del predicado.",
+        "hueco": "Se trata de una marca de verbo impersonal en una ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Mantener «haya publicado» pensando que «las respuestas» es un objeto directo sin influencia en el verbo.",
+            "texto": "Debe mantenerse «vieron» porque concuerda con el sujeto «muchos famosos».",
             "claves": [
               "mantene",
-              "haya",
-              "publica",
-              "pensand",
-              "respues",
-              "objeto"
-            ],
-            "repregunta": "En la pasiva refleja, ¿el elemento que recibe la acción funciona como objeto directo o como sujeto que concuerda con el verbo?"
-          }
-        ],
-        "pista": "Identifique el sujeto de la pasiva refleja y verifique si está en singular o en plural.",
-        "opciones": [
-          "Tal vez ya se hayan publicado las respuestas del examen de Lenguaje, porque el sujeto paciente es plural.",
-          "Tal vez ya se haya publicado las respuestas del examen de Lenguaje, porque es una estructura impersonal.",
-          "Tal vez ya se hayan publicadas las respuestas del examen de Lenguaje, porque el participio concuerda con el agente."
-        ],
-        "correcta": 0,
-        "idea": "Debe decirse «Tal vez ya se hayan publicado las respuestas del examen de Lenguaje» porque el sujeto paciente «las respuestas» es plural y exige que el verbo concuerde en plural.",
-        "frase": "El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado.",
-        "pagina": 120,
-        "pasaje": "VOZ PASIVA VOZ ACTIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es actuante (ejecuta, realiza, hace la acción del verbo). – La acción verbal recae sobre el objeto directo (el OD recibe la acción). Juan S/P adquirió nuevas propiedades el año pasado. N N OD Los soldados S/P custodian muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "Analice la oración «Se vieron a muchos famosos borrachos y escandalosos en la fiesta», determine si es pasiva refleja o impersonal, y corríjala si es necesario.",
-        "reformulacion": "En «Se vieron a muchos famosos borrachos y escandalosos en la fiesta», ¿es correcta la concordancia? ¿Qué tipo de oración es y cómo debe escribirse?",
-        "partes": [
-          {
-            "texto": "Se vio a muchos famosos",
-            "claves": [
+              "vieron",
+              "concuer",
+              "sujeto",
               "muchos",
               "famosos"
             ],
-            "pregunta": "¿Cómo debe conjugarse el verbo ver en esta estructura impersonal?"
-          },
-          {
-            "texto": "Es una oración impersonal o unimembre",
-            "claves": [
-              "imperso",
-              "unimemb"
-            ],
-            "pregunta": "¿Qué tipo de oración se genera cuando el elemento que recibe la acción es de persona y lleva la preposición 'a'?"
+            "repregunta": "¿Puede ser sujeto un elemento que empieza con la preposición «a» en este tipo de construcciones?"
           }
         ],
-        "hueco": "Cuando el elemento que recibe la acción lleva la preposición «a», la oración es de marca de verbo ___ y el verbo se mantiene en singular.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Creer que es una pasiva refleja y que «muchos famosos» es el sujeto, justificando el uso de «vieron».",
-            "claves": [
-              "creer",
-              "pasiva",
-              "refleja",
-              "muchos",
-              "famosos",
-              "sujeto"
-            ],
-            "repregunta": "¿Puede un sujeto en español estar encabezado por la preposición «a» en una estructura pasiva?"
-          }
-        ],
-        "pista": "Fíjese en la presencia de la preposición «a» antes de «muchos famosos» y compárelo con el ejemplo de la página 121 sobre autores.",
+        "pista": "Observa la presencia de la preposición «a» antes de «muchos famosos» y recuerda qué pasa con la concordancia en las impersonales.",
         "opciones": [
-          "Debe ser 'Se vio a muchos famosos', porque es una oración impersonal (unimembre) al tener un objeto directo con la preposición 'a'.",
-          "Es correcta 'Se vieron a muchos famosos', porque es una pasiva refleja con sujeto plural.",
-          "Debe ser 'Se vieron por muchos famosos', porque el agente requiere la preposición 'por'."
+          "Debe escribirse vio porque es una oración impersonal y el elemento con a es el objeto directo.",
+          "Debe escribirse vieron porque concuerda con el sujeto muchos famosos.",
+          "Debe escribirse se vieron porque es una pasiva refleja con sujeto plural."
         ],
         "correcta": 0,
-        "idea": "Es incorrecta; debe ser «Se vio a muchos famosos borrachos y escandalosos en la fiesta» porque es una oración impersonal (unimembre) debido a la preposición «a» ante el objeto directo, por lo que el verbo va en singular.",
-        "frase": "Se estudia mucho a este autor en el curso.",
+        "idea": "Debe escribirse «vio» porque es una oración impersonal con la marca «a» ante el objeto directo, por lo que no hay sujeto con el cual concordar en plural.",
+        "frase": "Se estudia mucho a este autor en el curso. M.Imp. N C OD C",
         "pagina": 121,
         "pasaje": "Segunda forma de la voz pasiva (pasiva refleja) SE (marca de pasiva) + VERBO (activo) Se adquirieron P/S nuevas propiedades S/P el año pasado. MP N CLASES DE SE a) Marca de voz pasiva: Se estudia mucho P/S este tema S/P en el curso. MP N C C b) Marca de verbo impersonal (oración unimembre): OU – P Se estudia mucho a este autor en el curso. M.Imp. N C OD C c) Objeto directo u objeto indirecto (pronombre objetivo de oración activa): Ella S/P se lo dio. Él S/P se lava. Él S/P se lava las manos. OI OD N OD N OI N OD Ella S/P les dio eso. Él S/P la lava. Él S/P le lava las manos. OI N OD OD N OI N OD d) Parte de verbo pronominal (pronombre reflexivo de oración activa): i. Verbos que exigen pronombre reflexivo: El amo S/P se arrepintió. Tú S/P te jactas. N N ii. Verbos de significado próximo con o sin pronombre reflexivo: Ella S/P fue a su casa. Ella S/P se fue a su casa. N N ST/P Comí la tort…"
-      },
-      "comprobacion": {
-        "pregunta": "Analice y corrija si es necesario la oración «Se buscarán a los culpables en todo el territorio nacional» explicando su estructura sintáctica.",
-        "reformulacion": "En «Se buscarán a los culpables en todo el territorio nacional», ¿cuál es el error y cómo se justifica su corrección?",
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración «Se habían descubierto nuevas especies de insectos en la Amazonía», ¿qué clase de «se» se presenta y cómo se comporta el sujeto?",
+        "reformulacion": "¿Qué tipo de «se» hay en esa oración y qué hace su sujeto?",
         "partes": [
           {
-            "texto": "Se buscará a los culpables",
+            "texto": "Es una marca de voz pasiva o pasiva refleja.",
             "claves": [
-              "buscara",
-              "culpabl"
+              "marca",
+              "pasiva",
+              "refleja"
             ],
-            "pregunta": "¿Cómo debe quedar el verbo buscar al tratarse de una oración impersonal?"
+            "pregunta": "¿Qué función o clase de «se» se identifica en esta oración?"
+          },
+          {
+            "texto": "El sujeto es paciente y recibe la acción del verbo.",
+            "claves": [
+              "sujeto",
+              "pacient",
+              "recibe",
+              "accion",
+              "verbo"
+            ],
+            "pregunta": "¿Cómo se comporta el sujeto en relación con la acción verbal en esta estructura?"
           }
         ],
-        "hueco": "La oración es impersonal porque presenta un objeto directo de persona precedido por la preposición «a», por lo que el verbo debe ir en ___.",
+        "hueco": "En la pasiva refleja, el ___ es paciente.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Mantener «buscarán» asumiendo que «los culpables» concuerda con el verbo como sujeto.",
+            "texto": "Es un se impersonal porque no se menciona quién realiza la acción.",
             "claves": [
-              "mantene",
-              "buscara",
-              "asumien",
-              "culpabl",
-              "concuer",
-              "verbo"
+              "imperso",
+              "mencion",
+              "quien",
+              "realiza",
+              "accion"
             ],
-            "repregunta": "¿Qué función cumple «a los culpables» si lleva la preposición «a» y no puede ser el sujeto?"
+            "repregunta": "¿Existe un sujeto plural («nuevas especies de insectos») que concuerda con el verbo «habían descubierto»?"
           }
         ],
-        "pista": "Observe la preposición que antecede a «los culpables» y determine si este elemento puede realizar la función de sujeto.",
+        "pista": "Analiza si el elemento «nuevas especies de insectos» concuerda en número con el verbo y si realiza o recibe la acción.",
         "opciones": [
-          "Se buscará a los culpables en todo el territorio nacional, porque es una oración impersonal.",
-          "Se buscarán a los culpables en todo el territorio nacional, porque es una pasiva refleja.",
-          "Se buscarán los culpables en todo el territorio nacional, manteniendo la preposición 'a'."
+          "Es un se impersonal porque no sabemos quién descubrió las especies.",
+          "Es una marca de voz pasiva y el sujeto es paciente porque recibe la acción del verbo.",
+          "Es un pronombre reflexivo de objeto directo porque las especies se descubren a sí mismas."
+        ],
+        "correcta": 1,
+        "idea": "Se presenta un «se» como marca de voz pasiva (pasiva refleja) y el sujeto es paciente, lo que significa que recibe la acción del verbo.",
+        "frase": "El sujeto es paciente (recibe la acción del verbo).",
+        "pagina": 120,
+        "pasaje": "…bo). – La acción verbal recae sobre el objeto directo (el OD recibe la acción). Juan S/P adquirió nuevas propiedades el año pasado. N N OD Los soldados S/P custodian muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A ESTAR (como verbo auxiliar) + PARTICIPIO (del verbo principal) Las murallas S/P están custodiadas muy bien por los soldados. N A 116…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «Aquella vez se marchó sin despedirse de ninguno de los presentes», ¿qué clase de «se» se presenta en el verbo principal?",
+        "reformulacion": "¿Qué tipo de «se» tiene el verbo «marchó» en esa oración?",
+        "partes": [
+          {
+            "texto": "Es parte de un verbo pronominal.",
+            "claves": [
+              "parte",
+              "verbo",
+              "pronomi"
+            ],
+            "pregunta": "¿A qué clase de «se» pertenece este pronombre que acompaña al verbo marchar?"
+          },
+          {
+            "texto": "El verbo presenta un distinto significado si lleva el pronombre reflexivo.",
+            "claves": [
+              "verbo",
+              "present",
+              "distint",
+              "signifi",
+              "lleva",
+              "pronomb"
+            ],
+            "pregunta": "¿Qué ocurre con el significado del verbo marchar al añadirle este pronombre?"
+          }
+        ],
+        "hueco": "Se trata de un verbo de ___ si presenta pronombre reflexivo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es una marca de voz pasiva porque el sujeto no realiza la acción.",
+            "claves": [
+              "marca",
+              "pasiva",
+              "sujeto",
+              "realiza",
+              "accion"
+            ],
+            "repregunta": "¿El sujeto de «se marchó» recibe la acción de otra persona o es él quien realiza el desplazamiento?"
+          }
+        ],
+        "pista": "Compara el significado de «marchar» (como en un desfile) con el de «marcharse» (irse de un lugar).",
+        "opciones": [
+          "Es parte de un verbo pronominal porque el verbo cambia de significado con el pronombre reflexivo.",
+          "Es una marca de voz pasiva porque el sujeto es paciente.",
+          "Es un objeto directo porque la acción recae sobre el propio sujeto."
         ],
         "correcta": 0,
-        "idea": "Debe corregirse a «Se buscará a los culpables en todo el territorio nacional» porque es una oración impersonal (unimembre) con objeto directo de persona precedido por «a», lo que exige verbo en singular.",
-        "frase": "Se estudia mucho a este autor en el curso.",
+        "idea": "Se presenta un «se» que es parte de un verbo pronominal, el cual cambia de significado al presentar el pronombre reflexivo.",
+        "frase": "Verbos de distinto significado si presentan pronombre reflexivo",
         "pagina": 121,
-        "pasaje": "Segunda forma de la voz pasiva (pasiva refleja) SE (marca de pasiva) + VERBO (activo) Se adquirieron P/S nuevas propiedades S/P el año pasado. MP N CLASES DE SE a) Marca de voz pasiva: Se estudia mucho P/S este tema S/P en el curso. MP N C C b) Marca de verbo impersonal (oración unimembre): OU – P Se estudia mucho a este autor en el curso. M.Imp. N C OD C c) Objeto directo u objeto indirecto (pronombre objetivo de oración activa): Ella S/P se lo dio. Él S/P se lava. Él S/P se lava las manos. OI OD N OD N OI N OD Ella S/P les dio eso. Él S/P la lava. Él S/P le lava las manos. OI N OD OD N OI N OD d) Parte de verbo pronominal (pronombre reflexivo de oración activa): i. Verbos que exigen pronombre reflexivo: El amo S/P se arrepintió. Tú S/P te jactas. N N ii. Verbos de significado próximo con o sin pronombre reflexivo: Ella S/P fue a su casa. Ella S/P se fue a su casa. N N ST/P Comí la tort…"
+        "pasaje": "…ivo de oración activa): i. Verbos que exigen pronombre reflexivo: El amo S/P se arrepintió. Tú S/P te jactas. N N ii. Verbos de significado próximo con o sin pronombre reflexivo: Ella S/P fue a su casa. Ella S/P se fue a su casa. N N ST/P Comí la torta entera. ST/P Me comí la torta entera. N N iii. Verbos de distinto significado si presentan pronombre reflexivo: Él S/P marchó en el desfile. Él S/P se marchó del desfile. N N María S/P puso la carta ahí. María S/P se puso muy molesta. N N 117…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras la diferencia entre la primera forma (pasiva perifrástica) y la segunda forma (pasiva refleja) de la voz pasiva, y escriba un ejemplo original de cada una.",
-    "reformulacion": "En sus propias palabras, ¿cómo se distinguen la pasiva perifrástica y la pasiva refleja en su estructura, y cuáles serían ejemplos de cada una?",
+    "pregunta": "Explique con sus propias palabras la diferencia entre el sujeto de la voz activa y el de la voz pasiva, y proponga un ejemplo original de cada una.",
+    "reformulacion": "¿En qué se diferencian el sujeto activo y el pasivo, y cuáles serían dos ejemplos propios?",
     "partes": [
       {
-        "texto": "La pasiva perifrástica utiliza ser o estar más participio",
+        "texto": "El sujeto activo es actuante y realiza la acción, mientras que el sujeto pasivo es paciente y recibe la acción.",
         "claves": [
-          "pasiva",
-          "perifra",
-          "utiliza",
-          "estar",
-          "partici"
+          "sujeto",
+          "activo",
+          "actuant",
+          "realiza",
+          "accion",
+          "mientra"
         ],
-        "pregunta": "¿Qué elementos verbales caracterizan a la primera forma de la voz pasiva?"
-      },
-      {
-        "texto": "La pasiva refleja utiliza el pronombre se con un verbo activo",
-        "claves": [
-          "pasiva",
-          "refleja",
-          "utiliza",
-          "pronomb",
-          "verbo",
-          "activo"
-        ],
-        "pregunta": "¿Qué marca y qué tipo de verbo caracterizan a la segunda forma de la voz pasiva?"
+        "pregunta": "¿Cómo se define el rol del sujeto en cada una de estas voces?"
       }
     ],
-    "hueco": "Mientras que la pasiva perifrástica se construye con un verbo auxiliar y un participio, la pasiva refleja se caracteriza por llevar la marca ___ junto a un verbo activo.",
+    "hueco": "El sujeto de la voz pasiva es ___.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Confundir la pasiva refleja con una oración impersonal o con un verbo pronominal.",
+        "texto": "El sujeto activo tiene objeto directo y el pasivo tiene un verbo impersonal.",
         "claves": [
-          "confund",
-          "pasiva",
-          "refleja",
-          "imperso",
-          "verbo",
-          "pronomi"
+          "sujeto",
+          "activo",
+          "objeto",
+          "directo",
+          "pasivo",
+          "verbo"
         ],
-        "repregunta": "¿Qué elemento debe tener la pasiva refleja para que concuerde con el verbo, a diferencia de las impersonales?"
+        "repregunta": "¿Las oraciones pasivas carecen de sujeto como las impersonales o sí tienen un sujeto que concuerda con el verbo?"
       }
     ],
-    "pista": "Revise las estructuras de la primera y segunda forma de la voz pasiva en las explicaciones iniciales del material.",
+    "pista": "Piensa en quién ejecuta la acción en la voz activa y quién la experimenta en la voz pasiva.",
     "opciones": [
-      "La pasiva perifrástica se construye con ser/estar más participio, y la pasiva refleja usa 'se' con un verbo activo.",
-      "La pasiva perifrástica lleva el pronombre 'se', mientras que la pasiva refleja lleva el verbo auxiliar 'ser'.",
-      "La pasiva perifrástica tiene sujeto actuante, mientras que la pasiva refleja tiene sujeto omitido."
+      "El sujeto activo realiza la acción y el pasivo la recibe, como en Juan lee el libro y El libro es leído por Juan.",
+      "El sujeto activo es el que recibe la acción y el pasivo es el que la hace, como en El perro corre y Se corre por el perro.",
+      "El sujeto activo tiene un verbo auxiliar y el pasivo no tiene sujeto, como en Se vende pan."
     ],
     "correcta": 0,
-    "idea": "La pasiva perifrástica se construye con el verbo auxiliar ser o estar más un participio, mientras que la pasiva refleja utiliza el pronombre se como marca de pasiva junto a un verbo en forma activa.",
-    "frase": "Segunda forma de la voz pasiva (pasiva refleja) SE (marca de pasiva) + VERBO (activo)",
-    "pagina": 121,
-    "pasaje": "Segunda forma de la voz pasiva (pasiva refleja) SE (marca de pasiva) + VERBO (activo) Se adquirieron P/S nuevas propiedades S/P el año pasado. MP N CLASES DE SE a) Marca de voz pasiva: Se estudia mucho P/S este tema S/P en el curso. MP N C C b) Marca de verbo impersonal (oración unimembre): OU – P Se estudia mucho a este autor en el curso. M.Imp. N C OD C c) Objeto directo u objeto indirecto (pronombre objetivo de oración activa): Ella S/P se lo dio. Él S/P se lava. Él S/P se lava las manos. OI OD N OD N OI N OD Ella S/P les dio eso. Él S/P la lava. Él S/P le lava las manos. OI N OD OD N OI N OD d) Parte de verbo pronominal (pronombre reflexivo de oración activa): i. Verbos que exigen pronombre reflexivo: El amo S/P se arrepintió. Tú S/P te jactas. N N ii. Verbos de significado próximo con o sin pronombre reflexivo: Ella S/P fue a su casa. Ella S/P se fue a su casa. N N ST/P Comí la tort…"
+    "idea": "El sujeto de la voz activa es actuante porque realiza la acción, mientras que el sujeto de la voz pasiva es paciente porque recibe la acción del verbo.",
+    "frase": "El sujeto es actuante (ejecuta, realiza, hace la acción del verbo).",
+    "pagina": 120,
+    "pasaje": "VOZ PASIVA VOZ ACTIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es actuante (ejecuta, realiza, hace la acción del verbo). – La acción verbal recae sobre el objeto directo (el OD recibe la acción). Juan S/P adquirió nuevas propiedades el año pasado. N N OD Los soldados S/P custodian muy bien las murallas. N N OD VOZ PASIVA – El sujeto conjuga el verbo, y concuerda en persona y número con el núcleo del predicado. – El sujeto es paciente (recibe la acción del verbo). – El agente realiza la acción verbal. De la voz activa a la pasiva, se producen las siguientes transformaciones: objeto directo > sujeto sujeto > agente [pred. objetivo > pred. subjetivo] Primera forma de la voz pasiva (pasiva perifrástica) SER (como verbo auxiliar) + PARTICIPIO (del verbo principal) Nuevas propiedades S/P fueron adquiridas por Juan el año pasado. N A…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

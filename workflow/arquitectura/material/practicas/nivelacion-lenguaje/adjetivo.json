@@ -9,213 +9,205 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la frase «vieja revista y libro», ¿por qué es correcto usar el adjetivo en femenino singular si acompaña a dos sustantivos de distinto género?",
-        "reformulacion": "¿Por qué «vieja» concuerda solo con «revista» en la frase «vieja revista y libro»?",
+        "pregunta": "En la frase «revista y libro vieja», ¿cómo debe escribirse el adjetivo que califica a ambos sustantivos y por qué?",
+        "reformulacion": "¿Cómo debe corregirse el adjetivo al final de «revista y libro vieja» y cuál es la regla?",
         "partes": [
           {
-            "texto": "El adjetivo precede a los dos sustantivos.",
+            "texto": "Debe escribirse «viejos».",
             "claves": [
-              "adjetiv",
-              "precede",
-              "sustant"
+              "escribi",
+              "viejos"
             ],
-            "pregunta": "¿Qué posición ocupa el adjetivo respecto a los sustantivos en esa frase?"
+            "pregunta": "¿Cuál es la forma correcta del adjetivo?"
           },
           {
-            "texto": "Concuerda solo con el primer sustantivo.",
+            "texto": "Porque cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número.",
             "claves": [
+              "adjetiv",
+              "calific",
+              "sustant",
+              "anteced",
               "concuer",
-              "solo",
+              "genero"
+            ],
+            "pregunta": "¿Con qué debe concordar el adjetivo si va después de los sustantivos?"
+          }
+        ],
+        "hueco": "Debe escribirse «viejos» porque cuando un adjetivo califica a dos sustantivos que lo anteceden, ___ con estos en género y número.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Debe escribirse «vieja» porque concuerda con el primer sustantivo.",
+            "claves": [
+              "escribi",
+              "vieja",
+              "concuer",
               "primer",
               "sustant"
             ],
-            "pregunta": "¿Con cuál de los dos sustantivos debe concordar el adjetivo cuando va antes de ellos?"
+            "repregunta": "Si el adjetivo se coloca después de ambos sustantivos, ¿debe concordar solo con uno o con los dos?"
           }
         ],
-        "hueco": "Cuando el adjetivo precede a los sustantivos, concuerda solo con el ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Pensar que debe concordar en masculino plural con ambos sustantivos por ser de distinto género.",
-            "claves": [
-              "pensar",
-              "concord",
-              "masculi",
-              "plural",
-              "ambos",
-              "sustant"
-            ],
-            "repregunta": "Si el adjetivo va antes de los sustantivos y no después, ¿se aplica la misma regla de concordancia plural?"
-          }
-        ],
-        "pista": "Fíjate en la posición del adjetivo (antes o después de los sustantivos) y con cuál de ellos establece la concordancia.",
+        "pista": "Revisa la regla de concordancia en la sección I cuando el adjetivo va después de los sustantivos.",
         "opciones": [
-          "primero",
-          "último",
-          "masculino plural"
+          "Debe escribirse «viejos» porque al calificar a dos sustantivos que van antes, el adjetivo debe concordar con ellos en género y número.",
+          "Debe escribirse «vieja» porque el adjetivo siempre concuerda con el sustantivo más cercano.",
+          "Debe escribirse «viejas» porque los sustantivos femeninos tienen prioridad en la concordancia."
         ],
         "correcta": 0,
-        "idea": "Cuando el adjetivo precede a los sustantivos, concuerda únicamente con el primero de ellos en género y número.",
-        "frase": "sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero",
-        "pagina": 25,
-        "pasaje": "…djetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 20.…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oración «Compre un pantalon y camisa viejas», corrija el error de concordancia y explique la regla aplicada.",
-        "reformulacion": "¿Cómo debe concordar el adjetivo en «pantalon y camisa viejas» y por qué?",
-        "partes": [
-          {
-            "texto": "El adjetivo va después de los sustantivos.",
-            "claves": [
-              "adjetiv",
-              "despues",
-              "sustant"
-            ],
-            "pregunta": "¿Dónde está ubicado el adjetivo en relación con los sustantivos?"
-          },
-          {
-            "texto": "Concuerda con ambos en género masculino y número plural.",
-            "claves": [
-              "concuer",
-              "ambos",
-              "genero",
-              "masculi",
-              "numero",
-              "plural"
-            ],
-            "pregunta": "¿Cómo se establece la concordancia cuando los sustantivos son de distinto género y van antes del adjetivo?"
-          }
-        ],
-        "hueco": "Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Mantener el adjetivo en femenino plural concordando solo con el sustantivo más cercano.",
-            "claves": [
-              "mantene",
-              "adjetiv",
-              "femenin",
-              "plural",
-              "concord",
-              "solo"
-            ],
-            "repregunta": "Si el adjetivo califica a ambos sustantivos y va después de ellos, ¿puede concordar solo con el último?"
-          }
-        ],
-        "pista": "Observa que los dos sustantivos anteceden al adjetivo y tienen géneros diferentes.",
-        "opciones": [
-          "género y número",
-          "femenino plural siempre",
-          "el género del primer sustantivo"
-        ],
-        "correcta": 0,
-        "idea": "Debe decirse «viejos» porque cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en masculino plural.",
+        "idea": "Debe escribirse «viejos» porque cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número.",
         "frase": "Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número",
         "pagina": 25,
         "pasaje": "…amente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 20.…"
+      },
+      "comprobacion": {
+        "pregunta": "En la frase «viejos revista y libro», ¿cómo debe escribirse el adjetivo que precede a los sustantivos y por qué?",
+        "reformulacion": "¿Cómo se corrige el adjetivo que va antes de los sustantivos en «viejos revista y libro» y cuál es la regla?",
+        "partes": [
+          {
+            "texto": "Debe escribirse «vieja».",
+            "claves": [
+              "escribi",
+              "vieja"
+            ],
+            "pregunta": "¿Cuál es la forma correcta del adjetivo en esta posición?"
+          },
+          {
+            "texto": "Porque si el adjetivo precede a los sustantivos, concuerda solo con el primero.",
+            "claves": [
+              "adjetiv",
+              "precede",
+              "sustant",
+              "concuer",
+              "solo",
+              "primero"
+            ],
+            "pregunta": "¿Con cuál de los sustantivos concuerda el adjetivo si se coloca antes de ellos?"
+          }
+        ],
+        "hueco": "Debe escribirse «vieja» porque si el adjetivo ___ a los sustantivos, concuerda solo con el primero.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Debe escribirse «viejos» porque califica a ambos sustantivos.",
+            "claves": [
+              "escribi",
+              "viejos",
+              "calific",
+              "ambos",
+              "sustant"
+            ],
+            "repregunta": "Cuando el adjetivo se coloca antes de los sustantivos, ¿sigue concordando con todos o cambia la regla?"
+          }
+        ],
+        "pista": "Busca en la sección I la regla de concordancia para cuando el adjetivo se coloca antes de los sustantivos.",
+        "opciones": [
+          "Debe escribirse «viejos» porque califica a dos elementos a la vez.",
+          "Debe escribirse «vieja» porque al ir antes de los sustantivos solo concuerda con el primero, que es revista.",
+          "Debe escribirse «viejo» porque debe concordar con el sustantivo masculino que está al final."
+        ],
+        "correcta": 1,
+        "idea": "Debe escribirse «vieja» porque si el adjetivo precede a los sustantivos, concuerda solo con el primero.",
+        "frase": "sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero",
+        "pagina": 25,
+        "pasaje": "…djetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 20.…"
       }
     },
     {
       "principal": {
-        "pregunta": "En las expresiones «caja metalica» y «caja de metal», ¿cuál de las dos contiene un adjetivo y por qué la otra no lo es?",
-        "reformulacion": "¿Por qué «metalica» es un adjetivo pero «de metal» no lo es?",
+        "pregunta": "En la frase «caja de metal», ¿es «de metal» un adjetivo? Justifique su respuesta.",
+        "reformulacion": "¿La frase «de metal» funciona como un adjetivo en «caja de metal» y por qué?",
         "partes": [
           {
-            "texto": "Los adjetivos modifican directamente al sustantivo.",
+            "texto": "No es un adjetivo.",
             "claves": [
-              "adjetiv",
-              "modific",
-              "directa",
-              "sustant"
+              "adjetiv"
             ],
-            "pregunta": "¿Cómo se une el adjetivo al sustantivo al que modifica?"
+            "pregunta": "¿Es «de metal» un adjetivo?"
           },
           {
-            "texto": "Los sintagmas preposicionales modifican indirectamente.",
+            "texto": "Es un sintagma preposicional que modifica indirectamente al sustantivo con una preposición.",
             "claves": [
               "sintagm",
               "preposi",
               "modific",
-              "indirec"
+              "indirec",
+              "sustant",
+              "preposi"
             ],
-            "pregunta": "¿Qué tipo de elemento introduce a «metal» en la segunda frase?"
+            "pregunta": "¿Qué estructura gramatical es «de metal» y cómo se une al sustantivo?"
           }
         ],
-        "hueco": "Los sintagmas preposicionales que modifican indirectamente a un sustantivo ___.",
+        "hueco": "No es un adjetivo porque los sintagmas preposicionales que modifican ___ a un sustantivo no son adjetivos.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Considerar que «de metal» es un adjetivo porque cumple la misma función de calificar.",
+            "texto": "Sí es un adjetivo porque describe el material de la caja.",
             "claves": [
-              "conside",
-              "metal",
               "adjetiv",
-              "cumple",
-              "misma",
-              "funcion"
+              "describ",
+              "materia",
+              "caja"
             ],
-            "repregunta": "Aunque exprese una característica, ¿puede ser un adjetivo si requiere de una preposición para unirse al sustantivo?"
+            "repregunta": "Aunque describa una característica, ¿los adjetivos se unen al sustantivo con o sin preposición?"
           }
         ],
-        "pista": "Compara la presencia o ausencia de una preposición entre el sustantivo y la palabra que lo caracteriza.",
+        "pista": "Revisa en la sección I la diferencia entre un adjetivo directo y un sintagma preposicional.",
         "opciones": [
-          "no son adjetivos",
-          "son adjetivos indirectos",
-          "se convierten en aposiciones"
+          "Sí es un adjetivo porque cumple la función de calificar a la caja.",
+          "No es un adjetivo porque es un sintagma preposicional que modifica de forma indirecta usando una preposición.",
+          "No es un adjetivo porque metal es un sustantivo y los sustantivos nunca pueden modificar a otros."
         ],
-        "correcta": 0,
-        "idea": "«Metálica» es un adjetivo porque modifica directamente al sustantivo, mientras que «de metal» es un sintagma preposicional que lo modifica indirectamente.",
+        "correcta": 1,
+        "idea": "No es un adjetivo porque es un sintagma preposicional que modifica indirectamente al sustantivo, mientras que los adjetivos modifican directamente.",
         "frase": "Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos",
         "pagina": 25,
         "pasaje": "…lo, anteponiéndole el artículo neutro lo), esta se sustantiva (es decir, se convierte en sustantivo): lo fresco el hombre responsable el responsable sustantivo sustantivo adjetivo sustantivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos…"
       },
       "comprobacion": {
-        "pregunta": "En la frase «contrato basura», determine si la palabra «basura» es un adjetivo y justifique su respuesta.",
-        "reformulacion": "¿Qué categoría gramatical tiene «basura» en «contrato basura» y cómo modifica al otro término?",
+        "pregunta": "En la frase «contrato basura», ¿es «basura» un adjetivo? Justifique su respuesta.",
+        "reformulacion": "¿La palabra «basura» en «contrato basura» es un adjetivo y por qué?",
         "partes": [
           {
-            "texto": "Es un sustantivo que modifica a otro.",
+            "texto": "No es un adjetivo.",
+            "claves": [
+              "adjetiv"
+            ],
+            "pregunta": "¿Es «basura» un adjetivo en esa frase?"
+          },
+          {
+            "texto": "Es un sustantivo que modifica directamente a otro, por lo que está en aposición.",
             "claves": [
               "sustant",
               "modific",
-              "otro"
-            ],
-            "pregunta": "¿A qué categoría gramatical pertenece originalmente la palabra «basura»?"
-          },
-          {
-            "texto": "Se encuentra en relación de aposición.",
-            "claves": [
-              "encuent",
-              "relacio",
+              "directa",
+              "otro",
               "aposici"
             ],
-            "pregunta": "¿Cómo se llama la relación cuando un sustantivo modifica directamente a otro?"
+            "pregunta": "¿Qué categoría gramatical tiene «basura» y cómo se llama su relación con el otro sustantivo?"
           }
         ],
-        "hueco": "Cuando un sustantivo modifica directamente a otro, está en ___.",
+        "hueco": "No es un adjetivo porque cuando un sustantivo modifica directamente a otro, está en ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Clasificar «basura» como adjetivo calificativo porque describe una cualidad negativa del contrato.",
+            "texto": "Sí es un adjetivo porque califica al contrato.",
             "claves": [
-              "clasifi",
-              "basura",
               "adjetiv",
               "calific",
-              "describ",
-              "cualida"
+              "contrat"
             ],
-            "repregunta": "Si la palabra es un sustantivo que modifica directamente a otro sustantivo, ¿qué nombre recibe esta estructura según el texto?"
+            "repregunta": "Cuando un sustantivo modifica directamente a otro sustantivo, ¿se convierte en adjetivo o recibe otro nombre?"
           }
         ],
-        "pista": "Revisa qué ocurre cuando dos sustantivos se unen directamente sin preposiciones y uno modifica al otro.",
+        "pista": "Busca en la sección I los ejemplos de sustantivos que modifican directamente a otros sustantivos.",
         "opciones": [
-          "aposición",
-          "sintagma preposicional",
-          "concordancia indirecta"
+          "No es un adjetivo, sino un sustantivo que modifica directamente a otro y por eso está en aposición.",
+          "Sí es un adjetivo calificativo porque nos dice una característica del contrato.",
+          "No es un adjetivo porque es un sintagma preposicional sin preposición."
         ],
         "correcta": 0,
-        "idea": "«Basura» no es un adjetivo sino un sustantivo que modifica directamente a otro, por lo que se encuentra en aposición.",
+        "idea": "No es un adjetivo, sino un sustantivo que modifica directamente a otro sustantivo, por lo que está en aposición.",
         "frase": "Cuando un sustantivo modifica directamente a otro, está en aposición",
         "pagina": 25,
         "pasaje": "…antivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Car…"
@@ -223,172 +215,171 @@
     },
     {
       "principal": {
-        "pregunta": "En la oración «La calidad de la carne era mas superior a las previas», ¿cuál es el error gramatical relacionado con el adjetivo y cómo debe corregirse?",
-        "reformulacion": "¿Por qué es incorrecto decir «mas superior» y cómo se debe escribir?",
+        "pregunta": "En la frase «siempre queda en el doceavo lugar», ¿cómo debe corregirse la palabra «doceavo» y por qué?",
+        "reformulacion": "¿Cuál es el error en «doceavo lugar» y cómo se corrige?",
         "partes": [
           {
-            "texto": "«Superior» es un comparativo sincrético.",
+            "texto": "Debe escribirse «duodécimo».",
             "claves": [
-              "superio",
-              "compara",
-              "sincret"
+              "escribi",
+              "duodeci"
             ],
-            "pregunta": "¿Qué tipo de adjetivo es «superior» según las formas heredadas del latín?"
+            "pregunta": "¿Cuál es la palabra correcta para corregir la frase?"
           },
           {
-            "texto": "Incluye en sí mismo el valor comparativo.",
+            "texto": "Porque doceavo es un numeral partitivo que indica división, y para indicar orden se requiere un ordinal.",
             "claves": [
-              "incluye",
-              "mismo",
-              "valor",
-              "compara"
+              "doceavo",
+              "numeral",
+              "partiti",
+              "divisio",
+              "indicar",
+              "orden"
             ],
-            "pregunta": "¿Por qué no necesita de un adverbio de intensidad como «más»?"
+            "pregunta": "¿Qué diferencia hay entre el significado de un numeral partitivo y uno ordinal?"
           }
         ],
-        "hueco": "Se trata de formas heredadas del latín que incluyen en sí mismas el ___.",
+        "hueco": "Debe escribirse «duodécimo» porque los ordinales indican orden numérico, mientras que los ___ indican división.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Creer que «más» es necesario para enfatizar el grado de comparación de «superior».",
+            "texto": "Está bien escrito porque doceavo indica la posición número doce.",
             "claves": [
-              "creer",
-              "necesar",
-              "enfatiz",
-              "grado",
-              "compara",
-              "superio"
+              "bien",
+              "escrito",
+              "doceavo",
+              "posicio",
+              "numero",
+              "doce"
             ],
-            "repregunta": "Si la palabra «superior» ya significa por sí sola «más alto» o de mayor calidad, ¿no resulta redundante anteponerle «más»?"
+            "repregunta": "Según la clasificación de numerales, ¿los terminados en -avo indican orden o división en partes?"
           }
         ],
-        "pista": "Analiza la tabla de comparativos y superlativos sincréticos y piensa si estas palabras admiten marcas de grado adicionales.",
+        "pista": "Consulta en la sección II la diferencia entre los adjetivos ordinales y los partitivos.",
         "opciones": [
-          "valor comparativo o superlativo",
-          "adverbio de cantidad",
-          "sufijo absoluto"
+          "Debe escribirse «doce» porque es un numeral cardinal que indica un número fijo.",
+          "Debe escribirse «duodécimo» porque se necesita un adjetivo ordinal para indicar orden, no uno partitivo.",
+          "Está bien escrito porque doceavo es el ordinal correcto para el número doce."
         ],
-        "correcta": 0,
-        "idea": "Es incorrecto porque «superior» es un comparativo sincrético que ya incluye en sí mismo el valor comparativo, por lo que no debe llevar el adverbio «más».",
-        "frase": "Se trata de formas heredadas del latín que incluyen en sí mismas el valor comparativo o superlativo",
-        "pagina": 27,
-        "pasaje": "…s superlativos pueden ser de dos tipos: i. Absoluto. Intensifica la calificación: altísimo muy alto celebérrimo4 demasiado alto fidelísimo5 sumamente alto ii. Relativo. Indica superioridad respecto de un grupo: niño más alto de todos niño menos alto de todos Comparativos y superlativos sincréticos. Se trata de formas heredadas del latín que incluyen en sí mismas el valor comparativo o superlativo: POSITIVO COMPARATIVO / SUPERLATIVO RELATIVO SUPERLATIVO ABSOLUTO bueno mejor óptimo malo peor pésimo grande mayor máximo pequeño menor mínimo alto superior supremo bajo inferior ínfimo 4 Algunos superlativos absolutos se forman con el sufijo latino -érrimo. Ver Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 24. 5 Algunos superlativos absolutos se forman con la raíz latina de la palabra. Ver Carlos Gatti M…"
+        "correcta": 1,
+        "idea": "Debe escribirse «duodécimo» porque doceavo es un numeral partitivo que indica división, mientras que para indicar orden se debe usar el ordinal duodécimo.",
+        "frase": "Ordinales. Indican orden numérico: Se sentó en la quinta fila.",
+        "pagina": 26,
+        "pasaje": "…restaurante chorrillano Los gentilicios también pueden ser sustantivos en algunos contextos: El alemán es especialista en mecánica cuántica. c) Numerales. Indican número, cantidad, orden, etc. Tienen distintos tipos o subclases: i. Cardinales. Indican número fijo: Somos tres personas en total.3 ii. Ordinales. Indican orden numérico: Se sentó en la quinta fila. iii. Partitivos. Indican división en partes iguales: Comiste media pizza tú sola. iv. Múltiplos o proporcionales. Indican multiplicación: Realizó un salto triple. v. Distributivos. Indican distribución igualitaria: Cada persona recibió un regalo. Todos defendían sendas opiniones. Los numerales también pueden ser sustantivos en algunos contextos: Leímos el doble para el examen. Tres de nosotros nos encargamos de todo. III. GRADOS 3 Las palabras un y una suelen ser pronombres indefinidos porque, en la mayoría de casos, hay ambigüedad…"
       },
       "comprobacion": {
-        "pregunta": "En la oración «El nuevo integrante del equipo de basquet es sumamente altisimo», identifique el error en la graduación del adjetivo y corríjalo.",
-        "reformulacion": "¿Por qué no se pueden usar juntas las palabras «sumamente» y «altisimo»?",
+        "pregunta": "En la frase «se comió la doceava parte de la torta», ¿es correcto el uso de «doceava» o debe cambiarse por «duodécima»? Justifique.",
+        "reformulacion": "¿Está bien usado «doceava» en esa frase o hay que cambiarlo por «duodécima» y por qué?",
         "partes": [
           {
-            "texto": "Ambos elementos expresan el grado superlativo absoluto.",
+            "texto": "Es correcto usar «doceava».",
             "claves": [
-              "ambos",
-              "element",
-              "expresa",
-              "grado",
-              "superla",
-              "absolut"
+              "correct",
+              "usar",
+              "doceava"
             ],
-            "pregunta": "¿Qué grado de significación expresan por separado «sumamente» y «altísimo»?"
+            "pregunta": "¿Es correcto el uso de «doceava» en este contexto?"
           },
           {
-            "texto": "Su combinación resulta en una redundancia incorrecta.",
+            "texto": "Porque indica división en partes iguales, lo cual corresponde a un numeral partitivo.",
             "claves": [
-              "combina",
-              "resulta",
-              "redunda",
-              "incorre"
+              "divisio",
+              "partes",
+              "iguales",
+              "corresp",
+              "numeral",
+              "partiti"
             ],
-            "pregunta": "¿Qué ocurre cuando se aplican dos mecanismos de intensificación absoluta a la vez?"
+            "pregunta": "¿Qué indica el numeral en esta frase y a qué clase pertenece?"
           }
         ],
-        "hueco": "El superlativo absoluto ___.",
+        "hueco": "Es correcto usar «doceava» porque los ___ indican división en partes iguales.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que «sumamente altísimo» es correcto porque aumenta aún más la intensidad de la cualidad.",
+            "texto": "Debe cambiarse por «duodécima» porque doceava no existe.",
             "claves": [
-              "pensar",
-              "sumamen",
-              "altisim",
-              "correct",
-              "aumenta",
-              "intensi"
+              "cambiar",
+              "duodeci",
+              "doceava",
+              "existe"
             ],
-            "repregunta": "Si el sufijo «-ísimo» ya indica el grado máximo de la cualidad, ¿es correcto añadir otro intensificador absoluto?"
+            "repregunta": "Si estamos hablando de dividir una torta en partes, ¿debemos usar un ordinal o un partitivo?"
           }
         ],
-        "pista": "Fíjate en los ejemplos de superlativo absoluto como «altísimo» o «muy alto» y observa si aparecen combinados en un mismo adjetivo.",
+        "pista": "Fíjate si en este contexto se está indicando un orden en una fila o la división de un objeto en partes.",
         "opciones": [
-          "Intensifica la calificación",
-          "Requiere dos adverbios",
-          "No admite sufijos"
+          "Es correcto usar «doceava» porque es un numeral partitivo que expresa la división de la torta en partes.",
+          "Debe cambiarse por «duodécima» porque todos los números terminados en -avo son incorrectos en el español.",
+          "Debe cambiarse por «doce» porque los cardinales son los únicos que pueden acompañar a la palabra parte."
         ],
         "correcta": 0,
-        "idea": "Es incorrecto porque combina dos formas de superlativo absoluto (el adverbio «sumamente» y el sufijo «-ísimo»), lo cual genera una redundancia innecesaria.",
-        "frase": "Absoluto. Intensifica la calificación",
-        "pagina": 27,
-        "pasaje": "…tú. [superioridad] María es tan atenta como Laura. [igualdad] María es menos atenta que José. [inferioridad] c) Superlativo. Establece la superioridad de la cualidad indicada por el adjetivo sobre cualquier otro término (no mencionado ni sobrentendido). Los superlativos pueden ser de dos tipos: i. Absoluto. Intensifica la calificación: altísimo muy alto celebérrimo4 demasiado alto fidelísimo5 sumamente alto ii. Relativo. Indica superioridad respecto de un grupo: niño más alto de todos niño menos alto de todos Comparativos y superlativos sincréticos. Se trata de formas heredadas del latín que incluyen en sí mismas el valor comparativo o superlativo: POSITIVO COMPARATIVO / SUPERLATIVO RELATIVO SUPERLATIVO ABSOLUTO bueno mejor óptimo malo peor pésimo grande mayor máximo pequeño menor mínimo alto superior supremo bajo inferior ínfimo 4 Algunos superlativos absolutos se forman con el sufijo…"
+        "idea": "Es correcto usar «doceava» porque indica división en partes iguales, lo cual corresponde a un numeral partitivo.",
+        "frase": "Partitivos. Indican división en partes iguales: Comiste media pizza tú sola.",
+        "pagina": 26,
+        "pasaje": "…os en algunos contextos: El alemán es especialista en mecánica cuántica. c) Numerales. Indican número, cantidad, orden, etc. Tienen distintos tipos o subclases: i. Cardinales. Indican número fijo: Somos tres personas en total.3 ii. Ordinales. Indican orden numérico: Se sentó en la quinta fila. iii. Partitivos. Indican división en partes iguales: Comiste media pizza tú sola. iv. Múltiplos o proporcionales. Indican multiplicación: Realizó un salto triple. v. Distributivos. Indican distribución igualitaria: Cada persona recibió un regalo. Todos defendían sendas opiniones. Los numerales también pueden ser sustantivos en algunos contextos: Leímos el doble para el examen. Tres de nosotros nos encargamos de todo. III. GRADOS 3 Las palabras un y una suelen ser pronombres indefinidos porque, en la mayoría de casos, hay ambigüedad sobre su intención indeterminada o numeral: Vi pasar a una persona…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras qué es un adjetivo, por qué se dice que es un concepto dependiente y proponga un ejemplo original donde se observe su concordancia de género y número con un sustantivo.",
-    "reformulacion": "¿Qué define al adjetivo, cómo se manifiesta su dependencia y cuál es su ejemplo?",
+    "pregunta": "Explique con sus propias palabras qué es un adjetivo según el texto, por qué se dice que es dependiente y proponga un ejemplo original donde se muestre esta dependencia.",
+    "reformulacion": "¿Qué es un adjetivo, por qué depende de otra palabra y cuál es su ejemplo?",
     "partes": [
       {
-        "texto": "Designa objetos de la realidad con conceptos dependientes.",
+        "texto": "Es una palabra con la que se designan los objetos de la realidad pensándolos con conceptos dependientes.",
         "claves": [
           "designa",
           "objetos",
           "realida",
+          "pensand",
           "concept",
           "dependi"
         ],
-        "pregunta": "¿Cómo define Amado Alonso al adjetivo en relación con la realidad?"
+        "pregunta": "¿Cómo define el texto al adjetivo?"
       },
       {
-        "texto": "Modifica a un sustantivo y asume sus accidentes gramaticales.",
+        "texto": "Su dependencia consiste en que modifica a un sustantivo y asume sus accidentes de género y número.",
         "claves": [
+          "depende",
+          "consist",
           "modific",
           "sustant",
           "asume",
-          "acciden",
-          "gramati"
+          "acciden"
         ],
-        "pregunta": "¿En qué consiste concretamente la dependencia del adjetivo respecto al sustantivo?"
+        "pregunta": "¿En qué consiste la dependencia del adjetivo respecto al sustantivo?"
       }
     ],
-    "hueco": "Su dependencia reside en que modifica a un sustantivo y asume sus ___.",
+    "hueco": "El adjetivo es una palabra dependiente porque modifica a un sustantivo y asume sus ___ de género y número.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Definir al adjetivo como una palabra independiente que no necesita de un sustantivo para existir.",
+        "texto": "Es una palabra independiente que no necesita de ninguna otra para existir.",
         "claves": [
-          "definir",
-          "adjetiv",
           "indepen",
           "necesit",
-          "sustant",
+          "ninguna",
+          "otra",
           "existir"
         ],
-        "repregunta": "Si el adjetivo no dependiera del sustantivo, ¿cómo podría asumir sus accidentes de género y número?"
+        "repregunta": "Si el adjetivo asume el género y número del sustantivo, ¿es realmente independiente o depende de él?"
       }
     ],
-    "pista": "Busca en la definición inicial del adjetivo cómo se explica su relación de dependencia y qué accidentes gramaticales comparte con el sustantivo.",
+    "pista": "Revisa el primer párrafo de la sección I (Definición) para entender la relación entre el adjetivo y el sustantivo.",
     "opciones": [
-      "accidentes gramaticales de género y número",
-      "propios significados independientes",
-      "artículos neutros de sustantivación"
+      "Es una palabra que define cosas de forma independiente sin importar el género.",
+      "Es una palabra que designa objetos de forma dependiente porque modifica a un sustantivo y adopta su género y número, por ejemplo, «perro ruidoso».",
+      "Es un tipo de sustantivo que sirve para describir cosas directamente con preposiciones."
     ],
-    "correcta": 0,
-    "idea": "El adjetivo es una palabra que designa objetos de la realidad pensándolos con conceptos dependientes, lo cual se manifiesta en que modifica a un sustantivo y asume sus accidentes de género y número.",
+    "correcta": 1,
+    "idea": "El adjetivo es una palabra que designa objetos de la realidad pensándolos con conceptos dependientes, ya que modifica a un sustantivo y asume sus accidentes de género y número, como en «gato negro».",
     "frase": "Su dependencia reside en que modifica a un sustantivo y asume sus accidentes gramaticales de género y número",
     "pagina": 25,
     "pasaje": "ADJETIVO I. DEFINICIÓN De acuerdo con Amado Alonso, «el adjetivo es una palabra con la que se designan los objetos materiales e ideales de la realidad pensándolos con conceptos dependientes»1. Su dependencia reside en que modifica a un sustantivo y asume sus accidentes gramaticales de género y número: aire fresco bellas flores A veces, modifica a un sujeto tácito o a un pronombre en función sustantiva: ST/P Siempre era fresco. Ellas S/P me parecen muy bellas. Si una palabra que usualmente es adjetivo la pensamos como independiente (por ejemplo, anteponiéndole el artículo neutro lo), esta se sustantiva (es decir, se convierte en sustantivo): lo fresco el hombre responsable el responsable sustantivo sustantivo adjetivo sustantivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirecta…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

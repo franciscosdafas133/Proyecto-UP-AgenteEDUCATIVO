@@ -62,6 +62,8 @@
 .practica-msg.sigue { border-left: 4px solid var(--pluma-accent); }
 .practica-msg.aviso { border-left: 4px solid #d97706; }
 .practica-msg.info { border-left: 4px solid var(--pluma-line); }
+.practica-msg.ayuda { border-left: 4px solid var(--pluma-highlight); }
+.practica-mensajes:focus, .practica-caja:focus { outline: none; }
 
 .practica-cita {
   margin: 0;
@@ -91,14 +93,15 @@
 .practica-btn.principal:hover:not(:disabled) { color: var(--pluma-on-accent); filter: brightness(1.08); }
 .practica-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.practica-ayuda { display: grid; gap: 0.6rem; }
-.practica-escalera { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; list-style: none; padding: 0; margin: 0; }
+/* La escalera solo indica el nivel: la ayuda se lee en la tarjeta (E5). */
+.practica-ayuda { display: grid; gap: 0.5rem; }
+.practica-escalera { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; list-style: none; padding: 0; margin: 0; }
 .practica-escalera li {
-  padding: 0.45rem 0.5rem;
-  border-radius: 10px;
+  padding: 0.2rem 0.4rem;
+  border-radius: 8px;
   border: 1px solid var(--pluma-line);
   color: var(--pluma-muted);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 .practica-escalera li[data-activo] { background: var(--pluma-accent); border-color: var(--pluma-accent); color: var(--pluma-on-accent); }

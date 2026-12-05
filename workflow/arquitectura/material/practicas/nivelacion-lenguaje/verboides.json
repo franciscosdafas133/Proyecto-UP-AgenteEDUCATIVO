@@ -9,256 +9,23 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la frase 'El lento caminar de la gente', ¿cuál es el verboide, a qué tipo pertenece y por qué se dice que tiene un carácter anfibio?",
-        "reformulacion": "¿Qué palabra funciona como verboide en 'El lento caminar de la gente', de qué clase es y qué significa que tenga doble naturaleza?",
+        "pregunta": "En la oración «Miguel de Unamuno nació en Bilbao, muriendo en Salamanca», ¿cómo debe corregirse el gerundio y por qué?",
+        "reformulacion": "¿Cómo se escribe correctamente la frase sobre Unamuno y cuál es el error del gerundio?",
         "partes": [
           {
-            "texto": "El verboide es 'caminar' y es un infinitivo.",
+            "texto": "Debe escribirse «Miguel de Unamuno nació en Bilbao y murió en Salamanca».",
             "claves": [
-              "verboid",
-              "caminar",
-              "infinit"
-            ],
-            "pregunta": "¿Cuál es la palabra derivada de un verbo y cuál es su tipo según su terminación?"
-          },
-          {
-            "texto": "Tiene carácter anfibio porque posee dos naturalezas.",
-            "claves": [
-              "caracte",
-              "anfibio",
-              "posee",
-              "natural"
-            ],
-            "pregunta": "¿Cómo se denomina a la propiedad de tener dos comportamientos gramaticales a la vez?"
-          },
-          {
-            "texto": "Se comporta como sustantivo pero proviene de un verbo.",
-            "claves": [
-              "comport",
-              "sustant",
-              "provien",
-              "verbo"
-            ],
-            "pregunta": "¿Qué función gramatical específica cumple en esta frase y de dónde se origina?"
-          }
-        ],
-        "hueco": "Los verboides tienen un carácter ___ porque, por un lado, se forman a partir de verbos y, por otro, funcionan como otras categorías.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Creer que 'caminar' funciona como un verbo conjugado en la oración.",
-            "claves": [
-              "creer",
-              "caminar",
-              "funcion",
-              "verbo",
-              "conjuga"
-            ],
-            "repregunta": "Si fuera un verbo conjugado, ¿no debería expresar tiempo, persona o número por sí solo?"
-          }
-        ],
-        "pista": "Fíjate en la terminación de la palabra 'caminar' y en el artículo 'El' que la acompaña.",
-        "opciones": [
-          "Es 'caminar', un infinitivo con carácter anfibio porque se origina en un verbo pero funciona como sustantivo.",
-          "Es 'lento', un participio que funciona como adjetivo modificando a la gente.",
-          "Es 'caminar', un gerundio que funciona como verbo principal de la oración."
-        ],
-        "correcta": 0,
-        "idea": "El verboide es 'caminar', un infinitivo, y tiene carácter anfibio porque se forma a partir de un verbo pero aquí funciona como un sustantivo.",
-        "frase": "por un lado, se forman a partir de verbos y admiten modificadores verbales;",
-        "pagina": 64,
-        "pasaje": "VERBOIDES I. DEFINICIÓN Los verboides son palabras cercanas a los verbos, pero no se comportan como estos. Su carácter es anfibio (es decir, de dos naturalezas)1: por un lado, se forman a partir de verbos y admiten modificadores verbales; por otro lado, por sí solos, no funcionan como verbos, sino como otras categorías gramaticales. II. TIPOS TIPO TERMINACIONES FUNCIONES EJEMPLOS INFINITIVO -ar (amar) -er (temer) -ir (partir) sustantivo sintagma infinitivo perífrasis verbal término de preposición El lento caminar de la gente Impedir esa alianza será difícil. No puedes escondernos la verdad. Estudia para ingresar a la universidad. PARTICIPIO regulares: -ado (buscado) -ido (pedido) irregulares: -cho (hecho) -to (escrito) -so (impreso) adjetivo sustantivo verbo compuesto perífrasis verbal Todas esas mesas estaban rotas. Lo elegido es fundamental. hubieron terminado El contrato fue impreso p…"
-      },
-      "comprobacion": {
-        "pregunta": "En la frase 'Lo elegido es fundamental', identifique el verboide, mencione su tipo y explique qué función gramatical realiza.",
-        "reformulacion": "¿Cuál es el verboide en 'Lo elegido es fundamental', qué clase de verboide es y cómo funciona en la oración?",
-        "partes": [
-          {
-            "texto": "El verboide es 'elegido' y es un participio.",
-            "claves": [
-              "verboid",
-              "elegido",
-              "partici"
-            ],
-            "pregunta": "¿Qué palabra de la frase termina en '-ido' y qué tipo de verboide representa?"
-          },
-          {
-            "texto": "Funciona como un sustantivo.",
-            "claves": [
-              "funcion",
-              "sustant"
-            ],
-            "pregunta": "¿Qué categoría gramatical asume al estar precedido por el artículo neutro 'Lo'?"
-          }
-        ],
-        "hueco": "El participio 'elegido' en esta oración cumple la función de ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Pensar que 'elegido' es un adjetivo porque los participios solo funcionan como adjetivos.",
-            "claves": [
-              "pensar",
-              "elegido",
-              "adjetiv",
-              "partici",
-              "solo",
-              "funcion"
-            ],
-            "repregunta": "Si estuviera funcionando como adjetivo, ¿a qué sustantivo de la oración estaría modificando directamente?"
-          }
-        ],
-        "pista": "Observe la palabra que antecede a 'elegido' y revise las funciones del participio en el cuadro de tipos.",
-        "opciones": [
-          "El verboide es 'elegido', es un participio y funciona como sustantivo.",
-          "El verboide es 'fundamental', es un infinitivo y funciona como adjetivo.",
-          "El verboide es 'elegido', es un gerundio y funciona como verbo compuesto."
-        ],
-        "correcta": 0,
-        "idea": "El verboide es 'elegido', es un participio y funciona como un sustantivo en esta oración.",
-        "frase": "Lo elegido es fundamental.",
-        "pagina": 64,
-        "pasaje": "…e Impedir esa alianza será difícil. No puedes escondernos la verdad. Estudia para ingresar a la universidad. PARTICIPIO regulares: -ado (buscado) -ido (pedido) irregulares: -cho (hecho) -to (escrito) -so (impreso) adjetivo sustantivo verbo compuesto perífrasis verbal Todas esas mesas estaban rotas. Lo elegido es fundamental. hubieron terminado El contrato fue impreso previamente. GERUNDIO -ando (bajando) -(i)endo (saliendo) adverbial sintagma gerundio perífrasis verbal Han ido corriendo. Siguiendo la ruta, llegarás rápido. Al final, ella acabó arrepintiéndose. 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 60. 60…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "Corrija la oración 'Se acaba de publicar un decreto modificando la tarifa del transporte publico' y explique detalladamente por qué es incorrecto el uso del gerundio en este caso.",
-        "reformulacion": "¿Cómo se debe escribir correctamente la oración del decreto y cuál es el error con el gerundio?",
-        "partes": [
-          {
-            "texto": "La corrección es 'un decreto que modifica' o 'un decreto con la modificación'.",
-            "claves": [
-              "correcc",
-              "decreto",
-              "modific",
-              "modific"
-            ],
-            "pregunta": "¿Cómo se puede expresar la misma idea reemplazando el gerundio por una oración subordinada adjetiva?"
-          },
-          {
-            "texto": "El gerundio 'modificando' está modificando al sustantivo 'decreto'.",
-            "claves": [
-              "gerundi",
-              "modific",
-              "modific",
-              "sustant",
-              "decreto"
-            ],
-            "pregunta": "¿A qué palabra de la oración está intentando calificar o determinar el gerundio?"
-          },
-          {
-            "texto": "Es incorrecto emplear los gerundios como adjetivos.",
-            "claves": [
-              "incorre",
-              "emplear",
-              "gerundi",
-              "adjetiv"
-            ],
-            "pregunta": "¿Qué regla prohíbe que el gerundio funcione como modificador directo de un nombre?"
-          }
-        ],
-        "hueco": "Los gerundios modifican verbos. Es incorrecto emplearlos como ___ (es decir, como modificadores de sustantivos).",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Creer que el gerundio es correcto porque expresa una acción simultánea al verbo 'publicar'.",
-            "claves": [
-              "creer",
-              "gerundi",
-              "correct",
-              "expresa",
-              "accion",
-              "simulta"
-            ],
-            "repregunta": "Aunque las acciones parezcan ocurrir a la vez, ¿puede un gerundio modificar directamente a un sustantivo como 'decreto'?"
-          }
-        ],
-        "pista": "Identifique qué palabra es modificada por 'modificando' y revise la norma sobre gerundios y sustantivos.",
-        "opciones": [
-          "La forma correcta es 'un decreto que modifica', porque el gerundio no debe usarse como adjetivo para modificar un sustantivo.",
-          "La forma correcta es 'un decreto habiendo modificado', porque se requiere un gerundio compuesto.",
-          "La forma correcta es 'un decreto modificado', porque los gerundios solo pueden expresar acciones posteriores."
-        ],
-        "correcta": 0,
-        "idea": "La oración correcta es 'Se acaba de publicar un decreto que modifica la tarifa del transporte público', porque es incorrecto usar el gerundio como adjetivo para modificar a un sustantivo.",
-        "frase": "Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos):",
-        "pagina": 65,
-        "pasaje": "III. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Ob…"
-      },
-      "comprobacion": {
-        "pregunta": "Corrija la oración 'Este libro de ingles conteniendo ejercicios ha sido recomendado por la profesora' y explique la regla que se ha vulnerado.",
-        "reformulacion": "¿Cómo se corrige la frase del libro de inglés y qué norma del gerundio se incumple?",
-        "partes": [
-          {
-            "texto": "Se debe corregir como 'libro de inglés que contiene ejercicios'.",
-            "claves": [
-              "corregi",
-              "libro",
-              "ingles",
-              "contien",
-              "ejercic"
-            ],
-            "pregunta": "¿Cómo se reescribe la frase usando un verbo conjugado en lugar del gerundio?"
-          },
-          {
-            "texto": "Se vulnera la regla de que los gerundios no pueden funcionar como adjetivos.",
-            "claves": [
-              "vulnera",
-              "regla",
-              "gerundi",
-              "funcion",
-              "adjetiv"
-            ],
-            "pregunta": "¿Qué función gramatical prohibida para el gerundio se está aplicando sobre el sustantivo 'libro'?"
-          }
-        ],
-        "hueco": "Es incorrecto usar el gerundio 'conteniendo' porque actúa como ___ del sustantivo 'libro'.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Pensar que 'conteniendo' es correcto porque describe el estado del libro.",
-            "claves": [
-              "pensar",
-              "conteni",
-              "correct",
-              "describ",
-              "estado",
-              "libro"
-            ],
-            "repregunta": "Si describe el estado de un objeto, ¿qué categoría gramatical debería usarse en lugar de un gerundio?"
-          }
-        ],
-        "pista": "Observe la relación entre 'libro' y 'conteniendo', y recuerde qué tipo de palabras pueden modificar a los sustantivos.",
-        "opciones": [
-          "Se corrige como 'libro de inglés que contiene ejercicios', ya que el gerundio no puede funcionar como adjetivo.",
-          "Se corrige como 'libro de inglés conteniendo', porque el gerundio debe ir al final de la oración.",
-          "Se corrige como 'libro de inglés habiendo contenido', porque la acción es anterior."
-        ],
-        "correcta": 0,
-        "idea": "La oración correcta es 'Este libro de inglés que contiene ejercicios...' porque no se debe usar el gerundio 'conteniendo' como adjetivo para modificar al sustantivo 'libro'.",
-        "frase": "Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos):",
-        "pagina": 65,
-        "pasaje": "III. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Ob…"
-      }
-    },
-    {
-      "principal": {
-        "pregunta": "Corrija la oración 'Miguel de Unamuno nacio en Bilbao, muriendo en Salamanca' y explique por qué el uso de ese gerundio es incorrecto según la normativa temporal.",
-        "reformulacion": "¿Cómo se corrige la frase sobre Unamuno y por qué no se puede usar 'muriendo' en ese contexto?",
-        "partes": [
-          {
-            "texto": "La corrección es 'nació en Bilbao y murió en Salamanca'.",
-            "claves": [
-              "correcc",
+              "escribi",
+              "miguel",
+              "unamuno",
               "nacio",
               "bilbao",
-              "murio",
-              "salaman"
+              "murio"
             ],
-            "pregunta": "¿Cómo se enlazan las dos acciones cronológicas usando una conjunción y un verbo conjugado?"
+            "pregunta": "¿Cómo queda la oración si expresas la segunda acción con un verbo conjugado en lugar del gerundio?"
           },
           {
-            "texto": "El gerundio expresa una acción posterior a la del verbo principal.",
+            "texto": "Los gerundios no pueden expresar una acción posterior a la del verbo principal.",
             "claves": [
               "gerundi",
               "expresa",
@@ -267,181 +34,375 @@
               "verbo",
               "princip"
             ],
-            "pregunta": "¿Qué relación temporal tiene la muerte respecto al nacimiento en esta oración?"
-          },
-          {
-            "texto": "Los gerundios no pueden expresar posterioridad.",
-            "claves": [
-              "gerundi",
-              "expresa",
-              "posteri"
-            ],
-            "pregunta": "¿Qué restricción temporal tiene el gerundio respecto al verbo principal?"
+            "pregunta": "¿Qué tipo de relación temporal incorrecta tiene la acción de morir respecto a nacer en esta oración?"
           }
         ],
-        "hueco": "Los gerundios no pueden expresar una acción ___ a la del verbo principal.",
+        "hueco": "Debe escribirse «Miguel de Unamuno nació en Bilbao y murió en Salamanca» porque los gerundios no pueden expresar una acción ___ a la del verbo principal.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Suponer que es correcto porque la muerte es una consecuencia directa del nacimiento.",
+            "texto": "Es correcto porque el gerundio describe cómo murió.",
             "claves": [
-              "suponer",
               "correct",
-              "muerte",
-              "consecu",
-              "directa",
-              "nacimie"
+              "gerundi",
+              "describ",
+              "murio"
             ],
-            "repregunta": "Aunque cronológicamente ocurra después, ¿permite la norma del gerundio expresar una acción que sucede en un tiempo posterior?"
+            "repregunta": "Si nacer ocurre primero y morir ocurre después, ¿puede un gerundio usarse para una acción que pasa después?"
           }
         ],
-        "pista": "Compare el momento en que ocurre la acción de 'nació' con el momento de 'muriendo'.",
+        "pista": "Fíjate en el orden temporal de las acciones: nacer ocurre primero y morir ocurre después.",
         "opciones": [
-          "Se corrige como 'nació en Bilbao y murió en Salamanca', porque el gerundio no puede expresar una acción posterior a la del verbo principal.",
-          "Se corrige como 'nació en Bilbao, habiendo muerto en Salamanca', porque la acción debe ser anterior.",
-          "Se corrige como 'muriendo en Salamanca, nació en Bilbao', para mantener el gerundio al inicio."
+          "Debe escribirse «Miguel de Unamuno nació en Bilbao y murió en Salamanca» porque el gerundio no puede expresar una acción posterior a la del verbo principal.",
+          "Debe escribirse «Miguel de Unamuno nació en Bilbao, habiendo muerto en Salamanca» porque el gerundio debe ser compuesto.",
+          "Es correcto usar «muriendo» porque describe una circunstancia simultánea al nacimiento de Unamuno."
         ],
         "correcta": 0,
-        "idea": "La oración correcta es 'Miguel de Unamuno nació en Bilbao y murió en Salamanca', porque el gerundio no puede expresar una acción posterior a la del verbo principal.",
+        "idea": "Debe escribirse «Miguel de Unamuno nació en Bilbao y murió en Salamanca» porque los gerundios no pueden expresar una acción posterior a la del verbo principal.",
         "frase": "Los gerundios no pueden expresar una acción posterior a la del verbo principal:",
         "pagina": 65,
         "pasaje": "…gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndos…"
       },
       "comprobacion": {
-        "pregunta": "Analice la oración 'Obtuvo el primer premio inscribiendose en el concurso'. Determine si el uso del gerundio es correcto o incorrecto, y justifique su respuesta basándose en las reglas de temporalidad.",
-        "reformulacion": "¿Es correcto el gerundio en 'Obtuvo el primer premio inscribiéndose en el concurso'? ¿Por qué?",
+        "pregunta": "En la oración «Los jugadores llegaron muy temprano al aeropuerto, trasladándose luego al estadio», ¿cómo debe corregirse el gerundio y por qué?",
+        "reformulacion": "¿Cómo se corrige la oración de los jugadores y por qué está mal el gerundio?",
         "partes": [
           {
-            "texto": "El uso del gerundio 'inscribiéndose' es correcto.",
+            "texto": "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio».",
             "claves": [
-              "gerundi",
-              "inscrib",
-              "correct"
+              "escribi",
+              "jugador",
+              "llegaro",
+              "tempran",
+              "aeropue",
+              "traslad"
             ],
-            "pregunta": "¿Es esta oración correcta o requiere alguna modificación en su gerundio?"
+            "pregunta": "¿Cómo se expresa la acción de trasladarse usando un verbo conjugado en pasado?"
           },
           {
-            "texto": "Expresa una acción anterior a la del verbo principal.",
+            "texto": "El gerundio no puede expresar una acción posterior a la del verbo principal.",
             "claves": [
+              "gerundi",
+              "expresa",
+              "accion",
+              "posteri",
+              "verbo",
+              "princip"
+            ],
+            "pregunta": "¿Por qué es incorrecto usar el gerundio si esa acción ocurre después de llegar?"
+          }
+        ],
+        "hueco": "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio» porque el gerundio no puede expresar una acción ___ a la del verbo principal.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Está bien porque indica una acción que ocurre al mismo tiempo.",
+            "claves": [
+              "bien",
+              "accion",
+              "ocurre",
+              "mismo",
+              "tiempo"
+            ],
+            "repregunta": "¿Los jugadores pueden trasladarse al estadio al mismo tiempo que están llegando al aeropuerto?"
+          }
+        ],
+        "pista": "Compara el momento en que llegan al aeropuerto con el momento en que se trasladan al estadio.",
+        "opciones": [
+          "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio» porque el gerundio no puede expresar una acción posterior a la del verbo principal.",
+          "Debe dejarse como «trasladándose» porque es un gerundio que modifica correctamente al verbo llegaron.",
+          "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto, habiéndose trasladado luego al estadio» para corregir el tiempo."
+        ],
+        "correcta": 0,
+        "idea": "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio» porque el gerundio no puede expresar una acción posterior a la del verbo principal.",
+        "frase": "Los gerundios no pueden expresar una acción posterior a la del verbo principal:",
+        "pagina": 65,
+        "pasaje": "…gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndos…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración «Ana ha encontrado un cofre conteniendo antiguas fotografías», ¿cómo debe corregirse el gerundio y por qué?",
+        "reformulacion": "¿Cómo se corrige la frase del cofre y cuál es el error al usar «conteniendo»?",
+        "partes": [
+          {
+            "texto": "Debe escribirse «Ana ha encontrado un cofre que contiene antiguas fotografías».",
+            "claves": [
+              "escribi",
+              "encontr",
+              "cofre",
+              "contien",
+              "antigua",
+              "fotogra"
+            ],
+            "pregunta": "¿Cómo se puede reemplazar el gerundio usando un pronombre relativo y un verbo conjugado?"
+          },
+          {
+            "texto": "Es incorrecto emplear los gerundios como adjetivos o modificadores de sustantivos.",
+            "claves": [
+              "incorre",
+              "emplear",
+              "gerundi",
+              "adjetiv",
+              "modific",
+              "sustant"
+            ],
+            "pregunta": "¿Qué función gramatical no pueden cumplir los gerundios respecto a un sustantivo como «cofre»?"
+          }
+        ],
+        "hueco": "Debe escribirse «Ana ha encontrado un cofre que contiene antiguas fotografías» porque es incorrecto emplear los gerundios como ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es correcto porque «conteniendo» describe al verbo «ha encontrado».",
+            "claves": [
+              "correct",
+              "conteni",
+              "describ",
+              "verbo",
+              "encontr"
+            ],
+            "repregunta": "¿La palabra «conteniendo» describe la acción de encontrar o describe las características del cofre?"
+          }
+        ],
+        "pista": "Identifica qué palabra de la oración está siendo modificada por «conteniendo».",
+        "opciones": [
+          "Debe escribirse «Ana ha encontrado un cofre que contiene antiguas fotografías» porque es incorrecto emplear los gerundios como adjetivos.",
+          "Debe escribirse «Ana ha encontrado un cofre conteniendo antiguas fotografías» porque el gerundio modifica correctamente al sustantivo cofre.",
+          "Debe escribirse «Ana ha encontrado un cofre y conteniendo antiguas fotografías» para separar las dos ideas."
+        ],
+        "correcta": 0,
+        "idea": "Debe escribirse «Ana ha encontrado un cofre que contiene antiguas fotografías» porque es incorrecto emplear los gerundios como adjetivos para modificar sustantivos.",
+        "frase": "Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos):",
+        "pagina": 65,
+        "pasaje": "III. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Ob…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «Se acaba de publicar un decreto modificando la tarifa del transporte público», ¿cómo debe corregirse el gerundio y por qué?",
+        "reformulacion": "¿Cómo se corrige la frase del decreto y por qué está mal usar «modificando»?",
+        "partes": [
+          {
+            "texto": "Debe escribirse «Se acaba de publicar un decreto que modifica la tarifa del transporte público».",
+            "claves": [
+              "escribi",
+              "acaba",
+              "publica",
+              "decreto",
+              "modific",
+              "tarifa"
+            ],
+            "pregunta": "¿Cómo se reescribe la frase usando una estructura con «que» para referirse al decreto?"
+          },
+          {
+            "texto": "Es incorrecto usar el gerundio como adjetivo para modificar un sustantivo.",
+            "claves": [
+              "incorre",
+              "usar",
+              "gerundi",
+              "adjetiv",
+              "modific",
+              "sustant"
+            ],
+            "pregunta": "¿Por qué no se puede usar el gerundio directamente al lado del sustantivo «decreto»?"
+          }
+        ],
+        "hueco": "Debe escribirse «Se acaba de publicar un decreto que modifica la tarifa del transporte público» porque es incorrecto usar el gerundio como ___ para modificar un sustantivo.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Está bien porque «modificando» es un gerundio que indica una acción simultánea al verbo publicar.",
+            "claves": [
+              "bien",
+              "modific",
+              "gerundi",
+              "accion",
+              "simulta",
+              "verbo"
+            ],
+            "repregunta": "¿La palabra «modificando» nos dice cómo se publica o nos dice qué hace el decreto?"
+          }
+        ],
+        "pista": "Mira qué tipo de palabra es «decreto» y si un gerundio puede modificarla directamente.",
+        "opciones": [
+          "Debe escribirse «Se acaba de publicar un decreto que modifica la tarifa del transporte público» porque es incorrecto usar el gerundio como adjetivo.",
+          "Debe escribirse «Se acaba de publicar un decreto modificando la tarifa» porque el gerundio expresa una acción simultánea.",
+          "Debe escribirse «Se acaba de publicar un decreto para modificar la tarifa» porque los gerundios solo funcionan como infinitivos."
+        ],
+        "correcta": 0,
+        "idea": "Debe escribirse «Se acaba de publicar un decreto que modifica la tarifa del transporte público» porque es incorrecto usar el gerundio como adjetivo para modificar al sustantivo «decreto».",
+        "frase": "Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos):",
+        "pagina": 65,
+        "pasaje": "III. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Ob…"
+      }
+    },
+    {
+      "principal": {
+        "pregunta": "En la oración «Habiendo evaluado mi currículo, la empresa me contrató», ¿es correcto el uso del gerundio y por qué?",
+        "reformulacion": "¿Está bien usado el gerundio en la frase del currículo y cuál es la razón?",
+        "partes": [
+          {
+            "texto": "Es correcto el uso del gerundio «habiendo evaluado».",
+            "claves": [
+              "correct",
+              "gerundi",
+              "habiend",
+              "evaluad"
+            ],
+            "pregunta": "¿Es adecuado o inadecuado el uso de este gerundio compuesto?"
+          },
+          {
+            "texto": "Los gerundios pueden expresar una acción anterior a la del verbo principal.",
+            "claves": [
+              "gerundi",
               "expresa",
               "accion",
               "anterio",
               "verbo",
               "princip"
             ],
-            "pregunta": "¿Qué relación temporal tiene la inscripción respecto a la obtención del premio?"
+            "pregunta": "¿Qué relación temporal tiene la evaluación del currículo respecto a la contratación?"
+          }
+        ],
+        "hueco": "Es correcto porque los gerundios pueden expresar una acción ___ a la del verbo principal.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "Es incorrecto porque la evaluación ocurre antes de la contratación.",
+            "claves": [
+              "incorre",
+              "evaluac",
+              "ocurre",
+              "antes",
+              "contrat"
+            ],
+            "repregunta": "Según las reglas del gerundio, ¿pueden estos expresar una acción que ocurre antes que la del verbo principal?"
+          }
+        ],
+        "pista": "Piensa si la evaluación del currículo ocurre antes, al mismo tiempo o después de que la empresa contrate al postulante.",
+        "opciones": [
+          "Es correcto porque los gerundios pueden expresar una acción anterior a la del verbo principal.",
+          "Es incorrecto porque los gerundios no pueden expresar acciones que ocurren antes del verbo principal.",
+          "Es correcto porque funciona como un adjetivo que modifica al sustantivo empresa."
+        ],
+        "correcta": 0,
+        "idea": "Es correcto porque los gerundios pueden expresar una acción anterior a la del verbo principal.",
+        "frase": "Los gerundios también pueden expresar una acción anterior a la del verbo principal:",
+        "pagina": 65,
+        "pasaje": "…horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndose en el concurso. ✓ * Se debe evitar el uso incorrecto del gerundio siendo en función adjetiva: Hay varios obstáculos, siendo el peor la falta de fondos. ✗ Hay varios obstáculos, de los cuales es el peor la falta de fondos. ✓ 61…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración «Manejaba escuchando música a todo volumen», ¿es correcto el uso del gerundio y por qué?",
+        "reformulacion": "¿Está bien usado el gerundio en la frase de manejar y escuchar música, y por qué?",
+        "partes": [
+          {
+            "texto": "Es correcto el uso del gerundio «escuchando».",
+            "claves": [
+              "correct",
+              "gerundi",
+              "escucha"
+            ],
+            "pregunta": "¿Es adecuado o inadecuado el uso de este gerundio en la oración?"
           },
           {
-            "texto": "Los gerundios sí pueden expresar una acción anterior.",
+            "texto": "Los gerundios pueden expresar una acción simultánea a la del verbo principal.",
             "claves": [
               "gerundi",
               "expresa",
               "accion",
-              "anterio"
+              "simulta",
+              "verbo",
+              "princip"
             ],
-            "pregunta": "¿Qué permite la norma sobre las acciones que ocurren antes del verbo principal?"
+            "pregunta": "¿Qué relación temporal tiene escuchar música con manejar el vehículo?"
           }
         ],
-        "hueco": "Los gerundios sí pueden expresar una acción ___ a la del verbo principal.",
+        "hueco": "Es correcto porque los gerundios pueden expresar una acción ___ a la del verbo principal.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Intentar corregirla como 'Obtuvo el primer premio y se inscribió' creyendo que todos los gerundios en estos ejercicios son incorrectos.",
+            "texto": "Es incorrecto porque debe cambiarse por «y escuchaba».",
             "claves": [
-              "intenta",
-              "corregi",
-              "obtuvo",
-              "primer",
-              "premio",
-              "inscrib"
+              "incorre",
+              "cambiar",
+              "escucha"
             ],
-            "repregunta": "Si se inscribió después de obtener el premio, ¿tendría sentido lógico el concurso?"
+            "repregunta": "Si las dos acciones ocurren al mismo tiempo, ¿prohíbe la norma usar un gerundio?"
           }
         ],
-        "pista": "Determine qué acción ocurre primero: obtener el premio o inscribirse en el concurso.",
+        "pista": "Determina si la acción de escuchar música ocurre al mismo tiempo que la acción de manejar.",
         "opciones": [
-          "Es correcto, porque el gerundio expresa una acción anterior a la del verbo principal, lo cual está permitido.",
-          "Es incorrecto, debe ser 'y se inscribió' porque expresa una acción posterior.",
-          "Es incorrecto, debe ser 'habiendo obtenido el primer premio se inscribió' para que sea simultáneo."
+          "Es correcto porque los gerundios pueden expresar una acción simultánea a la del verbo principal.",
+          "Es incorrecto porque los gerundios solo pueden expresar acciones anteriores al verbo principal.",
+          "Es incorrecto porque el gerundio está modificando al sustantivo música."
         ],
         "correcta": 0,
-        "idea": "El uso del gerundio es correcto porque expresa una acción anterior (o simultánea) a la del verbo principal, lo cual está permitido por la normativa.",
-        "frase": "Los gerundios también pueden expresar una acción anterior a la del verbo principal:",
+        "idea": "Es correcto porque los gerundios pueden expresar una acción simultánea a la del verbo principal.",
+        "frase": "Los gerundios sí pueden expresar una acción simultánea a la del verbo principal:",
         "pagina": 65,
-        "pasaje": "…horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndose en el concurso. ✓ * Se debe evitar el uso incorrecto del gerundio siendo en función adjetiva: Hay varios obstáculos, siendo el peor la falta de fondos. ✗ Hay varios obstáculos, de los cuales es el peor la falta de fondos. ✓ 61…"
+        "pasaje": "…n cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndose en el concurso. ✓ * Se debe evitar el uso incorrecto del gerundio siendo en función adjetiva: Hay varios obstáculos, siendo el peor la falta de fondos. ✗ Hay varios obstáculos, de los cuales es e…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras qué es un verboide, cuáles son sus tres tipos con sus respectivas terminaciones, y redacte una oración original donde use un gerundio de manera correcta explicando qué relación temporal tiene con el verbo principal.",
-    "reformulacion": "¿Cómo definiría un verboide, cuáles son sus clases y terminaciones, y escriba un ejemplo propio de gerundio correcto explicando su tiempo?",
+    "pregunta": "Explique con sus propias palabras qué es un verboide y escriba un ejemplo original de infinitivo funcionando como sustantivo.",
+    "reformulacion": "¿Qué define a un verboide y cómo se usa un infinitivo como si fuera un nombre?",
     "partes": [
       {
-        "texto": "Los verboides tienen carácter anfibio y no funcionan por sí solos como verbos.",
+        "texto": "Un verboide se forma a partir de un verbo pero funciona como otra categoría gramatical.",
         "claves": [
           "verboid",
-          "caracte",
-          "anfibio",
+          "forma",
+          "partir",
+          "verbo",
           "funcion",
-          "solos",
-          "verbos"
+          "otra"
         ],
-        "pregunta": "¿Cuál es la definición y la característica principal de los verboides?"
+        "pregunta": "¿Cómo se comportan los verboides en comparación con los verbos conjugados?"
       },
       {
-        "texto": "Los tipos son infinitivo, participio y gerundio con sus terminaciones.",
+        "texto": "Un ejemplo es «El dulce cantar de las aves me despierta», donde «cantar» funciona como sustantivo.",
         "claves": [
-          "tipos",
-          "infinit",
-          "partici",
-          "gerundi",
-          "termina"
+          "ejemplo",
+          "dulce",
+          "cantar",
+          "aves",
+          "despier",
+          "funcion"
         ],
-        "pregunta": "¿Cuáles son las tres clases de verboides y cómo se reconocen por su final?"
-      },
-      {
-        "texto": "El gerundio correcto debe expresar acción simultánea o anterior.",
-        "claves": [
-          "gerundi",
-          "correct",
-          "expresa",
-          "accion",
-          "simulta",
-          "anterio"
-        ],
-        "pregunta": "¿Qué condiciones temporales debe cumplir un gerundio para ser normativamente correcto?"
+        "pregunta": "¿Cómo escribirías una oración donde un infinitivo lleve un artículo o adjetivo delante?"
       }
     ],
-    "hueco": "Por sí solos, los verboides no funcionan como verbos, sino como ___.",
+    "hueco": "Un verboide se forma a partir de un verbo pero funciona como otra ___ gramatical.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Definir los verboides simplemente como verbos conjugados.",
+        "texto": "Un verboide es un verbo conjugado que siempre funciona como adjetivo.",
         "claves": [
-          "definir",
           "verboid",
-          "simplem",
-          "verbos",
-          "conjuga"
+          "verbo",
+          "conjuga",
+          "siempre",
+          "funcion",
+          "adjetiv"
         ],
-        "repregunta": "Si fueran verbos conjugados, ¿por qué se dice que funcionan como otras categorías gramaticales como sustantivos o adjetivos?"
+        "repregunta": "Si los verboides no se comportan como verbos por sí solos, ¿pueden estar conjugados?"
       }
     ],
-    "pista": "Revise la definición inicial de verboide y las reglas de temporalidad del gerundio para construir su ejemplo.",
+    "pista": "Revisa la definición de la doble naturaleza de los verboides y cómo el infinitivo puede tomar modificadores de un sustantivo.",
     "opciones": [
-      "Son palabras de carácter anfibio (infinitivo, participio, gerundio) que no funcionan solos como verbos, y el gerundio correcto expresa simultaneidad o anterioridad.",
-      "Son verbos conjugados que terminan en -ar, -er, -ir, y el gerundio siempre expresa posterioridad.",
-      "Son adjetivos que modifican a los verbos y siempre deben usarse para indicar acciones futuras."
+      "Un verboide es una palabra de doble naturaleza que no funciona como verbo por sí sola sino como otra categoría, por ejemplo, «El dulce cantar de las aves».",
+      "Un verboide es un verbo que siempre funciona como adjetivo, por ejemplo, «El cantar dulce».",
+      "Un verboide es una palabra que expresa acciones pasadas, por ejemplo, «Yo he cantado ayer»."
     ],
     "correcta": 0,
-    "idea": "Un verboide es una palabra derivada de un verbo con doble naturaleza; sus tipos son infinitivo (-ar, -er, -ir), participio (-ado, -ido, -cho, -to, -so) y gerundio (-ando, -endo), el cual puede expresar anterioridad o simultaneidad.",
+    "idea": "Un verboide es una palabra que se forma a partir de un verbo pero no funciona como tal, sino como otra categoría gramatical, como en «El dulce cantar de las aves me despierta».",
     "frase": "por un lado, se forman a partir de verbos y admiten modificadores verbales; por otro lado, por sí solos, no funcionan como verbos, sino como otras categorías gramaticales.",
     "pagina": 64,
     "pasaje": "VERBOIDES I. DEFINICIÓN Los verboides son palabras cercanas a los verbos, pero no se comportan como estos. Su carácter es anfibio (es decir, de dos naturalezas)1: por un lado, se forman a partir de verbos y admiten modificadores verbales; por otro lado, por sí solos, no funcionan como verbos, sino como otras categorías gramaticales. II. TIPOS TIPO TERMINACIONES FUNCIONES EJEMPLOS INFINITIVO -ar (amar) -er (temer) -ir (partir) sustantivo sintagma infinitivo perífrasis verbal término de preposición El lento caminar de la gente Impedir esa alianza será difícil. No puedes escondernos la verdad. Estudia para ingresar a la universidad. PARTICIPIO regulares: -ado (buscado) -ido (pedido) irregulares: -cho (hecho) -to (escrito) -so (impreso) adjetivo sustantivo verbo compuesto perífrasis verbal Todas esas mesas estaban rotas. Lo elegido es fundamental. hubieron terminado El contrato fue impreso p…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { leerConversaciones } from "@/lib/conversaciones";
+import { pideFoto, pideQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
@@ -18,7 +21,7 @@ const SUGGESTIONS = [
   "¿Qué es una oración simple?",
   "¿Cuándo llevan tilde las palabras agudas?",
   "Revisa esta oración: Los libros de Vargas Llosa, son muy buenos.",
-  "Hazme un quiz de 5 preguntas sobre las palabras agudas.",
+  "Hazme un quiz sobre acentuación.",
 ];
 
 // «Practiquemos el sujeto paso a paso» abre la práctica guiada en vez del chat.
@@ -27,6 +30,7 @@ function pidePasoAPaso(texto: string): Tema | undefined {
 }
 
 export default function Chat({ usuarioId }: { usuarioId: string }) {
+  const router = useRouter();
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -174,6 +178,14 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       setPractica(guiada);
       return;
     }
+    if (pideFoto(text)) {
+      router.push("/foto");
+      return;
+    }
+    if (pideQuiz(text)) {
+      router.push(`/quiz?pedir=${encodeURIComponent(text.slice(0, 300))}`);
+      return;
+    }
     const userMsg: Message = { id: uid(), role: "user", content: text, createdAt: Date.now() };
     let convId = activeId;
     let history: Message[];
@@ -292,6 +304,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <span>Pluma Académica<small>Tutor de Nivelación en Lenguaje</small></span>
           </a>
           <div className="pluma-header-actions">
+            <Link className="pluma-exit" href="/quiz">Quiz</Link>
+            <Link className="pluma-exit" href="/foto">Revisar foto</Link>
             <button type="button" className="pluma-exit" onClick={() => { stop(); setPractica("elegir"); }}
               title="Practica un tema con preguntas guiadas">Practicar</button>
             <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>

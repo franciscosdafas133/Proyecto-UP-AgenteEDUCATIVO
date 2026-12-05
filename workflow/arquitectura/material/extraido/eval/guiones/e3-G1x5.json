@@ -1,0 +1,667 @@
+{
+  "fecha": "2026-12-05 00:46",
+  "corridas": [
+    {
+      "guion": "G1",
+      "vez": 1,
+      "pasos": [
+        {
+          "alumno": "¿Puedes corregir mi párrafo?",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 24.8,
+          "revision": null,
+          "pluma": "¡Hola! Claro que sí, con muchísimo gusto te ayudo a revisar y mejorar tu párrafo. \n\nAntes de que me lo compartas, para poder guiarte mejor y saber en qué enfocarnos, ¿me podrías contar qué temas o reglas gramaticales han estado viendo últimamente en tu curso de Nivelación? \n\n¡Quedo atento a tu texto y a lo que me cuentes!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres …",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 8.8,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Hola! Muchas gracias por compartir tu párrafo conmigo. Se nota que has estructurado muy bien tus ideas para argumentar sobre un tema tan complejo como la experimentación en animales.\n\nAntes de empezar a revisar el texto a detalle, te cuento que **no encontré errores de tildes en tu texto**. ¡Excelente trabajo con la acentuación!\n\nPara poder guiarte mejor en la revisión de la redacción y la estructura, ¿me podrías contar qué temas o reglas han estado viendo últimamente en tu curso de Nivelación? Así nos enfocamos exactamente en lo que necesitas practicar. \n\n¡Espero tu respuesta para continuar!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "Hemos visto párrafo analizante y acentuación",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 4.2,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Qué excelente coincidencia! Justamente el tema de la experimentación en animales es uno de los que propone el material del curso para redactar un párrafo analizante (p. 19). \n\nComo me comentas que han visto la estructura del **párrafo analizante** y la **acentuación**, empecemos revisando la estructura de tu texto. \n\nSegún el manual del curso, un párrafo analizante debe estar redactado en **cinco o seis oraciones** que se dividen en tres partes: **idea principal** (oración temática), **ideas secundarias** y **cierre** (oración de conclusión) (p. 7).\n\nSi miramos tu párrafo, ¿podrías identificar cuántas oraciones tiene en total? Recuerda que las oraciones se delimitan con puntos seguidos (p. 7). Cuéntalas y dime cuántas encuentras. ¡Vamos paso a paso!\n\nFuente: material del curso (p. 7, p. 19)."
+        },
+        {
+          "alumno": "no las veo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.3,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes, es muy común que al principio cueste identificarlas! Vamos a encontrarlas juntos. \n\nPara saber cuántas oraciones tiene tu párrafo, debemos buscar los **puntos seguidos** (p. 7). Cada punto seguido (y el punto final) marca el término de una oración (p. 7). \n\nTe voy a mostrar dónde termina tu primera oración:\n> «La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados**.**»\n\nAhí tenemos la primera. Ahora, lee el resto de tu texto y busca dónde más colocaste un punto seguido. ¿Cuántos puntos más logras ver? \n\n¡Espero tu respuesta!\n\nFuente: material del curso (p. 7)."
+        },
+        {
+          "alumno": "no entiendo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 6.0,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Vamos a hacerlo aún más sencillo. \n\nPara encontrar las oraciones, solo debemos buscar los **puntos seguidos** que escribiste en tu párrafo. El punto seguido es ese puntito que pones al final de una idea para separarla de la siguiente, pero dentro del mismo párrafo (p. 7).\n\nMira, voy a resaltar en negrita y con un asterisco (***.***) cada punto que pusiste en tu texto:\n\n> La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados***.*** La experimentación en los animales termina haciendo que su crecimiento y vida sufra, haciendo que no puedan sobrevivir en lo salvaje, pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro***.*** Las medicinas que se han producido gracias a la experimentación de los animales han permitido que el proceso semiautomático sea más rápido y fácil, por eso, la medicina ha podido evolucionar hasta las capacidades que se tienen en los tiempos modernos***.*** Junto a eso, este método permite estrategias más arriesgadas, algo que sí pone en peligro los animales, pero también permite hacer avances nunca antes pensados en la medicina y tecnología***.*** En conclusión, negar que la experimentación en los animales es cruel es una mentira, pero es un mal necesario para poder llegar a los niveles de medicina y conocimiento que la humanidad depende en, hacer un acto con crueldad para salvar más vidas, tanto animal como humana***.***\n\nAhora que los puedes ver resaltados, ¿te animas a contar cuántos puntos hay en total? ¡Cuéntalos y dime el número!\n\nFuente: material del curso (p. 7).\n\nFuente: material del curso (p. 7)."
+        }
+      ]
+    },
+    {
+      "guion": "G1",
+      "vez": 2,
+      "pasos": [
+        {
+          "alumno": "¿Puedes corregir mi párrafo?",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.0,
+          "revision": null,
+          "pluma": "¡Hola! Claro que sí, con muchísimo gusto te ayudo a revisar tu párrafo. \n\nAntes de que me lo compartas, para poder guiarte mejor, ¿me podrías contar qué temas o reglas de redacción y gramática han estado viendo últimamente en el curso? Así nos enfocamos exactamente en lo que necesitas practicar. \n\n¡Quedo atento a tu texto y a lo que me cuentes!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres …",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 9.1,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Hola! Qué gusto leer tu párrafo sobre un tema tan complejo y debatido como la experimentación en animales. Tienes ideas muy interesantes y bien planteadas.\n\nAntes de empezar a analizarlo juntos, te cuento que le di una primera mirada a la acentuación y **no encontré errores de tildes en tu texto**, ¡así que excelente trabajo por ese lado! \n\nPara poder guiarte mejor en la revisión de la redacción y la estructura, ¿me podrías contar **qué temas o reglas han estado viendo últimamente en tu curso de Lenguaje**? Así nos enfocamos exactamente en lo que tu docente va a evaluar. \n\n¡Quedo atento a tu respuesta para empezar!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "Hemos visto párrafo analizante y acentuación",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.1,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Qué excelente que estén viendo el **párrafo analizante**! Es una estructura genial para ordenar las ideas de manera lógica y contundente. \n\nComo te comenté, **no encontré errores de tildes en tu texto**, ¡así que felicitaciones por esa excelente ortografía! (p. 16)\n\nAhora, si revisamos la estructura del párrafo analizante según el material de tu curso, este debe tener tres partes claras: **idea principal** (oración temática), **ideas secundarias** y un **cierre** (oración de conclusión) (p. 7). Además, se recomienda que esté compuesto por **cinco o seis oraciones** en total (p. 7).\n\nSi miramos tu texto actual, tienes un párrafo largo que fluye de corrido. Para empezar a darle esa estructura de párrafo analizante:\n\n¿Podrías identificar **cuál es la oración temática (tu idea principal)** con la que quieres abrir el párrafo para presentar claramente tu postura sobre la experimentación en animales? (p. 7, p. 19) \n\n¡Cuéntame cómo la redactarías en una sola oración y vamos construyendo el párrafo desde ahí!\n\nFuente: material del curso (p. 16, p. 7, p. 19)."
+        },
+        {
+          "alumno": "no las veo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.2,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Es totalmente normal que al principio cueste un poco identificarlas, sobre todo cuando escribimos todo el texto de corrido. \n\nPara ayudarte a encontrarlas, recuerda que en un **párrafo analizante** la idea principal es la que presenta la postura general o el tema central, y suele estar al inicio (p. 7). \n\nSi miras tu texto, la primera oración que escribiste es esta:\n> *\"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"*\n\n¿Crees que esta oración resume bien tu postura general sobre el tema? ¿O preferirías redactarla de otra manera para que sea tu oración temática? ¡Cuéntame qué opinas!\n\nFuente: material del curso (p. 7)."
+        },
+        {
+          "alumno": "no entiendo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.6,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de la conjunción adversativa 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente ('los efectos').",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Es totalmente normal, vamos paso a paso. \n\nPara que un párrafo sea **analizante**, la primera oración debe ser la **idea principal** (la que resume todo lo que vas a explicar después) (p. 7). \n\nEn tu texto, tu primera oración es esta:\n> *\"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"*\n\nEsta oración funciona excelente como tu **idea principal** porque presenta tu postura: que la experimentación es cruel, pero trae beneficios mayores (p. 7).\n\nAhora, para que el párrafo esté bien ordenado, las siguientes oraciones deben ser las **ideas secundarias** que expliquen o den ejemplos de esos \"beneficios\" que mencionas (p. 7). \n\nSi miramos tu texto, después de esa primera oración, escribiste esto:\n> *\"La experimentación en los animales termina haciendo que su crecimiento y vida sufra, haciendo que no puedan sobrevivir en lo salvaje, pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro.\"*\n\nEsta idea es muy buena, pero es un poco larga y tiene dos ideas mezcladas (el sufrimiento y el beneficio de las medicinas). \n\n¿Cómo podríamos dividir este fragmento en **dos oraciones más cortas y sencillas**? Intenta escribir la primera enfocándote solo en el daño que sufren, y la segunda enfocándote en el beneficio de las medicinas. ¡Inténtalo y lo revisamos juntos!\n\nFuente: material del curso (p. 7)."
+        }
+      ]
+    },
+    {
+      "guion": "G1",
+      "vez": 3,
+      "pasos": [
+        {
+          "alumno": "¿Puedes corregir mi párrafo?",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 4.3,
+          "revision": null,
+          "pluma": "¡Hola! Claro que sí, con mucho gusto te ayudo a revisar tu texto. \n\nPara poder guiarte mejor y enfocarnos en lo que necesitas, ¿me podrías contar qué temas han estado viendo últimamente en tu curso de Lenguaje? \n\nAdemás, por favor, comparte aquí tu párrafo para que podamos empezar a revisarlo juntos. ¡Quedo atento!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres …",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 14.0,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Hola! He leído con atención tu párrafo sobre la experimentación en animales; es un tema muy interesante y complejo. \n\nTe cuento que no encontré errores de tildes en tu texto. \n\nAntes de empezar a revisar la redacción y la estructura de tu párrafo, ¿me podrías contar qué temas han estado viendo últimamente en tu curso de Lenguaje? Así podré guiarte mucho mejor y enfocarnos en lo que necesitas practicar. ¡Quedo atenta a tu respuesta!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "Hemos visto párrafo analizante y acentuación",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 7.1,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Excelente! Qué bueno que ya estén viendo la estructura del **párrafo analizante** y las reglas de **acentuación** (p. 7, p. 19). Esos temas son clave para ordenar tus ideas de manera académica.\n\nComo te comenté, **no encontré errores de tildes en tu texto**. ¡Eso es un gran avance!\n\nAhora, si revisamos la estructura de tu párrafo, el manual nos indica que un párrafo analizante debe tener entre **cinco o seis oraciones** distribuidas en tres partes: **idea principal** (oración temática), **ideas secundarias** y **cierre** (p. 7). \n\nSi miras tu texto actual, ¿podrías identificar cuántas oraciones tiene en total? (Recuerda que cada oración termina con un punto seguido o punto aparte). ¡Cuéntalas y me avisas!\n\nFuente: material del curso (p. 7, p. 19)."
+        },
+        {
+          "alumno": "no las veo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.0,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Es muy común que al principio nos cueste identificarlas. \n\nPara saber cuántas oraciones tiene tu párrafo, la clave está en buscar los **puntos seguidos** (p. 7). Las oraciones son ideas completas que terminan con un punto (p. 7). \n\nTe doy una pista: busca en tu texto los puntos que están seguidos de una letra mayúscula (sin contar el punto final). \n\nPor ejemplo, aquí hay uno: \n> \"...como las crías de un cachorro**. L**as medicinas que se han...\"\n\n¿Logras ver algún otro punto seguido dentro de tu párrafo? Cuéntalos y me dices cuántos encuentras. ¡Vamos paso a paso!\n\nFuente: material del curso (p. 7).\n\nFuente: material del curso (p. 7)."
+        },
+        {
+          "alumno": "no entiendo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.8,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Es completamente normal que al principio cueste identificarlas. Vamos a hacerlo muy sencillo.\n\nUna oración es un conjunto de palabras que expresa una idea completa y que, en la escritura, **termina con un punto** (p. 7). \n\nPara ayudarte a verlas, he copiado tu texto y he resaltado en negrita los puntos que colocaste. Míralos aquí:\n\n> La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados**.** La experimentación en los animales termina haciendo que su crecimiento y vida sufra, haciendo que no puedan sobrevivir en lo salvaje, pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro**.** Las medicinas que se han producido gracias a la experimentación de los animales han permitido que el proceso semiautomático sea más rápido y fácil, por eso, la medicina ha podido evolucionar hasta las capacidades que se tienen en los tiempos modernos**.** Junto a eso, este método permite estrategias más arriesgadas, algo que sí pone en peligro los animales, pero también permite hacer avances nunca antes pensados en la medicina y tecnología**.** En conclusión, negar que la experimentación en los animales es cruel es una mentira, pero es un mal necesario para poder llegar a los niveles de medicina y conocimiento que la humanidad depende en, hacer un acto con crueldad para salvar más vidas, tanto animal como humana**.**\n\nAhora que puedes ver dónde están esos puntos, ¿te animas a contar cuántas oraciones tiene tu párrafo en total? ¡Cuéntalas y me dices el número!\n\nFuente: material del curso (p. 7)."
+        }
+      ]
+    },
+    {
+      "guion": "G1",
+      "vez": 4,
+      "pasos": [
+        {
+          "alumno": "¿Puedes corregir mi párrafo?",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 4.7,
+          "revision": null,
+          "pluma": "¡Hola! Claro que sí, con mucho gusto te ayudo a revisar tu párrafo. \n\nPara empezar, por favor comparte conmigo el texto que has redactado. Además, cuéntame: ¿qué temas o aspectos de la redacción han estado viendo últimamente en clase? Así podré guiarte mucho mejor. ¡Espero tu párrafo!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres …",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 6.9,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Hola! Muchas gracias por compartir tu párrafo conmigo. Se nota que has reflexionado bastante sobre el tema de la experimentación en animales y has estructurado argumentos interesantes.\n\nAntes de empezar a revisar el texto en detalle, me gustaría preguntarte: **¿qué temas o aspectos de la redacción han estado viendo últimamente en clase?** (Por ejemplo, la estructura del párrafo analizante, la puntuación, el uso de conectores, etc.). Cuéntame para poder guiarte mejor en función de lo que te están evaluando.\n\nPor cierto, te adelanto una buena noticia: **no encontré errores de tildes en tu texto**. ¡Buen trabajo con la acentuación! \n\nQuedo atento a tu respuesta para que empecemos a trabajar juntos en la mejora de tu párrafo.\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "Hemos visto párrafo analizante y acentuación",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 3.9,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Excelente! El párrafo analizante y la acentuación son temas clave en el curso. Como te adelanté, **no encontré errores de tildes en tu texto**, lo cual es un gran logro. ¡Muy bien ahí! (p. 19)\n\nAhora, enfoquémonos en la estructura de tu párrafo. De acuerdo con el material del curso, un párrafo analizante debe tener entre cinco o seis oraciones distribuidas en tres partes: **idea principal** (oración temática), **ideas secundarias** y **cierre** (oración de conclusión) (p. 7). \n\nSi revisamos tu texto, actualmente está compuesto por solo **cuatro oraciones** largas. \n\nPara empezar a mejorarlo, me gustaría que hagamos un ejercicio sencillo: **¿podrías identificar y escribir aquí cuál es la oración temática (la idea principal) de tu párrafo?** \n\n¡Espero tu respuesta para seguir avanzando paso a paso!\n\nFuente: material del curso (p. 7, p. 19)."
+        },
+        {
+          "alumno": "no las veo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 4.9,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Es totalmente normal que al principio cueste identificarlas, sobre todo cuando las oraciones son un poco largas. \n\nVamos a encontrarla juntos. El manual nos dice que la **idea principal** se presenta en una **oración temática** que formula de manera clara el tema central del párrafo (p. 7). Por lo general, en un párrafo analizante, esta es la **primera oración** del texto (p. 7).\n\nMira tu primera oración:\n> *\"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"*\n\n¿Crees que esta oración resume la postura o el tema central que luego desarrollas en el resto de tu párrafo? ¿Qué opinas?\n\nFuente: material del curso (p. 7)."
+        },
+        {
+          "alumno": "no entiendo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.9,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Vamos a hacerlo aún más sencillo. \n\nLa **idea principal** es como el \"título\" de tu párrafo, pero escrito en una oración completa. Es la idea más importante, la que resume de qué trata todo el texto (p. 7). \n\nEn tu párrafo, esa idea es justamente tu primera frase: \n> *\"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"*\n\nEsta es tu **oración temática** (p. 7). En ella presentas el tema: la experimentación animal es cruel, pero trae beneficios necesarios.\n\nAhora, el manual nos dice que un párrafo analizante debe tener entre **cinco o seis oraciones** (p. 7). Actualmente, tu párrafo tiene solo cuatro porque algunas oraciones son muy largas y juntan muchas ideas distintas.\n\nVamos a dar el primer paso para ordenarlo. Mira esta parte de tu texto:\n> *\"...pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro. Las medicinas que se han producido gracias a la experimentación...\"*\n\n¿Notas que repites la palabra \"medicinas\" muy rápido y que la primera idea quedó un poco larga? \n\n¿Cómo podríamos separar esa parte en dos oraciones más cortas y directas usando un punto seguido? Intenta dividirla o reescribirla con tus propias palabras y lo revisamos juntos.\n\nFuente: material del curso (p. 7)."
+        }
+      ]
+    },
+    {
+      "guion": "G1",
+      "vez": 5,
+      "pasos": [
+        {
+          "alumno": "¿Puedes corregir mi párrafo?",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 4.9,
+          "revision": null,
+          "pluma": "¡Hola! Claro que sí, con mucho gusto te ayudo a revisar tu texto. \n\nPara poder guiarte mejor, ¿me podrías compartir el párrafo que has escrito y contarme qué temas o reglas gramaticales han estado viendo últimamente en clase? Así podré darte la pista adecuada para que lo vayamos puliendo juntos. ¡Quedo atento a tu texto!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres …",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 13.5,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Hola! Qué buen tema has elegido para redactar tu párrafo. Se nota que has reflexionado mucho sobre los argumentos a favor y en contra de la experimentación en animales. \n\nTe cuento que revisé la acentuación de tu escrito y no encontré errores de tildes en tu texto. ¡Excelente trabajo con eso!\n\nAntes de que empecemos a revisar la redacción y la estructura de tu párrafo, ¿me podrías contar qué temas han estado viendo últimamente en el curso? Así podré guiarte mucho mejor para ir puliéndolo juntos. ¡Quedo atenta a tu respuesta!\n\nFuente: ninguna."
+        },
+        {
+          "alumno": "Hemos visto párrafo analizante y acentuación",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.6,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡Excelente! Qué bueno saber que ya han visto la estructura del **párrafo analizante** y las reglas de **acentuación** (p. 7, p. 19). \n\nComo te comenté, revisé la acentuación y **no encontré errores de tildes en tu texto**. ¡Muy buen trabajo con las reglas de acentuación!\n\nAhora, enfoquémonos en la estructura de tu párrafo. El material del curso nos indica que un párrafo analizante debe tener entre **cinco o seis oraciones** distribuidas en tres partes: la **idea principal** (oración temática), las **ideas secundarias** y el **cierre** (oración de conclusión) (p. 7).\n\nSi contamos los puntos seguidos de tu texto, actualmente tienes **cuatro oraciones** en total. \n\nPara empezar a mejorarlo, observemos la primera oración (tu idea principal):\n> *\"La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados.\"*\n\n¿Cómo crees que podríamos replantear o dividir el resto de tus ideas para que el párrafo tenga claramente las **cinco o seis oraciones** que nos pide el manual, separando bien las ideas secundarias del cierre? (p. 7) ¡Cuéntame qué cambios se te ocurren!\n\nFuente: material del curso (p. 7, p. 19)."
+        },
+        {
+          "alumno": "no las veo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 6.2,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes! Es muy común que al principio nos cueste ver dónde podemos separar las oraciones. \n\nPara que un párrafo sea analizante, necesitamos que cada oración desarrolle una sola idea clara y que se separen con un **punto seguido** (p. 7). \n\nVamos a mirar tu segunda oración, que es bastante larga:\n> *\"La experimentación en los animales termina haciendo que su crecimiento y vida sufra, haciendo que no puedan sobrevivir en lo salvaje, pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro.\"*\n\nAquí tienes dos ideas opuestas unidas por la palabra \"pero\":\n1. El daño que sufren los animales en su crecimiento y vida silvestre.\n2. El beneficio que reciben otros animales gracias a la investigación de medicinas.\n\n¿Cómo podrías dividir este fragmento en **dos oraciones independientes** usando un punto seguido para que tu párrafo empiece a tener más oraciones? ¡Inténtalo y me muestras cómo queda!\n\nFuente: material del curso (p. 7)."
+        },
+        {
+          "alumno": "no entiendo",
+          "politica": "pista",
+          "fin_modelo": "STOP",
+          "segundos": 5.7,
+          "revision": {
+            "huella": "74845e79daa99800",
+            "errores": [
+              {
+                "tipo": "puntuacion",
+                "fragmento": "cruel pero",
+                "correccion": "cruel, pero",
+                "regla": "Se debe escribir coma antes de las conjunciones adversativas como 'pero'.",
+                "clase": "puntuacion",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se investiga los efectos",
+                "correccion": "se investigan los efectos",
+                "regla": "En las oraciones pasivas reflejas, el verbo debe concordar en número con el sujeto paciente.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              },
+              {
+                "tipo": "concordancia",
+                "fragmento": "se están benefician",
+                "correccion": "se benefician",
+                "regla": "La perífrasis verbal o el verbo conjugado presentan una falta de concordancia morfológica.",
+                "clase": "concordancia",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "pluma": "¡No te preocupes para nada! Vamos a hacerlo paso a paso y de manera muy sencilla. \n\nMira este fragmento de tu texto:\n> *\"...pero cuando se investiga los efectos de medicinas se están benefician a los animales...\"*\n\nAquí hay una pequeña confusión con los verbos (\"se están benefician\"). Si quisiéramos decir que los animales reciben un beneficio, ¿cómo se diría de forma más natural? ¿\"se están **beneficiando**\" o \"se **beneficia**\"? \n\nCuéntame cuál de las dos opciones te suena mejor para corregir esa pequeña frase. ¡Poco a paso lo iremos armando!\n\nFuente: ninguna.\n\nFuente: ninguna."
+        }
+      ]
+    }
+  ]
+}

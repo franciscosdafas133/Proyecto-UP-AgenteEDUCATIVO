@@ -9,363 +9,379 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En la oracion 'La lluvia ha destruido completamente el sembrio', ¿cual es el objeto directo y como se comprueba mediante el reemplazo pronominal?",
-        "reformulacion": "¿Que parte de la oracion recibe la accion del verbo y que pronombre se usa para sustituirla?",
+        "pregunta": "En la oración \"Durante la cena, conocimos a muchas personas interesantes\", ¿cuál es el objeto directo y por qué lleva la preposición \"a\"?",
+        "reformulacion": "¿Qué parte de la oración recibe la acción de \"conocimos\" y por qué empieza con \"a\"?",
         "partes": [
           {
-            "texto": "El objeto directo es 'el sembrio'.",
+            "texto": "El objeto directo es \"a muchas personas interesantes\".",
             "claves": [
               "objeto",
               "directo",
-              "sembrio"
+              "muchas",
+              "persona",
+              "interes"
             ],
-            "pregunta": "¿Sobre que elemento recae directamente la accion de destruir?"
+            "pregunta": "¿Qué sintagma recibe directamente la acción del verbo \"conocimos\"?"
           },
           {
-            "texto": "Se reemplaza por el pronombre 'lo'.",
+            "texto": "Lleva la preposición \"a\" porque se refiere a seres animados.",
             "claves": [
-              "reempla",
-              "pronomb"
+              "lleva",
+              "preposi",
+              "refiere",
+              "seres",
+              "animado"
             ],
-            "pregunta": "¿Que pronombre singular masculino se utiliza para realizar la sustitucion de ese elemento?"
+            "pregunta": "¿Por qué se debe colocar la preposición \"a\" antes de este objeto directo?"
           }
         ],
-        "hueco": "El objeto directo 'el sembrio' se puede reemplazar por el pronombre objetivo ___.",
+        "hueco": "El objeto directo es \"a muchas personas interesantes\" y lleva la preposición \"a\" porque alude a ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Pensar que el objeto directo es 'completamente' porque acompana al verbo.",
+            "texto": "El objeto directo es \"la cena\" porque es un sustantivo.",
             "claves": [
-              "pensar",
               "objeto",
               "directo",
-              "complet",
-              "acompan",
+              "cena",
+              "sustant"
+            ],
+            "repregunta": "¿La acción de \"conocer\" recae sobre \"la cena\" o sobre las \"personas\"?"
+          }
+        ],
+        "pista": "Revisa las reglas sobre cuándo los objetos directos no pronominales llevan o no preposición según si se refieren a cosas o a personas.",
+        "opciones": [
+          "El objeto directo es \"a muchas personas interesantes\" y lleva \"a\" porque se refiere a seres animados.",
+          "El objeto directo es \"Durante la cena\" y lleva \"a\" porque indica el momento en que ocurre la acción.",
+          "El objeto directo es \"muchas personas\" y no lleva preposición porque es un objeto inanimado."
+        ],
+        "correcta": 0,
+        "idea": "El objeto directo es \"a muchas personas interesantes\" y lleva la preposición \"a\" porque alude a seres animados.",
+        "frase": "No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a",
+        "pagina": 104,
+        "pasaje": "…por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretamente. OD OD N A ti P/S Ricardo y otros S/P te felicitaron ayer. OD OD N 100…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración \"Vimos la montaña ayer\", ¿cuál es el objeto directo y por qué no lleva la preposición \"a\"?",
+        "reformulacion": "¿Qué palabra recibe la acción de \"vimos\" y por qué no tiene \"a\" adelante?",
+        "partes": [
+          {
+            "texto": "El objeto directo es \"la montaña\".",
+            "claves": [
+              "objeto",
+              "directo",
+              "montana"
+            ],
+            "pregunta": "¿Qué elemento es el que \"vimos\"?"
+          },
+          {
+            "texto": "No lleva preposición porque alude a un objeto inanimado.",
+            "claves": [
+              "lleva",
+              "preposi",
+              "alude",
+              "objeto",
+              "inanima"
+            ],
+            "pregunta": "¿Qué tipo de entidad es una montaña que justifica la ausencia de la preposición \"a\"?"
+          }
+        ],
+        "hueco": "El objeto directo es \"la montaña\" y no lleva preposición porque se refiere a un objeto ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "El objeto directo es \"ayer\" porque modifica al verbo.",
+            "claves": [
+              "objeto",
+              "directo",
+              "ayer",
+              "modific",
               "verbo"
             ],
-            "repregunta": "¿Acaso esa palabra indica el elemento que sufre la accion o expresa de que manera ocurrio?"
+            "repregunta": "¿\"Ayer\" es el elemento sobre el cual recae la acción de ver?"
           }
         ],
-        "pista": "Busca el elemento que recibe la accion del verbo y piensa en los pronombres de tercera persona que pueden reemplazarlo.",
+        "pista": "Observa si \"la montaña\" es un ser vivo o una cosa inanimada y qué dice la regla sobre esto.",
         "opciones": [
-          "el sembrio, reemplazable por lo",
-          "completamente, reemplazable por le",
-          "la lluvia, reemplazable por la"
+          "El objeto directo es \"la montaña\" y no lleva \"a\" porque se refiere a un objeto inanimado.",
+          "El objeto directo es \"ayer\" y no lleva \"a\" porque es un adverbio de tiempo.",
+          "El objeto directo es \"la montaña\" y debe llevar \"a\" porque es un sustantivo femenino."
         ],
         "correcta": 0,
-        "idea": "El objeto directo es 'el sembrio' y se comprueba reemplazandolo por el pronombre 'lo', quedando la oracion como 'La lluvia lo ha destruido completamente'.",
-        "frase": "Todo objeto directo se puede reemplazar por los pronombres personales objetivos lo, la, los, las —los cuales, por lo demás, funcionan como OD—",
+        "idea": "El objeto directo es \"la montaña\" y no lleva la preposición \"a\" porque se refiere a un objeto inanimado.",
+        "frase": "Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos).",
         "pagina": 104,
-        "pasaje": "…un pronombre personal objetivo o un sintagma infinitivo: Sergio S/P compró flores. [sustantivo] N OD Sergio S/P compró un ramo de bellas flores. [sintagma sustantivo] N OD Sergio S/P las compró. [pronombre personal objetivo] OD N Sergio S/P quiere comprar en la florería. [sintagma infinitivo] N OD Todo objeto directo se puede reemplazar por los pronombres personales objetivos lo, la, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suel…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oracion 'Todos los alumnos mas jovenes estudian este curso con empeno', ¿cual es el objeto directo y como queda al reemplazarlo por su pronombre?",
-        "reformulacion": "¿Que elemento funciona como objeto directo en esa oracion y como se sustituye con un pronombre?",
-        "partes": [
-          {
-            "texto": "El objeto directo es 'este curso'.",
-            "claves": [
-              "objeto",
-              "directo",
-              "curso"
-            ],
-            "pregunta": "¿Sobre que elemento recae la accion de estudiar?"
-          }
-        ],
-        "hueco": "El objeto directo 'este curso' se comprueba sustituyendolo por el pronombre ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Creer que el objeto directo es 'con empeno'.",
-            "claves": [
-              "creer",
-              "objeto",
-              "directo",
-              "empeno"
-            ],
-            "repregunta": "¿Se puede decir 'Todos los alumnos mas jovenes lo estudian' refiriendose a 'con empeno'?"
-          }
-        ],
-        "pista": "Identifica que es lo estudiado por los alumnos y haz la prueba de sustitucion pronominal.",
-        "opciones": [
-          "este curso, que se reemplaza por lo",
-          "con empeno, que se reemplaza por asi",
-          "los alumnos, que se reemplaza por los"
-        ],
-        "correcta": 0,
-        "idea": "El objeto directo es 'este curso' y se comprueba reemplazandolo por 'lo', resultando en 'Todos los alumnos mas jovenes lo estudian con empeno'.",
-        "frase": "Todo objeto directo se puede reemplazar por los pronombres personales objetivos lo, la, los, las —los cuales, por lo demás, funcionan como OD—",
-        "pagina": 104,
-        "pasaje": "…un pronombre personal objetivo o un sintagma infinitivo: Sergio S/P compró flores. [sustantivo] N OD Sergio S/P compró un ramo de bellas flores. [sintagma sustantivo] N OD Sergio S/P las compró. [pronombre personal objetivo] OD N Sergio S/P quiere comprar en la florería. [sintagma infinitivo] N OD Todo objeto directo se puede reemplazar por los pronombres personales objetivos lo, la, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suel…"
+        "pasaje": "…a, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretament…"
       }
     },
     {
       "principal": {
-        "pregunta": "En la oracion 'Sergio le compro flores para Maria', ¿que funcion cumple el sintagma que inicia con la preposicion 'para' y por que no es un objeto indirecto?",
-        "reformulacion": "¿Como se clasifica el elemento que empieza con 'para' y que lo diferencia del objeto indirecto?",
+        "pregunta": "En la oración \"Sergio le compró flores para María\", ¿cuál es el objeto indirecto y qué función cumple el sintagma \"para María\"?",
+        "reformulacion": "¿Quién es el objeto indirecto en esa oración y qué rol tiene la frase que empieza con \"para\"?",
         "partes": [
           {
-            "texto": "Es una circunstancia de destinatario.",
+            "texto": "El objeto indirecto es \"le\".",
             "claves": [
+              "objeto",
+              "indirec"
+            ],
+            "pregunta": "¿Qué pronombre personal objetivo funciona como objeto indirecto en esta oración?"
+          },
+          {
+            "texto": "El sintagma \"para María\" es una circunstancia de destinatario.",
+            "claves": [
+              "sintagm",
+              "maria",
               "circuns",
               "destina"
             ],
-            "pregunta": "¿Como denomina el texto a los elementos del predicado que empiezan con 'para' y se confunden con el objeto indirecto?"
+            "pregunta": "¿Qué función sintáctica tiene el sintagma encabezado por \"para\" en esta oración?"
+          }
+        ],
+        "hueco": "El objeto indirecto es \"le\" y el sintagma \"para María\" es una ___.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "El objeto indirecto es \"para María\" porque ella recibe las flores.",
+            "claves": [
+              "objeto",
+              "indirec",
+              "maria",
+              "ella",
+              "recibe",
+              "flores"
+            ],
+            "repregunta": "¿Qué dice el texto sobre los sintagmas encabezados por \"para\" que parecen objetos indirectos?"
+          }
+        ],
+        "pista": "Busca en el texto la diferencia entre los sintagmas que empiezan con \"a\" y los que empiezan con \"para\" en el predicado.",
+        "opciones": [
+          "El objeto indirecto es \"le\" y \"para María\" es una circunstancia de destinatario.",
+          "El objeto indirecto es \"para María\" y \"le\" es una circunstancia de destinatario.",
+          "El objeto indirecto es \"flores\" y \"para María\" es el objeto directo de la oración."
+        ],
+        "correcta": 0,
+        "idea": "El objeto indirecto es el pronombre \"le\", mientras que \"para María\" funciona como una circunstancia de destinatario.",
+        "frase": "Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario",
+        "pagina": 105,
+        "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…"
+      },
+      "comprobacion": {
+        "pregunta": "En la oración \"Sergio compró flores a María\", ¿cuál es el objeto indirecto y por qué no es una circunstancia de destinatario?",
+        "reformulacion": "¿Qué parte es el objeto indirecto y por qué su estructura no corresponde a una circunstancia?",
+        "partes": [
+          {
+            "texto": "El objeto indirecto es \"a María\".",
+            "claves": [
+              "objeto",
+              "indirec",
+              "maria"
+            ],
+            "pregunta": "¿A quién se realiza la acción de comprar flores en esta oración?"
           },
           {
-            "texto": "Los objetos indirectos no pronominales comienzan con la preposicion 'a'.",
+            "texto": "No es circunstancia porque empieza con la preposición \"a\".",
             "claves": [
-              "objetos",
-              "indirec",
-              "pronomi",
-              "comienz",
+              "circuns",
+              "empieza",
               "preposi"
             ],
-            "pregunta": "¿Con que preposicion especifica deben empezar los objetos indirectos que no son pronombres?"
+            "pregunta": "¿Con qué preposición comienzan los objetos indirectos no pronominales?"
           }
         ],
-        "hueco": "Los sintagmas del predicado encabezados por para que parecen OI son ___.",
+        "hueco": "El objeto indirecto es \"a María\" y no es circunstancia porque los objetos indirectos no pronominales comienzan con ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Clasificar 'para Maria' como objeto indirecto porque indica para quien se realiza la accion.",
+            "texto": "El objeto indirecto es \"flores\" porque es lo que se compra.",
             "claves": [
-              "clasifi",
-              "maria",
               "objeto",
               "indirec",
-              "quien",
-              "realiza"
+              "flores",
+              "compra"
             ],
-            "repregunta": "Si ese sintagma fuera el objeto indirecto, ¿que papel tendria el pronombre 'le' que ya esta en la oracion?"
+            "repregunta": "¿\"Flores\" es el destinatario de la acción o el objeto sobre el cual recae directamente la acción de comprar?"
           }
         ],
-        "pista": "Observa la preposicion que introduce a ese sintagma y compárala con la que exige el objeto indirecto no pronominal.",
+        "pista": "Fíjate con qué preposición empieza \"a María\" y compárala con la preposición que introduce a las circunstancias de destinatario.",
         "opciones": [
-          "circunstancias de destinatario",
-          "objeto indirecto duplicado",
-          "objeto directo preposicional"
+          "El objeto indirecto es \"a María\" porque empieza con la preposición \"a\", a diferencia de las circunstancias que usan \"para\".",
+          "El objeto indirecto es \"flores\" porque es un sustantivo que no lleva preposición.",
+          "El objeto indirecto es \"a María\" porque se puede reemplazar por el pronombre \"la\"."
         ],
         "correcta": 0,
-        "idea": "El sintagma 'para Maria' es una circunstancia de destinatario y no un objeto indirecto porque esta encabezado por la preposicion 'para' y el objeto indirecto ya esta representado por 'le'.",
-        "frase": "Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario",
+        "idea": "El objeto indirecto es \"a María\" y no es circunstancia de destinatario porque está encabezado por la preposición \"a\" y no por \"para\".",
+        "frase": "Los objetos indirectos no pronominales comienzan con la preposición a.",
         "pagina": 105,
-        "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oracion 'Aida les conseguira a sus hijas las entradas para el concierto', ¿que funciones cumplen respectivamente 'a sus hijas' y 'para el concierto'?",
-        "reformulacion": "¿Que tipo de modificadores son 'a sus hijas' y 'para el concierto' en esa oracion?",
-        "partes": [
-          {
-            "texto": "'A sus hijas' es el objeto indirecto.",
-            "claves": [
-              "hijas",
-              "objeto",
-              "indirec"
-            ],
-            "pregunta": "¿Que funcion cumple el sintagma encabezado por 'a' que se duplica con el pronombre 'les'?"
-          },
-          {
-            "texto": "'Para el concierto' es una circunstancia de destinatario.",
-            "claves": [
-              "concier",
-              "circuns",
-              "destina"
-            ],
-            "pregunta": "¿Que funcion tiene el sintagma encabezado por la preposicion 'para'?"
-          }
-        ],
-        "hueco": "El sintagma 'para el concierto' funciona como ___.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Considerar que 'para el concierto' es el objeto indirecto por indicar el destino.",
-            "claves": [
-              "conside",
-              "concier",
-              "objeto",
-              "indirec",
-              "indicar",
-              "destino"
-            ],
-            "repregunta": "¿Los objetos indirectos no pronominales pueden empezar con la preposicion 'para' segun el texto?"
-          }
-        ],
-        "pista": "Fijate en las preposiciones que encabezan cada sintagma: uno empieza con 'a' y se asocia con 'les', el otro empieza con 'para'.",
-        "opciones": [
-          "'a sus hijas' es objeto indirecto y 'para el concierto' es circunstancia de destinatario",
-          "'a sus hijas' es objeto directo y 'para el concierto' es objeto indirecto",
-          "'a sus hijas' es circunstancia de destinatario y 'para el concierto' es objeto indirecto"
-        ],
-        "correcta": 0,
-        "idea": "'A sus hijas' es el objeto indirecto (duplicado con 'les') y 'para el concierto' es una circunstancia de destinatario.",
-        "frase": "Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario",
-        "pagina": 105,
-        "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…"
+        "pasaje": "…s, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…"
       }
     },
     {
       "principal": {
-        "pregunta": "En la oracion 'Ella me golpea la cara', ¿que funcion realiza el pronombre 'me' y como se comprueba al cambiarlo por un pronombre de tercera persona?",
-        "reformulacion": "¿Como demuestras la funcion de 'me' en esa oracion usando la prueba de sustitucion?",
+        "pregunta": "En las oraciones \"Ella te miraba siempre con disgusto\" y \"Ella te miraba los zapatos\", ¿qué función cumple el pronombre \"te\" en cada una de ellas?",
+        "reformulacion": "¿Qué tipo de objeto (directo o indirecto) es \"te\" en la primera y en la segunda oración?",
         "partes": [
           {
-            "texto": "Funciona como objeto indirecto.",
+            "texto": "En la primera oración, \"te\" es objeto directo.",
             "claves": [
-              "funcion",
-              "objeto",
-              "indirec"
-            ],
-            "pregunta": "¿Que funcion tiene el pronombre si la accion de golpear ya recae directamente sobre 'la cara'?"
-          },
-          {
-            "texto": "Se reemplaza por el pronombre 'le'.",
-            "claves": [
-              "reempla",
-              "pronomb"
-            ],
-            "pregunta": "¿Por cual pronombre de tercera persona se debe cambiar 'me' en este tipo de estructuras?"
-          }
-        ],
-        "hueco": "En 'Ella me golpea la cara', el pronombre 'me' se reemplaza por ___ para demostrar que es objeto indirecto.",
-        "errores": [
-          {
-            "id": "e1",
-            "texto": "Pensar que 'me' es objeto directo porque la accion de golpear afecta a la persona.",
-            "claves": [
-              "pensar",
-              "objeto",
-              "directo",
-              "accion",
-              "golpear",
-              "afecta"
-            ],
-            "repregunta": "Si consideras que ese pronombre es el objeto directo, ¿que funcion tendria entonces el sintagma 'la cara'?"
-          }
-        ],
-        "pista": "Identifica primero si ya existe un objeto directo en la oracion y luego cambia el pronombre de primera persona por uno de tercera persona.",
-        "opciones": [
-          "objeto indirecto, reemplazable por le",
-          "objeto directo, reemplazable por la",
-          "objeto indirecto, reemplazable por se"
-        ],
-        "correcta": 0,
-        "idea": "El pronombre 'me' funciona como objeto indirecto porque al reemplazarlo por un pronombre de tercera persona se convierte en 'le' ('Ella le golpea la cara'), mientras que 'la cara' es el objeto directo.",
-        "frase": "Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD",
-        "pagina": 105,
-        "pasaje": "…o, la, los o las, el objeto indirecto no se puede reemplazar por le o les, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propues…"
-      },
-      "comprobacion": {
-        "pregunta": "En la oracion 'El velocista de Kenia casi me alcanza en la recta final', ¿que funcion tiene el pronombre 'me' y como se comprueba?",
-        "reformulacion": "¿Que tipo de objeto es 'me' en esta situacion y que pronombre de tercera persona lo confirma?",
-        "partes": [
-          {
-            "texto": "Funciona como objeto directo.",
-            "claves": [
-              "funcion",
+              "primera",
               "objeto",
               "directo"
             ],
-            "pregunta": "¿Que funcion asume el pronombre cuando la accion del verbo recae enteramente sobre el?"
+            "pregunta": "¿Qué función tiene \"te\" cuando la acción de mirar recae directamente sobre la persona?"
           },
           {
-            "texto": "Se reemplaza por 'lo' o 'la'.",
+            "texto": "En la segunda oración, \"te\" es objeto indirecto.",
             "claves": [
-              "reempla"
+              "segunda",
+              "objeto",
+              "indirec"
             ],
-            "pregunta": "¿Que pronombre de tercera persona masculino singular se emplea para comprobar esta funcion?"
+            "pregunta": "¿Qué función tiene \"te\" cuando la acción recae sobre \"los zapatos\" y señala para quién se realiza?"
           }
         ],
-        "hueco": "En esta oracion, el pronombre 'me' funciona como ___ porque se puede reemplazar por 'lo'.",
+        "hueco": "En la primera oración \"te\" es objeto directo, y en la segunda es ___ porque la acción recae sobre \"los zapatos\".",
         "errores": [
           {
             "id": "e1",
-            "texto": "Clasificar 'me' como objeto indirecto por referirse a una persona afectada.",
+            "texto": "En ambas oraciones \"te\" es objeto directo porque es un pronombre personal objetivo.",
             "claves": [
-              "clasifi",
+              "ambas",
+              "oracion",
               "objeto",
-              "indirec",
-              "referir",
-              "persona",
-              "afectad"
+              "directo",
+              "pronomb",
+              "persona"
             ],
-            "repregunta": "Si intentas cambiarlo por 'le', ¿sigue teniendo el mismo sentido de objeto directo o cambia la estructura?"
+            "repregunta": "Si en la segunda oración \"los zapatos\" es el objeto directo, ¿puede \"te\" cumplir la misma función al mismo tiempo?"
           }
         ],
-        "pista": "Prueba a sustituir el pronombre por 'lo' o por 'le' para ver cual encaja gramaticalmente segun la accion de alcanzar.",
+        "pista": "Intenta reemplazar \"te\" por \"lo/la\" en la primera oración, y por \"le\" en la segunda para ver cuál es el reemplazo efectivo.",
         "opciones": [
-          "objeto directo, reemplazable por lo",
-          "objeto indirecto, reemplazable por le",
-          "objeto directo, reemplazable por se"
+          "En la primera oración \"te\" es objeto directo y en la segunda es objeto indirecto.",
+          "En ambas oraciones \"te\" es objeto directo porque se refiere a la misma persona.",
+          "En la primera oración \"te\" es objeto indirecto y en la segunda es objeto directo."
         ],
         "correcta": 0,
-        "idea": "El pronombre 'me' funciona como objeto directo porque al reemplazarlo por un pronombre de tercera persona se convierte en 'lo' o 'la' ('El velocista casi lo alcanza').",
-        "frase": "El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N",
-        "pagina": 104,
-        "pasaje": "…onombre personal objetivo] OD N Sergio S/P quiere comprar en la florería. [sintagma infinitivo] N OD Todo objeto directo se puede reemplazar por los pronombres personales objetivos lo, la, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto di…"
+        "idea": "En la primera oración \"te\" funciona como objeto directo, mientras que en la segunda funciona como objeto indirecto porque ya hay un objeto directo (\"los zapatos\").",
+        "frase": "Ella te miraba siempre con disgusto.",
+        "pagina": 108,
+        "pasaje": "III. En las siguientes oraciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu…"
+      },
+      "comprobacion": {
+        "pregunta": "En las oraciones \"El velocista de Kenia casi me alcanza\" y \"Este dinero no me alcanza para pagar la deuda\", ¿qué función cumple el pronombre \"me\" en cada una?",
+        "reformulacion": "¿Qué tipo de objeto es \"me\" en la oración del velocista y en la oración del dinero?",
+        "partes": [
+          {
+            "texto": "En \"casi me alcanza\", \"me\" es objeto directo.",
+            "claves": [
+              "casi",
+              "alcanza",
+              "objeto",
+              "directo"
+            ],
+            "pregunta": "¿Qué función tiene \"me\" si equivale a \"casi lo alcanza\" o \"casi la alcanza\"?"
+          },
+          {
+            "texto": "En \"no me alcanza\", \"me\" es objeto indirecto.",
+            "claves": [
+              "alcanza",
+              "objeto",
+              "indirec"
+            ],
+            "pregunta": "¿Qué función tiene \"me\" si equivale a \"no le alcanza (a él/ella)\"?"
+          }
+        ],
+        "hueco": "En la primera oración \"me\" es objeto directo, mientras que en la segunda es ___ porque señala para quién es suficiente el dinero.",
+        "errores": [
+          {
+            "id": "e1",
+            "texto": "En ambas oraciones \"me\" es objeto directo porque el verbo es el mismo.",
+            "claves": [
+              "ambas",
+              "oracion",
+              "objeto",
+              "directo",
+              "verbo",
+              "mismo"
+            ],
+            "repregunta": "¿El verbo \"alcanzar\" funciona de la misma manera cuando significa \"llegar a la altura de alguien\" que cuando significa \"ser suficiente para alguien\"?"
+          }
+        ],
+        "pista": "Prueba a hacer el reemplazo por \"lo/la\" o \"le\" en cada caso para verificar la función del pronombre.",
+        "opciones": [
+          "En la primera oración \"me\" es objeto directo y en la segunda es objeto indirecto.",
+          "En la primera oración \"me\" es objeto indirecto y en la segunda es objeto directo.",
+          "En ambas oraciones \"me\" es objeto indirecto porque se refiere a la primera persona."
+        ],
+        "correcta": 0,
+        "idea": "En la primera oración \"me\" es objeto directo, y en la segunda \"me\" es objeto indirecto.",
+        "frase": "El velocista de Kenia casi me alcanza en la recta final de la carrera.",
+        "pagina": 108,
+        "pasaje": "…aciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu carrera. 12. Recién el v…"
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica la diferencia entre el objeto directo y el objeto indirecto, y escribe un ejemplo propio que contenga ambos.",
-    "reformulacion": "¿Como se distinguen estos dos modificadores del predicado y como los usarias en una oracion creada por ti?",
+    "pregunta": "Explica con tus palabras la diferencia entre el objeto directo y el objeto indirecto, y escribe una oración propia donde uses ambos, señalándolos.",
+    "reformulacion": "¿Cómo distingues el objeto directo del indirecto y cómo se verían juntos en un ejemplo tuyo?",
     "partes": [
       {
-        "texto": "El objeto directo recibe la accion del verbo transitivo.",
+        "texto": "El objeto directo recibe la acción del verbo y el indirecto señala para quién se realiza.",
         "claves": [
           "objeto",
           "directo",
           "recibe",
           "accion",
           "verbo",
-          "transit"
+          "indirec"
         ],
-        "pregunta": "¿Como se define el objeto directo en relacion con la accion del verbo transitivo?"
+        "pregunta": "¿Qué diferencia hay en la forma en que el verbo se relaciona con el objeto directo y con el objeto indirecto?"
       },
       {
-        "texto": "El objeto indirecto señala para quien o que se realiza la accion.",
+        "texto": "En el ejemplo \"Yo le entregué el libro a Juan\", \"el libro\" es objeto directo y \"le / a Juan\" es objeto indirecto.",
         "claves": [
+          "ejemplo",
+          "entregu",
+          "libro",
+          "juan",
           "objeto",
-          "indirec",
-          "senala",
-          "quien",
-          "realiza",
-          "accion"
+          "directo"
         ],
-        "pregunta": "¿Que señala el objeto indirecto respecto a la accion verbal?"
+        "pregunta": "¿Cómo se ilustra esta diferencia en una oración original que contenga ambos modificadores?"
       }
     ],
-    "hueco": "El objeto directo es sobre el cual recae la accion de un verbo transitivo, mientras que el ___ señala para quien o que se realiza la accion.",
+    "hueco": "El objeto directo es sobre el cual recae la acción, mientras que el objeto indirecto señala ___ se realiza la acción.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Confundir el objeto indirecto con las circunstancias de destinatario que llevan 'para'.",
+        "texto": "El objeto directo es siempre una persona y el objeto indirecto es siempre una cosa.",
         "claves": [
-          "confund",
           "objeto",
+          "directo",
+          "siempre",
+          "persona",
           "indirec",
-          "circuns",
-          "destina",
-          "llevan"
+          "cosa"
         ],
-        "repregunta": "¿Que preposicion debe llevar obligatoriamente el objeto indirecto no pronominal para no confundirse con otras circunstancias?"
+        "repregunta": "Si el objeto directo puede ser \"flores\" (cosa) y el objeto indirecto \"a María\" (persona), ¿es correcta esa distinción?"
       }
     ],
-    "pista": "Piensa en la relacion de cada uno con la accion del verbo y en los pronombres especificos que se usan para reemplazar a cada uno.",
+    "pista": "Recuerda las definiciones de cada modificador y los pronombres por los que se puede reemplazar cada uno (lo/la/los/las vs le/les).",
     "opciones": [
-      "El OD recibe la accion y se reemplaza por lo/la; el OI indica el destinatario con la preposicion 'a' y se reemplaza por le/les",
-      "El OD siempre lleva la preposicion 'para' y el OI lleva la preposicion 'a'",
-      "El OD se refiere a cosas y el OI se refiere siempre a personas sin preposicion"
+      "El objeto directo recibe la acción del verbo y el indirecto indica para quién se realiza; por ejemplo, en \"Le di un regalo a mi madre\", \"un regalo\" es objeto directo y \"le / a mi madre\" es objeto indirecto.",
+      "El objeto directo es la persona que hace la acción y el objeto indirecto es la cosa que se usa; por ejemplo, en \"Juan escribe con lápiz\", \"Juan\" es objeto directo.",
+      "Ambos objetos son iguales y se pueden reemplazar por \"lo\" o \"la\" indistintamente en cualquier oración."
     ],
     "correcta": 0,
-    "idea": "El objeto directo es el elemento sobre el cual recae directamente la accion del verbo transitivo, mientras que el objeto indirecto indica para quien o que se realiza dicha accion.",
-    "frase": "PREDICADO I – OBJETO DIRECTO Y OBJETO INDIRECTO – I. OBJETO DIRECTO Es un modificador monovalente del núcleo del predicado y sobre el cual recae la acción de un verbo transitivo.",
-    "pagina": 104,
-    "pasaje": "PREDICADO I – OBJETO DIRECTO Y OBJETO INDIRECTO – I. OBJETO DIRECTO Es un modificador monovalente del núcleo del predicado y sobre el cual recae la acción de un verbo transitivo. Puede ser un sustantivo, un sintagma sustantivo, un pronombre personal objetivo o un sintagma infinitivo: Sergio S/P compró flores. [sustantivo] N OD Sergio S/P compró un ramo de bellas flores. [sintagma sustantivo] N OD Sergio S/P las compró. [pronombre personal objetivo] OD N Sergio S/P quiere comprar en la florería. [sintagma infinitivo] N OD Todo objeto directo se puede reemplazar por los pronombres personales objetivos lo, la, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea…"
+    "idea": "El objeto directo es sobre el cual recae la acción del verbo transitivo, mientras que el objeto indirecto señala para quién o qué se realiza la acción; por ejemplo, en \"Yo le entregué el libro a Juan\", \"el libro\" es objeto directo y \"le / a Juan\" es objeto indirecto.",
+    "frase": "Es un modificador monovalente del núcleo del predicado y señala para quién o qué se realiza la acción de un verbo transitivo o intransitivo.",
+    "pagina": 105,
+    "pasaje": "II. OBJETO INDIRECTO Es un modificador monovalente del núcleo del predicado y señala para quién o qué se realiza la acción de un verbo transitivo o intransitivo. Puede ser un sustantivo, un sintagma sustantivo (precedidos de la preposición a) o un pronombre personal objetivo: Sergio S/P compró flores a María. [a + sustantivo] N OD OI Sergio S/P compró flores a su querida esposa. [a + sintagma sustantivo] N OD OI Sergio S/P le compró flores. [pronombre personal objetivo] OI N OD Todo objeto indirecto se puede reemplazar por los pronombres personales objetivos le, les —los cuales, por lo demás, siempre funcionan como OI—. No obstante, en oraciones con objeto directo lo, la, los o las, el objeto indirecto no se puede reemplazar por le o les, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo inclu…"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-03",
+    "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
   }
 }
