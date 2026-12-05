@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { leerConversaciones } from "@/lib/conversaciones";
+import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import Sidebar from "./Sidebar";
@@ -99,7 +100,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     updateConv(convId, (c) => ({
       ...c,
       updatedAt: Date.now(),
-      messages: c.messages.map((m) => (m.id === msgId ? { ...m, content: m.content + chunk } : m)),
+      messages: c.messages.map((m) => (m.id === msgId ? { ...m, content: trasReemplazo(m.content + chunk) } : m)),
     }));
 
   /* ---------- Llamada al backend con streaming ---------- */

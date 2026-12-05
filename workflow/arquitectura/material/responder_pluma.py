@@ -74,6 +74,7 @@ Básate principalmente en el manual del curso y sus cuadros. Los pasajes que rec
 No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
+Si el estudiante objeta algo que tú dijiste, no le des la razón por cortesía. Relee tu mensaje anterior y compáralo con los pasajes: si tu mensaje quedó incompleto o se entendió mal, aclara qué quisiste decir; si te equivocaste, corrígelo con el dato exacto. Antes de afirmar una tilde, separa la palabra en sílabas y nombra la sílaba tónica (es-ta-dís-ti-cas: la tilde va en «dís»). No cites un pasaje [P#] para algo que el pasaje no dice.
 Si el tema no está en los pasajes ni en esa consulta, escribe [SIN_SOPORTE], di en español que no tienes soporte en el material del curso, sugiere consultar al docente y no des la respuesta ni la regla. No inventes. No cites blogs ni foros.
 Si la política del turno es social (saludo, agradecimiento o despedida), responde en una o dos frases cordiales y ofrece ayuda con el curso. No expliques nada del material ni escribas [P#] ni [SIN_SOPORTE].
 Si la política del turno es no_tengo_soporte, di: «Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.»
@@ -974,7 +975,9 @@ def sin_flujo(prep: dict) -> bool:
 def fluir(data: dict):
     """Eventos para servidor_pluma: {"tipo": "trozo"} mientras llega el texto y {"tipo": "fin"} al final.
 
-    La concatenación de los trozos es siempre igual a fin["texto"], que es lo que se guarda.
+    Si el cierre no continúa lo ya mostrado, llega {"tipo": "reemplazo"} con el mensaje completo:
+    el cliente borra lo mostrado y pone ese texto. Aplicando trozos y reemplazos en orden, lo que ve
+    el alumno es siempre igual a fin["texto"], que es lo que se guarda.
     """
 
     abrir_peticion()
@@ -1015,14 +1018,15 @@ def _fluir(data: dict):
     if motivo and motivo != "STOP" and cuerpo != FRASE_SIN_SOPORTE:
         cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
     if cuerpo.startswith(enviado):
-        resto = cuerpo[len(enviado):]
+        texto = enviado + cuerpo[len(enviado):] + f"\n\n{cierre}"
+        yield {"tipo": "trozo", "texto": texto[len(enviado):]}
     else:
-        # El cierre cambió algo ya mostrado (p. ej. el modelo marcó [SIN_SOPORTE] al final).
-        sys.stderr.write("flujo: el cierre no continua lo mostrado\n")
-        resto = "\n\n" + cuerpo
-    resto += f"\n\n{cierre}"
-    yield {"tipo": "trozo", "texto": resto}
-    salida = empaquetar(enviado + resto, pasajes, inicio)
+        # El cierre cambió algo ya mostrado (p. ej. el modelo marcó [SIN_SOPORTE] a media frase).
+        # Se reemplaza el mensaje entero: si no, quedaba media frase en pantalla y en el historial.
+        sys.stderr.write("flujo: el cierre no continua lo mostrado; se reemplaza\n")
+        texto = f"{cuerpo}\n\n{cierre}"
+        yield {"tipo": "reemplazo", "texto": texto}
+    salida = empaquetar(texto, pasajes, inicio)
     salida["politica"] = politica
     salida["tipo"] = "fin"
     if motivo:

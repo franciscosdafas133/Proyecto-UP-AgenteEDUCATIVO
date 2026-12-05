@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { plazoMs } from "@/lib/pluma-proceso";
+import { REEMPLAZO } from "@/lib/reemplazo";
 
 export type FinFlujo = {
   tipo: "fin";
@@ -13,7 +14,11 @@ export type FinFlujo = {
   fin_modelo?: string;
 };
 
-type EventoFlujo = { tipo: "trozo"; texto?: string } | FinFlujo | { tipo: "error" };
+type EventoFlujo =
+  | { tipo: "trozo"; texto?: string }
+  | { tipo: "reemplazo"; texto?: string }
+  | FinFlujo
+  | { tipo: "error" };
 
 // Un solo proceso Python por servidor de Node. En Next cada ruta puede cargar su propia copia
 // de este módulo (lo hacen /api/chat y /api/health), por eso el estado vive en globalThis.
@@ -157,6 +162,7 @@ export async function abrirFlujo(
             const evento = leerEvento(linea);
             if (!evento) continue;
             if (evento.tipo === "trozo") controller.enqueue(encoder.encode(evento.texto ?? ""));
+            if (evento.tipo === "reemplazo") controller.enqueue(encoder.encode(REEMPLAZO + (evento.texto ?? "")));
             if (evento.tipo === "fin") {
               cerrado = true;
               resolver(evento);

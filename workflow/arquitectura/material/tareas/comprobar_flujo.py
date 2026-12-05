@@ -23,10 +23,17 @@ def correr(trozos: list, politica: str = "explicar", ultimo: str = "¿Qué es un
     r.pedir_flujo = lambda body: iter(trozos)
     r.hablar = lambda *a, **k: "".join(t.get("text", "") for t in trozos)
     eventos = list(r.fluir({"messages": [{"role": "user", "content": ultimo}]}))
-    partes = [e["texto"] for e in eventos if e["tipo"] == "trozo"]
+    partes = [e["texto"] for e in eventos if e["tipo"] in ("trozo", "reemplazo")]
     fin = eventos[-1]
     assert fin["tipo"] == "fin"
-    assert "".join(partes) == fin["texto"], "lo mostrado no coincide con lo guardado"
+    # Como el cliente: el trozo se suma y el reemplazo borra lo mostrado.
+    pantalla = ""
+    for e in eventos:
+        if e["tipo"] == "trozo":
+            pantalla += e["texto"]
+        elif e["tipo"] == "reemplazo":
+            pantalla = e["texto"]
+    assert pantalla == fin["texto"], "lo mostrado no coincide con lo guardado"
     for parte in partes:
         assert "[P" not in parte and "SIN_SOPORTE" not in parte, parte
         assert "Política de este turno" not in parte, parte
@@ -51,7 +58,24 @@ def prueba_e3_max_tokens() -> None:
     assert r.config_chat(0.3)["maxOutputTokens"] >= 8192
 
 
-PRUEBAS_DOCENTE = [prueba_e3_trozos_abiertos, prueba_e3_max_tokens]
+def prueba_sin_soporte_a_media_frase() -> None:
+    """El modelo empieza a explicar y marca [SIN_SOPORTE] a media frase (5/12, «estadísticas bayesianas»).
+
+    Antes quedaba «…lleva tilde en la» en pantalla y en el historial, seguido de la frase fija.
+    Ahora el mensaje entero se reemplaza por la frase fija.
+    """
+    texto = (
+        "¡Hola! Qué buena pregunta. Antes de pasar a la explicación, ten en cuenta que la palabra "
+        "«estadísticas» lleva tilde en la sílaba «dís». [SIN_SOPORTE] Las estadísticas bayesianas no están."
+    )
+    corte = texto.index("en la") + len("en la")
+    partes, fin = correr([{"text": texto[:corte]}, {"text": texto[corte:]}, {"fin": "STOP"}])
+    assert len(partes) == 2 and partes[0].endswith("en la"), partes
+    assert fin["texto"].startswith(r.FRASE_SIN_SOPORTE), fin["texto"]
+    assert "lleva tilde" not in fin["texto"], fin["texto"]
+
+
+PRUEBAS_DOCENTE = [prueba_e3_trozos_abiertos, prueba_e3_max_tokens, prueba_sin_soporte_a_media_frase]
 
 
 def main() -> None:
@@ -86,7 +110,7 @@ def main() -> None:
     partes, fin = correr([{"functionCall": {"name": "hacer_quiz", "args": {}}}], ultimo="Quiero practicar")
     assert fin["texto"].startswith("Pregunta 1 de 5")
 
-    print("flujo: 5 casos, lo mostrado = lo guardado")
+    print(f"flujo: {5 + len(PRUEBAS_DOCENTE)} casos, lo mostrado = lo guardado")
 
 
 if __name__ == "__main__":
