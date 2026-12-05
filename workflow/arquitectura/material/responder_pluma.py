@@ -65,7 +65,7 @@ Después de explicar un concepto (y solo si no hay un texto en revisión), ofré
 Si acepta, dale el reto indicando el nivel (1, 2 o 3, siendo el 3 un caso ambiguo o con trampa). Sube de nivel si acierta, baja si falla. Si el estudiante ignora el reto, continúa con la conversación natural sin insistir.
 
 # 5.1 Quiz, examen o prueba
-Si pide un quiz, un examen, una prueba o un cuestionario, llama a hacer_quiz. No redactes tú las preguntas ni la clave.
+Si pide un quiz, un examen, una prueba o un cuestionario, llama a hacer_quiz, aunque lo escriba mal («quizz», «kiz», «exámen»). No redactes tú las preguntas ni la clave.
 Si hay una prueba en curso y el estudiante contesta, llama a calificar_respuesta. No decidas tú si acertó.
 La función devuelve el texto que ve el estudiante. No le agregues la respuesta.
 
@@ -130,7 +130,7 @@ def es_seguimiento(texto: str) -> bool:
     limpio = texto.strip()
     if not limpio:
         return False
-    if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", limpio, re.I):
+    if quiz.PALABRA_QUIZ.search(limpio):
         return False
     if len(limpio) >= 180:
         return False
@@ -617,7 +617,7 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
             pasajes,
             lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
         )
-    if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", ultimo, re.I):
+    if quiz.PALABRA_QUIZ.search(ultimo):
         return quiz.hacer(
             pasajes,
             ultimo,
@@ -956,7 +956,7 @@ def politica_del_turno(prep: dict) -> str:
     """Política que se guarda con la respuesta. Se calcula antes de calificar el quiz."""
 
     ultimo = prep["ultimo"]
-    if re.search(r"\b(quiz|cuestionario|examen|prueba)\b", ultimo, re.I) or quiz.parece_respuesta(ultimo):
+    if quiz.PALABRA_QUIZ.search(ultimo) or quiz.parece_respuesta(ultimo):
         return "quiz"
     return prep["politica"]
 
@@ -967,7 +967,7 @@ def sin_flujo(prep: dict) -> bool:
     ultimo = prep["ultimo"]
     return (
         prep["politica"] == "no_tengo_soporte"
-        or bool(re.search(r"\b(quiz|cuestionario|examen|prueba)\b", ultimo, re.I))
+        or bool(quiz.PALABRA_QUIZ.search(ultimo))
         or quiz.parece_respuesta(ultimo)
     )
 

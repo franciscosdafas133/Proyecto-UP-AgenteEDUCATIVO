@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { enlaceQuiz, modoDelPedido, pideFoto, pideQuiz } from "./quiz-practico";
+import { enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
     "Hazme un quiz de puntuación", "Quiero practicar para mi parcial", "Quiz de adjetivos y adverbios",
     "Prepara un simulacro para mi final", "Quiero un cuestionario de voz pasiva",
     "Quiero practicar para mi práctica calificada 2", "PC1",
+    // Con erratas también.
+    "quiero hacfer un quizz", "quizz de tildes", "hazme un quis", "dame un kiz de comas",
+    "quiero un cuestonario", "quiero hacer un exámen", "hagamos una prueva",
   ])("abre el quiz para %s", (p) => expect(pideQuiz(p)).toBe(true));
+
+  it.each([
+    "¿Cómo se escribe quisiera?", "¿Lleva tilde «quizás»?", "Explícame el uso de la coma", "¿Qué es la prueba de la sustitución?",
+  ])("no abre el quiz para %s", (p) => expect(pideQuiz(p)).toBe(false));
+
+  it("no confunde «quizás» con «quiz»", () => {
+    expect(PALABRA_QUIZ.test("quiero saber si quizás lleva tilde")).toBe(false);
+    expect(pideQuiz("quiero saber si quizás lleva tilde")).toBe(false);
+  });
 
   it.each([
     "Quiero revisar una foto de mi párrafo", "¿Puedo cargar un PDF de mi tarea?",

@@ -14,6 +14,12 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parent
 ESTADO = ROOT / "extraido" / "quiz-activo.json"
 
+# Palabra de quiz tolerante a erratas: «quizz», «quis», «kiz», «cuestonario», «exámen», «prueva»…
+PALABRA_QUIZ = re.compile(
+    r"\b(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|ex[aá]m[eé]n(?:es)?|prue[bv]as?)\b",
+    re.I,
+)
+
 DECLARACIONES = [
     {
         "name": "hacer_quiz",
