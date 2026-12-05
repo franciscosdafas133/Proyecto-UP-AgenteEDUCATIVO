@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { modoDelPedido, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { etiquetaOpcion } from "./RespuestaQuiz";
@@ -14,7 +13,9 @@ type Pasado = { id: string; titulo: string; terminado: boolean };
 type Accion = "guardar" | "pausar" | "entregar";
 const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
-export default function QuizPractico({ pedido, idInicial }: { pedido: string; idInicial?: string }) {
+export default function QuizPractico({ pedido, idInicial, onSalir }: {
+  pedido: string; idInicial?: string; onSalir: () => void;
+}) {
   const [modo, setModo] = useState(modoDelPedido(pedido));
   const [temas, setTemas] = useState<string[]>([]);
   const [historial, setHistorial] = useState<Pasado[]>([]);
@@ -51,10 +52,7 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
       setRespuestas(nueva.respuestas);
       setAhora(Date.now());
       setConfirmar(false);
-      if (cuerpo.accion === "armar" || cuerpo.accion === "abrir") {
-        setMinutos(nueva.tiempos[1]);
-        history.replaceState(null, "", `/quiz?id=${nueva.id}`);
-      }
+      if (cuerpo.accion === "armar" || cuerpo.accion === "abrir") setMinutos(nueva.tiempos[1]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No pude abrir el quiz.");
     } finally {
@@ -63,14 +61,28 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
     }
   }
 
-  useEffect(() => {
-    if (cargado.current) return;
-    cargado.current = true;
-    if (idInicial) void enviar({ accion: "abrir", id: idInicial });
+  function cargarHistorial() {
+    setErrorHistorial(false);
     fetch("/api/quiz", { cache: "no-store" }).then(async (res) => {
       if (!res.ok) throw Error("historial");
       setHistorial((await res.json()).intentos);
     }).catch(() => setErrorHistorial(true));
+  }
+
+  function otroQuiz() {
+    setVista(null);
+    setRespuestas({});
+    setError("");
+    setConfirmar(false);
+    cargarHistorial();
+  }
+
+  useEffect(() => {
+    if (cargado.current) return;
+    cargado.current = true;
+    if (idInicial) void enviar({ accion: "abrir", id: idInicial });
+    cargarHistorial();
+    // Solo al montar: el chat crea un quiz nuevo con otra clave.
   }, [idInicial]);
 
   useEffect(() => {
@@ -91,12 +103,11 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
   const reloj = [Math.floor(restante / 60_000), Math.floor(restante / 1000) % 60]
     .map((n) => n.toString().padStart(2, "0")).join(":");
 
-  return <main className="pluma-shell quiz-shell">
-    <section className="practica" aria-labelledby="quiz-titulo">
+  return <section className="practica quiz" aria-labelledby="quiz-titulo">
       <header className="practica-cab">
         <div><p className="practica-kicker">Pluma Académica</p>
           <h2 id="quiz-titulo">{vista?.titulo ?? "Quiz práctico"}</h2></div>
-        <Link className="practica-btn" href="/">Volver al chat</Link>
+        <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
       </header>
       {error && <p className="practica-msg aviso" role="alert">{error}</p>}
       {!vista ? <>
@@ -132,7 +143,7 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
           </button>)}
         </article>}
         {errorHistorial && <p className="practica-sub">No se pudo cargar el historial.</p>}
-      </> : vista.resultados ? <Resultados vista={vista} /> : vista.entregado ? (
+      </> : vista.resultados ? <Resultados vista={vista} onOtro={otroQuiz} /> : vista.entregado ? (
         <article className="practica-tarjeta"><h2>Quiz entregado</h2>
           <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
@@ -188,18 +199,17 @@ export default function QuizPractico({ pedido, idInicial }: { pedido: string; id
           </div>}
         </article>
       )}
-    </section>
-  </main>;
+  </section>;
 }
 
-function Resultados({ vista }: { vista: VistaQuiz }) {
+function Resultados({ vista, onOtro }: { vista: VistaQuiz; onOtro: () => void }) {
   const resultados = vista.resultados ?? [];
   const items = new Map(vista.secciones.flatMap((s) => s.items).map((i) => [i.id, i]));
   return <>
     <article className="practica-tarjeta"><h2>Resultado</h2>
       <p className="quiz-puntaje">{numero.format(resultados.reduce((n, r) => n + r.puntos, 0))}
         {" / "}{numero.format(resultados.reduce((n, r) => n + r.maximo, 0))} puntos</p>
-      <Link className="practica-btn quiz-nuevo" href="/quiz">Preparar otro quiz</Link>
+      <button type="button" className="practica-btn quiz-nuevo" onClick={onOtro}>Preparar otro quiz</button>
     </article>
     {resultados.map((resultado) => {
       const item = items.get(resultado.id)!;

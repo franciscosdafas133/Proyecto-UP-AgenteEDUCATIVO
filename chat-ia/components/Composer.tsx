@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SendIcon, StopIcon } from "./icons";
+import { ClipIcon, SendIcon, StopIcon } from "./icons";
 
 interface Props {
   onSend: (text: string) => void;
   onStop: () => void;
   isStreaming: boolean;
   visible: boolean;
+  /** Foto o PDF de una página escrita a mano: se revisa dentro del chat. */
+  onAdjuntar: (archivo: File) => void;
 }
 
-export default function Composer({ onSend, onStop, isStreaming, visible }: Props) {
+export default function Composer({ onSend, onStop, isStreaming, visible, onAdjuntar }: Props) {
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
+  const archivo = useRef<HTMLInputElement>(null);
 
   // Autoajusta la altura del textarea
   useEffect(() => {
@@ -32,6 +35,17 @@ export default function Composer({ onSend, onStop, isStreaming, visible }: Props
   return (
     <div className="pluma-composer">
       <div className="pluma-composer-field">
+        <input ref={archivo} type="file" accept="image/jpeg,application/pdf,.jpg,.jpeg,.pdf" hidden
+          onChange={(e) => {
+            const elegido = e.target.files?.[0];
+            e.target.value = "";
+            if (elegido) onAdjuntar(elegido);
+          }} />
+        <button type="button" onClick={() => archivo.current?.click()} className="pluma-adjuntar"
+          title="Revisar un texto escrito a mano (JPEG o PDF de una página)"
+          aria-label="Adjuntar foto o PDF de un texto a mano">
+          <ClipIcon className="h-5 w-5" />
+        </button>
         <textarea
           ref={ref}
           rows={1}

@@ -76,6 +76,21 @@ export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz)
   ]));
 }
 
+export type AperturaQuiz = { pedido: string; id?: string };
+
+/** Un enlace al quiz (/quiz?pedir=… o /quiz?id=…) se abre dentro del chat, no en otra página. */
+export function enlaceQuiz(href: string, origen: string): AperturaQuiz | null {
+  let url: URL;
+  try {
+    url = new URL(href, origen);
+  } catch {
+    return null;
+  }
+  if (url.origin !== new URL(origen).origin || url.pathname.replace(/\/$/, "") !== "/quiz") return null;
+  const id = url.searchParams.get("id") ?? undefined;
+  return { pedido: (url.searchParams.get("pedir") ?? "").slice(0, 300), ...(id ? { id } : {}) };
+}
+
 export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
   if (/^(parcial|final)$/i.test(pedido.trim())) return pedido.trim().toLowerCase() as "parcial" | "final";
   const evaluacion = pedido.match(/\b(?:para (?:mi |el )?|(?:simulacro|examen|evaluaci[oó]n) (?:de |del )?)(parcial|final)\b/i);

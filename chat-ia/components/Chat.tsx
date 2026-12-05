@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { leerConversaciones } from "@/lib/conversaciones";
-import { pideFoto, pideQuiz } from "@/lib/quiz-practico";
+import { enlaceQuiz, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
+import QuizPractico from "./QuizPractico";
+import FotoManuscrita from "./FotoManuscrita";
 import { MenuIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
@@ -30,8 +30,11 @@ function pidePasoAPaso(texto: string): Tema | undefined {
 }
 
 export default function Chat({ usuarioId }: { usuarioId: string }) {
-  const router = useRouter();
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
+  // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
+  const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
+  // Revisión de un texto a mano: tarjeta dentro de la conversación, no se guarda en el historial.
+  const [foto, setFoto] = useState<{ archivo?: File; clave: number } | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState("");
@@ -172,18 +175,47 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     }
   };
 
+  const abrirQuiz = (apertura: AperturaQuiz = { pedido: "" }) => {
+    stop();
+    setPractica(null);
+    setSidebarOpen(false);
+    setQuiz({ ...apertura, clave: Date.now() });
+  };
+
+  const revisarFoto = (archivo?: File) => {
+    setQuiz(null);
+    setPractica(null);
+    setFoto({ archivo, clave: Date.now() });
+    requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: "end" }));
+  };
+
+  const practicar = (tema: Tema | "elegir") => {
+    setQuiz(null);
+    setPractica(tema);
+  };
+
+  /* Los enlaces al quiz dentro de las respuestas (los da Pluma) abren el quiz aquí mismo. */
+  const enlaceEnChat = (evento: Clic) => {
+    if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+    const enlace = (evento.target as HTMLElement).closest("a");
+    const apertura = enlace && enlaceQuiz(enlace.getAttribute("href") ?? "", window.location.href);
+    if (!apertura) return;
+    evento.preventDefault();
+    abrirQuiz(apertura);
+  };
+
   const send = (text: string, nueva = false) => {
     const guiada = pidePasoAPaso(text);
     if (guiada) {
-      setPractica(guiada);
+      practicar(guiada);
       return;
     }
     if (pideFoto(text)) {
-      router.push("/foto");
+      revisarFoto();
       return;
     }
     if (pideQuiz(text)) {
-      router.push(`/quiz?pedir=${encodeURIComponent(text.slice(0, 300))}`);
+      abrirQuiz({ pedido: text.slice(0, 300) });
       return;
     }
     const userMsg: Message = { id: uid(), role: "user", content: text, createdAt: Date.now() };
@@ -230,6 +262,25 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     url.searchParams.delete("practicar");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     if (tema && tema.id !== SIN_TEMA.id) setPractica(tema);
+  }, []);
+
+  /* /quiz redirige aquí con ?quiz=<pedido> o ?quizId=<intento>: el quiz se abre dentro del chat.
+     /foto redirige con ?foto: se abre la tarjeta para cargar la página. */
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("foto")) {
+      url.searchParams.delete("foto");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      setFoto({ clave: Date.now() });
+      return;
+    }
+    if (!url.searchParams.has("quiz") && !url.searchParams.has("quizId")) return;
+    const pedido = (url.searchParams.get("quiz") ?? "").slice(0, 300);
+    const id = url.searchParams.get("quizId") ?? undefined;
+    url.searchParams.delete("quiz");
+    url.searchParams.delete("quizId");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    setQuiz({ pedido, ...(id ? { id } : {}), clave: Date.now() });
   }, []);
 
   const regenerate = () => {
@@ -304,9 +355,9 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <span>Pluma Académica<small>Tutor de Nivelación en Lenguaje</small></span>
           </a>
           <div className="pluma-header-actions">
-            <Link className="pluma-exit" href="/quiz">Quiz</Link>
-            <Link className="pluma-exit" href="/foto">Revisar foto</Link>
-            <button type="button" className="pluma-exit" onClick={() => { stop(); setPractica("elegir"); }}
+            <button type="button" className="pluma-exit" onClick={() => abrirQuiz()}
+              title="Practica con un quiz o un simulacro de examen">Quiz</button>
+            <button type="button" className="pluma-exit" onClick={() => { stop(); practicar("elegir"); }}
               title="Practica un tema con preguntas guiadas">Practicar</button>
             <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>
             <button type="button" className="pluma-icon-button" onClick={toggleTheme}
@@ -332,20 +383,28 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             onSelect={(id) => {
               if (isStreaming) stop();
               setActiveId(id);
+              setFoto(null);
               setError(null);
               setSidebarOpen(false);
             }}
-            onNew={newChat}
+            onNew={() => { setFoto(null); newChat(); }}
             onClose={() => setSidebarOpen(false)}
           />
 
-          {practica ? (
+          {quiz ? (
+            <div className="pluma-chat-inner">
+              <div className="scroll-thin pluma-chat-scroll">
+                <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)} />
+              </div>
+            </div>
+          ) : practica ? (
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 {practica === "elegir" ? (
                   <SelectorTema onElegir={setPractica} onCerrar={() => setPractica(null)} />
                 ) : (
-                  <Practica key={practica.id} tema={practica} onSalir={() => setPractica(null)} onOtro={() => setPractica("elegir")} />
+                  <Practica key={practica.id} tema={practica} onSalir={() => setPractica(null)} onOtro={() => setPractica("elegir")}
+                    onQuiz={(pedido) => abrirQuiz({ pedido })} />
                 )}
               </div>
             </div>
@@ -361,9 +420,9 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               </h1>
             </div>
 
-            <div ref={scrollRef} onScroll={onScroll} className="scroll-thin pluma-chat-scroll">
-              {messages.length === 0 ? (
-                <EmptyState onPick={send} onPracticar={() => setPractica("elegir")} />
+            <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
+              {messages.length === 0 && !foto ? (
+                <EmptyState onPick={send} onPracticar={() => practicar("elegir")} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
                   {messages.map((m, i) => {
@@ -381,7 +440,19 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                       />
                     );
                   })}
-                  {!isStreaming && <Oferta messages={messages} onPracticar={setPractica} />}
+                  {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
+                  {foto && (
+                    <section className="practica-tarjeta pluma-foto" aria-labelledby="foto-titulo">
+                      <div className="pluma-foto-cab">
+                        <div>
+                          <h2 id="foto-titulo">Revisar texto a mano</h2>
+                          <p className="practica-sub">Una página en JPEG o PDF: un párrafo, oraciones o un ejercicio resuelto.</p>
+                        </div>
+                        <button type="button" className="practica-btn" onClick={() => setFoto(null)}>Cerrar</button>
+                      </div>
+                      <FotoManuscrita key={foto.clave} archivoInicial={foto.archivo} />
+                    </section>
+                  )}
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
@@ -393,7 +464,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               )}
             </div>
 
-            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible />
+            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible onAdjuntar={revisarFoto} />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
           )}

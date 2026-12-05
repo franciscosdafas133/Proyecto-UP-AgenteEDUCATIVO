@@ -12,6 +12,7 @@ const svg = (d: React.ReactNode) =>
 
 export const PlusIcon = svg(<path d="M12 5v14M5 12h14" />);
 export const SendIcon = svg(<path d="M12 19V5M5 12l7-7 7 7" />);
+export const ClipIcon = svg(<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" />);
 export const StopIcon = svg(<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />);
 export const TrashIcon = svg(<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />);
 export const CopyIcon = svg(<><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></>);
