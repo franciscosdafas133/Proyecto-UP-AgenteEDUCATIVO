@@ -17,6 +17,8 @@ export type Database = {
       foto_metricas: {
         Row: {
           id: string
+          curso_id: string | null
+          user_id: string | null
           comprobante: string
           estado: string
           errores: Json
@@ -25,6 +27,8 @@ export type Database = {
         }
         Insert: {
           id?: string
+          curso_id?: string | null
+          user_id?: string | null
           comprobante: string
           estado: string
           errores?: Json
@@ -33,6 +37,30 @@ export type Database = {
         }
         Update: Partial<Database["public"]["Tables"]["foto_metricas"]["Insert"]>
         Relationships: []
+      }
+      secciones: {
+        Row: { id: string; curso_id: string; nombre: string; docente_id: string }
+        Insert: { id?: string; curso_id: string; nombre: string; docente_id: string }
+        Update: Partial<Database["public"]["Tables"]["secciones"]["Insert"]>
+        Relationships: [{
+          foreignKeyName: "secciones_curso_id_fkey"
+          columns: ["curso_id"]
+          isOneToOne: false
+          referencedRelation: "cursos"
+          referencedColumns: ["id"]
+        }]
+      }
+      matriculas: {
+        Row: { seccion_id: string; correo: string; user_id: string | null }
+        Insert: { seccion_id: string; correo: string; user_id?: string | null }
+        Update: Partial<Database["public"]["Tables"]["matriculas"]["Insert"]>
+        Relationships: [{
+          foreignKeyName: "matriculas_seccion_id_fkey"
+          columns: ["seccion_id"]
+          isOneToOne: false
+          referencedRelation: "secciones"
+          referencedColumns: ["id"]
+        }]
       }
       quiz_intentos: {
         Row: {
@@ -463,15 +491,15 @@ export type Database = {
     }
     Functions: {
       fotos_docente: {
-        Args: Record<PropertyKey, never>
+        Args: { p_seccion?: string }
         Returns: { estado: string; total: number }[]
       }
       foto_errores_docente: {
-        Args: { p_dias?: number }
+        Args: { p_dias?: number; p_seccion?: string }
         Returns: { tema: string; tipo: string; total: number }[]
       }
       quiz_practico_docente: {
-        Args: { p_dias?: number }
+        Args: { p_dias?: number; p_seccion?: string }
         Returns: {
           tema: string
           formato: string
@@ -484,7 +512,7 @@ export type Database = {
       }
       borrar_mis_datos: { Args: Record<PropertyKey, never>; Returns: number }
       conversaciones_docente: {
-        Args: Record<PropertyKey, never>
+        Args: { p_seccion?: string }
         Returns: {
           alumno: string
           inicio: string
@@ -498,7 +526,7 @@ export type Database = {
         Returns: undefined
       }
       hilo_docente: {
-        Args: { p_sesion: string }
+        Args: { p_sesion: string; p_seccion?: string }
         Returns: {
           creado: string
           rol: string
@@ -507,7 +535,7 @@ export type Database = {
       }
       leer_prueba: { Args: { p_sesion: string }; Returns: Json }
       metricas_docente: {
-        Args: { semanas?: number }
+        Args: { semanas?: number; p_seccion?: string }
         Returns: {
           alumnos: number
           semana: string
@@ -516,7 +544,7 @@ export type Database = {
         }[]
       }
       practicas_docente: {
-        Args: { p_dias?: number }
+        Args: { p_dias?: number; p_seccion?: string }
         Returns: {
           accion: string
           alumno: string
@@ -537,7 +565,7 @@ export type Database = {
         }[]
       }
       pruebas_docente: {
-        Args: Record<PropertyKey, never>
+        Args: { p_seccion?: string }
         Returns: {
           actualizado: string
           alumno: string
@@ -566,7 +594,7 @@ export type Database = {
       }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
       turnos_docente: {
-        Args: { p_dias?: number }
+        Args: { p_dias?: number; p_seccion?: string }
         Returns: {
           alumno: string
           creado: string
@@ -589,6 +617,10 @@ export type Database = {
       validar_etiqueta: {
         Args: { p_ok: boolean | null; p_turno: string }
         Returns: undefined
+      }
+      usuarios_para_listas: {
+        Args: { p_correos: string[] }
+        Returns: { correo: string; user_id: string }[]
       }
       valorar_respuesta: {
         Args: { p_turno: string; p_valor: number | null }
