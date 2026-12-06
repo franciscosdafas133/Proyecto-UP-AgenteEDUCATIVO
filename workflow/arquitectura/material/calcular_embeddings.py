@@ -2,6 +2,10 @@
 """Vectores de pasajes, frases y triples con gemini-embedding-001.
 
 NV-Embed-v2 no corre en esta máquina (sin GPU). El umbral de sinonimia no se toca aquí.
+
+La reanudación desde embeddings-parcial.jsonl solo reutiliza un vector si coinciden la huella de su
+texto, el modelo y la dimensión: si cambió el pasaje o la configuración, se recalcula (ING-03). Al
+terminar escribe embeddings.json y sus metadatos (embeddings-meta.json, ver indice_meta.py).
 """
 
 import json
@@ -12,6 +16,7 @@ import urllib.request
 from pathlib import Path
 
 import config
+import indice_meta
 from credencial_gcp import access_token
 
 ROOT = Path(__file__).resolve().parent
@@ -76,7 +81,7 @@ def jobs() -> list[tuple[str, str, str]]:
     out = []
     for item in items:
         row = corpus[item["id"]]
-        out.append(("passage", item["id"], f"{row['title']}\n{row['text']}"))
+        out.append(("passage", item["id"], indice_meta.texto_pasaje(row)))
         if not item["ok"]:
             continue
         for name in {tri[0] for tri in item["triples"]} | {tri[2] for tri in item["triples"]}:
@@ -95,33 +100,63 @@ def jobs() -> list[tuple[str, str, str]]:
     return unique
 
 
-def main() -> None:
+def firma(texto: str) -> dict:
+    """Lo que identifica a un vector: la huella del texto codificado, el modelo y la dimensión."""
+    return {"huella": indice_meta.huella(texto), "modelo": MODEL, "dimensiones": config.DIMENSIONES}
+
+
+def reutilizables(parcial: Path, trabajos: list[tuple[str, str, str]]) -> dict:
+    """Vectores del parcial que corresponden al texto y a la configuración vigentes. Los demás se recalculan."""
+    vigentes = {(kind, key): firma(text) for kind, key, text in trabajos}
     done = {}
-    if PARTIAL.is_file():
-        for ln in PARTIAL.read_text(encoding="utf-8").splitlines():
-            if ln.strip():
-                row = json.loads(ln)
-                done[(row["kind"], row["key"])] = row["values"]
-    pending = [job for job in jobs() if (job[0], job[1]) not in done]
+    if not parcial.is_file():
+        return done
+    for ln in parcial.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        row = json.loads(ln)
+        clave = (row["kind"], row["key"])
+        esperada = vigentes.get(clave)
+        if esperada and all(row.get(k) == v for k, v in esperada.items()) and len(row["values"]) == config.DIMENSIONES:
+            done[clave] = row["values"]
+    return done
+
+
+def armar(trabajos: list[tuple[str, str, str]], done: dict) -> dict:
+    """embeddings.json con solo los vectores de los trabajos vigentes (nada de ids que ya no existen)."""
+    payload = {"model": MODEL, "dimensiones": config.DIMENSIONES, "passage": {}, "entity": {}, "fact": {}}
+    for kind, key, _ in trabajos:
+        vec = done[(kind, key)]
+        norma = sum(float(x) * float(x) for x in vec) ** 0.5 or 1.0
+        payload[kind][key] = [float(x) / norma for x in vec]
+    for kind in ("passage", "entity", "fact"):
+        payload[kind] = {key: payload[kind][key] for key in sorted(payload[kind])}
+    return payload
+
+
+def main() -> None:
+    trabajos = jobs()
+    done = reutilizables(PARTIAL, trabajos)
+    pending = [job for job in trabajos if (job[0], job[1]) not in done]
+    print(f"reutilizo {len(done)} vectores; calculo {len(pending)}", flush=True)
     access = token()
     with PARTIAL.open("a", encoding="utf-8") as fh:
         for i in range(0, len(pending), BATCH):
             chunk = pending[i : i + BATCH]
             access, vectors = embed_batch(access, [text for _, _, text in chunk])
-            for (kind, key, _), vec in zip(chunk, vectors):
+            for (kind, key, text), vec in zip(chunk, vectors):
                 done[(kind, key)] = vec
-                fh.write(json.dumps({"kind": kind, "key": key, "values": vec}, ensure_ascii=False) + "\n")
+                fh.write(json.dumps({"kind": kind, "key": key, **firma(text), "values": vec}, ensure_ascii=False) + "\n")
             fh.flush()
             print(f"embeddings {len(done)}", flush=True)
             time.sleep(0.4)
-    payload = {"model": MODEL, "passage": {}, "entity": {}, "fact": {}}
-    for (kind, key), vec in done.items():
-        norma = sum(float(x) * float(x) for x in vec) ** 0.5 or 1.0
-        payload[kind][key] = [float(x) / norma for x in vec]
-    for kind in ("passage", "entity", "fact"):
-        payload[kind] = {key: payload[kind][key] for key in sorted(payload[kind])}
+    payload = armar(trabajos, done)
     OUT.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    corpus = indice_meta.leer_corpus(CORPUS)
+    meta = indice_meta.describir(corpus, payload, indice_meta.sha256_archivo(OUT))
+    (OUT.parent / indice_meta.META).write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"pasajes {len(payload['passage'])} frases {len(payload['entity'])} triples {len(payload['fact'])}")
+    print("Actualiza manifiesto-indice.json con el hash nuevo y sube embeddings.json a otra carpeta del bucket.")
 
 
 if __name__ == "__main__":

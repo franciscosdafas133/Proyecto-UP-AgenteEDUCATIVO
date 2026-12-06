@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+import indice_meta
 import quiz
 import revision
 from correr_ppr import pagerank, unit
@@ -287,6 +288,7 @@ def _indice_dpr() -> dict:
     """Solo similitud de pasajes. El grafo no entra en el chat (D1, opción c)."""
 
     corpus, emb = _corpus_y_pasajes()
+    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
     passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
     pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
@@ -295,6 +297,7 @@ def _indice_dpr() -> dict:
 
 def _indice_grafo() -> dict:
     corpus, emb = _corpus_y_pasajes()
+    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
     openie = json.loads((ROOT / "extraido" / "openie-corpus.json").read_text(encoding="utf-8"))["items"]
     graph = json.loads((ROOT / "extraido" / "grafo-umbral-095.json").read_text(encoding="utf-8"))
     triples = {}
