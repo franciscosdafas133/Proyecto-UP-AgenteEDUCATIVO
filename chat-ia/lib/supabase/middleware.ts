@@ -3,13 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 
 function esPublica(ruta: string): boolean {
-  return ruta === "/login"
-    || ruta.startsWith("/auth/")
-    || ruta === "/api/health";
+  return ruta === "/login" || ruta.startsWith("/auth/");
 }
 
 export async function updateSession(request: NextRequest) {
-  if (request.nextUrl.pathname === "/api/health") {
+  const ruta = request.nextUrl.pathname;
+  if (ruta === "/api/health" || ruta === "/api/ready") {
     return NextResponse.next({ request });
   }
   let response = NextResponse.next({ request });
@@ -30,7 +29,7 @@ export async function updateSession(request: NextRequest) {
     },
   );
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user && !esPublica(request.nextUrl.pathname)) {
+  if (!user && !esPublica(ruta)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

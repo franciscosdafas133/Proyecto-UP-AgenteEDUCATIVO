@@ -21,13 +21,18 @@ type EventoFlujo =
   | { tipo: "error" };
 
 // Un solo proceso Python por servidor de Node. En Next cada ruta puede cargar su propia copia
-// de este módulo (lo hacen /api/chat y /api/health), por eso el estado vive en globalThis.
+// de este módulo (lo hacen /api/chat y /api/ready), por eso el estado vive en globalThis.
 type Estado = { hijo: ChildProcess | null; base: string; arrancando: Promise<string> | null };
 const global_ = globalThis as typeof globalThis & { __plumaServidor?: Estado };
 const s: Estado = (global_.__plumaServidor ??= { hijo: null, base: "", arrancando: null });
 
 export function usarServidor(): boolean {
   return process.env.PLUMA_SERVIDOR === "1";
+}
+
+export function motorListo(): boolean {
+  const { hijo, base } = s;
+  return Boolean(base && hijo && !hijo.killed && hijo.exitCode === null && hijo.signalCode === null);
 }
 
 export function leerEvento(linea: string): EventoFlujo | null {

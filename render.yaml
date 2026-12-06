@@ -6,8 +6,11 @@ services:
     dockerContext: .
     branch: main
     plan: free
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ready
     envVars:
+      # Render pasa esta variable al ARG homónimo del Dockerfile durante el build.
+      - key: PLUMA_INDICE_URL
+        sync: false
       - key: NEXT_PUBLIC_SUPABASE_URL
         value: https://bxgwvmskmznemtfguzrk.supabase.co
       - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
