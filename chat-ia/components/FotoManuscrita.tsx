@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { RevisionFoto } from "@/app/api/foto/route";
+import { MAX_CONSULTA_FOTO, PEDIR_CONSULTA_FOTO } from "@/lib/consulta-foto";
 import { prepararFoto, TIPOS_FOTO } from "@/lib/preparar-foto";
 import { temaPorId } from "@/lib/temas";
 
 type Lectura = { id: string; token: string; texto: string };
 
-export default function FotoManuscrita({ usarTexto, tema, desactivado = false, archivoInicial }: {
+export default function FotoManuscrita({ usarTexto, tema, desactivado = false, archivoInicial, consultaInicial = "" }: {
   usarTexto?: (texto: string) => void; tema?: string; desactivado?: boolean;
   /** Archivo elegido con el clip del chat: se lee apenas aparece la tarjeta. */
   archivoInicial?: File;
+  consultaInicial?: string;
 }) {
   const archivo = useRef<HTMLInputElement>(null);
+  const campoConsulta = useRef<HTMLInputElement>(null);
+  const avisoConsultaId = useId();
+  const [consulta, setConsulta] = useState(consultaInicial);
+  const [faltaConsulta, setFaltaConsulta] = useState(false);
   const [lectura, setLectura] = useState<Lectura | null>(null);
+  const [incompleta, setIncompleta] = useState(false);
   const [texto, setTexto] = useState("");
   const [editando, setEditando] = useState(false);
   const [ocupado, setOcupado] = useState("");
@@ -25,12 +32,17 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
     setError("");
     setResultado(null);
     setLectura(null);
+    setIncompleta(false);
     setEditando(false);
     try {
       const imagen = await prepararFoto(fichero);
       const res = await fetch("/api/foto", { method: "POST", body: imagen, headers: { "Content-Type": "image/jpeg" } });
       const dato = await res.json();
       if (!res.ok) throw new Error(dato.error ?? "No pude leer la página.");
+      if (dato.incompleta) {
+        setIncompleta(true);
+        return;
+      }
       if (!dato.legible) throw new Error("No pude leer bien la página. Carga otra foto con más luz y enfoque.");
       setLectura(dato);
       setTexto(dato.texto);
@@ -49,15 +61,21 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
     // El archivo inicial se lee una sola vez.
   }, []);
 
-  async function confirmar(corregida: boolean) {
+  async function confirmar() {
     if (!lectura || !texto.trim()) return;
+    const pregunta = consulta.trim();
+    if (!usarTexto && !pregunta) {
+      setFaltaConsulta(true);
+      campoConsulta.current?.focus();
+      return;
+    }
     setOcupado(usarTexto ? "Confirmando transcripción…" : "Revisando tu texto…");
     setError("");
     try {
       const res = await fetch("/api/foto", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lectura.id, token: lectura.token, corregida, texto, tema,
-          destino: usarTexto ? "quiz" : "revision" }),
+        body: JSON.stringify({ id: lectura.id, token: lectura.token, texto, tema,
+          ...(usarTexto ? { destino: "quiz" } : { destino: "revision", consulta: pregunta }) }),
       });
       const dato = await res.json();
       if (!res.ok) throw new Error(dato.error ?? "No pude revisar el texto.");
@@ -77,17 +95,32 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
       <input ref={archivo} type="file" accept={TIPOS_FOTO} hidden
         onChange={(e) => { const file = e.target.files?.[0]; if (file) void leer(file); }} />
       <button type="button" className="practica-btn" disabled={bloqueado}
-        aria-busy={Boolean(ocupado) && !lectura} onClick={() => archivo.current?.click()}>{lectura || resultado ? "Cargar otra página" : "Cargar imagen o PDF"}</button>
+        aria-busy={Boolean(ocupado) && !lectura} onClick={() => archivo.current?.click()}>
+        {incompleta ? "Subir una porción de la página" : lectura || resultado ? "Cargar otra página" : "Cargar imagen o PDF"}
+      </button>
     </div>
     {ocupado && <p role="status">{ocupado}</p>}
     {error && <p className="practica-msg aviso" role="alert">{error}</p>}
+    {incompleta && <p className="practica-msg aviso" role="alert">
+      La transcripción quedó incompleta. Sube una foto de una porción de la página que quieras revisar.
+    </p>}
+    {!usarTexto && !resultado && <>
+      <label className="quiz-campo">¿Qué quieres que revise?
+        <input ref={campoConsulta} type="text" value={consulta} required maxLength={MAX_CONSULTA_FOTO}
+          disabled={bloqueado} placeholder="¿Mi párrafo es analizante?"
+          aria-invalid={faltaConsulta ? true : undefined}
+          aria-describedby={faltaConsulta ? avisoConsultaId : undefined}
+          onChange={(e) => { setConsulta(e.target.value); setFaltaConsulta(false); }} />
+      </label>
+      {faltaConsulta && <p id={avisoConsultaId} className="practica-msg aviso" role="alert">{PEDIR_CONSULTA_FOTO}</p>}
+    </>}
     {lectura && <>
       {editando ? <label className="quiz-campo">Corrige lo que leyó Pluma
         <textarea value={texto} maxLength={5000} rows={7} disabled={bloqueado} onChange={(e) => setTexto(e.target.value)} />
       </label> : <><h3>Lo que leyó Pluma</h3><p className="practica-cita quiz-texto">{texto}</p></>}
       <div className="practica-acciones">
         <button type="button" className="practica-btn principal" disabled={bloqueado || !texto.trim()}
-          aria-busy={Boolean(ocupado)} onClick={() => void confirmar(editando)}>{editando ? "Confirmar lectura corregida" : "Sí, es lo que escribí"}</button>
+          aria-busy={Boolean(ocupado)} onClick={() => void confirmar()}>{editando ? "Confirmar lectura" : "Sí, es lo que escribí"}</button>
         {!editando && <button type="button" className="practica-btn" disabled={bloqueado}
           onClick={() => setEditando(true)}>Corregir la lectura</button>}
       </div>

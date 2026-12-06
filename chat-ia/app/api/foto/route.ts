@@ -1,5 +1,6 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
+import { MAX_CONSULTA_FOTO, PEDIR_CONSULTA_FOTO } from "@/lib/consulta-foto";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
 import { createClient } from "@/lib/supabase/server";
@@ -9,18 +10,24 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 const MAX_JPEG = 620_000;
 
-const lectura = z.object({ ok: z.literal(true), legible: z.boolean(), texto: z.string().max(5000) });
+const lectura = z.object({ ok: z.literal(true), legible: z.boolean(), incompleta: z.boolean(), texto: z.string().max(5000) });
 const revision = z.object({
   ok: z.literal(true), comentario: z.string(), solucion: z.string(),
   errores: z.array(z.object({
     tipo: z.string(), tema: z.string(), fragmento: z.string(), correccion: z.string(), pagina: z.number().nullable(),
   })),
 });
-const confirmacion = z.object({
-  id: z.string().uuid(), token: z.string().regex(/^[\da-f]{48}$/), corregida: z.boolean(),
+const transcripcion = z.object({
+  id: z.string().uuid(), token: z.string().regex(/^[\da-f]{48}(?:\.[\da-f]{64})?$/),
   texto: z.string().trim().min(1).max(5000), tema: z.string().max(30).optional(),
-  destino: z.enum(["revision", "quiz"]),
 });
+const confirmacion = z.discriminatedUnion("destino", [
+  transcripcion.extend({ destino: z.literal("revision"),
+    consulta: z.string({ error: PEDIR_CONSULTA_FOTO }).trim().min(1, PEDIR_CONSULTA_FOTO)
+      .max(MAX_CONSULTA_FOTO, "Escribe una consulta de hasta 500 caracteres.") }),
+  transcripcion.extend({ destino: z.literal("quiz") }),
+]);
+const YA_CONFIRMADA = "Ya confirmaste esta transcripción. Carga la página de nuevo para continuar.";
 
 export type RevisionFoto = z.infer<typeof revision>;
 
@@ -30,6 +37,11 @@ function json(cuerpo: unknown, status = 200) {
 
 function comprobante(usuario: string, token: string) {
   return createHash("sha256").update(`${usuario}:${token}`).digest("hex");
+}
+
+// El comprobante autentica el token entero. La huella permite comparar sin guardar la transcripción.
+function huellaLectura(azar: string, texto: string) {
+  return createHmac("sha256", azar).update(texto.trim()).digest("hex");
 }
 
 async function jpeg(req: Request) {
@@ -71,36 +83,40 @@ export async function POST(req: Request) {
       const { data: perfil, error: errorPerfil } = await supabase.from("perfiles").select("rol, es_demo")
         .eq("user_id", user.id).maybeSingle();
       if (errorPerfil) return json({ error: "No pude abrir la revisión de fotos." }, 502);
-      const token = randomBytes(24).toString("hex");
+      const motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.toString("base64") }, req.signal, 90_000));
+      if (motor.incompleta) return json({ incompleta: true });
+      const azar = randomBytes(24).toString("hex");
+      const token = [azar, huellaLectura(azar, motor.texto)].join(".");
       const { data: foto, error } = await servicio.from("foto_metricas").insert({
-        comprobante: comprobante(user.id, token), estado: "pendiente",
+        comprobante: comprobante(user.id, token), estado: motor.legible ? "pendiente" : "ilegible",
         de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,
       }).select("id").single();
       if (error || !foto) return json({ error: "No pude registrar la carga." }, 502);
-      const motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.toString("base64") }, req.signal, 90_000));
-      if (!motor.legible) {
-        await servicio.from("foto_metricas").update({ estado: "ilegible" }).eq("id", foto.id);
-        return json({ legible: false });
-      }
+      if (!motor.legible) return json({ legible: false });
       return json({ legible: true, texto: motor.texto, id: foto.id, token });
     }
 
     const entrada = confirmacion.safeParse(await req.json().catch(() => null));
-    if (!entrada.success) return json({ error: "Revisa la transcripción antes de continuar." }, 400);
-    const { id, token, corregida, texto, tema, destino } = entrada.data;
+    if (!entrada.success) return json({ error: entrada.error.issues.find(({ path }) => path[0] === "consulta")?.message
+      ?? "Revisa la transcripción antes de continuar." }, 400);
+    const { id, token, texto, tema, destino } = entrada.data;
+    const [azar, huella] = token.split(".");
+    if (!huella) return json({ error: "Carga la página de nuevo para confirmar la transcripción." }, 409);
     const sello = comprobante(user.id, token);
     const { data: foto, error } = await servicio.from("foto_metricas").select("estado")
       .eq("id", id).eq("comprobante", sello).maybeSingle();
     if (error) return json({ error: "No pude cargar la transcripción." }, 502);
     if (!foto || foto.estado === "ilegible") return json({ error: "No encontré esa transcripción." }, 404);
+    if (foto.estado !== "pendiente") return json({ error: YA_CONFIRMADA }, 409);
     const resultado = destino === "revision"
-      ? revision.parse(await pedirJSON("/v1/foto", { accion: "revisar", texto, tema }, req.signal, 110_000))
+      ? revision.parse(await pedirJSON("/v1/foto", { accion: "revisar", texto, tema, consulta: entrada.data.consulta }, req.signal, 110_000))
       : null;
     const errores = resultado?.errores.map(({ tema, tipo }) => ({ tema, tipo })) ?? [];
-    const { error: errorGuardar } = await servicio.from("foto_metricas").update({
-      estado: corregida ? "corregida" : "primera", errores,
-    }).eq("id", id).eq("comprobante", sello).eq("estado", "pendiente");
+    const { data: guardada, error: errorGuardar } = await servicio.from("foto_metricas").update({
+      estado: huellaLectura(azar, texto) === huella ? "primera" : "corregida", errores,
+    }).eq("id", id).eq("comprobante", sello).eq("estado", "pendiente").select("id").maybeSingle();
     if (errorGuardar) return json({ error: "No pude registrar la confirmación." }, 502);
+    if (!guardada) return json({ error: YA_CONFIRMADA }, 409);
     return json(resultado ?? { ok: true });
   } catch {
     if (req.signal.aborted) return json({ error: "Solicitud cancelada." }, 499);

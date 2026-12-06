@@ -35,7 +35,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
   // Revisión de un texto a mano: tarjeta dentro de la conversación, no se guarda en el historial.
-  const [foto, setFoto] = useState<{ archivo?: File; clave: number } | null>(null);
+  const [foto, setFoto] = useState<{ archivo?: File; consulta?: string; clave: number } | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState("");
@@ -183,10 +183,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     setQuiz({ ...apertura, clave: Date.now() });
   };
 
-  const revisarFoto = (archivo?: File) => {
+  const revisarFoto = (archivo?: File, consulta?: string) => {
     setQuiz(null);
     setPractica(null);
-    setFoto({ archivo, clave: Date.now() });
+    setFoto({ archivo, consulta, clave: Date.now() });
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: "end" }));
   };
 
@@ -451,7 +451,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                         </div>
                         <button type="button" className="practica-btn" onClick={() => setFoto(null)}>Cerrar</button>
                       </div>
-                      <FotoManuscrita key={foto.clave} archivoInicial={foto.archivo} />
+                      <FotoManuscrita key={foto.clave} archivoInicial={foto.archivo} consultaInicial={foto.consulta} />
                     </section>
                   )}
                   {error && (

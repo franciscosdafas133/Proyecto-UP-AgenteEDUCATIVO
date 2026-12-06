@@ -282,6 +282,9 @@
   background: var(--pluma-surface);
 }
 .pluma-composer-field:focus-within { border-color: var(--pluma-accent); }
+.pluma-composer-adjunto { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
+.pluma-composer-adjunto span { min-width: 0; overflow-wrap: anywhere; }
+.pluma-composer-adjunto button { flex: none; }
 .pluma-composer-input {
   flex: 1;
   min-width: 0;
