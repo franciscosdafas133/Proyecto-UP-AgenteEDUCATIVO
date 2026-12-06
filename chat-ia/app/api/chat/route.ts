@@ -1,5 +1,6 @@
 import path from "node:path";
 import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
@@ -50,6 +51,8 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
+  const sinAviso = await exigirAviso(supabase, user.id);
+  if (sinAviso) return sinAviso;
   const { data: perfil, error: errorPerfil } = await supabase
     .from("perfiles")
     .select("rol, es_demo")
