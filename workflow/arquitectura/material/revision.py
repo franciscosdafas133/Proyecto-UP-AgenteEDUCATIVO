@@ -22,12 +22,17 @@ import re
 from pathlib import Path
 
 import acentuacion
+import intencion
 
 ROOT = Path(__file__).resolve().parent
 MIN_TEXTO = 200
 MAX_TEXTO = 6000
 MAX_ERRORES = 12
 MAX_RESPUESTA_CORTA = 180
+# Con la intención conocida, un texto corto también se revisa (antes hacían falta MIN_TEXTO caracteres).
+MIN_TEXTO_CORTO = 40
+# Signos repetidos que una corrección de puntuación no puede introducir («..», «,,», «,.»).
+SIGNOS_DOBLES = re.compile(r"(?<!\.)\.\.(?!\.)|,,|;;|::|[,;:]\s*[.,;:]|\.\s*[,;:]")
 
 PIDE_REVISION = re.compile(
     r"\b(revis\w*|corrig\w*|corrij\w*|correg\w*|errores?|faltas?|mi\s+(p[aá]rrafo|texto|ensayo|redacci[oó]n))\b",
@@ -124,6 +129,21 @@ def _palabra_entera(palabra: str, texto: str) -> bool:
     return bool(re.search(rf"(?<![\wáéíóúüñÁÉÍÓÚÜÑ]){re.escape(palabra)}(?![\wáéíóúüñÁÉÍÓÚÜÑ])", texto))
 
 
+def _signos(texto: str) -> str:
+    return re.sub(r"[\w\s]+", "", texto)
+
+
+def solo_puntuacion(original: str, correccion: str) -> bool:
+    """Una corrección de puntuación solo mueve signos: las palabras quedan iguales (salvo mayúsculas)
+    y no aparecen signos repetidos que el original no tenía. Lo demás es redacción, no puntuación."""
+    letras = lambda s: re.sub(r"[\W_]+", "", s.casefold())  # noqa: E731
+    if original == correccion or letras(original) != letras(correccion):
+        return False
+    if _signos(original) == _signos(correccion):
+        return False
+    return not (SIGNOS_DOBLES.search(correccion) and not SIGNOS_DOBLES.search(original))
+
+
 def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
     """Se queda solo con lo que el código puede comprobar. Cada uno lleva el motivo si se descarta."""
     lex = lexico() if lex is None else lex
@@ -151,6 +171,8 @@ def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
         else:
             if correccion == fragmento:
                 continue
+            if tipo == "puntuacion" and not solo_puntuacion(fragmento, correccion):
+                continue
             clase = tipo
         clave = (tipo, fragmento.casefold())
         if clave in vistos:
@@ -177,14 +199,42 @@ def huella(texto: str) -> str:
     return hashlib.sha1(texto.encode("utf-8")).hexdigest()[:16]
 
 
+def _trae_texto(pedido: str) -> bool:
+    """«Corrige mi texto: La tecnologia a cambiado…»: el pedido trae el texto después de «:» o de un salto."""
+    if len(pedido) >= MIN_TEXTO:
+        return True
+    partes = re.split(r"[:\n]", pedido, maxsplit=1)
+    return len(partes) == 2 and len(partes[1].strip()) >= MIN_TEXTO_CORTO
+
+
+def _es_texto(mensaje: str) -> bool:
+    conocida = intencion.de(mensaje)
+    if conocida is None:
+        return len(mensaje) >= MIN_TEXTO
+    if conocida == "texto":
+        return len(mensaje) >= MIN_TEXTO_CORTO
+    return conocida == "revision" and _trae_texto(mensaje)
+
+
+def _pide_revision(mensaje: str) -> bool:
+    conocida = intencion.de(mensaje)
+    if conocida is not None:
+        return conocida == "revision"
+    return bool(PIDE_REVISION.search(mensaje if len(mensaje) < MIN_TEXTO else mensaje[:160]))
+
+
 def texto_en_revision(usuarios: list[str]) -> str | None:
-    """El último texto largo del alumno, si en el hilo pidió revisarlo."""
-    largos = [i for i, t in enumerate(usuarios) if len(t) >= MIN_TEXTO]
-    if not largos:
+    """El último texto del alumno, si en el hilo pidió revisarlo.
+
+    Con la intención conocida (intencion.py) vale cualquier forma de pedirlo y un texto corto;
+    sin ella, como antes: un texto de MIN_TEXTO caracteres y un pedido con las palabras de PIDE_REVISION.
+    """
+    textos = [i for i, t in enumerate(usuarios) if _es_texto(t)]
+    if not textos:
         return None
-    i = largos[-1]
+    i = textos[-1]
     contexto = usuarios[max(0, i - 2) : i + 1]
-    if not any(PIDE_REVISION.search(t if len(t) < MIN_TEXTO else t[:160]) for t in contexto):
+    if not any(_pide_revision(t) for t in contexto):
         return None
     return usuarios[i]
 
@@ -199,11 +249,17 @@ def temas_vistos(usuarios: list[str]) -> list[str]:
 
 
 def dijo_temas(usuarios: list[str]) -> bool:
-    return any(
-        re.search(r"\b(hemos visto|vimos|hemos estudiado|estamos viendo|temas?|acentuaci|tildes?|puntuaci|concordancia)\b", t, re.I)
-        for t in usuarios
-        if len(t) < MIN_TEXTO
-    )
+    for t in usuarios:
+        conocida = intencion.de(t)
+        if conocida is not None:
+            if conocida == "temas":
+                return True
+            continue
+        if len(t) < MIN_TEXTO and re.search(
+            r"\b(hemos visto|vimos|hemos estudiado|estamos viendo|temas?|acentuaci|tildes?|puntuaci|concordancia)\b", t, re.I
+        ):
+            return True
+    return False
 
 
 def actualizar(estado: dict | None, usuarios: list[str]) -> dict | None:
