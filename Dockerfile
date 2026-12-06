@@ -32,6 +32,8 @@ COPY --from=node-build /src/chat-ia/.next/static ./.next/static
 # se descarga de PLUMA_INDICE_URL y se verifica contra el manifiesto.
 COPY workflow/arquitectura/material/ /opt/pluma/
 COPY chat-ia/lib/curso.json /opt/pluma/curso.json
+# Reglas de intención (quiz, foto, práctica guiada): las mismas que usa el navegador.
+COPY chat-ia/lib/intencion.json /opt/pluma/intencion.json
 ARG PLUMA_INDICE_URL=""
 RUN PLUMA_INDICE_URL="$PLUMA_INDICE_URL" python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
  && chown -R node:node /opt/pluma /app

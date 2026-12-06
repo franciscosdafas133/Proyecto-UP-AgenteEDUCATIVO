@@ -1,0 +1,57 @@
+{
+  "_nota": [
+    "Qué actividad pide el alumno antes de llegar al tutor: quiz, revisión de una foto o práctica guiada.",
+    "Un solo criterio para el navegador (lib/intencion.ts) y el servidor Python (material/intencion.py).",
+    "Las reglas se prueban en las dos versiones con los mismos casos: lib/intencion-casos.json.",
+    "Se aplican al texto normalizado: minúsculas, sin tildes, espacios simples. Sin banderas de regex.",
+    "{NOMBRE} se reemplaza por la pieza de ese nombre. Una regla dispara si el texto no supera",
+    "max_caracteres, cumple alguna de «si» y ninguna de «no».",
+    "Una mención no basta: «final», «examen», «foto» o «paso a paso» solos, o dentro de una pregunta",
+    "explicativa («qué es», «cómo se escribe», «explícame», «aparece en»), no abren nada."
+  ],
+  "piezas": {
+    "QUIZ": "(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|ex[aá]m[eé]n(?:es)?|prue[bv]as?|simul?a?cros?)(?![a-záéíóúüñ])",
+    "QUIZ_PROPIO": "(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|simul?a?cros?)(?![a-záéíóúüñ])",
+    "VERBO":"(?:hazme|haz|hacer|hacerme|hagamos|hagas|haga|quiero|quisiera|queria|puedes|podrias|puedo|podemos|dame|darme|arma|armame|armar|armemos|genera|generame|generar|prepara|preparame|preparar|preparemos|crea|creame|crear|necesito|empezar|empecemos|comenzar|comencemos|tomame|ponme|mandame|practicar|practiquemos|simular|simulemos)",
+    "FRENO": "(?:que|como|cuando|cual|cuales|donde|quien|por|porque|si|no|saber|sepa|entender|entiendo|comprender|explica\\w*|expliqu\\w*|ensena\\w*|significa\\w*|aparece\\w*|palabra|termino|tilde|tildes|escribe|escribir|dice|decir|aprobar|estudiar|rendir|ayuda|duda|dudas|pregunta\\w*|revis\\w*|corrig\\w*|correg\\w*|ver|leer|el|la|los|las|lo|del|de|al|a|en|con|sobre|para|mi|mis|tu|tus|su|sus|este|esta|ese|esa|y|o)",
+    "LIBRE": "(?!{FRENO}\\b)[a-z]+",
+    "DET": "(?:un|una|unos|unas|otro|otra|otros|otras|el|la|nuevo|nueva|algun|alguna)",
+    "ADJ": "(?:pequeno|pequena|corto|corta|breve|rapido|rapida|nuevo|nueva|mini)",
+    "EVALUACION": "(?:{QUIZ}|parcial(?:es)?|final(?:es)?|pc\\s*[1-3]|practicas? calificadas?)",
+    "VERBO_FOTO": "(?:revis\\w*|sub(?:o|e|es|ir|irte|irle|irla|irlo|ire|imos|i|ido)|carg(?:o|a|ar|arla|arlo|ue|amos|ado)|adjunt\\w*|tengo|envi(?:o|ar|arte|e|ado)|mand(?:o|ar|arte|e|ado)|corrig\\w*|corrij\\w*|correg\\w*)",
+    "FRENO_FOTO": "(?:que|como|cuando|cual|cuales|donde|por|porque|si|duda|dudas|pregunta\\w*|palabra|termino|tilde|tildes|significa\\w*|aparece\\w*|explica\\w*|expliqu\\w*|manual|libro|material|curso|en)",
+    "OBJETO_FOTO": "(?:fotos?|imagen(?:es)?|jpe?g|png|pdf|captura|escaneo|a mano|manuscrit[oa]s?)\\b(?!\\s+(?:del|de la|de el|en el)\\s+(?:manual|libro|material|curso|separata))"
+  },
+  "reglas": {
+    "quiz": {
+      "max_caracteres": 240,
+      "si": [
+        "\\b{VERBO}\\b(?:\\s+{LIBRE}){0,2}\\s+(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ}",
+        "^(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ}\\s+(?:de|del|sobre|para|acerca)\\b[^?]*$",
+        "^(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ_PROPIO}(?:,?\\s*por favor)?[.!]*$",
+        "\\b(?:practicar|practiquemos|practico|practicamos|repasar|repasemos|prepararme|preparemos|prepararnos|entrenar|entrenemos)\\s+(?:para|con)\\s+(?:(?:mi|mis|el|la|los|las|un|una)\\s+)?(?:proxim[oa]s?\\s+)?{EVALUACION}\\b",
+        "\\b{VERBO}\\b(?:\\s+{LIBRE}){0,2}\\s+(?:un|otro)\\s+(?:parcial|final)\\b",
+        "^(?:(?:quiero )?practicar )?(?:para (?:mi |la )?)?(?:pc|practica calificada(?: numero)?)\\s*[1-3][.?!]?$",
+        "^para (?:mi|el) (?:parcial|final)[.?!]?$"
+      ],
+      "no": []
+    },
+    "foto": {
+      "max_caracteres": 300,
+      "si": [
+        "\\b{VERBO_FOTO}\\b(?:\\s+(?!{FRENO_FOTO}\\b)[a-z]+){0,3}\\s+{OBJETO_FOTO}",
+        "\\b{VERBO_FOTO}\\b\\s+(?:mi|mis|esta|estas)\\s+(?:paginas?|hojas?)\\b"
+      ],
+      "no": []
+    },
+    "guiada": {
+      "max_caracteres": 300,
+      "si": [
+        "^(?=[\\s\\S]*\\bpaso a paso\\b)(?=[\\s\\S]*\\b(?:practic\\w*|practiqu\\w*|ejercit\\w*|entren\\w*|ejercicios?|guiame|guianos)\\b)"
+      ],
+      "no": [
+        "\\b(?:explica\\w*|expliqu\\w*|ensena\\w*|que es|que son|que significa\\w*|por que)\\b"
+      ]
+    }
+  }
+}

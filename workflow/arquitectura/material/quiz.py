@@ -11,10 +11,14 @@ import threading
 from pathlib import Path
 from urllib.parse import urlencode
 
+# quiz.pide_quiz: el servidor abre el quiz por intención, con el mismo criterio que el navegador.
+from intencion import pide_quiz  # noqa: F401
+
 ROOT = Path(__file__).resolve().parent
 ESTADO = ROOT / "extraido" / "quiz-activo.json"
 
 # Palabra de quiz tolerante a erratas: «quizz», «quis», «kiz», «cuestonario», «exámen», «prueva»…
+# Es una mención, no un pedido: para abrir el quiz se usa pide_quiz (intencion.py).
 PALABRA_QUIZ = re.compile(
     r"\b(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|ex[aá]m[eé]n(?:es)?|prue[bv]as?)\b",
     re.I,
