@@ -7,10 +7,18 @@ services:
     branch: main
     plan: free
     healthCheckPath: /api/ready
+    # La URL firmada del índice no va en envVars: Render la inyectaría como ARG
+    # y quedaría en el historial de la imagen. Provisiónala en el panel como
+    # Secret File, con nombre de archivo pluma_indice_url (el contenido es la URL).
+    # En el build, Render monta cada secret file como secreto de BuildKit. El id
+    # es el nombre, con _ en lugar de cada carácter que no sea letra, dígito, _ o -.
+    # Con ese nombre el id es pluma_indice_url y, sin dst, el archivo está en
+    # /run/secrets/pluma_indice_url solo durante el RUN que lo monta.
+    # https://render.com/docs/docker-secrets
+    # El Blueprint no declara secret files: hay que crear el archivo en el panel
+    # y borrar la env var PLUMA_INDICE_URL si el servicio ya la tiene (un sync
+    # no elimina variables que se omiten aquí).
     envVars:
-      # Render pasa esta variable al ARG homónimo del Dockerfile durante el build.
-      - key: PLUMA_INDICE_URL
-        sync: false
       - key: NEXT_PUBLIC_SUPABASE_URL
         value: https://bxgwvmskmznemtfguzrk.supabase.co
       - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY

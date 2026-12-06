@@ -7,11 +7,30 @@ import { GET as disponible } from "./route";
 
 vi.mock("node:child_process", { spy: true });
 
+function procesoPython() {
+  const hijo = new ChildProcess();
+  hijo.stdout = new PassThrough();
+  hijo.stderr = new PassThrough();
+  return hijo;
+}
+
+function limpiarMotor() {
+  const globalMotor = globalThis as typeof globalThis & {
+    __plumaServidor?: { hijo: ChildProcess | null; base: string; arrancando: Promise<string> | null };
+  };
+  const estado = globalMotor.__plumaServidor;
+  if (!estado) return;
+  estado.hijo = null;
+  estado.base = "";
+  estado.arrancando = null;
+}
+
 afterEach(() => {
   vi.clearAllTimers();
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+  limpiarMotor();
 });
 
 it("mantiene la sonda de vida independiente del motor", () => {
@@ -54,4 +73,62 @@ it("responde 503 durante la carga, 200 al anunciar el puerto y 503 al perder el 
   await reinicio;
   expect(disponible().status).toBe(200);
   siguiente.emit("exit", 0, null);
+});
+
+it("responde 200 si PLUMA_SERVIDOR no es 1, sin lanzar Python", async () => {
+  const arrancar = vi.mocked(spawn);
+  arrancar.mockClear();
+  for (const valor of ["0", ""]) {
+    vi.stubEnv("PLUMA_SERVIDOR", valor);
+    const respuesta = disponible();
+    expect(respuesta.status).toBe(200);
+    await expect(respuesta.json()).resolves.toEqual({ ok: true });
+  }
+  expect(arrancar).not.toHaveBeenCalled();
+});
+
+it("rechaza el arranque si Python sale antes del puerto y el siguiente intento relanza", async () => {
+  limpiarMotor();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const hijo = procesoPython();
+  const siguiente = procesoPython();
+  const arrancar = vi.mocked(spawn).mockReset()
+    .mockReturnValueOnce(hijo)
+    .mockReturnValueOnce(siguiente);
+
+  let motivo: Error | undefined;
+  const arranque = asegurarServidor().then(
+    () => undefined,
+    (error: Error) => {
+      motivo = error;
+    },
+  );
+  hijo.emit("exit", 0, null);
+  await arranque;
+  expect(motivo?.message).toBe("arranque");
+  expect(arrancar).toHaveBeenCalledTimes(1);
+
+  const reinicio = asegurarServidor();
+  (siguiente.stdout as PassThrough).write("PUERTO 3017\n");
+  await expect(reinicio).resolves.toBe("http://127.0.0.1:3017");
+  expect(arrancar).toHaveBeenCalledTimes(2);
+  siguiente.emit("exit", 0, null);
+});
+
+it("rechaza el arranque si Python recibe una señal antes del puerto", async () => {
+  limpiarMotor();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const hijo = procesoPython();
+  vi.mocked(spawn).mockReset().mockReturnValueOnce(hijo);
+
+  let motivo: Error | undefined;
+  const arranque = asegurarServidor().then(
+    () => undefined,
+    (error: Error) => {
+      motivo = error;
+    },
+  );
+  hijo.emit("exit", null, "SIGKILL");
+  await arranque;
+  expect(motivo?.message).toBe("arranque");
 });

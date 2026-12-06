@@ -88,14 +88,17 @@ function arrancar(): Promise<string> {
       clearTimeout(timer);
       reject(err);
     });
-    child.on("exit", (code) => {
+    child.on("exit", (code, signal) => {
+      // Antes de anunciar el puerto, cualquier salida (código 0 o señal) cuelga
+      // el arranque hasta el plazo. Se rechaza ya para que el siguiente intento relance.
+      const sinPuerto = !s.base || s.hijo !== child;
       if (s.hijo === child) {
         s.hijo = null;
         s.base = "";
       }
-      if (code && !s.base) {
+      if (sinPuerto) {
         clearTimeout(timer);
-        console.error("pluma servidor", code);
+        console.error("pluma servidor", code ?? signal);
         reject(new Error("arranque"));
       }
     });

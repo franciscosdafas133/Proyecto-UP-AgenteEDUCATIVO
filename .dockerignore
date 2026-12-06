@@ -12,7 +12,9 @@
 **/sa.json
 01_HippoRAG2_ICML2025.pdf
 **/__pycache__
-# El índice no va en la imagen desde el disco: se descarga de PLUMA_INDICE_URL, como en Render.
+# El índice no va en la imagen desde el disco: el build lo descarga con el secret file.
+# Render copia los secret files a la raíz del contexto; este no debe entrar en la imagen.
+pluma_indice_url
 workflow/arquitectura/material/extraido/embeddings.json
 workflow/arquitectura/material/extraido/embeddings-parcial.jsonl
 workflow/arquitectura/material/_*.py

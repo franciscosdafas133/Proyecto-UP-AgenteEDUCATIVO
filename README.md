@@ -43,7 +43,7 @@ npm test
 npm run dev
 ```
 
-Las variables están en `chat-ia/.env.example`. No se versionan los `.env`. Las que más importan en producción: `SUPABASE_SECRET_KEY` (persistir turnos y sala docente), `PLUMA_INDICE_URL` (índice firmado) y `PLUMA_SERVIDOR=1` (streaming con el proceso Python persistente). Detalle en `chat-ia/README.md`.
+Las variables están en `chat-ia/.env.example`. No se versionan los `.env`. Las que más importan en producción: `SUPABASE_SECRET_KEY` (persistir turnos y sala docente), el Secret File `pluma_indice_url` (índice firmado, solo en el build) y `PLUMA_SERVIDOR=1` (streaming con el proceso Python persistente). Detalle en `chat-ia/README.md`.
 
 El índice grande no está en git. Si falta `embeddings.json`:
 

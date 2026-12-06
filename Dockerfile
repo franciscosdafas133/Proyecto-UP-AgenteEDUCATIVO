@@ -29,11 +29,16 @@ COPY --from=node-build /src/chat-ia/.next/standalone ./
 COPY --from=node-build /src/chat-ia/.next/static ./.next/static
 # INDICE_VERSION=2026-12-02. El chat usa DPR (D1). La carpeta completa: el tutor importa
 # config.py y pedagogia.py, además del índice. embeddings.json no está en git: si falta,
-# se descarga de PLUMA_INDICE_URL y se verifica contra el manifiesto.
+# se descarga durante este RUN y se verifica contra el manifiesto (SHA-256 y tamaño).
+# La URL firmada no es un ARG: Render la monta como secret file y BuildKit no la
+# guarda en la imagen. El id es el nombre del archivo (pluma_indice_url). Sin dst,
+# el archivo está en /run/secrets/pluma_indice_url solo mientras corre este RUN.
+# https://render.com/docs/docker-secrets
 COPY workflow/arquitectura/material/ /opt/pluma/
 COPY chat-ia/lib/curso.json /opt/pluma/curso.json
-ARG PLUMA_INDICE_URL=""
-RUN PLUMA_INDICE_URL="$PLUMA_INDICE_URL" python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
+RUN --mount=type=secret,id=pluma_indice_url,required=true \
+    PLUMA_INDICE_URL="$(cat /run/secrets/pluma_indice_url)" \
+    python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
  && chown -R node:node /opt/pluma /app
 
 ENV NODE_ENV=production \
