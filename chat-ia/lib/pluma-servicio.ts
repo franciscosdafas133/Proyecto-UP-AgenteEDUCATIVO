@@ -108,11 +108,35 @@ export async function asegurarServidor(): Promise<string> {
   return s.arrancando;
 }
 
+const PLAZO_SALUD_MS = 5_000;
+
+// Reinicia solo ante un fallo confirmado del proceso al que se conectó la petición: si ya
+// lo reemplazó otro, no se toca el nuevo; si aún responde /health (p. ej. estaba lento y
+// venció el plazo), sigue atendiendo a los demás.
+async function reiniciarSiCayo(hijo: ChildProcess | null, base: string): Promise<void> {
+  if (!hijo || s.hijo !== hijo || s.base !== base) return;
+  if (hijo.exitCode === null && hijo.signalCode === null) {
+    try {
+      const salud = await fetch(`${base}/health`, { signal: AbortSignal.timeout(PLAZO_SALUD_MS) });
+      await salud.body?.cancel();
+      if (salud.ok) return;
+    } catch {
+      // Sin respuesta: el proceso cayó o quedó colgado.
+    }
+  }
+  if (s.hijo !== hijo) return;
+  console.error("pluma servidor: reinicio");
+  hijo.kill();
+  s.hijo = null;
+  s.base = "";
+}
+
 export async function abrirFlujo(
   entrada: string,
   signal: AbortSignal,
 ): Promise<{ cuerpo: ReadableStream<Uint8Array>; fin: Promise<FinFlujo> }> {
   const url = await asegurarServidor();
+  const hijo = s.hijo;
   const control = new AbortController();
   const timer = setTimeout(() => control.abort(), plazoMs());
   const alAbortar = () => control.abort();
@@ -129,9 +153,9 @@ export async function abrirFlujo(
   } catch (err) {
     clearTimeout(timer);
     signal.removeEventListener("abort", alAbortar);
-    s.hijo?.kill();
-    s.hijo = null;
-    s.base = "";
+    // Si canceló el alumno, se corta solo esta petición: el proceso lo comparten
+    // todos los chats, la práctica, el quiz y la foto.
+    if (!signal.aborted) await reiniciarSiCayo(hijo, url);
     throw err;
   }
   if (!respuesta.ok || !respuesta.body) {
@@ -147,6 +171,8 @@ export async function abrirFlujo(
     resolver = ok;
     rechazar = mal;
   });
+  // Si la petición se cancela antes de leer el cuerpo nadie espera `fin`: su rechazo no debe quedar suelto.
+  fin.catch(() => {});
   const lector = respuesta.body.getReader();
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
