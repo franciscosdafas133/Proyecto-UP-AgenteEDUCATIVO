@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+import intencion
 import quiz
 import revision
 from correr_ppr import pagerank, unit
@@ -703,6 +704,51 @@ def generar_revision(sistema: str, usuario: str) -> str:
     return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
 
 
+def generar_intencion(sistema: str, usuario: str) -> str:
+    """Paso 2 de la cascada de intención: respuesta de pocas palabras y razonamiento mínimo."""
+    return generar("", sistema, usuario, json_mode=True, max_tokens=512, pensamiento="minimal")
+
+
+def embeber_intencion(textos: list[str]) -> list[list[float]]:
+    return embed_query(token(), textos, intencion.TAREA_EMBED)[1]
+
+
+_clasificador = ThreadPoolExecutor(max_workers=4)
+
+
+def lanzar_intencion(data: dict, messages: list[dict]):
+    """Arranca la intención del último mensaje (intencion.py) en paralelo con la búsqueda de pasajes.
+
+    PLUMA_INTENCION=0 la apaga: entonces deciden solo las reglas de pedagogia.py, como antes.
+    """
+    previas = data["prueba"].get("intenciones") if isinstance(data.get("prueba"), dict) else None
+    intencion.abrir(previas)
+    usuarios = mensajes_usuario(messages)
+    if os.environ.get("PLUMA_INTENCION", "1") == "0" or not usuarios or intencion.de(usuarios[-1]) is not None:
+        return None
+    previa = next((str(m.get("content") or "") for m in reversed(messages[:-1]) if m.get("role") != "user"), "")
+    futuro = _clasificador.submit(
+        intencion.clasificar, usuarios[-1], previa,
+        embed=embeber_intencion, generar_json=generar_intencion, modelo_embed=config.MODELO_EMBED,
+    )
+    return futuro, usuarios[-1]
+
+
+def resolver_intencion(tarea) -> None:
+    """Anota la intención antes de decidir la política y la revisión. Si falla, deciden las reglas."""
+    if tarea is None:
+        return
+    futuro, ultimo = tarea
+    try:
+        resultado = futuro.result(timeout=intencion.PLAZO_EMBED_S + intencion.PLAZO_MODELO_S + 1)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 — la intención nunca tumba la respuesta
+        sys.stderr.write(f"intencion: {type(exc).__name__}\n")
+        return
+    if resultado["intencion"]:
+        intencion.anotar(ultimo, resultado["intencion"], resultado["fuente"])
+    sys.stderr.write(f"intencion: {resultado['intencion']} ({resultado['fuente']}, margen {resultado['margen']})\n")
+
+
 def iniciar_revision(messages: list[dict], previo) -> dict | None:
     """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo."""
     usuarios = mensajes_usuario(messages)
@@ -712,7 +758,7 @@ def iniciar_revision(messages: list[dict], previo) -> dict | None:
     if texto is not None:
         if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
             return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
-        return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_hilo, usuarios, None, generar_revision)}
+        return {"tipo": "texto", "futuro": _revisor.submit(intencion.con_memoria(revision.revisar_hilo), usuarios, None, generar_revision)}
     ultimo = usuarios[-1]
     previa = next((str(m.get("content") or "") for m in reversed(messages[:-1]) if m.get("role") != "user"), "")
     if (
@@ -753,13 +799,18 @@ def nota_de_revision(rev: dict | None, usuarios: list[str], politica: str) -> st
 def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
     """Estado que se guarda en la sesión: el del quiz y, al lado, la revisión. Ninguno pisa al otro."""
     estado = quiz.estado_memoria()
-    if not rev or not rev.get("estado"):
+    intenciones = intencion.guardadas()
+    hay_revision = bool(rev and rev.get("estado"))
+    if not hay_revision and not intenciones:
         return estado
-    revisado = json.loads(json.dumps(rev["estado"]))
-    if politica == "explicar_solucion":
-        revision.marcar_mostrado(revisado, usuarios)
     base = dict(estado) if isinstance(estado, dict) else {}
-    base["revision"] = revisado
+    if hay_revision:
+        revisado = json.loads(json.dumps(rev["estado"]))
+        if politica == "explicar_solucion":
+            revision.marcar_mostrado(revisado, usuarios)
+        base["revision"] = revisado
+    if intenciones:
+        base["intenciones"] = intenciones
     return base
 
 
@@ -985,6 +1036,7 @@ def fluir(data: dict):
         yield from _fluir(data)
     finally:
         cerrar_peticion()
+        intencion.cerrar()
 
 
 def _fluir(data: dict):
@@ -994,9 +1046,12 @@ def _fluir(data: dict):
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
+    # La intención se calcula mientras se buscan los pasajes; la revisión la necesita, así que va después.
+    tarea_intencion = lanzar_intencion(data, messages)
+    pasajes = pasajes_del_hilo(messages)
+    resolver_intencion(tarea_intencion)
     previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
     tarea = iniciar_revision(messages, previo)
-    pasajes = pasajes_del_hilo(messages)
     rev = resolver_revision(tarea)
     prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
@@ -1056,9 +1111,12 @@ def main() -> None:
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
+    # La intención se calcula mientras se buscan los pasajes; la revisión la necesita, así que va después.
+    tarea_intencion = lanzar_intencion(data, messages)
+    pasajes = pasajes_del_hilo(messages)
+    resolver_intencion(tarea_intencion)
     previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
     tarea = iniciar_revision(messages, previo)
-    pasajes = pasajes_del_hilo(messages)
     rev = resolver_revision(tarea)
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
     prep = preparar(messages, pasajes, rev)
