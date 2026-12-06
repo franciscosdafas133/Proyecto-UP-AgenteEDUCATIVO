@@ -497,6 +497,10 @@ export type Database = {
         Args: { p_estado: Json; p_sesion: string; p_version?: number }
         Returns: undefined
       }
+      guardar_prueba_servidor: {
+        Args: { p_estado: Json; p_sesion: string; p_usuario: string; p_version?: number }
+        Returns: undefined
+      }
       hilo_docente: {
         Args: { p_sesion: string }
         Returns: {

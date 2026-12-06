@@ -4,6 +4,7 @@ const tomarCupo = vi.fn(() => true);
 const soltarCupo = vi.fn();
 const ejecutarPython = vi.fn();
 const createClient = vi.fn();
+const crearServicio = vi.fn();
 
 vi.mock("@/lib/pluma-proceso", () => ({
   tomarCupo: () => tomarCupo(),
@@ -17,7 +18,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 vi.mock("@/lib/supabase/servicio", () => ({
-  crearServicio: () => null,
+  crearServicio: () => crearServicio(),
 }));
 
 function cadena(alLeer: unknown, alEsperar: unknown = { data: [], error: null }) {
@@ -46,6 +47,7 @@ function cliente(opciones: {
   perfil?: Record<string, unknown> | null;
   reservado?: boolean;
   turnos?: unknown[];
+  prueba?: unknown;
 }) {
   return {
     auth: { getUser: async () => ({ data: { user: opciones.user ?? null } }) },
@@ -56,10 +58,10 @@ function cliente(opciones: {
       if (tabla === "turnos") return cadena(null, { data: opciones.turnos ?? [], error: null });
       return cadena({ data: null, error: null });
     },
-    rpc: async (nombre: string) => {
+    rpc: vi.fn(async (nombre: string) => {
       if (nombre === "reservar_uso") return { data: opciones.reservado ?? true, error: null };
-      return { data: null, error: null };
-    },
+      return { data: opciones.prueba ?? null, error: null };
+    }),
   };
 }
 
@@ -78,6 +80,8 @@ describe("POST /api/chat", () => {
     ejecutarPython.mockReset();
     ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "respuesta" }), stderr: "no copiar" });
     createClient.mockReset();
+    crearServicio.mockReset();
+    crearServicio.mockReturnValue(null);
   });
 
   it("rechaza content null antes de consultar Supabase", async () => {
@@ -115,6 +119,47 @@ describe("POST /api/chat", () => {
     expect(await res.text()).toMatch(/máximo/);
     expect(ejecutarPython).not.toHaveBeenCalled();
     expect(soltarCupo).toHaveBeenCalled();
+  });
+
+  it("lee con el usuario y solo guarda por el servidor el estado anonimizado y versionado", async () => {
+    const alumno = cliente({ user: { id: "u1" }, perfil: aviso, prueba: { estado: {}, version: 2 } });
+    const servicio = cliente({});
+    createClient.mockResolvedValue(alumno);
+    crearServicio.mockReturnValue(servicio);
+    ejecutarPython.mockResolvedValue({
+      code: 0,
+      stdout: JSON.stringify({ texto: "respuesta", prueba: { revision: { texto: "correo@example.com" } } }),
+    });
+    const sesion = "00000000-0000-4000-8000-000000000024";
+    const { POST } = await import("./route");
+    const res = await POST(new Request("https://pluma.local/api/chat", {
+      method: "POST",
+      body: JSON.stringify({ sesionId: sesion, messages: [{ role: "user", content: "hola" }] }),
+    }));
+    expect(await res.text()).toBe("respuesta");
+    expect(alumno.rpc.mock.calls.map(([nombre]) => nombre)).toEqual(["reservar_uso", "leer_prueba"]);
+    expect(servicio.rpc).toHaveBeenCalledExactlyOnceWith("guardar_prueba_servidor", {
+      p_sesion: sesion, p_usuario: "u1", p_estado: { revision: { texto: "[correo]" } }, p_version: 2,
+    });
+  });
+
+  it.each([
+    { prueba: { revision: {} }, hayServicio: false },
+    { prueba: ["estado inválido"], hayServicio: true },
+  ])("omite la escritura si no hay servicio o el estado es inválido ($hayServicio)", async ({ prueba, hayServicio }) => {
+    const alumno = cliente({ user: { id: "u1" }, perfil: aviso });
+    const servicio = cliente({});
+    createClient.mockResolvedValue(alumno);
+    if (hayServicio) crearServicio.mockReturnValue(servicio);
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "respuesta", prueba }) });
+    const { POST } = await import("./route");
+    const res = await POST(new Request("https://pluma.local/api/chat", {
+      method: "POST",
+      body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
+    }));
+    expect(await res.text()).toContain("No pude guardar el avance de la prueba.");
+    expect(alumno.rpc.mock.calls.map(([nombre]) => nombre)).toEqual(["reservar_uso", "leer_prueba"]);
+    expect(servicio.rpc).not.toHaveBeenCalled();
   });
 
   it("responde 429 si la instancia ya tiene dos procesos", async () => {
