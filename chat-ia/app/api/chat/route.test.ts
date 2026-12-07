@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NDJSON_CHAT } from "@/lib/flujo-chat";
 
 const tomarCupo = vi.fn(() => true);
 const soltarCupo = vi.fn();
 const ejecutarPython = vi.fn();
 const createClient = vi.fn();
+const usarServidor = vi.fn(() => false);
+const abrirFlujo = vi.fn();
 
 vi.mock("@/lib/pluma-proceso", () => ({
   tomarCupo: () => tomarCupo(),
@@ -18,6 +21,11 @@ vi.mock("@/lib/supabase/server", () => ({
 
 vi.mock("@/lib/supabase/servicio", () => ({
   crearServicio: () => null,
+}));
+
+vi.mock("@/lib/pluma-servicio", () => ({
+  usarServidor: () => usarServidor(),
+  abrirFlujo: (...args: unknown[]) => abrirFlujo(...args),
 }));
 
 function cadena(alLeer: unknown, alEsperar: unknown = { data: [], error: null }) {
@@ -47,6 +55,7 @@ function cliente(opciones: {
   reservado?: boolean;
   turnos?: unknown[];
   errorTurnos?: { code: string } | null;
+  errorRpc?: Record<string, { code: string }>;
 }) {
   return {
     auth: { getUser: async () => ({ data: { user: opciones.user ?? null } }) },
@@ -59,9 +68,75 @@ function cliente(opciones: {
     },
     rpc: async (nombre: string) => {
       if (nombre === "reservar_uso") return { data: opciones.reservado ?? true, error: null };
+      if (opciones.errorRpc?.[nombre]) return { data: null, error: opciones.errorRpc[nombre] };
       return { data: null, error: null };
     },
   };
+}
+
+function flujoDe(fin: Record<string, unknown>, mostrado = "") {
+  const encoder = new TextEncoder();
+  return {
+    cuerpo: new ReadableStream<Uint8Array>({
+      start(controller) {
+        if (mostrado) controller.enqueue(encoder.encode(mostrado));
+        controller.close();
+      },
+    }),
+    fin: Promise.resolve(fin),
+  };
+}
+
+function memoriaTurnos() {
+  const turnos: { id?: string; rol: string; texto_anonimizado?: string; pregunta_id?: string }[] = [];
+  const supabase = {
+    auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+    from: (tabla: string) => {
+      if (tabla === "perfiles") return cadena({ data: aviso, error: null });
+      if (tabla === "cursos") return cadena({ data: { id: "curso" }, error: null });
+      if (tabla === "sesiones") return cadena({ data: { id: "sesion" }, error: null });
+      if (tabla === "turnos") {
+        return {
+          select: () => ({
+            eq: () => ({
+              order: () => ({
+                order: () => ({
+                  limit: async () => ({ data: turnos.map((fila) => ({ ...fila })), error: null }),
+                }),
+              }),
+            }),
+          }),
+          insert: async (fila: { id?: string; rol: string; texto_anonimizado?: string; pregunta_id?: string }) => {
+            turnos.unshift({ ...fila });
+            return { error: null };
+          },
+        };
+      }
+      return cadena({ data: null, error: null });
+    },
+    rpc: async (nombre: string) => {
+      if (nombre === "reservar_uso") return { data: true, error: null };
+      return { data: null, error: null };
+    },
+  };
+  return { supabase, turnos };
+}
+
+async function postChat(cuerpo: unknown) {
+  const { POST } = await import("./route");
+  return POST(new Request("https://pluma.local/api/chat", {
+    method: "POST",
+    headers: { Accept: NDJSON_CHAT },
+    body: JSON.stringify(cuerpo),
+  }));
+}
+
+async function finDe(res: Response) {
+  const crudo = (await res.text()).trim();
+  const lineas = crudo
+    ? crudo.split("\n").map((linea) => JSON.parse(linea) as { tipo?: string; estado?: string; persistencia?: string })
+    : [];
+  return { crudo, fin: lineas.at(-1) };
 }
 
 const aviso = {
@@ -79,6 +154,9 @@ describe("POST /api/chat", () => {
     ejecutarPython.mockReset();
     ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "respuesta" }), stderr: "no copiar" });
     createClient.mockReset();
+    usarServidor.mockReset();
+    usarServidor.mockReturnValue(false);
+    abrirFlujo.mockReset();
   });
 
   it("rechaza content null antes de consultar Supabase", async () => {
@@ -248,5 +326,95 @@ describe("POST /api/chat", () => {
     expect(segunda.status).toBe(200);
     expect(preguntas).toBe(1);
     expect(turnos.filter((turno) => turno.rol === "user")).toHaveLength(1);
+  });
+
+  it("un corte con texto queda guardado incompleto y el reintento no duplica la pregunta", async () => {
+    const pregunta = "¿Qué es la tilde diacrítica?";
+    const texto = "La tilde diacrítica distingue palabras.\n\n(Se me cortó la respuesta. Escribe «sigue» y la completo.)";
+    const completa = "Respuesta completa.";
+    const sesion = "33333333-3333-4333-8333-333333333333";
+    const solicitud = "44444444-4444-4444-8444-444444444444";
+    const sigueId = "55555555-5555-4555-8555-555555555555";
+    const { supabase, turnos } = memoriaTurnos();
+    usarServidor.mockReturnValue(true);
+    abrirFlujo
+      .mockResolvedValueOnce(flujoDe({ tipo: "fin", estado: "cortado", texto }, texto))
+      .mockResolvedValueOnce(flujoDe({ tipo: "fin", estado: "ok", texto: completa }, completa))
+      .mockResolvedValueOnce(flujoDe({ tipo: "fin", estado: "ok", texto: "Sigo el tramo." }, "Sigo el tramo."));
+    createClient.mockResolvedValue(supabase);
+    const cuerpo = {
+      messages: [{ role: "user", content: pregunta }],
+      sesionId: sesion,
+      solicitudId: solicitud,
+    };
+
+    const primera = await finDe(await postChat(cuerpo));
+    expect(primera.fin).toEqual({ tipo: "fin", estado: "cortado" });
+    expect(turnos.filter((turno) => turno.rol === "assistant").map((turno) => turno.texto_anonimizado)).toEqual([texto]);
+    expect(turnos.find((turno) => turno.rol === "assistant")?.pregunta_id).toBe(solicitud);
+
+    const reintento = await finDe(await postChat(cuerpo));
+    expect(reintento.fin).toEqual({ tipo: "fin", estado: "ok", persistencia: "guardada" });
+    expect(turnos.filter((turno) => turno.rol === "user")).toHaveLength(1);
+    expect(turnos.find((turno) => turno.rol === "user")).toMatchObject({
+      id: solicitud,
+      texto_anonimizado: pregunta,
+    });
+
+    await postChat({
+      messages: [{ role: "user", content: "sigue" }],
+      sesionId: sesion,
+      solicitudId: sigueId,
+    });
+    const enviado = JSON.parse(String(abrirFlujo.mock.calls[2][0])) as { messages: { role: string; content: string }[] };
+    expect(enviado.messages).toEqual([
+      { role: "user", content: pregunta },
+      { role: "assistant", content: texto },
+      { role: "assistant", content: completa },
+      { role: "user", content: "sigue" },
+    ]);
+  });
+
+  it("un corte sin texto y un error no guardan la respuesta", async () => {
+    const { supabase, turnos } = memoriaTurnos();
+    usarServidor.mockReturnValue(true);
+    abrirFlujo
+      .mockResolvedValueOnce(flujoDe({ tipo: "fin", estado: "cortado" }))
+      .mockResolvedValueOnce(flujoDe({ tipo: "fin", estado: "cortado", texto: "   " }))
+      .mockResolvedValueOnce(flujoDe({ tipo: "fin", estado: "error", texto: "no guardar" }));
+    createClient.mockResolvedValue(supabase);
+    const sesion = "66666666-6666-4666-8666-666666666666";
+    const pedir = (solicitud: string, content: string) => postChat({
+      messages: [{ role: "user", content }],
+      sesionId: sesion,
+      solicitudId: solicitud,
+    });
+
+    expect((await finDe(await pedir("77777777-7777-4777-8777-777777777777", "primero"))).fin)
+      .toEqual({ tipo: "fin", estado: "cortado" });
+    expect((await finDe(await pedir("88888888-8888-4888-8888-888888888888", "segundo"))).fin)
+      .toEqual({ tipo: "fin", estado: "cortado" });
+    expect((await finDe(await pedir("99999999-9999-4999-8999-999999999999", "tercero"))).fin)
+      .toEqual({ tipo: "fin", estado: "error" });
+    expect(turnos.filter((turno) => turno.rol === "assistant")).toEqual([]);
+  });
+
+  it("si guardar_prueba falla, el turno ya escrito no se marca como historial fallido", async () => {
+    createClient.mockResolvedValue(cliente({
+      user: { id: "u1" },
+      perfil: aviso,
+      errorRpc: { guardar_prueba: { code: "40001" } },
+    }));
+    ejecutarPython.mockResolvedValue({
+      code: 0,
+      stdout: JSON.stringify({ texto: "respuesta", prueba: { revision: 1 } }),
+      stderr: "",
+    });
+    const { crudo, fin } = await finDe(await postChat({
+      messages: [{ role: "user", content: "hola" }],
+    }));
+    expect(fin).toEqual({ tipo: "fin", estado: "ok", persistencia: "guardada" });
+    expect(crudo).toContain("No pude guardar el avance de la prueba.");
+    expect(crudo).not.toContain("No se pudo guardar la respuesta en el historial.");
   });
 });

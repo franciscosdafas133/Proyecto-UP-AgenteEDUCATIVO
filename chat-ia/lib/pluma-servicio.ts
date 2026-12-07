@@ -12,7 +12,15 @@ export type FinFlujo = {
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
-} | { tipo: "fin"; estado: "error" | "cortado" };
+} | {
+  tipo: "fin";
+  estado: "cortado";
+  texto?: string;
+  pasajes?: { page: number; title: string }[];
+  latencia_ms?: number;
+  prueba?: unknown;
+  politica?: string;
+} | { tipo: "fin"; estado: "error" };
 
 type EventoFlujo =
   | { tipo: "trozo" | "reemplazo"; texto: string }

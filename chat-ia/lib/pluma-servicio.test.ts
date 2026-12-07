@@ -35,6 +35,17 @@ describe("flujo NDJSON", () => {
     expect(leerEvento("  ")).toBeNull();
   });
 
+  it("un corte con texto conserva ese texto y no lo marca ok", async () => {
+    const texto = "La tilde diacrítica distingue palabras.\n\n(Se me cortó la respuesta. Escribe «sigue» y la completo.)";
+    const { cuerpo, fin } = flujoDe([
+      '{"tipo":"trozo","texto":"La tilde diacrítica distingue palabras."}',
+      JSON.stringify({ tipo: "fin", estado: "cortado", texto }),
+    ]);
+    expect(await drenar(cuerpo)).toBe("La tilde diacrítica distingue palabras.");
+    expect(await fin).toMatchObject({ tipo: "fin", estado: "cortado", texto });
+    expect((await fin).estado).not.toBe("ok");
+  });
+
   it("un EOF sin finishReason queda cortado y no ok", async () => {
     const { cuerpo, fin } = flujoDe(['{"tipo":"trozo","texto":"hola"}']);
     expect(await drenar(cuerpo)).toBe("hola");

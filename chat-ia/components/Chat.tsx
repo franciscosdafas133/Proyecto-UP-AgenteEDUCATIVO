@@ -322,7 +322,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const reintentar = () => {
-    if (!active) return;
+    if (!active || streamingId || abortRef.current) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
     if (msgs.length) streamReply(active.id, msgs, active.sesionId, false);

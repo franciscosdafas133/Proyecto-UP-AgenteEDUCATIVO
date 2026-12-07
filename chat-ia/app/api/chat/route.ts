@@ -193,7 +193,8 @@ export async function POST(req: Request) {
         if (guardada.error) {
           console.error("chat guardar_prueba", guardada.error.code);
           respuesta.texto = `${respuesta.texto ?? ""}\n\nNo pude guardar el avance de la prueba.`;
-          return "fallida";
+          // El turno ya está en la sesión. Marcarlo fallido haría que Reintentar genere otra respuesta.
+          return "guardada";
         }
       }
       return "guardada";
@@ -278,6 +279,16 @@ async function responderServidor(
     const data = await flujo.fin;
     if (signal.aborted) return { tipo: "fin", estado: "cortado" };
     if (falloLectura) return { tipo: "fin", estado: "error" };
+    if (data.estado === "cortado") {
+      // El tramo ya se mostró. Si hay texto, queda en la sesión para que «sigue» lo encuentre.
+      // El terminal sigue en cortado: la burbuja no queda como respuesta completa.
+      if (typeof data.texto === "string" && data.texto.trim()) {
+        await guardarSeguro(guardar, data);
+        const extra = data.texto.slice(recibido.length);
+        if (extra) mostrar(extra);
+      }
+      return { tipo: "fin", estado: "cortado" };
+    }
     if (data.estado !== "ok") return { tipo: "fin", estado: data.estado };
     if (!data.texto.trim()) return { tipo: "fin", estado: "error" };
     const persistencia = await guardarSeguro(guardar, data);
