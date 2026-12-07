@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agrupar, armarPanel, consultas, ejemplosPorTema, esConsulta, filtrarConsultas, practicas, type FilaPrueba, type FilaTurno } from "./panel";
+import { agrupar, armarPanel, consultas, controlesRevision, ejemplosPorTema, esConsulta, filtrarConsultas, historialRevisado, practicas, rotuloRevisionIA, type FilaPrueba, type FilaTurno } from "./panel";
 import { temaDePaginas, temaDeTexto } from "./temas";
 
 const AHORA = new Date("2026-12-03T15:00:00Z");
@@ -155,6 +155,66 @@ describe("armarPanel", () => {
     const panel = armarPanel(turnos, pruebas, { ahora: AHORA, incluirDemo: true });
     expect(panel.resumen.preguntas).toBe(4);
   });
+
+  it("no cuenta una prueba de enero en el resumen de 120 días", () => {
+    const enero = prueba("s9", "zoe", { tema: "tildes", preguntas: [item("A", "B")], indice: 1, aciertos: 0 });
+    enero.actualizado = "2026-01-15T10:00:00Z";
+    const panel = armarPanel(turnos, [...pruebas, enero], { ahora: AHORA, ventanaDias: 120 });
+    expect(panel.resumen.respuestas).toBe(6);
+    expect(panel.resumen.alumnos).toBe(3);
+    expect(panel.historico.respuestas).toBe(0);
+    expect(panel.alumnos.map((fila) => fila.alumno)).not.toContain("zoe");
+  });
+
+  it("no suma un alumno por una prueba sin respuestas", () => {
+    const vacia = prueba("s9", "zoe", { tema: "tildes", preguntas: [item("A")], indice: 0, aciertos: 0 });
+    const panel = armarPanel([], [vacia], { ahora: AHORA, ventanaDias: 120 });
+    expect(panel.resumen.alumnos).toBe(0);
+    expect(panel.resumen.respuestas).toBe(0);
+  });
+
+  it("cuenta como activo a quien solo practicó en los últimos 7 días", () => {
+    const solo = prueba("s1", "ana", { tema: "tildes", preguntas: [item("A", "A")], indice: 1, aciertos: 1 });
+    const panel = armarPanel([], [solo], { ahora: AHORA, ventanaDias: 120 });
+    expect(panel.resumen).toMatchObject({ alumnos: 1, alumnosSemana: 1, preguntas: 0, respuestas: 1 });
+  });
+
+  it("deja en una serie aparte la práctica anterior sin fecha", () => {
+    const fila = prueba("s1", "ana", {
+      tema: "tildes",
+      preguntas: [item("A", "A")],
+      indice: 1,
+      aciertos: 1,
+      anteriores: [{ tema: "verbos", preguntas: [item("A", "B"), item("B", "B")], indice: 2, aciertos: 1 }],
+    });
+    const panel = armarPanel([], [fila], { ahora: AHORA, ventanaDias: 120 });
+    expect(panel.resumen.respuestas).toBe(1);
+    expect(panel.historico).toMatchObject({ respuestas: 2, aciertos: 1, alumnos: 1 });
+  });
+
+  it("no se cae si preguntas trae null y cuenta la fila incompatible", () => {
+    const fila = prueba("s1", "ana", { tema: "tildes", preguntas: [null], indice: 1, aciertos: 0 });
+    const panel = armarPanel([], [fila], { ahora: AHORA, ventanaDias: 120 });
+    expect(panel.incompatibles).toBe(1);
+    expect(panel.resumen.respuestas).toBe(0);
+    expect(panel.resumen.alumnos).toBe(0);
+  });
+
+  it("la tendencia del lunes no compara contra la semana anterior entera", () => {
+    const lunes = new Date("2026-12-07T18:00:00Z");
+    const muestra = [
+      turno("s1", "ana", "user", "¿Cuándo lleva tilde «más»?", "2026-12-07T15:00:00Z"),
+      turno("s1", "ana", "assistant", "…", "2026-12-07T15:00:05Z", [14]),
+      turno("s2", "beto", "user", "¿Cuándo lleva tilde «más» el lunes pasado?", "2026-11-30T15:00:00Z"),
+      turno("s2", "beto", "assistant", "…", "2026-11-30T15:00:05Z", [14]),
+      turno("s3", "caro", "user", "¿Cuándo lleva tilde «más» el sábado?", "2026-12-05T15:00:00Z"),
+      turno("s3", "caro", "assistant", "…", "2026-12-05T15:00:05Z", [14]),
+    ];
+    const panel = armarPanel(muestra, [], { ahora: lunes, ventanaDias: 120 });
+    expect(panel.tendencia.find((fila) => fila.id === "acentuacion")).toBeUndefined();
+    expect(panel.tendencia.some((fila) => fila.delta < 0)).toBe(false);
+    expect(panel.tendenciaPeriodo).toMatch(/semana anterior completa/);
+  });
 });
 
 describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por significado", () => {
@@ -190,6 +250,17 @@ describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por signific
     expect(acciones.some((a) => a.ancla === "errores-ia")).toBe(true);
   });
 
+  it("conserva el descarte en el historial, con numerador y denominador", () => {
+    const { erroresIA } = armarPanel(turnos, [], { ahora: AHORA });
+    const historial = historialRevisado(erroresIA);
+    expect(historial.map((consulta) => consulta.turnoId)).toEqual(["t4", "t1"]);
+    expect(historial[0].validado).toBe(false);
+    expect(controlesRevision(historial[0].validado).deshacer).toBe(true);
+    expect(rotuloRevisionIA(erroresIA.confirmados, erroresIA.revisados)).toBe(
+      "Confirmados entre los casos revisados: 1 de 2 (50 %).",
+    );
+  });
+
   it("agrupa por significado cuando hay vectores, aunque no compartan palabras", () => {
     const base = { creado: "2026-12-01T10:00:00Z", sinSoporte: false, tema: temaDeTexto("tilde")! };
     const grupos = agrupar([
@@ -199,6 +270,33 @@ describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por signific
     ]);
     expect(grupos[0]).toMatchObject({ veces: 2, alumnos: 2 });
     expect(grupos).toHaveLength(2);
+  });
+
+  it("elige un tema estable cuando el grupo cruza temas", () => {
+    const tilde = temaDeTexto("tilde")!;
+    const coma = temaDeTexto("la coma")!;
+    const base = { creado: "2026-12-01T10:00:00Z", sinSoporte: false, vector: [1, 0, 0] };
+    const deTilde = { ...base, tema: tilde, texto: "pregunta larga sobre tildes diacríticas" };
+    const deComa = { ...base, tema: coma, texto: "coma" };
+    const ida = agrupar([
+      { ...deTilde, sesionId: "s1", alumno: "ana" },
+      { ...deComa, sesionId: "s2", alumno: "beto" },
+    ]);
+    const vuelta = agrupar([
+      { ...deComa, sesionId: "s2", alumno: "beto" },
+      { ...deTilde, sesionId: "s1", alumno: "ana" },
+    ]);
+    expect(ida).toHaveLength(1);
+    expect(ida[0].tema.id).toBe(vuelta[0].tema.id);
+    expect(ida[0].temas.map((tema) => tema.id)).toEqual(["acentuacion", "coma"]);
+    expect(vuelta[0].temas.map((tema) => tema.id)).toEqual(["acentuacion", "coma"]);
+    const mayoria = agrupar([
+      { ...deComa, sesionId: "s2", alumno: "beto" },
+      { ...deTilde, sesionId: "s1", alumno: "ana" },
+      { ...deTilde, sesionId: "s3", alumno: "caro", texto: "otra pregunta de tildes bastante larga" },
+    ]);
+    expect(mayoria[0].tema.id).toBe("acentuacion");
+    expect(mayoria[0].temas.map((tema) => tema.id)).toEqual(["acentuacion", "coma"]);
   });
 });
 

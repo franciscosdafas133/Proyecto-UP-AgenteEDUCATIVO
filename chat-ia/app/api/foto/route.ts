@@ -77,7 +77,15 @@ export async function POST(req: Request) {
         de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,
       }).select("id").single();
       if (error || !foto) return json({ error: "No pude registrar la carga." }, 502);
-      const motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.toString("base64") }, req.signal, 90_000));
+      let motor: z.infer<typeof lectura>;
+      try {
+        motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.toString("base64") }, req.signal, 90_000));
+      } catch (fallo) {
+        if (!req.signal.aborted) {
+          await servicio.from("foto_metricas").update({ estado: "fallo_lectura" }).eq("id", foto.id).eq("estado", "pendiente");
+        }
+        throw fallo;
+      }
       if (!motor.legible) {
         await servicio.from("foto_metricas").update({ estado: "ilegible" }).eq("id", foto.id);
         return json({ legible: false });

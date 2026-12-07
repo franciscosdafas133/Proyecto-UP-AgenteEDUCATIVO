@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Panel } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
 import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
-import { armarPractica, type FilaEvento } from "@/lib/practica-panel";
-import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError, type FilaPrueba, type FilaTurno } from "@/lib/panel";
+import { leerActivosQuiz, leerFotos, leerHilo, leerPracticas, leerPruebasDocente, leerQuiz, leerTurnos } from "@/lib/leer-sala";
+import { alumnosRecientes, anuncioLectura, DIAS_ACTIVOS, DIAS_FOTO, DIAS_PANEL, mensajeModulo, notaDemo } from "@/lib/metricas-panel";
+import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError } from "@/lib/panel";
+import { armarPractica } from "@/lib/practica-panel";
 import { createClient } from "@/lib/supabase/server";
 import { temaPorId } from "@/lib/temas";
-
-type Turno = {
-  rol: string;
-  texto: string | null;
-  creado: string;
-};
 
 type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string; senal?: string; error?: string };
 
@@ -23,8 +20,6 @@ const SENALES = [
   { id: "pulgar", nombre: "Pulgar abajo" },
   { id: "respaldo", nombre: "Sin respaldo en el manual" },
 ] as const;
-
-const DIAS = 120;
 
 function enlace(base: Parametros, cambios: Parametros) {
   const todo = { ...base, ...cambios };
@@ -79,7 +74,7 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         <Link
           href={enlace({ ...parametros }, { demo: conDemo ? undefined : "1" })}
           className="text-xs text-[#44608f] hover:text-[#0061ff]"
-          title="Las cuentas demo son las de prueba del equipo"
+          title="Las cuentas demo son las de prueba del equipo. Cada tarjeta dice si pudo aplicar este interruptor."
         >
           {conDemo ? "☑" : "☐"} Incluir cuentas demo en las métricas
         </Link>
@@ -103,69 +98,142 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
   );
 }
 
-async function leerDatos() {
-  const supabase = await createClient();
-  const [turnos, pruebas, practicas] = await Promise.all([
-    supabase.rpc("turnos_docente", { p_dias: DIAS }),
-    supabase.rpc("pruebas_docente"),
-    supabase.rpc("practicas_docente", { p_dias: DIAS }),
+function Cargando({ nombre }: { nombre: string }) {
+  return (
+    <section className="mx-auto max-w-6xl px-8 py-4" aria-busy="true">
+      <p className="rounded-3xl border border-[#d4e1f7] bg-white px-6 py-8 text-sm text-[#44608f]">Cargando {nombre}…</p>
+    </section>
+  );
+}
+
+function TarjetaError({ titulo, nombre }: { titulo: string; nombre: string }) {
+  return (
+    <section className="scroll-mt-6 rounded-3xl border border-[#fdba74] bg-[#fff7ed] p-6" role="alert">
+      <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#9a3412]">{titulo}</h2>
+      <p className="mt-2 text-sm leading-6 text-[#9a3412]">{mensajeModulo(nombre, true, 0, "").texto}</p>
+    </section>
+  );
+}
+
+async function BloqueResumen({ conDemo }: { conDemo: boolean }) {
+  const ahora = new Date();
+  const [turnos, pruebas, practicas, activos] = await Promise.all([
+    leerTurnos(),
+    leerPruebasDocente(),
+    leerPracticas(),
+    leerActivosQuiz(conDemo),
   ]);
-  if (turnos.error) console.error("docente turnos", turnos.error.code);
-  if (pruebas.error) console.error("docente pruebas", pruebas.error.code);
-  // Sin la migración de la práctica, el resto del panel sigue funcionando.
-  if (practicas.error) console.error("docente practicas", practicas.error.code);
-  return {
-    error: Boolean(turnos.error || pruebas.error),
-    turnos: (turnos.data ?? []) as FilaTurno[],
-    pruebas: (pruebas.data ?? []) as FilaPrueba[],
-    practicas: practicas.error ? null : ((practicas.data ?? []) as FilaEvento[]),
-  };
+  if (turnos.error || pruebas.error) {
+    const cual = turnos.error && pruebas.error
+      ? "las preguntas y las prácticas"
+      : turnos.error ? "las preguntas" : "las prácticas de opción múltiple";
+    return (
+      <div className="mx-auto max-w-6xl px-8 py-4">
+        <TarjetaError titulo="Resumen" nombre={cual} />
+      </div>
+    );
+  }
+  const extra = new Set<string>(activos.ok ? activos.alumnos : []);
+  if (!practicas.error) {
+    for (const nombre of alumnosRecientes(practicas.filas, conDemo, ahora.getTime())) extra.add(nombre);
+  }
+  const datos = armarPanel(turnos.filas, pruebas.filas, {
+    incluirDemo: conDemo,
+    ahora,
+    ventanaDias: DIAS_PANEL,
+    activosExtra: [...extra],
+    incluyeQuiz: activos.ok,
+    avisoActivos: practicas.error ? "La práctica paso a paso no entró: falló su lectura" : undefined,
+  });
+  return (
+    <>
+      <div className="mx-auto max-w-6xl space-y-1 px-8 pt-4 text-xs leading-5 text-[#44608f]">
+        <p>{anuncioLectura("Turnos", turnos.filas.length, turnos.completo, DIAS_PANEL)}</p>
+        <p>{anuncioLectura("Prácticas de opción múltiple", pruebas.filas.length, pruebas.completo, DIAS_PANEL)}</p>
+      </div>
+      <Panel datos={datos} />
+    </>
+  );
+}
+
+async function BloquePractica({ conDemo }: { conDemo: boolean }) {
+  const practicas = await leerPracticas();
+  return (
+    <div className="mx-auto max-w-6xl px-8 pb-4">
+      {practicas.error ? <TarjetaError titulo="Práctica paso a paso" nombre="la práctica paso a paso" /> : (
+        <>
+          <p className="mb-3 text-xs text-[#44608f]">{anuncioLectura("Práctica paso a paso", practicas.filas.length, practicas.completo, DIAS_PANEL)}</p>
+          <PanelPractica
+            datos={armarPractica(practicas.filas, { incluirDemo: conDemo })}
+            nota={notaDemo(conDemo, true, DIAS_PANEL, "Esta tarjeta")}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+async function BloqueQuiz({ conDemo }: { conDemo: boolean }) {
+  const quiz = await leerQuiz(conDemo);
+  return (
+    <div className="mx-auto max-w-6xl px-8 pb-4">
+      <PanelQuizzes
+        error={quiz.error}
+        filas={quiz.filas}
+        detalle={quiz.detalle}
+        nota={notaDemo(conDemo, quiz.demoAplicado, DIAS_PANEL, "Quizzes")}
+      />
+    </div>
+  );
+}
+
+async function BloqueFotos({ conDemo }: { conDemo: boolean }) {
+  const fotos = await leerFotos(conDemo);
+  return (
+    <div className="mx-auto max-w-6xl px-8 pb-8">
+      <PanelFotos
+        error={fotos.error}
+        errorDetalle={fotos.errorDetalle}
+        filas={fotos.filas}
+        errores={fotos.errores}
+        nota={notaDemo(conDemo, fotos.demoAplicado, DIAS_FOTO, "Fotos")}
+      />
+    </div>
+  );
 }
 
 async function VistaPanel({ conDemo }: { conDemo: boolean }) {
-  const supabase = await createClient();
-  const [{ error, turnos, pruebas, practicas }, quizzes, fotos, erroresFoto] = await Promise.all([
-    leerDatos(),
-    supabase.rpc("quiz_practico_docente", { p_dias: DIAS }),
-    supabase.rpc("fotos_docente"),
-    supabase.rpc("foto_errores_docente", { p_dias: 7 }),
-  ]);
-  if (error) {
-    return (
-      <main className="flex flex-1 items-center justify-center p-8">
-        <p className="max-w-md text-center text-sm leading-6 text-[#44608f]">
-          No se pudieron leer las métricas. Si es la primera vez, falta aplicar la migración
-          <code className="mx-1 rounded bg-white px-1">20261203100000_panel_docente.sql</code>
-          en Supabase.
-        </p>
-      </main>
-    );
-  }
-  const datos = armarPanel(turnos, pruebas, { incluirDemo: conDemo });
   return (
     <main className="scroll-thin flex-1 overflow-y-auto">
-      <p className="mx-auto max-w-6xl px-8 pt-6 text-sm text-[#44608f]">
-        Últimos {DIAS} días{conDemo ? ", con las cuentas demo" : ", sin las cuentas demo"}. Los datos se actualizan al recargar la página.
+      <p className="mx-auto max-w-6xl px-8 pt-6 text-sm leading-6 text-[#44608f]">
+        Preguntas, prácticas con fecha y quizzes: últimos {DIAS_PANEL} días.
+        Las prácticas sin fecha van en una serie aparte.
+        Activos: últimos {DIAS_ACTIVOS} días.
+        Fotos: últimos {DIAS_FOTO} días.
+        {conDemo ? " Con cuentas demo, cuando la tarjeta puede aplicarlas." : " Sin cuentas demo."}
+        {" "}Una prueba sin respuestas no cuenta como alumno. Los datos se actualizan al recargar.
       </p>
-      <Panel datos={datos} />
-      {practicas && (
-        <div className="mx-auto max-w-6xl px-8 pb-8">
-          <PanelPractica datos={armarPractica(practicas, { incluirDemo: conDemo })} />
-        </div>
-      )}
-      <div className="mx-auto grid max-w-6xl gap-5 px-8 pb-8">
-        {quizzes.data && <PanelQuizzes filas={quizzes.data} />}
-        {fotos.data && erroresFoto.data && <PanelFotos filas={fotos.data} errores={erroresFoto.data} />}
-      </div>
+      <Suspense fallback={<Cargando nombre="el resumen" />}>
+        <BloqueResumen conDemo={conDemo} />
+      </Suspense>
+      <Suspense fallback={<Cargando nombre="la práctica paso a paso" />}>
+        <BloquePractica conDemo={conDemo} />
+      </Suspense>
+      <Suspense fallback={<Cargando nombre="los quizzes" />}>
+        <BloqueQuiz conDemo={conDemo} />
+      </Suspense>
+      <Suspense fallback={<Cargando nombre="las fotos" />}>
+        <BloqueFotos conDemo={conDemo} />
+      </Suspense>
     </main>
   );
 }
 
 async function VistaConversaciones({ parametros, persistentes }: { parametros: Parametros; persistentes: Parametros }) {
-  const supabase = await createClient();
-  const { turnos } = await leerDatos();
+  const lectura = await leerTurnos();
   const conDemo = persistentes.demo === "1";
-  const lista = consultas(conDemo ? turnos : turnos.filter((fila) => !fila.de_demo));
+  const turnos = conDemo ? lectura.filas : lectura.filas.filter((fila) => !fila.de_demo);
+  const lista = consultas(turnos);
   const tema = temaPorId(parametros.tema);
   const senal = SENALES.find((item) => item.id === parametros.senal)?.id;
   const tipoError = parametros.error;
@@ -178,10 +246,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
   const elegidaId = parametros.sesion ?? ejemplos[0]?.ejemplos[0]?.sesionId ?? null;
   const elegida = ejemplos.flatMap((grupo) => grupo.ejemplos).find((item) => item.sesionId === elegidaId)
     ?? (elegidaId ? { sesionId: elegidaId, alumno: "Conversación", texto: "" } : null);
-  const { data: hiloRaw } = elegida
-    ? await supabase.rpc("hilo_docente", { p_sesion: elegida.sesionId })
-    : { data: [] };
-  const hilo = (hiloRaw ?? []) as Turno[];
+  const hilo = elegida ? await leerHilo(elegida.sesionId) : { error: false, turnos: [] };
   const base: Parametros = { ...persistentes, vista: "conversaciones", tema: tema?.id, senal, error: tipoError };
   const hayFiltro = Boolean(tema || senal || tipoError);
 
@@ -192,6 +257,9 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
           <p className="text-sm leading-5 text-[#44608f]">
             Por tema, hasta 3 preguntas típicas ya agrupadas. No es la lista completa de hilos.
           </p>
+          {!lectura.error && (
+            <p className="mt-2 text-xs leading-5 text-[#44608f]">{anuncioLectura("Turnos", lectura.filas.length, lectura.completo, DIAS_PANEL)}</p>
+          )}
           {temas.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {temas.map((item) => {
@@ -266,13 +334,22 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
                       <span className={`mt-2 line-clamp-3 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#00286b]"}`}>
                         {ejemplo.texto}
                       </span>
+                      {ejemplo.temas.length > 1 && (
+                        <span className={`mt-1 block text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
+                          Abarca {ejemplo.temas.map((item) => item.nombre).join(", ")}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
               </div>
             </div>
           ))}
-          {ejemplos.length === 0 && <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">Ningún caso coincide con estos filtros.</p>}
+          {lectura.error ? (
+            <p role="alert" className="px-2 py-8 text-sm leading-6 text-[#9a3412]">{mensajeModulo("las conversaciones", true, 0, "").texto}</p>
+          ) : ejemplos.length === 0 ? (
+            <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">Ningún caso coincide con estos filtros.</p>
+          ) : null}
         </nav>
       </aside>
 
@@ -286,7 +363,9 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
           </div>
         </header>
         <div className="scroll-thin flex-1 space-y-4 overflow-y-auto px-8 py-8">
-          {hilo.map((turno, indice) => {
+          {hilo.error ? (
+            <p role="alert" className="text-sm leading-6 text-[#9a3412]">No se pudo leer esta conversación. No significa que no tenga turnos.</p>
+          ) : hilo.turnos.map((turno, indice) => {
             const deAlumno = turno.rol === "user";
             return (
               <article key={`${turno.creado}-${indice}`} className={`flex ${deAlumno ? "justify-start" : "justify-end"}`}>
@@ -305,7 +384,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
               </article>
             );
           })}
-          {elegida && hilo.length === 0 && <p className="text-sm text-[#44608f]">Esta conversación no tiene turnos visibles.</p>}
+          {!hilo.error && elegida && hilo.turnos.length === 0 && <p className="text-sm text-[#44608f]">Esta conversación no tiene turnos visibles.</p>}
         </div>
         <footer className="border-t border-[#d4e1f7] px-8 py-3 text-xs text-[#44608f]">Vista del docente. No se puede escribir desde aquí.</footer>
       </main>

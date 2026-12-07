@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Revisar as RevisarCliente } from "@/components/docente/Revisar";
-import type { Consulta, Panel as Datos, PuntoTema } from "@/lib/panel";
+import { historialRevisado, rotuloRevisionIA, type Consulta, type Panel as Datos, type PuntoTema } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
 const AZUL = "#0061ff";
@@ -70,10 +70,12 @@ function Tendencia({
   semanas,
   maximo,
   tendencia,
+  periodo,
 }: {
   semanas: Datos["semanas"];
   maximo: number;
   tendencia: Datos["tendencia"];
+  periodo: string;
 }) {
   const serie = serieDeTemas(semanas);
   const suben = tendencia.filter((fila) => fila.delta > 0);
@@ -120,28 +122,29 @@ function Tendencia({
           Otros
         </li>
       </ul>
+      <p className="mt-4 text-sm leading-6 text-[#44608f]">{periodo}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Sube esta semana</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Sube en este tramo</p>
           {suben.length === 0 ? <p className="mt-1 text-sm text-[#44608f]">Ningún tema sube.</p> : (
             <ul className="mt-1 space-y-1 text-sm">
               {suben.map((fila) => (
                 <li key={fila.id} className="flex justify-between gap-3">
                   <span>{fila.nombre}</span>
-                  <span className="tabular-nums text-[#b45309]">+{fila.delta}</span>
+                  <span className="tabular-nums text-[#b45309]" title={`${fila.antes} en el tramo anterior, ${fila.ahora} en este`}>+{fila.delta}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Baja esta semana</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#44608f]">Baja en este tramo</p>
           {bajan.length === 0 ? <p className="mt-1 text-sm text-[#44608f]">Ningún tema baja.</p> : (
             <ul className="mt-1 space-y-1 text-sm">
               {bajan.map((fila) => (
                 <li key={fila.id} className="flex justify-between gap-3">
                   <span>{fila.nombre}</span>
-                  <span className="tabular-nums text-[#0061ff]">{fila.delta}</span>
+                  <span className="tabular-nums text-[#0061ff]" title={`${fila.antes} en el tramo anterior, ${fila.ahora} en este`}>{fila.delta}</span>
                 </li>
               ))}
             </ul>
@@ -238,7 +241,8 @@ function Reparto({ semanas }: { semanas: Datos["semanas"] }) {
 }
 
 export function Panel({ datos }: { datos: Datos }) {
-  const { resumen, temas, frecuentes, vacios, semanas, tendencia, alumnos, ayuda, valoraciones, erroresIA, acciones } = datos;
+  const { resumen, temas, frecuentes, vacios, semanas, tendencia, tendenciaPeriodo, alumnos, ayuda, valoraciones, erroresIA, acciones, historico, incompatibles } = datos;
+  const historial = historialRevisado(erroresIA);
   const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
   const guiadas = ayuda.pistas + ayuda.soluciones;
   const maxPreguntas = Math.max(1, ...temas.map((t) => t.preguntas));
@@ -271,15 +275,31 @@ export function Panel({ datos }: { datos: Datos }) {
       </section>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Tile valor={String(resumen.alumnos)} etiqueta="Alumnos" detalle={`${resumen.alumnosSemana} activos en los últimos 7 días`} />
+        <Tile valor={String(resumen.alumnos)} etiqueta="Alumnos" detalle={`${resumen.alumnosSemana} ${resumen.notaActivos}`} />
         <Tile
           valor={String(resumen.preguntas)}
           etiqueta="Preguntas"
           detalle={`${resumen.preguntasSemana} en los últimos 7 días · ${resumen.conversaciones} ${resumen.conversaciones === 1 ? "conversación" : "conversaciones"}`}
         />
-        <Tile valor={pct(resumen.tasa)} etiqueta="Acierto en prácticas" detalle={`${resumen.aciertos} de ${resumen.respuestas} respuestas`} />
+        <Tile
+          valor={pct(resumen.tasa)}
+          etiqueta="Acierto en prácticas"
+          detalle={resumen.ventanaDias
+            ? `${resumen.aciertos} de ${resumen.respuestas} con fecha en ${resumen.ventanaDias} días`
+            : `${resumen.aciertos} de ${resumen.respuestas} respuestas`}
+        />
         <Tile valor={String(resumen.sinSoporte)} etiqueta="Sin respaldo en el manual" detalle="Preguntas que Pluma no pudo responder" />
       </div>
+      {(historico.respuestas > 0 || incompatibles > 0) && (
+        <p className="text-sm leading-6 text-[#44608f]">
+          {historico.respuestas > 0 && (
+            <>Serie histórica sin fecha de intento: {historico.aciertos} de {historico.respuestas} respuestas ({historico.alumnos} {historico.alumnos === 1 ? "alumno" : "alumnos"}). No entra en los {resumen.ventanaDias ?? 120} días. </>
+          )}
+          {incompatibles > 0 && (
+            <>{incompatibles} {incompatibles === 1 ? "prueba incompatible quedó" : "pruebas incompatibles quedaron"} fuera del cálculo.</>
+          )}
+        </p>
+      )}
 
       <Seccion
         id="temas"
@@ -380,13 +400,11 @@ export function Panel({ datos }: { datos: Datos }) {
           <Vacio texto="Todavía no hay conversaciones etiquetadas. El etiquetado corre cada 3 horas." />
         ) : (
           <div className="space-y-6">
-            <p className="text-sm text-[#44608f]">
-              {erroresIA.revisados > 0
-                ? `Revisaste ${erroresIA.revisados} ${erroresIA.revisados === 1 ? "caso" : "casos"}: la IA acertó en ${erroresIA.confirmados} (${pct(erroresIA.confirmados / erroresIA.revisados)}).`
-                : "Aún no revisaste ningún caso. Con 20 o más revisados sabrás cuánto confiar en la IA."}
-            </p>
+            <p className="text-sm text-[#44608f]">{rotuloRevisionIA(erroresIA.confirmados, erroresIA.revisados)}</p>
             {erroresIA.grupos.length === 0 ? (
-              <Vacio texto="La IA no encontró errores en lo que escribieron los alumnos." />
+              <Vacio texto={erroresIA.descartes.length > 0
+                ? "No quedan errores vigentes. Los descartes siguen en el historial."
+                : "La IA no encontró errores en lo que escribieron los alumnos."} />
             ) : (
               <ul className="space-y-3">
                 {erroresIA.grupos.map((grupo) => (
@@ -421,11 +439,11 @@ export function Panel({ datos }: { datos: Datos }) {
                 </ul>
               </div>
             )}
-            {erroresIA.revisados > 0 && (
+            {historial.length > 0 && (
               <details className="text-sm">
                 <summary className="cursor-pointer text-[#0061ff]">Ver los casos que ya revisaste</summary>
                 <ul className="mt-3 space-y-3">
-                  {erroresIA.grupos.flatMap((g) => g.casos).filter((c) => c.validado != null).slice(0, 20).map((consulta) => (
+                  {historial.slice(0, 20).map((consulta) => (
                     <li key={consulta.turnoId} className="rounded-2xl border border-[#eef3fc] p-3 leading-6">
                       <p>{recorte(consulta.texto, 160)}</p>
                       <p className="text-[#44608f]">{consulta.tipoError}{consulta.detalle ? ` · ${consulta.detalle}` : ""}</p>
@@ -443,7 +461,7 @@ export function Panel({ datos }: { datos: Datos }) {
         <Seccion
           id="frecuentes"
           titulo="Preguntas frecuentes"
-          ayuda="Preguntas parecidas agrupadas por significado (o por palabras en común si aún no se etiquetaron), ordenadas por cuántos alumnos las hicieron."
+          ayuda="Preguntas parecidas agrupadas por significado (o por palabras en común si aún no se etiquetaron), ordenadas por cuántos alumnos las hicieron. Si un grupo junta temas, se listan; el principal es el más frecuente."
         >
           {frecuentes.length === 0 ? (
             <Vacio texto="Sin preguntas todavía." />
@@ -455,7 +473,9 @@ export function Panel({ datos }: { datos: Datos }) {
                   <div className="min-w-0">
                     <Link href={enlaceSesion(grupo.sesionId)} className="hover:text-[#0061ff] hover:underline">{grupo.texto}</Link>
                     <p className="text-xs text-[#44608f]">
-                      {grupo.tema.nombre} · {grupo.alumnos} {grupo.alumnos === 1 ? "alumno" : "alumnos"}
+                      {grupo.tema.nombre}
+                      {grupo.temas.length > 1 ? ` · abarca ${grupo.temas.map((tema) => tema.nombre).join(", ")}` : ""}
+                      {" "}· {grupo.alumnos} {grupo.alumnos === 1 ? "alumno" : "alumnos"}
                       {grupo.veces > grupo.alumnos ? ` · ${grupo.veces} veces` : ""}
                     </p>
                   </div>
@@ -572,10 +592,10 @@ export function Panel({ datos }: { datos: Datos }) {
       <Seccion
         id="uso"
         titulo="Tendencia por tema"
-        ayuda="La altura de cada barra es la cantidad de preguntas de esa semana. El color es el tema. A la derecha, la parte que cada tema representa del total."
+        ayuda="La altura de cada barra es la cantidad de preguntas de esa semana. La subida y la bajada comparan esta semana hasta ahora con el mismo día y hora de la semana anterior."
       >
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-          <Tendencia semanas={semanas} maximo={maxSemana} tendencia={tendencia} />
+          <Tendencia semanas={semanas} maximo={maxSemana} tendencia={tendencia} periodo={tendenciaPeriodo} />
           <Reparto semanas={semanas} />
         </div>
       </Seccion>
