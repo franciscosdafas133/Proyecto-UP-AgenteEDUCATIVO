@@ -818,6 +818,7 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
         "contenidos": contenidos,
         "usados": materiales if con_material else [],
         "ultimo": ultimo_usuario(messages),
+        "usuarios": mensajes_usuario(messages),
     }
 
 
@@ -829,7 +830,12 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         return FRASE_RECHAZO, "Fuente: ninguna."
     cuerpo = cuerpo_seguro(crudo, usados, politica)
     if politica == "pista":
-        guia = ocultar_solucion_prematura(cuerpo, prep.get("ultimo") or "")
+        ultimo = str(prep.get("ultimo") or "").strip()
+        usuarios = [str(t).strip() for t in (prep.get("usuarios") or []) if str(t).strip()]
+        if not ultimo and usuarios:
+            ultimo = usuarios[-1]
+        anteriores = usuarios[:-1] if usuarios and usuarios[-1] == ultimo else [t for t in usuarios if t != ultimo]
+        guia = ocultar_solucion_prematura(cuerpo, ultimo, anteriores)
         if guia != cuerpo:
             return guia, "Fuente: ninguna."
         cuerpo = guia

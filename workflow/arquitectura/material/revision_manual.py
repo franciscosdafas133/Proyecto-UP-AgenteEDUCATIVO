@@ -92,7 +92,7 @@ def criterio_valido(criterio: str, pagina) -> bool:
 
 
 def filtrar_observaciones(crudas, texto: str, paginas_material: set[int]) -> list[dict]:
-    """Se queda con fragmento, pregunta guía y página. Descarta la reescritura y el criterio inventado."""
+    """Conserva fragmento, pregunta, página y criterio. Ignora correccion: no borra el hallazgo ni lo entrega."""
     salida: list[dict] = []
     vistos: set[tuple[str, str]] = set()
     if not isinstance(crudas, list):
@@ -101,9 +101,6 @@ def filtrar_observaciones(crudas, texto: str, paginas_material: set[int]) -> lis
         if not isinstance(cruda, dict):
             continue
         fragmento = str(cruda.get("fragmento") or "").strip()
-        cambio = str(cruda.get("correccion") or "").strip()
-        if cambio and cambio != fragmento:
-            continue
         criterio = str(cruda.get("criterio") or "").strip()
         pagina = cruda.get("pagina")
         pregunta = str(cruda.get("pregunta") or "").strip()

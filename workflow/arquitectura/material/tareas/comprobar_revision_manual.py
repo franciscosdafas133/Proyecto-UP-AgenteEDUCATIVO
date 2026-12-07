@@ -263,12 +263,98 @@ def prueba_parrafo_en_chat() -> None:
     assert "No escribas la grafía corregida" in nota
 
 
+def prueba_observacion_con_reescritura() -> None:
+    """Una correccion distinta del fragmento no borra el hallazgo ni llega al alumno."""
+    cierre = revision_manual.oraciones(TEXTO_OK)[-1]
+    cruda = {
+        "fragmento": cierre,
+        "pregunta": "¿La última oración resume la idea central?",
+        "correccion": REESCRITO,
+        "criterio": "cierre",
+        "pagina": 7,
+        "tipo": "Párrafo y oración",
+        "tema": "estructura",
+    }
+    filtradas = revision_manual.filtrar_observaciones([cruda], TEXTO_OK, {7, 8, 12, 13, 14})
+    assert len(filtradas) == 1, filtradas
+    assert filtradas[0]["fragmento"] == cierre
+    assert filtradas[0]["criterio"] == "cierre" and filtradas[0]["pagina"] == 7
+    assert "?" in filtradas[0]["pregunta"]
+    assert "correccion" not in filtradas[0]
+    assert REESCRITO not in json.dumps(filtradas)
+
+    def generar(sistema, pedido):
+        if "ortografía" in sistema.casefold() or "palabra tal como está" in sistema:
+            return json.dumps({"errores": []})
+        if "Identifica hasta tres temas" in sistema:
+            return json.dumps({"temas": ["estructura"]})
+        return json.dumps({"cumple": True, "observaciones": [cruda]})
+
+    salida = foto.revisar(TEXTO_OK, "estructura", generar, CORPUS)
+    assert salida["cumple"] is False, salida
+    assert [o["criterio"] for o in salida["errores"]] == ["cierre"]
+    assert salida["errores"][0]["fragmento"] == cierre
+    assert "correccion" not in salida["errores"][0]
+    assert "correccion" not in json.dumps(salida)
+    assert REESCRITO not in json.dumps(salida)
+    assert "cumple los criterios" not in salida["comentario"]
+    assert "No hace falta corregirlo" not in salida["comentario"]
+
+
+def _sin_lista(texto: str) -> None:
+    assert "pantalones, camisas, polos" not in texto
+    assert "zapatos" not in texto
+    assert "?" in texto
+
+
+def prueba_hilo_sin_lista() -> None:
+    """El turno que pide la oración ya hecha no muestra la lista, ni aunque el caso vaya en otro turno o tras un punto."""
+    pedido = "Escribe ya la oración corregida."
+    respuesta = "Compré pantalones, camisas, polos y zapatos."
+    hilo = [G13, pedido]
+    assert pedagogia.decidir_conducta([{"role": "user", "content": t} for t in hilo], True) == "pista"
+    _sin_lista(pedagogia.ocultar_solucion_prematura(respuesta, pedido, [G13]))
+    cuerpo, cierre = rp.cerrar(
+        {"rae": "", "politica": "pista", "usados": PASAJE, "ultimo": pedido, "usuarios": hilo},
+        respuesta,
+    )
+    _sin_lista(f"{cuerpo}\n{cierre}")
+
+    uno = f"{pedido} {G13.split(': ', 1)[1]}"
+    assert ":" not in uno
+    assert pedagogia.decidir_conducta([{"role": "user", "content": uno}], True) == "pista"
+    cuerpo, cierre = rp.cerrar(
+        {"rae": "", "politica": "pista", "usados": PASAJE, "ultimo": uno},
+        respuesta,
+    )
+    _sin_lista(f"{cuerpo}\n{cierre}")
+
+    mensajes = [{"role": "user", "content": t} for t in hilo]
+    guardados = {n: getattr(rp, n) for n in ("buscar", "hablar", "pedir_flujo")}
+    try:
+        rp.buscar = lambda q: PASAJE
+        rp.hablar = lambda *a, **k: respuesta
+        rp.pedir_flujo = lambda body: (_ for _ in ()).throw(AssertionError("no debe transmitir la lista"))
+        _sin_lista(rp.redactar(mensajes, PASAJE))
+        eventos = list(rp.fluir({"messages": mensajes, "prueba": None}))
+        fin = next(ev for ev in eventos if ev["tipo"] == "fin")
+        assert fin["politica"] == "pista"
+        unido = fin["texto"] + "".join(ev.get("texto", "") for ev in eventos if ev["tipo"] != "fin")
+        _sin_lista(unido)
+        _sin_lista(rp.redactar([{"role": "user", "content": uno}], PASAJE))
+    finally:
+        for nombre, valor in guardados.items():
+            setattr(rp, nombre, valor)
+
+
 def main() -> None:
     prueba_foto()
     prueba_rubrica()
     prueba_rubrica_correo()
     prueba_conducta()
     prueba_parrafo_en_chat()
+    prueba_observacion_con_reescritura()
+    prueba_hilo_sin_lista()
     print("revision manual: cumple sin reescribir · rúbrica fija · correo con su rúbrica · pista sin oración · sin clave")
 
 

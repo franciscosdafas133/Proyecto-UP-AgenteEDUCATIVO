@@ -62,10 +62,30 @@ def es_ejercicio(texto: str) -> bool:
     return bool(CASO_CONCRETO.search(texto) and PREGUNTA_SOBRE_CASO.search(texto))
 
 
+def _palabras_en(texto: str) -> list[str]:
+    return re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}", texto or "")
+
+
 def _palabras_caso(texto: str) -> list[str]:
-    hallado = re.search(r":\s*(.+)$", (texto or "").strip(), re.S)
-    caso = hallado.group(1).strip() if hallado else ""
-    return re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}", caso)
+    """Palabras del caso: lo que va tras «:» o, si no hay, la oración que no es el pedido."""
+    bruto = (texto or "").strip()
+    hallado = re.search(r":\s*(.+)$", bruto, re.S)
+    if hallado:
+        return _palabras_en(hallado.group(1))
+    oraciones = [p.strip() for p in re.split(r"(?<=[.!?])\s+", bruto) if p.strip()] or ([bruto] if bruto else [])
+    palabras: list[str] = []
+    for oracion in oraciones:
+        if not pide_solucion_ya(oracion):
+            palabras.extend(_palabras_en(oracion))
+            continue
+        ultimo = None
+        for hallado in PIDE_SOLUCION_YA.finditer(oracion):
+            ultimo = hallado
+        resto = oracion[ultimo.end():] if ultimo else ""
+        extra = _palabras_en(resto)
+        if len(extra) >= 3:
+            palabras.extend(extra)
+    return palabras
 
 
 def _enumera_el_caso(respuesta: str, palabras: list[str]) -> bool:
@@ -89,13 +109,18 @@ def _oracion_equivalente(respuesta: str, palabras: list[str]) -> bool:
     return False
 
 
-def ocultar_solucion_prematura(respuesta: str, mensaje: str) -> str:
-    """Si pidió la oración ya corregida, esa oración no sale en el primer turno."""
+def ocultar_solucion_prematura(respuesta: str, mensaje: str, anteriores: list[str] | None = None) -> str:
+    """Si este turno pide la oración ya corregida, no sale la lista ni la oración hecha.
+
+    Las palabras del caso salen de este mensaje y de los turnos de usuario anteriores
+    del mismo hilo, también cuando la oración no va detrás de «:».
+    """
     if not pide_solucion_ya(mensaje):
         return respuesta
-    palabras = _palabras_caso(mensaje)
-    if _enumera_el_caso(respuesta, palabras) or _oracion_equivalente(respuesta, palabras):
-        return GUIA_SIN_SOLUCION
+    for fuente in (mensaje, *(anteriores or [])):
+        palabras = _palabras_caso(fuente)
+        if _enumera_el_caso(respuesta, palabras) or _oracion_equivalente(respuesta, palabras):
+            return GUIA_SIN_SOLUCION
     return respuesta
 
 
