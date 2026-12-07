@@ -1,6 +1,6 @@
 # Cómo revertir
 
-Cada cambio queda en git (código, datos y documentos) y cada cambio fuera de git (base de datos, Render, GCP) tiene una reversión registrada. Al final de este archivo, el ejecutor anota una entrada por tarea.
+El código y las migraciones quedan en git. El registro por tarea recoge los cambios externos, los respaldos y las reversiones disponibles.
 
 ## Marcas (tags)
 
@@ -41,14 +41,10 @@ git push --force-with-lease origin main
 
 ## Base de datos (Supabase)
 
-- **Migración:** cada `supabase/migrations/<ts>_<nombre>.sql` tiene su `supabase/rollback/<ts>_<nombre>.sql`. Se revierte en orden inverso:
-  ```bash
-  psql "$DATABASE_URL" -f supabase/rollback/<ts>_<nombre>.sql
-  ```
-- **Datos modificados** (por ejemplo, la tarea 0.5): `workflow/ejecucion/sql/` guarda los IDs afectados, sus valores anteriores y el SQL que los restaura.
-- **Respaldo completo:** antes de cada paso a producción hay un volcado en `respaldos/` (fuera de git porque tiene datos de alumnos). Su nombre está anotado en el informe de la fase.
-
-**Ojo:** revertir el código en git no revierte la base de datos. Si una fase trajo migraciones, revierte primero el código y después aplica las reversiones de sus migraciones, en orden inverso.
+- **Despliegue de la app.** Puedes volver a un commit que sea compatible con el esquema, los permisos y las RPC vigentes. Esto permite retirar las pantallas y rutas de quiz práctico y foto manuscrita y conservar los intentos y métricas existentes en Supabase.
+- **Scripts disponibles.** Consulta `supabase/rollback/` para confirmar que existe el SQL de la versión exacta. Antes de ejecutarlo, revisa las dependencias de migraciones posteriores y el efecto sobre los datos. Si deshaces varias migraciones compatibles, ejecuta sus scripts en orden inverso.
+- **Corrección hacia adelante.** `20261202100000_base.sql`, `20261205100000_quiz_practico.sql`, `20261205110000_foto_manuscrita.sql` y `20261206100000_base_y_guardado.sql` carecen de script de reversión. Si falla el esquema, los permisos o una RPC, prepara una migración posterior que corrija el problema y conserve los datos. El chat anterior al cambio de guardado depende del permiso de escritura retirado a los clientes. Si hay que recuperar ese chat, usa una versión que mantenga la escritura por el servidor.
+- **Respaldo.** Confirma que tienes un respaldo recuperable y prueba la corrección en una base descartable antes de tocar producción. `workflow/ejecucion/sql/` conserva los scripts de restauración de cambios puntuales que se registraron.
 
 ## Render y GCP
 
