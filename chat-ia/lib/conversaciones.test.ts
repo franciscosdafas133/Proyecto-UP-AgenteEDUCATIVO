@@ -111,4 +111,20 @@ describe("historial por conversación", () => {
     expect(cargarHistorial(storage, base)).toEqual([]);
     expect(storage.getItem(claveHistorial("alumno-2"))).toBe("[]");
   });
+
+  it("borra la clave base y las claves por id sin tocar otra cuenta", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    storage.setItem(base, JSON.stringify([conversacion("a", "Tilde")]));
+    guardarConversacion(storage, base, conversacion("a", "Tilde"));
+    guardarConversacion(storage, base, conversacion("b", "Coma"));
+    storage.setItem(claveHistorial("alumno-2"), "[]");
+    storage.setItem(`${claveHistorial("alumno-2")}:z`, "{}");
+    limpiarHistorial(storage, base);
+    expect(storage.getItem(base)).toBeNull();
+    expect(storage.getItem(`${base}:a`)).toBeNull();
+    expect(storage.getItem(`${base}:b`)).toBeNull();
+    expect(storage.getItem(claveHistorial("alumno-2"))).toBe("[]");
+    expect(storage.getItem(`${claveHistorial("alumno-2")}:z`)).toBe("{}");
+  });
 });

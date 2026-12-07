@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { claveHistorial, limpiarHistorial } from "@/lib/conversaciones";
 
 export default function Consentimiento({ usuarioId }: { usuarioId: string }) {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function Consentimiento({ usuarioId }: { usuarioId: string }) {
 
   const rechazar = () => {
     try {
-      localStorage.removeItem(`chat-ia:conversations:${usuarioId}`);
+      limpiarHistorial(localStorage, claveHistorial(usuarioId));
     } catch {
       /* el navegador puede negar el almacén */
     }
