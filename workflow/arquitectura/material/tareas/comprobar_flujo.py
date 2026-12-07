@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import responder_pluma as r
+import servidor_pluma
 
 PASAJES = [
     {"page": 5, "title": "Oración simple", "text": "…", "score": 0.8},
@@ -52,6 +53,7 @@ def prueba_e3_max_tokens() -> None:
     """E3 (a): si el modelo se corta (MAX_TOKENS), el alumno lo sabe y queda registrado."""
     cortado = "¡No te preocupes! Revisando tu párrafo, sí colocaste bien las tildes en *experimentación*, *número*, *están* y *"
     partes, fin = correr([{"text": cortado}, {"fin": "MAX_TOKENS", "uso": {"thoughtsTokenCount": 1950}}])
+    assert fin.get("estado") == "cortado"
     assert fin.get("fin_modelo") == "MAX_TOKENS"
     assert r.AVISO_CORTE in fin["texto"], fin["texto"]
     # Tope de salida con espacio para el razonamiento (en Gemini 3 cuenta dentro de maxOutputTokens).
@@ -88,13 +90,15 @@ def main() -> None:
         "¿Quieres un reto?"
     )
     trozos = [{"text": texto[i : i + 7]} for i in range(0, len(texto), 7)]
+    trozos.append({"fin": "STOP"})
     partes, fin = correr(trozos)
+    assert fin["estado"] == "ok"
     assert len(partes) > 3, f"no hubo streaming: {len(partes)} trozos"
     assert "(p. 5)" in fin["texto"] and "(p. 90)" in fin["texto"]
     assert fin["texto"].endswith("Fuente: material del curso (p. 5, p. 90).")
 
     # Solo la etiqueta: el alumno recibe una frase, nunca «pista» a medias.
-    partes, fin = correr([{"text": "Pista"}])
+    partes, fin = correr([{"text": "Pista"}, {"fin": "STOP"}])
     assert len(partes) == 1 and "Pista" not in fin["texto"]
 
     # Sin soporte: frase fija del servidor, sin streaming del modelo.
@@ -102,15 +106,53 @@ def main() -> None:
     assert fin["texto"].startswith(r.FRASE_SIN_SOPORTE)
 
     # El modelo marca [SIN_SOPORTE] al inicio: no se adelanta nada.
-    partes, fin = correr([{"text": "[SIN_SOPORTE] No aparece en el material, " * 3}])
+    partes, fin = correr([{"text": "[SIN_SOPORTE] No aparece en el material, " * 3}, {"fin": "STOP"}])
     assert len(partes) == 1 and fin["texto"].startswith(r.FRASE_SIN_SOPORTE)
 
     # Llamada a herramienta (quiz): manda el resultado del quiz.
     r.quiz.ejecutar = lambda nombre, args, pasajes, gen: "Pregunta 1 de 5: ..."
-    partes, fin = correr([{"functionCall": {"name": "hacer_quiz", "args": {}}}], ultimo="Quiero practicar")
+    partes, fin = correr([{"functionCall": {"name": "hacer_quiz", "args": {}}}, {"fin": "STOP"}], ultimo="Quiero practicar")
     assert fin["texto"].startswith("Pregunta 1 de 5")
 
-    print(f"flujo: {5 + len(PRUEBAS_DOCENTE)} casos, lo mostrado = lo guardado")
+    # EOF del modelo sin finishReason: no es un cierre de éxito.
+    r.pedir_flujo = lambda body: iter([{"text": "La tilde diacrítica distingue palabras que se escriben igual en el curso."}])
+    eventos = list(r.fluir({"messages": [{"role": "user", "content": "¿Qué es la tilde diacrítica?"}]}))
+    assert eventos[-1]["tipo"] == "fin" and eventos[-1]["estado"] == "cortado", eventos[-1]
+    assert sum(1 for e in eventos if e["tipo"] == "fin") == 1
+
+    def pedir_roto(body):
+        del body
+        yield {"text": "La tilde diacrítica distingue palabras que de otro modo se escribirían igual."}
+        raise RuntimeError("sse")
+
+    r.pedir_flujo = pedir_roto
+    eventos = list(r.fluir({"messages": [{"role": "user", "content": "¿Qué es la tilde diacrítica?"}]}))
+    fines = [e for e in eventos if e["tipo"] == "fin"]
+    assert len(fines) == 1 and fines[0]["estado"] == "error", eventos
+    assert any(e["tipo"] == "trozo" for e in eventos)
+
+    escritos: list[dict] = []
+
+    def roto():
+        yield {"tipo": "trozo", "texto": "hola"}
+        raise RuntimeError("corte")
+
+    servidor_pluma.volcar_ndjson(escritos.append, roto())
+    assert escritos[0]["tipo"] == "trozo"
+    assert escritos[-1] == {"tipo": "fin", "estado": "error"}
+    assert sum(1 for evento in escritos if evento.get("tipo") == "fin") == 1
+
+    def antes():
+        raise RuntimeError("antes")
+        yield {"tipo": "trozo", "texto": "no"}
+
+    try:
+        servidor_pluma.volcar_ndjson([].append, antes())
+        raise AssertionError("el fallo previo al primer evento no debe volverse NDJSON")
+    except RuntimeError as exc:
+        assert str(exc) == "antes"
+
+    print(f"flujo: {7 + len(PRUEBAS_DOCENTE)} casos, lo mostrado = lo guardado")
 
 
 if __name__ == "__main__":

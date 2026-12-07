@@ -7,6 +7,8 @@ export interface Message {
   createdAt: number;
   interrumpido?: boolean;
   turnoId?: string;
+  // Id estable del intento: el reintento lo reenvía y el servidor no duplica la pregunta.
+  solicitudId?: string;
   // Solo en respuestas de Pluma: 👍 (1) o 👎 (-1) del alumno.
   valoracion?: 1 | -1;
 }

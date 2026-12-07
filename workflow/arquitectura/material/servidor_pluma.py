@@ -52,6 +52,25 @@ def rss_propio() -> int:
     return 0
 
 
+def volcar_ndjson(escribir, generador) -> None:
+    """Escribe el flujo. Si falla después del primer evento, cierra con un error NDJSON y no relanza."""
+
+    emitidos = 0
+    vio_fin = False
+    try:
+        for evento in generador:
+            escribir(evento)
+            emitidos += 1
+            if isinstance(evento, dict) and evento.get("tipo") == "fin":
+                vio_fin = True
+    except (Exception, SystemExit):
+        if emitidos == 0:
+            raise
+        sys.stderr.write("servidor error en flujo\n")
+        if not vio_fin:
+            escribir({"tipo": "fin", "estado": "error"})
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -91,31 +110,47 @@ class Handler(BaseHTTPRequestHandler):
                 sys.stderr.write(f"servidor {camino} error\n")
                 self._json(400, {"ok": False})
             return
+        if camino == "/v1/flujo":
+            self._flujo(data)
+            return
         try:
             if camino == "/v1/responder":
                 eventos = list(responder_pluma.fluir(data))
                 fin = next(evento for evento in eventos if evento.get("tipo") == "fin")
                 self._json(200, fin)
                 return
-            if camino == "/v1/flujo":
-                generador = responder_pluma.fluir(data)
-                primero = next(generador)
-                self.send_response(200)
-                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
-                self.send_header("Connection", "close")
-                self.end_headers()
-                self.close_connection = True
-                self.wfile.write((json.dumps(primero, ensure_ascii=False) + "\n").encode())
-                self.wfile.flush()
-                for evento in generador:
-                    self.wfile.write((json.dumps(evento, ensure_ascii=False) + "\n").encode())
-                    self.wfile.flush()
-                return
         except (SystemExit, KeyError, TypeError, StopIteration):
             sys.stderr.write("servidor error\n")
             self._json(500, {"ok": False})
             return
         self._json(404, {"ok": False})
+
+    def _flujo(self, data: dict) -> None:
+        generador = responder_pluma.fluir(data)
+        abierto = False
+
+        def escribir(evento: dict) -> None:
+            nonlocal abierto
+            if not abierto:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+                abierto = True
+            self.wfile.write((json.dumps(evento, ensure_ascii=False) + "\n").encode())
+            self.wfile.flush()
+
+        try:
+            volcar_ndjson(escribir, generador)
+        except (SystemExit, KeyError, TypeError, ValueError, OSError, json.JSONDecodeError, RuntimeError, StopIteration):
+            if abierto:
+                return
+            sys.stderr.write("servidor error\n")
+            self._json(500, {"ok": False})
+            return
+        if not abierto:
+            self._json(500, {"ok": False})
 
 
 def main() -> None:

@@ -46,6 +46,7 @@ function cliente(opciones: {
   perfil?: Record<string, unknown> | null;
   reservado?: boolean;
   turnos?: unknown[];
+  errorTurnos?: { code: string } | null;
 }) {
   return {
     auth: { getUser: async () => ({ data: { user: opciones.user ?? null } }) },
@@ -53,7 +54,7 @@ function cliente(opciones: {
       if (tabla === "perfiles") return cadena({ data: opciones.perfil ?? null, error: null });
       if (tabla === "cursos") return cadena({ data: { id: "curso" }, error: null });
       if (tabla === "sesiones") return cadena({ data: { id: "sesion" }, error: null });
-      if (tabla === "turnos") return cadena(null, { data: opciones.turnos ?? [], error: null });
+      if (tabla === "turnos") return cadena(null, { data: opciones.turnos ?? [], error: opciones.errorTurnos ?? null });
       return cadena({ data: null, error: null });
     },
     rpc: async (nombre: string) => {
@@ -178,5 +179,74 @@ describe("POST /api/chat", () => {
     }));
     expect(res.status).toBe(400);
     expect(ejecutarPython).not.toHaveBeenCalled();
+  });
+
+  it("si no puede leer el historial no responde con contexto vacío", async () => {
+    createClient.mockResolvedValue(cliente({
+      user: { id: "u1" },
+      perfil: aviso,
+      errorTurnos: { code: "57014" },
+    }));
+    const { POST } = await import("./route");
+    const res = await POST(new Request("https://pluma.local/api/chat", {
+      method: "POST",
+      body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
+    }));
+    expect(res.status).toBe(500);
+    expect(ejecutarPython).not.toHaveBeenCalled();
+    expect(soltarCupo).toHaveBeenCalled();
+  });
+
+  it("el mismo id de solicitud no inserta dos preguntas", async () => {
+    const solicitud = "11111111-1111-4111-8111-111111111111";
+    const sesion = "22222222-2222-4222-8222-222222222222";
+    const pregunta = "¿Qué es la tilde diacrítica?";
+    const turnos: { id: string; rol: string; texto_anonimizado: string }[] = [];
+    let preguntas = 0;
+    createClient.mockResolvedValue({
+      auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+      from: (tabla: string) => {
+        if (tabla === "perfiles") return cadena({ data: aviso, error: null });
+        if (tabla === "cursos") return cadena({ data: { id: "curso" }, error: null });
+        if (tabla === "sesiones") return cadena({ data: { id: sesion }, error: null });
+        if (tabla === "turnos") {
+          return {
+            select: () => ({
+              eq: () => ({
+                order: () => ({
+                  order: () => ({
+                    limit: async () => ({ data: [...turnos], error: null }),
+                  }),
+                }),
+              }),
+            }),
+            insert: async (fila: { id?: string; rol: string; texto_anonimizado?: string }) => {
+              if (fila.rol === "user") {
+                preguntas += 1;
+                turnos.unshift({ id: fila.id ?? "turno-1", rol: "user", texto_anonimizado: fila.texto_anonimizado ?? "" });
+              }
+              return { error: null };
+            },
+          };
+        }
+        return cadena({ data: null, error: null });
+      },
+      rpc: async (nombre: string) => {
+        if (nombre === "reservar_uso") return { data: true, error: null };
+        return { data: null, error: null };
+      },
+    });
+    const { POST } = await import("./route");
+    const cuerpo = JSON.stringify({
+      messages: [{ role: "user", content: pregunta }],
+      sesionId: sesion,
+      solicitudId: solicitud,
+    });
+    const primera = await POST(new Request("https://pluma.local/api/chat", { method: "POST", body: cuerpo }));
+    const segunda = await POST(new Request("https://pluma.local/api/chat", { method: "POST", body: cuerpo }));
+    expect(primera.status).toBe(200);
+    expect(segunda.status).toBe(200);
+    expect(preguntas).toBe(1);
+    expect(turnos.filter((turno) => turno.rol === "user")).toHaveLength(1);
   });
 });

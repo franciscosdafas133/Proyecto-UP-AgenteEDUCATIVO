@@ -117,6 +117,25 @@ def main() -> None:
     assert responder_pluma.es_seguimiento("Explícamelo")
     assert responder_pluma.es_seguimiento("Explícame mejor")
     assert responder_pluma.es_seguimiento("Creo que es la lluvia.")
+    assert responder_pluma.es_seguimiento("¿Y eso?")
+    assert (
+        responder_pluma.ancla_del_hilo(["¿Qué es la tilde diacrítica?", "¿Y eso?"])
+        == "¿Qué es la tilde diacrítica?"
+    )
+    hilo_tilde = [
+        {"role": "user", "content": "¿Qué es la tilde diacrítica?"},
+        {"role": "user", "content": "¿Y eso?"},
+    ]
+    assert decidir_conducta(hilo_tilde, True) == "explicar"
+    assert decidir_conducta([{"role": "user", "content": "¿Y eso?"}], True) == "pedir_precision"
+    prep_tilde = responder_pluma.preparar(
+        hilo_tilde,
+        [{"passage_id": "p1", "page": 14, "title": "Tilde", "text": "La tilde diacrítica distingue significados.", "score": 0.9}],
+    )
+    assert prep_tilde["politica"] == "explicar"
+    pedido = prep_tilde["contenidos"][-1]["parts"][0]["text"]
+    assert "no son un texto que el estudiante haya pegado" in responder_pluma.PLUMA
+    assert "acaba de enviarlo" in pedido
     assert (
         responder_pluma.ancla_del_hilo(["¿Qué es un adverbio?", "¿Y qué es la fotosíntesis?"])
         == "¿Y qué es la fotosíntesis?"
