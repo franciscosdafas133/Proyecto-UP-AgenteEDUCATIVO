@@ -5,11 +5,14 @@ Lee Solucionarios/_quiz/<n>.json (formato en workflow/formato-solucionarios-quiz
 llamar a ningún modelo:
   1. forma: los campos que pide cada formato;
   2. conversión: que el ejercicio se pueda armar como pregunta del quiz (posiciones calculadas aquí);
-  3. fidelidad: que la oración y la respuesta estén en el texto extraído del Word (Solucionarios/_texto).
+  3. fidelidad: que la consigna, los requisitos, la oración y todas las claves estén en el tramo del Word
+     (Solucionarios/_texto) que señala `fuente`. En texto, conjunciones y normativa la clave tiene que
+     estar a no más de dos líneas de la oración de ese ítem; si no, va a revisión humana.
 
-Escribe, solo en local (el repositorio es público):
-  Solucionarios/_quiz/_reporte.md        resumen y lista de problemas para revisar a mano
-  Solucionarios/_quiz/_banco/<tema>.json ejercicios que pasaron las tres comprobaciones
+Escribe, solo en local (el repositorio es público), una edición nueva en cada corrida:
+  Solucionarios/_quiz/_ediciones/<fecha>/<tema>.json     ejercicios que pasaron las tres comprobaciones
+  Solucionarios/_quiz/_ediciones/<fecha>/manifiesto.json archivos, conteos y hashes (lo único que se publica)
+  Solucionarios/_quiz/_ediciones/<fecha>/_reporte.md     resumen, caída de cobertura y revisión humana
 """
 
 import argparse
@@ -21,6 +24,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import ediciones_banco as ed
 import ejercicios as e
 
 SIGNO = re.compile(r"^(.*?)\[([,;:.])(\?)?\]$")
@@ -215,17 +219,20 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
         respuestas = crudo.get("respuestas")
         if not isinstance(respuestas, list) or not respuestas:
             raise Problema("faltan respuestas")
-        listas = []
+        listas, todas = [], []
         for r in respuestas:
             if not isinstance(r, dict) or not str(r.get("correcta") or "").strip():
                 raise Problema("respuesta sin «correcta»")
             valen = [str(r["correcta"]).strip(), *[str(v).strip() for v in r.get("tambien_valen") or [] if str(v).strip()]]
             # Separación en sílabas: la barra del solucionario es difícil de teclear; vale también el guion.
+            escritas = list(valen)
             valen += [v.replace("|", "-") for v in valen if "|" in v and v.replace("|", "-") not in valen]
             listas.append(valen)
+            todas += escritas
         campos = [{"etiqueta": str(r.get("pregunta") or f"Respuesta {i + 1}")} for i, r in enumerate(respuestas)]
         texto = str(crudo.get("texto") or "")
-        return {**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)}, [texto], [l[0] for l in listas]
+        # Se comprueban todas las claves escritas (la principal y las alternativas), no solo la primera.
+        return {**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)}, [texto], todas
     if formato == "normativa":
         casos = crudo.get("casos")
         if not isinstance(casos, list) or not casos:
@@ -250,7 +257,7 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
             raise Problema("la respuesta correcta no está entre las opciones")
         texto = str(crudo.get("texto") or "")
         return ({**base, "texto": texto, "campos": [{"etiqueta": "Elige la opción correcta", "opciones": opciones}],
-                 "soluciones": [{"0": correcta}]}, [texto], [correcta])
+                 "soluciones": [{"0": correcta}]}, [texto], opciones)
     if formato == "conjunciones":
         texto = str(crudo.get("texto") or "")
         respuestas = [str(r).strip() for r in crudo.get("respuestas") or []]
@@ -291,6 +298,24 @@ def sin_silabas(texto: str) -> str:
     return re.sub(r"(?<=\w)\|", "", texto)
 
 
+SIGLA_EN_WORD = re.compile(r"(?<![\w.(])(" + "|".join(re.escape(s) for s in sorted(e.SIGLAS, key=len, reverse=True))
+                           + r")(?![\w(])")
+LIMITE_EN_WORD = re.compile(r"⟦cu?:\s*(S/P|P/S|ST/P|OU\s*[–—-]\s*P)\s*⟧")
+
+
+def con_parentesis(texto: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9ñ]+|[()]", sin_tildes(texto.casefold())))
+
+
+def frases(texto: str) -> list[str]:
+    """Frases de una consigna: el conversor a veces une un subtítulo del Word con la instrucción."""
+    return [f for f in re.split(r"(?<=[.:;?!])\s+|\n+", texto) if palabras(f)]
+
+
+def sin_marcas(linea: str) -> str:
+    return sin_silabas(MARCA.sub(r"\1", linea)).strip()
+
+
 class Fuente:
     def __init__(self, texto: str):
         plano = sin_silabas(MARCA.sub(r"\1", texto))
@@ -305,6 +330,47 @@ class Fuente:
         self.tildes = con_tildes(plano)
         self.signos = con_signos(plano.replace("[", " ").replace("]", " "))
 
+    def frase(self, texto: str) -> bool:
+        return contiene(self.palabras, palabras(texto))
+
+    def parentesis(self, marcado: str) -> bool:
+        """La oración con sus paréntesis, entera, tal como está en una línea del Word (sin cortar un paréntesis)."""
+        pedidas = con_parentesis(marcado).split()
+        solo = [t for t in pedidas if t not in ("(", ")")]
+        if not solo:
+            return False
+        for linea in self.lineas:
+            tokens = con_parentesis(linea).split()
+            lugares = [i for i, t in enumerate(tokens) if t not in ("(", ")")]
+            for j in range(len(lugares) - len(solo) + 1):
+                if [tokens[i] for i in lugares[j:j + len(solo)]] != solo:
+                    continue
+                a, b = lugares[j], lugares[j + len(solo) - 1]
+                while a > 0 and tokens[a - 1] == "(":
+                    a -= 1
+                while b + 1 < len(tokens) and tokens[b + 1] == ")":
+                    b += 1
+                if tokens[a:b + 1] == pedidas:
+                    return True
+        return False
+
+    def analisis(self, oracion: str) -> tuple[Counter, Counter] | None:
+        """Siglas y límites que el Word escribe en la línea de la oración y en las líneas de siglas debajo."""
+        buscada = palabras(oracion)
+        for i, linea in enumerate(self.crudas):
+            alumno = re.sub(r"⟦c:(.*?)⟧", "", SIGLA_O_LIMITE.sub(" ", linea), flags=re.S)
+            if palabras(sin_silabas(MARCA.sub(r"\1", alumno))) != buscada:
+                continue
+            limites = Counter(re.sub(r"\s*[–—-]\s*", " – ", m) for m in LIMITE_EN_WORD.findall(linea))
+            siglas = Counter(SIGLA_EN_WORD.findall(" ".join(m.group(1) for m in re.finditer(r"⟦cu:(.*?)⟧", linea)
+                                                            if not LIMITE_EN_WORD.fullmatch(m.group(0)))))
+            for siguiente in self.crudas[i + 1:]:
+                if not siguiente.strip() or "⟦u:" in siguiente:
+                    break
+                siglas.update(SIGLA_EN_WORD.findall(MARCA.sub(r" \1 ", siguiente)))
+            return siglas, limites
+        return None
+
     def oracion(self, texto: str) -> bool:
         # Con espacios en blanco (___): o el hueco está dentro de una palabra (De___es → Dees, sin la letra
         # que agrega el alumno) o cada trozo está en el Word.
@@ -313,8 +379,65 @@ class Fuente:
         trozos = [palabras(t) for t in texto.split("___") if palabras(t)]
         return bool(trozos) and all(contiene(self.palabras, t) or contiene(self.palabras_alumno, t) for t in trozos)
 
-    def respuesta(self, texto: str) -> bool:
-        return contiene(self.tildes, con_tildes(sin_silabas(texto)))
+    def _ubicar_oracion(self, texto: str) -> tuple[int, int] | None:
+        """Primera y última línea de la oración del ítem, no de otra oración de la sección."""
+        tokens: list[tuple[str, int]] = []
+        for i, cruda in enumerate(self.crudas):
+            for w in palabras(_linea_alumno(cruda)).split():
+                tokens.append((w, i))
+        junta = palabras(texto.replace("___", "")).split()
+        if junta:
+            n = len(junta)
+            for j in range(len(tokens) - n + 1):
+                if [t[0] for t in tokens[j:j + n]] == junta:
+                    return tokens[j][1], tokens[j + n - 1][1]
+        trozos = [palabras(t) for t in texto.split("___") if palabras(t)]
+        if not trozos:
+            return None
+        for i, cruda in enumerate(self.crudas):
+            alumno = palabras(_linea_alumno(cruda))
+            pleno = palabras(sin_silabas(MARCA.sub(r"\1", cruda)))
+            if all(contiene(alumno, t) or contiene(pleno, t) for t in trozos):
+                return i, i
+        return None
+
+    def junto_a_oracion(self, oracion: str) -> str | None:
+        """Línea de la oración y, como mucho, las dos siguientes.
+
+        La de al lado puede ser la corrección. Si es otro ítem, no entra: su clave no valida este.
+        """
+        lugar = self._ubicar_oracion(oracion)
+        if lugar is None:
+            return None
+        inicio, fin = lugar
+        hasta = min(fin + 2, len(self.crudas) - 1)
+        lineas = list(self.crudas[inicio:fin + 1])
+        for i in range(fin + 1, hasta + 1):
+            if _es_otra_oracion(self.crudas[i]):
+                break
+            lineas.append(self.crudas[i])
+        return "\n".join(lineas)
+
+    def respuesta(self, texto: str, oracion: str | None = None) -> bool:
+        # Con la oración del ítem, la clave que está más abajo en la sección (otro ítem) no vale.
+        if oracion is not None:
+            cercano = self.junto_a_oracion(oracion)
+            return cercano is not None and Fuente(cercano).respuesta(texto)
+        buscado = con_tildes(sin_silabas(texto))
+        if not buscado:
+            # Una clave sin letras («—»): basta con que el símbolo esté en el tramo.
+            return bool(texto.strip()) and texto.strip() in "\n".join(self.lineas)
+        if contiene(self.tildes, buscado):
+            return True
+        # El Word escribe alternativas con barra («hubiera/hubiese dado»): cada palabra puede ser una de ellas.
+        pedidas = buscado.split()
+        grupos = self.alternativas()
+        return any(all(pedidas[k] in grupos[j + k] for k in range(len(pedidas)))
+                   for j in range(len(grupos) - len(pedidas) + 1))
+
+    def alternativas(self) -> list[set[str]]:
+        plano = unicodedata.normalize("NFC", "\n".join(self.lineas).casefold())
+        return [set(re.findall(r"\w+", t)) for t in re.findall(r"\w+(?:\s*/\s*\w+)*", plano)]
 
     def puntuada(self, texto: str, clave: dict) -> bool:
         partes = texto.split()
@@ -322,16 +445,161 @@ class Fuente:
         return contiene(self.signos, con_signos(armada))
 
 
-def fiel(crudo: dict, convertido: dict, oraciones: list[str], respuestas: list[str], fuente: Fuente) -> list[str]:
+ROMANOS = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+ENCABEZADO = {True: re.compile(r"([IVXLC]+)[.)]\s*\S"), False: re.compile(r"(\d+)[.)]\s*\S")}
+BLOQUE = re.compile(r"[A-ZÑ-]+(?:/[A-ZÑ-]+)+")
+
+
+def valor(numeral: str) -> int:
+    if numeral.isdigit():
+        return int(numeral)
+    total = 0
+    for i, letra in enumerate(numeral):
+        v = ROMANOS[letra]
+        total += -v if i + 1 < len(numeral) and ROMANOS[numeral[i + 1]] > v else v
+    return total
+
+
+def tramo(texto: str, fuente: str) -> tuple[str, str] | None:
+    """Tramo del Word que señala `fuente` («11, ejercicio I.2.3», «19, ejercicio B/V II.1», «1, ejercicio 3.2»).
+
+    Devuelve (sección, ejercicio): la sección entera sirve para la consigna; el ejercicio (el subapartado
+    numerado si `fuente` lo indica y el Word lo tiene; si no, la sección) para oraciones y claves.
+    None si el Word no tiene esa sección: entonces el ejercicio va a revisión humana.
+    """
+    m = re.search(r"ejercicio\s+(.+)$", fuente or "")
+    if not m:
+        return None
+    resto = m.group(1).strip()
+    bloque = None
+    primero = resto.split()[0]
+    if "/" in primero:
+        bloque, resto = primero, resto[len(primero):].strip()
+    ms = re.match(r"([IVXLC]+|\d+)(?!\w)", resto)
+    if not ms:
+        return None
+    romano = not ms.group(1).isdigit()
+    seccion = valor(ms.group(1))
+    numeros = [int(n) for n in re.findall(r"\.(\d+)", resto[ms.end():])]
+    crudas = texto.splitlines()
+    planas = [sin_marcas(linea) for linea in crudas]
+
+    def numero(i: int, en_romanos: bool) -> int | None:
+        encontrado = ENCABEZADO[en_romanos].match(planas[i])
+        return valor(encontrado.group(1)) if encontrado else None
+
+    inicio, fin = 0, len(crudas)
+    if bloque:
+        lugares = [i for i, p in enumerate(planas) if p.casefold() == bloque.casefold()]
+        if len(lugares) != 1:
+            return None
+        inicio = lugares[0] + 1
+        fin = next((i for i in range(inicio, len(planas)) if BLOQUE.fullmatch(planas[i])), len(planas))
+    else:
+        # La teoría numera sus apartados igual que los ejercicios: se busca después de «EJERCICIOS».
+        # Si esa línea no está, no se parte del inicio: un «I.» de la teoría aprobaría la clave del ejemplo.
+        encabezado = next((i for i, p in enumerate(planas) if p.startswith("EJERCICIOS")), None)
+        if encabezado is None:
+            return None
+        inicio = encabezado + 1
+    desde = next((i for i in range(inicio, fin) if numero(i, romano) == seccion), None)
+    if desde is None:
+        return None
+    # La sección termina en la siguiente (n + 1): un «I.» dentro de unas alternativas no la corta.
+    hasta = next((i for i in range(desde + 1, fin) if numero(i, romano) == seccion + 1), fin)
+    seccion_txt = "\n".join(crudas[desde:hasta])
+    ejercicio_txt = seccion_txt
+    if romano and len(numeros) >= 2:
+        sub = numeros[0]
+        d2 = next((i for i in range(desde + 1, hasta) if numero(i, False) == sub), None)
+        if d2 is not None:
+            h2 = next((i for i in range(d2 + 1, hasta) if numero(i, False) == sub + 1), hasta)
+            ejercicio_txt = "\n".join(crudas[d2:h2])
+    return seccion_txt, ejercicio_txt
+
+
+def normalizar_limite(limite: str) -> str:
+    return re.sub(r"\s*[–—-]\s*", " – ", limite.strip())
+
+
+def _linea_alumno(cruda: str) -> str:
+    alumno = SIGLA_O_LIMITE.sub(" ", cruda)
+    alumno = re.sub(r"⟦c:(.*?)⟧", "", alumno, flags=re.S)
+    return sin_silabas(MARCA.sub(r"\1", alumno))
+
+
+def _es_otra_oracion(cruda: str) -> bool:
+    """Otro ítem de la sección, no la corrección (la clave sola, o con un rótulo corto)."""
+    plana = sin_marcas(cruda)
+    if not plana:
+        return False
+    if ENCABEZADO[False].match(plana) or ENCABEZADO[True].match(plana):
+        return True
+    sin_clave = re.sub(r"⟦[chux]+:(.*?)⟧", "", cruda, flags=re.S)
+    fuera = palabras(sin_silabas(MARCA.sub(r"\1", sin_clave)))
+    tiene_marca = re.search(r"⟦[chux]+:", cruda) is not None
+    # Con la clave incrustada quedan las palabras de la otra oración; sin marca, una oración vecina es más larga.
+    if tiene_marca:
+        return len(fuera.split()) >= 2
+    return len(fuera.split()) >= 4
+
+
+def fiel(original: dict, convertido: dict, oraciones: list[str], respuestas: list[str],
+         seccion: Fuente, fuente: Fuente) -> list[str]:
+    """Faltas de fidelidad del ejercicio contra su tramo del Word. `original` es el JSON tal como vino
+    (antes de adaptarlo); su consigna y sus requisitos se comprueban contra la sección."""
     faltas = []
+    redaccion = original.get("formato") == "redaccion"
+    consigna = str((original.get("consigna") if redaccion else None) or original.get("enunciado") or "")
+    for frase in frases(consigna):
+        if not seccion.frase(frase):
+            faltas.append(f"la consigna no está en la sección del Word: «{frase[:90]}»")
+    if redaccion:
+        for requisito in original.get("requisitos") or []:
+            if str(requisito).strip() and not seccion.frase(str(requisito)):
+                faltas.append(f"el requisito no está en la sección del Word: «{str(requisito)[:60]}»")
+        modelo = str(original.get("respuesta_modelo") or "").strip()
+        if modelo and not fuente.respuesta(modelo):
+            faltas.append(f"la respuesta modelo no está literal en el Word: «{modelo[:60]}»")
     for oracion in oraciones:
         if oracion.strip() and not fuente.oracion(oracion):
             faltas.append(f"la oración no está en el Word: «{oracion[:90]}»")
+    formato = convertido["formato"]
+    anclas = [o for o in oraciones if o.strip()]
     for respuesta in respuestas:
-        if respuesta.strip() and not fuente.respuesta(respuesta):
+        if not respuesta.strip():
+            continue
+        if formato in e.ESCRITOS:
+            # Texto, conjunciones y normativa: la clave a más de dos líneas, o en otro ítem, no entra al banco.
+            vale = bool(anclas) and any(fuente.respuesta(respuesta, o) for o in anclas)
+        else:
+            vale = fuente.respuesta(respuesta)
+        if not vale:
             faltas.append(f"la respuesta no está literal en el Word: «{respuesta[:60]}»")
-    if convertido["formato"] == "puntuacion" and not any(fuente.puntuada(convertido["texto"], c) for c in convertido["soluciones"]):
-        faltas.append("los signos no coinciden con el Word")
+    if formato == "puntuacion":
+        # La clave con todos los signos (fijos y opcionales) tiene que ser la oración del Word.
+        if not fuente.puntuada(convertido["texto"], convertido["soluciones"][-1]):
+            faltas.append("los signos no coinciden con el Word")
+    elif formato == "proposiciones":
+        if not fuente.parentesis(str(original.get("marcado") or "")):
+            faltas.append("los paréntesis no coinciden con el Word")
+    elif formato == "sintaxis":
+        hallado = fuente.analisis(convertido["texto"])
+        clave = convertido["soluciones"][0]
+        if hallado is None:
+            faltas.append("no se ubicó la oración con sus siglas en el Word")
+        else:
+            siglas, limites = hallado
+            pedidas = Counter(v for k, v in clave.items() if k.isdigit())
+            if pedidas != siglas:
+                faltas.append("las siglas no coinciden con el Word: "
+                              f"clave {sorted(pedidas.elements())}, Word {sorted(siglas.elements())}")
+            tipos = Counter(normalizar_limite(clave[k].split(" ", 1)[-1] if clave[k][0].isdigit() else clave[k])
+                            for k in ("limite", "limite2") if k in clave)
+            if tipos != limites:
+                faltas.append("el límite sujeto-predicado no coincide con el Word")
+    elif formato in ("adjetivos", "adverbios"):
+        faltas.append("a qué palabra modifica (→) no está en el texto del Word: requiere revisión humana")
     return faltas
 
 
@@ -434,25 +702,24 @@ def agregar_tramos(item: dict, indice: dict) -> None:
         item["tramos"] = candidatos[0]
 
 
-def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--local", type=Path, default=e.ROOT.parents[2] / "Solucionarios")
-    args = parser.parse_args()
-    entrada = args.local / "_quiz"
-    salida = entrada / "_banco"
-    salida.mkdir(exist_ok=True)
+COLUMNAS = ["total", "listo", "dudoso", "no se pudo convertir", "no pasa la validación del quiz",
+            "no se ubicó en el Word", "no coincide con el Word", "repetido", "tema no válido"]
 
+
+def importar(local: Path) -> tuple[dict, dict, dict]:
+    """Bancos por tema, conteos por tema y problemas por solucionario (lo que va a revisión humana)."""
+    entrada = local / "_quiz"
     resumen = defaultdict(Counter)
     problemas = defaultdict(list)
     bancos = defaultdict(dict)
     for ruta in sorted(entrada.glob("*.json"), key=lambda r: int(r.stem) if r.stem.isdigit() else 999):
         if not ruta.stem.isdigit():
             continue
-        textos = list((args.local / "_texto").glob(f"{ruta.stem}.*.txt"))
-        fuente = Fuente(textos[0].read_text(encoding="utf-8")) if textos else None
-        tramos = tramos_del_solucionario(args.local / "_siglas", ruta.stem)
+        textos = list((local / "_texto").glob(f"{ruta.stem}.*.txt"))
+        documento = textos[0].read_text(encoding="utf-8") if textos else None
+        tramos = tramos_del_solucionario(local / "_siglas", ruta.stem)
         for crudo in json.loads(ruta.read_text(encoding="utf-8")):
+            original = crudo
             tema = crudo.get("tema")
             lugar = f"{crudo.get('fuente') or ruta.stem}"
             cuenta = resumen[tema]
@@ -461,7 +728,15 @@ def main() -> int:
                 cuenta["tema no válido"] += 1
                 problemas[ruta.stem].append(f"{lugar}: tema no válido «{tema}»")
                 continue
-            adaptado = adaptar(crudo, fuente) if fuente else None
+            # Cada ejercicio se compara solo con su tramo del Word, no con todo el documento.
+            ubicado = tramo(documento, str(crudo.get("fuente") or "")) if documento else None
+            if not ubicado:
+                cuenta["no se ubicó en el Word"] += 1
+                motivo = "no hay texto del Word" if not documento else "la sección que indica «fuente» no está en el Word"
+                problemas[ruta.stem].append(f"{lugar}: {motivo}")
+                continue
+            seccion, fuente = Fuente(ubicado[0]), Fuente(ubicado[1])
+            adaptado = adaptar(crudo, fuente)
             if adaptado:
                 crudo = {**adaptado, "tema": tema, "fuente": crudo.get("fuente")}
             if crudo.get("dudoso"):
@@ -480,7 +755,7 @@ def main() -> int:
                 motivo = "formato no permitido en el tema" if convertido["formato"] not in e.FORMATOS[tema] else "forma no válida"
                 problemas[ruta.stem].append(f"{lugar}: no pasa la validación del quiz ({motivo})")
                 continue
-            faltas = fiel(crudo, item, oraciones, respuestas, fuente) if fuente else ["no hay texto del Word"]
+            faltas = fiel(original, item, oraciones, respuestas, seccion, fuente)
             if faltas:
                 cuenta["no coincide con el Word"] += 1
                 problemas[ruta.stem].append(f"{lugar}: " + "; ".join(faltas))
@@ -492,28 +767,64 @@ def main() -> int:
             agregar_tramos(item, tramos)
             bancos[tema][item["id"]] = item
             cuenta["listo"] += 1
+    salida = {tema: {"estado": "aprobado", "tema": tema, "origen": "solucionarios del curso",
+                     "ejercicios": list(items.values())}
+              for tema, items in bancos.items() if items}
+    return salida, resumen, problemas
 
-    for tema, items in bancos.items():
-        banco = {"estado": "aprobado", "tema": tema, "origen": "solucionarios del curso", "ejercicios": list(items.values())}
-        (salida / f"{tema}.json").write_text(json.dumps(banco, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    columnas = ["total", "listo", "dudoso", "no se pudo convertir", "no pasa la validación del quiz",
-                "no coincide con el Word", "repetido", "tema no válido"]
-    lineas = ["# Importación de solucionarios al quiz", "", "| Tema | " + " | ".join(columnas) + " |",
-              "|---|" + "---|" * len(columnas)]
+def reporte(resumen: dict, problemas: dict, comparar: list[str], caidas: list[str], anterior: str) -> list[str]:
+    lineas = ["# Importación de solucionarios al quiz", "", "| Tema | " + " | ".join(COLUMNAS) + " |",
+              "|---|" + "---|" * len(COLUMNAS)]
     total = Counter()
     for tema in e.TEMAS:
         if tema in resumen:
             total.update(resumen[tema])
-            lineas.append(f"| {tema} | " + " | ".join(str(resumen[tema][c]) for c in columnas) + " |")
-    lineas.append("| **total** | " + " | ".join(f"**{total[c]}**" for c in columnas) + " |")
-    lineas += ["", "## Problemas por solucionario", ""]
+            lineas.append(f"| {tema} | " + " | ".join(str(resumen[tema][c]) for c in COLUMNAS) + " |")
+    lineas.append("| **total** | " + " | ".join(f"**{total[c]}**" for c in COLUMNAS) + " |")
+    lineas += ["", f"## Cobertura respecto a la edición anterior ({anterior})", ""]
+    lineas += comparar or ["Sin edición anterior para comparar."]
+    if caidas:
+        lineas += ["", "**Caída de cobertura** (revisar antes de publicar):", ""] + [f"- {c}" for c in caidas]
+    lineas += ["", "## Revisión humana: problemas por solucionario", ""]
     for numero in sorted(problemas, key=int):
         lineas.append(f"### {numero}")
         lineas += [f"- {p}" for p in problemas[numero]]
         lineas.append("")
-    (entrada / "_reporte.md").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    return lineas
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--local", type=Path, default=e.ROOT.parents[2] / "Solucionarios")
+    parser.add_argument("--ediciones", type=Path, default=None,
+                        help="carpeta donde se crea la edición nueva (por defecto <local>/_quiz/_ediciones)")
+    parser.add_argument("--anterior", type=Path, default=None,
+                        help="edición con la que comparar la cobertura (por defecto la última de --ediciones; "
+                             "si no hay, la carpeta antigua <local>/_quiz/_banco)")
+    args = parser.parse_args()
+    ediciones = args.ediciones or args.local / "_quiz" / "_ediciones"
+
+    bancos, resumen, problemas = importar(args.local)
+    anterior = args.anterior or ed.ultima_edicion(ediciones)
+    if anterior is None and (args.local / "_quiz" / "_banco").is_dir():
+        anterior = args.local / "_quiz" / "_banco"
+    nueva = {tema: len(b["ejercicios"]) for tema, b in bancos.items()}
+    previa = ed.conteos(anterior) if anterior else {}
+    caidas = ed.caidas(previa, nueva)
+    carpeta = ed.nueva_carpeta(ediciones)
+    revision = sum(len(p) for p in problemas.values())
+    ed.escribir_edicion(carpeta, bancos, {"origen": "solucionarios del curso", "revision_humana": revision,
+                                          "anterior": str(anterior.name) if anterior else None})
+    lineas = reporte(resumen, problemas, ed.comparacion(previa, nueva) if anterior else [], caidas,
+                     str(anterior) if anterior else "ninguna")
+    (carpeta / "_reporte.md").write_text("\n".join(lineas) + "\n", encoding="utf-8")
     print("\n".join(lineas[:len(e.TEMAS) + 5]))
+    print(f"\nedición {carpeta} · {sum(nueva.values())} ejercicios en {len(nueva)} temas · "
+          f"{revision} a revisión humana (ver _reporte.md)")
+    if caidas:
+        print("caída de cobertura respecto a la edición anterior:\n  " + "\n  ".join(caidas))
     return 0
 
 
