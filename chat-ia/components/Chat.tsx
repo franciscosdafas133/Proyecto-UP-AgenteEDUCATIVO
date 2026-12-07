@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
+import { faltaAviso } from "@/lib/aviso-cliente";
 import { leerConversaciones } from "@/lib/conversaciones";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
@@ -127,6 +128,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           turnoId: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.turnoId,
         }),
       });
+      if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
       if (!res.ok || !res.body) {
         if (res.status === 429) throw new Error((await res.text()) || "Pluma está ocupada, intenta en unos segundos");
         throw new Error("No se pudo obtener respuesta");

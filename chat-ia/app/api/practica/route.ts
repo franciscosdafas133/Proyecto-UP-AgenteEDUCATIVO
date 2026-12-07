@@ -1,4 +1,5 @@
 import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { exigirAviso } from "@/lib/aviso";
 import curso from "@/lib/curso.json";
 import {
   esRespuestaMotor,
@@ -38,6 +39,8 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return json({ error: "Entra con tu correo de la universidad" }, 401);
+  const sinAviso = await exigirAviso(supabase, user.id);
+  if (sinAviso) return sinAviso;
 
   // El banco trae la clave: solo el servidor lo lee y lo escribe.
   const servicio = crearServicio();

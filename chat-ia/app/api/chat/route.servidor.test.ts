@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { apagarDoble, liberar, salud, usarDoble } from "@/lib/pruebas/doble";
+import { VERSION_AVISO } from "@/lib/perfil";
 
 // Ruta real con el cupo real y pluma-servicio real contra el doble del servidor Python.
 // Solo Supabase es un doble.
@@ -29,7 +30,7 @@ function cliente() {
   return {
     auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
     from: (tabla: string) => {
-      if (tabla === "perfiles") return cadena({ data: { rol: "alumno", es_demo: false }, error: null });
+      if (tabla === "perfiles") return cadena({ data: { rol: "alumno", es_demo: false, consentimiento_en: "2026-12-06T00:00:00Z", consentimiento_version: VERSION_AVISO }, error: null });
       if (tabla === "cursos") return cadena({ data: { id: "curso" }, error: null });
       if (tabla === "sesiones") return cadena({ data: { id: "sesion" }, error: null });
       return cadena(null, { data: [], error: null });

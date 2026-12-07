@@ -1,4 +1,5 @@
 import { anonimizarDatos } from "@/lib/anonimizar";
+import { exigirAviso } from "@/lib/aviso";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
 import { aceptaRespuestas, armado, corregido, estadoQuiz, limpiarRespuestas, pedidoQuiz, vistaQuiz } from "@/lib/quiz-practico";
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
+  const sinAviso = await exigirAviso(supabase, user.id);
+  if (sinAviso) return sinAviso;
   const servicio = crearServicio();
   if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
 

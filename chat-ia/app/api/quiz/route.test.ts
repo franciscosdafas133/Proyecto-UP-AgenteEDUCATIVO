@@ -14,6 +14,8 @@ vi.mock("@/lib/practica", () => ({
   soltarCupoPractica: () => undefined,
 }));
 
+vi.mock("@/lib/aviso", () => ({ exigirAviso: async () => null }));
+
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: "alumno" } } }) } }),
 }));
