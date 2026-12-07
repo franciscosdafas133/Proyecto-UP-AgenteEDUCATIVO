@@ -622,12 +622,16 @@ export function Panel({ datos }: { datos: Datos }) {
               {alumnos.map((fila) => (
                 <tr key={fila.alumno} className="border-t border-[#eef3fc]">
                   <td className="py-2.5 pr-4">
-                    <Link href={enlaceSesion(fila.sesionReciente)} className="font-semibold hover:text-[#0061ff] hover:underline">{fila.alumno}</Link>
+                    {fila.sesionReciente ? (
+                      <Link href={enlaceSesion(fila.sesionReciente)} className="font-semibold hover:text-[#0061ff] hover:underline">{fila.alumno}</Link>
+                    ) : (
+                      <span className="font-semibold">{fila.alumno}</span>
+                    )}
                   </td>
                   <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
                   <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
                   <td className="py-2.5 pr-4 text-[#44608f]">{fila.temasDificiles.map((t) => t.nombre).join(", ") || "—"}</td>
-                  <td className="py-2.5 text-[#44608f]">{fechaHora.format(new Date(fila.ultimo))}</td>
+                  <td className="py-2.5 text-[#44608f]">{fila.ultimo ? fechaHora.format(new Date(fila.ultimo)) : "—"}</td>
                 </tr>
               ))}
             </tbody>

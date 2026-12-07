@@ -681,6 +681,10 @@ export function armarPanel(
     previo.a += practica.aciertos;
     actual.temasMal.set(practica.tema.id, previo);
   }
+  // Quiz o práctica paso a paso: cuentan en el total aunque no tengan turnos ni opción múltiple.
+  for (const nombre of opciones.activosExtra ?? []) {
+    if (nombre && !porAlumno.has(nombre)) alumnoDe(nombre, "", null);
+  }
   const alumnos = [...porAlumno.values()]
     .map(({ temasMal, ...resto }) => ({
       ...resto,

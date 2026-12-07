@@ -179,6 +179,14 @@ describe("armarPanel", () => {
     expect(panel.resumen).toMatchObject({ alumnos: 1, alumnosSemana: 1, preguntas: 0, respuestas: 1 });
   });
 
+  it("incluye en el total a quien solo entra por activosExtra", () => {
+    const panel = armarPanel([], [], { ahora: AHORA, ventanaDias: 120, activosExtra: ["luz"] });
+    expect(panel.resumen.alumnos).toBeGreaterThanOrEqual(panel.resumen.alumnosSemana);
+    expect(panel.resumen).toMatchObject({ alumnos: 1, alumnosSemana: 1, preguntas: 0, respuestas: 0, aciertos: 0, ventanaDias: 120 });
+    expect(panel.alumnos.map((fila) => fila.alumno)).toContain("luz");
+    expect(panel.alumnos.find((fila) => fila.alumno === "luz")).toMatchObject({ preguntas: 0, respuestas: 0, aciertos: 0 });
+  });
+
   it("deja en una serie aparte la práctica anterior sin fecha", () => {
     const fila = prueba("s1", "ana", {
       tema: "tildes",
