@@ -36,10 +36,9 @@ COPY --from=node-build /src/chat-ia/.next/static ./.next/static
 # https://render.com/docs/docker-secrets
 COPY workflow/arquitectura/material/ /opt/pluma/
 COPY chat-ia/lib/curso.json /opt/pluma/curso.json
-RUN --mount=type=secret,id=pluma_indice_url,required=true \
-    PLUMA_INDICE_URL="$(cat /run/secrets/pluma_indice_url)" \
-    python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
- && chown -R node:node /opt/pluma /app
+# Reglas de intención (quiz, foto, práctica guiada): las mismas que usa el navegador.
+COPY chat-ia/lib/intencion.json /opt/pluma/intencion.json
+RUN --mount=type=secret,id=pluma_indice_url,required=true     PLUMA_INDICE_URL="$(cat /run/secrets/pluma_indice_url)"     python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido  && chown -R node:node /opt/pluma /app
 
 ENV NODE_ENV=production \
     PORT=10000 \

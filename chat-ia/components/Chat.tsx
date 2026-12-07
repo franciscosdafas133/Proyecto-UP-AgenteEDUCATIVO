@@ -7,6 +7,7 @@ import { leerConversaciones } from "@/lib/conversaciones";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
+import { pidePracticaGuiada } from "@/lib/intencion";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble from "./MessageBubble";
@@ -26,9 +27,9 @@ const SUGGESTIONS = [
   "Hazme un quiz sobre acentuación.",
 ];
 
-// «Practiquemos el sujeto paso a paso» abre la práctica guiada en vez del chat.
+// «Practiquemos el sujeto paso a paso» abre la práctica guiada; «Explícame paso a paso…» va al tutor.
 function pidePasoAPaso(texto: string): Tema | undefined {
-  return /\bpaso a paso\b/i.test(texto) ? temaDeTexto(texto) : undefined;
+  return pidePracticaGuiada(texto) ? temaDeTexto(texto) : undefined;
 }
 
 export default function Chat({ usuarioId }: { usuarioId: string }) {

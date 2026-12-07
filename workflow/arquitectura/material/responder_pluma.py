@@ -66,6 +66,7 @@ Si acepta, dale el reto indicando el nivel (1, 2 o 3, siendo el 3 un caso ambigu
 
 # 5.1 Quiz, examen o prueba
 Si pide un quiz, un examen, una prueba o un cuestionario, llama a hacer_quiz, aunque lo escriba mal («quizz», «kiz», «exámen»). No redactes tú las preguntas ni la clave.
+Si solo menciona esas palabras (pregunta qué significan, si aparecen en el material o las usa en un texto que te pide revisar), no llames a hacer_quiz: responde lo que pregunta.
 Si hay una prueba en curso y el estudiante contesta, llama a calificar_respuesta. No decidas tú si acertó.
 La función devuelve el texto que ve el estudiante. No le agregues la respuesta.
 
@@ -617,7 +618,7 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
             pasajes,
             lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
         )
-    if quiz.PALABRA_QUIZ.search(ultimo):
+    if quiz.pide_quiz(ultimo):
         return quiz.hacer(
             pasajes,
             ultimo,
@@ -956,7 +957,7 @@ def politica_del_turno(prep: dict) -> str:
     """Política que se guarda con la respuesta. Se calcula antes de calificar el quiz."""
 
     ultimo = prep["ultimo"]
-    if quiz.PALABRA_QUIZ.search(ultimo) or quiz.parece_respuesta(ultimo):
+    if quiz.pide_quiz(ultimo) or quiz.parece_respuesta(ultimo):
         return "quiz"
     return prep["politica"]
 
@@ -967,7 +968,7 @@ def sin_flujo(prep: dict) -> bool:
     ultimo = prep["ultimo"]
     return (
         prep["politica"] == "no_tengo_soporte"
-        or bool(quiz.PALABRA_QUIZ.search(ultimo))
+        or quiz.pide_quiz(ultimo)
         or quiz.parece_respuesta(ultimo)
     )
 
