@@ -1,4 +1,4 @@
-import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { anonimizar, anonimizarEstado } from "@/lib/anonimizar";
 import curso from "@/lib/curso.json";
 import {
   esRespuestaMotor,
@@ -130,7 +130,7 @@ export async function POST(req: Request) {
     const terminado = motor.vista?.fase === "fin";
     const { data: guardada, error: errorGuardar } = await servicio
       .from("practicas")
-      .update({ estado: anonimizarDatos(motor.estado) as Json, version: practica.version + 1, terminado, actualizado: new Date().toISOString() })
+      .update({ estado: anonimizarEstado(motor.estado) as Json, version: practica.version + 1, terminado, actualizado: new Date().toISOString() })
       .eq("id", practica.id)
       .eq("user_id", user.id)
       .eq("version", practica.version)

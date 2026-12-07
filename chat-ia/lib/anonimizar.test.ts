@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anonimizar } from "./anonimizar";
+import { anonimizar, anonimizarEstado } from "./anonimizar";
 
 const casos: Array<[string, string]> = [
   ["soy Ana Torres", "soy [nombre]"],
@@ -51,5 +51,18 @@ const casos: Array<[string, string]> = [
 describe("anonimizar", () => {
   it.each(casos)("%s", (entrada, esperado) => {
     expect(anonimizar(entrada)).toBe(esperado);
+  });
+});
+
+describe("anonimizarEstado", () => {
+  it("conserva el UUID de la operación y anonimiza el teléfono del mensaje", () => {
+    const operacion = "aaaaaaaa-aaaa-4aaa-9123-45678abcde";
+    const guardado = anonimizarEstado({
+      operaciones: [operacion],
+      mensajes_ultimo: [{ tipo: "sigue", texto: "987654321" }],
+    }) as { operaciones: string[]; mensajes_ultimo: { texto: string }[] };
+
+    expect(guardado.operaciones).toEqual([operacion]);
+    expect(guardado.mensajes_ultimo[0].texto).toBe("[telefono]");
   });
 });

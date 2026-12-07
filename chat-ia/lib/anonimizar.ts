@@ -34,3 +34,13 @@ export function anonimizarDatos(valor: unknown): unknown {
   }
   return valor;
 }
+
+// Los UUID de cada gesto no son datos del alumno. La regex de celular parte un tramo como 9123-45678.
+export function anonimizarEstado(estado: unknown): unknown {
+  const anonimo = anonimizarDatos(estado);
+  if (!estado || typeof estado !== "object" || Array.isArray(estado)) return anonimo;
+  if (!anonimo || typeof anonimo !== "object" || Array.isArray(anonimo)) return anonimo;
+  const original = estado as Record<string, unknown>;
+  if (!("operaciones" in original)) return anonimo;
+  return { ...(anonimo as Record<string, unknown>), operaciones: original.operaciones };
+}
