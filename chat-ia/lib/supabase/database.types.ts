@@ -501,21 +501,27 @@ export type Database = {
     }
     Functions: {
       fotos_docente: {
-        Args: { p_seccion?: string }
+        Args: { p_dias?: number; p_incluir_demo?: boolean; p_seccion?: string }
         Returns: { estado: string; total: number }[]
       }
       foto_errores_docente: {
-        Args: { p_dias?: number; p_seccion?: string }
+        Args: { p_dias?: number; p_incluir_demo?: boolean; p_seccion?: string }
         Returns: { tema: string; tipo: string; total: number }[]
       }
+      activos_quiz_docente: {
+        Args: { p_dias?: number; p_incluir_demo?: boolean; p_seccion?: string }
+        Returns: { alumno: string }[]
+      }
       quiz_practico_docente: {
-        Args: { p_dias?: number; p_seccion?: string }
+        Args: { p_dias?: number; p_incluir_demo?: boolean; p_seccion?: string }
         Returns: {
           tema: string
           formato: string
           tipo_error: string
-          respuestas: number
-          con_error: number
+          presentados: number
+          respondidos: number
+          omitidos: number
+          con_descuento: number
           puntos: number
           maximo: number
         }[]
@@ -579,7 +585,7 @@ export type Database = {
         }[]
       }
       pruebas_docente: {
-        Args: { p_seccion?: string }
+        Args: { p_dias?: number; p_seccion?: string }
         Returns: {
           actualizado: string
           alumno: string

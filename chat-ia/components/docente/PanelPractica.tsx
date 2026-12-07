@@ -5,7 +5,7 @@ function pct(parte: number, total: number) {
 }
 
 // Práctica paso a paso (método socrático): qué temas practican y cuánta ayuda necesitan.
-export function PanelPractica({ datos }: { datos: Datos }) {
+export function PanelPractica({ datos, nota }: { datos: Datos; nota?: string }) {
   return (
     <section id="practica" className="scroll-mt-6 rounded-3xl border border-[#d4e1f7] bg-white p-6">
       <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
@@ -14,6 +14,7 @@ export function PanelPractica({ datos }: { datos: Datos }) {
       <p className="mt-1 text-sm leading-6 text-[#44608f]">
         Preguntas guiadas por tema. Una idea queda <b>comprobada</b> cuando el alumno resuelve un caso nuevo sin ver el material;
         <b> con material</b> cuando necesitó la ayuda de nivel 4 (el material completo). Pedir el material sin intentar antes es una señal de abuso de pistas.
+        {nota ? ` ${nota}` : ""}
       </p>
       {datos.practicas === 0 ? (
         <p className="mt-5 rounded-2xl bg-[#f5f8ff] px-4 py-6 text-center text-sm text-[#44608f]">

@@ -95,7 +95,9 @@ select pg_temp.comprobar((select count(*) = 4 from public.turnos_docente()), 'fi
 select pg_temp.comprobar((select count(*) = 2 from public.turnos_docente(p_seccion => (select id from claves where nombre = 'A'))), 'turnos filtrados en SQL');
 select pg_temp.comprobar((select count(*) = 1 from public.pruebas_docente((select id from claves where nombre = 'B'))), 'pruebas filtradas');
 select pg_temp.comprobar((select count(*) = 1 from public.practicas_docente(p_seccion => (select id from claves where nombre = 'C'))), 'práctica filtrada');
-select pg_temp.comprobar((select sum(respuestas) = 2 from public.quiz_practico_docente(p_seccion => (select id from claves where nombre = 'A'))), 'quiz filtrado antes de agregar');
+select pg_temp.comprobar((select sum(presentados) = 2 from public.quiz_practico_docente(p_seccion => (select id from claves where nombre = 'A'))), 'quiz filtrado antes de agregar');
+select pg_temp.comprobar((select count(*) = 2 from public.activos_quiz_docente(p_seccion => (select id from claves where nombre = 'A'))), 'activos del quiz filtrados por sección');
+select pg_temp.comprobar((select count(*) = 4 from public.pruebas_docente()), 'firma sin sección: pruebas de todas las propias');
 select pg_temp.comprobar((select sum(total) = 2 from public.fotos_docente((select id from claves where nombre = 'A'))), 'fotos filtradas antes de agregar');
 select pg_temp.comprobar((select sum(total) = 4 from public.foto_errores_docente()), 'errores de foto excluyen históricas, ajenas y otro curso');
 select pg_temp.comprobar((select count(*) = 1 from public.conversaciones_docente((select id from claves where nombre = 'B'))), 'listado de conversaciones filtrado');
