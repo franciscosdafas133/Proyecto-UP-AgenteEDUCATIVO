@@ -6,7 +6,8 @@ llamar a ningún modelo:
   1. forma: los campos que pide cada formato;
   2. conversión: que el ejercicio se pueda armar como pregunta del quiz (posiciones calculadas aquí);
   3. fidelidad: que la consigna, los requisitos, la oración y todas las claves estén en el tramo del Word
-     (Solucionarios/_texto) que señala `fuente`. Lo que no se puede ubicar o comprobar va a revisión humana.
+     (Solucionarios/_texto) que señala `fuente`. En texto, conjunciones y normativa la clave tiene que
+     estar a no más de dos líneas de la oración de ese ítem; si no, va a revisión humana.
 
 Escribe, solo en local (el repositorio es público), una edición nueva en cada corrida:
   Solucionarios/_quiz/_ediciones/<fecha>/<tema>.json     ejercicios que pasaron las tres comprobaciones
@@ -378,7 +379,50 @@ class Fuente:
         trozos = [palabras(t) for t in texto.split("___") if palabras(t)]
         return bool(trozos) and all(contiene(self.palabras, t) or contiene(self.palabras_alumno, t) for t in trozos)
 
-    def respuesta(self, texto: str) -> bool:
+    def _ubicar_oracion(self, texto: str) -> tuple[int, int] | None:
+        """Primera y última línea de la oración del ítem, no de otra oración de la sección."""
+        tokens: list[tuple[str, int]] = []
+        for i, cruda in enumerate(self.crudas):
+            for w in palabras(_linea_alumno(cruda)).split():
+                tokens.append((w, i))
+        junta = palabras(texto.replace("___", "")).split()
+        if junta:
+            n = len(junta)
+            for j in range(len(tokens) - n + 1):
+                if [t[0] for t in tokens[j:j + n]] == junta:
+                    return tokens[j][1], tokens[j + n - 1][1]
+        trozos = [palabras(t) for t in texto.split("___") if palabras(t)]
+        if not trozos:
+            return None
+        for i, cruda in enumerate(self.crudas):
+            alumno = palabras(_linea_alumno(cruda))
+            pleno = palabras(sin_silabas(MARCA.sub(r"\1", cruda)))
+            if all(contiene(alumno, t) or contiene(pleno, t) for t in trozos):
+                return i, i
+        return None
+
+    def junto_a_oracion(self, oracion: str) -> str | None:
+        """Línea de la oración y, como mucho, las dos siguientes.
+
+        La de al lado puede ser la corrección. Si es otro ítem, no entra: su clave no valida este.
+        """
+        lugar = self._ubicar_oracion(oracion)
+        if lugar is None:
+            return None
+        inicio, fin = lugar
+        hasta = min(fin + 2, len(self.crudas) - 1)
+        lineas = list(self.crudas[inicio:fin + 1])
+        for i in range(fin + 1, hasta + 1):
+            if _es_otra_oracion(self.crudas[i]):
+                break
+            lineas.append(self.crudas[i])
+        return "\n".join(lineas)
+
+    def respuesta(self, texto: str, oracion: str | None = None) -> bool:
+        # Con la oración del ítem, la clave que está más abajo en la sección (otro ítem) no vale.
+        if oracion is not None:
+            cercano = self.junto_a_oracion(oracion)
+            return cercano is not None and Fuente(cercano).respuesta(texto)
         buscado = con_tildes(sin_silabas(texto))
         if not buscado:
             # Una clave sin letras («—»): basta con que el símbolo esté en el tramo.
@@ -453,7 +497,11 @@ def tramo(texto: str, fuente: str) -> tuple[str, str] | None:
         fin = next((i for i in range(inicio, len(planas)) if BLOQUE.fullmatch(planas[i])), len(planas))
     else:
         # La teoría numera sus apartados igual que los ejercicios: se busca después de «EJERCICIOS».
-        inicio = next((i + 1 for i, p in enumerate(planas) if p.startswith("EJERCICIOS")), 0)
+        # Si esa línea no está, no se parte del inicio: un «I.» de la teoría aprobaría la clave del ejemplo.
+        encabezado = next((i for i, p in enumerate(planas) if p.startswith("EJERCICIOS")), None)
+        if encabezado is None:
+            return None
+        inicio = encabezado + 1
     desde = next((i for i in range(inicio, fin) if numero(i, romano) == seccion), None)
     if desde is None:
         return None
@@ -472,6 +520,28 @@ def tramo(texto: str, fuente: str) -> tuple[str, str] | None:
 
 def normalizar_limite(limite: str) -> str:
     return re.sub(r"\s*[–—-]\s*", " – ", limite.strip())
+
+
+def _linea_alumno(cruda: str) -> str:
+    alumno = SIGLA_O_LIMITE.sub(" ", cruda)
+    alumno = re.sub(r"⟦c:(.*?)⟧", "", alumno, flags=re.S)
+    return sin_silabas(MARCA.sub(r"\1", alumno))
+
+
+def _es_otra_oracion(cruda: str) -> bool:
+    """Otro ítem de la sección, no la corrección (la clave sola, o con un rótulo corto)."""
+    plana = sin_marcas(cruda)
+    if not plana:
+        return False
+    if ENCABEZADO[False].match(plana) or ENCABEZADO[True].match(plana):
+        return True
+    sin_clave = re.sub(r"⟦[chux]+:(.*?)⟧", "", cruda, flags=re.S)
+    fuera = palabras(sin_silabas(MARCA.sub(r"\1", sin_clave)))
+    tiene_marca = re.search(r"⟦[chux]+:", cruda) is not None
+    # Con la clave incrustada quedan las palabras de la otra oración; sin marca, una oración vecina es más larga.
+    if tiene_marca:
+        return len(fuera.split()) >= 2
+    return len(fuera.split()) >= 4
 
 
 def fiel(original: dict, convertido: dict, oraciones: list[str], respuestas: list[str],
@@ -494,10 +564,18 @@ def fiel(original: dict, convertido: dict, oraciones: list[str], respuestas: lis
     for oracion in oraciones:
         if oracion.strip() and not fuente.oracion(oracion):
             faltas.append(f"la oración no está en el Word: «{oracion[:90]}»")
-    for respuesta in respuestas:
-        if respuesta.strip() and not fuente.respuesta(respuesta):
-            faltas.append(f"la respuesta no está literal en el Word: «{respuesta[:60]}»")
     formato = convertido["formato"]
+    anclas = [o for o in oraciones if o.strip()]
+    for respuesta in respuestas:
+        if not respuesta.strip():
+            continue
+        if formato in e.ESCRITOS:
+            # Texto, conjunciones y normativa: la clave a más de dos líneas, o en otro ítem, no entra al banco.
+            vale = bool(anclas) and any(fuente.respuesta(respuesta, o) for o in anclas)
+        else:
+            vale = fuente.respuesta(respuesta)
+        if not vale:
+            faltas.append(f"la respuesta no está literal en el Word: «{respuesta[:60]}»")
     if formato == "puntuacion":
         # La clave con todos los signos (fijos y opcionales) tiene que ser la oración del Word.
         if not fuente.puntuada(convertido["texto"], convertido["soluciones"][-1]):

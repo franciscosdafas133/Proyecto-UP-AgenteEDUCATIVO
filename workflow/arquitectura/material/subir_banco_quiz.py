@@ -5,7 +5,7 @@ Los solucionarios no pueden ir al repositorio, que es público. El servidor lee 
 Supabase al arrancar (quiz_practico.banco_remoto).
 
     python importar_solucionarios.py      # genera una edición nueva en Solucionarios/_quiz/_ediciones/<fecha>/
-    python subir_banco_quiz.py --probar   # valida la última edición y compara su cobertura, sin subir
+    python subir_banco_quiz.py --probar   # valida la última edición sin subir; la cobertura solo si se pasó --anterior
     python subir_banco_quiz.py            # valida y sube; crea el bucket privado si falta
 
 Solo se publican los archivos que enumera el manifiesto de la edición (con su hash y su conteo): un
@@ -111,6 +111,8 @@ def main() -> int:
     if args.probar:
         if args.anterior:
             revisar_caida(ed.conteos(args.anterior), nueva, str(args.anterior), aceptar=True)
+        else:
+            print("no se comparó la cobertura: no se pasó --anterior")
         return 0
 
     url, clave = credenciales(args.env)

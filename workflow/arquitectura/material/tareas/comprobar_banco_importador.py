@@ -2,7 +2,8 @@
 """Importador de solucionarios y ediciones del banco (ING-01, ING-02), sin red y con un Word sintético.
 
 Cada ejercicio se comprueba contra el tramo del Word que indica `fuente`, no contra todo el documento;
-la consigna, los requisitos y todas las claves (también las alternativas) tienen que estar ahí. Cada
+la consigna, los requisitos y todas las claves (también las alternativas) tienen que estar ahí. En texto,
+la clave del ítem de al lado no vale: tiene que estar a no más de dos líneas de su oración. Cada
 importación escribe una edición nueva con manifiesto y solo lo enumerado se publica.
 """
 
@@ -69,6 +70,10 @@ EJERCICIOS = [
      "enunciado": "Redacte una oración con la conjunción indicada.",
      "consigna": "Redacte una oración con la conjunción indicada.", "requisitos": ["usar la conjunción aunque"],
      "respuesta_modelo": "Aunque llovía, salimos a correr."},
+    # La respuesta del segundo ítem no valida el primero: «pero» está en la oración de al lado.
+    {**BASE, "fuente": "90, ejercicio I.1", "enunciado": "Complete las oraciones con la conjunción adecuada.",
+     "texto": "Llegó tarde ___ perdió el bus.",
+     "respuestas": [{"pregunta": "Conjunción", "correcta": "pero"}]},
     # Consigna ausente del tramo (está en la teoría, no en la sección II).
     {**BASE, "fuente": "90, ejercicio II.1", "enunciado": "Redacte un correo formal.",
      "texto": "Iremos al cine si termina la tarea.", "respuestas": [{"pregunta": "si", "correcta": "si"}]},
@@ -119,6 +124,32 @@ def probar_tramos() -> None:
     assert "Añada c o s" in seccion and "Debes" not in imp.Fuente(seccion).lineas[0]
     assert ejercicio.startswith("2. Grupo dos") and "Casa" not in imp.Fuente(ejercicio).palabras
     assert imp.tramo(word, "19, ejercicio B/V I.1")[0].startswith("I. Añada b o v")
+    # Sin la línea EJERCICIOS no se toma la teoría como sección (allí está la clave del ejemplo).
+    sin_encabezado = (
+        "I. Teoría.\nVino ⟦c:ya que⟧ lo llamaron.\n\n"
+        "Ejercicios\n\nI. Complete.\n\nLlegó tarde ⟦c:porque⟧ perdió el bus.\n"
+    )
+    assert imp.tramo(sin_encabezado, "90, ejercicio I.1") is None
+    seccion, _ = imp.tramo(sin_encabezado.replace("Ejercicios", "EJERCICIOS", 1), "90, ejercicio I.1")
+    assert seccion.startswith("I. Complete") and "Teoría" not in seccion
+
+
+def probar_clave_cerca() -> None:
+    """Dos ítems seguidos: la clave del segundo no ancla el primero. A dos líneas sí; a tres, no."""
+    oracion = "El tren salió ___ el reloj marcó la hora."
+    vecinos = (
+        "El tren salió ___ el reloj marcó la hora.\n"
+        "El tren volvió ⟦c:porque⟧ faltaba un vagón.\n"
+    )
+    fuente = imp.Fuente(vecinos)
+    assert fuente.respuesta("porque") is True
+    assert fuente.respuesta("porque", oracion) is False
+    assert fuente.respuesta("porque", "El tren volvió ___ faltaba un vagón.") is True
+    a_dos = "El tren salió ___ el reloj marcó la hora.\n\n⟦c:cuando⟧\n"
+    assert imp.Fuente(a_dos).respuesta("cuando", oracion) is True
+    a_tres = "El tren salió ___ el reloj marcó la hora.\n\n\n⟦c:cuando⟧\n"
+    assert imp.Fuente(a_tres).respuesta("cuando") is True
+    assert imp.Fuente(a_tres).respuesta("cuando", oracion) is False
 
 
 def probar_importacion(raiz: Path) -> None:
@@ -129,6 +160,9 @@ def probar_importacion(raiz: Path) -> None:
     revision = "\n".join(problemas["90"])
     assert "la consigna no está en la sección del Word: «Redacte un correo formal.»" in revision
     assert "la respuesta no está literal en el Word: «ya que»" in revision
+    assert "la respuesta no está literal en el Word: «pero»" in revision
+    llegados = [i for i in bancos["nexos"]["ejercicios"] if i["texto"].startswith("Llegó tarde")]
+    assert len(llegados) == 1 and llegados[0]["soluciones"] == [{"0": "porque"}]
     assert "la respuesta no está literal en el Word: «conjunción subordinante»" in revision
     assert "la oración no está en el Word: «Llegó tarde porque perdió el bus.»" in revision
     assert "las siglas no coinciden con el Word" in revision
@@ -157,6 +191,12 @@ def probar_ediciones(raiz: Path) -> None:
     assert sorted(bancos) == ["nexos"] and sobrantes == ["coma.json"]
     _, publicables = subir.cargar(segunda)
     assert sorted(publicables) == ["nexos"], "el tema retirado no se publica"
+    proc = subprocess.run(
+        [sys.executable, str(MATERIAL / "subir_banco_quiz.py"), "--probar", "--local", str(segunda)],
+        check=True, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    salida = proc.stdout.decode("utf-8")
+    assert "no se comparó la cobertura: no se pasó --anterior" in salida, salida
+    assert "caída de cobertura" not in salida
     assert ed.ultima_edicion(ediciones) == segunda
     caidas = ed.caidas(ed.conteos(primera), ed.conteos(segunda))
     assert caidas == ["coma: sale del banco (1 → 0)", "nexos: 3 → 2 (−1)"], caidas
@@ -199,12 +239,14 @@ def probar_corrida(raiz: Path) -> None:
 
 def main() -> None:
     probar_tramos()
+    probar_clave_cerca()
     with tempfile.TemporaryDirectory() as tmp:
         raiz = solucionarios(Path(tmp) / "Solucionarios")
         probar_importacion(raiz)
         probar_ediciones(raiz)
         probar_corrida(raiz)
     print("importador: tramo por ejercicio, claves completas, ediciones con manifiesto y caída de cobertura")
+    print("otro ítem: su respuesta no entra al banco")
 
 
 if __name__ == "__main__":
