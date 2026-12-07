@@ -15,6 +15,7 @@ interface Props {
 
 export default function Sidebar(p: Props) {
   const panel = useRef<HTMLElement>(null);
+  const nuevaConversacion = useRef<HTMLButtonElement>(null);
   const cerrarMenu = useRef(p.onClose);
   cerrarMenu.current = p.onClose;
   const sorted = [...p.conversations].sort((a, b) => b.updatedAt - a.updatedAt);
@@ -22,14 +23,24 @@ export default function Sidebar(p: Props) {
   useEffect(() => {
     if (!p.open) return;
     const antes = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    panel.current?.querySelector("button")?.focus();
+    const panelActual = panel.current;
+    const nuevaActual = nuevaConversacion.current;
+    const escritorio = window.matchMedia("(min-width: 48rem)");
+    const cambiarAncho = () => {
+      if (escritorio.matches) cerrarMenu.current();
+    };
+    if (escritorio.matches) {
+      cambiarAncho();
+      return;
+    }
+    panelActual?.querySelector("button")?.focus();
     const cerrar = (evento: KeyboardEvent) => {
       if (evento.key === "Escape") {
         cerrarMenu.current();
         return;
       }
-      if (evento.key !== "Tab" || !panel.current) return;
-      const foco = [...panel.current.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")]
+      if (evento.key !== "Tab" || !panelActual) return;
+      const foco = [...panelActual.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")]
         .filter((nodo) => !nodo.hasAttribute("disabled"));
       if (!foco.length) return;
       const primero = foco[0];
@@ -43,9 +54,18 @@ export default function Sidebar(p: Props) {
       }
     };
     document.addEventListener("keydown", cerrar);
+    escritorio.addEventListener("change", cambiarAncho);
     return () => {
       document.removeEventListener("keydown", cerrar);
-      antes?.focus();
+      escritorio.removeEventListener("change", cambiarAncho);
+      if (escritorio.matches) {
+        const enfocado = document.activeElement;
+        if (!panelActual?.contains(enfocado) || !(enfocado instanceof Element) || !enfocado.getClientRects().length) {
+          nuevaActual?.focus();
+        }
+      } else {
+        antes?.focus();
+      }
     };
   }, [p.open]);
 
@@ -71,7 +91,7 @@ export default function Sidebar(p: Props) {
               <span aria-hidden="true">×</span>
             </button>
           </div>
-          <button onClick={p.onNew}
+          <button ref={nuevaConversacion} onClick={p.onNew}
             className="pluma-new-chat">
             <PlusIcon /> Nueva conversación
           </button>
