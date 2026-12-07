@@ -9,9 +9,11 @@ Para cada pregunta o respuesta del alumno guarda en `etiquetas`:
 El docente valida las etiquetas en el panel antes de que el alumno las vea (`validado`).
 Habla con Supabase por HTTPS. Necesita SUPABASE_URL y SUPABASE_SECRET_KEY (la clave
 secreta, no la publicable) y la cuenta de Vertex (GCP_SA_JSON). No borra textos (DEC-13).
-Se puede correr varias veces: solo procesa lo pendiente, empezando por lo más reciente.
+Se puede correr varias veces: solo procesa lo pendiente, del más antiguo al más nuevo.
+Con --simular solo cuenta pendientes, sin descargar turnos ni llamar a Vertex.
 """
 
+import argparse
 import json
 import os
 import re
@@ -36,6 +38,9 @@ EMBED_URL = (
 )
 DIMENSIONES = 256
 MAX_POR_CORRIDA = int(os.environ.get("PLUMA_ETIQUETAR_MAX", "120"))
+TAMANO_PAGINA = 50
+FILTRO_PENDIENTES = "rol=eq.user&texto_anonimizado=not.is.null&etiquetas=is.null"
+ERRORES_SERVICIO = (OSError, ValueError, KeyError, IndexError, RuntimeError)
 
 # Propuesta para Nivelación en Lenguaje, alineada con las unidades del manual.
 # Falta validarla con los docentes del curso (propuesta-analitica.md, decisiones pendientes).
@@ -89,8 +94,12 @@ def rest(method: str, camino: str, cuerpo=None):
     headers = cabeceras()
     if method in ("POST", "PATCH"):
         headers["Prefer"] = "return=minimal,resolution=ignore-duplicates"
+    elif method == "HEAD":
+        headers["Prefer"] = "count=exact"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=40) as resp:
+        if method == "HEAD":
+            return int(resp.headers["Content-Range"].rsplit("/", 1)[-1])
         raw = resp.read().decode()
     return json.loads(raw) if raw else None
 
@@ -153,7 +162,9 @@ def clasificar(previo: str, texto: str, respuesta: str) -> dict:
     partes = payload["candidates"][0]["content"].get("parts") or []
     raw = "".join(p.get("text", "") for p in partes if not p.get("thought"))
     dato = json.loads(raw)
-    return dato if isinstance(dato, dict) else {}
+    if not isinstance(dato, dict):
+        raise ValueError("La clasificación no es un objeto")
+    return dato
 
 
 def vectores(textos: list[str]) -> list[list[float]]:
@@ -186,14 +197,24 @@ def etiqueta(turno_id: str, dato: dict, vector: list[float] | None) -> dict:
     }
 
 
-def pendientes() -> list[dict]:
-    hechos = {fila["turno_id"] for fila in rest("GET", "etiquetas?select=turno_id&limit=100000") or []}
-    recientes = rest(
-        "GET",
-        "turnos?select=id,sesion_id,creado,texto_anonimizado&rol=eq.user"
-        "&texto_anonimizado=not.is.null&order=creado.desc&limit=2000",
-    ) or []
-    return [t for t in recientes if t["id"] not in hechos][:MAX_POR_CORRIDA]
+def total_pendientes() -> int:
+    return rest("HEAD", f"turnos?select=id,etiquetas()&{FILTRO_PENDIENTES}")
+
+
+def turnos_paginados(consulta: str, limite: int | None = None):
+    cursor = ""
+    while limite is None or limite > 0:
+        tamano = TAMANO_PAGINA if limite is None else min(TAMANO_PAGINA, limite)
+        filas = rest("GET", f"turnos?{consulta}&order=creado.asc,id.asc&limit={tamano}{cursor}")
+        if not filas:
+            return
+        yield from filas
+        if limite is not None:
+            limite -= len(filas)
+        ultimo = filas[-1]
+        creado, turno_id = ultimo["creado"], ultimo["id"]
+        despues = f"(creado.gt.{creado},and(creado.eq.{creado},id.gt.{turno_id}))"
+        cursor = "&" + urllib.parse.urlencode({"or": despues})
 
 
 def contexto(sesiones: set[str]) -> dict[str, list[dict]]:
@@ -202,51 +223,71 @@ def contexto(sesiones: set[str]) -> dict[str, list[dict]]:
     ids = sorted(sesiones)
     for i in range(0, len(ids), 40):
         lista = ",".join(ids[i : i + 40])
-        filas = rest(
-            "GET",
-            f"turnos?select=id,sesion_id,rol,texto_anonimizado,creado&sesion_id=in.({lista})&order=creado.asc",
-        ) or []
-        for fila in filas:
+        for fila in turnos_paginados(f"select=id,sesion_id,rol,texto_anonimizado,creado&sesion_id=in.({lista})"):
             por_sesion.setdefault(fila["sesion_id"], []).append(fila)
     return por_sesion
 
 
-def main() -> None:
-    turnos = pendientes()
-    if not turnos:
-        print("etiquetar: nada pendiente")
-        return
-    por_sesion = contexto({t["sesion_id"] for t in turnos})
-    consultas = [t for t in turnos if es_consulta(t["texto_anonimizado"])]
-    try:
-        lista_vectores = vectores([t["texto_anonimizado"] for t in consultas])
-    except (urllib.error.URLError, KeyError, TimeoutError, RuntimeError) as exc:
-        print(f"etiquetar: sin vectores ({exc})", file=sys.stderr)
-        lista_vectores = [None] * len(consultas)
-    vector_de = {t["id"]: v for t, v in zip(consultas, lista_vectores)}
-
-    hechas = errores = fallidas = 0
-    for turno in turnos:
-        if turno["id"] not in vector_de:
-            # Respuesta de quiz o saludo: se marca como vista, sin llamar al modelo.
-            rest("POST", "etiquetas", etiqueta(turno["id"], {}, None))
-            hechas += 1
-            continue
+def resolver_etiqueta(turno: dict, por_sesion: dict[str, list[dict]], vector: list[float] | None) -> dict:
+    dato = {}
+    if vector is not None:
         hilo = por_sesion.get(turno["sesion_id"], [])
         pos = next((i for i, f in enumerate(hilo) if f["id"] == turno["id"]), -1)
         previo = next((f["texto_anonimizado"] or "" for f in reversed(hilo[:pos]) if f["rol"] == "assistant"), "") if pos > 0 else ""
         respuesta = next((f["texto_anonimizado"] or "" for f in hilo[pos + 1 :] if f["rol"] == "assistant"), "") if pos >= 0 else ""
+        dato = clasificar(previo[-1500:], turno["texto_anonimizado"], respuesta[:2500])
+    return etiqueta(turno["id"], dato, vector)
+
+
+def etiquetar_turnos(turnos: list[dict]) -> tuple[int, int]:
+    consultas = [t for t in turnos if es_consulta(t["texto_anonimizado"])]
+    por_sesion = {}
+    vector_de = {}
+    if consultas:
         try:
-            dato = clasificar(previo[-1500:], turno["texto_anonimizado"], respuesta[:2500])
-        except (urllib.error.URLError, json.JSONDecodeError, KeyError, IndexError, TimeoutError, RuntimeError):
+            por_sesion = contexto({t["sesion_id"] for t in consultas})
+            lista_vectores = vectores([t["texto_anonimizado"] for t in consultas])
+            vector_de = {t["id"]: v for t, v in zip(consultas, lista_vectores, strict=True)}
+        except ERRORES_SERVICIO as exc:
+            print(f"etiquetar: no se pudo preparar la clasificación ({type(exc).__name__})", file=sys.stderr)
+
+    procesados = fallidas = 0
+    for turno in turnos:
+        if es_consulta(turno["texto_anonimizado"]) and turno["id"] not in vector_de:
             fallidas += 1
             continue
-        fila = etiqueta(turno["id"], dato, vector_de[turno["id"]])
-        rest("POST", "etiquetas", fila)
-        hechas += 1
-        errores += 1 if fila["tipo_error"] else 0
-    print(f"etiquetar: {hechas} etiquetados, {errores} con error, {fallidas} fallidos, {len(turnos)} pendientes en la corrida")
+        try:
+            # Los saludos y las respuestas de quiz se marcan como vistos sin usar el modelo.
+            fila = resolver_etiqueta(turno, por_sesion, vector_de.get(turno["id"]))
+            rest("POST", "etiquetas", fila)
+        except ERRORES_SERVICIO as exc:
+            print(f"etiquetar: no se pudo etiquetar un turno ({type(exc).__name__})", file=sys.stderr)
+            fallidas += 1
+        else:
+            procesados += 1
+    return procesados, fallidas
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--simular", action="store_true", help="Cuenta pendientes sin escribir ni llamar a Vertex")
+    simular = parser.parse_args(argv).simular
+    procesados = fallidas = 0
+    pendientes = "desconocidos"
+    fallo_corrida = False
+    try:
+        if not simular:
+            consulta = f"select=id,sesion_id,creado,texto_anonimizado,etiquetas()&{FILTRO_PENDIENTES}"
+            turnos = list(turnos_paginados(consulta, MAX_POR_CORRIDA))
+            procesados, fallidas = etiquetar_turnos(turnos)
+        pendientes = total_pendientes()
+    except ERRORES_SERVICIO as exc:
+        print(f"etiquetar: error al consultar los pendientes ({type(exc).__name__})", file=sys.stderr)
+        fallo_corrida = True
+    modo = " (simulación)" if simular else ""
+    print(f"etiquetar{modo}: {procesados} procesados, {fallidas} fallidos, {pendientes} pendientes")
+    return int(fallo_corrida or fallidas > 0)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

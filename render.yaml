@@ -31,18 +31,3 @@ services:
         value: https://bxgwvmskmznemtfguzrk.supabase.co
       - key: SUPABASE_SECRET_KEY
         sync: false
-  - type: cron
-    name: pluma-etiquetar
-    runtime: docker
-    dockerfilePath: ./Dockerfile.etiquetar
-    dockerContext: .
-    branch: main
-    schedule: "0 8 * * *"
-    dockerCommand: python3 /app/etiquetar.py
-    envVars:
-      - key: GCP_SA_JSON
-        sync: false
-      - key: SUPABASE_URL
-        value: https://bxgwvmskmznemtfguzrk.supabase.co
-      - key: SUPABASE_SECRET_KEY
-        sync: false

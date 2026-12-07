@@ -58,3 +58,4 @@ jobs:
               python "$f"
             fi
           done
+          python workflow/arquitectura/material/prueba_ejercicios.py

@@ -67,7 +67,8 @@ export async function POST(req: Request) {
   const cupo = cupoUnico(soltarCupo);
 
   try {
-    const escritura = crearServicio() ?? supabase;
+    const servicio = crearServicio();
+    const escritura = servicio ?? supabase;
     const { data: curso, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
     if (errorCurso || !curso) return new Response("No hay curso configurado", { status: 500 });
 
@@ -151,14 +152,18 @@ export async function POST(req: Request) {
         asistente = await escritura.from("turnos").insert(fila);
       }
       if (asistente.error) console.error("chat turno pluma", asistente.error.code);
-      if (!reutiliza && respuesta.prueba) {
-        const guardada = await supabase.rpc("guardar_prueba", {
-          p_sesion: sesionId,
-          p_estado: anonimizarDatos(respuesta.prueba) as Json,
-          p_version: versionDe(prueba) ?? undefined,
-        });
-        if (guardada.error) {
-          console.error("chat guardar_prueba", guardada.error.code);
+      if (!reutiliza && respuesta.prueba != null) {
+        const estado = respuesta.prueba;
+        const guardada = servicio && typeof estado === "object" && !Array.isArray(estado)
+          ? await servicio.rpc("guardar_prueba_servidor", {
+            p_sesion: sesionId,
+            p_usuario: user.id,
+            p_estado: anonimizarDatos(estado) as Json,
+            p_version: versionDe(prueba) ?? undefined,
+          })
+          : null;
+        if (!guardada || guardada.error) {
+          console.error("chat guardar_prueba", guardada?.error?.code ?? "servicio o estado inválidos");
           respuesta.texto = `${respuesta.texto ?? ""}\n\nNo pude guardar el avance de la prueba.`;
         }
       }

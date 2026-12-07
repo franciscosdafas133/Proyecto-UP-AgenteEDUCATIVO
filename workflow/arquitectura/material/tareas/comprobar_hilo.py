@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+from unittest.mock import patch
 import re
 import sys
 from pathlib import Path
@@ -105,7 +106,8 @@ def prueba_e11_un_embedding_por_texto() -> None:
 PRUEBAS_DOCENTE = [prueba_e11_un_embedding_por_texto]
 
 
-def main() -> None:
+@patch.object(rp, "consulta_rae", return_value="")
+def main(_rae) -> None:
     for prueba in PRUEBAS_DOCENTE:
         prueba()
     for t in SEGUIMIENTOS:
