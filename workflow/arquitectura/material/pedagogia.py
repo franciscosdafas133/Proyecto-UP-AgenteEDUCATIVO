@@ -200,7 +200,6 @@ def fuente_de(texto: str, pasajes: list[dict], uso_rae: bool) -> str:
 
     citados = marcadores_pasaje(texto)
     usados = [pasaje for i, pasaje in enumerate(pasajes, start=1) if i in citados]
-    solo_sin = declara_sin_soporte(texto) and not usados
     if usados and uso_rae:
         paginas = ", ".join(f"p. {p['page']}" for p in usados)
         if declara_sin_soporte(texto):
@@ -211,8 +210,7 @@ def fuente_de(texto: str, pasajes: list[dict], uso_rae: bool) -> str:
         if declara_sin_soporte(texto):
             return f"Fuente: material del curso ({paginas}); sin soporte para el resto."
         return f"Fuente: material del curso ({paginas})."
-    if solo_sin:
-        return "Fuente: ninguna."
+    # Si el turno consultó la RAE, la fuente es la RAE aunque el modelo marque [SIN_SOPORTE].
     if uso_rae:
         return "Fuente: RAE."
     return "Fuente: ninguna."

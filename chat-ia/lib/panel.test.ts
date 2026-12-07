@@ -74,6 +74,25 @@ describe("consultas", () => {
     expect(lista.map((c) => c.tema.id)).toEqual(["oracion", "sin-tema", "acentuacion"]);
   });
 
+  it("usa la última respuesta vinculada aunque haya turnos intercalados", () => {
+    const pregunta = { ...turno("s1", "ana", "user", "¿Cómo funciona ese signo?", "2026-12-01T10:00:00Z"), turno_id: "t1" };
+    const vieja = {
+      ...turno("s1", "ana", "assistant", "No tengo soporte.", "2026-12-01T10:00:05Z"),
+      politica: "no_tengo_soporte",
+    };
+    const nueva = {
+      ...turno("s1", "ana", "assistant", "Mira esta regla.", "2026-12-01T10:02:05Z"),
+      paginas: { pregunta_id: "t1", recuperados: [{ page: 14 }], citados: [{ page: 81, passage_id: "p81" }] },
+      politica: "pista",
+    };
+    const otra = turno("s1", "ana", "user", "¿Qué es una oración simple?", "2026-12-01T10:01:00Z");
+    const lista = consultas([nueva, vieja, otra, pregunta]);
+    expect(lista[0]).toMatchObject({ politica: "pista", sinSoporte: false, tema: { id: "coma" } });
+    expect(lista[1]).toMatchObject({ tema: { id: "oracion" } });
+    expect(lista[1].politica).toBeUndefined();
+    expect(consultas([pregunta, vieja])[0]).toMatchObject({ politica: "no_tengo_soporte", sinSoporte: true });
+  });
+
   it("agrupa preguntas parecidas del mismo tema", () => {
     const base = { creado: "2026-12-01T10:00:00Z", sinSoporte: false, tema: temaDeTexto("tilde")! };
     const grupos = agrupar([
