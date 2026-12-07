@@ -14,13 +14,20 @@ const cuerpo = z.object({
   sesionId: z.string().optional(),
   regenerar: z.boolean().optional(),
   turnoId: z.string().uuid().optional(),
+  solicitudId: z.uuid().optional(),
 }).refine((dato) => dato.messages.at(-1)?.role === "user", {
   message: "El último mensaje debe ser del alumno",
 });
 
 export type MensajeValido = z.infer<typeof mensaje>;
 
-export function validarCuerpo(entrada: unknown): { ok: true; messages: MensajeValido[]; sesionId: string; regenerar: boolean; turnoId: string | null } | { ok: false } {
+export function validarCuerpo(entrada: unknown): ({ ok: true } & {
+  messages: MensajeValido[];
+  sesionId: string;
+  regenerar: boolean;
+  turnoId: string | null;
+  solicitudId: string | null;
+}) | { ok: false } {
   const parsed = cuerpo.safeParse(entrada);
   if (!parsed.success) return { ok: false };
   return {
@@ -29,6 +36,7 @@ export function validarCuerpo(entrada: unknown): { ok: true; messages: MensajeVa
     sesionId: parsed.data.sesionId ?? "",
     regenerar: parsed.data.regenerar === true,
     turnoId: parsed.data.turnoId ?? null,
+    solicitudId: parsed.data.solicitudId?.toLowerCase() ?? null,
   };
 }
 

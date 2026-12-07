@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { VERSION_AVISO } from "@/lib/perfil";
 import { soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { apagarDoble, liberar, salud, usarDoble } from "@/lib/pruebas/doble";
-import { VERSION_AVISO } from "@/lib/perfil";
 
 // Ruta real con el cupo real y pluma-servicio real contra el doble del servidor Python.
 // Solo Supabase es un doble.

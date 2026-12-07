@@ -2,23 +2,29 @@ import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { plazoMs } from "@/lib/pluma-proceso";
 import { REEMPLAZO } from "@/lib/reemplazo";
+import { lineasNDJSON } from "@/lib/flujo-chat";
 
 export type FinFlujo = {
   tipo: "fin";
+  estado: "ok";
   texto: string;
   pasajes?: { page: number; title: string }[];
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
-  // finishReason de Gemini cuando no es STOP (p. ej. MAX_TOKENS): la respuesta se cortó.
-  fin_modelo?: string;
-};
+} | {
+  tipo: "fin";
+  estado: "cortado";
+  texto?: string;
+  pasajes?: { page: number; title: string }[];
+  latencia_ms?: number;
+  prueba?: unknown;
+  politica?: string;
+} | { tipo: "fin"; estado: "error" };
 
 type EventoFlujo =
-  | { tipo: "trozo"; texto?: string }
-  | { tipo: "reemplazo"; texto?: string }
-  | FinFlujo
-  | { tipo: "error" };
+  | { tipo: "trozo" | "reemplazo"; texto: string }
+  | FinFlujo;
 
 // Un solo proceso Python por servidor de Node. En Next cada ruta puede cargar su propia copia
 // de este módulo (lo hacen /api/chat y /api/ready), por eso el estado vive en globalThis.
@@ -38,9 +44,14 @@ export function motorListo(): boolean {
 export function leerEvento(linea: string): EventoFlujo | null {
   const limpia = linea.trim();
   if (!limpia) return null;
-  const dato: unknown = JSON.parse(limpia);
-  if (!dato || typeof dato !== "object" || !("tipo" in dato)) throw new Error("evento");
-  return dato as EventoFlujo;
+  const dato = JSON.parse(limpia) as EventoFlujo;
+  if (dato?.tipo === "trozo" || dato?.tipo === "reemplazo") {
+    if (typeof dato.texto === "string") return dato;
+  } else if (dato?.tipo === "fin") {
+    if (dato.estado === "error" || dato.estado === "cortado") return dato;
+    if (dato.estado === "ok" && typeof dato.texto === "string") return dato;
+  }
+  throw new Error("evento");
 }
 
 function pythonBin(): string {
@@ -172,60 +183,45 @@ export async function abrirFlujo(
     console.error("pluma flujo", respuesta.status);
     throw new Error("flujo");
   }
-  let resolver!: (valor: FinFlujo) => void;
-  let rechazar!: (error: Error) => void;
-  let cerrado = false;
-  const fin = new Promise<FinFlujo>((ok, mal) => {
-    resolver = ok;
-    rechazar = mal;
+  return decodificarFlujo(respuesta.body, () => {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", alAbortar);
   });
-  // Si la petición se cancela antes de leer el cuerpo nadie espera `fin`: su rechazo no debe quedar suelto.
-  fin.catch(() => {});
-  const lector = respuesta.body.getReader();
-  const decoder = new TextDecoder();
+}
+
+export function decodificarFlujo(origen: ReadableStream<Uint8Array>, liberar = () => {}) {
+  const { promise: fin, resolve } = Promise.withResolvers<FinFlujo>();
   const encoder = new TextEncoder();
-  let pendiente = "";
   const cuerpo = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let terminal: FinFlujo = { tipo: "fin", estado: "cortado" };
       try {
-        while (true) {
-          const corte = pendiente.indexOf("\n");
-          if (corte >= 0) {
-            const linea = pendiente.slice(0, corte);
-            pendiente = pendiente.slice(corte + 1);
-            const evento = leerEvento(linea);
-            if (!evento) continue;
-            if (evento.tipo === "trozo") controller.enqueue(encoder.encode(evento.texto ?? ""));
-            if (evento.tipo === "reemplazo") controller.enqueue(encoder.encode(REEMPLAZO + (evento.texto ?? "")));
-            if (evento.tipo === "fin") {
-              cerrado = true;
-              resolver(evento);
-            }
-            if (evento.tipo === "error") throw new Error("flujo");
-            continue;
-          }
-          const { done, value } = await lector.read();
-          if (done) {
-            pendiente += decoder.decode();
-            if (pendiente.trim()) {
-              const evento = leerEvento(pendiente);
-              if (evento?.tipo === "fin") {
-                cerrado = true;
-                resolver(evento);
-              }
-            }
-            if (!cerrado) rechazar(new Error("flujo"));
+        for await (const linea of lineasNDJSON(origen)) {
+          let evento: EventoFlujo | null;
+          try {
+            evento = leerEvento(linea);
+          } catch {
+            terminal = { tipo: "fin", estado: "error" };
             break;
           }
-          pendiente += decoder.decode(value, { stream: true });
+          if (!evento) continue;
+          if (evento.tipo === "fin") {
+            terminal = evento;
+            break;
+          }
+          const prefijo = evento.tipo === "reemplazo" ? REEMPLAZO : "";
+          controller.enqueue(encoder.encode(prefijo + evento.texto));
         }
-        controller.close();
-      } catch (err) {
-        if (!cerrado) rechazar(err instanceof Error ? err : new Error("flujo"));
-        controller.error(err);
+      } catch {
+        // Si se corta el transporte, se conserva el texto que ya llegó.
       } finally {
-        clearTimeout(timer);
-        signal.removeEventListener("abort", alAbortar);
+        resolve(terminal);
+        liberar();
+      }
+      try {
+        controller.close();
+      } catch {
+        // El cliente ya cerró el cuerpo: el terminal igual quedó resuelto.
       }
     },
   });

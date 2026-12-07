@@ -27,6 +27,7 @@ from pedagogia import (
     contenidos_api,
     decidir_conducta,
     declara_sin_soporte,
+    es_ambigua,
     es_pedido_ayuda,
     es_social,
     fuente_de,
@@ -72,7 +73,7 @@ Si hay una prueba en curso y el estudiante contesta, llama a calificar_respuesta
 La función devuelve el texto que ve el estudiante. No le agregues la respuesta.
 
 # 6. Fuentes y Criterio de Autoridad
-Básate principalmente en el manual del curso y sus cuadros. Los pasajes que recibes son el material de todo el hilo, no solo del último mensaje. Utiliza siempre su terminología y clasificación.
+Básate principalmente en el manual del curso y sus cuadros. Los pasajes que recibes son el material de todo el hilo, no solo del último mensaje. Utiliza siempre su terminología y clasificación. Esos pasajes salen del manual recuperado: no son un texto que el estudiante haya pegado ni algo que esté viendo. No digas que te lo compartió, que acaba de enviarlo ni que «eso» es el material. Si pregunta «¿y eso?», «eso» es el tema de tu respuesta anterior.
 No bautices una regla con un nombre que no esté escrito en esos pasajes.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
@@ -80,6 +81,7 @@ Si el estudiante objeta algo que tú dijiste, no le des la razón por cortesía.
 Si el tema no está en los pasajes ni en esa consulta, escribe [SIN_SOPORTE], di en español que no tienes soporte en el material del curso, sugiere consultar al docente y no des la respuesta ni la regla. No inventes. No cites blogs ni foros.
 Si la política del turno es social (saludo, agradecimiento o despedida), responde en una o dos frases cordiales y ofrece ayuda con el curso. No expliques nada del material ni escribas [P#] ni [SIN_SOPORTE].
 Si la política del turno es no_tengo_soporte, di: «Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.»
+Si la política del turno es pedir_precision, haz una sola pregunta para saber a qué se refiere. No expliques un tema ni cites pasajes.
 La fuente la agrega el sistema. Marca cada pasaje que uses como [P1], [P2]. No mezcles [P#] con inventos. No escribas tú la frase "Basado en el material del curso."
 
 # 7. Nomenclatura Específica del Curso (Estricto)
@@ -168,6 +170,10 @@ def es_seguimiento(texto: str) -> bool:
         limpio,
         re.I,
     ):
+        return True
+
+    # «¿Y eso?» retoma el tema ya abierto. No es una pregunta nueva.
+    if re.fullmatch(r"¿?\s*(?:y\s+)?(?:eso|esto|aquello|lo anterior)\s*\??", limpio, re.I):
         return True
 
     # Pregunta nueva (con o sin «¿Y…?»): no hereda el ancla.
@@ -777,7 +783,7 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
     aviso = quiz.aviso()
     soporte, materiales = soporte_para_politica(messages, pasajes)
     politica = decidir_conducta(messages, soporte)
-    con_material = soporte and politica != "social"
+    con_material = soporte and politica not in ("social", "pedir_precision")
     contenidos = contenidos_api(messages, materiales if con_material else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
@@ -800,6 +806,11 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
                 extra += ("\nSi vas a plantear un reto, usa este ejercicio comprobado como ejemplo e indica "
                           "el nivel con la escala habitual. No reveles la clave.\n"
                           + json.dumps(ejemplo, ensure_ascii=False))
+        if es_ambigua(ultimo_usuario(messages)) and len(mensajes_usuario(messages)) > 1:
+            extra += (
+                "\n«Eso» es el tema que acabas de explicar, no los pasajes ni un texto que el estudiante haya enviado. "
+                "Sigue con ese tema. No digas que ve el material, que te lo compartió o que acaba de enviarlo."
+            )
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
     return {
         "rae": rae,
@@ -943,7 +954,7 @@ def hablar_flujo(prep: dict, temperature: float):
         if nuevo:
             yield {"trozo": nuevo}
     crudo = emisor.crudo.strip()
-    if llamada:
+    if llamada and motivo == "STOP":
         args = llamada.get("args") or {}
         if isinstance(args, str):
             args = json.loads(args)
@@ -977,16 +988,20 @@ def sin_flujo(prep: dict) -> bool:
 
 
 def fluir(data: dict):
-    """Eventos para servidor_pluma: {"tipo": "trozo"} mientras llega el texto y {"tipo": "fin"} al final.
-
-    Si el cierre no continúa lo ya mostrado, llega {"tipo": "reemplazo"} con el mensaje completo:
-    el cliente borra lo mostrado y pone ese texto. Aplicando trozos y reemplazos en orden, lo que ve
-    el alumno es siempre igual a fin["texto"], que es lo que se guarda.
-    """
+    """Emite trozos, un posible reemplazo y un solo terminal explícito."""
 
     abrir_peticion()
+    emitio = False
     try:
-        yield from _fluir(data)
+        for evento in _fluir(data):
+            if evento.get("tipo") in ("trozo", "reemplazo"):
+                emitio = True
+            yield evento
+    except (Exception, SystemExit):
+        if not emitio:
+            raise
+        sys.stderr.write("flujo: error despues de emitir texto\n")
+        yield {"tipo": "fin", "estado": "error"}
     finally:
         cerrar_peticion()
 
@@ -1006,6 +1021,7 @@ def _fluir(data: dict):
     politica = politica_del_turno(prep)
     enviado = ""
     motivo, uso = None, {}
+    corte_explicito = False
     if sin_flujo(prep):
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
     else:
@@ -1016,10 +1032,15 @@ def _fluir(data: dict):
             else:
                 crudo, enviado = evento["crudo"], evento["enviado"]
                 motivo, uso = evento.get("motivo"), evento.get("uso") or {}
-    if motivo and motivo != "STOP":
-        sys.stderr.write(f"flujo: fin del modelo {motivo} {json.dumps(uso)}\n")
+        # Sin finishReason el cierre no es un éxito: el texto que ya salió queda cortado.
+        if motivo != "STOP":
+            sys.stderr.write(f"flujo: fin del modelo {motivo or 'ausente'} {json.dumps(uso)}\n")
+            if not motivo:
+                yield {"tipo": "fin", "estado": "cortado", "texto": enviado}
+                return
+            corte_explicito = True
     cuerpo, cierre = cerrar(prep, crudo)
-    if motivo and motivo != "STOP" and cuerpo != FRASE_SIN_SOPORTE:
+    if corte_explicito and cuerpo != FRASE_SIN_SOPORTE:
         cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
     if cuerpo.startswith(enviado):
         texto = enviado + cuerpo[len(enviado):] + f"\n\n{cierre}"
@@ -1033,7 +1054,8 @@ def _fluir(data: dict):
     salida = empaquetar(texto, pasajes, inicio)
     salida["politica"] = politica
     salida["tipo"] = "fin"
-    if motivo:
+    salida["estado"] = "cortado" if corte_explicito else "ok"
+    if corte_explicito and motivo:
         salida["fin_modelo"] = motivo
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])

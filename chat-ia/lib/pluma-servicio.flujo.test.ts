@@ -34,7 +34,7 @@ describe("proceso compartido (doble en loopback)", () => {
     await expect(cancelada).rejects.toThrow();
     const { texto, fin } = await leerTodo(await otra);
     expect(texto).toBe("hola ");
-    expect(fin.texto).toBe(`hola pid:${pid}`);
+    expect((fin as { texto?: string }).texto).toBe(`hola pid:${pid}`);
     expect(estado().hijo).toBe(hijo);
     expect(hijo?.exitCode).toBeNull();
     expect((await salud()).pid).toBe(pid);
@@ -58,7 +58,7 @@ describe("proceso compartido (doble en loopback)", () => {
     expect(estado().hijo).not.toBe(caido);
 
     const { fin } = await leerTodo(await abrirFlujo(entrada("rapido"), new AbortController().signal));
-    expect(fin.texto).not.toBe(`hola pid:${pid}`);
+    expect((fin as { texto?: string }).texto).not.toBe(`hola pid:${pid}`);
     expect(estado().hijo).not.toBe(caido);
   });
 

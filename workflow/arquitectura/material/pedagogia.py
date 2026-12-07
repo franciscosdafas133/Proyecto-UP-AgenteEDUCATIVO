@@ -102,7 +102,8 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
     ultimo = usuarios[-1]
     if pide_rae(ultimo):
         return "citar_rae"
-    if es_ambigua(ultimo):
+    # «¿Y eso?» solo pide precisión si no hay un tema previo al que referirse.
+    if es_ambigua(ultimo) and not any(not es_ambigua(texto) and not es_social(texto) for texto in usuarios[:-1]):
         return "pedir_precision"
     if es_contradiccion(ultimo):
         return "revisar_material"

@@ -68,7 +68,7 @@ const servidor = http.createServer(async (req, res) => {
   res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", Connection: "close" });
   linea(res, { tipo: "trozo", texto: "hola " });
   if (modo === "error") {
-    linea(res, { tipo: "error" });
+    linea(res, { tipo: "fin", estado: "error" });
     res.end();
     return;
   }
@@ -78,7 +78,7 @@ const servidor = http.createServer(async (req, res) => {
     esperando.delete(clave);
     if (res.destroyed) return;
   }
-  linea(res, { tipo: "fin", texto: `hola pid:${process.pid}`, pasajes: [] });
+  linea(res, { tipo: "fin", estado: "ok", texto: `hola pid:${process.pid}`, pasajes: [] });
   res.end();
 });
 

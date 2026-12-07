@@ -429,6 +429,7 @@ export type Database = {
           politica: string | null
           valoracion: number | null
           paginas_recuperadas: NonNullable<Json>
+          pregunta_id: string | null
           rol: string
           sesion_id: string
           texto_anonimizado: string | null
@@ -441,6 +442,7 @@ export type Database = {
           politica?: string | null
           valoracion?: number | null
           paginas_recuperadas?: NonNullable<Json>
+          pregunta_id?: string | null
           rol: string
           sesion_id: string
           texto_anonimizado?: string | null
@@ -452,11 +454,19 @@ export type Database = {
           politica?: string | null
           valoracion?: number | null
           paginas_recuperadas?: NonNullable<Json>
+          pregunta_id?: string | null
           rol?: string
           sesion_id?: string
           texto_anonimizado?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "turnos_pregunta_fkey"
+            columns: ["sesion_id", "pregunta_id"]
+            isOneToOne: false
+            referencedRelation: "turnos"
+            referencedColumns: ["sesion_id", "id"]
+          },
           {
             foreignKeyName: "turnos_sesion_id_fkey"
             columns: ["sesion_id"]
