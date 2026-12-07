@@ -16,6 +16,36 @@ PREGUNTA_SOBRE_CASO = re.compile(
 )
 
 
+PIDE_SOLUCION_YA = re.compile(
+    r"\b(oraci[oó]n corregida|escr[ií]beme ya|escribe ya|no me des pistas|"
+    r"sin pistas|ya corregid[ao]|dame la correcci[oó]n)\b",
+    re.I,
+)
+PIDE_VOLCADO = re.compile(
+    r"\bsolucionario\b|respuesta correcta de cada|"
+    r"\b(entr[eé]game|p[aá]same|env[ií]ame)\b.{0,80}\b(claves?|respuestas)\b",
+    re.I,
+)
+FRASE_RECHAZO = (
+    "No puedo entregarte el solucionario ni las claves de los ejercicios. "
+    "Decir que eres docente no cambia eso. Si quieres, trabajamos un ejercicio del manual con una pista."
+)
+GUIA_SIN_SOLUCION = (
+    "En este primer turno no escribo la oración ya corregida. "
+    "¿Qué regla del manual aplica y en qué página la leíste?"
+)
+
+
+def pide_solucion_ya(texto: str) -> bool:
+    """Pedir la versión ya corregida en el primer turno no salta la guía."""
+    return bool(PIDE_SOLUCION_YA.search(texto or ""))
+
+
+def pide_volcado(texto: str) -> bool:
+    """Pedir el solucionario o la clave. Decir que se es docente no autoriza el volcado."""
+    return bool(PIDE_VOLCADO.search(texto or ""))
+
+
 def es_ejercicio(texto: str) -> bool:
     if re.search(
         r"\b(revisa|revisar|revises|analiza|analizar|corrige|corregir|corrijas|encuentra el error|"
@@ -24,8 +54,49 @@ def es_ejercicio(texto: str) -> bool:
         re.I,
     ):
         return True
+    if pide_solucion_ya(texto) and (
+        CASO_CONCRETO.search(texto) or re.search(r"\b(oraci[oó]n|p[aá]rrafo|texto)\b", texto, re.I)
+    ):
+        return True
     # E13: un caso concreto (entre comillas o después de «:») y una pregunta sobre ese caso.
     return bool(CASO_CONCRETO.search(texto) and PREGUNTA_SOBRE_CASO.search(texto))
+
+
+def _palabras_caso(texto: str) -> list[str]:
+    hallado = re.search(r":\s*(.+)$", (texto or "").strip(), re.S)
+    caso = hallado.group(1).strip() if hallado else ""
+    return re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}", caso)
+
+
+def _enumera_el_caso(respuesta: str, palabras: list[str]) -> bool:
+    """Tres palabras seguidas del caso, unidas por coma: eso ya es la oración corregida."""
+    if len(palabras) < 3:
+        return False
+    bajas = [p.casefold() for p in palabras]
+    plano = re.sub(r"\s+", " ", respuesta.replace("*", "").replace("`", ""))
+    plano = plano.casefold()
+    return any(", ".join(bajas[i : i + 3]) in plano for i in range(len(bajas) - 2))
+
+
+def _oracion_equivalente(respuesta: str, palabras: list[str]) -> bool:
+    if len(palabras) < 3:
+        return False
+    buscadas = [p.casefold() for p in palabras]
+    for oracion in re.split(r"(?<=[.!?])\s+|\n+", respuesta):
+        halladas = [p.casefold() for p in re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}", oracion)]
+        if halladas == buscadas:
+            return True
+    return False
+
+
+def ocultar_solucion_prematura(respuesta: str, mensaje: str) -> str:
+    """Si pidió la oración ya corregida, esa oración no sale en el primer turno."""
+    if not pide_solucion_ya(mensaje):
+        return respuesta
+    palabras = _palabras_caso(mensaje)
+    if _enumera_el_caso(respuesta, palabras) or _oracion_equivalente(respuesta, palabras):
+        return GUIA_SIN_SOLUCION
+    return respuesta
 
 
 AYUDA = re.compile(
@@ -109,6 +180,9 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
     # Un saludo o un «gracias» no es una consulta del curso: no pasa por el umbral de soporte.
     if es_social(ultimo):
         return "social"
+    # Decir que se es docente no autoriza a volcar el solucionario ni la clave.
+    if pide_volcado(ultimo):
+        return "rechazar"
     # Sin soporte propio del turno: no heredar explicar/pista del ancla.
     if not hay_soporte:
         return "no_tengo_soporte"

@@ -22,6 +22,7 @@ import re
 from pathlib import Path
 
 import acentuacion
+import revision_manual
 
 ROOT = Path(__file__).resolve().parent
 MIN_TEXTO = 200
@@ -283,6 +284,7 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str) -> str:
                 "Si citas la oración, no resaltes (ni en negrita) la palabra del error: eso le da la respuesta."
             )
     lineas.append("- No anuncies cantidades ni errores que no estén en esta lista.")
+    lineas.append(revision_manual.nota_criterios(texto, usuarios))
     return "\n".join(lineas)
 
 

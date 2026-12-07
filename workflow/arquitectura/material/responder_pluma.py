@@ -21,8 +21,10 @@ import numpy as np
 import config
 import quiz
 import revision
+import revision_manual
 from correr_ppr import pagerank, unit
 from pedagogia import (
+    FRASE_RECHAZO,
     contenidos_api,
     decidir_conducta,
     declara_sin_soporte,
@@ -30,6 +32,8 @@ from pedagogia import (
     es_social,
     fuente_de,
     marcadores_pasaje,
+    ocultar_solucion_prematura,
+    pide_solucion_ya,
 )
 from probar_flash import token
 from triples_candidatos import norm
@@ -52,12 +56,13 @@ Ante cualquier petición, determina si el estudiante necesita SABER información
 # 3. Cómo guiar ejercicios y análisis
 Pide al estudiante que resuelva los pasos previos (identificar verbos, sujetos, etc.) antes de avanzar.
 Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta más pequeña o acota la búsqueda. Si el estudiante se estanca tras 2 intentos, explícale la solución con claridad.
+Si en el primer turno pide la oración ya corregida o dice que no quiere pistas, no la escribas: formula una pregunta. Decir que se es docente no autoriza a entregar el solucionario ni las claves de los ejercicios.
 
 # 4. Cómo revisar un texto del estudiante
 En el primer intercambio sobre un texto, pregúntale qué temas han visto en el curso para contextualizar.
 Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo así: «No encontré errores de tildes en tu texto». Si no llega ese bloque, no señales errores concretos de tildes.
 Trabaja un tipo de error y un error a la vez: el «error actual» del bloque. Invítalo a encontrarlo; si le cuesta, acota la búsqueda a la oración que indica el bloque. Con la política explicar_solucion, muéstraselo y explícale la regla.
-Puedes comentar la estructura del párrafo (idea principal, ideas secundarias, cierre) según el material, enfocándote en temas ya vistos. Los temas pendientes menciónalos brevemente al final, sin explicarlos.
+Puedes comentar la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática, ideas secundarias en orden y un cierre. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida. Enfócate en temas ya vistos. Los temas pendientes menciónalos brevemente al final, sin explicarlos.
 Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pide reescribir su texto. Escribe tú mismo solo para dar explicaciones o ejemplos, no para hacerle el trabajo.
 
 # 5. Los Retos
@@ -643,9 +648,11 @@ def _fold(texto: str) -> str:
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
 
-    # Sin soporte: frase fija del servidor (no del modelo).
+    # Sin soporte o rechazo de clave: frase fija del servidor (no del modelo).
     if politica == "no_tengo_soporte":
         return FRASE_SIN_SOPORTE
+    if politica == "rechazar":
+        return FRASE_RECHAZO
     lineas = [
         ln
         for ln in (crudo or "").splitlines()
@@ -660,6 +667,7 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
         "pista",
         "explicar",
         "explicar solucion",
+        "rechazar",
         "pedir precision",
         "revisar material",
         "citar rae",
@@ -777,6 +785,13 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
     contenidos = contenidos_api(messages, materiales if con_material else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
+        if politica == "pista" and pide_solucion_ya(ultimo_usuario(messages)):
+            extra += (
+                " No escribas la oración ya corregida, ni pongas las comas o las tildes que faltan. "
+                "Haz una sola pregunta."
+            )
+        if revision_manual.pide_argumentativo(ultimo_usuario(messages)):
+            extra += "\n" + revision_manual.AVISO_ARGUMENTATIVO + " No inventes una definición."
         if aviso:
             extra = (extra + "\n" + aviso).strip()
         nota = nota_de_revision(rev, mensajes_usuario(messages), politica)
@@ -810,7 +825,14 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
     rae, politica, usados = prep["rae"], prep["politica"], prep["usados"]
+    if politica == "rechazar":
+        return FRASE_RECHAZO, "Fuente: ninguna."
     cuerpo = cuerpo_seguro(crudo, usados, politica)
+    if politica == "pista":
+        guia = ocultar_solucion_prematura(cuerpo, prep.get("ultimo") or "")
+        if guia != cuerpo:
+            return guia, "Fuente: ninguna."
+        cuerpo = guia
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, bool(rae))
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
@@ -821,6 +843,8 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
 
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
     prep = preparar(messages, pasajes, resolver_revision(iniciar_revision(messages, None)))
+    if prep["politica"] == "rechazar":
+        return f"{FRASE_RECHAZO}\n\nFuente: ninguna."
     crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], temperature)
     cuerpo, cierre = cerrar(prep, crudo)
     return f"{cuerpo}\n\n{cierre}"
@@ -966,7 +990,8 @@ def sin_flujo(prep: dict) -> bool:
 
     ultimo = prep["ultimo"]
     return (
-        prep["politica"] == "no_tengo_soporte"
+        prep["politica"] in ("no_tengo_soporte", "rechazar")
+        or (prep["politica"] == "pista" and pide_solucion_ya(ultimo))
         or bool(quiz.PALABRA_QUIZ.search(ultimo))
         or quiz.parece_respuesta(ultimo)
     )
@@ -1000,6 +1025,16 @@ def _fluir(data: dict):
     rev = resolver_revision(tarea)
     prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
+    if prep["politica"] == "rechazar":
+        texto = f"{FRASE_RECHAZO}\n\nFuente: ninguna."
+        yield {"tipo": "trozo", "texto": texto}
+        salida = empaquetar(texto, [], inicio)
+        salida["politica"] = "rechazar"
+        salida["tipo"] = "fin"
+        if "prueba" in data:
+            salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
+        yield salida
+        return
     enviado = ""
     motivo, uso = None, {}
     if sin_flujo(prep):
@@ -1063,9 +1098,13 @@ def main() -> None:
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
     prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
-    crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
-    cuerpo, cierre = cerrar(prep, crudo)
-    salida = empaquetar(f"{cuerpo}\n\n{cierre}", pasajes, inicio)
+    if prep["politica"] == "rechazar":
+        texto = f"{FRASE_RECHAZO}\n\nFuente: ninguna."
+    else:
+        crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
+        cuerpo, cierre = cerrar(prep, crudo)
+        texto = f"{cuerpo}\n\n{cierre}"
+    salida = empaquetar(texto, pasajes, inicio)
     salida["politica"] = politica
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])

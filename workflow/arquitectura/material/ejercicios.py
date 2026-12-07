@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 
 import acentuacion
+import revision_manual
 import socratico
 
 ROOT = Path(__file__).resolve().parent
@@ -143,14 +144,8 @@ def preparar(raw: dict, tema: str) -> dict | None:
             return None
         item["revision"] = revision
     if formato == "redaccion":
-        rubrica = raw.get("rubrica") or [
-            "Comprensión y estructura del texto",
-            "Cumplimiento de los requisitos de la consigna",
-            "Aplicación de las normas trabajadas en el curso",
-        ]
-        if not isinstance(rubrica, list) or len(rubrica) != 3 or not all(isinstance(c, str) and c.strip() for c in rubrica):
-            return None
-        item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=rubrica)
+        # La rúbrica sale de los criterios versionados del manual, no del texto que invente el modelo.
+        item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=revision_manual.rubrica_redaccion())
     elif formato in ("texto", "conjunciones", "normativa", "eleccion"):
         declarados = raw.get("campos")
         if declarados is None and formato != "eleccion":
@@ -230,8 +225,8 @@ ESQUEMA = """Cada ejercicio usa formato, enunciado, texto (contexto sin respuest
   Los signos opcionales generan una solución alternativa completa.
 - adjetivos y adverbios: cada clave es el índice de la palabra que modifica y el valor es el índice
   de la palabra modificada como cadena. Indica que se marquen todas las relaciones que pide la consigna.
-- redaccion: no hay solución única. Devuelve rubrica como tres criterios concretos (comprensión
-  y estructura, requisitos de la consigna y normas trabajadas en clase), un punto por criterio relativo al total.
+- redaccion: no hay solución única y no inventes la rúbrica. El sistema usa los criterios fijos
+  del párrafo analizante (manual, p. 7). No incluyas rubrica.
 En los formatos de clave cerrada, devuelve soluciones como lista de mapas completos alternativos."""
 
 
