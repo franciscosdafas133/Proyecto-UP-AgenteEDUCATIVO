@@ -4,6 +4,7 @@ import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
+import { cupoUnico } from "@/lib/cupo";
 import { trasReemplazo } from "@/lib/reemplazo";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
     return new Response("No se pudo abrir el chat", { status: 500 });
   }
   if (!tomarCupo()) return new Response(OCUPADA, { status: 429 });
+  const cupo = cupoUnico(soltarCupo);
 
   try {
     const escritura = crearServicio() ?? supabase;
@@ -133,7 +135,7 @@ export async function POST(req: Request) {
       if (usuario.data?.id) cabecerasExtra["x-turno-id"] = usuario.data.id;
     }
     const entregar = usarServidor() ? responderServidor : responder;
-    return await entregar(historial, req.signal, sesionId, reutiliza ? null : estadoDe(prueba), cabecerasExtra, async (respuesta) => {
+    return cupo.retener(await entregar(historial, req.signal, sesionId, reutiliza ? null : estadoDe(prueba), cabecerasExtra, async (respuesta) => {
       const fila = {
         sesion_id: sesionId,
         rol: "assistant",
@@ -157,9 +159,9 @@ export async function POST(req: Request) {
           respuesta.texto = `${respuesta.texto ?? ""}\n\nNo pude guardar el avance de la prueba.`;
         }
       }
-    });
+    }));
   } finally {
-    soltarCupo();
+    cupo.soltarSiLibre();
   }
 }
 
@@ -203,6 +205,7 @@ async function responderServidor(
   try {
     flujo = await abrirFlujo(JSON.stringify({ messages, prueba: prueba ?? null }), signal);
   } catch {
+    if (signal.aborted) return new Response(null, { status: 499 });
     console.error("chat servidor");
     return new Response(mensajeAlumno(null), { status: 500 });
   }
