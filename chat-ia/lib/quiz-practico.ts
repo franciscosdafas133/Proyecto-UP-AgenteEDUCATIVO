@@ -12,7 +12,7 @@ export const pedidoQuiz = z.discriminatedUnion("accion", [
   z.object({ accion: z.literal("abrir"), id: z.string().uuid() }),
   z.object({ accion: z.literal("reloj"), id: z.string().uuid(), minutos: z.number().int().positive() }),
   z.object({ accion: z.literal("reanudar"), id: z.string().uuid() }),
-  z.object({ accion: z.enum(["guardar", "pausar", "entregar"]), id: z.string().uuid(),
+  z.object({ accion: z.enum(["guardar", "pausar", "entregar", "borrador"]), id: z.string().uuid(),
     respuestas, posicion: z.number().int().min(0).max(30), version: z.number().int().positive() }),
 ]);
 
@@ -27,6 +27,7 @@ const resultado = z.object({
   fraccion: z.number(), mal: z.array(z.string()),
   faltas: z.array(z.object({ escrita: z.string(), correcta: z.string() })),
   clave: respuesta.optional(), explicacion: z.string(),
+  pendiente: z.enum(["alternativas", "redaccion"]).optional(),
 });
 
 export const armado = z.object({
@@ -40,11 +41,13 @@ export const estadoQuiz = armado.omit({ ok: true }).extend({
   respuestas, posicion: z.number().int(), restante: z.number().nullable(), finaliza: z.number().nullable(),
   resultados: z.array(resultado).nullable(),
   entregado: z.boolean().default(false),
+  textoCifrado: z.string().optional(),
 });
 
 export type EstadoQuiz = z.infer<typeof estadoQuiz>;
 export type ItemQuiz = z.infer<typeof armado>["vistas"][number];
 export type RespuestasQuiz = z.infer<typeof respuestas>;
+export type ResultadoQuiz = z.infer<typeof resultado>;
 
 export function vistaQuiz(id: string, titulo: string, version: number, estado: EstadoQuiz) {
   const { vistas, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado, aviso } = estado;
@@ -70,7 +73,7 @@ export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz)
     item.id,
     Object.fromEntries(item.campos.map((campo) => {
       const valores = recibidas[item.id] ?? {};
-      const texto = valores[campo.id]?.trim() ?? "";
+      const texto = (valores[campo.id] ?? "").trim();
       if (campo.id === "limite2" && (!valores.limite?.endsWith(" P/S")
         || Number(texto.split(" ")[0]) <= Number(valores.limite.split(" ")[0]))) return [campo.id, ""];
       return [campo.id, campo.opciones.length && !campo.opciones.includes(texto) ? "" : texto];

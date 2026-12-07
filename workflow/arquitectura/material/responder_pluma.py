@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+import error_proveedor
 import indice_meta
 import quiz
 import revision
@@ -615,9 +616,13 @@ def pedir(body: dict, reintentos: int | None = None) -> dict:
         except urllib.error.HTTPError as exc:
             ultimo = exc.read().decode()[:400]
             if exc.code != 429 or intento >= intentos - 1:
-                raise SystemExit(f"HTTP {exc.code}: {ultimo}") from exc
+                raise error_proveedor.ErrorProveedor(f"HTTP {exc.code}: {ultimo}") from exc
             time.sleep(min(8 * (intento + 1), 20))
-    raise SystemExit(f"HTTP 429: {ultimo}")
+        # socket.timeout es TimeoutError desde 3.10. El plazo de la conexión sale envuelto en URLError;
+        # el de la lectura, como TimeoutError.
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {exc}") from exc
+    raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
 
 
 def generar(
@@ -643,7 +648,10 @@ def generar(
         "generationConfig": config,
     }
     payload = pedir(body)
-    parts = payload["candidates"][0]["content"].get("parts") or []
+    candidatos = payload.get("candidates") if isinstance(payload, dict) else None
+    if not isinstance(candidatos, list) or not candidatos:
+        raise error_proveedor.ErrorProveedor("sin candidatos")
+    parts = candidatos[0]["content"].get("parts") or []
     return "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
 
 

@@ -15,13 +15,22 @@ describe("validarPractica", () => {
     expect(validarPractica({ accion: "iniciar", temaId: "../sujeto" }).ok).toBe(false);
   });
 
-  it("exige la práctica en curso para seguir", () => {
+  it("exige la práctica, la versión y la operación para seguir", () => {
     expect(validarPractica({ accion: "responder", temaId: "sujeto", texto: "x" }).ok).toBe(false);
-    expect(validarPractica({ accion: "responder", temaId: "sujeto", texto: "x", practicaId: UUID }).ok).toBe(true);
+    expect(validarPractica({ accion: "responder", temaId: "sujeto", texto: "x", practicaId: UUID }).ok).toBe(false);
+    expect(validarPractica({
+      accion: "responder", temaId: "sujeto", texto: "x", practicaId: UUID, version: 2, operacion: UUID,
+    }).ok).toBe(true);
+  });
+
+  it("reabre un intento sin crear otro", () => {
+    const abierto = validarPractica({ accion: "abrir", temaId: "sujeto" });
+    expect(abierto.ok && abierto.pedido.accion).toBe("abrir");
+    expect(abierto.ok && abierto.pedido.practicaId).toBeNull();
   });
 
   it("limita el texto, la opción y los caracteres invisibles", () => {
-    const base = { accion: "responder", temaId: "sujeto", practicaId: UUID };
+    const base = { accion: "responder", temaId: "sujeto", practicaId: UUID, version: 2, operacion: UUID };
     expect(validarPractica({ ...base, texto: "a".repeat(1501) }).ok).toBe(false);
     expect(validarPractica({ ...base, texto: "hola​" }).ok).toBe(false);
     expect(validarPractica({ ...base, accion: "opcion", opcion: 3 }).ok).toBe(false);

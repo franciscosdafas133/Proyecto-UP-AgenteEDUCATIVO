@@ -210,6 +210,16 @@ def main() -> None:
     assert s._item(sin_claves, FUENTES)["partes"][0]["claves"]
     estado = inicio["estado"]
     assert inicio["vista"]["pregunta"] == item["pregunta"] and inicio["vista"]["ayuda"] is None
+    # La misma operación de ayuda no sube dos veces; otra operación sí.
+    op1, op2 = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+    una = s.atender({"accion": "ayuda", "tema": TEMA, "banco": b, "estado": estado, "operacion": op1})
+    assert una["vista"]["nivel"] == 1 and una["estado"]["operaciones"] == [op1]
+    otra = s.atender({"accion": "ayuda", "tema": TEMA, "banco": b, "estado": una["estado"], "operacion": op1})
+    assert otra["vista"]["nivel"] == 1 and "evento" not in otra
+    tercera = s.atender({"accion": "ayuda", "tema": TEMA, "banco": b, "estado": otra["estado"], "operacion": op2})
+    assert tercera["vista"]["nivel"] == 2
+    reabierta = s.atender({"accion": "abrir", "tema": TEMA, "banco": b, "estado": tercera["estado"]})
+    assert reabierta["vista"]["nivel"] == 2 and reabierta["estado"]["nivel"] == 2
     assert "idea" not in json.dumps(inicio["vista"]) or item["idea"] not in json.dumps(inicio["vista"], ensure_ascii=False)
 
     # Ramas sin modelo.

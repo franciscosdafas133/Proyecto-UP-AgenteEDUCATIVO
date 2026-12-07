@@ -4,33 +4,39 @@ import { temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 // Práctica socrática: el motor vive en Python (workflow/arquitectura/material/socratico.py).
 // Aquí solo se valida lo que manda el navegador y se arma lo que se le devuelve.
 
-export const ACCIONES = ["iniciar", "responder", "ayuda", "no_se", "opcion", "siguiente", "repasar"] as const;
+export const ACCIONES = ["iniciar", "abrir", "responder", "ayuda", "no_se", "opcion", "siguiente", "repasar"] as const;
 export type Accion = (typeof ACCIONES)[number];
 
 const cuerpo = z.object({
   accion: z.enum(ACCIONES),
   temaId: z.string().regex(/^[a-z0-9-]{1,64}$/),
   practicaId: z.string().uuid().optional(),
+  version: z.number().int().positive().optional(),
+  operacion: z.string().uuid().optional(),
   texto: z.string().max(1500)
     .refine((valor) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‍﻿]/.test(valor))
     .optional(),
   opcion: z.number().int().min(0).max(2).optional(),
 });
 
-export type PedidoPractica = { accion: Accion; tema: Tema; practicaId: string | null; texto: string; opcion: number | null };
+export type PedidoPractica = { accion: Accion; tema: Tema; practicaId: string | null; texto: string; opcion: number | null;
+  version?: number; operacion?: string };
 
 export function validarPractica(entrada: unknown): { ok: true; pedido: PedidoPractica } | { ok: false } {
   const parsed = cuerpo.safeParse(entrada);
   if (!parsed.success) return { ok: false };
   const tema = temaPorId(parsed.data.temaId);
   if (!tema || tema.id === SIN_TEMA.id) return { ok: false };
-  if (parsed.data.accion !== "iniciar" && !parsed.data.practicaId) return { ok: false };
+  if (parsed.data.accion !== "iniciar" && parsed.data.accion !== "abrir"
+    && (!parsed.data.practicaId || !parsed.data.version || !parsed.data.operacion)) return { ok: false };
   return {
     ok: true,
     pedido: {
       accion: parsed.data.accion,
       tema,
       practicaId: parsed.data.practicaId ?? null,
+      version: parsed.data.version,
+      operacion: parsed.data.operacion,
       texto: (parsed.data.texto ?? "").trim(),
       opcion: parsed.data.opcion ?? null,
     },

@@ -53,14 +53,38 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   const [boton, setBoton] = useState("");
   const [error, setError] = useState("");
   const [confirmar, setConfirmar] = useState(false);
+  const [avisoSalida, setAvisoSalida] = useState(false);
   const bloqueo = useRef(false);
   const autorreloj = useRef<number | null>(null);
   const cargado = useRef(false);
+  const versionRef = useRef(0);
+  const guardadoRef = useRef("{}");
+  const respuestasRef = useRef(respuestas);
+  const vistaRef = useRef(vista);
+  const colaRef = useRef(Promise.resolve());
+  respuestasRef.current = respuestas;
+  vistaRef.current = vista;
   const preguntas = vista?.secciones.flatMap((seccion) =>
     seccion.items.map((item) => ({ item, seccion: seccion.titulo }))) ?? [];
   const posicion = vista?.posicion ?? 0;
   const actual = preguntas[posicion];
   const restante = Math.max(0, (vista?.finaliza ? vista.finaliza - ahora : vista?.restante) ?? 0);
+
+  function encolar<T>(tarea: () => Promise<T>): Promise<T> {
+    const corre = colaRef.current.then(tarea, tarea);
+    colaRef.current = corre.then(() => undefined, () => undefined);
+    return corre;
+  }
+
+  function aplicarVista(nueva: VistaQuiz, adoptarRespuestas: boolean) {
+    versionRef.current = nueva.version;
+    if (adoptarRespuestas) {
+      guardadoRef.current = JSON.stringify(nueva.respuestas);
+      setRespuestas(nueva.respuestas);
+    }
+    setVista(nueva);
+    vistaRef.current = nueva;
+  }
 
   // `cual` marca el botón que espera la respuesta: solo ese brilla.
   async function enviar(cuerpo: Record<string, unknown>, cual = String(cuerpo.accion)) {
@@ -71,18 +95,21 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
     setArmando(cuerpo.accion === "armar");
     setError("");
     try {
-      const res = await fetch("/api/quiz", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
+      await encolar(async () => {
+        const pedido = "version" in cuerpo ? { ...cuerpo, version: versionRef.current || cuerpo.version } : cuerpo;
+        const res = await fetch("/api/quiz", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
+        });
+        if (await faltaAviso(res)) return;
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "No pude abrir el quiz.");
+        const nueva = data as VistaQuiz;
+        aplicarVista(nueva, true);
+        setAhora(Date.now());
+        setConfirmar(false);
+        setAvisoSalida(false);
+        if (pedido.accion === "armar" || pedido.accion === "abrir") setMinutos(nueva.tiempos[1]);
       });
-      if (await faltaAviso(res)) return;
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "No pude abrir el quiz.");
-      const nueva = data as VistaQuiz;
-      setVista(nueva);
-      setRespuestas(nueva.respuestas);
-      setAhora(Date.now());
-      setConfirmar(false);
-      if (cuerpo.accion === "armar" || cuerpo.accion === "abrir") setMinutos(nueva.tiempos[1]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No pude abrir el quiz.");
     } finally {
@@ -90,6 +117,48 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
       setOcupado(false);
       setArmando(false);
       setBoton("");
+    }
+  }
+
+  async function guardarBorrador() {
+    const actual = vistaRef.current;
+    if (!actual?.id || actual.finaliza === null || actual.resultados || actual.entregado) return true;
+    try {
+      return await encolar(async () => {
+        const vigente = vistaRef.current;
+        if (!vigente?.id || vigente.finaliza === null || vigente.resultados || vigente.entregado) return true;
+        const payload = respuestasRef.current;
+        const firma = JSON.stringify(payload);
+        if (firma === guardadoRef.current || !versionRef.current) return true;
+        const res = await fetch("/api/quiz", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accion: "borrador", id: vigente.id, respuestas: payload, posicion: vigente.posicion, version: versionRef.current,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 409) setError(data.error ?? "Este quiz cambió en otra pestaña. Ábrelo de nuevo.");
+          return false;
+        }
+        const nueva = data as VistaQuiz;
+        versionRef.current = nueva.version;
+        const sigueIgual = JSON.stringify(respuestasRef.current) === firma;
+        if (sigueIgual) {
+          guardadoRef.current = JSON.stringify(nueva.respuestas);
+          respuestasRef.current = nueva.respuestas;
+          setRespuestas(nueva.respuestas);
+        } else {
+          guardadoRef.current = firma;
+        }
+        setVista((prev) => prev && prev.id === nueva.id ? { ...prev, version: nueva.version, respuestas: sigueIgual ? nueva.respuestas : prev.respuestas } : prev);
+        if (vistaRef.current?.id === nueva.id) {
+          vistaRef.current = { ...vistaRef.current, version: nueva.version, respuestas: sigueIgual ? nueva.respuestas : vistaRef.current.respuestas };
+        }
+        return true;
+      });
+    } catch {
+      return false;
     }
   }
 
@@ -115,6 +184,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
     if (idInicial) void enviar({ accion: "abrir", id: idInicial });
     cargarHistorial();
     // Solo al montar: el chat crea un quiz nuevo con otra clave.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idInicial]);
 
   useEffect(() => {
@@ -127,10 +197,57 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
     if (!vista?.finaliza || restante > 0 || ocupado || autorreloj.current === vista.finaliza) return;
     autorreloj.current = vista.finaliza;
     void enviar({ accion: "entregar", id: vista.id, respuestas, posicion: vista.posicion, version: vista.version });
+    // enviar lee la versión vigente desde un ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vista, restante, ocupado, respuestas]);
+
+  useEffect(() => {
+    if (!vista?.finaliza || vista.resultados || vista.entregado) return;
+    if (JSON.stringify(respuestas) === guardadoRef.current) return;
+    const id = window.setTimeout(() => { void guardarBorrador(); }, 400);
+    return () => window.clearTimeout(id);
+    // guardarBorrador lee refs; recrearla no debe reprogramar el guardado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [respuestas, vista?.id, vista?.finaliza, vista?.entregado, vista?.resultados]);
+
+  useEffect(() => {
+    const pendiente = () => {
+      const v = vistaRef.current;
+      if (!v?.finaliza || v.resultados || v.entregado) return false;
+      return JSON.stringify(respuestasRef.current) !== guardadoRef.current;
+    };
+    const avisar = (evento: BeforeUnloadEvent) => {
+      if (!pendiente()) return;
+      evento.preventDefault();
+    };
+    const flush = () => {
+      const v = vistaRef.current;
+      if (!v?.id || v.finaliza === null || v.resultados || v.entregado || !versionRef.current || !pendiente()) return;
+      void fetch("/api/quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accion: "borrador", id: v.id, respuestas: respuestasRef.current, posicion: v.posicion, version: versionRef.current,
+        }),
+        keepalive: true,
+      });
+    };
+    window.addEventListener("beforeunload", avisar);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("beforeunload", avisar);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, []);
 
   const responder = (accion: Accion, destino = posicion, cual: string = accion) => {
     if (vista) void enviar({ accion, id: vista.id, respuestas, posicion: destino, version: vista.version }, cual);
+  };
+  const hayPendiente = Boolean(vista?.finaliza && !vista.resultados && !vista.entregado
+    && JSON.stringify(respuestas) !== guardadoRef.current);
+  const intentarSalir = () => {
+    if (hayPendiente) setAvisoSalida(true);
+    else onSalir();
   };
   const espera = (cual: string) => ocupado && boton === cual;
   const reloj = [Math.floor(restante / 60_000), Math.floor(restante / 1000) % 60]
@@ -140,8 +257,16 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
       <header className="practica-cab">
         <div><p className="practica-kicker">Pluma Académica</p>
           <h2 id="quiz-titulo">{vista?.titulo ?? "Quiz práctico"}</h2></div>
-        <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
+        <button type="button" className="practica-btn" onClick={intentarSalir}>Volver al chat</button>
       </header>
+      {avisoSalida && <div className="practica-msg info" role="status">
+        <p>Hay respuestas sin guardar. Si sales, se guarda el borrador antes de volver al chat.</p>
+        <div className="practica-acciones">
+          <button type="button" className="practica-btn principal" disabled={ocupado}
+            onClick={() => { void guardarBorrador().then((ok) => { if (ok) onSalir(); }); }}>Guardar y salir</button>
+          <button type="button" className="practica-btn" disabled={ocupado} onClick={() => setAvisoSalida(false)}>Seguir en el quiz</button>
+        </div>
+      </div>}
       {error && <p className="practica-msg aviso" role="alert">{error}</p>}
       {!vista ? <>
         <form className="practica-tarjeta" onSubmit={(evento) => {
@@ -178,7 +303,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
           </button>)}
         </article>}
         {errorHistorial && <p className="practica-sub">No se pudo cargar el historial.</p>}
-      </> : vista.resultados ? <Resultados vista={vista} onOtro={otroQuiz} /> : vista.entregado ? (
+      </> : vista.resultados ? <Resultados vista={vista} onOtro={otroQuiz} ocupado={ocupado}
+        onReintentar={() => responder("entregar")} /> : vista.entregado ? (
         <article className="practica-tarjeta"><h2>Quiz entregado</h2>
           <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
@@ -240,13 +366,20 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   </section>;
 }
 
-function Resultados({ vista, onOtro }: { vista: VistaQuiz; onOtro: () => void }) {
+function Resultados({ vista, onOtro, onReintentar, ocupado }: {
+  vista: VistaQuiz; onOtro: () => void; onReintentar: () => void; ocupado: boolean;
+}) {
   const resultados = vista.resultados ?? [];
+  const cuenta = resultados.filter((r) => r.pendiente !== "redaccion");
+  const hayPendiente = resultados.some((r) => r.pendiente);
   const items = new Map(vista.secciones.flatMap((s) => s.items).map((i) => [i.id, i]));
   return <>
     <article className="practica-tarjeta"><h2>Resultado</h2>
-      <p className="quiz-puntaje">{numero.format(resultados.reduce((n, r) => n + r.puntos, 0))}
-        {" / "}{numero.format(resultados.reduce((n, r) => n + r.maximo, 0))} puntos</p>
+      <p className="quiz-puntaje">{numero.format(cuenta.reduce((n, r) => n + r.puntos, 0))}
+        {" / "}{numero.format(cuenta.reduce((n, r) => n + r.maximo, 0))} puntos</p>
+      {hayPendiente && <p>Parte de la corrección no está lista. Lo ya calificado se conserva.</p>}
+      {hayPendiente && <button type="button" className="practica-btn principal" disabled={ocupado}
+        onClick={onReintentar}>{ocupado ? "Corrigiendo…" : "Reintentar la corrección"}</button>}
       <button type="button" className="practica-btn quiz-nuevo" onClick={onOtro}>Preparar otro quiz</button>
     </article>
     {resultados.map((resultado) => {
@@ -258,6 +391,8 @@ function Resultados({ vista, onOtro }: { vista: VistaQuiz; onOtro: () => void })
         <p className="practica-fase">{temaPorId(resultado.tema)?.nombre} · {numero.format(resultado.puntos)} / {numero.format(resultado.maximo)}</p>
         <h2>{item.enunciado}</h2>
         {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
+        {resultado.pendiente === "redaccion" && <p>Esta redacción todavía no tiene corrección.</p>}
+        {resultado.pendiente === "alternativas" && <p>Esta nota es la corrección por clave. La revisión de otras respuestas quedó pendiente.</p>}
       </>;
       if (item.formato === "marcar") {
         const clave = new Set(Object.keys(resultado.clave ?? {}));

@@ -21,6 +21,8 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as PlazoVencido
 
+import error_proveedor
+
 ROOT = Path(__file__).resolve().parent
 BANCOS = ROOT / "practicas"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -359,7 +361,7 @@ def generar_banco(tema: dict, fuentes: list[dict], generar_json, motivos: list[s
         pedido = usuario if intento == 0 else f"{usuario}\n\n{nota}"
         try:
             data = _json(generar_json(SISTEMA_BANCO, pedido))
-        except (json.JSONDecodeError, SystemExit, TypeError, ValueError) as exc:
+        except (json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError) as exc:
             motivos.append(f"respuesta inválida: {str(exc)[:80]}")
             continue
         casos = []
@@ -480,7 +482,7 @@ def clasificar(item: dict, texto: str, generar_json=None) -> tuple[str, list[boo
         try:
             resultado = _hilos.submit(clasificar_llm, item, limpio, generar_json).result(timeout=PLAZO_CLASIFICAR_S)
             fuente = "llm"
-        except (PlazoVencido, json.JSONDecodeError, SystemExit, TypeError, ValueError, KeyError):
+        except (PlazoVencido, json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError, KeyError):
             resultado = None
     if resultado is None:
         resultado = clasificar_palabras(item, limpio)
@@ -923,7 +925,18 @@ def atender(data: dict, generar_json=None, pasajes_de=None, archivo=banco_archiv
                 "estado": estado, "vista": vista, "evento": evento}
     if not banco_valido(banco) or not isinstance(data.get("estado"), dict):
         raise ValueError("estado")
-    estado, vista, evento = paso(banco, data["estado"], accion, data.get("texto") or "", data.get("opcion"), generar_json)
+    estado = data["estado"]
+    operacion = data.get("operacion")
+    operaciones = estado.get("operaciones") if isinstance(estado.get("operaciones"), list) else []
+    if accion == "abrir" or (operacion and operacion in operaciones):
+        vista = armar_vista(banco, estado, estado.get("mensajes_ultimo", []), estado.get("cita_ultima"))
+        return {"ok": True, "estado": estado, "vista": vista}
+    estado, vista, evento = paso(banco, estado, accion, data.get("texto") or "", data.get("opcion"), generar_json)
+    if operacion:
+        estado["operaciones"] = [*operaciones, operacion]
+    # El mensaje de cierre se deriva del estado al armar la vista.
+    estado["mensajes_ultimo"] = vista["mensajes"][:-1] if vista["fase"] == "fin" else vista["mensajes"]
+    estado["cita_ultima"] = vista.get("cita")
     return {"ok": True, "banco": None, "estado": estado, "vista": vista, "evento": evento}
 
 
