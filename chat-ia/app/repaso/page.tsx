@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
+import { armarVistaRepaso, cargarRepaso, ESCALAS } from "@/lib/repaso";
 import { obtenerPerfil } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
-import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
+import { paginasDeTema, temaPorId } from "@/lib/temas";
 
 // «Tu repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
 // (Wise 2014: la analítica le sirve al alumno cuando se integra en su actividad).
@@ -25,45 +25,9 @@ export default async function Repaso() {
   if (!user) redirect("/login");
   if (perfil?.rol === "docente") redirect("/docente");
 
-  const supabase = await createClient();
-  // RLS: el alumno solo lee los turnos de sus sesiones.
-  const [turnos, pruebas, errores] = await Promise.all([
-    supabase
-      .from("turnos")
-      .select("id, sesion_id, rol, texto_anonimizado, paginas_recuperadas, creado")
-      .order("creado", { ascending: true })
-      .limit(2000),
-    supabase.rpc("mis_pruebas"),
-    supabase.rpc("mis_errores"),
-  ]);
-  if (turnos.error) console.error("repaso turnos", turnos.error.code);
-  if (pruebas.error) console.error("repaso pruebas", pruebas.error.code);
-  if (errores.error) console.error("repaso errores", errores.error.code);
-
-  const filas: FilaTurno[] = (turnos.data ?? []).map((t) => ({
-    turno_id: t.id,
-    sesion_id: t.sesion_id,
-    alumno: "yo",
-    de_demo: false,
-    rol: t.rol,
-    texto: t.texto_anonimizado,
-    paginas: t.paginas_recuperadas,
-    creado: t.creado,
-  }));
-  const filasPrueba: FilaPrueba[] = (pruebas.data ?? []).map((p) => ({
-    sesion_id: p.sesion_id,
-    alumno: "yo",
-    de_demo: false,
-    estado: p.estado,
-    actualizado: p.actualizado,
-  }));
-  const datos = armarPanel(filas, filasPrueba, { incluirDemo: true });
-  const temas = datos.temas.filter((t) => t.tema.id !== SIN_TEMA.id);
-  const conPractica = temas.filter((t) => t.respuestas > 0).sort((a, b) => (a.tasa ?? 1) - (b.tasa ?? 1));
-  const porReforzar = conPractica.filter((t) => t.tasa !== null && t.respuestas >= 2 && t.tasa < 0.7);
-  const sinPracticar = temas.filter((t) => t.respuestas === 0 && t.preguntas >= 2).slice(0, 3);
-  const fallos = conPractica.flatMap((t) => t.fallos.map((f) => ({ ...f, tema: t.tema })));
-  const confirmados = errores.data ?? [];
+  const vista = armarVistaRepaso(await cargarRepaso(await createClient(), user.id));
+  const { temas, conPractica, porReforzar, sinPracticar, confirmados, practicas, quizzes } = vista;
+  const fallos = vista.preguntasFalladas;
 
   return (
     <main className="min-h-dvh bg-[#f5f8ff] text-[#00286b] dark:bg-[#0b1530] dark:text-zinc-100" style={{ fontFamily: "var(--font-body)" }}>
@@ -81,7 +45,13 @@ export default async function Repaso() {
           </Link>
         </header>
 
-        {temas.length === 0 && filasPrueba.length === 0 ? (
+        {vista.fallos.turnos && <ErrorSeccion titulo="Temas que consultaste" />}
+        {vista.fallos.pruebas && <ErrorSeccion titulo="Pruebas del chat" />}
+        {vista.fallos.practicas && <ErrorSeccion titulo="Prácticas paso a paso" />}
+        {vista.fallos.quizzes && <ErrorSeccion titulo="Tus quizzes" />}
+        {vista.fallos.errores && <ErrorSeccion titulo="Errores que revisó tu docente" />}
+
+        {vista.vacio ? (
           <Tarjeta titulo="Todavía no hay nada que repasar">
             <p className="text-sm leading-6">Cuando hagas preguntas o prácticas en el chat, aquí verás tus temas y tus errores.</p>
           </Tarjeta>
@@ -96,14 +66,15 @@ export default async function Repaso() {
                   ))}
                   {sinPracticar.map((fila) => (
                     <Sugerencia key={fila.tema.id} tema={fila.tema.nombre} temaId={fila.tema.id}
-                      motivo={`Lo consultaste ${fila.preguntas} veces pero aún no lo practicaste.`} />
+                      motivo={`Lo consultaste ${fila.preguntas} veces. Puedes practicarlo ahora.`} />
                   ))}
                 </ul>
               </Tarjeta>
             )}
 
             {conPractica.length > 0 && (
-              <Tarjeta titulo="Tus prácticas por tema">
+              <Tarjeta titulo="Pruebas del chat por tema">
+                <p className="mb-3 text-sm text-[#44608f] dark:text-zinc-400">{ESCALAS.pruebas}</p>
                 <ul className="space-y-3">
                   {conPractica.map((fila) => (
                     <li key={fila.tema.id} className="text-sm">
@@ -114,6 +85,34 @@ export default async function Repaso() {
                       <div className="mt-1 h-2 rounded-full bg-[#eef3fc] dark:bg-white/10">
                         <div className="h-2 rounded-full bg-[#0061ff] dark:bg-[#67e7ff]" style={{ width: `${(fila.tasa ?? 0) * 100}%`, minWidth: fila.aciertos ? 4 : 0 }} />
                       </div>
+                    </li>
+                  ))}
+                </ul>
+              </Tarjeta>
+            )}
+
+            {practicas.length > 0 && (
+              <Tarjeta titulo="Prácticas paso a paso">
+                <p className="mb-3 text-sm text-[#44608f] dark:text-zinc-400">{ESCALAS.practicas}</p>
+                <ul className="space-y-3">
+                  {practicas.map((fila) => (
+                    <li key={fila.id} className="flex justify-between gap-3 text-sm">
+                      <span className="font-semibold">{temaPorId(fila.tema)?.nombre ?? fila.tema}</span>
+                      <span>{fila.avance}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Tarjeta>
+            )}
+
+            {quizzes.length > 0 && (
+              <Tarjeta titulo="Tus quizzes">
+                <p className="mb-3 text-sm text-[#44608f] dark:text-zinc-400">{ESCALAS.quizzes}</p>
+                <ul className="space-y-3">
+                  {quizzes.map((fila) => (
+                    <li key={fila.id} className="flex justify-between gap-3 text-sm">
+                      <Link href={`/quiz?id=${encodeURIComponent(fila.id)}`} className="font-semibold underline">{fila.titulo}</Link>
+                      <span className="tabular-nums">{fila.puntaje}</span>
                     </li>
                   ))}
                 </ul>
@@ -142,7 +141,7 @@ export default async function Repaso() {
                   {confirmados.slice(0, 10).map((error) => (
                     <li key={error.turno_id} className="text-sm leading-6">
                       <p className="font-semibold">{error.tipo_error}{error.detalle ? ` · ${error.detalle}` : ""}</p>
-                      <p className="text-[#44608f] dark:text-zinc-400">«{error.texto.length > 180 ? `${error.texto.slice(0, 179)}…` : error.texto}»</p>
+                      <p className="text-[#44608f] dark:text-zinc-400">«{(error.texto ?? "").length > 180 ? `${(error.texto ?? "").slice(0, 179)}…` : error.texto ?? ""}»</p>
                     </li>
                   ))}
                 </ul>
@@ -164,6 +163,16 @@ export default async function Repaso() {
         )}
       </div>
     </main>
+  );
+}
+
+function ErrorSeccion({ titulo }: { titulo: string }) {
+  return (
+    <Tarjeta titulo={titulo}>
+      <p role="alert" className="text-sm">No pudimos cargar esta sección.</p>
+      {/* La navegación completa vuelve a consultar las fuentes. */}
+      <a href="/repaso" className="mt-2 inline-block text-sm font-semibold underline">Reintentar</a>
+    </Tarjeta>
   );
 }
 
