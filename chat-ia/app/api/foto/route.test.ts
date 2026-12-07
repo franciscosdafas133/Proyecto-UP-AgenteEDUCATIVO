@@ -45,6 +45,8 @@ function cadena(resolver: (filtros: Record<string, string>) => unknown) {
     limit: () => consulta,
     maybeSingle: leer,
     single: leer,
+    // Como el cliente real: await sobre la cadena ejecuta la consulta.
+    then: (ok: (valor: unknown) => unknown, mal: (motivo: unknown) => unknown) => leer().then(ok, mal),
   };
   return consulta;
 }
@@ -102,6 +104,14 @@ describe("POST /api/foto", () => {
     const res = await confirmar({ ...lectura, consulta: CONSULTA });
     expect(res.status).toBe(409);
     expect(await res.json()).toHaveProperty("error");
+  });
+
+  it("registra la lectura fallida para el panel sin entregar un comprobante", async () => {
+    pedirJSON.mockReset().mockRejectedValue(new Error("motor caído"));
+    const res = await cargar();
+    expect(res.status).toBe(502);
+    expect(await res.json()).not.toHaveProperty("token");
+    expect(fila?.estado).toBe("fallo_lectura");
   });
 
   it("devuelve la marca de truncamiento sin emitir un comprobante", async () => {

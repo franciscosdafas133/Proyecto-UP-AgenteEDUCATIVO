@@ -54,6 +54,8 @@ export type Consulta = {
 export type GrupoPregunta = {
   texto: string;
   tema: Tema;
+  // Todos los temas del grupo, el representativo primero. Si hay más de uno, el grupo cruza temas.
+  temas: Tema[];
   veces: number;
   alumnos: number;
   sesionId: string;
@@ -144,6 +146,15 @@ export type ErroresIA = {
   revisados: number;
   confirmados: number;
   etiquetados: number;
+  // Descartes que siguen en el historial para poder deshacerlos.
+  descartes: Consulta[];
+};
+
+export type SerieHistorica = {
+  practicas: number;
+  respuestas: number;
+  aciertos: number;
+  alumnos: number;
 };
 
 export type Panel = {
@@ -157,7 +168,12 @@ export type Panel = {
     aciertos: number;
     tasa: number | null;
     sinSoporte: number;
+    ventanaDias: number | null;
+    notaActivos: string;
   };
+  historico: SerieHistorica;
+  incompatibles: number;
+  tendenciaPeriodo: string;
   temas: FilaTema[];
   frecuentes: GrupoPregunta[];
   vacios: Consulta[];
@@ -322,29 +338,43 @@ export function consultas(turnos: FilaTurno[]): Consulta[] {
 // El umbral del coseno es una primera estimación: conviene ajustarlo con datos reales.
 export const UMBRAL_COSENO = 0.86;
 
+function temasDelGrupo(textos: Consulta[]): Tema[] {
+  const conteo = new Map<string, { tema: Tema; n: number }>();
+  for (const consulta of textos) {
+    const fila = conteo.get(consulta.tema.id) ?? { tema: consulta.tema, n: 0 };
+    fila.n += 1;
+    conteo.set(consulta.tema.id, fila);
+  }
+  return [...conteo.values()]
+    .sort((a, b) => b.n - a.n || a.tema.id.localeCompare(b.tema.id, "es"))
+    .map((fila) => fila.tema);
+}
+
 export function agrupar(lista: Consulta[], umbral = 0.5, umbralCoseno = UMBRAL_COSENO): GrupoPregunta[] {
-  const grupos: { base: Set<string>; vector?: number[]; tema: Tema; textos: Consulta[]; alumnos: Set<string> }[] = [];
+  const grupos: { base: Set<string>; vector?: number[]; textos: Consulta[]; alumnos: Set<string> }[] = [];
   for (const consulta of lista) {
     const clave = palabras(consulta.texto);
     if (clave.size === 0 && !consulta.vector) continue;
     const grupo = grupos.find((g) =>
       consulta.vector && g.vector
         ? coseno(g.vector, consulta.vector) >= umbralCoseno
-        : g.tema.id === consulta.tema.id && parecido(g.base, clave) >= umbral,
+        : g.textos[0].tema.id === consulta.tema.id && parecido(g.base, clave) >= umbral,
     );
     if (grupo) {
       grupo.textos.push(consulta);
       grupo.alumnos.add(consulta.alumno);
     } else {
-      grupos.push({ base: clave, vector: consulta.vector, tema: consulta.tema, textos: [consulta], alumnos: new Set([consulta.alumno]) });
+      grupos.push({ base: clave, vector: consulta.vector, textos: [consulta], alumnos: new Set([consulta.alumno]) });
     }
   }
   return grupos
     .map((g) => {
       const representante = [...g.textos].sort((a, b) => a.texto.length - b.texto.length)[0];
+      const temas = temasDelGrupo(g.textos);
       return {
         texto: recortar(representante.texto, 220),
-        tema: g.tema,
+        tema: temas[0],
+        temas,
         veces: g.textos.length,
         alumnos: g.alumnos.size,
         sesionId: representante.sesionId,
@@ -397,25 +427,57 @@ type Practica = {
   respuestas: number;
   aciertos: number;
   fallos: Fallo[];
+  // null: el intento no trae fecha propia (serie histórica). La prueba en curso usa actualizado.
+  fecha: string | null;
 };
+
+function esRegistro(valor: unknown): valor is Record<string, unknown> {
+  return !!valor && typeof valor === "object" && !Array.isArray(valor);
+}
+
+function fechaTexto(valor: unknown): string | null {
+  if (typeof valor !== "string" || !valor) return null;
+  return Number.isFinite(new Date(valor).getTime()) ? valor : null;
+}
 
 function opcion(opciones: unknown, letra: string): string {
   const texto = opciones && typeof opciones === "object" ? (opciones as Record<string, unknown>)[letra] : undefined;
   return typeof texto === "string" && texto ? `${letra}) ${texto}` : letra;
 }
 
-export function practicas(filas: FilaPrueba[]): Practica[] {
+export function leerPruebas(filas: FilaPrueba[]): { practicas: Practica[]; incompatibles: number } {
   const salida: Practica[] = [];
+  let incompatibles = 0;
   for (const fila of filas) {
-    const estado = fila.estado as { anteriores?: unknown } | null;
-    if (!estado || typeof estado !== "object") continue;
-    const todas = [...(Array.isArray(estado.anteriores) ? estado.anteriores : []), estado];
+    if (!esRegistro(fila.estado)) {
+      incompatibles += 1;
+      continue;
+    }
+    const estado = fila.estado;
+    const anteriores = Array.isArray(estado.anteriores) ? estado.anteriores : [];
+    const todas = [...anteriores, estado];
+    let filaMala = estado.anteriores !== undefined && !Array.isArray(estado.anteriores);
     for (const prueba of todas) {
-      if (!prueba || typeof prueba !== "object") continue;
-      const p = prueba as { tema?: unknown; preguntas?: unknown; indice?: unknown; aciertos?: unknown };
-      const items = Array.isArray(p.preguntas) ? (p.preguntas as Item[]) : [];
+      if (!esRegistro(prueba)) {
+        filaMala = true;
+        continue;
+      }
+      if (prueba.preguntas !== undefined && !Array.isArray(prueba.preguntas)) {
+        filaMala = true;
+        continue;
+      }
+      const crudos = Array.isArray(prueba.preguntas) ? prueba.preguntas : [];
+      const items: Item[] = [];
+      for (const crudo of crudos) {
+        if (!esRegistro(crudo)) {
+          filaMala = true;
+          continue;
+        }
+        items.push(crudo as Item);
+      }
       if (items.length === 0) continue;
-      const pedido = typeof p.tema === "string" ? p.tema : "";
+      const pedido = typeof prueba.tema === "string" ? prueba.tema : "";
+      const propia = fechaTexto(prueba.fecha) ?? fechaTexto(prueba.actualizado);
       const practica: Practica = {
         sesionId: fila.sesion_id,
         alumno: fila.alumno,
@@ -424,6 +486,7 @@ export function practicas(filas: FilaPrueba[]): Practica[] {
         respuestas: 0,
         aciertos: 0,
         fallos: [],
+        fecha: propia ?? (prueba === estado ? fechaTexto(fila.actualizado) : null),
       };
       const conDetalle = items.some((item) => typeof item.elegida === "string");
       if (conDetalle) {
@@ -445,31 +508,70 @@ export function practicas(filas: FilaPrueba[]): Practica[] {
         }
       } else {
         // Pruebas guardadas antes de registrar la opción: solo hay el conteo.
-        const indice = Number(p.indice);
+        const indice = Number(prueba.indice);
         practica.respuestas = Number.isFinite(indice) ? Math.min(Math.max(indice, 0), items.length) : 0;
-        const aciertos = Number(p.aciertos);
+        const aciertos = Number(prueba.aciertos);
         practica.aciertos = Number.isFinite(aciertos) ? Math.min(Math.max(aciertos, 0), practica.respuestas) : 0;
       }
       if (practica.respuestas > 0) salida.push(practica);
     }
+    if (filaMala) incompatibles += 1;
   }
-  return salida;
+  return { practicas: salida, incompatibles };
 }
 
-function compararSemanas(
-  antes: Panel["semanas"][number] | undefined,
-  ahora: Panel["semanas"][number] | undefined,
-): TendenciaTema[] {
-  const ids = new Set([...(antes?.porTema ?? []), ...(ahora?.porTema ?? [])].map((punto) => punto.id));
-  return [...ids]
+export function practicas(filas: FilaPrueba[]): Practica[] {
+  return leerPruebas(filas).practicas;
+}
+
+function inicioSemanaMs(ms: number): number {
+  const lima = new Date(ms + LIMA);
+  const dia = (lima.getUTCDay() + 6) % 7;
+  const lunes = Date.UTC(lima.getUTCFullYear(), lima.getUTCMonth(), lima.getUTCDate() - dia);
+  return lunes - LIMA;
+}
+
+function etiquetaTramo(ahora: number): string {
+  const fmt = new Intl.DateTimeFormat("es-PE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Lima",
+    hourCycle: "h23",
+  });
+  const fin = fmt.format(new Date(ahora));
+  const finAntes = fmt.format(new Date(ahora - 7 * DIA));
+  return `Mismo tramo hasta ${fin}, comparado con la semana anterior hasta ${finAntes}. No usa la semana anterior completa.`;
+}
+
+// Compara la semana en curso hasta ahora con el mismo día y hora de la semana anterior.
+function tendenciaMismoTramo(lista: Consulta[], ahora: number): { filas: TendenciaTema[]; etiqueta: string } {
+  const inicio = inicioSemanaMs(ahora);
+  const inicioAntes = inicio - 7 * DIA;
+  const finAntes = ahora - 7 * DIA;
+  const contar = (desde: number, hasta: number) => {
+    const mapa = new Map<string, { nombre: string; n: number }>();
+    for (const consulta of lista) {
+      const tiempo = new Date(consulta.creado).getTime();
+      if (!Number.isFinite(tiempo) || tiempo < desde || tiempo > hasta) continue;
+      const fila = mapa.get(consulta.tema.id) ?? { nombre: consulta.tema.nombre, n: 0 };
+      fila.n += 1;
+      mapa.set(consulta.tema.id, fila);
+    }
+    return mapa;
+  };
+  const antes = contar(inicioAntes, finAntes);
+  const actual = contar(inicio, ahora);
+  const ids = new Set([...antes.keys(), ...actual.keys()]);
+  const filas = [...ids]
     .map((id) => {
-      const previo = antes?.porTema.find((punto) => punto.id === id);
-      const actual = ahora?.porTema.find((punto) => punto.id === id);
-      const antesN = previo?.n ?? 0;
-      const ahoraN = actual?.n ?? 0;
+      const antesN = antes.get(id)?.n ?? 0;
+      const ahoraN = actual.get(id)?.n ?? 0;
       return {
         id,
-        nombre: actual?.nombre ?? previo?.nombre ?? id,
+        nombre: actual.get(id)?.nombre ?? antes.get(id)?.nombre ?? id,
         antes: antesN,
         ahora: ahoraN,
         delta: ahoraN - antesN,
@@ -477,6 +579,7 @@ function compararSemanas(
     })
     .filter((fila) => fila.delta !== 0)
     .sort((a, b) => b.delta - a.delta || a.nombre.localeCompare(b.nombre, "es"));
+  return { filas, etiqueta: etiquetaTramo(ahora) };
 }
 
 function inicioSemana(fecha: string): string {
@@ -505,14 +608,38 @@ function pct(valor: number): string {
 export function armarPanel(
   turnosEntrada: FilaTurno[],
   pruebasEntrada: FilaPrueba[],
-  opciones: { incluirDemo?: boolean; ahora?: Date } = {},
+  opciones: {
+    incluirDemo?: boolean;
+    ahora?: Date;
+    ventanaDias?: number;
+    activosExtra?: string[];
+    incluyeQuiz?: boolean;
+    avisoActivos?: string;
+  } = {},
 ): Panel {
   const ahora = (opciones.ahora ?? new Date()).getTime();
-  const turnos = opciones.incluirDemo ? turnosEntrada : turnosEntrada.filter((t) => !t.de_demo);
+  const ventana = opciones.ventanaDias;
+  const desde = typeof ventana === "number" ? ahora - ventana * DIA : null;
+  const enVentana = (fecha: string) => {
+    const tiempo = new Date(fecha).getTime();
+    return Number.isFinite(tiempo) && (desde === null || tiempo >= desde) && tiempo <= ahora + DIA;
+  };
+  const turnos = (opciones.incluirDemo ? turnosEntrada : turnosEntrada.filter((t) => !t.de_demo))
+    .filter((t) => desde === null || enVentana(t.creado));
   const pruebasFilas = opciones.incluirDemo ? pruebasEntrada : pruebasEntrada.filter((p) => !p.de_demo);
 
   const lista = consultas(turnos);
-  const hechas = practicas(pruebasFilas);
+  const leidas = leerPruebas(pruebasFilas);
+  const hechas: Practica[] = [];
+  const historicas: Practica[] = [];
+  for (const practica of leidas.practicas) {
+    if (desde === null) {
+      hechas.push(practica);
+      continue;
+    }
+    if (practica.fecha === null) historicas.push(practica);
+    else if (enVentana(practica.fecha)) hechas.push(practica);
+  }
   const semanaAtras = ahora - 7 * DIA;
 
   // Por tema
@@ -546,28 +673,31 @@ export function armarPanel(
 
   // Por alumno
   const porAlumno = new Map<string, FilaAlumno & { temasMal: Map<string, { tema: Tema; r: number; a: number }> }>();
-  const alumnoDe = (nombre: string, sesion: string, fecha: string) => {
+  const alumnoDe = (nombre: string, sesion: string, fecha: string | null) => {
     let actual = porAlumno.get(nombre);
     if (!actual) {
-      actual = { alumno: nombre, sesionReciente: sesion, preguntas: 0, respuestas: 0, aciertos: 0, tasa: null, temasDificiles: [], ultimo: fecha, temasMal: new Map() };
+      actual = { alumno: nombre, sesionReciente: sesion, preguntas: 0, respuestas: 0, aciertos: 0, tasa: null, temasDificiles: [], ultimo: fecha ?? "", temasMal: new Map() };
       porAlumno.set(nombre, actual);
     }
-    if (fecha > actual.ultimo) {
+    if (fecha && fecha > actual.ultimo) {
       actual.ultimo = fecha;
       actual.sesionReciente = sesion;
     }
     return actual;
   };
   for (const consulta of lista) alumnoDe(consulta.alumno, consulta.sesionId, consulta.creado).preguntas += 1;
-  for (const filaPrueba of pruebasFilas) alumnoDe(filaPrueba.alumno, filaPrueba.sesion_id, filaPrueba.actualizado);
   for (const practica of hechas) {
-    const actual = porAlumno.get(practica.alumno)!;
+    const actual = alumnoDe(practica.alumno, practica.sesionId, practica.fecha);
     actual.respuestas += practica.respuestas;
     actual.aciertos += practica.aciertos;
     const previo = actual.temasMal.get(practica.tema.id) ?? { tema: practica.tema, r: 0, a: 0 };
     previo.r += practica.respuestas;
     previo.a += practica.aciertos;
     actual.temasMal.set(practica.tema.id, previo);
+  }
+  // Quiz o práctica paso a paso: cuentan en el total aunque no tengan turnos ni opción múltiple.
+  for (const nombre of opciones.activosExtra ?? []) {
+    if (nombre && !porAlumno.has(nombre)) alumnoDe(nombre, "", null);
   }
   const alumnos = [...porAlumno.values()]
     .map(({ temasMal, ...resto }) => ({
@@ -610,16 +740,24 @@ export function armarPanel(
         .sort((a, b) => b.n - a.n),
     });
   }
-  const tendencia = compararSemanas(semanas.at(-2), semanas.at(-1));
+  const { filas: tendencia, etiqueta: tendenciaPeriodo } = tendenciaMismoTramo(lista, ahora);
 
   const respuestas = hechas.reduce((s, p) => s + p.respuestas, 0);
   const aciertos = hechas.reduce((s, p) => s + p.aciertos, 0);
   const vacios = lista.filter((c) => c.sinSoporte).sort((a, b) => b.creado.localeCompare(a.creado));
   const recientes = lista.filter((c) => new Date(c.creado).getTime() >= semanaAtras);
+  const activos = new Set(recientes.map((c) => c.alumno));
+  for (const practica of hechas) {
+    if (practica.fecha && new Date(practica.fecha).getTime() >= semanaAtras) activos.add(practica.alumno);
+  }
+  for (const nombre of opciones.activosExtra ?? []) if (nombre) activos.add(nombre);
+  const notaBase = opciones.incluyeQuiz
+    ? "con preguntas, prácticas o quiz en los últimos 7 días"
+    : "con preguntas o prácticas en los últimos 7 días";
 
   const resumen: Panel["resumen"] = {
     alumnos: porAlumno.size,
-    alumnosSemana: new Set(recientes.map((c) => c.alumno)).size,
+    alumnosSemana: activos.size,
     conversaciones: new Set(lista.map((c) => c.sesionId)).size,
     preguntas: lista.length,
     preguntasSemana: recientes.length,
@@ -627,6 +765,14 @@ export function armarPanel(
     aciertos,
     tasa: tasa(aciertos, respuestas),
     sinSoporte: vacios.length,
+    ventanaDias: ventana ?? null,
+    notaActivos: opciones.avisoActivos ? `${notaBase}. ${opciones.avisoActivos}` : notaBase,
+  };
+  const historico: SerieHistorica = {
+    practicas: historicas.length,
+    respuestas: historicas.reduce((s, p) => s + p.respuestas, 0),
+    aciertos: historicas.reduce((s, p) => s + p.aciertos, 0),
+    alumnos: new Set(historicas.map((p) => p.alumno)).size,
   };
 
   const frecuentes = agrupar(lista.filter((c) => !c.sinSoporte));
@@ -636,11 +782,14 @@ export function armarPanel(
 
   return {
     resumen,
+    historico,
+    incompatibles: leidas.incompatibles,
     temas,
     frecuentes,
     vacios,
     semanas,
     tendencia,
+    tendenciaPeriodo,
     franjas,
     alumnos,
     ayuda,
@@ -737,7 +886,26 @@ export function calcularErroresIA(lista: Consulta[]): ErroresIA {
     revisados: revisados.length,
     confirmados: revisados.filter((c) => c.validado === true).length,
     etiquetados: lista.filter((c) => c.vector || c.tipoError || typeof c.resuelto === "boolean").length,
+    descartes: conError.filter((c) => c.validado === false).sort((a, b) => b.creado.localeCompare(a.creado)),
   };
+}
+
+export function historialRevisado(errores: ErroresIA): Consulta[] {
+  const confirmados = errores.grupos.flatMap((grupo) => grupo.casos).filter((consulta) => consulta.validado === true);
+  return [...confirmados, ...errores.descartes].sort((a, b) => b.creado.localeCompare(a.creado));
+}
+
+export function rotuloRevisionIA(confirmados: number, revisados: number): string {
+  if (revisados <= 0) {
+    return "Aún no revisaste ningún caso. Con 20 o más revisados sabrás cuánto confiar en la IA.";
+  }
+  const porcentaje = Math.round((confirmados / revisados) * 100);
+  return `Confirmados entre los casos revisados: ${confirmados} de ${revisados} (${porcentaje} %).`;
+}
+
+export function controlesRevision(validado: boolean | null | undefined): { deshacer: boolean; etiqueta: string | null } {
+  if (validado == null) return { deshacer: false, etiqueta: null };
+  return { deshacer: true, etiqueta: validado ? "Confirmado por ti" : "Descartado por ti" };
 }
 
 function acciones(resumen: Panel["resumen"], temas: FilaTema[], alumnos: FilaAlumno[], ayuda: Ayuda, erroresIA: ErroresIA): Accion[] {

@@ -88,14 +88,24 @@ export async function POST(req: Request) {
         supabase.from("cursos").select("id").limit(1).maybeSingle(),
       ]);
       if (errorPerfil || errorCurso || !curso) return json({ error: "No pude abrir la revisión de fotos." }, 502);
-      const motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.toString("base64") }, req.signal, 90_000));
+      const registro = { user_id: user.id, curso_id: curso.id, de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true };
+      let motor: z.infer<typeof lectura>;
+      try {
+        motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.toString("base64") }, req.signal, 90_000));
+      } catch (fallo) {
+        // El panel cuenta las lecturas fallidas. No hay transcripción que confirmar: el comprobante es solo azar.
+        if (!req.signal.aborted) {
+          await servicio.from("foto_metricas").insert({
+            ...registro, comprobante: comprobante(user.id, randomBytes(24).toString("hex")), estado: "fallo_lectura",
+          });
+        }
+        throw fallo;
+      }
       if (motor.incompleta) return json({ incompleta: true });
       const azar = randomBytes(24).toString("hex");
       const token = [azar, huellaLectura(azar, motor.texto)].join(".");
       const { data: foto, error } = await servicio.from("foto_metricas").insert({
-        comprobante: comprobante(user.id, token), estado: motor.legible ? "pendiente" : "ilegible",
-        user_id: user.id, curso_id: curso.id,
-        de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,
+        ...registro, comprobante: comprobante(user.id, token), estado: motor.legible ? "pendiente" : "ilegible",
       }).select("id").single();
       if (error || !foto) return json({ error: "No pude registrar la carga." }, 502);
       if (!motor.legible) return json({ legible: false });
