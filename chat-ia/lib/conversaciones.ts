@@ -15,18 +15,88 @@ function mensajeValido(m: unknown): m is Message {
 export function leerConversaciones(raw: string): Conversation[] {
   try {
     const data: unknown = JSON.parse(raw);
-    if (!Array.isArray(data)) return [];
-    return data.filter((item): item is Conversation => {
-      if (!item || typeof item !== "object") return false;
-      const fila = item as Conversation;
-      return typeof fila.id === "string"
-        && typeof fila.title === "string"
-        && typeof fila.updatedAt === "number"
-        && (fila.sesionId === undefined || typeof fila.sesionId === "string")
-        && Array.isArray(fila.messages)
-        && fila.messages.every(mensajeValido);
-    });
+    return Array.isArray(data) ? data.filter(conversacionValida) : [];
   } catch {
     return [];
   }
+}
+
+function conversacionValida(item: unknown): item is Conversation {
+  if (!item || typeof item !== "object") return false;
+  const fila = item as Conversation;
+  return typeof fila.id === "string"
+    && typeof fila.title === "string"
+    && typeof fila.updatedAt === "number"
+    && (fila.sesionId === undefined || typeof fila.sesionId === "string")
+    && Array.isArray(fila.messages)
+    && fila.messages.every(mensajeValido);
+}
+
+export function claveHistorial(usuarioId: string) {
+  return `chat-ia:conversations:${usuarioId}`;
+}
+
+function claves(storage: Storage, prefijo: string) {
+  const lista: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const clave = storage.key(i);
+    if (clave?.startsWith(prefijo)) lista.push(clave);
+  }
+  return lista;
+}
+
+export function guardarConversacion(storage: Storage, base: string, conversacion: Conversation) {
+  // Una clave por conversación: la escritura no reemplaza el historial de la otra pestaña.
+  storage.setItem(`${base}:${conversacion.id}`, JSON.stringify(conversacion));
+}
+
+export function leerConversacion(storage: Storage, base: string, clave: string): Conversation | null {
+  try {
+    const fila: unknown = JSON.parse(storage.getItem(clave) ?? "null");
+    return conversacionValida(fila) && clave === `${base}:${fila.id}` ? fila : null;
+  } catch {
+    return null;
+  }
+}
+
+export function cargarHistorial(storage: Storage, base: string): Conversation[] {
+  const anterior = storage.getItem(base);
+  const historial = new Map(leerConversaciones(anterior ?? "").map((fila) => [fila.id, fila]));
+  for (const clave of claves(storage, `${base}:`)) {
+    const fila = leerConversacion(storage, base, clave);
+    if (fila) historial.set(fila.id, fila);
+  }
+  if (anterior !== null) {
+    try {
+      for (const fila of historial.values()) {
+        if (!leerConversacion(storage, base, `${base}:${fila.id}`)) guardarConversacion(storage, base, fila);
+      }
+      storage.removeItem(base);
+    } catch {
+      // Si falta espacio, la copia anterior sigue disponible.
+    }
+  }
+  return [...historial.values()];
+}
+
+export function limpiarHistorial(storage: Storage, base: string) {
+  storage.removeItem(base);
+  for (const clave of claves(storage, `${base}:`)) storage.removeItem(clave);
+}
+
+/** Aplica en esta pestaña el cambio que otra pestaña escribió en una sola conversación. */
+export function aplicarEventoHistorial(
+  lista: Conversation[],
+  base: string,
+  evento: { key: string | null; storage: Storage },
+): { lista: Conversation[]; quitarActiva: string | null } {
+  if (evento.key === null) return { lista: [], quitarActiva: null };
+  if (!evento.key.startsWith(`${base}:`)) return { lista, quitarActiva: null };
+  const id = evento.key.slice(base.length + 1);
+  const fila = leerConversacion(evento.storage, base, evento.key);
+  const otras = lista.filter((item) => item.id !== id);
+  return {
+    lista: fila ? [fila, ...otras] : otras,
+    quitarActiva: fila ? null : id,
+  };
 }

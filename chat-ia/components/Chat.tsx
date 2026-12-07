@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
 import { uid, type Conversation, type Message } from "@/lib/types";
-import { leerConversaciones } from "@/lib/conversaciones";
+import { alCambiarConversacion } from "@/lib/cierre-vista";
+import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, limpiarHistorial } from "@/lib/conversaciones";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
@@ -15,7 +16,6 @@ import FotoManuscrita from "./FotoManuscrita";
 import { MenuIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
-const STORAGE_KEY = "chat-ia:conversations";
 const SIN_MENSAJES: Message[] = [];
 
 const SUGGESTIONS = [
@@ -37,6 +37,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   // Revisión de un texto a mano: tarjeta dentro de la conversación, no se guarda en el historial.
   const [foto, setFoto] = useState<{ archivo?: File; clave: number } | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const historialRef = useRef<Conversation[]>([]);
+  const guardarQuiz = useRef<(() => void) | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState("");
   const [streamingId, setStreamingId] = useState<string | null>(null);
@@ -51,34 +53,40 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const stickToBottom = useRef(true);
   const chatHeading = useRef<HTMLHeadingElement>(null);
 
-  const storageKey = `${STORAGE_KEY}:${usuarioId}`;
+  const storageKey = claveHistorial(usuarioId);
+
+  const mostrarHistorial = useCallback((lista: Conversation[]) => {
+    historialRef.current = lista;
+    setConversations(lista);
+  }, []);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? SIN_MENSAJES;
 
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
+    let lista: Conversation[] = [];
     try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const list = leerConversaciones(saved);
-        setConversations(list);
-        if (list.length) setActiveId([...list].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
-      } else {
-        setConversations([]);
-        setActiveId(null);
-      }
+      lista = cargarHistorial(localStorage, storageKey);
     } catch {}
+    mostrarHistorial(lista);
+    setActiveId([...lista].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id ?? null);
+    const sincronizar = (evento: StorageEvent) => {
+      if (evento.storageArea !== localStorage) return;
+      const cambio = aplicarEventoHistorial(historialRef.current, storageKey, {
+        key: evento.key,
+        storage: localStorage,
+      });
+      if (cambio.lista === historialRef.current) return;
+      mostrarHistorial(cambio.lista);
+      if (evento.key === null) setActiveId(null);
+      else if (cambio.quitarActiva) setActiveId((actual) => (actual === cambio.quitarActiva ? null : actual));
+    };
+    window.addEventListener("storage", sincronizar);
     setDark(document.documentElement.classList.contains("dark"));
     setLoaded(true);
-  }, [storageKey]);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(conversations));
-    } catch {}
-  }, [conversations, loaded, storageKey]);
+    return () => window.removeEventListener("storage", sincronizar);
+  }, [mostrarHistorial, storageKey]);
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
@@ -92,9 +100,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   /* ---------- Helpers de estado ---------- */
+  const guardar = useCallback((fila: Conversation) => {
+    try { guardarConversacion(localStorage, storageKey, fila); } catch {}
+    mostrarHistorial([fila, ...historialRef.current.filter((c) => c.id !== fila.id)]);
+  }, [mostrarHistorial, storageKey]);
+
   const updateConv = useCallback((id: string, fn: (c: Conversation) => Conversation) => {
-    setConversations((prev) => prev.map((c) => (c.id === id ? fn(c) : c)));
-  }, []);
+    const actual = historialRef.current.find((c) => c.id === id);
+    if (actual) guardar(fn(actual));
+  }, [guardar]);
 
   const appendToMessage = (convId: string, msgId: string, chunk: string) =>
     updateConv(convId, (c) => ({
@@ -230,7 +244,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         messages: [],
         updatedAt: Date.now(),
       };
-      setConversations((prev) => [conv, ...prev]);
+      guardar(conv);
       setActiveId(conv.id);
       convId = conv.id;
       history = [userMsg];
@@ -302,10 +316,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   // 👍/👎: se marca enseguida y se revierte si el servidor no lo guarda.
   // Estable entre renders: así el streaming no vuelve a dibujar todas las burbujas.
-  const conversacionesRef = useRef(conversations);
-  conversacionesRef.current = conversations;
   const valorar = useCallback(async (msgId: string, turnoId: string, valor: 1 | -1 | null) => {
-    const conv = conversacionesRef.current.find((c) => c.messages.some((m) => m.id === msgId));
+    const conv = historialRef.current.find((c) => c.messages.some((m) => m.id === msgId));
     if (!conv) return;
     const convId = conv.id;
     const previo = conv.messages.find((m) => m.id === msgId)?.valoracion;
@@ -329,9 +341,14 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     }
   }, [updateConv]);
 
-  const newChat = () => {
+  const cambiarConversacion = (id: string | null) => {
     stop();
-    setActiveId(null);
+    const cierre = alCambiarConversacion({ quiz, practica });
+    if (cierre.guardarIntento) guardarQuiz.current?.();
+    setQuiz(cierre.quiz);
+    setPractica(cierre.practica);
+    setFoto(null);
+    setActiveId(id);
     setError(null);
     setSidebarOpen(false);
   };
@@ -367,7 +384,9 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               {dark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
             </button>
             <form action="/auth/salir" method="post" onSubmit={() => {
-              try { localStorage.removeItem(storageKey); } catch {}
+              historialRef.current = [];
+              stop();
+              try { limpiarHistorial(localStorage, storageKey); } catch {}
             }}>
               <button type="submit" className="pluma-exit">Salir</button>
             </form>
@@ -381,21 +400,16 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             conversations={conversations}
             activeId={activeId}
             open={sidebarOpen}
-            onSelect={(id) => {
-              if (isStreaming) stop();
-              setActiveId(id);
-              setFoto(null);
-              setError(null);
-              setSidebarOpen(false);
-            }}
-            onNew={() => { setFoto(null); newChat(); }}
+            onSelect={cambiarConversacion}
+            onNew={() => cambiarConversacion(null)}
             onClose={() => setSidebarOpen(false)}
           />
 
           {quiz ? (
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
-                <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)} />
+                <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)}
+                  guardarAlCerrar={guardarQuiz} />
               </div>
             </div>
           ) : practica ? (

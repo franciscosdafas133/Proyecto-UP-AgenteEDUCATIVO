@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { modoDelPedido, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { etiquetaOpcion } from "./RespuestaQuiz";
@@ -36,8 +36,8 @@ function PreparandoQuiz() {
 type Accion = "guardar" | "pausar" | "entregar";
 const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
-export default function QuizPractico({ pedido, idInicial, onSalir }: {
-  pedido: string; idInicial?: string; onSalir: () => void;
+export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar }: {
+  pedido: string; idInicial?: string; onSalir: () => void; guardarAlCerrar?: Ref<() => void>;
 }) {
   const [modo, setModo] = useState(modoDelPedido(pedido));
   const [temas, setTemas] = useState<string[]>([]);
@@ -130,6 +130,9 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   const responder = (accion: Accion, destino = posicion, cual: string = accion) => {
     if (vista) void enviar({ accion, id: vista.id, respuestas, posicion: destino, version: vista.version }, cual);
   };
+  useImperativeHandle(guardarAlCerrar, () => () => {
+    if (vista?.finaliza && !vista.entregado && !vista.resultados && respuestas !== vista.respuestas) responder("guardar");
+  });
   const espera = (cual: string) => ocupado && boton === cual;
   const reloj = [Math.floor(restante / 60_000), Math.floor(restante / 1000) % 60]
     .map((n) => n.toString().padStart(2, "0")).join(":");

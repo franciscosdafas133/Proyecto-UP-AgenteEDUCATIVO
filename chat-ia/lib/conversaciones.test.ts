@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { leerConversaciones } from "./conversaciones";
+import {
+  aplicarEventoHistorial,
+  cargarHistorial,
+  claveHistorial,
+  guardarConversacion,
+  limpiarHistorial,
+  leerConversaciones,
+} from "./conversaciones";
+import type { Conversation } from "./types";
 
 const sana = {
   id: "c1",
@@ -26,5 +34,81 @@ describe("leerConversaciones", () => {
       messages: [{ ...sana.messages[0], interrumpido: "false" }],
     };
     expect(leerConversaciones(JSON.stringify([sana, rara])).map((c) => c.id)).toEqual(["c1"]);
+  });
+});
+
+class Memoria implements Storage {
+  private mapa = new Map<string, string>();
+  get length() { return this.mapa.size; }
+  clear() { this.mapa.clear(); }
+  getItem(clave: string) { return this.mapa.has(clave) ? this.mapa.get(clave)! : null; }
+  key(indice: number) { return [...this.mapa.keys()][indice] ?? null; }
+  removeItem(clave: string) { this.mapa.delete(clave); }
+  setItem(clave: string, valor: string) { this.mapa.set(clave, valor); }
+}
+
+function conversacion(id: string, title: string): Conversation {
+  return {
+    id,
+    title,
+    updatedAt: 1,
+    messages: [{ id: `${id}-m`, role: "user", content: title, createdAt: 1 }],
+  };
+}
+
+describe("historial por conversación", () => {
+  it("dos escrituras de conversaciones distintas no se pisan", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    const primera = conversacion("a", "Tilde");
+    const segunda = conversacion("b", "Coma");
+    guardarConversacion(storage, base, primera);
+    const copiaPrimera = storage.getItem(`${base}:a`);
+    guardarConversacion(storage, base, segunda);
+    expect(storage.getItem(`${base}:a`)).toBe(copiaPrimera);
+    expect(cargarHistorial(storage, base).map((fila) => fila.id).sort()).toEqual(["a", "b"]);
+  });
+
+  it("una pestaña con copia vieja incorpora la conversación de la otra y conserva la propia", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    const propia = conversacion("a", "Tilde");
+    const ajena = conversacion("b", "Coma");
+    guardarConversacion(storage, base, propia);
+    guardarConversacion(storage, base, ajena);
+    const cambio = aplicarEventoHistorial([propia], base, { key: `${base}:b`, storage });
+    expect(cambio.lista.map((fila) => fila.id).sort()).toEqual(["a", "b"]);
+    expect(cambio.quitarActiva).toBeNull();
+  });
+
+  it("ignora la clave de otra cuenta y el borrado de una conversación no arrastra al resto", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    const propia = conversacion("a", "Tilde");
+    const ajena = conversacion("b", "Coma");
+    guardarConversacion(storage, base, propia);
+    guardarConversacion(storage, base, ajena);
+    const otraCuenta = `${claveHistorial("alumno-2")}:z`;
+    storage.setItem(otraCuenta, "{}");
+    const lista = [propia, ajena];
+    const ignorada = aplicarEventoHistorial(lista, base, { key: otraCuenta, storage });
+    expect(ignorada.lista).toBe(lista);
+    storage.removeItem(`${base}:a`);
+    const borrada = aplicarEventoHistorial([propia, ajena], base, { key: `${base}:a`, storage });
+    expect(borrada.lista.map((fila) => fila.id)).toEqual(["b"]);
+    expect(borrada.quitarActiva).toBe("a");
+  });
+
+  it("migra la clave única antigua y salir limpia solo la cuenta", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    storage.setItem(base, JSON.stringify([conversacion("a", "Tilde"), conversacion("b", "Coma")]));
+    storage.setItem(claveHistorial("alumno-2"), "[]");
+    expect(cargarHistorial(storage, base).map((fila) => fila.id).sort()).toEqual(["a", "b"]);
+    expect(storage.getItem(base)).toBeNull();
+    expect(storage.getItem(`${base}:a`)).toContain("Tilde");
+    limpiarHistorial(storage, base);
+    expect(cargarHistorial(storage, base)).toEqual([]);
+    expect(storage.getItem(claveHistorial("alumno-2"))).toBe("[]");
   });
 });
