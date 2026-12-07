@@ -141,7 +141,7 @@ export default async function Repaso() {
                   {confirmados.slice(0, 10).map((error) => (
                     <li key={error.turno_id} className="text-sm leading-6">
                       <p className="font-semibold">{error.tipo_error}{error.detalle ? ` · ${error.detalle}` : ""}</p>
-                      <p className="text-[#44608f] dark:text-zinc-400">«{error.texto.length > 180 ? `${error.texto.slice(0, 179)}…` : error.texto}»</p>
+                      <p className="text-[#44608f] dark:text-zinc-400">«{(error.texto ?? "").length > 180 ? `${(error.texto ?? "").slice(0, 179)}…` : error.texto ?? ""}»</p>
                     </li>
                   ))}
                 </ul>

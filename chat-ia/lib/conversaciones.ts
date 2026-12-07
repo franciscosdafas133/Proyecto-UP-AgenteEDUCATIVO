@@ -64,12 +64,16 @@ export function cargarHistorial(storage: Storage, base: string): Conversation[] 
   const historial = new Map(leerConversaciones(anterior ?? "").map((fila) => [fila.id, fila]));
   for (const clave of claves(storage, `${base}:`)) {
     const fila = leerConversacion(storage, base, clave);
-    if (fila) historial.set(fila.id, fila);
+    if (!fila) continue;
+    const previa = historial.get(fila.id);
+    // La pestaña vieja puede reescribir la clave única después de migrar: se queda el updatedAt mayor.
+    if (!previa || fila.updatedAt >= previa.updatedAt) historial.set(fila.id, fila);
   }
   if (anterior !== null) {
     try {
       for (const fila of historial.values()) {
-        if (!leerConversacion(storage, base, `${base}:${fila.id}`)) guardarConversacion(storage, base, fila);
+        const guardada = leerConversacion(storage, base, `${base}:${fila.id}`);
+        if (!guardada || fila.updatedAt > guardada.updatedAt) guardarConversacion(storage, base, fila);
       }
       storage.removeItem(base);
     } catch {

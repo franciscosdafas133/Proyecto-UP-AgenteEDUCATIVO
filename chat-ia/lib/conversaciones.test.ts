@@ -112,6 +112,46 @@ describe("historial por conversación", () => {
     expect(storage.getItem(claveHistorial("alumno-2"))).toBe("[]");
   });
 
+  it("si la clave única es más reciente que la copia por id, conserva ese mensaje", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    const porId = conversacion("a", "Tilde");
+    const unica: Conversation = {
+      ...porId,
+      updatedAt: 5,
+      messages: [
+        ...porId.messages,
+        { id: "a-nuevo", role: "user", content: "después de migrar", createdAt: 5 },
+      ],
+    };
+    guardarConversacion(storage, base, porId);
+    storage.setItem(base, JSON.stringify([unica]));
+    const cargado = cargarHistorial(storage, base);
+    expect(cargado).toHaveLength(1);
+    expect(cargado[0].updatedAt).toBe(5);
+    expect(cargado[0].messages.map((m) => m.content)).toEqual(["Tilde", "después de migrar"]);
+    expect(storage.getItem(base)).toBeNull();
+    expect(storage.getItem(`${base}:a`)).toContain("después de migrar");
+  });
+
+  it("si la copia por id es más reciente, no la pisa la clave única", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    const unica = conversacion("a", "vieja");
+    const porId: Conversation = {
+      ...conversacion("a", "nueva"),
+      updatedAt: 5,
+      messages: [{ id: "a-m", role: "user", content: "más nuevo", createdAt: 5 }],
+    };
+    storage.setItem(base, JSON.stringify([unica]));
+    guardarConversacion(storage, base, porId);
+    const cargado = cargarHistorial(storage, base);
+    expect(cargado[0].messages.map((m) => m.content)).toEqual(["más nuevo"]);
+    expect(storage.getItem(base)).toBeNull();
+    expect(storage.getItem(`${base}:a`)).toContain("más nuevo");
+    expect(storage.getItem(`${base}:a`)).not.toContain("vieja");
+  });
+
   it("borra la clave base y las claves por id sin tocar otra cuenta", () => {
     const storage = new Memoria();
     const base = claveHistorial("alumno-1");
