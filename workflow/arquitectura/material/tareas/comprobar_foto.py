@@ -34,16 +34,18 @@ class FotoTest(unittest.TestCase):
             datos = json.loads(pedido)
             pedidos.append(datos)
             if "manual" in datos:
-                return '{"comentario": "La idea principal aparece al inicio.", "solucion": "", "errores": []}'
+                return '{"cumple": true, "observaciones": []}'
             if "temas" in datos:
                 return '{"temas": ["estructura"]}'
             return '{"errores": []}'
 
-        resultado = foto.revisar(texto, "", consulta, generar, {})
-        self.assertEqual(resultado, {"ok": True, "comentario": "La idea principal aparece al inicio.",
-                                     "solucion": "", "errores": []})
+        resultado = foto.revisar(texto, "", generar, {}, consulta)
+        self.assertEqual(resultado, {"ok": True, "cumple": True,
+                                     "comentario": foto.revision_manual.comentario(True, texto, consulta),
+                                     "errores": []})
+        self.assertEqual(pedidos[0]["consulta"], consulta)
+        self.assertEqual(pedidos[1]["pregunta_del_alumno"], consulta)
         for pedido in pedidos[:2]:
-            self.assertEqual(pedido["consulta"], consulta)
             self.assertEqual(pedido["texto"], texto)
 
     def test_marca_transcripcion_truncada(self):

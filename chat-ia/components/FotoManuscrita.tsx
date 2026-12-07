@@ -130,10 +130,10 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
     </>}
     {resultado && <>
       <h3>Revisión</h3><p className="quiz-texto">{resultado.comentario}</p>
-      {resultado.solucion && <><h3>Solución del ejercicio</h3><p className="quiz-texto">{resultado.solucion}</p></>}
       {resultado.errores.map((e, i) => <div key={i} className="practica-msg info">
-        <b>{e.tipo}</b>{temaPorId(e.tema)?.nombre !== e.tipo ? ` · ${temaPorId(e.tema)?.nombre ?? e.tema}` : ""}{e.pagina ? ` · p. ${e.pagina}` : ""}
-        <p>{e.fragmento} → {e.correccion || "eliminar"}</p>
+        <b>{e.tipo}</b>{temaPorId(e.tema)?.nombre !== e.tipo ? ` · ${temaPorId(e.tema)?.nombre ?? e.tema}` : ""}{` · p. ${e.pagina}`}
+        <p>{e.fragmento}</p>
+        <p>{e.pregunta}</p>
       </div>)}
     </>}
   </div>;

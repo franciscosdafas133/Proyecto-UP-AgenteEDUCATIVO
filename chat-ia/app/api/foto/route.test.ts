@@ -65,7 +65,7 @@ describe("POST /api/foto", () => {
     perdioTransicion = false;
     pedirJSON.mockReset();
     pedirJSON.mockResolvedValueOnce({ ok: true, legible: true, incompleta: false, texto: TEXTO });
-    pedirJSON.mockResolvedValue({ ok: true, comentario: "La idea principal está al inicio.", solucion: "", errores: [] });
+    pedirJSON.mockResolvedValue({ ok: true, cumple: true, comentario: "La idea principal está al inicio.", errores: [] });
   });
 
   it.each([undefined, "   ", "a".repeat(501)])("rechaza la consulta inválida (%s) antes de revisar", async (consulta) => {

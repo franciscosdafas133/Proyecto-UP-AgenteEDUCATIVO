@@ -13,9 +13,9 @@ const MAX_JPEG = 620_000;
 
 const lectura = z.object({ ok: z.literal(true), legible: z.boolean(), incompleta: z.boolean(), texto: z.string().max(5000) });
 const revision = z.object({
-  ok: z.literal(true), comentario: z.string(), solucion: z.string(),
+  ok: z.literal(true), cumple: z.boolean(), comentario: z.string(),
   errores: z.array(z.object({
-    tipo: z.string(), tema: z.string(), fragmento: z.string(), correccion: z.string(), pagina: z.number().nullable(),
+    tipo: z.string(), tema: z.string(), fragmento: z.string(), pregunta: z.string(), pagina: z.number(),
   })),
 });
 const transcripcion = z.object({
