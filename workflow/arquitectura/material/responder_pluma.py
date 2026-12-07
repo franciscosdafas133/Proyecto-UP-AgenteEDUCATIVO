@@ -898,7 +898,8 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
     rae, politica, usados = prep["rae"], prep["politica"], prep["usados"]
-    cita_rae = bool(rae) or politica == "citar_rae"
+    # La fuente RAE sale de la ficha recibida, no de la política citar_rae.
+    cita_rae = bool(rae)
     cuerpo = cuerpo_seguro(crudo, usados, politica)
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
@@ -907,16 +908,20 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         cierre = fuente_de(cuerpo, usados, True)
     ultimo = str(prep.get("ultimo") or "")
     equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
+    # «Punto final» contiene «punto», pero no es el nombre del manual.
+    if equivalentes and not _nombra_punto_del_manual(cuerpo):
+        cuerpo = RELATO_PUNTO
     if equivalentes and not marcadores_pasaje(crudo):
         paginas = ", ".join(f"p. {p['page']}" for p in equivalentes)
         cierre = f"Fuente: material del curso ({paginas})."
-    if equivalentes and (
-        _fold(cuerpo) == _fold(FRASE_SIN_SOPORTE)
-        or re.search(r"ese tema no esta en el material|no tengo soporte", _fold(cuerpo))
-        or "punto" not in cuerpo.casefold()
-    ):
-        cuerpo = RELATO_PUNTO
     return cuerpo, cierre
+
+
+def _nombra_punto_del_manual(cuerpo: str) -> bool:
+    """El relato del manual nombra los dos signos, no basta «punto» ni «punto final»."""
+
+    bajo = cuerpo.casefold()
+    return "punto y seguido" in bajo and "punto y aparte" in bajo
 
 
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:

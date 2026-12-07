@@ -63,6 +63,34 @@ class Trazabilidad(unittest.TestCase):
         self.assertIn("punto y seguido", cuerpo)
         self.assertEqual(cierre, "Fuente: material del curso (p. 95).")
 
+    def test_punto_final_sin_nombres_del_manual_usa_el_relato(self):
+        mensaje = {"role": "user", "content": "¿Cuándo se usa el punto final según el material?"}
+        material = pasaje(
+            "punto",
+            5,
+            "El punto y seguido separa oraciones dentro de un párrafo. El punto y aparte separa párrafos.",
+            score=0.4,
+        )
+        prep = pluma.preparar([mensaje], [material])
+        self.assertEqual(prep["politica"], "explicar")
+        cuerpo, cierre = pluma.cerrar(prep, "El punto final se usa para cerrar el enunciado.")
+        self.assertEqual(cuerpo, pluma.RELATO_PUNTO)
+        self.assertIn("punto y seguido", cuerpo)
+        self.assertIn("punto y aparte", cuerpo)
+        self.assertNotIn("cerrar el enunciado", cuerpo)
+        self.assertEqual(cierre, "Fuente: material del curso (p. 5).")
+
+    def test_sin_ficha_rae_no_firma_rae(self):
+        mensajes = [{"role": "user", "content": "Consulta la RAE y dime qué significa abruptamente."}]
+        with patch.object(pluma, "consulta_rae", return_value=""):
+            prep = pluma.preparar(mensajes, [])
+        self.assertEqual(prep["rae"], "")
+        self.assertEqual(prep["politica"], "citar_rae")
+        self.assertEqual(pluma.cerrar(prep, "Significa de manera brusca.")[1], "Fuente: ninguna.")
+        cuerpo, cierre = pluma.cerrar(prep, "[SIN_SOPORTE]")
+        self.assertEqual(cuerpo, pluma.FRASE_SIN_SOPORTE)
+        self.assertEqual(cierre, "Fuente: ninguna.")
+
 
 if __name__ == "__main__":
     unittest.main()
