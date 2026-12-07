@@ -55,14 +55,28 @@ describe("anonimizar", () => {
 });
 
 describe("anonimizarEstado", () => {
-  it("conserva el UUID de la operación y anonimiza el teléfono del mensaje", () => {
+  it("conserva el UUID y la pista del banco, y anonimiza lo que escribió el alumno", () => {
     const operacion = "aaaaaaaa-aaaa-4aaa-9123-45678abcde";
+    const pista = 'Ayuda 1 de 4 · Dónde mirar: Fíjate en "a María".';
     const guardado = anonimizarEstado({
       operaciones: [operacion],
-      mensajes_ultimo: [{ tipo: "sigue", texto: "987654321" }],
-    }) as { operaciones: string[]; mensajes_ultimo: { texto: string }[] };
+      mensajes_ultimo: [{ tipo: "ayuda", texto: pista }],
+      respuestas: ["987654321"],
+      cita_ultima: { texto: "Sergio le compró flores para María.", pagina: 101 },
+      ideas: [{ texto: "soy María", estado: "construida", idea: 'El objeto indirecto es "a María".' }],
+    }) as {
+      operaciones: string[];
+      mensajes_ultimo: { texto: string }[];
+      respuestas: string[];
+      cita_ultima: { texto: string };
+      ideas: { texto: string; idea: string }[];
+    };
 
     expect(guardado.operaciones).toEqual([operacion]);
-    expect(guardado.mensajes_ultimo[0].texto).toBe("[telefono]");
+    expect(guardado.mensajes_ultimo[0].texto).toBe(pista);
+    expect(guardado.cita_ultima.texto).toBe("Sergio le compró flores para María.");
+    expect(guardado.respuestas[0]).toBe("[telefono]");
+    expect(guardado.ideas[0].texto).toBe("soy [nombre]");
+    expect(guardado.ideas[0].idea).toBe('El objeto indirecto es "a María".');
   });
 });

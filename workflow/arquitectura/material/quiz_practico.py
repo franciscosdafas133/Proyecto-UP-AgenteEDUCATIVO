@@ -190,7 +190,10 @@ def corregir(secciones, respuestas, generar, corpus, finalizados=None):
                     resultado = corregir_redaccion(item, respuesta.get("respuesta", ""), fuentes, generar)
                 else:
                     resultado = e.comparar(item, respuesta)
-            except (error_proveedor.ErrorProveedor, SystemExit, ValueError) as exc:
+            except (
+                error_proveedor.ErrorProveedor, SystemExit, ValueError,
+                OSError, KeyError, IndexError, AttributeError,
+            ) as exc:
                 if item["formato"] != "redaccion":
                     raise
                 sys.stderr.write(f"quiz: redacción pendiente ({type(exc).__name__})\n")

@@ -322,6 +322,25 @@ class EjerciciosTest(unittest.TestCase):
         self.assertNotIn("pendiente", segunda[1])
         self.assertAlmostEqual(segunda[1]["fraccion"], 5 / 6)
 
+    def test_timeout_no_borra_la_correccion_por_clave(self):
+        clave = e.preparar({
+            "formato": "texto", "enunciado": "Escribe el plural.", "texto": "examen",
+            "campos": [{"etiqueta": "Plural"}], "soluciones": [{"0": "exámenes"}],
+        }, "sustantivo")
+        redaccion = e.preparar({
+            "formato": "redaccion", "enunciado": "Escribe un párrafo sobre el curso.", "texto": "",
+        }, "correo")
+
+        def plazo(*_args):
+            raise TimeoutError("timed out")
+
+        secciones = [{"titulo": "Mixto", "puntos": 2, "items": [clave, redaccion]}]
+        respuestas = {clave["id"]: {"0": "exámenes"}, redaccion["id"]: {"respuesta": "El curso trabaja la tilde."}}
+        primera = quiz.corregir(secciones, respuestas, plazo, lambda: {})
+        self.assertEqual(primera[0]["fraccion"], 1)
+        self.assertNotIn("pendiente", primera[0])
+        self.assertEqual(primera[1]["pendiente"], "redaccion")
+
 
 if __name__ == "__main__":
     unittest.main()
