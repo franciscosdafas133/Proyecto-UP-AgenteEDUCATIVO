@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RevisionFoto } from "@/app/api/foto/route";
+import { faltaAviso } from "@/lib/aviso-cliente";
 import { prepararFoto, TIPOS_FOTO } from "@/lib/preparar-foto";
 import { temaPorId } from "@/lib/temas";
 
@@ -29,6 +30,7 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
     try {
       const imagen = await prepararFoto(fichero);
       const res = await fetch("/api/foto", { method: "POST", body: imagen, headers: { "Content-Type": "image/jpeg" } });
+      if (await faltaAviso(res)) return;
       const dato = await res.json();
       if (!res.ok) throw new Error(dato.error ?? "No pude leer la página.");
       if (!dato.legible) throw new Error("No pude leer bien la página. Carga otra foto con más luz y enfoque.");
@@ -59,6 +61,7 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
         body: JSON.stringify({ id: lectura.id, token: lectura.token, corregida, texto, tema,
           destino: usarTexto ? "quiz" : "revision" }),
       });
+      if (await faltaAviso(res)) return;
       const dato = await res.json();
       if (!res.ok) throw new Error(dato.error ?? "No pude revisar el texto.");
       setLectura(null);

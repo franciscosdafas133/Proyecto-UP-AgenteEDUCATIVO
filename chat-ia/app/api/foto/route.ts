@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
+import { exigirAviso } from "@/lib/aviso";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
 import { createClient } from "@/lib/supabase/server";
@@ -61,6 +62,8 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
+  const sinAviso = await exigirAviso(supabase, user.id);
+  if (sinAviso) return sinAviso;
   const servicio = crearServicio();
   if (!servicio || !usarServidor()) return json({ error: "La revisión de fotos no está disponible." }, 503);
   if (!tomarCupoPractica()) return json({ error: "Pluma está ocupada. Intenta en unos segundos." }, 429);

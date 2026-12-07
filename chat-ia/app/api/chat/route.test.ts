@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { VERSION_AVISO } from "@/lib/perfil";
 
 const tomarCupo = vi.fn(() => true);
 const soltarCupo = vi.fn();
@@ -65,7 +66,7 @@ function cliente(opciones: {
 
 const aviso = {
   consentimiento_en: "2026-12-02T00:00:00Z",
-  consentimiento_version: "2026-12-02d",
+  consentimiento_version: VERSION_AVISO,
   rol: "alumno",
   es_demo: false,
 };
@@ -90,7 +91,7 @@ describe("POST /api/chat", () => {
     expect(createClient).not.toHaveBeenCalled();
   });
 
-  it("abre el chat aunque el aviso esté desactualizado", async () => {
+  it("rechaza un aviso de otra versión antes de Python", async () => {
     createClient.mockResolvedValue(cliente({
       user: { id: "u1" },
       perfil: { ...aviso, consentimiento_version: "anterior" },
@@ -100,8 +101,24 @@ describe("POST /api/chat", () => {
       method: "POST",
       body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
     }));
-    expect(res.status).toBe(200);
-    expect(ejecutarPython).toHaveBeenCalled();
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "aviso" });
+    expect(ejecutarPython).not.toHaveBeenCalled();
+    expect(tomarCupo).not.toHaveBeenCalled();
+  });
+
+  it("rechaza a quien nunca aceptó el aviso antes de Python", async () => {
+    createClient.mockResolvedValue(cliente({
+      user: { id: "u1" },
+      perfil: { ...aviso, consentimiento_en: null, consentimiento_version: null },
+    }));
+    const { POST } = await import("./route");
+    const res = await POST(new Request("https://pluma.local/api/chat", {
+      method: "POST",
+      body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
+    }));
+    expect(res.status).toBe(403);
+    expect(ejecutarPython).not.toHaveBeenCalled();
   });
 
   it("responde 429 si la reserva del cupo no entra", async () => {

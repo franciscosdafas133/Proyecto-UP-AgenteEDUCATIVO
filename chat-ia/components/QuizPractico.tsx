@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { faltaAviso } from "@/lib/aviso-cliente";
 import { modoDelPedido, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { etiquetaOpcion } from "./RespuestaQuiz";
@@ -73,6 +74,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
       const res = await fetch("/api/quiz", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
       });
+      if (await faltaAviso(res)) return;
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "No pude abrir el quiz.");
       const nueva = data as VistaQuiz;

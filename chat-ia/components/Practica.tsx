@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { faltaAviso } from "@/lib/aviso-cliente";
 import { TEMAS, type Tema } from "@/lib/temas";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
 import "./practica.css";
@@ -68,6 +69,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accion, temaId: tema.id, practicaId: practicaId ?? undefined, ...extra }),
       });
+      if (await faltaAviso(res)) return;
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.vista) throw new Error(data.error || "Pluma no pudo responder. Inténtalo otra vez.");
       setPracticaId(data.practicaId);
