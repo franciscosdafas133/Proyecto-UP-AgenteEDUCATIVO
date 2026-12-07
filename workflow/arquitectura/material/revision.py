@@ -22,6 +22,7 @@ import re
 from pathlib import Path
 
 import acentuacion
+import error_proveedor
 import revision_manual
 
 ROOT = Path(__file__).resolve().parent
@@ -92,7 +93,7 @@ def detectar(texto: str, generar_json, solo_tildes: bool = False) -> list[dict]:
     sistema = SISTEMA_TILDES if solo_tildes else SISTEMA_DETECTAR
     try:
         data = _json(generar_json(sistema, f"<<<TEXTO>>>\n{texto[:MAX_TEXTO]}\n<<<FIN>>>"))
-    except (json.JSONDecodeError, SystemExit, TypeError, ValueError, KeyError):
+    except (json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError, KeyError):
         return []
     errores = data.get("errores")
     return [e for e in errores if isinstance(e, dict)] if isinstance(errores, list) else []

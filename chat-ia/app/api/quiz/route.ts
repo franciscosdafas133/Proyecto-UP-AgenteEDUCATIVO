@@ -2,7 +2,8 @@ import { anonimizarDatos } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
-import { aceptaRespuestas, armado, corregido, estadoQuiz, limpiarRespuestas, pedidoQuiz, vistaQuiz } from "@/lib/quiz-practico";
+import { aceptaRespuestas, armado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
+import { guardarRespuestas, leerRespuestas } from "@/lib/quiz-respuestas";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
@@ -16,12 +17,41 @@ function json(cuerpo: unknown, status = 200) {
   return Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+type Servicio = NonNullable<ReturnType<typeof crearServicio>>;
+
+async function persistir(servicio: Servicio, usuario: string, id: string, version: number, estado: EstadoQuiz) {
+  const terminado = estado.resultados !== null && estado.resultados.every((r) => !r.pendiente);
+  const { data, error } = await servicio.from("quiz_intentos").update({
+    estado: estado as Json, version: version + 1, actualizado: new Date().toISOString(), terminado,
+  }).eq("id", id).eq("user_id", usuario).eq("version", version).select("id").maybeSingle();
+  if (error) return json({ error: "No pude guardar el avance del quiz." }, 502);
+  if (!data) return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
+  return null;
+}
+
+function cerrar(estado: EstadoQuiz) {
+  estado.entregado = true;
+  estado.finaliza = null;
+}
+
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
   const servicio = crearServicio();
   if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
+  const { data: abiertos, error: errorAbiertos } = await servicio.from("quiz_intentos").select("id, version, estado")
+    .eq("user_id", user.id).eq("terminado", false).order("actualizado", { ascending: false }).limit(15);
+  if (errorAbiertos) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
+  const limite = Date.now() - GRACIA_ENTREGA_MS;
+  const cierres = await Promise.all((abiertos ?? []).map(({ id, version, estado }) => {
+    const parseado = estadoQuiz.safeParse(estado);
+    if (!parseado.success || parseado.data.entregado || parseado.data.resultados || parseado.data.finaliza === null
+      || parseado.data.finaliza > limite) return null;
+    cerrar(parseado.data);
+    return persistir(servicio, user.id, id, version, parseado.data);
+  }));
+  if (cierres.some((cierre) => cierre?.status === 502)) return json({ error: "No se pudieron actualizar tus quizzes." }, 502);
   const { data, error } = await servicio.from("quiz_intentos").select("id, titulo, terminado, actualizado")
     .eq("user_id", user.id).order("actualizado", { ascending: false }).limit(15);
   if (error) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
@@ -90,13 +120,58 @@ export async function POST(req: Request) {
     const parseado = estadoQuiz.safeParse(intento.estado);
     if (!parseado.success) return json({ error: "No pude leer el avance del quiz." }, 502);
     const estado = parseado.data;
-    if (estado.resultados || entrada.accion === "abrir") {
-      return json(vistaQuiz(intento.id, intento.titulo, intento.version, estado));
-    }
-
     const ahora = Date.now();
     const vencido = estado.finaliza !== null && estado.finaliza <= ahora;
     let versionBase = intento.version;
+    const vista = () => json(vistaQuiz(intento.id, intento.titulo, versionBase, {
+      ...estado, respuestas: leerRespuestas(intento.id, estado),
+    }));
+
+    if (estado.entregado && (entrada.accion !== "entregar" || estado.resultados?.every((r) => !r.pendiente))) {
+      return vista();
+    }
+    if (entrada.accion === "abrir" && !vencido) return vista();
+
+    if ("version" in entrada && entrada.version !== versionBase) {
+      return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
+    }
+
+    // El borrador dentro del plazo (incluida la gracia) solo guarda. Pasada la gracia, se cierra
+    // con lo ya persistido y no con el texto que llegue tarde.
+    const borradorEnPlazo = entrada.accion === "borrador" && aceptaRespuestas(estado, ahora);
+    if (!estado.entregado && "respuestas" in entrada && aceptaRespuestas(estado, ahora)
+      && (!vencido || entrada.accion === "entregar" || entrada.accion === "borrador")) {
+      Object.assign(estado, guardarRespuestas(intento.id, limpiarRespuestas(estado, entrada.respuestas)));
+      estado.posicion = Math.min(entrada.posicion, estado.vistas.length - 1);
+    }
+
+    if ((vencido || entrada.accion === "entregar") && !borradorEnPlazo) {
+      if (!estado.entregado) {
+        if (estado.finaliza === null) return json({ error: "Inicia el reloj para responder." }, 409);
+        cerrar(estado);
+        const errorEntrega = await persistir(servicio, user.id, intento.id, versionBase, estado);
+        if (errorEntrega) return errorEntrega;
+        versionBase += 1;
+      }
+      if (!usarServidor() || !tomarCupoPractica()) return vista();
+      try {
+        const motor = corregido.safeParse(await pedirJSON("/v1/quiz", {
+          accion: "corregir", secciones: estado.secciones, respuestas: leerRespuestas(intento.id, estado),
+          finalizados: estado.resultados?.filter((r) => !r.pendiente) ?? [],
+        }, req.signal, plazo));
+        if (!motor.success) return vista();
+        estado.resultados = anonimizarDatos(motor.data.resultados) as ResultadoQuiz[];
+      } catch {
+        return vista();
+      } finally {
+        soltarCupoPractica();
+      }
+      const errorCorreccion = await persistir(servicio, user.id, intento.id, versionBase, estado);
+      if (errorCorreccion) return errorCorreccion;
+      versionBase += 1;
+      return vista();
+    }
+
     if (entrada.accion === "reloj") {
       if (estado.restante !== null || !estado.tiempos.includes(entrada.minutos)) {
         return json({ error: "Ese tiempo ya se eligió o no está disponible." }, 409);
@@ -107,53 +182,16 @@ export async function POST(req: Request) {
       if (!estado.restante || estado.finaliza !== null) return json({ error: "El quiz no está en pausa." }, 409);
       estado.finaliza = ahora + estado.restante;
     } else {
-      const reintento = estado.entregado && entrada.accion === "entregar";
-      if (!reintento && entrada.version !== versionBase) {
-        return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
-      }
-      if (estado.finaliza === null && !reintento) return json({ error: "Inicia el reloj para responder." }, 409);
-      if (aceptaRespuestas(estado, ahora)) {
-        estado.respuestas = limpiarRespuestas(estado, entrada.respuestas);
-        estado.posicion = Math.min(entrada.posicion, estado.vistas.length - 1);
-      }
-      if (entrada.accion === "entregar" || vencido) {
-        if (!usarServidor()) return json({ error: "La corrección no está disponible." }, 503);
-        if (!tomarCupoPractica()) return json({ error: "Pluma está ocupada. Intenta en unos segundos." }, 429);
-        try {
-          if (!estado.entregado) {
-            estado.entregado = true;
-            estado.finaliza = null;
-            const { data: recibida, error: errorEntrega } = await servicio.from("quiz_intentos").update({
-              estado: { ...estado, respuestas: anonimizarDatos(estado.respuestas) } as Json,
-              version: versionBase + 1,
-              actualizado: new Date().toISOString(),
-            }).eq("id", intento.id).eq("user_id", user.id).eq("version", versionBase).select("id").maybeSingle();
-            if (errorEntrega) return json({ error: "No pude guardar la entrega." }, 502);
-            if (!recibida) return json({ error: "El quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
-            versionBase += 1;
-          }
-          const motor = corregido.safeParse(await pedirJSON("/v1/quiz", {
-            accion: "corregir", secciones: estado.secciones, respuestas: estado.respuestas,
-          }, req.signal, plazo));
-          if (!motor.success) return json({ error: "No pude terminar la corrección. Puedes reintentar." }, 502);
-          estado.resultados = motor.data.resultados;
-          estado.finaliza = null;
-        } finally {
-          soltarCupoPractica();
-        }
-      } else if (entrada.accion === "pausar" && estado.finaliza !== null) {
+      if (estado.finaliza === null) return json({ error: "Inicia el reloj para responder." }, 409);
+      if (entrada.accion === "pausar") {
         estado.restante = estado.finaliza - ahora;
         estado.finaliza = null;
       }
     }
-    const persistido = { ...estado, respuestas: anonimizarDatos(estado.respuestas), resultados: anonimizarDatos(estado.resultados) };
-    const version = versionBase + 1;
-    const { data: guardado, error: errorGuardar } = await servicio.from("quiz_intentos").update({
-      estado: persistido as Json, version, actualizado: new Date().toISOString(), terminado: Boolean(estado.resultados),
-    }).eq("id", intento.id).eq("user_id", user.id).eq("version", versionBase).select("id").maybeSingle();
-    if (errorGuardar) return json({ error: "No pude guardar el avance del quiz." }, 502);
-    if (!guardado) return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
-    return json(vistaQuiz(intento.id, intento.titulo, version, estado));
+    const errorGuardar = await persistir(servicio, user.id, intento.id, versionBase, estado);
+    if (errorGuardar) return errorGuardar;
+    versionBase += 1;
+    return vista();
   } catch {
     if (req.signal.aborted) return json({ error: "Solicitud cancelada." }, 499);
     return json({ error: "Pluma no pudo completar el pedido. Puedes reintentar." }, 502);

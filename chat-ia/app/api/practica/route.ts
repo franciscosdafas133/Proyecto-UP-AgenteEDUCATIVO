@@ -1,4 +1,4 @@
-import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { anonimizar, anonimizarEstado } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import curso from "@/lib/curso.json";
 import {
@@ -25,6 +25,11 @@ function json(cuerpo: unknown, status = 200) {
   return Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function incluyeOperacion(estado: Json, operacion: string | undefined) {
+  return operacion && estado && typeof estado === "object" && !Array.isArray(estado)
+    && Array.isArray(estado.operaciones) && estado.operaciones.includes(operacion);
+}
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -34,7 +39,7 @@ export async function POST(req: Request) {
   }
   const validado = validarPractica(body);
   if (!validado.ok) return json({ error: "Cuerpo inválido" }, 400);
-  const { accion, tema, practicaId, texto, opcion } = validado.pedido;
+  const { accion, tema, practicaId, texto, opcion, version, operacion } = validado.pedido;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -49,12 +54,12 @@ export async function POST(req: Request) {
 
   const inicio = Date.now();
   try {
-    const { data: perfil } = await supabase.from("perfiles").select("rol, es_demo").eq("user_id", user.id).maybeSingle();
-    const { data: fila, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
-    if (errorCurso || !fila) return json({ error: "No hay curso configurado" }, 500);
     const temaMotor = { id: tema.id, nombre: tema.nombre, desde: tema.desde, hasta: tema.hasta };
 
     if (accion === "iniciar") {
+      const { data: perfil } = await supabase.from("perfiles").select("rol, es_demo").eq("user_id", user.id).maybeSingle();
+      const { data: fila, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
+      if (errorCurso || !fila) return json({ error: "No hay curso configurado" }, 500);
       // Banco ya guardado para este tema (el más reciente). Python prefiere el archivo revisado si existe.
       const { data: guardado } = await servicio
         .from("practica_bancos")
@@ -95,46 +100,58 @@ export async function POST(req: Request) {
           de_docente: perfil?.rol === "docente",
           de_demo: perfil?.es_demo === true,
         })
-        .select("id")
+        .select("id, version")
         .single();
       if (errorNueva || !nueva) {
         console.error("practica nueva", errorNueva?.code);
         return json({ error: "No se pudo guardar la práctica" }, 500);
       }
       await registrar(servicio, nueva.id, motor, "", Date.now() - inicio);
-      return json({ practicaId: nueva.id, vista: sinClave(motor.vista!) });
+      return json({ practicaId: nueva.id, version: nueva.version, vista: sinClave(motor.vista!) });
     }
 
-    const { data: practica, error: errorPractica } = await servicio
+    const consulta = servicio
       .from("practicas")
-      .select("id, estado, version, terminado, banco_id, tema")
-      .eq("id", practicaId!)
+      .select("id, estado, version, banco_id")
       .eq("user_id", user.id)
-      .maybeSingle();
-    if (errorPractica || !practica || practica.tema !== tema.id) return json({ error: "No encontré esa práctica" }, 404);
+      .eq("tema", tema.id);
+    const { data: practica, error: errorPractica } = await (practicaId
+      ? consulta.eq("id", practicaId)
+      : consulta.eq("terminado", false).order("actualizado", { ascending: false }).limit(1)).maybeSingle();
+    if (errorPractica) return json({ error: "No pude cargar tu práctica." }, 502);
+    if (!practica) return !practicaId && accion === "abrir"
+      ? json({ practicaId: null }) : json({ error: "No encontré esa práctica" }, 404);
+    const conflicto = () => json({ error: "La práctica cambió en otra pestaña. Vuelve a abrirla para seguir." }, 409);
+    if (accion !== "abrir" && version !== practica.version && !incluyeOperacion(practica.estado, operacion)) return conflicto();
     const { data: banco } = await servicio.from("practica_bancos").select("contenido").eq("id", practica.banco_id).single();
     if (!banco) return json({ error: "No encontré esa práctica" }, 404);
 
-    const motor = await llamar(
-      { accion, curso: curso.id, tema: temaMotor, banco: banco.contenido, estado: practica.estado, texto, opcion },
-      req.signal,
-      PLAZO_PASO_MS,
-    );
+    const contexto = { curso: curso.id, tema: temaMotor, banco: banco.contenido };
+    const motor = await llamar({ ...contexto, accion, estado: practica.estado, texto, opcion, operacion }, req.signal, PLAZO_PASO_MS);
     if (!motor.ok) return json({ error: "No pude seguir la práctica. Inténtalo otra vez." }, 500);
+    if (!motor.evento) return json({ practicaId: practica.id, version: practica.version, vista: sinClave(motor.vista!) });
     const terminado = motor.vista?.fase === "fin";
     const { data: guardada, error: errorGuardar } = await servicio
       .from("practicas")
-      .update({ estado: anonimizarDatos(motor.estado) as Json, version: practica.version + 1, terminado, actualizado: new Date().toISOString() })
+      .update({ estado: anonimizarEstado(motor.estado) as Json, version: practica.version + 1, terminado, actualizado: new Date().toISOString() })
       .eq("id", practica.id)
+      .eq("user_id", user.id)
       .eq("version", practica.version)
       .select("id");
     if (errorGuardar) {
       console.error("practica guardar", errorGuardar.code);
       return json({ error: "No se pudo guardar tu avance" }, 500);
     }
-    if (!guardada?.length) return json({ error: "La práctica cambió en otra pestaña. Recarga para seguir." }, 409);
+    if (!guardada?.length) {
+      const { data: actual } = await servicio.from("practicas").select("estado, version")
+        .eq("id", practica.id).eq("user_id", user.id).maybeSingle();
+      if (!actual || !incluyeOperacion(actual.estado, operacion)) return conflicto();
+      const abierta = await llamar({ ...contexto, accion: "abrir", estado: actual.estado }, req.signal, PLAZO_PASO_MS);
+      if (!abierta.vista) return conflicto();
+      return json({ practicaId: practica.id, version: actual.version, vista: sinClave(abierta.vista) });
+    }
     await registrar(servicio, practica.id, motor, accion === "responder" ? texto : "", Date.now() - inicio);
-    return json({ practicaId: practica.id, vista: sinClave(motor.vista!) });
+    return json({ practicaId: practica.id, version: practica.version + 1, vista: sinClave(motor.vista!) });
   } catch (err) {
     if (req.signal.aborted) return json({ error: "Cancelado" }, 499);
     console.error("practica", err instanceof Error ? err.message : "error");

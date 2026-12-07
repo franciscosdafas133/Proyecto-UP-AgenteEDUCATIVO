@@ -12,6 +12,7 @@ import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import error_proveedor
 import responder_pluma
 import socratico
 import quiz_practico
@@ -106,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         if camino in motores:
             try:
                 self._json(200, motores[camino](data))
-            except (SystemExit, KeyError, TypeError, ValueError, IndexError, OSError):
+            except (error_proveedor.ErrorProveedor, SystemExit, KeyError, TypeError, ValueError, IndexError, OSError):
                 sys.stderr.write(f"servidor {camino} error\n")
                 self._json(400, {"ok": False})
             return
@@ -119,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
                 fin = next(evento for evento in eventos if evento.get("tipo") == "fin")
                 self._json(200, fin)
                 return
-        except (SystemExit, KeyError, TypeError, StopIteration):
+        except (error_proveedor.ErrorProveedor, SystemExit, KeyError, TypeError, StopIteration):
             sys.stderr.write("servidor error\n")
             self._json(500, {"ok": False})
             return
@@ -143,7 +144,8 @@ class Handler(BaseHTTPRequestHandler):
 
         try:
             volcar_ndjson(escribir, generador)
-        except (SystemExit, KeyError, TypeError, ValueError, OSError, json.JSONDecodeError, RuntimeError, StopIteration):
+        except (error_proveedor.ErrorProveedor, SystemExit, KeyError, TypeError, ValueError, OSError,
+                json.JSONDecodeError, RuntimeError, StopIteration):
             if abierto:
                 return
             sys.stderr.write("servidor error\n")

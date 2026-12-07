@@ -34,3 +34,28 @@ export function anonimizarDatos(valor: unknown): unknown {
   }
   return valor;
 }
+
+// Los UUID de cada gesto no son datos del alumno. La regex de celular parte un tramo como 9123-45678.
+// La pista del banco va dentro del mensaje del tutor. Si «María» pasa a [nombre], al reabrir la caja no coincide.
+export function anonimizarEstado(estado: unknown): unknown {
+  const anonimo = anonimizarDatos(estado);
+  if (!estado || typeof estado !== "object" || Array.isArray(estado)) return anonimo;
+  if (!anonimo || typeof anonimo !== "object" || Array.isArray(anonimo)) return anonimo;
+  const original = estado as Record<string, unknown>;
+  const guardado = { ...(anonimo as Record<string, unknown>) };
+  if ("operaciones" in original) guardado.operaciones = original.operaciones;
+  if ("mensajes_ultimo" in original) guardado.mensajes_ultimo = original.mensajes_ultimo;
+  if ("cita_ultima" in original) guardado.cita_ultima = original.cita_ultima;
+  if ("ideas" in original) guardado.ideas = anonimizarIdeas(original.ideas);
+  return guardado;
+}
+
+function anonimizarIdeas(valor: unknown): unknown {
+  if (!Array.isArray(valor)) return anonimizarDatos(valor);
+  return valor.map((idea) => {
+    if (!idea || typeof idea !== "object" || Array.isArray(idea)) return anonimizarDatos(idea);
+    const fila = { ...(idea as Record<string, unknown>) };
+    if (typeof fila.texto === "string") fila.texto = anonimizar(fila.texto);
+    return fila;
+  });
+}
