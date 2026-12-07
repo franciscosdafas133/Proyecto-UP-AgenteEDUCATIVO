@@ -10,6 +10,7 @@ import time
 import urllib.request
 
 import ejercicios as e
+import error_proveedor
 import revision
 import socratico
 
@@ -168,19 +169,33 @@ def corregir_redaccion(item, texto, fuentes, generar):
             "explicacion": "\n\n".join(notas)}
 
 
-def corregir(secciones, respuestas, generar, corpus):
+def corregir(secciones, respuestas, generar, corpus, finalizados=None):
+    hechos = {}
+    for previo in finalizados or []:
+        if isinstance(previo, dict) and previo.get("id") and not previo.get("pendiente"):
+            hechos[previo["id"]] = previo
     resultados = []
     pendientes = []
     for seccion in secciones:
         valor = seccion["puntos"] / len(seccion["items"])
         for item in seccion["items"]:
+            if item["id"] in hechos:
+                resultados.append(hechos[item["id"]])
+                continue
             respuesta = respuestas.get(item["id"], {})
-            if item["formato"] == "redaccion":
-                rango = e.TEMAS[item["tema"]]
-                fuentes = socratico.pasajes_tema(corpus(), rango["desde"], rango["hasta"], 9000)
-                resultado = corregir_redaccion(item, respuesta.get("respuesta", ""), fuentes, generar)
-            else:
-                resultado = e.comparar(item, respuesta)
+            try:
+                if item["formato"] == "redaccion":
+                    rango = e.TEMAS[item["tema"]]
+                    fuentes = socratico.pasajes_tema(corpus(), rango["desde"], rango["hasta"], 9000)
+                    resultado = corregir_redaccion(item, respuesta.get("respuesta", ""), fuentes, generar)
+                else:
+                    resultado = e.comparar(item, respuesta)
+            except (error_proveedor.ErrorProveedor, SystemExit, ValueError) as exc:
+                if item["formato"] != "redaccion":
+                    raise
+                sys.stderr.write(f"quiz: redacción pendiente ({type(exc).__name__})\n")
+                resultado = {"fraccion": 0, "mal": ["respuesta"], "faltas": [], "pendiente": "redaccion",
+                             "explicacion": "No pude corregir esta redacción. Lo demás ya quedó calificado: puedes reintentarla."}
             fila = {"id": item["id"], "tema": item["tema"], "formato": item["formato"],
                     "puntos": valor * resultado["fraccion"], "maximo": valor,
                     "tipoError": e.tipo_error(item["tema"]), **resultado}
@@ -211,8 +226,12 @@ def revisar_pendientes(pendientes, generar, corpus) -> None:
         corpus(), e.TEMAS[tema]["desde"], e.TEMAS[tema]["hasta"], 9000 // len(temas))]
     try:
         aceptadas = e.revisar_abiertas(casos, fuentes, generar)
-    except Exception as exc:  # noqa: BLE001 — la revisión nunca tumba la corrección
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 — la revisión nunca tumba la corrección
+        if isinstance(exc, (KeyboardInterrupt, GeneratorExit)):
+            raise
         sys.stderr.write(f"quiz: revisión de respuestas abiertas falló ({type(exc).__name__})\n")
+        for fila, *_resto in pendientes:
+            fila["pendiente"] = "alternativas"
         return
     for fila, item, respuesta, campos in pendientes:
         notas = []
@@ -221,10 +240,10 @@ def revisar_pendientes(pendientes, generar, corpus) -> None:
             if not caso:
                 continue
             fila["mal"] = [m for m in fila["mal"] if m != campo]
-            fila["fraccion"] = min(1.0, fila["fraccion"] + 1 / len(fila["clave"]))
             notas.append(f"Tu respuesta «{str(respuesta.get(campo, '')).strip()}» también es válida. "
                          f"{str(caso.get('motivo') or '').strip()}".strip())
         if notas:
+            fila["fraccion"] = e.fraccion_por_clave(fila["clave"], fila["mal"], fila["faltas"])
             fila["puntos"] = fila["maximo"] * fila["fraccion"]
             fila["explicacion"] = "\n\n".join([*notas, fila["explicacion"]]).strip()
 
@@ -237,5 +256,6 @@ def servicio(data: dict) -> dict:
         temas = data.get("temas") or e.opciones_tema(data.get("pedido", ""))
         return armar(modo, temas, data.get("anteriores", []), generar_revision, corpus)
     if data["accion"] == "corregir":
-        return {"ok": True, "resultados": corregir(data["secciones"], data["respuestas"], generar_revision, corpus)}
+        return {"ok": True, "resultados": corregir(
+            data["secciones"], data["respuestas"], generar_revision, corpus, data.get("finalizados"))}
     return {"ok": False}

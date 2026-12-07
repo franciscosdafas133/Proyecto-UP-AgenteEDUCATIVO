@@ -22,7 +22,11 @@ function consulta(resultado: () => unknown) {
   const nodo = {
     select: () => nodo,
     eq: () => nodo,
+    order: () => nodo,
+    limit: () => nodo,
     maybeSingle: async () => resultado(),
+    then: (ok: (valor: unknown) => unknown, mal?: (error: unknown) => unknown) =>
+      Promise.resolve({ data: [intento], error: null }).then(ok, mal),
   };
   return nodo;
 }
@@ -33,7 +37,12 @@ vi.mock("@/lib/supabase/servicio", () => ({
       select: () => consulta(() => ({ data: intento, error: null })),
       update: (fila: Record<string, unknown>) => {
         guardados.push(fila);
-        return consulta(() => ({ data: { id: "q" }, error: null }));
+        intento = {
+          ...intento,
+          estado: fila.estado ?? intento.estado,
+          version: typeof fila.version === "number" ? fila.version : intento.version,
+        };
+        return consulta(() => ({ data: { id: ID }, error: null }));
       },
     }),
   }),
@@ -62,6 +71,7 @@ function entregar(respuesta: string) {
 describe("POST /api/quiz al vencer el tiempo", () => {
   beforeEach(() => {
     guardados.length = 0;
+    process.env.QUIZ_CLAVE_RESPUESTAS = "clave-de-prueba-quiz";
     pedirJSON.mockReset();
     pedirJSON.mockResolvedValue({ ok: true, resultados: [] });
   });
@@ -81,5 +91,65 @@ describe("POST /api/quiz al vencer el tiempo", () => {
     const res = await POST(entregar("exámenes"));
     expect(res.status).toBe(200);
     expect(pedirJSON.mock.calls[0][1]).toMatchObject({ respuestas: { i1: { "0": "" } } });
+  });
+
+  it("guarda el borrador y, al vencer, cierra con ese texto", async () => {
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(Date.now() + 60_000) };
+    const { POST } = await import("./route");
+    const borrador = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: "borrador", id: ID, respuestas: { i1: { "0": "exámenes" } }, posicion: 0, version: 1 }),
+    }));
+    expect(borrador.status).toBe(200);
+    expect((await borrador.json()).respuestas).toEqual({ i1: { "0": "exámenes" } });
+    const guardado = intento.estado as { finaliza: number; respuestas: Record<string, Record<string, string>> };
+    expect(guardado.respuestas.i1["0"]).toBe("exámenes");
+    guardado.finaliza = Date.now() - 5 * 60_000;
+    pedirJSON.mockClear();
+    const abierto = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: "abrir", id: ID }),
+    }));
+    expect(abierto.status).toBe(200);
+    expect(pedirJSON.mock.calls[0][1]).toMatchObject({ respuestas: { i1: { "0": "exámenes" } } });
+    expect((await abierto.json()).entregado).toBe(true);
+  });
+
+  it("reintenta la corrección con el texto canónico, no el anonimizado", async () => {
+    const texto = "soy Ana y mi correo es ana@up.edu.pe";
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(Date.now() + 60_000) };
+    pedirJSON.mockResolvedValueOnce({ ok: false });
+    const { POST } = await import("./route");
+    const primera = await POST(entregar(texto));
+    expect(primera.status).toBe(200);
+    const vista = await primera.json();
+    expect(vista.respuestas).toEqual({ i1: { "0": texto } });
+    const guardado = intento.estado as { respuestas: { i1: { "0": string } }; textoCifrado?: string };
+    expect(guardado.respuestas.i1["0"]).not.toContain("ana@up.edu.pe");
+    expect(guardado.respuestas.i1["0"]).toContain("[correo]");
+    expect(guardado.textoCifrado).toBeTruthy();
+    pedirJSON.mockResolvedValueOnce({ ok: true, resultados: [] });
+    const segunda = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        accion: "entregar", id: ID, respuestas: { i1: { "0": "otro texto" } }, posicion: 0, version: vista.version,
+      }),
+    }));
+    expect(segunda.status).toBe(200);
+    const enviado = pedirJSON.mock.calls.at(-1)?.[1] as { respuestas: { i1: { "0": string } } };
+    expect(enviado.respuestas).toEqual({ i1: { "0": texto } });
+  });
+
+  it("al listar cierra el intento vencido con el borrador guardado", async () => {
+    const base = estado(Date.now() - 60_000);
+    base.respuestas = { i1: { "0": "exámenes" } };
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: base };
+    const { GET } = await import("./route");
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const guardado = intento.estado as { entregado: boolean; finaliza: number | null; respuestas: { i1: { "0": string } } };
+    expect(guardado.entregado).toBe(true);
+    expect(guardado.finaliza).toBeNull();
+    expect(guardado.respuestas).toEqual({ i1: { "0": "exámenes" } });
   });
 });

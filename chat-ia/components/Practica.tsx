@@ -49,10 +49,13 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   tema: Tema; onSalir: () => void; onOtro: () => void; onQuiz: (pedido: string) => void;
 }) {
   const [vista, setVista] = useState<Vista | null>(null);
-  const [practicaId, setPracticaId] = useState<string | null>(null);
+  const intento = useRef<{ practicaId: string; version: number } | null>(null);
+  const pendiente = useRef<{ gesto: string; operacion: string } | null>(null);
+  const bloqueo = useRef(false);
   const [texto, setTexto] = useState("");
   const [cargando, setCargando] = useState<Accion | null>("iniciar");
   const [error, setError] = useState<string | null>(null);
+  const [conflicto, setConflicto] = useState(false);
   const pregunta = useRef<HTMLHeadingElement>(null);
   const caja = useRef<HTMLTextAreaElement>(null);
   const ayudaRef = useRef<HTMLDivElement>(null);
@@ -60,17 +63,35 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   const iniciado = useRef(false);
 
   const enviar = useCallback(async (accion: Accion, extra: { texto?: string; opcion?: number } = {}) => {
+    if (bloqueo.current) return;
+    bloqueo.current = true;
     setCargando(accion);
     setError(null);
     try {
-      const res = await fetch("/api/practica", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion, temaId: tema.id, practicaId: practicaId ?? undefined, ...extra }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.vista) throw new Error(data.error || "Pluma no pudo responder. Inténtalo otra vez.");
-      setPracticaId(data.practicaId);
+      async function pedir(cuerpo: Record<string, unknown>) {
+        const res = await fetch("/api/practica", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ temaId: tema.id, ...cuerpo }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409) setConflicto(true);
+        if (!res.ok) throw new Error(data.error || "Pluma no pudo responder. Inténtalo otra vez.");
+        return data;
+      }
+      let data;
+      if (accion === "abrir") {
+        data = await pedir({ accion, practicaId: intento.current?.practicaId });
+        if (data.practicaId === null) data = await pedir({ accion: "iniciar" });
+      } else {
+        const gesto = JSON.stringify({ accion, ...extra });
+        if (pendiente.current?.gesto !== gesto) pendiente.current = { gesto, operacion: crypto.randomUUID() };
+        data = await pedir({ accion, ...intento.current, ...extra, operacion: pendiente.current.operacion });
+      }
+      if (!data.vista) throw new Error("Pluma no pudo responder. Inténtalo otra vez.");
+      intento.current = { practicaId: data.practicaId, version: data.version };
+      pendiente.current = null;
+      setConflicto(false);
       setVista((previa) => {
         if (previa?.pregunta !== data.vista.pregunta) setTimeout(() => pregunta.current?.focus(), 0);
         // E5: la ayuda recién abierta se muestra donde el alumno está mirando.
@@ -85,18 +106,19 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Pluma no pudo responder.");
     } finally {
+      bloqueo.current = false;
       setCargando(null);
     }
-  }, [tema.id, practicaId]);
+  }, [tema.id]);
 
   useEffect(() => {
     if (iniciado.current) return;
     iniciado.current = true;
-    void enviar("iniciar");
+    void enviar("abrir");
   }, [enviar]);
 
   const ocupado = cargando !== null;
-  const puede = (accion: string) => Boolean(vista?.acciones.includes(accion)) && !ocupado;
+  const puede = (accion: string) => Boolean(vista?.acciones.includes(accion)) && !ocupado && !conflicto;
   const responder = () => {
     if (!puede("responder")) return;
     void enviar("responder", { texto });
@@ -116,7 +138,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
         </header>
         {error && <button type="button" className="practica-btn principal" disabled={ocupado} aria-busy={ocupado}
-          onClick={() => void enviar("iniciar")}>Reintentar</button>}
+          onClick={() => void enviar("abrir")}>Reintentar</button>}
       </section>
     );
   }
@@ -177,7 +199,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
               })}
             </ol>
             {vista.ayuda && !yaDicha(vista) && (
-              <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} ocupado={ocupado} onElegir={(i) => void enviar("opcion", { opcion: i })} />
+              <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} ocupado={ocupado || conflicto} onElegir={(i) => void enviar("opcion", { opcion: i })} />
             )}
           </div>
         )}
@@ -200,6 +222,8 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         )}
 
         {error && <p role="alert" className="practica-msg aviso">{error}</p>}
+        {conflicto && <button type="button" className="practica-btn" disabled={ocupado}
+          onClick={() => void enviar("abrir")}>Volver a abrir</button>}
 
         <div className="practica-acciones">
           {puede("siguiente") || (vista.acciones.includes("siguiente") && ocupado) ? (

@@ -4,6 +4,9 @@ import { FlatCompat } from "@eslint/eslintrc";
 
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
-const eslintConfig = [...compat.extends("next/core-web-vitals")];
+const eslintConfig = [
+  { ignores: [".next/**", "out/**"] },
+  ...compat.extends("next/core-web-vitals"),
+];
 
 export default eslintConfig;

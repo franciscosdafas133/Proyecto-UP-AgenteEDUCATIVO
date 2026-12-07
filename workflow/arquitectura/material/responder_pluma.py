@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 import config
+import error_proveedor
 import quiz
 import revision
 from correr_ppr import pagerank, unit
@@ -520,9 +521,9 @@ def pedir(body: dict, reintentos: int | None = None) -> dict:
         except urllib.error.HTTPError as exc:
             ultimo = exc.read().decode()[:400]
             if exc.code != 429 or intento >= intentos - 1:
-                raise SystemExit(f"HTTP {exc.code}: {ultimo}") from exc
+                raise error_proveedor.ErrorProveedor(f"HTTP {exc.code}: {ultimo}") from exc
             time.sleep(min(8 * (intento + 1), 20))
-    raise SystemExit(f"HTTP 429: {ultimo}")
+    raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
 
 
 def generar(

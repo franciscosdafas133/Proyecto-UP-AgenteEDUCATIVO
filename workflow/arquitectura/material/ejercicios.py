@@ -426,6 +426,11 @@ def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
     return ajustada
 
 
+def fraccion_por_clave(clave: dict, mal: list, faltas: list) -> float:
+    aciertos = len(clave) - len(mal)
+    return max(0.0, aciertos / len(clave) - min(0.50, len(faltas) * 0.25))
+
+
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     formato = item["formato"]
     respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
@@ -439,11 +444,10 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
             clave = ubicar_siglas(item, clave, respuesta)
         faltas = []
         mal = []
-        aciertos = 0
         for id, correcta in clave.items():
             escrita = respuesta[id]
             if coincide(item, escrita, correcta):
-                aciertos += 1
+                continue
             elif tolera_tildes and acentuacion.solo_difiere_en_tildes(normalizar(escrita), normalizar(correcta)):
                 pares = zip(acentuacion.palabras(escrita), acentuacion.palabras(correcta))
                 comprobadas = [
@@ -451,7 +455,6 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
                     for a, b in pares if a.casefold() != b.casefold() and acentuacion.verificar_palabra(a, b, lexico)[0]
                 ]
                 if comprobadas and not any(f["escrita"].casefold() in mostradas for f in comprobadas):
-                    aciertos += 1
                     faltas.extend(comprobadas)
                 else:
                     mal.append(id)
@@ -461,8 +464,7 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
             mal.extend(id for id, texto in respuesta.items() if texto and id not in clave)
         elif respuesta["limite2"] and "limite2" not in clave:
             mal.append("limite2")
-        puntaje = max(0.0, (aciertos - sum(id not in clave for id in mal)) / len(clave))
-        resultado = {"fraccion": max(0.0, puntaje - min(0.50, len(faltas) * 0.25)), "mal": mal,
+        resultado = {"fraccion": fraccion_por_clave(clave, mal, faltas), "mal": mal,
                      "faltas": faltas, "clave": clave, "explicacion": item["explicacion"],
                      "revisar": [id for id in mal if id in clave and por_revisar(item, respuesta[id], clave[id])]}
         opciones.append(resultado)

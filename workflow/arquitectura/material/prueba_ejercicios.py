@@ -259,5 +259,69 @@ class EjerciciosTest(unittest.TestCase):
         self.assertFalse(foto.transcribir("JPEG inválido", gemini)["ok"])
 
 
+    def test_alternativa_recalcula_la_fraccion_sin_sumar_sobre_cero(self):
+        item = e.preparar({
+            "formato": "texto",
+            "enunciado": "Completa los tres datos.",
+            "texto": "El ejemplo nombra un árbol rápido.",
+            "campos": [{"etiqueta": "Descripción"}, {"etiqueta": "Clase"}, {"etiqueta": "Número"}],
+            "soluciones": [{"0": "árbol rápido", "1": "adjetivo", "2": "singular"}],
+            "explicacion": "La descripción es árbol rápido.",
+        }, "sustantivo")
+        def generar(_sistema, pedido):
+            casos = json.loads(pedido)["casos"]
+            return json.dumps({"casos": [
+                {"id": c["id"], "correcta": c["respuesta"] == "calificativo", "motivo": "Es un sinónimo."}
+                for c in casos
+            ]})
+        seccion = {"titulo": "Sustantivo", "puntos": 1, "items": [item]}
+        resultado = quiz.corregir([seccion], {
+            item["id"]: {"0": "arbol rapido", "1": "calificativo", "2": "plural"},
+        }, generar, lambda: {})[0]
+        self.assertAlmostEqual(resultado["fraccion"], 1 / 6)
+        self.assertNotEqual(round(resultado["fraccion"], 5), round(1 / 3, 5))
+
+    def test_systemexit_no_borra_la_correccion_por_clave(self):
+        clave = e.preparar({
+            "formato": "texto", "enunciado": "Escribe el plural.", "texto": "examen",
+            "campos": [{"etiqueta": "Plural"}], "soluciones": [{"0": "exámenes"}],
+        }, "sustantivo")
+        redaccion = e.preparar({
+            "formato": "redaccion", "enunciado": "Escribe un párrafo sobre el curso.", "texto": "",
+        }, "correo")
+        def salir(*_args):
+            raise SystemExit("HTTP 500")
+        secciones = [{"titulo": "Mixto", "puntos": 2, "items": [clave, redaccion]}]
+        respuestas = {clave["id"]: {"0": "exámenes"}, redaccion["id"]: {"respuesta": "El curso trabaja la tilde."}}
+        primera = quiz.corregir(secciones, respuestas, salir, lambda: {})
+        self.assertEqual(primera[0]["fraccion"], 1)
+        self.assertNotIn("pendiente", primera[0])
+        self.assertEqual(primera[1]["pendiente"], "redaccion")
+        abierta = e.preparar({
+            "formato": "texto", "enunciado": "Clasifique la locución.", "texto": "no obstante",
+            "campos": [{"etiqueta": "Clasificación"}], "soluciones": [{"0": "conjuntiva"}],
+        }, "oracion")
+        dudosa = quiz.corregir(
+            [{"titulo": "Oración", "puntos": 1, "items": [abierta]}],
+            {abierta["id"]: {"0": "locución conjuntiva"}}, salir, lambda: {},
+        )[0]
+        self.assertEqual(dudosa["puntos"], 0)
+        self.assertEqual(dudosa["pendiente"], "alternativas")
+
+        def generar_ok(sistema, _pedido):
+            if "Califica" in sistema:
+                return json.dumps({"criterios": [
+                    {"puntaje": 1, "observacion": "cumple"},
+                    {"puntaje": 1, "observacion": "cumple"},
+                    {"puntaje": 0.5, "observacion": "casi"},
+                ]})
+            return json.dumps({"errores": []})
+        segunda = quiz.corregir(secciones, respuestas, generar_ok, lambda: {}, finalizados=[primera[0]])
+        self.assertEqual(segunda[0]["fraccion"], 1)
+        self.assertEqual(segunda[0]["puntos"], primera[0]["puntos"])
+        self.assertNotIn("pendiente", segunda[1])
+        self.assertAlmostEqual(segunda[1]["fraccion"], 5 / 6)
+
+
 if __name__ == "__main__":
     unittest.main()
