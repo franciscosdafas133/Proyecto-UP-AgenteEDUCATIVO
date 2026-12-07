@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message } from "@/lib/types";
@@ -18,18 +18,25 @@ interface Props {
 }
 
 function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorable, onValorar }: Props) {
-  const [copied, setCopied] = useState(false);
+  const [estadoCopia, setEstadoCopia] = useState<"pendiente" | "copiado" | "error" | null>(null);
   const isUser = message.role === "user";
   const visible = isUser ? message.content : textoParaAlumno(message.content, streaming);
 
+  useEffect(() => {
+    if (estadoCopia !== "copiado") return;
+    const tiempo = setTimeout(() => setEstadoCopia(null), 1500);
+    return () => clearTimeout(tiempo);
+  }, [estadoCopia]);
+
   const copy = async () => {
+    if (estadoCopia === "pendiente") return;
+    setEstadoCopia("pendiente");
     try {
       await navigator.clipboard.writeText(visible);
+      setEstadoCopia("copiado");
     } catch {
-      /* el navegador puede negar el portapapeles */
+      setEstadoCopia("error");
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
   };
 
   if (isUser) {
@@ -60,7 +67,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
           <div className="mt-2 flex gap-1 text-zinc-500 transition md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100">
             <button onClick={copy} title="Copiar" aria-label="Copiar respuesta"
               className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
-              {copied ? <CheckIcon /> : <CopyIcon />}
+              {estadoCopia === "copiado" ? <CheckIcon /> : <CopyIcon />}
             </button>
             {onValorar && turnoValorable && ([
               [1, "Me sirvió", ThumbUpIcon],
@@ -83,6 +90,9 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
             )}
           </div>
         )}
+        <p role="status" className={estadoCopia === "error" ? "mt-1 text-sm text-red-700 dark:text-red-300" : "sr-only"}>
+          {estadoCopia === "error" ? "No se pudo copiar la respuesta." : estadoCopia === "copiado" ? "Copiado" : ""}
+        </p>
       </div>
     </div>
   );

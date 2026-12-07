@@ -48,6 +48,11 @@
 }
 
 .pluma-shell h1:focus { outline: none; }
+/* El título del chat recibe el foco al volver; el anillo tiene que verse. */
+.pluma-shell #chat-title:focus {
+  outline: 2px solid var(--pluma-accent);
+  outline-offset: 3px;
+}
 .pluma-shell [hidden] { display: none !important; }
 .pluma-shell button:not(:disabled) { cursor: pointer; }
 

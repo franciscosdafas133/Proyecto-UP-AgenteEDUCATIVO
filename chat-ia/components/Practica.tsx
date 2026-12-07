@@ -26,7 +26,7 @@ export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) =>
       <header className="practica-cab">
         <div>
           <p className="practica-kicker">Paso a paso</p>
-          <h2 id="practica-elegir">¿Qué tema quieres practicar?</h2>
+          <h2 id="practica-elegir" tabIndex={-1}>¿Qué tema quieres practicar?</h2>
           <p className="practica-sub">Pluma te hace preguntas y te da ayuda solo cuando la necesitas. Al final, lo explicas tú.</p>
         </div>
         <button type="button" className="practica-btn" onClick={onCerrar}>Volver al chat</button>
@@ -104,11 +104,11 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
 
   if (!vista) {
     return (
-      <section className="practica" aria-busy={ocupado}>
+      <section className="practica" aria-labelledby="practica-pregunta" aria-busy={ocupado}>
         <header className="practica-cab">
           <div>
             <p className="practica-kicker">Paso a paso · {tema.nombre}</p>
-            <h2>{error ? "No se pudo empezar" : "Preparando tu práctica…"}</h2>
+            <h2 id="practica-pregunta" tabIndex={-1}>{error ? "No se pudo empezar" : "Preparando tu práctica…"}</h2>
             <p className="practica-sub" role={error ? "alert" : "status"}>
               {error ?? "Pluma arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto."}
             </p>

@@ -12,12 +12,18 @@ export default function LoginPage() {
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  const listo = () => {
+  const correoValido = () => {
     const limpio = email.trim();
     if (!correoUp(limpio)) {
       setAviso("Usa tu correo de la Universidad del Pacífico (@up.edu.pe o @alum.up.edu.pe).");
       return null;
     }
+    return limpio;
+  };
+
+  const listo = () => {
+    const limpio = correoValido();
+    if (!limpio) return null;
     if (password.length < 8) {
       setAviso("La contraseña necesita al menos 8 caracteres.");
       return null;
@@ -72,18 +78,27 @@ export default function LoginPage() {
   };
 
   const reenviar = async () => {
-    const limpio = listo();
+    const limpio = correoValido();
     if (!limpio) return;
     setEnviando(true);
-    const respuesta = await fetch("/api/auth/reenviar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: limpio }),
-    });
-    setEnviando(false);
-    setAviso(respuesta.ok
-      ? "Si la cuenta existe, reenviamos el correo de confirmación."
-      : "La confirmación de correo no está activa.");
+    setAviso("");
+    const errorTemporal = "No se pudo reenviar la confirmación. Intenta de nuevo en unos minutos.";
+    try {
+      const respuesta = await fetch("/api/auth/reenviar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: limpio }),
+      });
+      if (respuesta.ok) {
+        setAviso("Si la cuenta existe, reenviamos el correo de confirmación.");
+      } else {
+        setAviso(respuesta.status === 409 ? "La confirmación de correo no está activa." : errorTemporal);
+      }
+    } catch {
+      setAviso(errorTemporal);
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (

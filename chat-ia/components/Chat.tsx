@@ -49,7 +49,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
-  const chatHeading = useRef<HTMLHeadingElement>(null);
+  const vista = quiz ?? practica;
+  const vistaAnterior = useRef(vista);
+  const tituloVista = quiz ? "quiz-titulo" : practica === "elegir" ? "practica-elegir" : practica ? "practica-pregunta" : "chat-title";
+
+  useEffect(() => {
+    if (vistaAnterior.current === vista) return;
+    vistaAnterior.current = vista;
+    document.getElementById(tituloVista)?.focus();
+  }, [vista, tituloVista]);
 
   const storageKey = `${STORAGE_KEY}:${usuarioId}`;
 
@@ -376,7 +384,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       </header>
 
       <main className="pluma-main">
-        <section id="chat" className="pluma-panel pluma-chat-panel" aria-labelledby="chat-title">
+        <section id="chat" className="pluma-panel pluma-chat-panel" aria-labelledby={tituloVista}>
           <Sidebar
             conversations={conversations}
             activeId={activeId}
@@ -416,7 +424,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                 className="pluma-history-toggle" aria-label="Abrir historial" aria-expanded={sidebarOpen}>
                 <MenuIcon className="h-5 w-5" />
               </button>
-              <h1 id="chat-title" ref={chatHeading} tabIndex={-1} className="truncate">
+              <h1 id="chat-title" tabIndex={-1} className="truncate">
                 {active?.title ?? "Chat con Pluma"}
               </h1>
             </div>

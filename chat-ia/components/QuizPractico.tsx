@@ -137,7 +137,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir }: {
   return <section className="practica quiz" aria-labelledby="quiz-titulo">
       <header className="practica-cab">
         <div><p className="practica-kicker">Pluma Académica</p>
-          <h2 id="quiz-titulo">{vista?.titulo ?? "Quiz práctico"}</h2></div>
+          <h2 id="quiz-titulo" tabIndex={-1}>{vista?.titulo ?? "Quiz práctico"}</h2></div>
         <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
       </header>
       {error && <p className="practica-msg aviso" role="alert">{error}</p>}
