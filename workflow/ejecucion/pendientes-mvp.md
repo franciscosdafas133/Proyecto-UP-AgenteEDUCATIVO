@@ -75,7 +75,7 @@ Falta:
   ```
   La solución definitiva es mover el proyecto fuera de OneDrive.
 - **`.env.local`** tiene `PLUMA_SERVIDOR=1` y no tiene `GCP_SA_JSON`: en local, la credencial de Google sale de `gcloud`. Además empieza con una marca invisible (BOM); los scripts que lo lean deben usar `utf-8-sig`.
-- **Docker local**: la imagen se construye con `docker build --build-arg PLUMA_INDICE_URL=... .` y descarga el índice igual que Render.
+- **Docker local**: desde la raíz, `docker build --secret id=pluma_indice_url,env=PLUMA_INDICE_URL .`. La URL no va en el comando. Detalle en `chat-ia/README.md`.
 
 ## Observado, sin corregir
 - **El anonimizador también borra nombres de los ejemplos del manual.** En la sala docente, «José llegó más temprano que lo usual» (p. 90) aparece como «[nombre] llegó…». Pasa porque se anonimiza todo el texto guardado, incluida la respuesta de Pluma. El alumno sí ve el ejemplo completo en su chat. Si molesta, se puede anonimizar solo el texto del alumno.
