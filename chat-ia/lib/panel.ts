@@ -232,8 +232,7 @@ function paginasDe(valor: unknown): number[] {
   return salida;
 }
 
-// Pluma guarda las páginas recuperadas para todo el hilo, no las que usó en
-// esta respuesta. La línea «Fuente:» del cierre sí lista solo las citadas:
+// En las filas antiguas, la línea «Fuente:» del cierre lista las páginas citadas:
 // «Fuente: material del curso (p. 12, p. 14).» o «Fuente: ninguna.».
 // Devuelve null si la respuesta no trae esa línea (p. ej., una práctica).
 export function paginasCitadas(texto: string | null): number[] | null {
@@ -265,18 +264,33 @@ function diceSinSoporte(texto: string | null): boolean {
   return /no tengo soporte|ese tema no esta en el material del curso/.test(normalizar(texto ?? ""));
 }
 
+function datosDeRespuesta(valor: unknown): { pregunta_id?: unknown; citados?: unknown; recuperados?: unknown } {
+  return valor && typeof valor === "object" && !Array.isArray(valor) ? valor : {};
+}
+
 export function consultas(turnos: FilaTurno[]): Consulta[] {
   const ordenados = [...turnos].sort((a, b) =>
     a.sesion_id === b.sesion_id ? a.creado.localeCompare(b.creado) : a.sesion_id.localeCompare(b.sesion_id),
   );
   const salida: Consulta[] = [];
   const conPista = new Set<string>();
+  const respuestas = new Map<string, FilaTurno>();
+  for (const turno of ordenados) {
+    const pregunta = datosDeRespuesta(turno.paginas).pregunta_id;
+    if (turno.rol === "assistant" && typeof pregunta === "string") {
+      respuestas.set(`${turno.sesion_id}/${pregunta}`, turno);
+    }
+  }
   ordenados.forEach((turno, i) => {
     if (turno.rol !== "user" || !esConsulta(turno.texto)) return;
     const siguiente = ordenados[i + 1];
-    const respuesta = siguiente && siguiente.sesion_id === turno.sesion_id && siguiente.rol === "assistant" ? siguiente : null;
-    const citadas = paginasCitadas(respuesta?.texto ?? null);
-    const paginas = citadas ?? paginasDe(respuesta?.paginas);
+    const vinculada = respuestas.get(`${turno.sesion_id}/${turno.turno_id}`);
+    const adyacente = siguiente?.sesion_id === turno.sesion_id && siguiente.rol === "assistant"
+      && !datosDeRespuesta(siguiente.paginas).pregunta_id ? siguiente : null;
+    const respuesta = vinculada ?? adyacente;
+    const traza = datosDeRespuesta(respuesta?.paginas);
+    const citadas = Array.isArray(traza.citados) ? paginasDe(traza.citados) : paginasCitadas(respuesta?.texto ?? null);
+    const paginas = citadas ?? paginasDe(traza.recuperados ?? respuesta?.paginas);
     // Si la respuesta no citó páginas («Fuente: ninguna.»), se prueba con las palabras
     // del alumno y, al final, con el tipo de error que etiquetó la IA.
     const tema = temaDePaginas(paginas) ?? temaDeTexto(turno.texto) ?? temaDeError(turno.tipo_error) ?? SIN_TEMA;

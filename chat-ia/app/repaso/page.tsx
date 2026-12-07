@@ -30,7 +30,7 @@ export default async function Repaso() {
   const [turnos, pruebas, errores] = await Promise.all([
     supabase
       .from("turnos")
-      .select("sesion_id, rol, texto_anonimizado, paginas_recuperadas, creado")
+      .select("id, sesion_id, rol, texto_anonimizado, paginas_recuperadas, creado")
       .order("creado", { ascending: true })
       .limit(2000),
     supabase.rpc("mis_pruebas"),
@@ -41,6 +41,7 @@ export default async function Repaso() {
   if (errores.error) console.error("repaso errores", errores.error.code);
 
   const filas: FilaTurno[] = (turnos.data ?? []).map((t) => ({
+    turno_id: t.id,
     sesion_id: t.sesion_id,
     alumno: "yo",
     de_demo: false,

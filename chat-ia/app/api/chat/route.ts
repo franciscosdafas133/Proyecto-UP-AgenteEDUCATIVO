@@ -20,6 +20,7 @@ type Pasaje = { page: number; title: string };
 type Respuesta = {
   texto?: string;
   pasajes?: Pasaje[];
+  traza_pasajes?: Record<string, Json>;
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
@@ -138,7 +139,7 @@ export async function POST(req: Request) {
         sesion_id: sesionId,
         rol: "assistant",
         texto_anonimizado: anonimizar(respuesta.texto ?? ""),
-        paginas_recuperadas: respuesta.pasajes ?? [],
+        paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: (reutiliza ? ultimoUsuario?.id : cabecerasExtra["x-turno-id"]) ?? null },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
       let asistente = await escritura.from("turnos").insert({ ...fila, politica: respuesta.politica ?? null });
