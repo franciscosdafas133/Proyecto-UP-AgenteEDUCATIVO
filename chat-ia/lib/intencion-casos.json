@@ -36,6 +36,8 @@
     { "texto": "Quiero un simulacro del examen final", "canal": "quiz" },
     { "texto": "Practiquemos con un quiz de conectores", "canal": "quiz" },
     { "texto": "Hazme un parcial", "canal": "quiz" },
+    { "texto": "Hazme, por favor, un quiz de comas", "canal": "quiz", "origen": "correccion" },
+    { "texto": "Hazme por favor un quiz de comas", "canal": "quiz", "origen": "correccion" },
 
     { "texto": "¿Cómo se escribe quisiera?", "canal": null },
     { "texto": "¿Lleva tilde «quizás»?", "canal": null },
@@ -51,6 +53,14 @@
     { "texto": "Quiero saber qué es un simulacro", "canal": null },
     { "texto": "¿Se pone coma antes del final de la oración?", "canal": null },
     { "texto": "Quiero entender el párrafo final del texto", "canal": null },
+    { "texto": "Explícame cómo hacer un examen de comas.", "canal": null, "origen": "correccion" },
+    { "texto": "Revisa mi párrafo: Los alumnos quieren hacer un examen sin estudiar.", "canal": null, "origen": "correccion" },
+    { "texto": "Haz la prueba de la sustitución en esta oración.", "canal": null, "origen": "correccion" },
+    { "texto": "Prueba de la sustitución", "canal": null, "origen": "correccion" },
+    { "texto": "Prueba de conmutación", "canal": null, "origen": "correccion" },
+    { "texto": "Puedo hacer un examen de comas.", "canal": null, "origen": "correccion" },
+    { "texto": "Empezar un examen de comas.", "canal": null, "origen": "correccion" },
+    { "texto": "Hazme por un quiz de comas", "canal": null, "origen": "correccion" },
 
     { "texto": "Quiero revisar una foto de mi párrafo", "canal": "foto" },
     { "texto": "¿Puedo cargar un PDF de mi tarea?", "canal": "foto" },
@@ -60,16 +70,26 @@
     { "texto": "Revisa mi foto, por favor", "canal": "foto" },
     { "texto": "Revisa mi página", "canal": "foto" },
     { "texto": "Te envío una foto de mi texto", "canal": "foto" },
+    { "texto": "Revisa, por favor, mi foto", "canal": "foto", "origen": "correccion" },
+    { "texto": "Revisa por favor mi foto", "canal": "foto", "origen": "correccion" },
     { "texto": "¿Qué categoría gramatical tiene la palabra foto?", "canal": null },
     { "texto": "Revisa la foto del manual: ¿ahí hay un sujeto tácito?", "canal": null },
     { "texto": "¿Cómo se revisa la tilde en la palabra imagen?", "canal": null },
     { "texto": "¿La imagen del libro muestra un complemento directo?", "canal": null },
+    { "texto": "No tengo una imagen clara de qué es el objeto directo.", "canal": null, "origen": "correccion" },
+    { "texto": "¿Qué muestra la revisión de la imagen del ejemplo?", "canal": null, "origen": "correccion" },
+    { "texto": "La revisión de la imagen del ejemplo tiene el sujeto.", "canal": null, "origen": "correccion" },
+    { "texto": "Tengo una imagen mental de cómo va la coma.", "canal": null, "origen": "correccion" },
+    { "texto": "Revisa por el manual mi foto", "canal": null, "origen": "correccion" },
 
     { "texto": "Practiquemos el sujeto paso a paso", "canal": "guiada" },
     { "texto": "Quiero practicar paso a paso los conectores", "canal": "guiada" },
     { "texto": "Hagamos ejercicios paso a paso de tildes", "canal": "guiada" },
     { "texto": "Paso a paso, ¿cómo identifico el sujeto?", "canal": null },
     { "texto": "¿Me enseñas paso a paso a poner comas?", "canal": null },
-    { "texto": "Resuelve paso a paso esta oración: Juan come manzanas.", "canal": null }
+    { "texto": "Resuelve paso a paso esta oración: Juan come manzanas.", "canal": null },
+    { "texto": "En la práctica hay que poner la coma paso a paso, ¿verdad?", "canal": null, "origen": "correccion" },
+    { "texto": "Según la práctica del manual, hay que identificar el sujeto paso a paso.", "canal": null, "origen": "correccion" },
+    { "texto": "El ejercicio se resuelve paso a paso: primero el verbo y luego el complemento.", "canal": null, "origen": "correccion" }
   ]
 }

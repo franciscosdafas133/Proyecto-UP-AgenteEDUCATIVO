@@ -7,47 +7,61 @@
     "{NOMBRE} se reemplaza por la pieza de ese nombre. Una regla dispara si el texto no supera",
     "max_caracteres, cumple alguna de «si» y ninguna de «no».",
     "Una mención no basta: «final», «examen», «foto» o «paso a paso» solos, o dentro de una pregunta",
-    "explicativa («qué es», «cómo se escribe», «explícame», «aparece en»), no abren nada."
+    "explicativa («qué es», «cómo se escribe», «explícame», «aparece en»), no abren nada.",
+    "«hacer», «puedo» o «empezar» pegados a «examen» no bastan. «prueba de la sustitución» y «prueba de conmutación» no son quiz.",
+    "La foto pide un verbo de pedido: no el sustantivo «revisión» ni «tengo una imagen». «qué es» y «qué muestra» la vetan.",
+    "La práctica guiada pide un verbo de pedido junto a «paso a paso», no el sustantivo «práctica» o «ejercicio».",
+    "El inciso «por favor» puede ir entre el verbo y la actividad. «por» suelto sigue frenando."
   ],
   "piezas": {
     "QUIZ": "(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|ex[aá]m[eé]n(?:es)?|prue[bv]as?|simul?a?cros?)(?![a-záéíóúüñ])",
     "QUIZ_PROPIO": "(?:(?:qu|k)[iy][sz]{1,2}(?:es)?|[cq]u?e?st?[iy]?on[aá]rios?|simul?a?cros?)(?![a-záéíóúüñ])",
-    "VERBO":"(?:hazme|haz|hacer|hacerme|hagamos|hagas|haga|quiero|quisiera|queria|puedes|podrias|puedo|podemos|dame|darme|arma|armame|armar|armemos|genera|generame|generar|prepara|preparame|preparar|preparemos|crea|creame|crear|necesito|empezar|empecemos|comenzar|comencemos|tomame|ponme|mandame|practicar|practiquemos|simular|simulemos)",
+    "VERBO": "(?:hazme|haz|hacerme|hagamos|hagas|haga|quiero|quisiera|queria|puedes|podrias|podemos|dame|darme|arma|armame|armar|armemos|genera|generame|generar|prepara|preparame|preparar|preparemos|crea|creame|crear|necesito|empecemos|comenzar|comencemos|tomame|ponme|mandame|practicar|practiquemos|simular|simulemos)",
+    "INCISO": ",?\\s+(?:por favor,?\\s+)?",
     "FRENO": "(?:que|como|cuando|cual|cuales|donde|quien|por|porque|si|no|saber|sepa|entender|entiendo|comprender|explica\\w*|expliqu\\w*|ensena\\w*|significa\\w*|aparece\\w*|palabra|termino|tilde|tildes|escribe|escribir|dice|decir|aprobar|estudiar|rendir|ayuda|duda|dudas|pregunta\\w*|revis\\w*|corrig\\w*|correg\\w*|ver|leer|el|la|los|las|lo|del|de|al|a|en|con|sobre|para|mi|mis|tu|tus|su|sus|este|esta|ese|esa|y|o)",
     "LIBRE": "(?!{FRENO}\\b)[a-z]+",
     "DET": "(?:un|una|unos|unas|otro|otra|otros|otras|el|la|nuevo|nueva|algun|alguna)",
     "ADJ": "(?:pequeno|pequena|corto|corta|breve|rapido|rapida|nuevo|nueva|mini)",
     "EVALUACION": "(?:{QUIZ}|parcial(?:es)?|final(?:es)?|pc\\s*[1-3]|practicas? calificadas?)",
-    "VERBO_FOTO": "(?:revis\\w*|sub(?:o|e|es|ir|irte|irle|irla|irlo|ire|imos|i|ido)|carg(?:o|a|ar|arla|arlo|ue|amos|ado)|adjunt\\w*|tengo|envi(?:o|ar|arte|e|ado)|mand(?:o|ar|arte|e|ado)|corrig\\w*|corrij\\w*|correg\\w*)",
+    "VERBO_FOTO": "(?:revis(?:ando|arlo|arla|amos|emos|ame|alo|ala|ar|en|es|as|ad|an|a|e|o)|sub(?:o|e|es|ir|irte|irle|irla|irlo|ire|imos|i|ido)|carg(?:o|a|ar|arla|arlo|ue|amos|ado)|adjunt\\w*|envi(?:o|ar|arte|e|ado)|mand(?:o|ar|arte|e|ado)|corrig\\w*|corrij\\w*|correg\\w*)",
     "FRENO_FOTO": "(?:que|como|cuando|cual|cuales|donde|por|porque|si|duda|dudas|pregunta\\w*|palabra|termino|tilde|tildes|significa\\w*|aparece\\w*|explica\\w*|expliqu\\w*|manual|libro|material|curso|en)",
-    "OBJETO_FOTO": "(?:fotos?|imagen(?:es)?|jpe?g|png|pdf|captura|escaneo|a mano|manuscrit[oa]s?)\\b(?!\\s+(?:del|de la|de el|en el)\\s+(?:manual|libro|material|curso|separata))"
+    "ARCHIVO": "(?:fotos?|jpe?g|png|pdf|captura|escaneo|a mano|manuscrit[oa]s?)",
+    "OBJETO_FOTO": "(?:{ARCHIVO}|imagen(?:es)?)\\b(?!\\s+(?:del|de la|de el|en el)\\s+(?:manual|libro|material|curso|separata))",
+    "OBJETO_TENGO": "{ARCHIVO}\\b(?!\\s+(?:del|de la|de el|en el)\\s+(?:manual|libro|material|curso|separata))",
+    "VERBO_GUIADA": "(?:practiqu\\w*|practicar|practico|practicamos|practiquen|entrenar|entrenemos|entrenen|ejercitar|ejercitemos|ejerciten|hagamos|hazme|haz|hagas|haga|hacemos|quiero|quisiera|queria|puedes|podrias|podemos|guiame|guianos|guienos|empecemos|comencemos)"
   },
   "reglas": {
     "quiz": {
       "max_caracteres": 240,
       "si": [
-        "\\b{VERBO}\\b(?:\\s+{LIBRE}){0,2}\\s+(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ}",
+        "\\b{VERBO}\\b{INCISO}(?:{LIBRE}\\s+){0,2}(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ}",
+        "\\b(?:hacer|puedo|empezar)\\b{INCISO}(?:{LIBRE}\\s+){0,2}(?:{DET}\\s+)?(?:{ADJ}\\s+)?(?!exam){QUIZ}",
         "^(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ}\\s+(?:de|del|sobre|para|acerca)\\b[^?]*$",
         "^(?:{DET}\\s+)?(?:{ADJ}\\s+)?{QUIZ_PROPIO}(?:,?\\s*por favor)?[.!]*$",
-        "\\b(?:practicar|practiquemos|practico|practicamos|repasar|repasemos|prepararme|preparemos|prepararnos|entrenar|entrenemos)\\s+(?:para|con)\\s+(?:(?:mi|mis|el|la|los|las|un|una)\\s+)?(?:proxim[oa]s?\\s+)?{EVALUACION}\\b",
-        "\\b{VERBO}\\b(?:\\s+{LIBRE}){0,2}\\s+(?:un|otro)\\s+(?:parcial|final)\\b",
+        "\\b(?:practicar|practiquemos|practico|practicamos|repasar|repasemos|prepararme|preparemos|prepararnos|entrenar|entrenemos)\\b{INCISO}(?:para|con)\\s+(?:(?:mi|mis|el|la|los|las|un|una)\\s+)?(?:proxim[oa]s?\\s+)?{EVALUACION}\\b",
+        "\\b{VERBO}\\b{INCISO}(?:{LIBRE}\\s+){0,2}(?:un|otro)\\s+(?:parcial|final)\\b",
         "^(?:(?:quiero )?practicar )?(?:para (?:mi |la )?)?(?:pc|practica calificada(?: numero)?)\\s*[1-3][.?!]?$",
         "^para (?:mi|el) (?:parcial|final)[.?!]?$"
       ],
-      "no": []
+      "no": [
+        "\\bprue[bv]as?\\s+de\\s+(?:la\\s+)?(?:sustitucion|conmutacion)\\b"
+      ]
     },
     "foto": {
       "max_caracteres": 300,
       "si": [
-        "\\b{VERBO_FOTO}\\b(?:\\s+(?!{FRENO_FOTO}\\b)[a-z]+){0,3}\\s+{OBJETO_FOTO}",
-        "\\b{VERBO_FOTO}\\b\\s+(?:mi|mis|esta|estas)\\s+(?:paginas?|hojas?)\\b"
+        "\\b{VERBO_FOTO}\\b{INCISO}(?:(?!{FRENO_FOTO}\\b)[a-z]+\\s+){0,3}{OBJETO_FOTO}",
+        "\\btengo\\b{INCISO}(?:(?!{FRENO_FOTO}\\b)(?!imagen(?:es)?\\b)[a-z]+\\s+){0,3}{OBJETO_TENGO}",
+        "\\b{VERBO_FOTO}\\b{INCISO}(?:mi|mis|esta|estas)\\s+(?:paginas?|hojas?)\\b"
       ],
-      "no": []
+      "no": [
+        "\\bque (?:es|son|muestra|muestran)\\b"
+      ]
     },
     "guiada": {
       "max_caracteres": 300,
       "si": [
-        "^(?=[\\s\\S]*\\bpaso a paso\\b)(?=[\\s\\S]*\\b(?:practic\\w*|practiqu\\w*|ejercit\\w*|entren\\w*|ejercicios?|guiame|guianos)\\b)"
+        "\\b{VERBO_GUIADA}\\b{INCISO}(?:[a-z]+\\s+){0,4}paso a paso\\b|\\bpaso a paso\\b(?:\\s+[a-z]+){0,4}\\s+{VERBO_GUIADA}\\b"
       ],
       "no": [
         "\\b(?:explica\\w*|expliqu\\w*|ensena\\w*|que es|que son|que significa\\w*|por que)\\b"
