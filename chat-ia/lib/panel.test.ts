@@ -166,6 +166,24 @@ describe("armarPanel", () => {
     expect(panel.alumnos.map((fila) => fila.alumno)).not.toContain("zoe");
   });
 
+  it("si la fila de enero llega, el intento anterior sin fecha va a la serie y enero queda fuera", () => {
+    // pruebas_docente devuelve esta fila por el anterior sin fecha ni actualizado.
+    // El corte de 120 días sigue en el cliente.
+    const fila = prueba("s9", "zoe", {
+      tema: "tildes",
+      preguntas: [item("A", "B")],
+      indice: 1,
+      aciertos: 0,
+      anteriores: [{ tema: "verbos", preguntas: [item("A", "B"), item("B", "B")], indice: 2, aciertos: 1 }],
+    });
+    fila.actualizado = "2026-01-15T10:00:00Z";
+    const panel = armarPanel([], [fila], { ahora: AHORA, ventanaDias: 120 });
+    expect(panel.resumen.respuestas).toBe(0);
+    expect(panel.resumen.alumnos).toBe(0);
+    expect(panel.historico).toMatchObject({ respuestas: 2, aciertos: 1, alumnos: 1 });
+    expect(panel.alumnos.map((alumno) => alumno.alumno)).not.toContain("zoe");
+  });
+
   it("no suma un alumno por una prueba sin respuestas", () => {
     const vacia = prueba("s9", "zoe", { tema: "tildes", preguntas: [item("A")], indice: 0, aciertos: 0 });
     const panel = armarPanel([], [vacia], { ahora: AHORA, ventanaDias: 120 });

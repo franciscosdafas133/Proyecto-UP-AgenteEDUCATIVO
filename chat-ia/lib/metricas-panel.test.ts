@@ -25,6 +25,12 @@ describe("estado de cada módulo", () => {
     expect(anuncioLectura("Preguntas", 3, true, 120)).toMatch(/completa/);
   });
 
+  it("un fallo a mitad de página no se anuncia como tope", () => {
+    const texto = anuncioLectura("Preguntas", 1000, false, 120, true);
+    expect(texto).toMatch(/fallo parcial/);
+    expect(texto).not.toMatch(/tope/);
+  });
+
   it("el rótulo de demo coincide con lo que la lectura pudo aplicar", () => {
     expect(notaDemo(true, false, 120, "Quizzes")).toMatch(/sin cuentas de prueba/);
     expect(notaDemo(true, false, 120, "Quizzes")).not.toMatch(/con cuentas demo/);
@@ -42,8 +48,24 @@ describe("quiz: omitidos y descuentos", () => {
     ]);
     expect(filas).toHaveLength(1);
     expect(filas[0]).toMatchObject({ presentados: 3, respondidos: 2, omitidos: 1, conDescuento: 1 });
-    expect(esOmitidoQuiz({ explicacion: "La respuesta está en blanco." })).toBe(true);
+    expect(esOmitidoQuiz({ explicacion: "La respuesta está en blanco.", respuesta: null })).toBe(true);
     expect(esOmitidoQuiz({ explicacion: "Falta la coma.", respuesta: { respuesta: "texto" } })).toBe(false);
+  });
+
+  it("un quiz terminado con respuestas vacías no descuenta el ítem sin clave", () => {
+    // quiz_practico_docente, case omitido (20261206300000_panel_metricas.sql):
+    // when jsonb_typeof(q.estado->'respuestas'->(r->>'id')) is null then true
+    // when jsonb_typeof(...) = 'object' then todos los campos en blanco
+    // else coalesce(r->>'explicacion', '') = 'La respuesta está en blanco.'
+    const filas = agregarResultadosQuiz([
+      { tema: "coma", formato: "puntuacion", tipoError: "Puntuación", puntos: 0, maximo: 1, explicacion: "Falta la coma del vocativo." },
+    ]);
+    expect(filas).toHaveLength(1);
+    expect(filas[0]).toMatchObject({ presentados: 1, respondidos: 0, omitidos: 1, conDescuento: 0, puntos: 0, maximo: 1 });
+    expect(esOmitidoQuiz({ explicacion: "Falta la coma del vocativo." })).toBe(true);
+    expect(esOmitidoQuiz({ explicacion: "La respuesta está en blanco.", respuesta: null })).toBe(true);
+    expect(esOmitidoQuiz({ explicacion: "Falta la coma del vocativo.", respuesta: null })).toBe(false);
+    expect(esOmitidoQuiz({ explicacion: "La respuesta está en blanco.", respuesta: { respuesta: "texto" } })).toBe(false);
   });
 });
 

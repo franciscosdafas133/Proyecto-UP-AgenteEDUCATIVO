@@ -137,7 +137,52 @@ begin
   join public.sesiones s on s.id = p.sesion_id
   left join auth.users u on u.id = s.user_id
   where s.de_docente = false
-    and p.actualizado >= now() - make_interval(days => greatest(1, least(coalesce(p_dias, 120), 400)))
+    and (
+      p.actualizado >= now() - make_interval(days => greatest(1, least(coalesce(p_dias, 120), 400)))
+      -- Intento de anteriores sin fecha ni actualizado propios, y con respuestas.
+      -- Una práctica de enero que sí trae fecha no entra por aquí: el cliente la deja fuera del resumen.
+      or exists (
+        select 1
+        from jsonb_array_elements(
+          case
+            when jsonb_typeof(p.estado->'anteriores') = 'array' then p.estado->'anteriores'
+            else '[]'::jsonb
+          end
+        ) as intento
+        where jsonb_typeof(intento) = 'object'
+          and coalesce(nullif(btrim(case when jsonb_typeof(intento->'fecha') = 'string' then intento->>'fecha' else '' end), ''), '') = ''
+          and coalesce(nullif(btrim(case when jsonb_typeof(intento->'actualizado') = 'string' then intento->>'actualizado' else '' end), ''), '') = ''
+          and (
+            exists (
+              select 1
+              from jsonb_array_elements(
+                case
+                  when jsonb_typeof(intento->'preguntas') = 'array' then intento->'preguntas'
+                  else '[]'::jsonb
+                end
+              ) as pregunta
+              where jsonb_typeof(pregunta) = 'object'
+                and jsonb_typeof(pregunta->'elegida') = 'string'
+            )
+            or (
+              case
+                when jsonb_typeof(intento->'indice') = 'number' then (intento->>'indice')::numeric > 0
+                else false
+              end
+              and exists (
+                select 1
+                from jsonb_array_elements(
+                  case
+                    when jsonb_typeof(intento->'preguntas') = 'array' then intento->'preguntas'
+                    else '[]'::jsonb
+                  end
+                ) as pregunta
+                where jsonb_typeof(pregunta) = 'object'
+              )
+            )
+          )
+      )
+    )
   order by p.actualizado desc, p.sesion_id;
 end;
 $cuerpo$;
@@ -181,6 +226,8 @@ begin
   cross join lateral jsonb_array_elements(coalesce(q.estado->'resultados', '[]'::jsonb)) r
   cross join lateral (
     select case
+      -- Clave ausente: jsonb_typeof devuelve null. No es la frase de redacción.
+      when jsonb_typeof(q.estado->'respuestas'->(r->>'id')) is null then true
       when jsonb_typeof(q.estado->'respuestas'->(r->>'id')) = 'object' then
         coalesce((
           select bool_and(btrim(coalesce(campo.valor, '')) = '')

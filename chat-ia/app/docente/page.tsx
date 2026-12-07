@@ -148,8 +148,8 @@ async function BloqueResumen({ conDemo }: { conDemo: boolean }) {
   return (
     <>
       <div className="mx-auto max-w-6xl space-y-1 px-8 pt-4 text-xs leading-5 text-[#44608f]">
-        <p>{anuncioLectura("Turnos", turnos.filas.length, turnos.completo, DIAS_PANEL)}</p>
-        <p>{anuncioLectura("Prácticas de opción múltiple", pruebas.filas.length, pruebas.completo, DIAS_PANEL)}</p>
+        <p>{anuncioLectura("Turnos", turnos.filas.length, turnos.completo, DIAS_PANEL, turnos.falloParcial)}</p>
+        <p>{anuncioLectura("Prácticas de opción múltiple", pruebas.filas.length, pruebas.completo, DIAS_PANEL, pruebas.falloParcial)}</p>
       </div>
       <Panel datos={datos} />
     </>
@@ -162,7 +162,7 @@ async function BloquePractica({ conDemo }: { conDemo: boolean }) {
     <div className="mx-auto max-w-6xl px-8 pb-4">
       {practicas.error ? <TarjetaError titulo="Práctica paso a paso" nombre="la práctica paso a paso" /> : (
         <>
-          <p className="mb-3 text-xs text-[#44608f]">{anuncioLectura("Práctica paso a paso", practicas.filas.length, practicas.completo, DIAS_PANEL)}</p>
+          <p className="mb-3 text-xs text-[#44608f]">{anuncioLectura("Práctica paso a paso", practicas.filas.length, practicas.completo, DIAS_PANEL, practicas.falloParcial)}</p>
           <PanelPractica
             datos={armarPractica(practicas.filas, { incluirDemo: conDemo })}
             nota={notaDemo(conDemo, true, DIAS_PANEL, "Esta tarjeta")}
@@ -258,7 +258,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
             Por tema, hasta 3 preguntas típicas ya agrupadas. No es la lista completa de hilos.
           </p>
           {!lectura.error && (
-            <p className="mt-2 text-xs leading-5 text-[#44608f]">{anuncioLectura("Turnos", lectura.filas.length, lectura.completo, DIAS_PANEL)}</p>
+            <p className="mt-2 text-xs leading-5 text-[#44608f]">{anuncioLectura("Turnos", lectura.filas.length, lectura.completo, DIAS_PANEL, lectura.falloParcial)}</p>
           )}
           {temas.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">

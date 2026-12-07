@@ -16,7 +16,10 @@ export function mensajeModulo(nombre: string, error: boolean, cantidad: number, 
   return { tipo: "datos", texto: "" };
 }
 
-export function anuncioLectura(que: string, filas: number, completo: boolean, dias: number): string {
+export function anuncioLectura(que: string, filas: number, completo: boolean, dias: number, falloParcial = false): string {
+  if (falloParcial) {
+    return `${que}: se leyeron ${filas} filas de los últimos ${dias} días y hubo un fallo parcial a mitad de página. El resumen puede estar incompleto.`;
+  }
   if (!completo) {
     return `${que}: se leyeron ${filas} filas de los últimos ${dias} días y la lectura llegó al tope. El resumen puede estar incompleto.`;
   }
@@ -46,11 +49,13 @@ export function alumnosRecientes(
   return [...nombres];
 }
 
-// Misma regla que la migración 20261206300000: un ítem está omitido si todos
-// sus campos llegaron en blanco, o si el corrector dejó la explicación de respuesta en blanco.
+// Misma regla que quiz_practico_docente en 20261206300000: si la clave no está
+// en respuestas, el ítem está omitido. Un objeto vacío o en blanco también.
+// «La respuesta está en blanco.» solo cuenta cuando la respuesta no es un objeto.
 export function esOmitidoQuiz(item: { respuesta?: Record<string, unknown> | null; explicacion?: string | null }): boolean {
+  if (item.respuesta === undefined) return true;
   const respuesta = item.respuesta;
-  if (respuesta && typeof respuesta === "object" && !Array.isArray(respuesta)) {
+  if (typeof respuesta === "object" && respuesta !== null && !Array.isArray(respuesta)) {
     const valores = Object.values(respuesta);
     if (valores.length === 0) return true;
     return valores.every((valor) => !String(valor ?? "").trim());

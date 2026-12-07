@@ -14,7 +14,7 @@ import { createClient } from "./supabase/server";
 const PAGINA = 1000;
 const MAX_PAGINAS = 20;
 
-export type Lectura<T> = { error: boolean; filas: T[]; completo: boolean };
+export type Lectura<T> = { error: boolean; filas: T[]; completo: boolean; falloParcial: boolean };
 
 type ErrorLectura = { code?: string } | null;
 type Consulta = PromiseLike<{ data: unknown; error: ErrorLectura }>;
@@ -31,26 +31,27 @@ async function paginar<T>(pedirRango: (desde: number, hasta: number) => Consulta
     const desde = i * PAGINA;
     const lote = await filasDe(pedirRango(desde, desde + PAGINA - 1));
     if (lote.error) {
-      if (filas.length > 0) return { error: false, filas, completo: false };
+      // Ya hay filas: se conservan y no se anuncia como tope de volumen.
+      if (filas.length > 0) return { error: false, filas, completo: false, falloParcial: true };
       const todo = await filasDe(pedirTodo());
       if (todo.error) {
         console.error("docente lectura", todo.error.code);
-        return { error: true, filas: [], completo: false };
+        return { error: true, filas: [], completo: false, falloParcial: false };
       }
       const sueltos = todo.filas as T[];
-      return { error: false, filas: sueltos, completo: sueltos.length < PAGINA };
+      return { error: false, filas: sueltos, completo: sueltos.length < PAGINA, falloParcial: false };
     }
     const pagina = lote.filas as T[];
     const firma = pagina.length > 0 ? JSON.stringify(pagina[0]) : "";
     if (i === 0) firmaInicial = firma;
     else if (firma && firma === firmaInicial) {
       // El rango no avanzó: nos quedamos con la primera página y lo anunciamos.
-      return { error: false, filas, completo: filas.length < PAGINA };
+      return { error: false, filas, completo: filas.length < PAGINA, falloParcial: false };
     }
     filas.push(...pagina);
-    if (pagina.length < PAGINA) return { error: false, filas, completo: true };
+    if (pagina.length < PAGINA) return { error: false, filas, completo: true, falloParcial: false };
   }
-  return { error: false, filas, completo: false };
+  return { error: false, filas, completo: false, falloParcial: false };
 }
 
 export const leerTurnos = cache(async (): Promise<Lectura<FilaTurno>> => {
