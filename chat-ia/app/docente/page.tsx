@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import { Panel } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
 import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
+import { leerHiloDocente, leerPanelDocente, leerTurnosDocente, seleccionarSeccion } from "@/lib/docente-secciones";
 import { armarPractica, type FilaEvento } from "@/lib/practica-panel";
 import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +17,8 @@ type Turno = {
   creado: string;
 };
 
-type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string; senal?: string; error?: string };
+type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string; senal?: string; error?: string; seccion?: string };
+type Busqueda = Omit<Parametros, "seccion"> & { seccion?: string | string[] };
 
 const SENALES = [
   { id: "solucion", nombre: "Pidió la solución sin intentar" },
@@ -34,7 +36,7 @@ function enlace(base: Parametros, cambios: Parametros) {
   return texto ? `/docente?${texto}` : "/docente";
 }
 
-export default async function Docente({ searchParams }: { searchParams: Promise<Parametros> }) {
+export default async function Docente({ searchParams }: { searchParams: Promise<Busqueda> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -45,10 +47,16 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
     .maybeSingle();
   if (perfil?.rol !== "docente") redirect("/");
 
-  const parametros = await searchParams;
+  const { seccion: solicitada, ...busqueda } = await searchParams;
+  const { data: secciones, error: errorSecciones } = await supabase
+    .from("secciones").select("id, nombre").order("nombre");
+  const seccion = seleccionarSeccion(solicitada, secciones ?? []);
+  const parametros: Parametros = { ...busqueda, seccion: seccion ?? undefined };
   const vista = parametros.vista === "conversaciones" || parametros.sesion ? "conversaciones" : "panel";
   const conDemo = parametros.demo === "1";
-  const persistentes: Parametros = { demo: conDemo ? "1" : undefined };
+  const persistentes: Parametros = { demo: conDemo ? "1" : undefined, seccion: parametros.seccion };
+  const filtros = { vista: vista === "conversaciones" ? vista : undefined, demo: persistentes.demo,
+    tema: parametros.tema, senal: parametros.senal, error: parametros.error };
 
   return (
     <div className="flex h-dvh flex-col bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
@@ -76,6 +84,17 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
             </Link>
           ))}
         </nav>
+        <form action="/docente" className="flex items-center gap-2 text-sm">
+          {Object.entries(filtros).map(([clave, valor]) => valor && <input key={clave} type="hidden" name={clave} value={valor} />)}
+          <label htmlFor="seccion">Sección</label>
+          <select key={seccion === null ? "invalida" : seccion ?? "todas"} id="seccion" name="seccion" defaultValue={seccion === null ? "invalida" : seccion ?? ""}
+            className="rounded-lg border border-[#d4e1f7] bg-white px-2 py-1.5">
+            {seccion === null && <option value="invalida" disabled>Sección no disponible</option>}
+            <option value="">Todas mis secciones</option>
+            {secciones?.map(({ id, nombre }) => <option key={id} value={id}>{nombre}</option>)}
+          </select>
+          <button className="rounded-lg bg-[#eef3fc] px-3 py-1.5 font-semibold hover:bg-[#d4e1f7]" type="submit">Filtrar</button>
+        </form>
         <Link
           href={enlace({ ...parametros }, { demo: conDemo ? undefined : "1" })}
           className="text-xs text-[#44608f] hover:text-[#0061ff]"
@@ -94,8 +113,12 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         </form>
       </header>
 
-      {vista === "panel" ? (
-        <VistaPanel conDemo={conDemo} />
+      {errorSecciones || seccion === null ? (
+        <main className="p-8 text-sm text-[#44608f]">
+          {errorSecciones ? "No se pudieron cargar tus secciones. Intenta recargar la página." : "La sección solicitada no está disponible."}
+        </main>
+      ) : vista === "panel" ? (
+        <VistaPanel conDemo={conDemo} seccion={seccion} />
       ) : (
         <VistaConversaciones parametros={parametros} persistentes={persistentes} />
       )}
@@ -103,54 +126,32 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
   );
 }
 
-async function leerDatos() {
+async function VistaPanel({ conDemo, seccion }: { conDemo: boolean; seccion?: string }) {
   const supabase = await createClient();
-  const [turnos, pruebas, practicas] = await Promise.all([
-    supabase.rpc("turnos_docente", { p_dias: DIAS }),
-    supabase.rpc("pruebas_docente"),
-    supabase.rpc("practicas_docente", { p_dias: DIAS }),
-  ]);
+  const [turnos, pruebas, practicas, quizzes, fotos, erroresFoto] = await leerPanelDocente(supabase, DIAS, seccion);
   if (turnos.error) console.error("docente turnos", turnos.error.code);
   if (pruebas.error) console.error("docente pruebas", pruebas.error.code);
   // Sin la migración de la práctica, el resto del panel sigue funcionando.
   if (practicas.error) console.error("docente practicas", practicas.error.code);
-  return {
-    error: Boolean(turnos.error || pruebas.error),
-    turnos: (turnos.data ?? []) as FilaTurno[],
-    pruebas: (pruebas.data ?? []) as FilaPrueba[],
-    practicas: practicas.error ? null : ((practicas.data ?? []) as FilaEvento[]),
-  };
-}
-
-async function VistaPanel({ conDemo }: { conDemo: boolean }) {
-  const supabase = await createClient();
-  const [{ error, turnos, pruebas, practicas }, quizzes, fotos, erroresFoto] = await Promise.all([
-    leerDatos(),
-    supabase.rpc("quiz_practico_docente", { p_dias: DIAS }),
-    supabase.rpc("fotos_docente"),
-    supabase.rpc("foto_errores_docente", { p_dias: 7 }),
-  ]);
-  if (error) {
+  if (turnos.error || pruebas.error) {
     return (
       <main className="flex flex-1 items-center justify-center p-8">
         <p className="max-w-md text-center text-sm leading-6 text-[#44608f]">
-          No se pudieron leer las métricas. Si es la primera vez, falta aplicar la migración
-          <code className="mx-1 rounded bg-white px-1">20261203100000_panel_docente.sql</code>
-          en Supabase.
+          No se pudieron leer las métricas. Intenta recargar la página.
         </p>
       </main>
     );
   }
-  const datos = armarPanel(turnos, pruebas, { incluirDemo: conDemo });
+  const datos = armarPanel((turnos.data ?? []) as FilaTurno[], (pruebas.data ?? []) as FilaPrueba[], { incluirDemo: conDemo });
   return (
     <main className="scroll-thin flex-1 overflow-y-auto">
       <p className="mx-auto max-w-6xl px-8 pt-6 text-sm text-[#44608f]">
         Últimos {DIAS} días{conDemo ? ", con las cuentas demo" : ", sin las cuentas demo"}. Los datos se actualizan al recargar la página.
       </p>
       <Panel datos={datos} />
-      {practicas && (
+      {practicas.data && (
         <div className="mx-auto max-w-6xl px-8 pb-8">
-          <PanelPractica datos={armarPractica(practicas, { incluirDemo: conDemo })} />
+          <PanelPractica datos={armarPractica(practicas.data as FilaEvento[], { incluirDemo: conDemo })} />
         </div>
       )}
       <div className="mx-auto grid max-w-6xl gap-5 px-8 pb-8">
@@ -163,7 +164,9 @@ async function VistaPanel({ conDemo }: { conDemo: boolean }) {
 
 async function VistaConversaciones({ parametros, persistentes }: { parametros: Parametros; persistentes: Parametros }) {
   const supabase = await createClient();
-  const { turnos } = await leerDatos();
+  const resultado = await leerTurnosDocente(supabase, DIAS, persistentes.seccion);
+  if (resultado.error) console.error("docente turnos", resultado.error.code);
+  const turnos = (resultado.data ?? []) as FilaTurno[];
   const conDemo = persistentes.demo === "1";
   const lista = consultas(conDemo ? turnos : turnos.filter((fila) => !fila.de_demo));
   const tema = temaPorId(parametros.tema);
@@ -179,7 +182,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
   const elegida = ejemplos.flatMap((grupo) => grupo.ejemplos).find((item) => item.sesionId === elegidaId)
     ?? (elegidaId ? { sesionId: elegidaId, alumno: "Conversación", texto: "" } : null);
   const { data: hiloRaw } = elegida
-    ? await supabase.rpc("hilo_docente", { p_sesion: elegida.sesionId })
+    ? await leerHiloDocente(supabase, elegida.sesionId, persistentes.seccion)
     : { data: [] };
   const hilo = (hiloRaw ?? []) as Turno[];
   const base: Parametros = { ...persistentes, vista: "conversaciones", tema: tema?.id, senal, error: tipoError };

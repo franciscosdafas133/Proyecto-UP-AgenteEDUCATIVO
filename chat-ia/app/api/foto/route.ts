@@ -71,12 +71,14 @@ export async function POST(req: Request) {
     if (req.headers.get("content-type") === "image/jpeg") {
       const imagen = await jpeg(req);
       if (!imagen) return json({ error: "Elige una imagen JPEG o PNG, o un PDF de una página." }, 400);
-      const { data: perfil, error: errorPerfil } = await supabase.from("perfiles").select("rol, es_demo")
-        .eq("user_id", user.id).maybeSingle();
-      if (errorPerfil) return json({ error: "No pude abrir la revisión de fotos." }, 502);
+      const [{ data: perfil, error: errorPerfil }, { data: curso, error: errorCurso }] = await Promise.all([
+        supabase.from("perfiles").select("rol, es_demo").eq("user_id", user.id).maybeSingle(),
+        supabase.from("cursos").select("id").limit(1).maybeSingle(),
+      ]);
+      if (errorPerfil || errorCurso || !curso) return json({ error: "No pude abrir la revisión de fotos." }, 502);
       const token = randomBytes(24).toString("hex");
       const { data: foto, error } = await servicio.from("foto_metricas").insert({
-        comprobante: comprobante(user.id, token), estado: "pendiente",
+        comprobante: comprobante(user.id, token), estado: "pendiente", user_id: user.id, curso_id: curso.id,
         de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,
       }).select("id").single();
       if (error || !foto) return json({ error: "No pude registrar la carga." }, 502);
