@@ -9,6 +9,7 @@ function mensajeValido(m: unknown): m is Message {
     && typeof fila.createdAt === "number"
     && (fila.interrumpido === undefined || typeof fila.interrumpido === "boolean")
     && (fila.turnoId === undefined || typeof fila.turnoId === "string")
+    && (fila.solicitudId === undefined || typeof fila.solicitudId === "string")
     && (fila.valoracion === undefined || fila.valoracion === 1 || fila.valoracion === -1);
 }
 

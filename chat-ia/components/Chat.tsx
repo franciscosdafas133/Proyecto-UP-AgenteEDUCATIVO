@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } fro
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { leerConversaciones } from "@/lib/conversaciones";
+import { NDJSON_CHAT, leerRespuestaChat, puedeValorarRespuesta } from "@/lib/flujo-chat";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
@@ -19,6 +20,11 @@ import "./pluma.css";
 
 const STORAGE_KEY = "chat-ia:conversations";
 const SIN_MENSAJES: Message[] = [];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function idEstable(actual?: string): string {
+  return actual && UUID.test(actual) ? actual : crypto.randomUUID();
+}
 
 const SUGGESTIONS = [
   "¿Qué es una oración simple?",
@@ -105,10 +111,30 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       messages: c.messages.map((m) => (m.id === msgId ? { ...m, content: trasReemplazo(m.content + chunk) } : m)),
     }));
 
+  const marcarIncompleta = (convId: string, assistantId: string) => {
+    updateConv(convId, (c) => ({
+      ...c,
+      messages: c.messages.flatMap((m) => {
+        if (m.id !== assistantId) return [m];
+        if (!m.content) return [];
+        return [{ ...m, interrumpido: true }];
+      }),
+    }));
+  };
+
   /* ---------- Llamada al backend con streaming ---------- */
   const streamReply = async (convId: string, history: Message[], sesionId?: string, regenerar = false) => {
+    const base = history.map((m) => ({ ...m }));
+    const pregunta = [...base].reverse().find((m) => m.role === "user" && m.interrumpido !== true);
+    if (pregunta && !pregunta.solicitudId) pregunta.solicitudId = crypto.randomUUID();
+    const sesion = idEstable(sesionId);
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
-    updateConv(convId, (c) => ({ ...c, messages: [...history, assistant], updatedAt: Date.now() }));
+    updateConv(convId, (c) => ({
+      ...c,
+      sesionId: sesion,
+      messages: [...base, assistant],
+      updatedAt: Date.now(),
+    }));
     setStreamingId(assistant.id);
     setError(null);
     setAnuncio("");
@@ -120,13 +146,14 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: NDJSON_CHAT },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: [{ role: "user", content: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.content ?? "" }],
-          sesionId,
+          messages: [{ role: "user", content: pregunta?.content ?? "" }],
+          sesionId: sesion,
           regenerar,
-          turnoId: history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.turnoId,
+          turnoId: pregunta?.turnoId,
+          solicitudId: pregunta?.solicitudId,
         }),
       });
       if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
@@ -136,40 +163,33 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       }
       const nuevaSesion = res.headers.get("x-sesion-id");
       const turnoId = res.headers.get("x-turno-id");
-      const preguntaId = history.filter((m) => m.role === "user" && m.interrumpido !== true).at(-1)?.id;
       if (nuevaSesion || turnoId) {
         updateConv(convId, (c) => ({
           ...c,
           sesionId: nuevaSesion ?? c.sesionId,
-          messages: c.messages.map((m) => (turnoId && m.id === preguntaId ? { ...m, turnoId } : m)),
+          messages: c.messages.map((m) => (turnoId && pregunta && m.id === pregunta.id ? { ...m, turnoId } : m)),
         }));
       }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        appendToMessage(convId, assistant.id, decoder.decode(value, { stream: true }));
+      const terminal = await leerRespuestaChat(res.body, (texto) => appendToMessage(convId, assistant.id, texto));
+      if (terminal.estado === "ok") {
+        setAnuncio(terminal.persistencia === "guardada" ? "Pluma respondió" : "Pluma respondió, pero no pude guardar el turno");
+        if (terminal.persistencia === "fallida") setError("No se pudo guardar la respuesta en el historial.");
+        return;
       }
-      appendToMessage(convId, assistant.id, decoder.decode());
-      setAnuncio("Pluma respondió");
+      marcarIncompleta(convId, assistant.id);
+      setError(terminal.estado === "cortado" ? "La respuesta quedó incompleta." : "No se pudo obtener respuesta");
     } catch (e) {
       if ((e as Error).name === "AbortError") {
-        updateConv(convId, (c) => ({
-          ...c,
-          messages: c.messages.map((m) => (m.id === assistant.id ? { ...m, interrumpido: true } : m)),
-        }));
+        marcarIncompleta(convId, assistant.id);
+        setError("Detuviste la respuesta.");
       } else {
         const texto = e instanceof Error ? e.message : "";
         const aviso = texto.startsWith("Llegaste") || texto.startsWith("Pluma está ocupada")
           ? texto
           : "No se pudo obtener respuesta";
         setError(aviso);
-        updateConv(convId, (c) => ({
-          ...c,
-          messages: c.messages.filter((m) => !(m.id === assistant.id && m.content === "")),
-        }));
+        marcarIncompleta(convId, assistant.id);
       }
     } finally {
       if (abortRef.current === controller) {
@@ -222,25 +242,35 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       abrirQuiz({ pedido: text.slice(0, 300) });
       return;
     }
-    const userMsg: Message = { id: uid(), role: "user", content: text, createdAt: Date.now() };
+    const userMsg: Message = {
+      id: uid(),
+      role: "user",
+      content: text,
+      createdAt: Date.now(),
+      solicitudId: crypto.randomUUID(),
+    };
     let convId = activeId;
     let history: Message[];
+    let sesionParaEnviar = active?.sesionId;
 
     if (!active || nueva) {
+      const sesionNueva = crypto.randomUUID();
       const conv: Conversation = {
         id: uid(),
         title: text.slice(0, 40) + (text.length > 40 ? "…" : ""),
         messages: [],
         updatedAt: Date.now(),
+        sesionId: sesionNueva,
       };
       setConversations((prev) => [conv, ...prev]);
       setActiveId(conv.id);
       convId = conv.id;
       history = [userMsg];
+      sesionParaEnviar = sesionNueva;
     } else {
       history = [...active.messages, userMsg];
     }
-    streamReply(convId!, history, nueva ? undefined : active?.sesionId);
+    streamReply(convId!, history, sesionParaEnviar);
   };
 
   /* «Practicar» desde Tu repaso: /?pedir=... abre una conversación nueva con ese pedido. */
@@ -295,7 +325,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const reintentar = () => {
-    if (!active) return;
+    if (!active || streamingId || abortRef.current) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
     if (msgs.length) streamReply(active.id, msgs, active.sesionId, false);
@@ -430,16 +460,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               ) : (
                 <div className="pluma-chat-content space-y-6">
                   {messages.map((m, i) => {
-                    const pregunta = m.role === "assistant" && !m.interrumpido ? messages[i - 1] : undefined;
-                    const turnoId = pregunta?.role === "user" ? pregunta.turnoId : undefined;
+                    const previa = m.role === "assistant" && !m.interrumpido ? messages[i - 1] : undefined;
+                    const turnoId = previa?.role === "user" ? previa.turnoId : undefined;
+                    const valorable = puedeValorarRespuesta(m.interrumpido, m.id !== streamingId ? turnoId : undefined);
                     return (
                       <MessageBubble
                         key={m.id}
                         message={m}
                         streaming={m.id === streamingId}
                         isLast={i === messages.length - 1}
-                        onRegenerate={!isStreaming ? regenerate : undefined}
-                        turnoValorable={m.id !== streamingId ? turnoId : undefined}
+                        onRegenerate={!isStreaming && !m.interrumpido ? regenerate : undefined}
+                        turnoValorable={valorable ? turnoId : undefined}
                         onValorar={valorar}
                       />
                     );

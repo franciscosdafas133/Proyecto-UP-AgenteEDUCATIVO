@@ -56,7 +56,11 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
           </div>
         )}
 
-        {!streaming && message.content && (
+        {!streaming && message.interrumpido && message.content && (
+          <p className="mt-2 text-sm text-amber-800 dark:text-amber-200">Respuesta incompleta</p>
+        )}
+
+        {!streaming && message.content && !message.interrumpido && (
           <div className="mt-2 flex gap-1 text-zinc-500 transition md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100">
             <button onClick={copy} title="Copiar" aria-label="Copiar respuesta"
               className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
