@@ -33,6 +33,16 @@ from pedagogia import (
     fuente_de,
     marcadores_pasaje,
 )
+from trazabilidad import (
+    AVISO_PUNTO,
+    RELATO_PUNTO,
+    citados_por_marca,
+    consulta_busqueda,
+    ficha,
+    pasajes_de_punto,
+    pide_punto_final,
+    version_archivo,
+)
 from probar_flash import token
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
@@ -231,11 +241,7 @@ def palabra_para_rae(messages: list[dict]) -> str:
     return hallado.group(1).strip(".,;:¿?¡!").casefold()
 
 
-def consulta_rae(palabra: str) -> str:
-    cargar_clave_rae()
-    clave = os.environ.get("RAE_API_KEY", "").strip()
-    if not clave or not palabra:
-        return ""
+def _ficha_rae(clave: str, palabra: str) -> dict | None:
     url = "https://rae-api.com/api/words/" + urllib.parse.quote(palabra)
     req = urllib.request.Request(
         url,
@@ -244,9 +250,31 @@ def consulta_rae(palabra: str) -> str:
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        try:
+            data = json.loads(exc.read().decode())
+        except (OSError, json.JSONDecodeError):
+            return None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def consulta_rae(palabra: str) -> str:
+    cargar_clave_rae()
+    clave = os.environ.get("RAE_API_KEY", "").strip()
+    if not clave or not palabra:
         return ""
-    if not data.get("ok"):
+    data = _ficha_rae(clave, palabra)
+    # «abruptamente» no es lema: la RAE responde 404 y sugiere «abrupto».
+    if data and not data.get("ok"):
+        sugeridas = [
+            s for s in (data.get("suggestions") or [])
+            if isinstance(s, str) and s.strip() and s.casefold() != palabra.casefold()
+        ]
+        if sugeridas:
+            data = _ficha_rae(clave, sugeridas[0].strip())
+    if not data or not data.get("ok"):
         return ""
     ficha = data.get("data") or {}
     lineas = [
@@ -299,7 +327,12 @@ def _indice_dpr() -> dict:
     passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
     pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
-    return {"corpus": corpus, "passage_ids": passage_ids, "pmatrix": pmatrix}
+    return {
+        "corpus": corpus,
+        "passage_ids": passage_ids,
+        "pmatrix": pmatrix,
+        "version_indice": _version_indice_archivo(),
+    }
 
 
 def _indice_grafo() -> dict:
@@ -337,6 +370,7 @@ def _indice_grafo() -> dict:
         "index": index,
         "weights": weights,
         "pmatrix": pmatrix,
+        "version_indice": _version_indice_archivo(),
     }
     return _indice
 
@@ -445,22 +479,65 @@ def recuperar(pregunta: str) -> list[dict]:
 _peticion = threading.local()
 
 
+_cache_busqueda: dict[str, list[dict]] = {}
+_cache_lock = threading.Lock()
+_CACHE_TOPE = 128
+
+
+def _version_indice_archivo() -> str:
+    return version_archivo(ROOT / "extraido" / "manifiesto-indice.json", config.INDICE_VERSION)
+
+
+def version_del_indice() -> str:
+    """La que ya cargó este proceso. No dispara la carga: los dobles de prueba fijan _indice."""
+
+    if isinstance(_indice, dict):
+        return str(_indice.get("version_indice") or "")
+    return ""
+
+
+def _leer_cache(consulta: str) -> list[dict] | None:
+    with _cache_lock:
+        hallados = _cache_busqueda.get(consulta)
+        return None if hallados is None else hallados
+
+
+def _guardar_cache(consulta: str, hallados: list[dict]) -> None:
+    with _cache_lock:
+        if consulta in _cache_busqueda:
+            return
+        if len(_cache_busqueda) >= _CACHE_TOPE:
+            _cache_busqueda.pop(next(iter(_cache_busqueda)))
+        _cache_busqueda[consulta] = hallados
+
+
 def buscar(texto: str) -> list[dict]:
-    """recuperar() con memoria por petición (E11): el mismo texto no se vuelve a embeber en el turno."""
+    """recuperar() con memoria por petición (E11) y por proceso: el mismo texto no se vuelve a embeber."""
+
+    consulta = consulta_busqueda(texto)
     memo = getattr(_peticion, "memo", None)
-    if memo is None:
-        return recuperar(texto)
-    if texto not in memo:
-        memo[texto] = recuperar(texto)
-    return [dict(p) for p in memo[texto]]
+    if memo is not None and consulta in memo:
+        return [dict(p) for p in memo[consulta]]
+    hallados = _leer_cache(consulta)
+    if hallados is None:
+        hallados = recuperar(consulta)
+        _guardar_cache(consulta, hallados)
+    if memo is not None:
+        memo[consulta] = hallados
+        traza = getattr(_peticion, "recuperados", None)
+        if traza is not None:
+            traza.extend(dict(p) for p in hallados)
+    return [dict(p) for p in hallados]
 
 
 def abrir_peticion() -> None:
     _peticion.memo = {}
+    _peticion.recuperados = []
 
 
 def cerrar_peticion() -> None:
     _peticion.memo = None
+    _peticion.recuperados = None
 
 
 def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
@@ -468,6 +545,9 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     usuarios = mensajes_usuario(messages)
     if not usuarios:
         return []
+    # La traza guarda lo recuperado en cada turno del hilo; la selección de abajo no cambia.
+    for texto in usuarios:
+        buscar(texto)
     ancla = ancla_del_hilo(usuarios)
     anclados = buscar(ancla)
     actual = usuarios[-1]
@@ -684,6 +764,14 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     return visible
 
 
+def _hay_soporte_turno(pregunta: str, materiales: list[dict]) -> bool:
+    ok = hay_soporte(materiales) if any("score" in p for p in materiales) else bool(materiales)
+    # «Punto final» queda bajo el umbral aunque el pasaje diga «punto y seguido».
+    if not ok and pide_punto_final(pregunta) and pasajes_de_punto(materiales):
+        return True
+    return ok
+
+
 def soporte_para_politica(messages: list[dict], pasajes: list[dict]) -> tuple[bool, list[dict]]:
     """La política usa el soporte del turno actual; el ancla solo aporta en seguimientos."""
 
@@ -693,11 +781,9 @@ def soporte_para_politica(messages: list[dict], pasajes: list[dict]) -> tuple[bo
     actual = usuarios[-1]
     if es_seguimiento(actual) and len(usuarios) > 1:
         materiales = list(pasajes)
-        ok = hay_soporte(materiales) if any("score" in p for p in materiales) else bool(materiales)
-        return ok, materiales
+        return _hay_soporte_turno(actual, materiales), materiales
     propios = list(pasajes) if len(usuarios) == 1 else buscar(actual)
-    ok = hay_soporte(propios) if any("score" in p for p in propios) else bool(propios)
-    return ok, propios
+    return _hay_soporte_turno(actual, propios), propios
 
 
 _revisor = ThreadPoolExecutor(max_workers=4)
@@ -811,6 +897,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
                 "\n«Eso» es el tema que acabas de explicar, no los pasajes ni un texto que el estudiante haya enviado. "
                 "Sigue con ese tema. No digas que ve el material, que te lo compartió o que acaba de enviarlo."
             )
+        if con_material and pide_punto_final(ultimo_usuario(messages)) and pasajes_de_punto(materiales):
+            extra += "\n" + AVISO_PUNTO
         contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
     return {
         "rae": rae,
@@ -825,13 +913,30 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
     rae, politica, usados = prep["rae"], prep["politica"], prep["usados"]
+    # La fuente RAE sale de la ficha recibida, no de la política citar_rae.
+    cita_rae = bool(rae)
     cuerpo = cuerpo_seguro(crudo, usados, politica)
-    cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, bool(rae))
+    cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
-    elif rae and "RAE" not in cierre and politica != "no_tengo_soporte":
+    elif cita_rae and "RAE" not in cierre and politica != "no_tengo_soporte":
         cierre = fuente_de(cuerpo, usados, True)
+    ultimo = str(prep.get("ultimo") or "")
+    equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
+    # «Punto final» contiene «punto», pero no es el nombre del manual.
+    if equivalentes and not _nombra_punto_del_manual(cuerpo):
+        cuerpo = RELATO_PUNTO
+    if equivalentes and not marcadores_pasaje(crudo):
+        paginas = ", ".join(f"p. {p['page']}" for p in equivalentes)
+        cierre = f"Fuente: material del curso ({paginas})."
     return cuerpo, cierre
+
+
+def _nombra_punto_del_manual(cuerpo: str) -> bool:
+    """El relato del manual nombra los dos signos, no basta «punto» ni «punto final»."""
+
+    bajo = cuerpo.casefold()
+    return "punto y seguido" in bajo and "punto y aparte" in bajo
 
 
 def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3) -> str:
@@ -1052,6 +1157,7 @@ def _fluir(data: dict):
         texto = f"{cuerpo}\n\n{cierre}"
         yield {"tipo": "reemplazo", "texto": texto}
     salida = empaquetar(texto, pasajes, inicio)
+    salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
     salida["politica"] = politica
     salida["tipo"] = "fin"
     salida["estado"] = "cortado" if corte_explicito else "ok"
@@ -1060,6 +1166,21 @@ def _fluir(data: dict):
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
     yield salida
+
+
+def armar_traza(crudo: str, usados: list[dict], ultimo: str, politica: str) -> dict:
+    """Recuperados, enviados al modelo y citados, cada uno con passage_id."""
+
+    recuperados = list(getattr(_peticion, "recuperados", None) or [])
+    citados = citados_por_marca(crudo, usados)
+    if not citados and politica != "no_tengo_soporte" and pide_punto_final(ultimo):
+        citados = pasajes_de_punto(usados)
+    return {
+        "version_indice": version_del_indice(),
+        "recuperados": [ficha(p) for p in recuperados],
+        "enviados": [ficha(p) for p in usados],
+        "citados": [ficha(p) for p in citados],
+    }
 
 
 def empaquetar(texto: str, pasajes: list[dict], inicio: float) -> dict:
@@ -1092,6 +1213,7 @@ def main() -> None:
     crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
     cuerpo, cierre = cerrar(prep, crudo)
     salida = empaquetar(f"{cuerpo}\n\n{cierre}", pasajes, inicio)
+    salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
     salida["politica"] = politica
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])

@@ -23,6 +23,7 @@ type Pasaje = { page: number; title: string };
 type Respuesta = {
   texto?: string;
   pasajes?: Pasaje[];
+  traza_pasajes?: Record<string, Json>;
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
@@ -173,7 +174,7 @@ export async function POST(req: Request) {
         sesion_id: sesionId,
         rol: "assistant" as const,
         texto_anonimizado: anonimizar(respuesta.texto ?? ""),
-        paginas_recuperadas: respuesta.pasajes ?? [],
+        paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: preguntaId },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
       // pregunta_id exige la migración; si la columna aún no está, se guarda igual el turno.
