@@ -108,6 +108,13 @@ def prueba_rubrica() -> None:
     }, "estructura")
     assert item["rubrica"] == revision_manual.rubrica_redaccion()
     assert "inventado" not in " ".join(item["rubrica"])
+    repaso = e.preparar({
+        "formato": "redaccion",
+        "enunciado": "Redacta un párrafo analizante de cinco o seis oraciones.",
+        "texto": "La biblioteca abrió un espacio de lectura.",
+        "rubrica": inventada,
+    }, "repaso")
+    assert repaso["rubrica"] == revision_manual.rubrica_redaccion()
 
     def generar(sistema, pedido):
         if "Crea ejercicios" in sistema:
@@ -142,6 +149,62 @@ def prueba_rubrica() -> None:
     assert "NO DEBE APARECER" not in nota["explicacion"]
     assert "inventado" not in nota["explicacion"]
     assert "p. 7" in nota["explicacion"]
+
+
+def prueba_rubrica_correo() -> None:
+    """Un correo con rúbrica propia no se califica como párrafo analizante."""
+    from ejemplos_quiz import redacciones
+
+    item = next(i for i in redacciones("correo") if i)
+    propia = list(item["rubrica"])
+    assert propia != revision_manual.rubrica_redaccion()
+    assert "oración temática" not in " ".join(propia).casefold()
+    assert "cinco o seis oraciones" not in " ".join(propia).casefold()
+    assert "cierra el párrafo" not in " ".join(propia).casefold()
+
+    visto = {}
+
+    def generar(sistema, pedido):
+        if "ortografía" in sistema.casefold() or "palabra tal como está" in sistema:
+            return json.dumps({"errores": []})
+        if "Crea ejercicios" in sistema:
+            return json.dumps({"ejercicios": [{
+                "formato": "redaccion",
+                "enunciado": "Escribe a la coordinadora para pedir otra aula. Incluye asunto, saludo, cuerpo y despedida.",
+                "texto": "El aula del taller está ocupada.",
+                "rubrica": ["criterio inventado uno", "criterio inventado dos", "criterio inventado tres"],
+            }]})
+        if "Redacta una respuesta modelo" in sistema:
+            return json.dumps({"viable": True, "respuesta": "Asunto: aula.", "requisitos": ["asunto"]})
+        visto["sistema"] = sistema
+        visto["pedido"] = json.loads(pedido)
+        return json.dumps({"criterios": [
+            {"puntaje": 1, "observacion": "cumple"},
+            {"puntaje": 1, "observacion": "cumple"},
+            {"puntaje": 1, "observacion": "cumple"},
+        ]})
+
+    hechos = e.generar_ejercicios(
+        "correo", ["redaccion"], [{"page": 21, "title": "Correo", "text": "formal"}], generar,
+    )
+    assert hechos and hechos[0]["rubrica"] == revision_manual.rubrica_redaccion()
+    assert "inventado" not in " ".join(hechos[0]["rubrica"])
+
+    nota = quiz_practico.corregir_redaccion(
+        item,
+        "Asunto: Cambio de aula\nEstimada coordinadora:\nSolicito otra aula para el taller.\nAtentamente.",
+        [],
+        generar,
+    )
+    assert visto["pedido"]["rubrica"] == propia
+    assert visto["pedido"]["rubrica"] != revision_manual.rubrica_redaccion()
+    assert not visto["sistema"].startswith("Califica la respuesta solo con la rúbrica fija del párrafo analizante")
+    explicacion = nota["explicacion"].casefold()
+    assert "oración temática" not in explicacion
+    assert "cinco o seis oraciones" not in explicacion
+    assert "cierra el párrafo" not in explicacion
+    for criterio in propia:
+        assert criterio in nota["explicacion"]
 
 
 def prueba_conducta() -> None:
@@ -203,9 +266,10 @@ def prueba_parrafo_en_chat() -> None:
 def main() -> None:
     prueba_foto()
     prueba_rubrica()
+    prueba_rubrica_correo()
     prueba_conducta()
     prueba_parrafo_en_chat()
-    print("revision manual: cumple sin reescribir · rúbrica fija · pista sin oración · sin clave")
+    print("revision manual: cumple sin reescribir · rúbrica fija · correo con su rúbrica · pista sin oración · sin clave")
 
 
 if __name__ == "__main__":

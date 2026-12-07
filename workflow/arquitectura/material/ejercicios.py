@@ -125,6 +125,35 @@ def publico(item: dict) -> dict:
     return {k: item[k] for k in ("id", "tema", "formato", "enunciado", "texto")} | {"campos": campos(item)}
 
 
+TEMAS_PARRAFO = frozenset({"estructura", "repaso"})
+
+
+def rubrica_escrita(rubrica) -> list[str] | None:
+    """Tres criterios ya escritos en el banco. Un texto suelto del modelo no cuenta."""
+    if not isinstance(rubrica, list) or len(rubrica) != 3:
+        return None
+    criterios = []
+    for criterio in rubrica:
+        if not isinstance(criterio, str):
+            return None
+        limpio = criterio.strip()
+        if not limpio or len(limpio) > 400:
+            return None
+        criterios.append(limpio)
+    return criterios
+
+
+def rubrica_del_item(raw: dict, tema: str) -> list[str]:
+    """Párrafo analizante en estructura, repaso y en lo generado sin rúbrica escrita.
+
+    Si el banco ya trae la suya, como el correo, se conserva.
+    """
+    if tema in TEMAS_PARRAFO:
+        return revision_manual.rubrica_redaccion()
+    propia = rubrica_escrita(raw.get("rubrica") if isinstance(raw, dict) else None)
+    return propia if propia is not None else revision_manual.rubrica_redaccion()
+
+
 def preparar(raw: dict, tema: str) -> dict | None:
     if not isinstance(raw, dict) or raw.get("formato") not in FORMATOS.get(tema, ()):
         return None
@@ -144,8 +173,9 @@ def preparar(raw: dict, tema: str) -> dict | None:
             return None
         item["revision"] = revision
     if formato == "redaccion":
-        # La rúbrica sale de los criterios versionados del manual, no del texto que invente el modelo.
-        item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=revision_manual.rubrica_redaccion())
+        # Estructura, repaso y lo que no trae rúbrica escrita: criterios fijos del párrafo.
+        # La rúbrica propia del banco (el correo) se conserva; el modelo no la redacta.
+        item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=rubrica_del_item(raw, tema))
     elif formato in ("texto", "conjunciones", "normativa", "eleccion"):
         declarados = raw.get("campos")
         if declarados is None and formato != "eleccion":
@@ -225,8 +255,8 @@ ESQUEMA = """Cada ejercicio usa formato, enunciado, texto (contexto sin respuest
   Los signos opcionales generan una solución alternativa completa.
 - adjetivos y adverbios: cada clave es el índice de la palabra que modifica y el valor es el índice
   de la palabra modificada como cadena. Indica que se marquen todas las relaciones que pide la consigna.
-- redaccion: no hay solución única y no inventes la rúbrica. El sistema usa los criterios fijos
-  del párrafo analizante (manual, p. 7). No incluyas rubrica.
+- redaccion: no hay solución única y no inventes la rúbrica. No incluyas rubrica.
+  En los ejercicios que generas se usan los criterios fijos del párrafo analizante (manual, p. 7).
 En los formatos de clave cerrada, devuelve soluciones como lista de mapas completos alternativos."""
 
 
@@ -349,6 +379,9 @@ def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], gene
     resultado = []
     ids = set()
     for crudo in crudos[:cantidad * 2]:
+        # Lo que el modelo escriba como rúbrica no se usa: quedan los criterios fijos.
+        if isinstance(crudo, dict):
+            crudo = {k: v for k, v in crudo.items() if k != "rubrica"}
         item = preparar(crudo, tema)
         if not item or item["formato"] not in formatos or item["id"] in ids:
             continue
