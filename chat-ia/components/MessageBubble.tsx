@@ -5,7 +5,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message } from "@/lib/types";
 import { textoParaAlumno } from "@/lib/visible";
-import { CheckIcon, CopyIcon, RefreshIcon, SparkIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
+import { LogoUp } from "./LogoUp";
+import { CheckIcon, CopyIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
 
 interface Props {
   message: Message;
@@ -52,7 +53,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
   return (
     <div className="group flex gap-3">
       <div className="pluma-assistant-icon mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
-        <SparkIcon className="h-4 w-4" />
+        <LogoUp />
       </div>
       <div className="min-w-0 flex-1">
         {visible === "" && streaming ? (

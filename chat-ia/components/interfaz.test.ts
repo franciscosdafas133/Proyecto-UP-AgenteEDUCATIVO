@@ -64,7 +64,7 @@ describe("Foco del chat", () => {
     await clic("Quiz");
     tituloRegion("Quiz práctico");
     await clic("Volver al chat");
-    tituloRegion("Chat con Pluma");
+    tituloRegion("Nueva conversación");
   });
 
   it("enfoca el selector y el encabezado de la práctica mientras carga", async () => {
@@ -76,7 +76,7 @@ describe("Foco del chat", () => {
     await clic(tema.textContent!.trim());
     tituloRegion("Preparando tu práctica…");
     await clic("Volver al chat");
-    tituloRegion("Chat con Pluma");
+    tituloRegion("Nueva conversación");
   });
 
   it("cierra el diálogo al pasar a escritorio y enfoca un botón visible del historial", async () => {

@@ -16,7 +16,8 @@ import MessageBubble from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
 import FotoManuscrita from "./FotoManuscrita";
-import { MenuIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
+import { LogoUp } from "./LogoUp";
+import { MenuIcon, MoonIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
 const SIN_MENSAJES: Message[] = [];
@@ -410,8 +411,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       <header className="pluma-header">
         <div className="pluma-header-content">
           <a href="#chat" className="pluma-brand">
-            <span className="pluma-brand-icon"><SparkIcon className="h-5 w-5" /></span>
-            <span>Pluma Académica<small>Tutor de Nivelación en Lenguaje</small></span>
+            <span className="pluma-brand-icon"><LogoUp /></span>
+            <span>Agente AI Tutor<small>Tutor de Nivelación en Lenguaje</small></span>
           </a>
           <div className="pluma-header-actions">
             <button type="button" className="pluma-exit" onClick={() => abrirQuiz()}
@@ -472,7 +473,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                 <MenuIcon className="h-5 w-5" />
               </button>
               <h1 id="chat-title" tabIndex={-1} className="truncate">
-                {active?.title ?? "Chat con Pluma"}
+                {active?.title ?? "Nueva conversación"}
               </h1>
             </div>
 
@@ -554,10 +555,10 @@ function EmptyState({ onPick, onPracticar }: { onPick: (t: string) => void; onPr
   return (
     <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
       <div className="pluma-welcome-intro">
-        <span className="pluma-welcome-icon"><SparkIcon className="h-7 w-7" /></span>
+        <span className="pluma-welcome-icon"><LogoUp /></span>
         <div>
           <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
-          <p>Pregunta sobre Nivelación en Lenguaje. Pluma responde con el material del curso.</p>
+          <p>Pregunta sobre Nivelación en Lenguaje. El tutor responde con el material del curso.</p>
         </div>
       </div>
       <div className="pluma-suggestions" aria-label="Preguntas sugeridas">

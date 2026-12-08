@@ -12,6 +12,7 @@ import { alumnosRecientes, anuncioLectura, DIAS_ACTIVOS, DIAS_FOTO, DIAS_PANEL, 
 import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
 import { createClient } from "@/lib/supabase/server";
+import { LogoUp } from "@/components/LogoUp";
 import { temaPorId } from "@/lib/temas";
 
 type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string; senal?: string; error?: string; seccion?: string };
@@ -56,13 +57,16 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
   return (
     <div className="flex h-dvh flex-col bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
-            Pluma
-          </p>
-          <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
-            Sala del docente
-          </h1>
+        <div className="flex items-center gap-3">
+          <LogoUp className="h-11 w-11" />
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
+              Agente AI Tutor
+            </p>
+            <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
+              Sala del docente
+            </h1>
+          </div>
         </div>
         <nav className="flex rounded-full bg-[#eef3fc] p-1 text-sm font-semibold" aria-label="Vistas">
           {([
@@ -397,7 +401,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
                     className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${deAlumno ? "text-[#0061ff]" : "text-[#67e7ff]"}`}
                     style={{ fontFamily: "var(--font-display)" }}
                   >
-                    {deAlumno ? "Estudiante" : "Pluma"}
+                    {deAlumno ? "Estudiante" : "Agente AI Tutor"}
                   </p>
                   {/* Mismo formato que ve el alumno: negritas, listas y tablas, no el markdown crudo. */}
                   <div className="prose-chat mt-2 text-[15px] leading-7">
