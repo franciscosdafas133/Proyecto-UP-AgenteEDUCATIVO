@@ -25,8 +25,8 @@ const body = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Pluma Académica",
-  description: "Tutor de Nivelación en Lenguaje",
+  title: "AGENTE AI TUTOR",
+  description: "Tutor de Nivelación en Lenguaje de la Universidad del Pacífico",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

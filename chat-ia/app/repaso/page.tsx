@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { armarVistaRepaso, cargarRepaso, ESCALAS } from "@/lib/repaso";
 import { obtenerPerfil } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
+import { LogoUp } from "@/components/LogoUp";
 import { paginasDeTema, temaPorId } from "@/lib/temas";
 
 // «Tu repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
@@ -33,12 +34,15 @@ export default async function Repaso() {
     <main className="min-h-dvh bg-[#f5f8ff] text-[#00286b] dark:bg-[#0b1530] dark:text-zinc-100" style={{ fontFamily: "var(--font-body)" }}>
       <div className="mx-auto max-w-3xl space-y-6 px-5 py-8">
         <header className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff] dark:text-[#67e7ff]" style={{ fontFamily: "var(--font-display)" }}>
-              Pluma
-            </p>
-            <h1 className="text-2xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Tu repaso</h1>
-            <p className="mt-1 text-sm text-[#44608f] dark:text-zinc-400">Lo que consultaste y practicaste con Pluma, y qué conviene repasar.</p>
+          <div className="flex items-center gap-3">
+            <LogoUp className="h-12 w-12 shrink-0" />
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff] dark:text-[#67e7ff]" style={{ fontFamily: "var(--font-display)" }}>
+                Agente AI Tutor
+              </p>
+              <h1 className="text-2xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Tu repaso</h1>
+              <p className="mt-1 text-sm text-[#44608f] dark:text-zinc-400">Lo que consultaste y practicaste, y qué conviene repasar.</p>
+            </div>
           </div>
           <Link href="/#chat" className="shrink-0 rounded-full bg-[#0061ff] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0050d4]">
             Volver al chat

@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { LogoUp } from "@/components/LogoUp";
 import { correoUp } from "@/lib/correo";
 
 export default function LoginPage() {
@@ -108,8 +109,9 @@ export default function LoginPage() {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.10)_0%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.22)_0%,_transparent_100%)]"
       />
+      <LogoUp className="relative h-28 w-28" />
       <p
-        className="relative text-xs font-semibold uppercase tracking-[0.14em] text-[#0061ff]"
+        className="relative mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0061ff]"
         style={{ fontFamily: "var(--font-display)" }}
       >
         Universidad del Pacífico
@@ -118,7 +120,7 @@ export default function LoginPage() {
         className="relative mt-2 text-4xl font-bold uppercase tracking-wide text-[#0b1a33] dark:text-[#f1f5fd]"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        Pluma Académica
+        Agente AI Tutor
       </h1>
       <div aria-hidden className="relative mt-4 h-[3px] w-12 rounded-full bg-[#0061ff]" />
       <form onSubmit={entrar} className="relative mt-10 space-y-3">

@@ -261,7 +261,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
 
   return <section className="practica quiz" aria-labelledby="quiz-titulo">
       <header className="practica-cab">
-        <div><p className="practica-kicker">Pluma Académica</p>
+        <div><p className="practica-kicker">Agente AI Tutor</p>
           <h2 id="quiz-titulo" tabIndex={-1}>{vista?.titulo ?? "Quiz práctico"}</h2></div>
         <button type="button" className="practica-btn" onClick={intentarSalir}>Volver al chat</button>
       </header>
