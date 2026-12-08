@@ -18,7 +18,10 @@ import { createClient } from "@/lib/supabase/server";
 import { LogoUp } from "@/components/LogoUp";
 import { temaPorId } from "@/lib/temas";
 
-type Parametros = { sesion?: string; vista?: string; tema?: string; demo?: string; senal?: string; error?: string; seccion?: string; alumno?: string };
+// Por ahora se trabaja con las cuentas demo: el panel siempre las incluye (antes había una casilla).
+const INCLUIR_DEMO = true;
+
+type Parametros = { sesion?: string; vista?: string; tema?: string; senal?: string; error?: string; seccion?: string; alumno?: string };
 type Busqueda = Omit<Parametros, "seccion"> & { seccion?: string | string[] };
 
 const SENALES = [
@@ -53,9 +56,9 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
   const parametros: Parametros = { ...busqueda, seccion: seccion ?? undefined };
   const codigoAlumno = esCodigoAlumno(parametros.alumno) ? parametros.alumno : undefined;
   const vista = codigoAlumno ? "alumno" : parametros.vista === "conversaciones" || parametros.sesion ? "conversaciones" : "panel";
-  const conDemo = parametros.demo === "1";
-  const persistentes: Parametros = { demo: conDemo ? "1" : undefined, seccion: parametros.seccion };
-  const filtros = { vista: vista === "conversaciones" ? vista : undefined, demo: persistentes.demo,
+  const conDemo = INCLUIR_DEMO;
+  const persistentes: Parametros = { seccion: parametros.seccion };
+  const filtros = { vista: vista === "conversaciones" ? vista : undefined,
     tema: parametros.tema, senal: parametros.senal, error: parametros.error };
 
   return (
@@ -98,13 +101,6 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
           </select>
           <button className="rounded-lg bg-[#eef3fc] px-3 py-1.5 font-semibold hover:bg-[#d4e1f7]" type="submit">Filtrar</button>
         </form>
-        <Link
-          href={enlace({ ...parametros }, { demo: conDemo ? undefined : "1" })}
-          className="text-xs text-[#44608f] hover:text-[#0061ff]"
-          title="Las cuentas demo son las de prueba del equipo. Cada tarjeta dice si pudo aplicar este interruptor."
-        >
-          {conDemo ? "☑" : "☐"} Incluir cuentas demo en las métricas
-        </Link>
         {/* Misma salida que el chat del alumno: cierra la sesión y vuelve al login. */}
         <form action="/auth/salir" method="post">
           <button
@@ -276,7 +272,7 @@ async function VistaPanel({ conDemo, seccion, persistentes }: { conDemo: boolean
 
 async function VistaConversaciones({ parametros, persistentes }: { parametros: Parametros; persistentes: Parametros }) {
   const lectura = await leerTurnos(persistentes.seccion);
-  const conDemo = persistentes.demo === "1";
+  const conDemo = INCLUIR_DEMO;
   const turnos = conDemo ? lectura.filas : lectura.filas.filter((fila) => !fila.de_demo);
   const lista = consultas(turnos);
   const tema = temaPorId(parametros.tema);
@@ -465,7 +461,7 @@ function porcentaje(tasa: number | null) {
 // Ficha de un alumno. Se llega por su código; el correo solo sirve para cruzar los datos y no se muestra.
 async function VistaAlumno({ codigo, persistentes }: { codigo: string; persistentes: Parametros }) {
   const seccion = persistentes.seccion;
-  const conDemo = persistentes.demo === "1";
+  const conDemo = INCLUIR_DEMO;
   const [turnos, pruebas, practicas] = await Promise.all([leerTurnos(seccion), leerPruebasDocente(seccion), leerPracticas(seccion)]);
   const correos = [
     ...turnos.filas.map((fila) => fila.alumno),
