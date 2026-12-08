@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } fro
 import { uid, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { alCambiarConversacion } from "@/lib/cierre-vista";
-import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, limpiarHistorial } from "@/lib/conversaciones";
+import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, leerConversaciones } from "@/lib/conversaciones";
+import { fusionarHistorial } from "@/lib/historial-servidor";
 import { NDJSON_CHAT, leerRespuestaChat, puedeValorarRespuesta } from "@/lib/flujo-chat";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
@@ -102,7 +103,28 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     window.addEventListener("storage", sincronizar);
     setDark(document.documentElement.classList.contains("dark"));
     setLoaded(true);
-    return () => window.removeEventListener("storage", sincronizar);
+
+    /* El servidor guarda cada conversación: al volver a entrar o desde otro equipo se recupera. */
+    let vigente = true;
+    fetch("/api/historial", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cuerpo: { conversaciones?: unknown } | null) => {
+        if (!vigente || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
+        const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones));
+        // Una conversación que está respondiendo nunca tiene menos mensajes que el servidor: no se reemplaza.
+        const { lista: unida, cambiadas } = fusionarHistorial(historialRef.current, remotas);
+        if (!cambiadas.length) return;
+        for (const fila of cambiadas) {
+          try { guardarConversacion(localStorage, storageKey, fila); } catch {}
+        }
+        mostrarHistorial(unida);
+        setActiveId((actual) => actual ?? [...unida].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      vigente = false;
+      window.removeEventListener("storage", sincronizar);
+    };
   }, [mostrarHistorial, storageKey]);
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
@@ -425,11 +447,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               title={dark ? "Modo claro" : "Modo oscuro"}>
               {dark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
             </button>
-            <form action="/auth/salir" method="post" onSubmit={() => {
-              historialRef.current = [];
-              stop();
-              try { limpiarHistorial(localStorage, storageKey); } catch {}
-            }}>
+            {/* Salir ya no borra las conversaciones: al volver a entrar siguen ahí. */}
+            <form action="/auth/salir" method="post" onSubmit={() => stop()}>
               <button type="submit" className="pluma-exit">Salir</button>
             </form>
           </div>
