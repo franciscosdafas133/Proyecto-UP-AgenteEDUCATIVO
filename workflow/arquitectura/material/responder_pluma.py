@@ -4,6 +4,7 @@
 La búsqueda usa los últimos mensajes del estudiante, no solo el último. La salida es el texto que ve el estudiante.
 """
 
+import http.client
 import json
 import os
 import re
@@ -630,6 +631,43 @@ def config_chat(temperature: float) -> dict:
     return salida
 
 
+_conexiones = threading.local()
+# Fallos de una conexión reutilizada que Google ya cerró: se reintenta una vez con una nueva.
+_CONEXION_VIEJA = (http.client.RemoteDisconnected, http.client.CannotSendRequest, http.client.ResponseNotReady,
+                   ConnectionResetError, BrokenPipeError)
+
+
+def _post(url: str, cuerpo: bytes, cabeceras: dict, plazo: float) -> tuple[int, bytes]:
+    """POST HTTPS reutilizando la conexión del hilo. Abrir una conexión nueva en cada llamada pagaba el
+    saludo TLS cada vez, y en algunas redes ese saludo tarda 3 s más (medido en la red de la universidad)."""
+    partes = urllib.parse.urlsplit(url)
+    ruta = partes.path + (f"?{partes.query}" if partes.query else "")
+    abiertas = getattr(_conexiones, "por_host", None)
+    if abiertas is None:
+        abiertas = _conexiones.por_host = {}
+    for _ in range(2):
+        con = abiertas.get(partes.netloc)
+        nueva = con is None
+        if nueva:
+            con = abiertas[partes.netloc] = http.client.HTTPSConnection(partes.netloc, timeout=plazo)
+        elif con.sock is not None:
+            con.sock.settimeout(plazo)
+        try:
+            con.request("POST", ruta, body=cuerpo, headers=cabeceras)
+            respuesta = con.getresponse()
+            return respuesta.status, respuesta.read()
+        except _CONEXION_VIEJA:
+            con.close()
+            abiertas.pop(partes.netloc, None)
+            if nueva:
+                raise
+        except BaseException:
+            con.close()
+            abiertas.pop(partes.netloc, None)
+            raise
+    raise http.client.CannotSendRequest("conexión cerrada")
+
+
 def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict:
     """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
 
@@ -638,24 +676,17 @@ def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict
     ultimo = ""
     intentos = max(1, reintentos + 1)
     for intento in range(intentos):
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(body).encode(),
-            headers=_cabeceras(),
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                return json.loads(resp.read().decode())
-        except urllib.error.HTTPError as exc:
-            ultimo = exc.read().decode()[:400]
-            if exc.code != 429 or intento >= intentos - 1:
-                raise error_proveedor.ErrorProveedor(f"HTTP {exc.code}: {ultimo}") from exc
-            time.sleep(min(8 * (intento + 1), 20))
-        # socket.timeout es TimeoutError desde 3.10. El plazo de la conexión sale envuelto en URLError;
-        # el de la lectura, como TimeoutError.
-        except (urllib.error.URLError, TimeoutError) as exc:
+            estado, crudo = _post(url, json.dumps(body).encode(), _cabeceras(), 90)
+        # Red caída, DNS o plazo vencido (TimeoutError es OSError): mismo error de proveedor que antes.
+        except (OSError, http.client.HTTPException) as exc:
             raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {exc}") from exc
+        if estado < 400:
+            return json.loads(crudo.decode())
+        ultimo = crudo.decode(errors="replace")[:400]
+        if estado != 429 or intento >= intentos - 1:
+            raise error_proveedor.ErrorProveedor(f"HTTP {estado}: {ultimo}")
+        time.sleep(min(8 * (intento + 1), 20))
     raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
 
 

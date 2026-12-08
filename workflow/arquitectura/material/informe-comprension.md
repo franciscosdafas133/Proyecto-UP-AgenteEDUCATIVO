@@ -46,3 +46,5 @@ El cuello de botella no era la ficha sino el modelo y la conexión (medido desde
 - Abrir la conexión con Google a veces tarda 3 s en vez de 0,1 s; pasa en cualquier llamada.
 
 Cambio: la ficha usa `gemini-3.5-flash-lite` (`PLUMA_MODELO_FICHA`) y el plazo baja a 4 s. Los mismos 15 casos: **15/15 bien, mediana 1,27 s** (mín. 1,06 s, máx. 4,21 s, la vez que la conexión tardó). Como corre a la vez que la búsqueda en el manual, casi no suma tiempo; si pasa de 4 s, deciden las reglas.
+
+Conexión: el tiempo extra salía del saludo TLS con Google (en 2 de 6 conexiones tardaba 3 s más en la red de la universidad). `pedir()` ahora reutiliza la conexión del hilo. `--final` dos veces: antes, 3 de 3 llamadas pasaban de 4 s y decidían las reglas (12,6 s); después, 3/3 fichas bien en las dos corridas (4,7 s y 4,9 s en total, con el arranque del proceso). Una llamada con la conexión ya abierta: 0,93 s.
