@@ -51,7 +51,8 @@ export type ResultadoQuiz = z.infer<typeof resultado>;
 
 export function vistaQuiz(id: string, titulo: string, version: number, estado: EstadoQuiz) {
   const { vistas, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado, aviso } = estado;
-  return { id, titulo, version, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado, aviso,
+  // `servidor`: hora del servidor al responder. El navegador mide el reloj con ella, no con la de la computadora.
+  return { id, titulo, version, tiempos, respuestas, posicion, restante, finaliza, resultados, entregado, aviso, servidor: Date.now(),
     secciones: estado.secciones.map((s) => ({
       titulo: s.titulo,
       puntos: s.puntos,
@@ -60,6 +61,19 @@ export function vistaQuiz(id: string, titulo: string, version: number, estado: E
   };
 }
 export type VistaQuiz = ReturnType<typeof vistaQuiz>;
+
+/** Cuánto adelanta el reloj del servidor al de esta computadora. Sin hora del servidor, 0. */
+export function desfaseServidor(servidor: number | undefined, recibido: number): number {
+  return typeof servidor === "number" && Number.isFinite(servidor) ? servidor - recibido : 0;
+}
+
+/** Milisegundos que le quedan al quiz, medidos en la hora del servidor (finaliza la fija el servidor). */
+export function restanteQuiz(
+  vista: Pick<VistaQuiz, "finaliza" | "restante"> | null | undefined, ahoraLocal: number, desfase: number,
+): number {
+  if (!vista) return 0;
+  return Math.max(0, (vista.finaliza ? vista.finaliza - (ahoraLocal + desfase) : vista.restante) ?? 0);
+}
 
 // La entrega automática sale del navegador al llegar a 00:00; este margen cubre la red y un reloj algo desfasado.
 export const GRACIA_ENTREGA_MS = 20_000;

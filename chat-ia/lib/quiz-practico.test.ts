@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz } from "./quiz-practico";
+import { desfaseServidor, enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -46,5 +46,34 @@ describe("enlaces al quiz dentro del chat", () => {
     expect(enlaceQuiz("/repaso", origen)).toBeNull();
     expect(enlaceQuiz("https://otro.example/quiz?pedir=coma", origen)).toBeNull();
     expect(enlaceQuiz("https://dle.rae.es/quiz", origen)).toBeNull();
+  });
+});
+
+describe("reloj del quiz con la hora de la computadora desfasada", () => {
+  const HORA = 60 * 60_000;
+  const QUINCE = 15 * 60_000;
+  const servidor = 1_800_000_000_000;
+  const vista = { finaliza: servidor + QUINCE, restante: QUINCE };
+
+  it.each([
+    ["atrasada una hora", -HORA],
+    ["adelantada una hora", HORA],
+    ["en hora", 0],
+  ])("con la computadora %s muestra los 15 minutos elegidos", (_, corrimiento) => {
+    const local = servidor + corrimiento;
+    const desfase = desfaseServidor(servidor, local);
+    expect(restanteQuiz(vista, local, desfase)).toBe(QUINCE);
+    // Un minuto después en la computadora, quedan 14.
+    expect(restanteQuiz(vista, local + 60_000, desfase)).toBe(QUINCE - 60_000);
+  });
+
+  it("antes del arreglo, la computadora atrasada una hora mostraba 75 minutos", () => {
+    expect(restanteQuiz(vista, servidor - HORA, 0)).toBe(75 * 60_000);
+  });
+
+  it("en pausa usa el tiempo guardado y sin hora del servidor no corrige", () => {
+    expect(restanteQuiz({ finaliza: null, restante: QUINCE }, 0, 123)).toBe(QUINCE);
+    expect(desfaseServidor(undefined, 5)).toBe(0);
+    expect(restanteQuiz({ finaliza: servidor, restante: null }, servidor + 1, 0)).toBe(0);
   });
 });
