@@ -161,18 +161,34 @@ def observacion_tilde(error: dict, paginas_material: set[int]) -> dict | None:
     }
 
 
+def porque_cumple(texto: str) -> str:
+    """El veredicto cita las oraciones del alumno. No se afirma el cumplimiento sin mostrarlas."""
+    partes = oraciones(texto)
+    n = len(partes)
+    cantidad = "una oración" if n == 1 else f"{n} oraciones"
+    if n in (5, 6):
+        cuenta = f"Tiene {cantidad}, dentro de las cinco o seis que pide el manual."
+    else:
+        cuenta = f"Tiene {cantidad}."
+    tematica, cierre = partes[0], partes[-1]
+    secundarias = " ".join(f"«{oracion}»" for oracion in partes[1:-1])
+    return (
+        "Tu texto cumple los criterios del párrafo analizante (p. 7) por esto. "
+        f"{cuenta} "
+        f"La oración temática es la primera: «{tematica}». "
+        f"Las ideas secundarias van después, en este orden: {secundarias}. "
+        f"El cierre es la última oración: «{cierre}»."
+    )
+
+
 def comentario(cumple: bool, texto: str, consulta: str) -> str:
     partes: list[str] = []
     if pide_argumentativo(consulta) or pide_argumentativo((texto or "")[:240]):
         partes.append(AVISO_ARGUMENTATIVO)
     if cumple and es_parrafo(texto):
-        partes.append(
-            "Tu texto cumple los criterios del párrafo analizante (p. 7): "
-            "cinco o seis oraciones, una oración temática, ideas secundarias en orden y un cierre. "
-            "No hace falta corregirlo."
-        )
+        partes.append(porque_cumple(texto))
     elif cumple:
-        partes.append("No hay observaciones con un criterio del manual. No hace falta corregirlo.")
+        partes.append("No hay observaciones con un criterio del manual.")
     else:
         partes.append("Hay observaciones ancladas al manual. Responde cada pregunta; no reescribo el texto por ti.")
     return " ".join(partes)
