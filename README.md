@@ -1,4 +1,4 @@
-# Pluma Académica
+# AGENTE AI TUTOR
 
 Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; Pluma recupera pasajes del material y responde con el criterio pedagógico del curso. El docente tiene una sala donde lee las conversaciones guardadas; las métricas del curso están en desarrollo.
 
