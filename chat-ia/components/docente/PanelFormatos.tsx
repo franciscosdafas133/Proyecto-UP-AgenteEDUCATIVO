@@ -1,3 +1,4 @@
+import { Desplegable } from "@/components/docente/Desplegable";
 import {
   mensajeModulo,
   resumirFotos,
@@ -11,8 +12,6 @@ const nombres: Record<string, string> = {
   normativa: "Corrección normativa", redaccion: "Redacción", texto: "Respuesta escrita", eleccion: "Elección",
   marcar: "Marcar palabras",
 };
-const clase = "scroll-mt-6 rounded-3xl border border-[#d4e1f7] bg-white p-6";
-
 function Aviso({ tipo, texto }: { tipo: "error" | "vacio"; texto: string }) {
   const tono = tipo === "error" ? "border-[#fdba74] bg-[#fff7ed] text-[#9a3412]" : "border-transparent bg-[#f5f8ff] text-[#44608f]";
   return <p className={`mt-3 rounded-2xl border px-4 py-6 text-center text-sm ${tono}`} role={tipo === "error" ? "alert" : undefined}>{texto}</p>;
@@ -25,9 +24,7 @@ export function PanelQuizzes({ error, filas, nota, detalle }: {
   detalle: boolean;
 }) {
   const aviso = mensajeModulo("los quizzes prácticos", error, filas.length, "Aún no hay quizzes entregados.");
-  return <section className={clase} aria-labelledby="metricas-quizzes">
-    <h2 id="metricas-quizzes" className="text-lg font-bold">Quizzes prácticos</h2>
-    <p className="mt-1 text-sm text-[#44608f]">{nota}</p>
+  return <Desplegable id="metricas-quizzes" titulo="Quizzes prácticos" ayuda={nota}>
     {aviso.tipo !== "datos" ? <Aviso tipo={aviso.tipo} texto={aviso.texto} /> : (
       <>
         <p className="mt-2 text-sm text-[#44608f]">
@@ -53,7 +50,7 @@ export function PanelQuizzes({ error, filas, nota, detalle }: {
         </table></div>
       </>
     )}
-  </section>;
+  </Desplegable>;
 }
 
 export function PanelFotos({ error, errorDetalle, filas, errores, nota }: {
@@ -73,9 +70,7 @@ export function PanelFotos({ error, errorDetalle, filas, errores, nota }: {
     ["Pendiente de confirmación", resumen.pendienteConfirmacion],
     ["Fallo de lectura", resumen.falloLectura],
   ] as const;
-  return <section className={clase} aria-labelledby="metricas-fotos">
-    <h2 id="metricas-fotos" className="text-lg font-bold">Textos manuscritos</h2>
-    <p className="text-sm text-[#44608f]">{nota} El fallo de lectura no cuenta como página subida ni como pendiente de confirmación.</p>
+  return <Desplegable id="metricas-fotos" titulo="Textos manuscritos" ayuda={`${nota} El fallo de lectura no cuenta como página subida ni como pendiente de confirmación.`}>
     {aviso.tipo !== "datos" ? <Aviso tipo={aviso.tipo} texto={aviso.texto} /> : (
       <>
         <dl className="my-4 flex flex-wrap gap-4">{indicadores.map(([nombre, total]) => <div
@@ -93,5 +88,5 @@ export function PanelFotos({ error, errorDetalle, filas, errores, nota }: {
         </table></div>}
       </>
     )}
-  </section>;
+  </Desplegable>;
 }

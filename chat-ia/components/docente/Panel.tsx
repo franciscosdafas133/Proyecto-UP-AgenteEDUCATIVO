@@ -1,7 +1,27 @@
 import Link from "next/link";
+import { presentar, type Directorio } from "@/lib/alias";
+import { Desplegable } from "@/components/docente/Desplegable";
+import { ElegirMetrica } from "@/components/docente/ElegirMetrica";
+import { EnlaceDetalle } from "@/components/docente/EnlaceDetalle";
+import { Identidad } from "@/components/docente/Identidad";
 import { Revisar as RevisarCliente } from "@/components/docente/Revisar";
 import { historialRevisado, rotuloRevisionIA, type Consulta, type Panel as Datos, type PuntoTema } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
+
+const METRICAS = [
+  { id: "temas", nombre: "Temas" },
+  { id: "errores", nombre: "Errores en prácticas" },
+  { id: "errores-ia", nombre: "Errores de lengua" },
+  { id: "frecuentes", nombre: "Preguntas frecuentes" },
+  { id: "vacios", nombre: "Vacíos del material" },
+  { id: "ayuda", nombre: "Cómo piden ayuda" },
+  { id: "valoraciones", nombre: "Valoración" },
+  { id: "uso", nombre: "Tendencia" },
+  { id: "alumnos", nombre: "Alumnos" },
+  { id: "practica", nombre: "Práctica paso a paso" },
+  { id: "metricas-quizzes", nombre: "Quizzes" },
+  { id: "metricas-fotos", nombre: "Textos manuscritos" },
+];
 
 const AZUL = "#0061ff";
 const AMBAR = "#b45309";
@@ -20,15 +40,7 @@ function enlaceSesion(sesionId: string) {
 }
 
 function Seccion({ id, titulo, ayuda, children }: { id: string; titulo: string; ayuda: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="scroll-mt-6 rounded-3xl border border-[#d4e1f7] bg-white p-6">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
-        {titulo}
-      </h2>
-      <p className="mt-1 text-sm leading-6 text-[#44608f]">{ayuda}</p>
-      <div className="mt-5">{children}</div>
-    </section>
-  );
+  return <Desplegable id={id} titulo={titulo} ayuda={ayuda}>{children}</Desplegable>;
 }
 
 function Vacio({ texto }: { texto: string }) {
@@ -240,7 +252,11 @@ function Reparto({ semanas }: { semanas: Datos["semanas"] }) {
   );
 }
 
-export function Panel({ datos }: { datos: Datos }) {
+export function Panel({ datos, directorio, enlaceAlumno }: {
+  datos: Datos;
+  directorio: Directorio;
+  enlaceAlumno: (codigo: string) => string;
+}) {
   const { resumen, temas, frecuentes, vacios, semanas, tendencia, tendenciaPeriodo, alumnos, ayuda, valoraciones, erroresIA, acciones, historico, incompatibles } = datos;
   const historial = historialRevisado(erroresIA);
   const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
@@ -261,9 +277,9 @@ export function Panel({ datos }: { datos: Datos }) {
             {acciones.map((accion) => (
               <li key={accion.ancla} className="flex items-start justify-between gap-4 rounded-2xl bg-white/5 px-4 py-3">
                 <span className="text-[15px] leading-6">{accion.texto}</span>
-                <a href={`#${accion.ancla}`} className="shrink-0 text-sm font-semibold text-[#67e7ff] hover:underline">
+                <EnlaceDetalle id={accion.ancla} className="shrink-0 text-sm font-semibold text-[#67e7ff] hover:underline">
                   Ver detalle
-                </a>
+                </EnlaceDetalle>
               </li>
             ))}
           </ul>
@@ -290,6 +306,10 @@ export function Panel({ datos }: { datos: Datos }) {
         />
         <Tile valor={String(resumen.sinSoporte)} etiqueta="Sin respaldo en el manual" detalle="Preguntas que Pluma no pudo responder" />
       </div>
+      <ElegirMetrica opciones={METRICAS} />
+      {alumnos.length > 0 && Object.keys(directorio).length === 0 && (
+        <p className="text-sm leading-6 text-[#9a3412]">No se pudieron preparar los nombres. Recarga la página. El correo no se muestra.</p>
+      )}
       {(historico.respuestas > 0 || incompatibles > 0) && (
         <p className="text-sm leading-6 text-[#44608f]">
           {historico.respuestas > 0 && (
@@ -457,7 +477,6 @@ export function Panel({ datos }: { datos: Datos }) {
         )}
       </Seccion>
 
-      <div className="grid gap-6 lg:grid-cols-2">
         <Seccion
           id="frecuentes"
           titulo="Preguntas frecuentes"
@@ -505,9 +524,7 @@ export function Panel({ datos }: { datos: Datos }) {
             </ul>
           )}
         </Seccion>
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
         <Seccion
           id="ayuda"
           titulo="Cómo piden ayuda"
@@ -537,12 +554,15 @@ export function Panel({ datos }: { datos: Datos }) {
                 <div>
                   <p className="text-sm font-semibold">Piden la solución con más frecuencia</p>
                   <ul className="mt-2 space-y-1 text-sm">
-                    {ayuda.alumnosSolucion.slice(0, 5).map((fila) => (
-                      <li key={fila.alumno} className="flex justify-between gap-3">
-                        <Link href={enlaceSesion(fila.sesionId)} className="truncate hover:text-[#0061ff] hover:underline">{fila.alumno}</Link>
-                        <span className="shrink-0 tabular-nums text-[#44608f]">{fila.soluciones} soluciones · {fila.pistas} pistas</span>
-                      </li>
-                    ))}
+                    {ayuda.alumnosSolucion.slice(0, 5).map((fila) => {
+                      const identidad = presentar(directorio, fila.alumno);
+                      return (
+                        <li key={identidad.codigo || fila.sesionId} className="flex items-center justify-between gap-3">
+                          <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
+                          <span className="shrink-0 tabular-nums text-[#44608f]">{fila.soluciones} soluciones · {fila.pistas} pistas</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
@@ -587,7 +607,6 @@ export function Panel({ datos }: { datos: Datos }) {
             </div>
           )}
         </Seccion>
-      </div>
 
       <Seccion
         id="uso"
@@ -619,21 +638,23 @@ export function Panel({ datos }: { datos: Datos }) {
               </tr>
             </thead>
             <tbody>
-              {alumnos.map((fila) => (
-                <tr key={fila.alumno} className="border-t border-[#eef3fc]">
+              {alumnos.map((fila) => {
+                const identidad = presentar(directorio, fila.alumno);
+                return (
+                <tr key={identidad.codigo || fila.sesionReciente} className="border-t border-[#eef3fc]">
                   <td className="py-2.5 pr-4">
+                    <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
                     {fila.sesionReciente ? (
-                      <Link href={enlaceSesion(fila.sesionReciente)} className="font-semibold hover:text-[#0061ff] hover:underline">{fila.alumno}</Link>
-                    ) : (
-                      <span className="font-semibold">{fila.alumno}</span>
-                    )}
+                      <Link href={enlaceSesion(fila.sesionReciente)} className="mt-0.5 inline-block text-xs font-semibold text-[#0061ff] hover:underline">Conversación</Link>
+                    ) : null}
                   </td>
                   <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
                   <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
                   <td className="py-2.5 pr-4 text-[#44608f]">{fila.temasDificiles.map((t) => t.nombre).join(", ") || "—"}</td>
                   <td className="py-2.5 text-[#44608f]">{fila.ultimo ? fechaHora.format(new Date(fila.ultimo)) : "—"}</td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
