@@ -9,7 +9,8 @@ no se le presenta al alumno como un hecho.
    - todos los tipos: el fragmento existe literal en el texto del alumno (con sus tildes);
    - tildes: solo cambia la tilde y la corrección cumple las reglas generales del manual
      (acentuacion.py); las diacríticas pasan con la marca «diacrítica»;
-   - los demás tipos: se muestran solo si su tema está entre los que el alumno dijo haber visto.
+   - puntuación y concordancia: el fragmento existe y la corrección es distinta.
+     Los tres tipos se muestran sin esperar a que el alumno nombre el tema.
 3. Estado: la lista verificada vive en el estado de la sesión (clave «revision») y no se recalcula.
 4. Redacción: el modelo recibe la lista verificada y trabaja un error a la vez.
 """
@@ -40,11 +41,6 @@ PIDE_REVISION = re.compile(
     r"\b(revis\w*|corrig\w*|corrij\w*|correg\w*|errores?|faltas?|mi\s+(p[aá]rrafo|texto|ensayo|redacci[oó]n))\b",
     re.I,
 )
-# Tema del curso que debe haber visto el alumno para señalar cada tipo. Las tildes se prueban por regla.
-TEMA_DE_TIPO = {
-    "puntuacion": re.compile(r"puntuaci|\bcomas?\b|punto", re.I),
-    "concordancia": re.compile(r"concordancia|sujeto|\bverbos?\b", re.I),
-}
 NOMBRE_TIPO = {"tilde": "tildes", "puntuacion": "puntuación", "concordancia": "concordancia"}
 
 SISTEMA_DETECTAR = """Revisas un texto escrito por un estudiante universitario. No le hablas al estudiante.
@@ -241,29 +237,6 @@ def texto_en_revision(usuarios: list[str]) -> str | None:
     return usuarios[i]
 
 
-def temas_vistos(usuarios: list[str]) -> list[str]:
-    tipos = ["tilde"]
-    cortos = [t for t in usuarios if len(t) < MIN_TEXTO]
-    for tipo, patron in TEMA_DE_TIPO.items():
-        if any(patron.search(t) for t in cortos):
-            tipos.append(tipo)
-    return tipos
-
-
-def dijo_temas(usuarios: list[str]) -> bool:
-    for t in usuarios:
-        conocida = comprension.quiere(t)
-        if conocida is not None:
-            if conocida == "temas":
-                return True
-            continue
-        if len(t) < MIN_TEXTO and re.search(
-            r"\b(hemos visto|vimos|hemos estudiado|estamos viendo|temas?|acentuaci|tildes?|puntuaci|concordancia)\b", t, re.I
-        ):
-            return True
-    return False
-
-
 def actualizar(estado: dict | None, usuarios: list[str]) -> dict | None:
     """Marca como resuelto el error actual si el alumno ya escribió la corrección."""
     if not estado:
@@ -277,8 +250,9 @@ def actualizar(estado: dict | None, usuarios: list[str]) -> dict | None:
 
 
 def visibles(estado: dict, usuarios: list[str]) -> list[dict]:
-    tipos = temas_vistos(usuarios)
-    return [e for e in estado.get("errores") or [] if e["tipo"] in tipos]
+    """Tildes, puntuación y concordancia verificadas. No depende de lo que el alumno diga haber visto."""
+    del usuarios
+    return [e for e in estado.get("errores") or [] if e.get("tipo") in NOMBRE_TIPO]
 
 
 def error_actual(estado: dict, usuarios: list[str]) -> dict | None:
@@ -302,9 +276,7 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str) -> str:
     """Lo que el modelo recibe para redactar. Las cantidades salen solo de aquí."""
     texto = texto_en_revision(usuarios) or ""
     lineas = ["Revisión verificada del texto del alumno (la hizo el sistema; no busques otros errores de tildes por tu cuenta):"]
-    if not dijo_temas(usuarios):
-        lineas.append("- El alumno todavía no dijo qué temas ha visto: pregúntaselo antes de señalar errores.")
-    tipos = temas_vistos(usuarios)
+    tipos = list(NOMBRE_TIPO)
     todos = visibles(estado, usuarios)
     for tipo in tipos:
         del_tipo = [e for e in todos if e["tipo"] == tipo]

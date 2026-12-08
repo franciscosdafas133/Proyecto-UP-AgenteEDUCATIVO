@@ -79,6 +79,9 @@ def prueba_foto() -> None:
     assert "solucion" not in ok and "correccion" not in json.dumps(ok)
     assert REESCRITO not in json.dumps(ok)
     assert "cumple los criterios" in ok["comentario"]
+    assert "No hace falta corregirlo" not in ok["comentario"]
+    assert "La lectura frecuente mejora el pensamiento crítico de los estudiantes." in ok["comentario"]
+    assert "Por eso, leer con atención cierra el trabajo universitario con más claridad." in ok["comentario"]
     sistema, pedido = vistos[0]
     assert marca not in sistema and marca in pedido
 

@@ -152,7 +152,7 @@ def es_pedido_ayuda(texto: str) -> bool:
 
 
 def es_contexto(texto: str) -> bool:
-    """El texto a revisar o la respuesta a «¿qué temas han visto?»: tampoco es un intento."""
+    """El texto a revisar, o un aviso de lo ya visto en clase: tampoco es un intento."""
     conocida = comprension.quiere(texto)
     if conocida is not None:
         return conocida in ("texto", "temas")

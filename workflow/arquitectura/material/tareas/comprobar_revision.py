@@ -53,12 +53,13 @@ def prueba_verificador() -> None:
     ok = r.verificar(SIN_TILDES, reales + ALUCINACIONES)
     assert [e["correccion"] for e in ok] == ["número", "también", "tecnología"], ok
     assert [e["clase"] for e in ok] == ["esdrújula", "aguda", "hiato"]
-    # Otros tipos: literal y distinto; se muestran solo con el tema visto.
+    # Puntuación y concordancia se muestran aunque el alumno no nombre el tema.
     punt = r.verificar(PARRAFO, [{"tipo": "puntuacion", "fragmento": "por eso, la medicina", "correccion": "; por eso, la medicina", "regla": "x"}])
     assert len(punt) == 1 and punt[0]["tipo"] == "puntuacion"
     estado = {"huella": "x", "texto": PARRAFO, "errores": punt}
-    assert r.visibles(estado, MENSAJES[:3]) == []
-    assert len(r.visibles(estado, MENSAJES[:2] + ["Vimos acentuación y puntuación"])) == 1
+    assert [e["tipo"] for e in r.visibles(estado, [])] == ["puntuacion"]
+    nota = r.nota_revision({"huella": "x", "errores": []}, MENSAJES[:2], "pista")
+    assert "No encontré errores de tildes" in nota and "temas ha visto" not in nota, nota
 
 
 def prueba_revision_en_el_hilo() -> None:
