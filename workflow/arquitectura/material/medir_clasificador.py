@@ -79,12 +79,15 @@ def casos() -> list[tuple[str, str, list[bool]]]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--veces", type=int, default=3)
+    parser.add_argument("--pesado", action="store_true", help="mide el modelo de antes de TASK-67")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     import responder_pluma as rp
 
     def generar_json(sistema: str, usuario: str) -> str:
-        return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=512, pensamiento="minimal")
+        if args.pesado:
+            return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=512, pensamiento="minimal")
+        return s.generar_corto(sistema, usuario)  # el de la app
 
     items = {"docente": DOCENTE, **{t: item_banco(t) for t in ("adverbio", "correo", "acentuacion", "sujeto")}}
     for nombre, item in items.items():

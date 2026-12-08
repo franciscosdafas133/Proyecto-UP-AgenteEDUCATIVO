@@ -33,7 +33,7 @@
             "pregunta": "¿Qué característica tiene el sustantivo \"aula\" en su inicio y género que exige este cambio?"
           }
         ],
-        "hueco": "Debe escribirse \"el aula\" porque el artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con ___ tónica.",
+        "hueco": "Cuando un sustantivo femenino empieza con el sonido \"a\" acentuado, el artículo femenino singular que se coloca justo antes cambia su forma a ___.",
         "errores": [
           {
             "id": "e1",
@@ -59,8 +59,8 @@
         "pagina": 33,
         "pasaje": "…ivo, carece de contenido léxico y va antepuesto al sustantivo. II. GÉNERO Y NÚMERO Los artículos se pueden clasificar según sus accidentes gramaticales de género y número: NÚMERO SINGULAR PLURAL GÉNERO MASCULINO el los FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…",
         "mini": [
-          "Recuerda que la regla de usar la forma masculina del artículo para evitar la cacofonía depende de las características fonéticas de la primera sílaba del sustantivo femenino.",
-          "Analiza la palabra \"aula\" y determina qué tipo de vocal y qué tipo de acentuación tiene en su inicio."
+          "Si dices \"la agua\", ¿te suena natural al hablar o sientes que hay un choque de sonidos? ¿Cómo lo dices normalmente?",
+          "¿En qué sílaba de la palabra \"aula\" recae la fuerza de voz al pronunciarla y qué vocal es?"
         ]
       },
       "comprobacion": {
@@ -87,7 +87,7 @@
             "pregunta": "¿Qué ocurre con la pronunciación y la letra inicial de \"hada\"?"
           }
         ],
-        "hueco": "Debe escribirse \"el hada\" porque el artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con a- tónica incluso si hay una ___ antes.",
+        "hueco": "Aunque la palabra comience con una letra muda, si el primer sonido es una \"a\" con acento, el artículo que la acompaña inmediatamente debe ser ___.",
         "errores": [
           {
             "id": "e1",
@@ -113,8 +113,8 @@
         "pagina": 33,
         "pasaje": "…ivo, carece de contenido léxico y va antepuesto al sustantivo. II. GÉNERO Y NÚMERO Los artículos se pueden clasificar según sus accidentes gramaticales de género y número: NÚMERO SINGULAR PLURAL GÉNERO MASCULINO el los FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…",
         "mini": [
-          "Ten en cuenta que la presencia de una consonante muda en la escritura no altera las reglas de pronunciación ni la elección del artículo femenino.",
-          "Observa la estructura de la palabra \"hada\" y piensa qué letra muda precede a la vocal que lleva la fuerza de voz."
+          "¿Cómo dices normalmente: «el agua fría» o «la agua fría»?",
+          "¿Qué sonido inicial tiene la palabra que sigue al artículo en tu ejercicio y dónde lleva la fuerza de voz?"
         ]
       }
     },
@@ -144,7 +144,7 @@
             "pregunta": "¿Qué pasa con el artículo cuando se interpone un adjetivo entre este y el sustantivo?"
           }
         ],
-        "hueco": "Debe escribirse \"la temible aula\" porque si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino ___.",
+        "hueco": "La regla de cambiar el artículo femenino solo se aplica si está pegado al sustantivo; si hay un adjetivo en medio, se debe usar la forma regular: ___.",
         "errores": [
           {
             "id": "e1",
@@ -171,8 +171,8 @@
         "pagina": 33,
         "pasaje": "…FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…",
         "mini": [
-          "La regla especial del artículo femenino ante vocal tónica solo se aplica cuando el artículo y el sustantivo están inmediatamente juntos.",
-          "Fíjate en la posición de la palabra \"temible\" y cómo altera la cercanía entre el artículo y el sustantivo."
+          "Si pasas de decir \"el agua\" a poner una cualidad en medio, ¿dirías \"el fría agua\" o cambiarías esa primera palabra?",
+          "En la frase del ejercicio, ¿está el artículo pegado directamente a la palabra \"aula\" o se interpone otra palabra entre ellos?"
         ]
       },
       "comprobacion": {
@@ -198,7 +198,7 @@
             "pregunta": "¿Qué elemento se interpone entre el artículo y \"hada\"?"
           }
         ],
-        "hueco": "Debe escribirse \"la pequeña hada\" porque si entre el artículo y el sustantivo hay una o más palabras, se emplea simplemente el artículo femenino ___.",
+        "hueco": "Al no estar el artículo junto al sustantivo que empieza con /a/ acentuada, no hay choque de sonidos, por lo que la expresión correcta es ___.",
         "errores": [
           {
             "id": "e1",
@@ -224,8 +224,8 @@
         "pagina": 33,
         "pasaje": "…FEMENINO la, el las NEUTRO lo — Hay dos artículos femeninos singulares: la y el. El artículo femenino el antecede a sustantivos femeninos que comienzan con a- tónica (incluso si hay una h- antes): el arma el hada El plural o un adjetivo revelan el género de la construcción: las armas el hada mágica Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino la: la temible arma la muy pequeña hada 29…",
         "mini": [
-          "Cuando se interpone un adjetivo entre el artículo y el sustantivo femenino, se recupera la forma regular del artículo femenino.",
-          "Identifica qué palabra se encuentra en medio del artículo y del sustantivo \"hada\" en este caso."
+          "Si con \"el águila\" decides colocar una descripción antes, ¿dirías \"el majestuosa águila\" o cómo sonaría mejor?",
+          "¿Qué palabra está justo después del artículo en \"el pequeña hada\" y qué género tiene esa palabra que se metió en medio?"
         ]
       }
     },
@@ -257,7 +257,7 @@
             "pregunta": "¿Cómo se justifica la función de cada uno según lo que acompaña?"
           }
         ],
-        "hueco": "El primer \"la\" es un artículo por ser modificador directo de un sustantivo, mientras que el segundo es un pronombre por aparecer como ___ antes de un verbo conjugado.",
+        "hueco": "El que acompaña a un sustantivo funciona como ___ y el que acompaña a un verbo funciona como ___.",
         "errores": [
           {
             "id": "e1",
@@ -283,8 +283,8 @@
         "pagina": 34,
         "pasaje": "III. CONTRACCIONES El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del IV. ARTÍCULOS Y PRONOMBRES PERSONALES (LO, LA, LOS, LAS) Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos: ARTÍCULOS PRONOMBRES Modificador directo de sustantivos: - la casa - la muy bella casa Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado Antes de los relativos que y cual(es): - lo que te dije - los cuales han visto Como enclíticos de verbos (sobre todo, imperativos) y verboides (infinitivos y gerundios): - hazlo - comprarlas - pidiéndolos Antes de preposiciones: - los de la vez pasada - lo sin solución 30",
         "mini": [
-          "Para distinguir estas categorías, recuerda que el artículo acompaña y presenta a un sustantivo, mientras que el pronombre átono se asocia a un verbo.",
-          "Compara la función de la palabra que sigue al primer \"la\" con la función de la palabra que sigue al segundo \"la\"."
+          "Si comparas \"la mesa\" con \"la pinto\", ¿qué diferencia hay entre lo que acompaña a \"la\" en cada caso?",
+          "En tu ejercicio, ¿qué diferencia notas entre \"distancia\" y \"camino\"? ¿Cuál es un objeto o concepto y cuál es una acción?"
         ]
       },
       "comprobacion": {
@@ -314,7 +314,7 @@
             "pregunta": "¿Qué palabras acompañan a cada \"los\" para determinar su función?"
           }
         ],
-        "hueco": "El primer \"los\" es artículo por modificar a un sustantivo, y el segundo es pronombre por ser ___ antes de un verbo conjugado.",
+        "hueco": "El que introduce a \"dulces\" cumple la función de ___ y el que precede a \"como\" cumple la función de ___.",
         "errores": [
           {
             "id": "e1",
@@ -340,8 +340,8 @@
         "pagina": 34,
         "pasaje": "III. CONTRACCIONES El artículo el —masculino o femenino— se contrae ante las preposiciones a y de: PREPOSICIÓN ARTÍCULO CONTRACCIÓN a + el = al de + el = del IV. ARTÍCULOS Y PRONOMBRES PERSONALES (LO, LA, LOS, LAS) Las palabras lo, la, los, las pueden ser artículos o pronombres personales objetivos: ARTÍCULOS PRONOMBRES Modificador directo de sustantivos: - la casa - la muy bella casa Como proclíticos antes de verbos conjugados: - la conocerán - los hubiesen ayudado Antes de los relativos que y cual(es): - lo que te dije - los cuales han visto Como enclíticos de verbos (sobre todo, imperativos) y verboides (infinitivos y gerundios): - hazlo - comprarlas - pidiéndolos Antes de preposiciones: - los de la vez pasada - lo sin solución 30",
         "mini": [
-          "Los artículos y los pronombres pueden compartir la misma forma, pero se diferencian en si presentan a un nombre o si actúan junto a un verbo conjugado.",
-          "Examina el entorno de cada \"los\" y determina cuál de ellos acompaña a un sustantivo y cuál precede a una acción."
+          "Si dices \"los árboles\" y luego \"los planto\", ¿qué tipo de palabra sigue a \"los\" en cada una de las dos expresiones?",
+          "Observa las palabras \"dulces\" y \"como\" en la oración. ¿Qué función cumple \"los\" cuando acompaña a cada una de ellas?"
         ]
       }
     }
@@ -408,9 +408,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
     "con_mini": 6,
-    "items": 6
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

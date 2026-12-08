@@ -37,7 +37,7 @@
             "pregunta": "¿Qué función cumple el nombre de la persona a la que se le habla directamente en esta oración?"
           }
         ],
-        "hueco": "Se debe aislar con coma el ___ cuando nos dirigimos directamente a alguien.",
+        "hueco": "Cuando te diriges directamente a alguien llamándolo por su nombre al inicio de la frase, debes separar ese nombre del resto del mensaje escribiendo «María Alejandra___».",
         "errores": [
           {
             "id": "e1",
@@ -62,8 +62,8 @@
         "pagina": 80,
         "pasaje": "…en la oficina, en el barrio. Iremos a un bar, cenaremos en un restaurante o veremos una película. 2. Jerarquía de conjunción copulativa o disyuntiva Ayer fui al mercado, y compré huevos y harina. El reloj viene con brazalete de plata u oro, o con correa de cuero marrón e hilos blancos. 3. Vocativo Amigos, los invito a una reunión en mi casa. Aún estamos esperando, ingeniero Díaz, los planos finales del edificio. Por favor, estudien mucho para el examen, queridos alumnos. 4. Elemento explicativo José, el primo de Roberto, falleció esta mañana. Se unió a la huelga toda la oficina, incluido el más humilde trabajador. De acuerdo con Carlos, este es un buen lugar. 5. Hipérbaton El próximo semestre, el profesor Carranza dictará un seminario en la universidad. En el antiguo museo de la ciudad, encontré una exposición de arte renacentista. Ellos, para tu tranquilidad, te ocultaron la verdad. La…",
         "mini": [
-          "Recuerda que cuando nos dirigimos a un interlocutor usando su nombre o un apelativo para llamar su atención, empleamos un recurso gramatical específico que requiere aislamiento gráfico.",
-          "Fíjate en la función que cumple «María Alejandra» en esta oración y cómo se relaciona con el mandato que se le da."
+          "Si le dices a alguien \"Juan ven aquí\", ¿cómo sabe Juan que le estás hablando directamente a él y no solo describiendo que Juan viene? ¿Qué marca gráfica usarías en el habla para hacer esa pausa?",
+          "En la oración del ejercicio, ¿cuál es el nombre de la persona a la que se le está ordenando que se prepare?"
         ]
       },
       "comprobacion": {
@@ -93,7 +93,7 @@
             "pregunta": "¿Qué nombre recibe la palabra con la que nos dirigimos al interlocutor al final de la frase?"
           }
         ],
-        "hueco": "El ___ al final de una pregunta también debe separarse con una coma.",
+        "hueco": "Si el apelativo con el que te diriges a tu interlocutor aparece al final de la pregunta, debes aislarlo colocando una ___ justo antes de «sabiondo».",
         "errores": [
           {
             "id": "e1",
@@ -119,8 +119,8 @@
         "pagina": 80,
         "pasaje": "…njunción copulativa o disyuntiva Ayer fui al mercado, y compré huevos y harina. El reloj viene con brazalete de plata u oro, o con correa de cuero marrón e hilos blancos. 3. Vocativo Amigos, los invito a una reunión en mi casa. Aún estamos esperando, ingeniero Díaz, los planos finales del edificio. Por favor, estudien mucho para el examen, queridos alumnos. 4. Elemento explicativo José, el primo de Roberto, falleció esta mañana. Se unió a la huelga toda la oficina, incluido el más humilde trabajador. De acuerdo con Carlos, este es un buen lugar. 5. Hipérbaton El próximo semestre, el profesor Carranza dictará un seminario en la universidad. En el antiguo museo de la ciudad, encontré una exposición de arte renacentista. Ellos, para tu tranquilidad, te ocultaron la verdad. La coma es prescindible cuando la circunstancia es corta: Hoy Raúl ha ido a explorar toda la zona. Por acá nada es igua…",
         "mini": [
-          "La regla de aislar la palabra con la que apelamos directamente a nuestro interlocutor se mantiene sin importar la posición que ocupe en el enunciado.",
-          "Identifica qué palabra al final de la pregunta se utiliza para etiquetar o llamar directamente a la persona de la que se espera una respuesta."
+          "Si le preguntas a un amigo \"¿Qué haces ahí despistado?\", ¿cómo separas el insulto cariñoso o apodo del resto de la pregunta al hablar? ¿Qué signo necesitas poner antes de esa palabra?",
+          "En la frase sobre la ecuación, ¿cuál es la palabra que se usa para etiquetar o llamar directamente a la persona que resuelve el problema?"
         ]
       }
     },
@@ -152,7 +152,7 @@
             "pregunta": "¿Qué tipo de coma se utiliza cuando se altera el orden natural de la oración?"
           }
         ],
-        "hueco": "Las proposiciones subordinadas condicionales llevan coma de ___ cuando se colocan delante de la proposición principal.",
+        "hueco": "Cuando la condición se presenta antes del resultado principal, se debe separar la primera parte de la segunda usando una ___.",
         "errores": [
           {
             "id": "e1",
@@ -177,8 +177,8 @@
         "pagina": 80,
         "pasaje": "…: No te comportarás como un animal. Ustedes también lo conocían desde mucho antes. Las proposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal: Serás muy descortés si no vas a la fiesta. Si no vas a la fiesta, serás muy descortés. Me han ascendido debido a que trabajo mucho. Debido a que trabajo mucho, me han ascendido. 76…",
         "mini": [
-          "Cuando alteramos el orden natural de la oración y colocamos una condición antes del resultado, debemos marcar ese cambio de estructura con un tipo de coma específico.",
-          "Observa cómo se inicia la oración con la palabra «Si» y localiza el punto exacto donde termina la condición y comienza la consecuencia."
+          "Si dices \"Como no estudies vas a reprobar\", ¿dónde haces una pausa natural al hablar antes de decir la consecuencia? ¿Qué signo representa esa pausa?",
+          "En la oración del ejercicio, ¿dónde termina la condición que empieza con \"Si\" y dónde empieza el resultado de esa condición?"
         ]
       },
       "comprobacion": {
@@ -210,7 +210,7 @@
             "pregunta": "¿Qué tipo de proposición subordinada se ha colocado al inicio de la oración antes de la principal?"
           }
         ],
-        "hueco": "Las proposiciones subordinadas ___ también llevan coma de hipérbaton cuando se colocan delante de la proposición principal.",
+        "hueco": "Al alterar el orden natural de la oración colocando la objeción («Aunque...») al principio, la frontera donde termina esa idea inicial y comienza la idea principal se marca con una ___.",
         "errores": [
           {
             "id": "e1",
@@ -238,8 +238,8 @@
         "pagina": 80,
         "pasaje": "…te ocultaron la verdad. La coma es prescindible cuando la circunstancia es corta: Hoy Raúl ha ido a explorar toda la zona. Por acá nada es igual. La coma no se debe colocar con circunstancias de afirmación o negación: No te comportarás como un animal. Ustedes también lo conocían desde mucho antes. Las proposiciones subordinadas por conjunciones causales, condicionales y concesivas también llevan coma de hipérbaton cuando se colocan delante de la proposición principal: Serás muy descortés si no vas a la fiesta. Si no vas a la fiesta, serás muy descortés. Me han ascendido debido a que trabajo mucho. Debido a que trabajo mucho, me han ascendido. 76…",
         "mini": [
-          "Al igual que con las condicionales, las oraciones que expresan una objeción u obstáculo al principio del enunciado requieren una coma para señalar que se ha alterado el orden habitual.",
-          "Busca el límite de la idea introducida por «Aunque» para saber exactamente dónde se interrumpe la estructura antes de la declaración principal."
+          "Si dices \"A pesar de la lluvia salimos a correr\", ¿qué parte de la frase indica el obstáculo y qué signo necesitas para separarlo de la acción principal que ocurrió después?",
+          "En la oración sobre el calentamiento global, ¿en qué palabra termina la objeción introducida por \"Aunque\"?"
         ]
       }
     },
@@ -273,7 +273,7 @@
             "pregunta": "¿Por qué se permite colocar una coma antes de la acción principal si hay una lista que termina en abreviatura?"
           }
         ],
-        "hueco": "Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en ___.",
+        "hueco": "Aunque la regla general prohíbe separar el sujeto del verbo, cuando la enumeración se cierra con la abreviatura de «etcétera», la norma ortográfica exige aislar esta palabra colocando una ___ justo después de ella.",
         "errores": [
           {
             "id": "e1",
@@ -301,8 +301,8 @@
         "pagina": 81,
         "pasaje": "…forzado pero ineficiente, nos está pasando factura. ERRORES COMUNES EN EL USO DE LA COMA 1. Entre sujeto y núcleo del predicado Los libros de Vargas Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…",
         "mini": [
-          "Aunque por regla general nunca debemos separar el sujeto del verbo con una coma, existen casos muy específicos y excepcionales donde la puntuación es obligatoria.",
-          "Analiza cómo cierra la lista de los sujetos que realizan la acción y qué abreviatura se utiliza justo antes del verbo principal."
+          "Si escribes una lista como \"Traje manzanas, peras, limones, etc. para la ensalada\", ¿qué signo sueles poner inmediatamente después de la abreviatura para continuar con el resto de la oración?",
+          "En la oración sobre la huelga, ¿qué palabra cierra la lista de los sujetos antes de que comience la acción de sumarse?"
         ]
       },
       "comprobacion": {
@@ -334,7 +334,7 @@
             "pregunta": "¿Qué regla exceptúa a las enumeraciones que terminan en «etc.» de la prohibición de separar el sujeto y el predicado?"
           }
         ],
-        "hueco": "Los sujetos con una enumeración terminada en ___ constituyen una excepción a la regla de no colocar coma entre sujeto y predicado.",
+        "hueco": "Al escribir una lista que termina con una abreviatura, además de separar los elementos anteriores, debes colocar una coma obligatoria inmediatamente después de «___» si la oración continúa.",
         "errores": [
           {
             "id": "e1",
@@ -360,7 +360,11 @@
         "idea": "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.» porque los elementos de la enumeración se separan con comas y se coloca coma tras «etc.» por ser excepción.",
         "frase": "Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.",
         "pagina": 81,
-        "pasaje": "…Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…"
+        "pasaje": "…Llosa, son muy buenos. ✗ Los asistentes al congreso sobre minería y medio ambiente, disfrutaron las mesas. ✗ Juan, Raúl, Pedro, me visitaron anoche. ✗ Son excepciones los sujetos con elementos explicativos o con una enumeración terminada en etc.: La cena, una pequeña ensalada, no sació mi apetito. Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial. 2. Entre núcleo del predicado y objeto directo o indirecto A ellos, confróntalos directamente. ✗ Siempre gusta, a la mayoría, el postre. ✗ 77…",
+        "mini": [
+          "Si escribes 'Compré manzanas, peras, etc. para la cena', ¿qué signo debes colocar inmediatamente después de 'etc.' para continuar la frase?",
+          "En el caso de tu ejercicio, ¿qué signos necesitas añadir para separar los elementos de la lista y para aislar la palabra que la cierra?"
+        ]
       }
     }
   ],
@@ -426,9 +430,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 5,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

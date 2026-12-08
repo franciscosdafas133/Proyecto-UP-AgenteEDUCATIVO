@@ -37,7 +37,7 @@
             "pregunta": "¿Qué regla del material explica cómo se deben separar las oraciones dentro de un párrafo?"
           }
         ],
-        "hueco": "Las oraciones no se separan por comas ni por punto y coma, sino mediante ___.",
+        "hueco": "Cuando unimos dos pensamientos que tienen sentido completo por sí mismos, no basta con una coma; debemos separarlos usando un ___.",
         "errores": [
           {
             "id": "e1",
@@ -65,8 +65,8 @@
         "pagina": 5,
         "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…",
         "mini": [
-          "Recuerda que cada oración independiente dentro de un párrafo debe delimitarse con el signo de puntuación adecuado para marcar el fin de una idea completa.",
-          "Observa la relación entre 'dos razones principales' y 'en primer lugar', y piensa qué signo gráfico es el único que puede separar estas dos ideas autónomas."
+          "Si escribes en un mensaje 'Hoy tengo mucho trabajo, mañana te llamo sin falta', ¿qué signo de puntuación usarías en lugar de esa primera coma para marcar que la primera idea ya terminó por completo?",
+          "En el ejercicio, ¿dónde termina la primera idea completa sobre la importancia del estudio del universo y qué signo necesitas para separarla de la siguiente?"
         ]
       },
       "comprobacion": {
@@ -98,7 +98,7 @@
             "pregunta": "¿Qué signo se debe emplear para delimitar oraciones autónomas dentro de un párrafo?"
           }
         ],
-        "hueco": "Las oraciones no se separan por comas ni por punto y coma, sino mediante ___.",
+        "hueco": "Dado que «La sombra de la Tierra sobre la Luna era siempre redonda» y «si la Tierra hubiera sido un disco plano...» son dos enunciados con autonomía sintáctica, el signo que debe ir entre ellos es el ___.",
         "errores": [
           {
             "id": "e1",
@@ -126,8 +126,8 @@
         "pagina": 5,
         "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…",
         "mini": [
-          "Ten en cuenta que la coma no tiene la fuerza sintáctica suficiente para separar dos enunciados que poseen autonomía completa.",
-          "Fíjate en el punto donde termina la primera afirmación sobre la sombra redonda y comienza la hipótesis sobre el disco plano."
+          "Si juntas dos pensamientos totalmente distintos en una sola frase, ¿qué signo usas habitualmente para marcar que el primero ya terminó por completo?",
+          "En el texto sobre la Luna, dado que se presentan dos ideas con sentido completo e independiente, ¿qué signo de puntuación es el adecuado para separarlas en lugar de la coma?"
         ]
       }
     },
@@ -182,7 +182,11 @@
         "idea": "No constituye una oración completa porque carece de autonomía sintáctica al presentar únicamente un verbo subordinado sin un verbo principal.",
         "frase": "Todo verbo subordinado debe tener un verbo principal.",
         "pagina": 6,
-        "pasaje": "…tan un verbo subordinado a un verbo principal (de distinta jerarquía sintáctica). La subordinación se produce mediante conjunciones subordinantes3, o pronombres relativos e interrogativos/exclamativos (casos indirectos)4. El verbo que se encuentra después de un subordinante es un verbo subordinado. Todo verbo subordinado debe tener un verbo principal. Las conjunciones subordinantes y los pronombres deben emplearse coherentemente. 1. Lea el siguiente texto5 y responda las preguntas formuladas sobre este. Cuando la mayor parte de la gente creía en un universo esencialmente estático e inmóvil, la pregunta de si este tenía, o no, un principio era realmente una cuestión de carácter metafísico o teológico. Se podían explicar igualmente bien todas las observaciones tanto con la teoría de que el universo siempre había existido, como con la teoría de que había sido puesto en funcionamiento en un…"
+        "pasaje": "…tan un verbo subordinado a un verbo principal (de distinta jerarquía sintáctica). La subordinación se produce mediante conjunciones subordinantes3, o pronombres relativos e interrogativos/exclamativos (casos indirectos)4. El verbo que se encuentra después de un subordinante es un verbo subordinado. Todo verbo subordinado debe tener un verbo principal. Las conjunciones subordinantes y los pronombres deben emplearse coherentemente. 1. Lea el siguiente texto5 y responda las preguntas formuladas sobre este. Cuando la mayor parte de la gente creía en un universo esencialmente estático e inmóvil, la pregunta de si este tenía, o no, un principio era realmente una cuestión de carácter metafísico o teológico. Se podían explicar igualmente bien todas las observaciones tanto con la teoría de que el universo siempre había existido, como con la teoría de que había sido puesto en funcionamiento en un…",
+        "mini": [
+          "Si alguien te dice de la nada 'Como ayer llovió demasiado...' y se queda callado, ¿qué sientes que le falta a su mensaje para estar completo?",
+          "En el ejercicio, la frase empieza con 'Debido a que...'. ¿Qué información o acción principal esperas encontrar después para que la idea no quede suspendida en el aire?"
+        ]
       },
       "comprobacion": {
         "pregunta": "Analice el siguiente enunciado: 'Su evidente relación con cosmologías primitivas y la tradición judeo-cristiana-musulmana'. ¿Constituye una oración completa y coherente según el material? Justifique su respuesta.",
@@ -234,8 +238,8 @@
         "pagina": 5,
         "pasaje": "…resa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no subordinado. Expresan una idea completa y coherente. Oración compuesta Las oraciones compuestas presentan más de un verbo conjugado. Relacionan dos o más ideas de manera completa y coherente. Para que la relación lógica de las ideas sea comprensible, se recomienda emplear pocos verbos en la oración. Pueden ser compuestas por coordinación o subordinación. Coordinación Las oraciones compuestas por coordinación coordinan dos o más verbos principales (de la misma jerarquía sintáctica). La coordinación se produce m…",
         "mini": [
-          "Una oración requiere indispensablemente de un elemento que realice la acción o exprese el estado, el cual se manifiesta a través de una forma verbal específica.",
-          "Examina detenidamente el enunciado y busca si existe alguna palabra que funcione como el núcleo del predicado."
+          "Si le dices a un amigo «La increíble fuerza de la tormenta de ayer», ¿él siente que terminaste de contarle algo o se queda esperando a que digas qué pasó con esa fuerza?",
+          "En la frase sobre «Su evidente relación...», ¿qué acción realiza esa relación o qué se dice que ocurre con ella?"
         ]
       }
     },
@@ -268,7 +272,7 @@
             "pregunta": "¿Cuál es el objetivo o función de esta primera oración?"
           }
         ],
-        "hueco": "Idea principal: debe haber una ___ que formule de manera clara el tema central del párrafo.",
+        "hueco": "En este tipo de párrafo deductivo, la parte inicial que abre el texto y plantea el asunto central se denomina ___.",
         "errores": [
           {
             "id": "e1",
@@ -296,8 +300,8 @@
         "pagina": 7,
         "pasaje": "…cipal del primer párrafo? ¿Cómo podemos resumirla en una oración? ¿Cuál es la idea principal del segundo párrafo? ¿Cómo podemos resumirla en una oración? III. ESTRUCTURA DE PÁRRAFO ANALIZANTE En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…",
         "mini": [
-          "En la organización de un párrafo analizante, la parte inicial requiere un tipo de enunciado muy específico que sintetiza el contenido que se va a desarrollar.",
-          "Revisa cómo se denomina técnicamente a la oración que encabeza este tipo de párrafo y que contiene la tesis o idea directriz."
+          "Cuando lees el titular de una noticia, ¿qué función cumple respecto al resto del texto que vas a leer?",
+          "¿Qué nombre recibe esa afirmación inicial que resume el mensaje central y que luego se va a desarrollar en el resto del párrafo?"
         ]
       },
       "comprobacion": {
@@ -325,7 +329,7 @@
             "pregunta": "¿Qué debe hacer esta última oración con respecto al contenido del párrafo?"
           }
         ],
-        "hueco": "Cierre: la última oración debe ___ la idea central y concluir el párrafo.",
+        "hueco": "La parte final que recapitula lo expuesto y da fin al párrafo analizante se conoce como oración de ___.",
         "errores": [
           {
             "id": "e1",
@@ -353,8 +357,8 @@
         "pagina": 7,
         "pasaje": "…zantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…",
         "mini": [
-          "La sección final de un párrafo analizante tiene el propósito de redondear el texto, conectando directamente con la idea expuesta al inicio.",
-          "Fíjate en la función que debe cumplir esta última oración para dar por terminado el desarrollo del tema de manera lógica."
+          "Cuando terminas de contar una anécdota larga, ¿cómo llamas a esa última frase con la que pones el punto final?",
+          "En la estructura de este tipo de párrafo, ¿qué nombre recibe la sección final que se encarga de dar por terminado el tema?"
         ]
       }
     }
@@ -422,9 +426,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 5,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

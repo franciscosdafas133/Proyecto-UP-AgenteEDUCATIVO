@@ -61,8 +61,8 @@
         "pagina": 37,
         "pasaje": "…niño sumamente torpe sustantivo adverbio adjetivo concepto concepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es…",
         "mini": [
-          "Recuerda que los adverbios se caracterizan por ser palabras que no cambian de forma, sin importar el género o número de las palabras que los rodean.",
-          "Fíjate en la palabra \"media\" en la oración y analiza si está funcionando como un adjetivo o como un adverbio que modifica a \"pelada\"."
+          "Si dices que unas manzanas están \"bastante maduras\", ¿por qué no dices que están \"bastantes maduras\"?",
+          "En la frase sobre la naranja, ¿qué palabra describe la intensidad de \"pelada\" y por qué no debería cambiar de género?"
         ]
       },
       "comprobacion": {
@@ -119,8 +119,8 @@
         "pagina": 37,
         "pasaje": "…ncepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos…",
         "mini": [
-          "Ten en cuenta que, al ser palabras invariables, los adverbios no admiten marcas de plural ni de género femenino.",
-          "Observa la palabra \"medios\" y determina si su función es modificar al adjetivo \"hambrientos\" para indicar grado."
+          "Si dices que tus amigos están \"medio dormidos\", ¿por qué no dices \"medios dormidos\"? ¿Qué clase de palabra es \"medio\" en ese caso para que no varíe?",
+          "En la oración sobre los alumnos, ¿a qué palabra está modificando \"medios\" y qué categoría gramatical tiene esa palabra modificada?"
         ]
       }
     },
@@ -175,7 +175,11 @@
         "idea": "Debe escribirse \"tanto es así\" porque estos adverbios no se apocopan delante de verbos.",
         "frase": "Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos",
         "pagina": 37,
-        "pasaje": "…s, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 31. 33…"
+        "pasaje": "…s, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 31. 33…",
+        "mini": [
+          "Si dices \"me gusta mucho\", ¿por qué no dices \"me gusta muy\" cuando acompaña directamente a un verbo?",
+          "En la frase del ejercicio, la palabra que acompaña al verbo \"es\", ¿debe estar recortada o en su forma completa?"
+        ]
       },
       "comprobacion": {
         "pregunta": "¿Cómo debe corregirse la expresión \"tanto así es\" en la oración \"La próxima clase será poco clara, tanto así es que solo pocos la entenderán\" y por qué?",
@@ -199,7 +203,7 @@
             "pregunta": "¿Qué ocurre con el adverbio \"tanto\" cuando se coloca inmediatamente antes de \"así\"?"
           }
         ],
-        "hueco": "En este caso, la apócope es ___ antes del adverbio así.",
+        "hueco": "Cuando la palabra que significa 'en tal grado' precede directamente a un adverbio como 'así', se debe recortar su forma a ___.",
         "errores": [
           {
             "id": "e1",
@@ -225,8 +229,8 @@
         "pagina": 37,
         "pasaje": "…loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 31. 33…",
         "mini": [
-          "Existen casos donde la reducción o apócope del adverbio no es opcional, sino que la norma gramatical la exige de manera estricta ante ciertas palabras.",
-          "Mira la palabra que aparece inmediatamente después de \"tanto\" en la frase y revisa qué exige la norma cuando se combinan ambas."
+          "Si dices que alguien es muy alto, ¿dices que es \"tanto alto\" o usas una forma más corta?",
+          "¿Qué le ocurre a esa misma palabra cuando la pones justo antes de \"así\" en la frase que estás revisando?"
         ]
       }
     },
@@ -258,7 +262,7 @@
             "pregunta": "¿Qué combinación de adverbios de afirmación y negación está prohibida en la norma?"
           }
         ],
-        "hueco": "No se debe emplear el adverbio de afirmación también junto al adverbio de ___ no.",
+        "hueco": "Para evitar la redundancia de sumar y negar por separado, debemos sustituir ambas palabras por una sola que significa negación inclusiva: \"___ esa compañía contaba...\".",
         "errores": [
           {
             "id": "e1",
@@ -286,8 +290,8 @@
         "pagina": 38,
         "pasaje": "…D / GRADO mucho (muy), tanto (tan), poco, medio, bastante, apenas, demasiado, más, menos, solo, harto, casi ORDEN primeramente, primero, últimamente AFIRMACIÓN sí, también, efectivamente, claro, cierto NEGACIÓN no, tampoco DUDA / POSIBILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…",
         "mini": [
-          "En nuestro idioma, la combinación de un adverbio de sentido positivo con una negación directa para expresar coincidencia negativa resulta redundante o incorrecta.",
-          "Analiza la relación entre \"También\" y \"no\" en la oración, y piensa qué palabra condensa ambos significados en una sola forma negativa."
+          "Si tu amigo te dice \"no quiero sopa\" y tú estás de acuerdo, ¿le respondes \"yo también no\" o qué palabra usas?",
+          "En la oración del ejercicio, ¿qué palabra deberías usar al inicio para fusionar la idea de adición y negación en una sola?"
         ]
       },
       "comprobacion": {
@@ -315,7 +319,7 @@
             "pregunta": "¿Están \"también\" y \"no\" funcionando juntos como una sola estructura de negación en este caso?"
           }
         ],
-        "hueco": "No se debe emplear el adverbio de afirmación también ___ al adverbio de negación no.",
+        "hueco": "Como 'también' y 'no' se refieren a ideas distintas en la oración (gustar y tener), la construcción es ___.",
         "errores": [
           {
             "id": "e1",
@@ -339,7 +343,11 @@
         "idea": "No requiere corrección porque \"también\" no se está empleando junto al adverbio de negación \"no\" para negar la misma acción.",
         "frase": "No se debe emplear el adverbio de afirmación también junto al adverbio de negación no",
         "pagina": 38,
-        "pasaje": "…D / GRADO mucho (muy), tanto (tan), poco, medio, bastante, apenas, demasiado, más, menos, solo, harto, casi ORDEN primeramente, primero, últimamente AFIRMACIÓN sí, también, efectivamente, claro, cierto NEGACIÓN no, tampoco DUDA / POSIBILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…"
+        "pasaje": "…D / GRADO mucho (muy), tanto (tan), poco, medio, bastante, apenas, demasiado, más, menos, solo, harto, casi ORDEN primeramente, primero, últimamente AFIRMACIÓN sí, también, efectivamente, claro, cierto NEGACIÓN no, tampoco DUDA / POSIBILIDAD acaso, quizá(s), posiblemente, probablemente, seguramente No se debe emplear el adverbio de afirmación también junto al adverbio de negación no. En estos casos, lo correcto es usar el adverbio de negación tampoco: A mí también no me gusta. ✗ A mí tampoco me gusta. ✓ V. LOCUCIONES ADVERBIALES Las locuciones adverbiales son adverbios de más de una palabra: a hurtadillas a sabiendas a propósito de vez en cuando a oscuras a menudo en seguida poco a poco al revés a pie tal vez al pie de la letra a medias en un abrir y cerrar de ojos a lo bestia en un santiamén con pie(s) de plomo como quien no quiere la cosa 34…",
+        "mini": [
+          "Si dices «Yo también quiero ir, pero no tengo auto», ¿el «no» está negando tu deseo de ir o pertenece a una idea diferente?",
+          "En la oración del ejercicio, ¿el «no» está modificando a la misma acción que acompaña a «también» o introduce una idea nueva?"
+        ]
       }
     }
   ],
@@ -402,9 +410,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 4,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

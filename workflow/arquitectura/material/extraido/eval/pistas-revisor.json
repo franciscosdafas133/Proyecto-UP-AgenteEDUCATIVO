@@ -1,0 +1,190 @@
+[
+  {
+    "tema": "acentuacion",
+    "items": 6,
+    "cambios": 1,
+    "quedan": {}
+  },
+  {
+    "tema": "adjetivo",
+    "items": 6,
+    "cambios": 3,
+    "quedan": {}
+  },
+  {
+    "tema": "adverbio",
+    "items": 6,
+    "cambios": 13,
+    "quedan": {}
+  },
+  {
+    "tema": "articulo",
+    "items": 6,
+    "cambios": 17,
+    "quedan": {
+      "c0-principal": {
+        "hueco": "pista 3: delata: escribe la categoría que se pregunta (artículo femenino singular)"
+      },
+      "c1-principal": {
+        "hueco": "pista 3: delata: escribe la categoría que se pregunta (artículo femenino)"
+      }
+    }
+  },
+  {
+    "tema": "circunstancial",
+    "items": 6,
+    "cambios": 7,
+    "quedan": {}
+  },
+  {
+    "tema": "coma",
+    "items": 6,
+    "cambios": 12,
+    "quedan": {
+      "c0-principal": {
+        "hueco": "pista 3: delata: deja la respuesta casi entera a la vista al escribir «María Alejandra___» que solo requiere la coma"
+      },
+      "c0-comprobacion": {
+        "hueco": "pista 3: delata: ya escribe la respuesta o el signo por el que se pregunta al indicar «colocando una ___ justo antes de «sabiondo»»"
+      },
+      "c2-comprobacion": {
+        "hueco": "pista 3: delata: ya escribe la respuesta o el fragmento exacto que se busca completar («etc.»)"
+      }
+    }
+  },
+  {
+    "tema": "correo",
+    "items": 6,
+    "cambios": 2,
+    "quedan": {}
+  },
+  {
+    "tema": "estructura",
+    "items": 6,
+    "cambios": 8,
+    "quedan": {}
+  },
+  {
+    "tema": "lecturas",
+    "items": 6,
+    "cambios": 6,
+    "quedan": {
+      "c1-principal": {
+        "mini": "falta o trae la respuesta"
+      }
+    }
+  },
+  {
+    "tema": "letras",
+    "items": 6,
+    "cambios": 0,
+    "quedan": {}
+  },
+  {
+    "tema": "nexos",
+    "items": 6,
+    "cambios": 0,
+    "quedan": {}
+  },
+  {
+    "tema": "objetos",
+    "items": 6,
+    "cambios": 9,
+    "quedan": {
+      "c2-principal": {
+        "hueco": "pista 3: delata: escribe la categoría que se pregunta (objeto directo)"
+      },
+      "c2-comprobacion": {
+        "hueco": "pista 3: delata: escribe la categoría que se pregunta (objeto directo)"
+      }
+    }
+  },
+  {
+    "tema": "oracion",
+    "items": 4,
+    "cambios": 16,
+    "quedan": {
+      "c0-principal": {
+        "hueco": "pista 3: delata la categoría que se pregunta"
+      },
+      "c0-comprobacion": {
+        "hueco": "pista 3: delata la categoría que se pregunta"
+      },
+      "c1-principal": {
+        "hueco": "pista 3: deja la respuesta casi entera a la vista"
+      },
+      "c1-comprobacion": {
+        "hueco": "pista 3: deja la respuesta casi entera a la vista"
+      }
+    }
+  },
+  {
+    "tema": "predicativos",
+    "items": 6,
+    "cambios": 0,
+    "quedan": {}
+  },
+  {
+    "tema": "pronombres",
+    "items": 6,
+    "cambios": 6,
+    "quedan": {
+      "c0-principal": {
+        "mini": "falta o trae la respuesta"
+      }
+    }
+  },
+  {
+    "tema": "punto-y-coma",
+    "items": 4,
+    "cambios": 4,
+    "quedan": {}
+  },
+  {
+    "tema": "repaso",
+    "items": 4,
+    "cambios": 4,
+    "quedan": {}
+  },
+  {
+    "tema": "sujeto",
+    "items": 6,
+    "cambios": 0,
+    "quedan": {}
+  },
+  {
+    "tema": "sustantivo",
+    "items": 6,
+    "cambios": 17,
+    "quedan": {
+      "c1-principal": {
+        "hueco": "pista 3: delata: deja la respuesta casi entera a la vista (ca___, me___)"
+      }
+    }
+  },
+  {
+    "tema": "verbo",
+    "items": 6,
+    "cambios": 1,
+    "quedan": {}
+  },
+  {
+    "tema": "verboides",
+    "items": 6,
+    "cambios": 10,
+    "quedan": {}
+  },
+  {
+    "tema": "voz-pasiva",
+    "items": 6,
+    "cambios": 13,
+    "quedan": {
+      "c2-principal": {
+        "hueco": "pista 3: delata la categoría que se pregunta"
+      },
+      "c2-comprobacion": {
+        "hueco": "pista 3: delata la categoría que se pregunta"
+      }
+    }
+  }
+]
