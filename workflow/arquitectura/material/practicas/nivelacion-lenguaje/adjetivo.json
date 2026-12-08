@@ -33,7 +33,7 @@
             "pregunta": "¿Con qué debe concordar el adjetivo si va después de los sustantivos?"
           }
         ],
-        "hueco": "Debe escribirse «viejos» porque cuando un adjetivo califica a dos sustantivos que lo anteceden, ___ con estos en género y número.",
+        "hueco": "Si el adjetivo va después de dos sustantivos de distinto género, concuerda con ambos en masculino plural; por eso se escribe «viej___».",
         "errores": [
           {
             "id": "e1",
@@ -60,8 +60,8 @@
         "pagina": 25,
         "pasaje": "…amente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 20.…",
         "mini": [
-          "Recuerda que la concordancia gramatical exige que el adjetivo adopte el género y número que correspondan según la posición en la que se encuentre respecto a los sustantivos.",
-          "Fíjate en que los sustantivos «revista» y «libro» aparecen antes del adjetivo, por lo que debes aplicar la regla de concordancia para elementos coordinados antecedentes."
+          "Si dices «gato y gata negro», ¿suena natural? ¿Cómo cambiarías el final de esa palabra para que abarque a ambos?",
+          "En la frase «revista y libro vieja», ¿qué géneros tienen los dos sustantivos y cómo afecta eso al adjetivo que va después de ellos?"
         ]
       },
       "comprobacion": {
@@ -89,7 +89,7 @@
             "pregunta": "¿Con cuál de los sustantivos concuerda el adjetivo si se coloca antes de ellos?"
           }
         ],
-        "hueco": "Debe escribirse «vieja» porque si el adjetivo ___ a los sustantivos, concuerda solo con el primero.",
+        "hueco": "Cuando el adjetivo precede a varios sustantivos, concuerda únicamente con el más próximo; por lo tanto, debe escribirse «viej___».",
         "errores": [
           {
             "id": "e1",
@@ -116,8 +116,8 @@
         "pagina": 25,
         "pasaje": "…djetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 20.…",
         "mini": [
-          "Cuando un adjetivo se coloca antes de varios sustantivos coordinados, la regla de concordancia cambia respecto a cuando va pospuesto.",
-          "Observa cuál es el primer sustantivo de la serie que sigue al adjetivo y aplica la regla de concordancia para adjetivos antepuestos."
+          "Si dices «pequeños mesa y armario», ¿cuál de los dos objetos está pegado a la primera palabra? ¿Cómo lo dirías de forma más natural?",
+          "En «viejos revista y libro», ¿cuál es el primer sustantivo que aparece después del adjetivo y cómo influye su cercanía?"
         ]
       }
     },
@@ -146,7 +146,7 @@
             "pregunta": "¿Qué estructura gramatical es «de metal» y cómo se une al sustantivo?"
           }
         ],
-        "hueco": "No es un adjetivo porque los sintagmas preposicionales que modifican ___ a un sustantivo no son adjetivos.",
+        "hueco": "Los adjetivos modifican directamente al sustantivo sin enlaces; como aquí usamos la preposición «de» para unirlos, concluimos que «de metal» ___ un adjetivo.",
         "errores": [
           {
             "id": "e1",
@@ -172,8 +172,8 @@
         "pagina": 25,
         "pasaje": "…lo, anteponiéndole el artículo neutro lo), esta se sustantiva (es decir, se convierte en sustantivo): lo fresco el hombre responsable el responsable sustantivo sustantivo adjetivo sustantivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos…",
         "mini": [
-          "Ten en cuenta que la categoría gramatical de una palabra o frase depende de su estructura interna y de cómo se conecta con el núcleo del sujeto.",
-          "Analiza la estructura de «de metal» y determina si se une al sustantivo de forma directa o si requiere de un enlace preposicional."
+          "Si comparas «reloj de oro» con «reloj dorado», ¿qué elemento extra aparece en la primera opción para unir las palabras?",
+          "En «caja de metal», ¿qué función cumple la palabra «de» y por qué un adjetivo común no la necesitaría?"
         ]
       },
       "comprobacion": {
@@ -199,7 +199,7 @@
             "pregunta": "¿Qué categoría gramatical tiene «basura» y cómo se llama su relación con el otro sustantivo?"
           }
         ],
-        "hueco": "No es un adjetivo porque cuando un sustantivo modifica directamente a otro, está en ___.",
+        "hueco": "Si pasamos el sustantivo a plural, decimos «contratos basura» y no «contratos basuras»; al no variar en número para concordar, comprobamos que «basura» ___ un adjetivo.",
         "errores": [
           {
             "id": "e1",
@@ -222,7 +222,11 @@
         "idea": "No es un adjetivo, sino un sustantivo que modifica directamente a otro sustantivo, por lo que está en aposición.",
         "frase": "Cuando un sustantivo modifica directamente a otro, está en aposición",
         "pagina": 25,
-        "pasaje": "…antivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Car…"
+        "pasaje": "…antivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos revista y libro ✗ vieja revista y libro ✓ II. CLASES Existen varias clasificaciones de los adjetivos, según distintos criterios. Sin embargo, nos centraremos en solo tres clases: 1 Car…",
+        "mini": [
+          "Si piensas en la expresión «hombre araña», ¿qué tipo de palabra es «araña» cuando la usas sola en una oración?",
+          "En «contrato basura», ¿cuál es la categoría gramatical original de «basura» y cómo se relaciona directamente con el otro sustantivo?"
+        ]
       }
     },
     {
@@ -251,7 +255,7 @@
             "pregunta": "¿Qué diferencia hay entre el significado de un numeral partitivo y uno ordinal?"
           }
         ],
-        "hueco": "Debe escribirse «duodécimo» porque los ordinales indican orden numérico, mientras que los ___ indican división.",
+        "hueco": "Los sufijos en «-avo» se reservan exclusivamente para las partes en que se divide una unidad; para indicar el puesto que sigue al undécimo en una serie, el adjetivo ordinal correcto es ___.",
         "errores": [
           {
             "id": "e1",
@@ -279,8 +283,8 @@
         "pagina": 26,
         "pasaje": "…restaurante chorrillano Los gentilicios también pueden ser sustantivos en algunos contextos: El alemán es especialista en mecánica cuántica. c) Numerales. Indican número, cantidad, orden, etc. Tienen distintos tipos o subclases: i. Cardinales. Indican número fijo: Somos tres personas en total.3 ii. Ordinales. Indican orden numérico: Se sentó en la quinta fila. iii. Partitivos. Indican división en partes iguales: Comiste media pizza tú sola. iv. Múltiplos o proporcionales. Indican multiplicación: Realizó un salto triple. v. Distributivos. Indican distribución igualitaria: Cada persona recibió un regalo. Todos defendían sendas opiniones. Los numerales también pueden ser sustantivos en algunos contextos: Leímos el doble para el examen. Tres de nosotros nos encargamos de todo. III. GRADOS 3 Las palabras un y una suelen ser pronombres indefinidos porque, en la mayoría de casos, hay ambigüedad…",
         "mini": [
-          "Es fundamental distinguir entre los adjetivos que expresan una posición en una serie ordenada y aquellos que indican fracciones o partes de un todo.",
-          "Identifica si la palabra «lugar» en este contexto se refiere a una posición en una sucesión o a la división de una unidad."
+          "Si partes un pastel en doce trozos iguales, ¿cómo llamas a cada una de esas porciones?",
+          "Y si en una carrera llegas justo detrás del competidor número once, ¿cómo se llama esa posición?"
         ]
       },
       "comprobacion": {
@@ -309,7 +313,7 @@
             "pregunta": "¿Qué indica el numeral en esta frase y a qué clase pertenece?"
           }
         ],
-        "hueco": "Es correcto usar «doceava» porque los ___ indican división en partes iguales.",
+        "hueco": "Dado que se expresa una división en partes iguales, el uso del numeral partitivo «doceava» en esta oración ___ es correcto.",
         "errores": [
           {
             "id": "e1",
@@ -333,7 +337,11 @@
         "idea": "Es correcto usar «doceava» porque indica división en partes iguales, lo cual corresponde a un numeral partitivo.",
         "frase": "Partitivos. Indican división en partes iguales: Comiste media pizza tú sola.",
         "pagina": 26,
-        "pasaje": "…os en algunos contextos: El alemán es especialista en mecánica cuántica. c) Numerales. Indican número, cantidad, orden, etc. Tienen distintos tipos o subclases: i. Cardinales. Indican número fijo: Somos tres personas en total.3 ii. Ordinales. Indican orden numérico: Se sentó en la quinta fila. iii. Partitivos. Indican división en partes iguales: Comiste media pizza tú sola. iv. Múltiplos o proporcionales. Indican multiplicación: Realizó un salto triple. v. Distributivos. Indican distribución igualitaria: Cada persona recibió un regalo. Todos defendían sendas opiniones. Los numerales también pueden ser sustantivos en algunos contextos: Leímos el doble para el examen. Tres de nosotros nos encargamos de todo. III. GRADOS 3 Las palabras un y una suelen ser pronombres indefinidos porque, en la mayoría de casos, hay ambigüedad sobre su intención indeterminada o numeral: Vi pasar a una persona…"
+        "pasaje": "…os en algunos contextos: El alemán es especialista en mecánica cuántica. c) Numerales. Indican número, cantidad, orden, etc. Tienen distintos tipos o subclases: i. Cardinales. Indican número fijo: Somos tres personas en total.3 ii. Ordinales. Indican orden numérico: Se sentó en la quinta fila. iii. Partitivos. Indican división en partes iguales: Comiste media pizza tú sola. iv. Múltiplos o proporcionales. Indican multiplicación: Realizó un salto triple. v. Distributivos. Indican distribución igualitaria: Cada persona recibió un regalo. Todos defendían sendas opiniones. Los numerales también pueden ser sustantivos en algunos contextos: Leímos el doble para el examen. Tres de nosotros nos encargamos de todo. III. GRADOS 3 Las palabras un y una suelen ser pronombres indefinidos porque, en la mayoría de casos, hay ambigüedad sobre su intención indeterminada o numeral: Vi pasar a una persona…",
+        "mini": [
+          "Si divides un pastel en ocho partes, ¿cómo llamas a cada una de esas porciones individuales?",
+          "En «doceava parte de la torta», ¿se está indicando el orden de llegada de la torta o que el postre se ha fraccionado?"
+        ]
       }
     }
   ],
@@ -399,9 +407,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 4,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

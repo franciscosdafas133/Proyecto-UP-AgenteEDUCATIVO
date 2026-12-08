@@ -36,7 +36,7 @@
             "pregunta": "¿Qué relación gramatical hay entre las dos partes de la oración que justifica este signo?"
           }
         ],
-        "hueco": "En la ___ de proposiciones por yuxtaposición se utiliza el punto y coma.",
+        "hueco": "Cuando unes dos ideas completas y estrechamente relacionadas en una sola frase sin usar un enlace como «y» o «pero», debes separarlas usando el signo de ___.",
         "errores": [
           {
             "id": "e1",
@@ -62,8 +62,8 @@
         "pagina": 85,
         "pasaje": "PUNTUACIÓN II USOS DEL PUNTO Y COMA 1. Coordinación de proposiciones por yuxtaposición He terminado lo urgente; mañana haré lo demás. En estos casos, el punto y coma se puede reemplazar por un punto, formando así dos oraciones: He terminado lo urgente. Mañana haré lo demás. Es incorrecto emplear coma para coordinar las proposiciones: He terminado lo urgente, mañana haré lo demás. ✗ 2. Enumeración compleja Los tres éramos humanistas: Juan estudió Historia; Renzo, Filosofía; y yo, Literatura. Chile limita con tres países: al norte, Perú; al noreste, Bolivia; al este, Argentina. 3. Conjunción adversativa o consecutiva compuesta Trabajamos mucho; sin embargo, el resultado no fue el esperado. Trabajamos mucho, mas el resultado no fue el esperado. La situación es crítica, conque necesitamos tu ayuda. La situación es crítica; en consecuencia, necesitamos tu ayuda. La situación es crítica, de mo…",
         "mini": [
-          "Recuerda que cuando vinculamos dos oraciones con sentido completo sin usar conjunciones, estamos realizando un tipo específico de enlace sintáctico.",
-          "Fíjate en cómo se relacionan las dos partes de la oración y busca el sustantivo que da nombre a esa acción de unir proposiciones."
+          "Si dices «El perro ladra el gato maúlla» todo corrido, ¿qué le falta en el medio para que no se amontonen las dos ideas? ¿Cómo separarías esas dos acciones distintas?",
+          "En la oración de tu ejercicio, ¿dónde termina la idea sobre el tutor y dónde empieza la del director? ¿Qué signo necesitas ahí para marcar ese límite?"
         ]
       },
       "comprobacion": {
@@ -95,7 +95,7 @@
             "pregunta": "¿Por qué se prefiere el punto y coma en lugar de una coma simple aquí?"
           }
         ],
-        "hueco": "El punto y coma sirve para la ___ de proposiciones por yuxtaposición.",
+        "hueco": "Cuando unes dos ideas completas y muy relacionadas en una sola frase sin usar un enlace como «y» o «pero», debes separarlas con un ___.",
         "errores": [
           {
             "id": "e1",
@@ -119,8 +119,8 @@
         "pagina": 85,
         "pasaje": "PUNTUACIÓN II USOS DEL PUNTO Y COMA 1. Coordinación de proposiciones por yuxtaposición He terminado lo urgente; mañana haré lo demás. En estos casos, el punto y coma se puede reemplazar por un punto, formando así dos oraciones: He terminado lo urgente. Mañana haré lo demás. Es incorrecto emplear coma para coordinar las proposiciones: He terminado lo urgente, mañana haré lo demás. ✗ 2. Enumeración compleja Los tres éramos humanistas: Juan estudió Historia; Renzo, Filosofía; y yo, Literatura. Chile limita con tres países: al norte, Perú; al noreste, Bolivia; al este, Argentina. 3. Conjunción adversativa o consecutiva compuesta Trabajamos mucho; sin embargo, el resultado no fue el esperado. Trabajamos mucho, mas el resultado no fue el esperado. La situación es crítica, conque necesitamos tu ayuda. La situación es crítica; en consecuencia, necesitamos tu ayuda. La situación es crítica, de mo…",
         "mini": [
-          "Ten presente que el punto y coma es el signo adecuado para señalar la unión de dos ideas independientes que no llevan un nexo explícito.",
-          "Observa la estructura de la oración y piensa qué palabra de la misma familia que 'conectar' o 'asociar' describe este proceso sintáctico."
+          "Si dices «Tengo hambre comeré una manzana», ¿qué pausa necesitas hacer entre las dos ideas para que no se atropellen al hablar?",
+          "En la frase sobre tus obligaciones, ¿dónde termina la primera idea completa y qué signo de puntuación usarías para separarla de la siguiente sin usar un punto y seguido?"
         ]
       }
     },
@@ -154,7 +154,7 @@
             "pregunta": "¿Qué signo se usa para relacionar dos ideas donde una es la causa o consecuencia de la otra sin usar conectores?"
           }
         ],
-        "hueco": "Se emplean los dos puntos para expresar una relación de ___ o consecuencia.",
+        "hueco": "Para conectar una causa con su consecuencia directa sin usar palabras de enlace, el signo de puntuación adecuado que introduce esta explicación o efecto es el de ___.",
         "errores": [
           {
             "id": "e1",
@@ -177,7 +177,11 @@
         "idea": "Debe escribirse «Está lloviendo a cántaros: debemos ponernos los impermeables y sacar los paraguas» porque la segunda proposición es una consecuencia de la primera.",
         "frase": "Comí demasiado esta Navidad: tuve una fuerte indigestión.",
         "pagina": 86,
-        "pasaje": "…ackboard esta semana. 3. Forma declarativa o ejemplificación Son cinco los finalistas del concurso: Rómulo, Giuliana, Carla, Alberto y Camila. Visitó una docena de ciudades italianas: Roma, Milán, Venecia, Florencia… 4. Causa o consecuencia La calle estaba completamente mojada: había llovido mucho. Comí demasiado esta Navidad: tuve una fuerte indigestión. ERRORES COMUNES EN EL USO DE LOS DOS PUNTOS 1. Entre núcleo del predicado y objeto o predicativo Los ganadores son: Carlos y Helena. ✗ 2. Después de preposición Fue firmado por: José Reyes y la gerente. ✗ Las novelas clásicas constan de: planteamiento, nudo y desenlace. ✗ 82…"
+        "pasaje": "…ackboard esta semana. 3. Forma declarativa o ejemplificación Son cinco los finalistas del concurso: Rómulo, Giuliana, Carla, Alberto y Camila. Visitó una docena de ciudades italianas: Roma, Milán, Venecia, Florencia… 4. Causa o consecuencia La calle estaba completamente mojada: había llovido mucho. Comí demasiado esta Navidad: tuve una fuerte indigestión. ERRORES COMUNES EN EL USO DE LOS DOS PUNTOS 1. Entre núcleo del predicado y objeto o predicativo Los ganadores son: Carlos y Helena. ✗ 2. Después de preposición Fue firmado por: José Reyes y la gerente. ✗ Las novelas clásicas constan de: planteamiento, nudo y desenlace. ✗ 82…",
+        "mini": [
+          "Si dices «Me quedé sin batería no pude llamarte», ¿qué relación hay entre no tener batería y no llamar? ¿Qué signo de puntuación sirve para introducir esa consecuencia directa?",
+          "En la oración del ejercicio, ¿qué relación tiene el hecho de que llueva con la acción de ponerse los impermeables? ¿Qué signo de puntuación anuncia esa consecuencia?"
+        ]
       },
       "comprobacion": {
         "pregunta": "Corrige la siguiente oración y justifica tu respuesta: «Los ganadores son: Carlos y Helena».",
@@ -206,7 +210,7 @@
             "pregunta": "¿Por qué es incorrecto usar dos puntos después del verbo «son» en este caso?"
           }
         ],
-        "hueco": "Es incorrecto emplear los dos puntos entre el ___ del predicado y el objeto o predicativo.",
+        "hueco": "Para que la relación entre el verbo 'son' y sus complementos no se interrumpa, debemos escribir la frase ___ dos puntos.",
         "errores": [
           {
             "id": "e1",
@@ -232,8 +236,8 @@
         "pagina": 86,
         "pasaje": "…o, Giuliana, Carla, Alberto y Camila. Visitó una docena de ciudades italianas: Roma, Milán, Venecia, Florencia… 4. Causa o consecuencia La calle estaba completamente mojada: había llovido mucho. Comí demasiado esta Navidad: tuve una fuerte indigestión. ERRORES COMUNES EN EL USO DE LOS DOS PUNTOS 1. Entre núcleo del predicado y objeto o predicativo Los ganadores son: Carlos y Helena. ✗ 2. Después de preposición Fue firmado por: José Reyes y la gerente. ✗ Las novelas clásicas constan de: planteamiento, nudo y desenlace. ✗ 82…",
         "mini": [
-          "Recuerda que la puntuación no debe romper la continuidad natural entre el verbo y los elementos que completan su significado directo.",
-          "Identifica qué papel desempeña el verbo 'son' dentro de la oración para determinar qué término técnico de la sintaxis falta en el enunciado."
+          "Si dices «Mi comida favorita es la pizza», ¿pondrías algún signo de puntuación justo después de «es»? ¿Por qué se sentiría extraña una pausa ahí?",
+          "Lee en voz alta «Los ganadores son...». ¿Qué pasa con la fluidez de la frase si introduces una pausa obligatoria justo después de ese verbo?"
         ]
       }
     }
@@ -299,9 +303,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 3,
-    "items": 4
+    "con_mini": 4,
+    "items": 4,
+    "revisor": "pulir_pistas.py"
   }
 }

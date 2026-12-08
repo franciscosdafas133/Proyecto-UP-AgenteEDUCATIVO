@@ -31,7 +31,7 @@ describe("armarPractica", () => {
     expect(panel.porClasificador).toEqual({ llm: 2, palabras: 1 });
     const sujeto = panel.temas[0];
     expect(sujeto.nombre).toBe("Sujeto");
-    expect(sujeto).toMatchObject({ practicas: 2, terminadas: 1, alumnos: 2, comprobadas: 1, conMaterial: 1, ayudaSinIntento: 1, ultimoRecurso: 1 });
+    expect(sujeto).toMatchObject({ practicas: 2, terminadas: 1, alumnos: 2, comprobadas: 1, resueltas: 2, conMaterial: 1, ayudaSinIntento: 1, ultimoRecurso: 1 });
     // Niveles por pregunta resuelta: 2 (construida), 0 (comprobada sin ayuda), 4 (con material).
     expect(sujeto.nivelMedio).toBeCloseTo(2);
     expect(panel.alumnosAyuda.map((a) => a.alumno)).toEqual(["a@alum.up.edu.pe", "b@alum.up.edu.pe"]);

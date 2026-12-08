@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Agrega las dos mini explicaciones (TASK-61) a los bancos revisados de practicas/.
+"""Agrega las dos pistas socráticas (TASK-61, TASK-67) a los bancos revisados de practicas/.
 
-Una llamada por tema. Cada mini explicación se valida antes de guardarla: no puede traer la idea
+Una llamada por tema. Cada pista se valida antes de guardarla: no puede traer la idea
 ni la frase del material (socratico.filtra) ni la palabra que falta en el hueco. Si un ítem no pasa,
 se queda sin «mini» y la práctica usa la pista de siempre. No toca nada más del banco.
 
-Uso: python3 agregar_mini.py [--tema coma] [--seco]
+Uso: python3 agregar_mini.py [--tema coma] [--seco] [--intentos 3]
 """
 
 from __future__ import annotations
@@ -20,14 +20,16 @@ import socratico as s
 
 ROOT = Path(__file__).resolve().parent
 CARPETA = ROOT / "practicas" / "nivelacion-lenguaje"
-MAX_MINI = 280
+MAX_MINI = 320
 
-SISTEMA = """Escribes ayudas para una práctica guiada (método socrático) de un curso universitario de lenguaje. No le hablas al estudiante todavía: devuelves datos.
-Para cada ítem escribe "mini": dos mini explicaciones, de una o dos oraciones cada una, tuteando al estudiante.
-- La primera explica la idea previa que necesita para razonar (un concepto o una regla general del material), sin resolver el caso.
-- La segunda acota: le dice en qué fijarse dentro del caso, un paso más cerca.
-- Ninguna dice la respuesta, la forma correcta ni la palabra que falta en el hueco. No copies la idea.
-Usa la terminología del curso que aparece en el ítem. Responde solo JSON: {"items":[{"id":"...","mini":["...","..."]}]}"""
+SISTEMA = """Escribes pistas para una práctica guiada por el método socrático, en un curso universitario de lenguaje. No le hablas al estudiante todavía: devuelves datos.
+Para cada ítem escribe "mini": dos pistas, cada una una pregunta (o dos preguntas cortas), tuteando al estudiante. Como Sócrates: no explicas, preguntas para que el estudiante descubra solo lo que no cuadra.
+- La primera es indirecta: usa un ejemplo cotidiano, distinto del ejercicio, donde se vea la misma regla, y pregúntale qué pasa en ese ejemplo. Ej.: «Si digo "compré una casa y un auto nuevo", ¿qué es nuevo: solo el auto o las dos cosas? ¿Cómo lo dirías para que hable de las dos?».
+- La segunda es más directa: pregunta por lo que debe mirar en la frase del propio ejercicio, un paso más cerca.
+- Ninguna dice la respuesta del ejercicio, la forma correcta, el nombre técnico de la regla ni la palabra que falta en el hueco. No copies la idea.
+- La pregunta no trae su propia respuesta: no digas cuál es la forma correcta en el ejemplo ni qué género, número o categoría gana; eso lo tiene que decir el estudiante. No ofrezcas dos formas para elegir.
+- El ejemplo cotidiano tiene que ser correcto y natural en español.
+Responde solo JSON: {"items":[{"id":"...","mini":["...","..."]}]}"""
 
 
 def items(banco: dict):
@@ -36,13 +38,12 @@ def items(banco: dict):
             yield f"c{i}-{fase}", caso[fase]
 
 
-# Raíces que aparecen en casi cualquier pista y no delatan la respuesta.
-GENERICAS = {"escribi", "coloca", "llega", "lleva", "funcion", "debe", "porque", "antes", "despues", "usa", "palabra"}
+GENERICAS = s.CLAVES_GENERICAS
 
 
 def claves_que_delatan(item: dict) -> set[str]:
     """Raíces de la respuesta (claves de sus partes) que el alumno no ve en la pregunta, el hueco ni la pista:
-    «vocativ», «concesi». Si una mini explicación las trae, da la respuesta."""
+    «vocativ», «concesi». Si una pista las trae, da la respuesta."""
     visibles = s.fichas(" ".join(str(item.get(k) or "") for k in ("pregunta", "reformulacion", "hueco", "pista")))
     claves = {c for parte in item.get("partes") or [] for c in parte.get("claves") or []}
     return {c for c in claves if c not in GENERICAS and not _contiene(visibles, c)}
@@ -71,30 +72,36 @@ def pedido(banco: dict) -> str:
     return f"Tema: {banco['tema']['nombre']}\n\n" + json.dumps({"items": lista}, ensure_ascii=False, indent=1)
 
 
-def agregar(ruta: Path, generar_json, seco: bool) -> tuple[int, int]:
+def agregar(ruta: Path, generar_json, seco: bool, intentos: int = 1) -> tuple[int, int]:
+    """Cada intento pide de nuevo y solo llena los ítems que todavía no tienen una pista válida."""
     banco = json.loads(ruta.read_text(encoding="utf-8"))
-    respuesta = s._json(generar_json(SISTEMA, pedido(banco)))
-    por_id = {str(x.get("id")): x.get("mini") for x in respuesta.get("items") or [] if isinstance(x, dict)}
-    buenas = 0
+    validas: dict[str, list[str]] = {}
+    for _ in range(max(1, intentos)):
+        respuesta = s._json(generar_json(SISTEMA, pedido(banco)))
+        por_id = {str(x.get("id")): x.get("mini") for x in respuesta.get("items") or [] if isinstance(x, dict)}
+        for clave, item in items(banco):
+            if clave not in validas and (mini := valida(por_id.get(clave), item)):
+                validas[clave] = mini
+        if len(validas) == sum(1 for _ in items(banco)):
+            break
     total = 0
     for clave, item in items(banco):
         total += 1
-        mini = valida(por_id.get(clave), item)
-        if mini:
-            item["mini"] = mini
-            buenas += 1
+        if clave in validas:
+            item["mini"] = validas[clave]
         else:
             item.pop("mini", None)
-    banco["mini"] = {"fecha": date.today().isoformat(), "revisadas": False, "con_mini": buenas, "items": total}
+    banco["mini"] = {"fecha": date.today().isoformat(), "revisadas": False, "con_mini": len(validas), "items": total}
     if not seco:
         ruta.write_text(json.dumps(banco, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return buenas, total
+    return len(validas), total
 
 
 def main() -> None:
     args = argparse.ArgumentParser()
     args.add_argument("--tema")
     args.add_argument("--seco", action="store_true", help="no escribe los archivos")
+    args.add_argument("--intentos", type=int, default=3, help="pedidos por tema para llenar los ítems que fallan")
     opciones = args.parse_args()
     from responder_pluma import generar
 
@@ -105,7 +112,7 @@ def main() -> None:
     suma = [0, 0]
     for ruta in rutas:
         try:
-            buenas, total = agregar(ruta, generar_json, opciones.seco)
+            buenas, total = agregar(ruta, generar_json, opciones.seco, opciones.intentos)
         except Exception as exc:  # noqa: BLE001 — un tema caído no frena los demás
             print(f"{ruta.stem}: falló ({type(exc).__name__})", file=sys.stderr)
             continue

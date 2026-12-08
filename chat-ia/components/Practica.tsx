@@ -6,10 +6,10 @@ import { TEMAS, type Tema } from "@/lib/temas";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
 import "./practica.css";
 
-const ESCALERA = ["Una explicación", "Más cerca", "Completa la frase", "La respuesta"];
+const ESCALERA = ["Una pregunta", "Más directa", "Completa la frase", "La respuesta"];
 const FASE: Record<Vista["fase"], string> = {
   principal: "Pregunta",
-  comprobacion: "Comprueba con un caso nuevo",
+  comprobacion: "Otro parecido",
   cierre: "Tu cierre",
   fin: "Terminaste",
 };
@@ -112,7 +112,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         }, 0);
         return data.vista;
       });
-      if (accion === "responder" || accion === "siguiente" || accion === "repasar" || accion === "saltar") setTexto("");
+      if (accion === "responder" || accion === "siguiente" || accion === "parecido" || accion === "repasar" || accion === "saltar") setTexto("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Pluma no pudo responder.");
     } finally {
@@ -263,6 +263,10 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
                 aria-busy={cargando === "siguiente"} onClick={() => void enviar("siguiente")}>
                 {cargando === "siguiente" ? "…" : "Siguiente ejercicio"}
               </button>
+              {vista.acciones.includes("parecido") && (
+                <button type="button" className="practica-btn" disabled={ocupado} aria-busy={cargando === "parecido"}
+                  onClick={() => void enviar("parecido")}>{cargando === "parecido" ? "…" : "Probar otro parecido"}</button>
+              )}
               <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
             </>
           ) : !fin && (

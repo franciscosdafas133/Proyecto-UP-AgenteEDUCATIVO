@@ -81,6 +81,15 @@ it("una práctica nueva no pregunta; al terminar un ejercicio se puede seguir o 
   await abrir(vista({ acciones: ["siguiente"], mensajes: [{ tipo: "ok", texto: "¡Bien!" }] }), false);
   expect(contenedor.textContent).not.toContain("a medias");
   expect(botones()).toEqual(expect.arrayContaining(["Siguiente ejercicio", "Volver al chat"]));
+  expect(botones()).not.toContain("Probar otro parecido");
+});
+
+it("al acertar la pregunta principal también se puede probar otro parecido (TASK-67)", async () => {
+  const { fetch } = await abrir(vista({ acciones: ["siguiente", "parecido"], mensajes: [{ tipo: "ok", texto: "¡Felicidades, terminaste este ejercicio!" }] }), false);
+  expect(botones()).toEqual(expect.arrayContaining(["Siguiente ejercicio", "Probar otro parecido", "Volver al chat"]));
+  fetch.mockResolvedValueOnce(respuesta({ practicaId: "p1", version: 4, vista: vista({ fase: "comprobacion" }) }));
+  await clic("Probar otro parecido");
+  expect(JSON.parse(fetch.mock.calls.at(-1)![1].body)).toMatchObject({ accion: "parecido", practicaId: "p1" });
 });
 
 it("la última ayuda muestra la respuesta y pide una analogía; las mini explicaciones se nombran", async () => {

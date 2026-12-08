@@ -30,7 +30,7 @@
             "pregunta": "¿Qué tipo de palabras forman esta combinación según su función gramatical?"
           }
         ],
-        "hueco": "Debe escribirse ___ separado porque es una conjunción subordinante condicional seguida de un adverbio.",
+        "hueco": "Si eliminas la negación, la frase queda como «Si me ofrecen un aumento...»; al reintroducir la negación, debes mantener la conjunción condicional y el adverbio de negación como palabras ___.",
         "errores": [
           {
             "id": "e1",
@@ -57,8 +57,8 @@
         "pagina": 71,
         "pasaje": "…me resbalé. • con que (preposición + relativo) Admiraron el argumento con que habías defendido tu postura. • con qué (preposición + interrogativo/exclamativo) ¿Con qué argumentos defenderá su postura? iii) sino / si no • sino (conjunción coordinante adversativa) No me empujaron, sino me resbalé. • si no (conjunción subordinante condicional + adverbio) Si no te resbalaste, alguien te empujó. • sino (sustantivo sinónimo de ‘destino’) El sino trágico del héroe es recurrente en la literatura clásica. • si no (conjunción subordinante de interrogación de estilo indirecto + adverbio) Los organizadores le preguntarán si no necesita…",
         "mini": [
-          "Recuerda que la secuencia separada introduce una condición, mientras que la palabra junta expresa oposición o destino.",
-          "Fíjate si en esta oración se está planteando un requisito o condición para que ocurra la acción de irse."
+          "Si te digo \"No quiero sopa, sino postre\", ¿qué relación hay entre la sopa y el postre? ¿Es la misma relación que hay entre \"me ofrecen un aumento\" y \"me iré de esta empresa\"?",
+          "En la frase del ejercicio, ¿qué palabra introduce el requisito necesario para que no te vayas de la empresa?"
         ]
       },
       "comprobacion": {
@@ -82,7 +82,7 @@
             "pregunta": "¿Qué relación lógica establece esta palabra entre irse y ser reportados?"
           }
         ],
-        "hueco": "Debe escribirse ___ separado porque funciona como una conjunción condicional y un adverbio.",
+        "hueco": "Para saber si se escribe en una o dos palabras, prueba a introducir un pronombre entre ambas (por ejemplo, «si nosotros no nos vamos»); como esta inserción es perfectamente posible, significa que la estructura original se compone de ___ palabras.",
         "errores": [
           {
             "id": "e1",
@@ -108,7 +108,11 @@
         "idea": "Debe escribirse «si no» separado porque funciona como una conjunción condicional y un adverbio.",
         "frase": "si no (conjunción subordinante condicional + adverbio) Si no te resbalaste, alguien te empujó.",
         "pagina": 71,
-        "pasaje": "…me resbalé. • con que (preposición + relativo) Admiraron el argumento con que habías defendido tu postura. • con qué (preposición + interrogativo/exclamativo) ¿Con qué argumentos defenderá su postura? iii) sino / si no • sino (conjunción coordinante adversativa) No me empujaron, sino me resbalé. • si no (conjunción subordinante condicional + adverbio) Si no te resbalaste, alguien te empujó. • sino (sustantivo sinónimo de ‘destino’) El sino trágico del héroe es recurrente en la literatura clásica. • si no (conjunción subordinante de interrogación de estilo indirecto + adverbio) Los organizadores le preguntarán si no necesita…"
+        "pasaje": "…me resbalé. • con que (preposición + relativo) Admiraron el argumento con que habías defendido tu postura. • con qué (preposición + interrogativo/exclamativo) ¿Con qué argumentos defenderá su postura? iii) sino / si no • sino (conjunción coordinante adversativa) No me empujaron, sino me resbalé. • si no (conjunción subordinante condicional + adverbio) Si no te resbalaste, alguien te empujó. • sino (sustantivo sinónimo de ‘destino’) El sino trágico del héroe es recurrente en la literatura clásica. • si no (conjunción subordinante de interrogación de estilo indirecto + adverbio) Los organizadores le preguntarán si no necesita…",
+        "mini": [
+          "Si alguien te advierte \"Te vas a caer si no te amarras los zapatos\", ¿qué función cumple ese \"si\"? ¿Qué pasaría si lo escribieras todo junto?",
+          "En la oración del guardián, ¿cuál es la advertencia o el requisito que se debe cumplir para evitar que los reporten?"
+        ]
       }
     },
     {
@@ -140,7 +144,7 @@
             "pregunta": "¿Cómo se llama el error de usar la preposición «de» antes de «que» cuando no es necesaria?"
           }
         ],
-        "hueco": "El error es el ___ y debe corregirse eliminando la preposición «de», quedando «Nos dijo que no iría de ninguna manera a la boda».",
+        "hueco": "Si conviertes la idea subordinada en una pregunta, la respuesta correcta a «¿Qué dijo?» es «Dijo ___» (sin preposición).",
         "errores": [
           {
             "id": "e1",
@@ -164,7 +168,11 @@
         "idea": "El error es el dequeísmo y debe corregirse eliminando la preposición «de», quedando «Nos dijo que no iría de ninguna manera a la boda».",
         "frase": "Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓",
         "pagina": 72,
-        "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68"
+        "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68",
+        "mini": [
+          "Si un amigo te va a contar un secreto, ¿te dice \"Te cuento de que me gusta alguien\" o \"Te cuento que me gusta alguien\"? ¿Cómo lo dirías de forma natural?",
+          "En la oración del ejercicio, si haces la pregunta \"¿Qué nos dijo?\", ¿cómo responderías usando la información de la frase?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración «Espero que se dé cuenta que todos nos preocupamos por él», ¿cuál es el error y cómo debe corregirse?",
@@ -194,7 +202,7 @@
             "pregunta": "¿Qué preposición exige la frase «darse cuenta» antes de introducir la subordinada?"
           }
         ],
-        "hueco": "El error es el ___ y debe corregirse agregando la preposición «de» antes de «que», quedando «Espero que se dé cuenta de que todos nos preocupamos por él».",
+        "hueco": "Si conviertes la frase en una pregunta para verificar la preposición, la estructura correcta es «¿De qué se dio cuenta?»; por lo tanto, al responder, se debe mantener la preposición antes del nexo: «se dio cuenta ___».",
         "errores": [
           {
             "id": "e1",
@@ -218,7 +226,11 @@
         "idea": "El error es el queísmo y debe corregirse agregando la preposición «de» antes de «que», quedando «Espero que se dé cuenta de que todos nos preocupamos por él».",
         "frase": "Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓",
         "pagina": 72,
-        "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68"
+        "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68",
+        "mini": [
+          "Si estás hablando de un error, ¿dices \"Me di cuenta el error\" o \"Me di cuenta del error\"? ¿Qué pequeña palabra necesitas añadir ahí?",
+          "En la frase sobre preocuparse por él, ¿qué pasa si intentas decir \"Él se dio cuenta... eso\"? ¿Qué conector falta entre esas dos partes?"
+        ]
       }
     },
     {
@@ -245,7 +257,7 @@
             "pregunta": "¿Qué indica la norma sobre el uso de «a base de» entre corchetes?"
           }
         ],
-        "hueco": "Debe corregirse «en base a» por ___ porque el pisco acholado es el elemento constitutivo del coctel.",
+        "hueco": "Cuando nos referimos a los ingredientes principales de una mezcla o comida, como en «un jarabe hecho ___ plantas», usamos la preposición «a» seguida del sustantivo «base» y la preposición «de».",
         "errores": [
           {
             "id": "e1",
@@ -273,8 +285,8 @@
         "pagina": 72,
         "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68",
         "mini": [
-          "Las locuciones preposicionales tienen usos específicos: una se emplea para indicar el ingrediente o materia prima y otra para el fundamento o apoyo.",
-          "Identifica si el pisco acholado funciona aquí como el ingrediente principal del que están hechos los cocteles."
+          "Si preparas un jarabe casero usando únicamente miel, ¿dirías que el jarabe está hecho \"en base a miel\" o \"a base de miel\"?",
+          "En la oración sobre los cocteles, ¿cuál es el ingrediente principal y qué expresión se utiliza tradicionalmente en español para indicar los componentes de una mezcla?"
         ]
       },
       "comprobacion": {
@@ -302,7 +314,7 @@
             "pregunta": "¿Por qué no se puede usar «a base de» para referirse a los resultados de una encuesta?"
           }
         ],
-        "hueco": "Es incorrecto usar «a base de» porque los resultados no son un elemento constitutivo; debe corregirse por ___ o «sobre la base de».",
+        "hueco": "Si el significado equivale a 'fundándose en' o 'apoyándose en', la locución correcta que utiliza la preposición 'con' o el sustantivo 'sobre' es ___.",
         "errores": [
           {
             "id": "e1",
@@ -326,7 +338,11 @@
         "idea": "Es incorrecto usar «a base de» porque los resultados no son un elemento constitutivo; debe corregirse por «con base en» o «sobre la base de».",
         "frase": "en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo]",
         "pagina": 72,
-        "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68"
+        "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68",
+        "mini": [
+          "Si dices que un argumento se apoya en una teoría, ¿dirías que está hecho «a base de» esa teoría o que se construyó «con apoyo en» ella?",
+          "En la oración del ejercicio, ¿los resultados son el ingrediente físico del que está hecha la campaña, o son el apoyo sobre el cual se tomó la decisión?"
+        ]
       }
     }
   ],
@@ -393,9 +409,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 2,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

@@ -46,7 +46,7 @@
             "pregunta": "¿Qué diferencia hay entre un ordinal y un partitivo al indicar una posición en una carrera?"
           }
         ],
-        "hueco": "La forma correcta es ___ lenta porque es un adverbio invariable.",
+        "hueco": "Como el modificador del adjetivo no cambia de género, y para indicar orden en una sucesión se usan ordinales, la forma correcta para cada caso es ___.",
         "errores": [
           {
             "id": "e1",
@@ -85,7 +85,11 @@
         "idea": "Debe escribirse «medio lenta» porque «medio» funciona como un adverbio invariable ante un adjetivo, y «undécimo» porque para indicar orden se deben usar ordinales y no partitivos.",
         "frase": "La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella.",
         "pagina": 160,
-        "pasaje": "…que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. Tomó la fatal decisión de dirigirse a lo profundo de la selva con escacez de recursos. II. La exhuberancia de la selv…"
+        "pasaje": "…que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. Tomó la fatal decisión de dirigirse a lo profundo de la selva con escacez de recursos. II. La exhuberancia de la selv…",
+        "mini": [
+          "Si dices que tus amigas están \"medio cansadas\", ¿por qué no dices \"medias cansadas\"? ¿Qué tipo de palabra es la que acompaña a \"cansadas\" en ese caso?",
+          "En la oración del ejercicio, ¿qué tipo de palabra es \"lenta\" y qué relación tiene con \"media\"? Además, si divides un pastel en once partes, ¿cómo llamas a cada porción y cómo llamas al que llega en ese puesto en una carrera?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración «Esa joven media loca siempre sube al veinteavo piso», ¿cómo deben corregirse las palabras «media» y «veinteavo»?",
@@ -102,7 +106,7 @@
             "pregunta": "¿Cuáles son las formas corregas de corregir ambas palabras?"
           }
         ],
-        "hueco": "Se debe escribir ___ loca y ___ piso.",
+        "hueco": "Al igual que en el caso anterior, el modificador del adjetivo permanece invariable y el piso requiere un ordinal, por lo que debemos escribir ___.",
         "errores": [
           {
             "id": "e1",
@@ -130,8 +134,8 @@
         "pagina": 160,
         "pasaje": "VI. NORMATIVA Identifique los errores de normativa en las siguientes oraciones. Solo se considerará la información que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. To…",
         "mini": [
-          "Ten en cuenta que los adjetivos que indican orden o sucesión numérica tienen formas específicas que se diferencian de las que indican fracciones o partes de un todo.",
-          "Analiza si la palabra que acompaña a «piso» debe expresar una división fraccionaria o la posición que ocupa en el edificio."
+          "Si dices que unas personas están «un poco» cansadas, ¿cambias esa palabra si son mujeres, o dices que están «unas pocas» cansadas? ¿Qué pasa entonces con la palabra que acompaña a «loca»?",
+          "Si divides un pastel en veinte partes, cada una es un veinteavo; pero si subes una escalera peldaño a peldaño, ¿cómo llamas al número de escalón que ocupas?"
         ]
       }
     },
@@ -170,7 +174,7 @@
             "pregunta": "¿En qué tiempo y persona verbal se debe conjugar para que tenga sentido en la oración?"
           }
         ],
-        "hueco": "La forma correcta del verbo es ___.",
+        "hueco": "El verbo «caber» cambia su raíz en el pasado, de la misma manera que «saber» cambia a «supe»; por lo tanto, para la tercera persona debemos escribir ___.",
         "errores": [
           {
             "id": "e1",
@@ -196,7 +200,11 @@
         "idea": "Debe escribirse «cupo» porque el verbo «caber» es irregular y su conjugación en pretérito perfecto simple de tercera persona es «cupo».",
         "frase": "Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron.",
         "pagina": 165,
-        "pasaje": "…os desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
+        "pasaje": "…os desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…",
+        "mini": [
+          "Si en el presente dices \"yo quepo\", ¿cómo dices esa misma acción en el pasado cuando hablas de ti mismo? ¿Sigue la misma regla que el verbo \"beber\"?",
+          "¿Cómo conjugas el verbo \"caber\" en el pasado para una tercera persona, como cuando hablas de un objeto que no entró en una caja?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración «Nos entretenimos mucho participando en ese taller el fin de semana», ¿cómo debe corregirse el verbo «entretenimos»?",
@@ -211,7 +219,7 @@
             "pregunta": "¿Cuál es la forma conjugada correcta del verbo?"
           }
         ],
-        "hueco": "La forma correcta es ___.",
+        "hueco": "Los verbos derivados de «tener» se conjugan exactamente igual que este; por lo tanto, si en pasado decimos «tuvimos», para «entretener» debemos escribir ___.",
         "errores": [
           {
             "id": "e1",
@@ -239,8 +247,8 @@
         "pagina": 165,
         "pasaje": "…cil hacerlo sino reciben el apoyo de inversionistas. b) Nadie entendía el por qué de su reticencia, ignorándola luego para proceder con el plan. c) Si habríamos sido mejores amigos, nos habría pedido de que lo ayudáramos. d) A pesar de que componieran nuevas canciones, no había con que tocarlas. e) Nos entretenimos mucho participando en ese taller el fin de semana. f) Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…",
         "mini": [
-          "Los verbos derivados de un verbo base irregular suelen heredar exactamente las mismas irregularidades de conjugación de su verbo de origen.",
-          "Identifica cuál es el verbo base dentro de «entretener» y conjúgalo en el tiempo y persona que requiere la oración."
+          "Si en el pasado tu familia y tú «tuvieron» algo, ¿cómo dices esa misma acción en primera persona del plural?",
+          "Dado que el verbo de la oración contiene la raíz de «tener», ¿cómo deberías adaptar su terminación en el pasado para nosotros?"
         ]
       }
     }
@@ -314,9 +322,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 2,
-    "items": 4
+    "con_mini": 4,
+    "items": 4,
+    "revisor": "pulir_pistas.py"
   }
 }

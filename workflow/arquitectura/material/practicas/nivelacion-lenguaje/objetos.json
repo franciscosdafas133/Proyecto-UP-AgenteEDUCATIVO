@@ -35,7 +35,7 @@
             "pregunta": "¿Por qué se debe colocar la preposición \"a\" antes de este objeto directo?"
           }
         ],
-        "hueco": "El objeto directo es \"a muchas personas interesantes\" y lleva la preposición \"a\" porque alude a ___.",
+        "hueco": "Si pasas la oración a pasiva, el elemento que pasa a ser el sujeto de \"fueron conocidas\" es ___.",
         "errores": [
           {
             "id": "e1",
@@ -59,7 +59,11 @@
         "idea": "El objeto directo es \"a muchas personas interesantes\" y lleva la preposición \"a\" porque alude a seres animados.",
         "frase": "No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a",
         "pagina": 104,
-        "pasaje": "…por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretamente. OD OD N A ti P/S Ricardo y otros S/P te felicitaron ayer. OD OD N 100…"
+        "pasaje": "…por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretamente. OD OD N A ti P/S Ricardo y otros S/P te felicitaron ayer. OD OD N 100…",
+        "mini": [
+          "Si dices \"Ayer visité París\" y \"Ayer visité a mi abuela\", ¿por qué solo en el segundo caso usas esa letra antes del nombre?",
+          "En la oración sobre la cena, ¿qué o a quiénes conocisteis exactamente?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración \"Vimos la montaña ayer\", ¿cuál es el objeto directo y por qué no lleva la preposición \"a\"?",
@@ -86,7 +90,7 @@
             "pregunta": "¿Qué tipo de entidad es una montaña que justifica la ausencia de la preposición \"a\"?"
           }
         ],
-        "hueco": "El objeto directo es \"la montaña\" y no lleva preposición porque se refiere a un objeto ___.",
+        "hueco": "Si intentas sustituir aquello que viste por un pronombre, la oración queda como «___ vimos ayer».",
         "errores": [
           {
             "id": "e1",
@@ -113,8 +117,8 @@
         "pagina": 104,
         "pasaje": "…a, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretament…",
         "mini": [
-          "La presencia o ausencia de la preposición \"a\" en el objeto directo nos ayuda a distinguir entre diferentes tipos de entidades.",
-          "Analiza la naturaleza de \"la montaña\" y compárala con la de un ser humano o animal para ver qué rasgo la define."
+          "Si comparas \"Saludé a mi vecina\" con \"Pinté la pared\", ¿por qué la pared no necesita esa letra antes de su nombre?",
+          "Al mirar la palabra \"montaña\" en tu ejercicio, ¿qué características tiene este elemento que lo diferencian de un ser humano o un animal?"
         ]
       }
     },
@@ -142,7 +146,7 @@
             "pregunta": "¿Qué función sintáctica tiene el sintagma encabezado por \"para\" en esta oración?"
           }
         ],
-        "hueco": "El objeto indirecto es \"le\" y el sintagma \"para María\" es una ___.",
+        "hueco": "Si intentas sustituir el destinatario por un pronombre átono de tercera persona, el elemento que ya realiza esa función en la oración original es ___.",
         "errores": [
           {
             "id": "e1",
@@ -170,8 +174,8 @@
         "pagina": 105,
         "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
         "mini": [
-          "Ten en cuenta que la gramática distingue formalmente entre el verdadero objeto indirecto y los complementos que indican el destino final de la acción.",
-          "Observa la preposición que encabeza el sintagma \"para María\" y compárala con la que introduce típicamente al objeto indirecto."
+          "Si dices \"Le di un regalo a Juan\" y luego \"Compré un regalo para Juan\", ¿en cuál de las dos frases puedes quitar el nombre de Juan y dejar solo el pronombre \"le\" sin que suene raro?",
+          "En la oración del ejercicio, ¿qué preposición introduce a \"María\" y cómo se diferencia de la que suele acompañar al pronombre \"le\"?"
         ]
       },
       "comprobacion": {
@@ -197,7 +201,7 @@
             "pregunta": "¿Con qué preposición comienzan los objetos indirectos no pronominales?"
           }
         ],
-        "hueco": "El objeto indirecto es \"a María\" y no es circunstancia porque los objetos indirectos no pronominales comienzan con ___.",
+        "hueco": "Si reemplazas al destinatario de la compra por un pronombre átono, la oración se transforma en «Sergio ___ compró flores».",
         "errores": [
           {
             "id": "e1",
@@ -223,8 +227,8 @@
         "pagina": 105,
         "pasaje": "…s, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
         "mini": [
-          "El objeto indirecto no pronominal requiere de una marca preposicional específica y obligatoria para introducir al destinatario de la acción verbal.",
-          "Mira con qué letra o palabra exacta empieza el sintagma \"a María\" en esta oración."
+          "Si alguien te dice \"Le entregué el paquete a Luis\", ¿con qué letra empieza el grupo de palabras que indica quién recibe el paquete?",
+          "En la frase \"Sergio compró flores a María\", ¿qué preposición específica se está usando antes de \"María\"?"
         ]
       }
     },
@@ -252,7 +256,7 @@
             "pregunta": "¿Qué función tiene \"te\" cuando la acción recae sobre \"los zapatos\" y señala para quién se realiza?"
           }
         ],
-        "hueco": "En la primera oración \"te\" es objeto directo, y en la segunda es ___ porque la acción recae sobre \"los zapatos\".",
+        "hueco": "Si pasamos la primera oración a tercera persona femenina, decimos «Ella la miraba», lo que prueba que en ese caso «te» funciona como objeto ___.",
         "errores": [
           {
             "id": "e1",
@@ -280,8 +284,8 @@
         "pagina": 108,
         "pasaje": "III. En las siguientes oraciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu…",
         "mini": [
-          "Cuando un pronombre de segunda persona puede cumplir ambas funciones, debes identificar si en la oración ya existe otro elemento que funcione como el objeto directo.",
-          "Compara la estructura de ambas oraciones y localiza qué elemento recibe directamente la acción en \"Ella te miraba los zapatos\"."
+          "Si en \"Ella peinaba a su hijo\" cambias al hijo por \"lo\", pero en \"Ella peinaba el cabello a su hijo\" tienes que usar \"le\", ¿qué cambió en la segunda frase que ya ocupaba el lugar de lo peinado?",
+          "En la segunda oración del ejercicio, si \"los zapatos\" ya es lo que se mira directamente, ¿qué papel le queda por desempeñar al pronombre \"te\"?"
         ]
       },
       "comprobacion": {
@@ -308,7 +312,7 @@
             "pregunta": "¿Qué función tiene \"me\" si equivale a \"no le alcanza (a él/ella)\"?"
           }
         ],
-        "hueco": "En la primera oración \"me\" es objeto directo, mientras que en la segunda es ___ porque señala para quién es suficiente el dinero.",
+        "hueco": "Si cambiamos el pronombre por uno de tercera persona femenina, diríamos «casi la alcanza», lo que demuestra que en esta oración «me» funciona como objeto ___.",
         "errores": [
           {
             "id": "e1",
@@ -336,8 +340,8 @@
         "pagina": 108,
         "pasaje": "…aciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu carrera. 12. Recién el v…",
         "mini": [
-          "Un mismo pronombre átono puede desempeñar distintas funciones sintácticas según la estructura y el significado que el verbo adquiera en cada contexto.",
-          "En la segunda oración, analiza el papel que cumple \"me\" en relación con la suficiencia del dinero para el hablante."
+          "Si en \"El policía me busca\" cambias el pronombre por \"lo\" o \"la\" (ej. \"lo busca\"), ¿qué pasa si intentas hacer ese mismo cambio de \"lo/la\" en \"La comida me gusta\"?",
+          "En la segunda frase, si el dinero es el sujeto que realiza la acción de alcanzar, ¿quién experimenta el beneficio o perjuicio de esa acción?"
         ]
       }
     }
@@ -405,9 +409,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 5,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

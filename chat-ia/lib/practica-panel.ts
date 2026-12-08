@@ -28,6 +28,8 @@ export type TemaPractica = {
   terminadas: number;
   alumnos: number;
   comprobadas: number;
+  // TASK-67: el caso parecido es opcional; «resueltas» cuenta lo resuelto sin ver la respuesta (construida + comprobada).
+  resueltas: number;
   conMaterial: number;
   paraRepasar: number;
   // Promedio del nivel de ayuda más alto que se usó en cada pregunta resuelta (0-4).
@@ -67,7 +69,7 @@ export function armarPractica(filas: FilaEvento[], { incluirDemo = false } = {})
       t = {
         id: f.tema,
         nombre: temaPorId(f.tema)?.nombre ?? f.tema,
-        practicas: 0, terminadas: 0, alumnos: 0, comprobadas: 0, conMaterial: 0, paraRepasar: 0,
+        practicas: 0, terminadas: 0, alumnos: 0, comprobadas: 0, resueltas: 0, conMaterial: 0, paraRepasar: 0,
         nivelMedio: null, ayudaSinIntento: 0, ultimoRecurso: 0, errores: 0,
         _alumnos: new Set(), _niveles: [],
       };
@@ -94,6 +96,7 @@ export function armarPractica(filas: FilaEvento[], { incluirDemo = false } = {})
     }
     if (f.resultado) {
       if (f.resultado === "comprobada") t.comprobadas += 1;
+      if (f.resultado === "construida" || f.resultado === "comprobada") t.resueltas += 1;
       if (f.resultado === "con_material") t.conMaterial += 1;
       if (f.resultado === "para_repasar") t.paraRepasar += 1;
       if (f.fase !== "cierre") t._niveles.push(nivelEnCurso.get(f.practica_id) ?? 0);

@@ -13,7 +13,7 @@ El alumno elige un tema y Pluma lo guía con preguntas. La ayuda sube un escaló
 
 ## Recorrido de un tema
 
-1. **Tres casos**, de menor a mayor dificultad. Cada uno tiene una pregunta principal y una **comprobación con un caso nuevo** (Graesser et al., 1995, p. 510: «¿entiendes?» no es fiable).
+1. **Tres casos**, de menor a mayor dificultad. Cada uno tiene una pregunta principal y una **comprobación con un caso nuevo**, opcional desde TASK-67 (Graesser et al., 1995, p. 510: «¿entiendes?» no es fiable).
 2. **Cierre**: explicar la regla con sus palabras y escribir un ejemplo propio, sin ver el material (práctica de recuperación; Karpicke y Blunt, 2011).
 
 Cada respuesta se clasifica así:
@@ -21,9 +21,9 @@ Cada respuesta se clasifica así:
 | Rama | Quién decide | Qué hace Pluma |
 |---|---|---|
 | vacía, «no sé», copia del material | Reglas (sin modelo) | Pide algo; reformula y luego da ayuda; pide decirlo con sus palabras |
-| completa, error conocido, parcial, vaga | Modelo, solo en JSON (`partes` logradas y `error`); si tarda más de 8 s, palabras clave | Confirma con la frase del material; pregunta que choca con el error; pregunta por lo que falta y luego una frase con hueco; «Ajá, sigue» y luego reformula |
+| completa, error conocido, parcial, vaga | Modelo liviano, solo en JSON (`partes` logradas y `error`); si tarda más de 8 s, palabras clave | Confirma con la frase del material; pregunta que choca con el error; pregunta por lo que falta y luego una frase con hueco; «Ajá, sigue» y luego reformula |
 
-**Escalera de ayuda** (Wood et al., 1976): 1 dónde mirar · 2 elige entre tres frases · 3 una frase del material · 4 el material completo · último recurso: la idea completa para reescribirla o marcarla «para repasar».
+**Escalera de ayuda** (Wood et al., 1976; TASK-67): 1 pregunta indirecta con un ejemplo cotidiano · 2 pregunta más directa sobre la frase del ejercicio · 3 completar la frase · 4 la respuesta, que el alumno explica con un ejemplo suyo (basta con que se acerque). Si acierta en cualquier pista: felicitación con *Siguiente ejercicio*, *Probar otro parecido* (opcional) y *Volver al chat*.
 
 - Los niveles 3 y 4 exigen un intento previo. Copiar el material no cuenta como intento.
 - En la comprobación solo se usan los niveles 1 y 4.

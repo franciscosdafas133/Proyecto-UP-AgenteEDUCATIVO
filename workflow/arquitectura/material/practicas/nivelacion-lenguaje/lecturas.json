@@ -34,7 +34,7 @@
             "pregunta": "¿Qué ventaja espacial ofrecía este modelo para la teología cristiana?"
           }
         ],
-        "hueco": "La Iglesia adoptó el modelo porque coincidía con las ___ y dejaba espacio para el cielo y el infierno.",
+        "hueco": "La Iglesia adoptó este modelo porque encajaba perfectamente con lo que decían sus propios li___.",
         "errores": [
           {
             "id": "e1",
@@ -60,8 +60,8 @@
         "pagina": 134,
         "pasaje": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno. Un modelo más simple, sin embargo, fue propuesto, en 1514, por un cura polaco, Nicolás Copérnico. (Al principio, quizás por miedo a ser t",
         "mini": [
-          "Recuerda que la Iglesia buscaba que las teorías científicas no contradijeran sus textos sagrados y que además ofrecieran una justificación espacial para sus dogmas.",
-          "Fíjate en el texto qué elemento sagrado de la doctrina cristiana se menciona como compatible con este modelo cosmológico."
+          "Si una nueva ley civil se ajustara perfectamente a la Constitución de un país, ¿dirías que se adoptó porque se opone a ella o por qué otra relación con ese texto sagrado del Estado?",
+          "¿Qué relación encuentra la Iglesia entre el modelo de universo que elige y los textos sagrados de su propia doctrina según el autor?"
         ]
       },
       "comprobacion": {
@@ -77,7 +77,7 @@
             "pregunta": "¿Qué dos lugares de la doctrina cristiana se colocaban allí?"
           }
         ],
-        "hueco": "Fuera de la esfera de las estrellas fijas quedaba espacio para el ___ y el ___.",
+        "hueco": "Fuera de los límites del mundo físico visible, la doctrina cristiana situaba los dos destinos finales de las almas humanas tras la muerte: el ___ y el ___.",
         "errores": [
           {
             "id": "e1",
@@ -102,8 +102,8 @@
         "pagina": 134,
         "pasaje": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno. Un modelo más simple, sin embargo, fue propuesto, en 1514, por un cura polaco, Nicolás Copérnico. (Al principio, quizás por miedo a ser t",
         "mini": [
-          "El modelo ptolemaico dividía el cosmos en esferas concéntricas, dejando una región exterior que adquirió un gran valor teológico.",
-          "Busca en la lectura qué dos destinos o reinos espirituales de la doctrina cristiana se situaban en ese límite exterior."
+          "Si en una cosmología se habla del destino de las almas buenas y malas, ¿cuáles son esos dos lugares opuestos que suelen mencionarse en la teología cristiana?",
+          "Según el inicio de la página 134, ¿para qué dos destinos espirituales quedaba un espacio enorme fuera de las estrellas?"
         ]
       }
     },
@@ -133,7 +133,7 @@
             "pregunta": "¿Qué ocurre con un comportamiento que realmente viole las leyes naturales?"
           }
         ],
-        "hueco": "Desde la biología, nada es antinatural porque todo lo que es ___ es también natural.",
+        "hueco": "Desde el punto de vista de la biología, si una conducta o fenómeno llega a ocurrir en el mundo real, significa que la propia biología lo permite; por lo tanto, cualquier cosa viable en la realidad resulta ser ___.",
         "errores": [
           {
             "id": "e1",
@@ -156,7 +156,11 @@
         "idea": "Porque todo lo que es posible es, por definición, natural, y un comportamiento que vaya contra las leyes de la naturaleza simplemente no puede existir.",
         "frase": "Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición.",
         "pagina": 145,
-        "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni"
+        "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni",
+        "mini": [
+          "Si la gravedad te permite saltar pero no volar, ¿dirías que saltar es algo inviable o que entra dentro de lo que la física permite?",
+          "¿Qué condición debe cumplir cualquier comportamiento o fenómeno en el planeta para que la biología lo considere dentro de sus leyes?"
+        ]
       },
       "comprobacion": {
         "pregunta": "Según el Texto 11, ¿por qué un comportamiento verdaderamente antinatural no necesitaría de una prohibición?",
@@ -171,7 +175,7 @@
             "pregunta": "¿Qué viabilidad real tiene un comportamiento que va contra las leyes naturales?"
           }
         ],
-        "hueco": "Un comportamiento verdaderamente antinatural no necesitaría prohibición porque simplemente no puede ___.",
+        "hueco": "Si una ley física impide que los humanos volemos por nosotros mismos, no hace falta prohibir el vuelo humano porque es algo que resulta físicamente ___.",
         "errores": [
           {
             "id": "e1",
@@ -197,8 +201,8 @@
         "pagina": 145,
         "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni",
         "mini": [
-          "Las leyes de la naturaleza son inviolables, a diferencia de las leyes humanas o culturales que sí requieren de vigilancia y castigo.",
-          "Piensa en qué le ocurre a una acción que viola las leyes físicas o biológicas: ¿es posible realizarla o es físicamente imposible?"
+          "¿Por qué no existe una ley que prohíba a los seres humanos atravesar paredes de concreto? ¿Qué pasa con la viabilidad de esa acción en el mundo real?",
+          "En las últimas líneas del primer párrafo, ¿qué se dice sobre la posibilidad de que ocurra o se realice un comportamiento que va contra las leyes naturales?"
         ]
       }
     },
@@ -217,7 +221,7 @@
             "pregunta": "¿Qué tipo de verbo se ha dejado de escribir en esos enunciados?"
           }
         ],
-        "hueco": "En los enunciados (A) y (B), el error de los alumnos es la ___ del verbo principal.",
+        "hueco": "En una oración completa, la acción que realiza el sujeto debe estar expresada de forma directa; si solo usamos palabras subordinadas, lo que falta en la estructura es el ___.",
         "errores": [
           {
             "id": "e1",
@@ -243,8 +247,8 @@
         "pagina": 156,
         "pasaje": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan. Es común encontrar enunciados como los siguientes: (A) Como si fuera el Mundial el que los uniera. (B) El elefante africano que es cazado por el marfil de sus cuernos. (C) El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guat",
         "mini": [
-          "Para que una estructura oracional sea completa y tenga sentido pleno, requiere obligatoriamente de un núcleo que organice a los demás elementos.",
-          "Analiza qué elemento sintáctico esencial les falta a las oraciones de los alumnos para dejar de ser fragmentos incompletos."
+          "Si preparas una sopa pero olvidas echarle agua, ¿cómo describirías esa acción de dejar fuera un ingrediente indispensable?",
+          "Revisa el último párrafo de la página 156. ¿Qué elemento obligatorio de la oración dice el texto que los alumnos dejaron fuera o no incluyeron?"
         ]
       },
       "comprobacion": {
@@ -270,7 +274,7 @@
             "pregunta": "¿Qué función cumplen los verbos que sí aparecen en el enunciado?"
           }
         ],
-        "hueco": "El enunciado (C) ___ un verbo principal, ya que 'habita' y 'es' son verbos subordinados.",
+        "hueco": "Si quitamos las aclaraciones entre comas y los conectores como 'donde', nos queda una frase que ___.",
         "errores": [
           {
             "id": "e1",
@@ -295,8 +299,8 @@
         "pagina": 156,
         "pasaje": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan. Es común encontrar enunciados como los siguientes: (A) Como si fuera el Mundial el que los uniera. (B) El elefante africano que es cazado por el marfil de sus cuernos. (C) El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guat",
         "mini": [
-          "Los verbos que aparecen dentro de oraciones relativas (introducidas por 'que' o 'donde') no funcionan como el núcleo de la oración principal.",
-          "Observa detenidamente el enunciado (C) y determina si el sujeto principal llega a realizar alguna acción que no esté subordinada."
+          "En la frase 'El perro, que ladra mucho cuando pasa el cartero', ¿dónde está la acción principal que realiza el perro o qué le falta a esa idea para estar completa?",
+          "Si quitas las partes que empiezan con 'que' y 'donde' en el fragmento sobre el jaguar, ¿qué acción nos queda que realice el sujeto?"
         ]
       }
     }
@@ -360,9 +364,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 5,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

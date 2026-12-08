@@ -37,7 +37,7 @@
             "pregunta": "¿Qué diferencia a un sustantivo común de uno propio según el texto?"
           }
         ],
-        "hueco": "Los sustantivos comunes designan aludiendo a sus ___ mientras que los propios dicen cómo se llama ___.",
+        "hueco": "«Vaca» se refiere a cualquier miembro de una especie compartiendo rasgos, por lo que es un sustantivo ___, mientras que «Perú» identifica a un país por su nombre único, siendo un sustantivo ___.",
         "errores": [
           {
             "id": "e1",
@@ -62,7 +62,11 @@
         "idea": "«vaca» es un sustantivo común porque designa aludiendo a sus cualidades, y «Perú» es un sustantivo propio porque nombra al objeto diciendo cómo se llama individualmente.",
         "frase": "Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades.",
         "pagina": 20,
-        "pasaje": "…NTIVO I. DEFINICIÓN De acuerdo con Amado Alonso, «el sustantivo es una palabra con la que se designan los objetos materiales e ideales de la realidad pensándolos con conceptos independientes»1. Su independencia reside en que no modifica a otra categoría gramatical. carro Perú libertad II. CLASES 1) Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades. Refieren modos de ser. Dicen qué es el objeto. árbol mesa vaca 2) Sustantivos (o nombres) propios. Designan los objetos sin aludir a sus cualidades. No refieren modos de ser. Nombran el objeto diciendo cómo se llama individualmente. Pedro Universidad del Pacífico Bimbo El Comercio III. ACCIDENTES GRAMATICALES Los sustantivos presentan accidentes gramaticales de género (masculino y femenino), y número (singular y plural). perro precaución lápices ideas masculino femenino masculino femenino singular singular plural plural 1 Ca…"
+        "pasaje": "…NTIVO I. DEFINICIÓN De acuerdo con Amado Alonso, «el sustantivo es una palabra con la que se designan los objetos materiales e ideales de la realidad pensándolos con conceptos independientes»1. Su independencia reside en que no modifica a otra categoría gramatical. carro Perú libertad II. CLASES 1) Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades. Refieren modos de ser. Dicen qué es el objeto. árbol mesa vaca 2) Sustantivos (o nombres) propios. Designan los objetos sin aludir a sus cualidades. No refieren modos de ser. Nombran el objeto diciendo cómo se llama individualmente. Pedro Universidad del Pacífico Bimbo El Comercio III. ACCIDENTES GRAMATICALES Los sustantivos presentan accidentes gramaticales de género (masculino y femenino), y número (singular y plural). perro precaución lápices ideas masculino femenino masculino femenino singular singular plural plural 1 Ca…",
+        "mini": [
+          "Si te digo que tengo un perro llamado «Toby», ¿cuál de esas dos palabras sirve para cualquier animal de esa especie y cuál es su nombre particular?",
+          "En la frase del ejercicio, ¿cuál de las palabras se refiere a la especie en general y cuál es el nombre individual del país?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la frase «El árbol de Bimbo», ¿qué clases de sustantivos son «árbol» y «Bimbo» y por qué?",
@@ -91,7 +95,7 @@
             "pregunta": "¿Cómo define el texto el funcionamiento de cada una de estas clases?"
           }
         ],
-        "hueco": "Los nombres propios designan los objetos sin aludir a sus ___.",
+        "hueco": "«Árbol» clasifica al objeto por sus características generales, lo que lo hace un sustantivo ___, mientras que «Bimbo» lo distingue de los demás de su clase por su nombre particular, lo que lo hace un sustantivo ___.",
         "errores": [
           {
             "id": "e1",
@@ -114,7 +118,11 @@
         "idea": "«árbol» es un sustantivo común porque alude a sus cualidades y «Bimbo» es propio porque nombra al objeto diciendo cómo se llama individualmente.",
         "frase": "Nombran el objeto diciendo cómo se llama individualmente.",
         "pagina": 20,
-        "pasaje": "…ategoría gramatical. carro Perú libertad II. CLASES 1) Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades. Refieren modos de ser. Dicen qué es el objeto. árbol mesa vaca 2) Sustantivos (o nombres) propios. Designan los objetos sin aludir a sus cualidades. No refieren modos de ser. Nombran el objeto diciendo cómo se llama individualmente. Pedro Universidad del Pacífico Bimbo El Comercio III. ACCIDENTES GRAMATICALES Los sustantivos presentan accidentes gramaticales de género (masculino y femenino), y número (singular y plural). perro precaución lápices ideas masculino femenino masculino femenino singular singular plural plural 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 13. 16…"
+        "pasaje": "…ategoría gramatical. carro Perú libertad II. CLASES 1) Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades. Refieren modos de ser. Dicen qué es el objeto. árbol mesa vaca 2) Sustantivos (o nombres) propios. Designan los objetos sin aludir a sus cualidades. No refieren modos de ser. Nombran el objeto diciendo cómo se llama individualmente. Pedro Universidad del Pacífico Bimbo El Comercio III. ACCIDENTES GRAMATICALES Los sustantivos presentan accidentes gramaticales de género (masculino y femenino), y número (singular y plural). perro precaución lápices ideas masculino femenino masculino femenino singular singular plural plural 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos de gramática española. Cuarta edición. Lima: Universidad del Pacífico, 2018, p. 13. 16…",
+        "mini": [
+          "Si escuchas la palabra \"refresco\", ¿sabes qué tipo de bebida es por sus características? ¿Te da esa misma información el nombre \"Coca-Cola\"?",
+          "Al pronunciar \"Bimbo\", ¿estás describiendo las propiedades físicas del producto o simplemente estás usando la etiqueta con la que se identifica a la marca?"
+        ]
       }
     },
     {
@@ -144,7 +152,7 @@
             "pregunta": "¿Qué reglas o excepciones explican estas formas?"
           }
         ],
-        "hueco": "El acento se ___ en ciertos plurales como caracteres, y menús es una ___ a la regla de vocal acentuada.",
+        "hueco": "Al pasar «carácter» al plural, el acento se traslada de la segunda a la tercera sílaba, resultando en la palabra ca___, mientras que las palabras agudas terminadas en vocal con tilde como «menú» solo añaden una -s, quedando como me___.",
         "errores": [
           {
             "id": "e1",
@@ -171,8 +179,8 @@
         "pagina": 21,
         "pasaje": "…un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencias (conjunto de conocimientos relativos a las ciencias exactas) 17…",
         "mini": [
-          "Recuerda que algunas palabras sufren un cambio en la sílaba tónica al pasar al plural, mientras que otras palabras terminadas en vocal tónica no siguen la regla general de añadir la terminación habitual.",
-          "Analiza qué ocurre con la posición de la fuerza de voz en la palabra 'caracteres' y qué tipo de caso especial representa la palabra 'menús' según las normas de acentuación."
+          "Si dices \"régimen\" y luego dices su plural, ¿qué notas que ocurre con la sílaba donde suena más fuerte la voz?",
+          "Al pronunciar el plural de \"carácter\", ¿en qué sílaba notas que se apoya la fuerza de voz? ¿Y qué terminación le pones naturalmente a \"menú\" para hablar de varios?"
         ]
       },
       "comprobacion": {
@@ -201,7 +209,7 @@
             "pregunta": "¿Por qué se forman así según el texto?"
           }
         ],
-        "hueco": "La palabra espécimen cambia a ___ por desplazamiento acentual y café es una ___.",
+        "hueco": "Al igual que ocurre con régimen, la primera palabra desplaza su acento una sílaba hacia atrás al pluralizarse, y la segunda, por terminar en -é, solo requiere añadir una -s; así, obtenemos ___ y ___.",
         "errores": [
           {
             "id": "e1",
@@ -227,8 +235,8 @@
         "pagina": 21,
         "pasaje": "…ÚMERO: pluralización de sustantivos a) Si termina en vocal no acentuada, se agrega -s al sustantivo: casa > casas vidrio > vidrios espíritu > espíritus ferri > ferris b) Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo: israelí > israelíes papel > papeles álbum > álbumes * Excepciones: papás, sofás, cafés, corsés, mamás, tés, pies, chalés, menús c) Las palabras terminadas en -i o -u tónicas tienden a admitir las dos variantes del plural: maní > manís, maníes gurú > gurús, gurúes bisturí > bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un mon…",
         "mini": [
-          "Recuerda que existen sustantivos que trasladan su acento a otra sílaba al pluralizarse y otros con terminación de vocal acentuada que se apartan de la regla común.",
-          "Compara el comportamiento de la sílaba tónica en 'espécimen' al cambiar de número y revisa qué categoría de excepción le corresponde a la palabra 'café'."
+          "¿Qué ocurre con la sílaba que lleva la fuerza de voz cuando pasas la palabra «régimen» al plural?",
+          "Al pronunciar en voz alta el plural de «especimen» y de «cafe», ¿en qué sílabas sientes ahora el golpe de voz?"
         ]
       }
     },
@@ -262,7 +270,7 @@
             "pregunta": "¿Qué características de la última sílaba determinan estas reglas?"
           }
         ],
-        "hueco": "Cuando la última sílaba es ___ y termina en -s, el modificador indica el número; pero si es ___ o monosílabo, se agrega -es.",
+        "hueco": "Las palabras llanas terminadas en -s no varían su forma y confían su número al artículo que las acompaña, mientras que las agudas terminadas en -s añaden la terminación -es; por eso, sus formas de plural quedan como ___ y ___.",
         "errores": [
           {
             "id": "e1",
@@ -288,8 +296,8 @@
         "pagina": 21,
         "pasaje": "…s papel > papeles álbum > álbumes * Excepciones: papás, sofás, cafés, corsés, mamás, tés, pies, chalés, menús c) Las palabras terminadas en -i o -u tónicas tienden a admitir las dos variantes del plural: maní > manís, maníes gurú > gurús, gurúes bisturí > bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en cier…",
         "mini": [
-          "Recuerda que la formación del plural de las palabras terminadas en -s depende directamente de la posición del acento en la palabra original.",
-          "Compara la acentuación de la última sílaba de 'crisis' con la de 'francés' para determinar cuál de las dos reglas de pluralización debes aplicar a cada una."
+          "Si comparas \"el paraguas\" con \"el autobús\", ¿cómo cambia cada uno cuando hablas de varios? ¿Por qué uno necesita cambiar su terminación y el otro no?",
+          "¿Dónde lleva la fuerza de voz la palabra \"crisis\" y dónde la lleva \"francés\"? ¿Cómo influye esa diferencia al intentar pluralizarlas?"
         ]
       },
       "comprobacion": {
@@ -318,7 +326,7 @@
             "pregunta": "¿Qué tipo de palabras son «tórax» y «tos» según su acentuación y terminación?"
           }
         ],
-        "hueco": "Para tórax el ___ indica el número, mientras que para el monosílabo tos se agrega ___.",
+        "hueco": "Las palabras llanas acabadas en -x permanecen invariables y necesitan de un artículo para marcar el número, mientras que los monosílabos terminados en -s añaden la desinencia -es; de este modo, los plurales se expresan como ___ y ___.",
         "errores": [
           {
             "id": "e1",
@@ -341,7 +349,11 @@
         "idea": "El plural de «tórax» se indica con el modificador porque su última sílaba es inacentuada y termina en -x, mientras que «tos» forma su plural como «toses» agregando -es por ser un monosílabo terminado en -s.",
         "frase": "En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es",
         "pagina": 21,
-        "pasaje": "…> bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencia…"
+        "pasaje": "…> bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencia…",
+        "mini": [
+          "Si comparas \"el lunes\" con \"el mes\", ¿cómo expresas el plural de cada uno? ¿Qué diferencia notas en la cantidad de sílabas de cada palabra?",
+          "¿Qué pasa con la palabra \"tórax\" cuando le pones un artículo en plural adelante? ¿Y qué le añades a la palabra \"tos\" para que suene en plural?"
+        ]
       }
     }
   ],
@@ -405,9 +417,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 3,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

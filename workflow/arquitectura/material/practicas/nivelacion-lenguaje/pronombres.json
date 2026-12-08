@@ -67,11 +67,7 @@
         "idea": "Debe escribirse «detrás de mí» porque los pronombres posesivos no pueden modificar a un adverbio, por lo que se debe emplear una preposición y un pronombre personal terminal.",
         "frase": "En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓",
         "pagina": 45,
-        "pasaje": "IV. NORMATIVA a) Los pronombres posesivos solo poseen función adjetiva o sustantiva. En ese sentido, es incorrecto que modifiquen a un adverbio, ya que ello significaría que su función es adverbial. En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error…",
-        "mini": [
-          "Recuerda que los pronombres posesivos solo pueden modificar a sustantivos, no a palabras que pertenecen a otras categorías gramaticales.",
-          "Identifica la categoría gramatical de la palabra «detrás» para determinar si es correcto que la acompañe un posesivo."
-        ]
+        "pasaje": "IV. NORMATIVA a) Los pronombres posesivos solo poseen función adjetiva o sustantiva. En ese sentido, es incorrecto que modifiquen a un adverbio, ya que ello significaría que su función es adverbial. En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error…"
       },
       "comprobacion": {
         "pregunta": "En la oración «El empleado debe soportar encima suyo el trabajo acumulado», ¿cómo debe corregirse la expresión destacada?",
@@ -86,7 +82,7 @@
             "pregunta": "¿Cómo se escribe correctamente la expresión para referirse a la tercera persona en esa frase?"
           }
         ],
-        "hueco": "En estos casos, lo correcto es emplear una preposición y un pronombre personal ___.",
+        "hueco": "Los adverbios de lugar no admiten posesivos; por eso, al igual que dices «encima de ti» o «encima de mí», para la tercera persona debes usar la preposición «de» seguida de la forma tónica correspondiente: ___.",
         "errores": [
           {
             "id": "e1",
@@ -112,8 +108,8 @@
         "pagina": 45,
         "pasaje": "IV. NORMATIVA a) Los pronombres posesivos solo poseen función adjetiva o sustantiva. En ese sentido, es incorrecto que modifiquen a un adverbio, ya que ello significaría que su función es adverbial. En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error…",
         "mini": [
-          "Cuando un adverbio de lugar requiere un complemento con significado de persona, se debe emplear una estructura preposicional con un tipo específico de pronombre.",
-          "Observa la palabra «encima» y determina qué tipo de pronombre personal debe acompañar a la preposición «de» en este caso."
+          "Si dices \"ella tiene el problema encima suyo\", ¿cómo expresarías esa misma idea usando la preposición \"de\" y un pronombre?",
+          "En la oración, ¿a quién se refiere la palabra \"suyo\" y qué pronombre deberías usar después de \"encima de\" para mantener la referencia al propio empleado?"
         ]
       }
     },
@@ -142,7 +138,7 @@
             "pregunta": "¿Qué regla debe cumplir el pronombre terminal en la locución «volver en sí»?"
           }
         ],
-        "hueco": "En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe ___ con la persona del sujeto.",
+        "hueco": "En la expresión «volver en sí», el pronombre debe concordar con el sujeto. Si para la primera persona dices «volví en mí», para la segunda persona («tú») debes escribir: volviste en ___.",
         "errores": [
           {
             "id": "e1",
@@ -170,8 +166,8 @@
         "pagina": 45,
         "pasaje": "…rrecto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error común (quesuismo): Aquellos que su ensayo sea seleccionado concursarán. ✗ Aquellos cuyo ensayo sea seleccionado concursarán. ✓ d) Los relativos cuando, donde y como indican tiempo, lugar y modo, respectivamente. Se debe…",
         "mini": [
-          "La locución verbal «volver en sí» exige que el pronombre final se adapte gramaticalmente a quien realiza la acción.",
-          "Fíjate en la persona gramatical del verbo «volviste» y compárala con la del pronombre «sí»."
+          "Si yo te digo \"yo volví en sí después del susto\", ¿qué palabra suena discordante con el sujeto \"yo\"? ¿Cómo lo dirías tú?",
+          "En \"volviste en si\", ¿en qué persona gramatical está conjugado el verbo \"volviste\" y qué pronombre le corresponde para que coincidan?"
         ]
       },
       "comprobacion": {
@@ -187,7 +183,7 @@
             "pregunta": "¿Cuál es el pronombre terminal reflexivo de tercera persona que corresponde a la locución?"
           }
         ],
-        "hueco": "En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la ___ del sujeto.",
+        "hueco": "Cuando el sujeto realiza la acción sobre sí mismo en tercera persona (como «ella volvió en...»), se requiere la forma tónica que refiere al propio sujeto: ___.",
         "errores": [
           {
             "id": "e1",
@@ -215,8 +211,8 @@
         "pagina": 45,
         "pasaje": "…rrecto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error común (quesuismo): Aquellos que su ensayo sea seleccionado concursarán. ✗ Aquellos cuyo ensayo sea seleccionado concursarán. ✓ d) Los relativos cuando, donde y como indican tiempo, lugar y modo, respectivamente. Se debe…",
         "mini": [
-          "En la locución «volver en sí», cuando el sujeto es de tercera persona, se debe utilizar el pronombre reflexivo correspondiente a esa misma persona.",
-          "Identifica el sujeto del verbo «vuelva» y busca cuál es el pronombre terminal reflexivo que le corresponde."
+          "Si decimos \"ella no recuerda nada de cuando volvió en ella\", ¿qué pronombre reflexivo solemos usar en esa frase hecha para la tercera persona?",
+          "En la expresión \"vuelva en él\", ¿qué pronombre reflexivo de tercera persona requiere la estructura fija de este verbo?"
         ]
       }
     },
@@ -259,7 +255,7 @@
             "pregunta": "¿Cómo se llama el error de sustituir «cuyo» por «que su»?"
           }
         ],
-        "hueco": "Emplear, in lugar de estos, el relativo que y el posesivo su(s) es un error común (___).",
+        "hueco": "Para expresar que los padres pertenecen a Eusebio, en lugar de usar de forma incorrecta el relativo «que» junto al posesivo «sus», se debe emplear el determinante posesivo que concuerda en género y número con «padres»: ___.",
         "errores": [
           {
             "id": "e1",
@@ -285,8 +281,8 @@
         "pagina": 45,
         "pasaje": "…mo adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error común (quesuismo): Aquellos que su ensayo sea seleccionado concursarán. ✗ Aquellos cuyo ensayo sea seleccionado concursarán. ✓ d) Los relativos cuando, donde y como indican tiempo, lugar y modo, respectivamente. Se debe evitar su uso incongruente, o emplear que en lugar de ellos: Es ahí cuando hallarás el viejo baúl. ✗ Es ahí donde hallarás el viejo baúl. ✓ Recordaba la fría noche donde nos habíamos reunido. ✗ Recordaba la fría noche cuan…",
         "mini": [
-          "Existe un pronombre relativo específico que posee un valor posesivo y que evita tener que juntar un relativo común con un adjetivo posesivo.",
-          "Presta atención a la combinación «que sus» y piensa qué pronombre relativo fusiona ambos significados en una sola palabra."
+          "Si hablas de \"el escritor que sus libros son famosos\", ¿qué palabra usas en español para expresar que los libros pertenecen al escritor sin decir \"que sus\"?",
+          "En la frase del ejercicio, ¿qué pronombre relativo tiene la propiedad de indicar posesión y concordar en género y número con \"padres\"?"
         ]
       },
       "comprobacion": {
@@ -303,7 +299,7 @@
             "pregunta": "¿Qué corrección necesita la oración si el relativo «donde» ya indica lugar?"
           }
         ],
-        "hueco": "Los relativos cuando, donde y como indican tiempo, ___ y modo, respectivamente.",
+        "hueco": "Como la palabra «donde» se refiere de manera precisa a un lugar físico (el pueblo), la oración no necesita ninguna ___.",
         "errores": [
           {
             "id": "e1",
@@ -326,8 +322,8 @@
         "pagina": 45,
         "pasaje": "…en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error común (quesuismo): Aquellos que su ensayo sea seleccionado concursarán. ✗ Aquellos cuyo ensayo sea seleccionado concursarán. ✓ d) Los relativos cuando, donde y como indican tiempo, lugar y modo, respectivamente. Se debe evitar su uso incongruente, o emplear que en lugar de ellos: Es ahí cuando hallarás el viejo baúl. ✗ Es ahí donde hallarás el viejo baúl. ✓ Recordaba la fría noche donde nos habíamos reunido. ✗ Recordaba la fría noche cuando nos habíamos reunido. ✓ Ha sido así que pude resolver esa terrible crisis. ✗ Ha sido así como pude resolver esa terrible crisis. ✓ Fue en ese lugar que pude descansar. ✗ Fue en ese lugar donde pude descansar.…",
         "mini": [
-          "Los adverbios relativos deben guardar una relación semántica exacta con la naturaleza del antecedente al que se refieren.",
-          "Analiza qué tipo de noción expresa el antecedente «pueblo huaracino» y si el relativo «donde» coincide con esa misma noción."
+          "Si hablas de la casa en la que creciste, ¿qué palabra usas para indicar ese espacio: «donde» o «cuando»?",
+          "En el ejercicio, dado que se menciona un pueblo, ¿qué relación tiene la palabra destacada con ese lugar?"
         ]
       }
     }
@@ -390,9 +386,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 6,
-    "items": 6
+    "con_mini": 5,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

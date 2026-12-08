@@ -89,7 +89,7 @@ def adverbio_crudo() -> dict:
         ],
         "errores": [{"texto": "cree que concuerda con hambrientos", "claves": ["concuerda"],
                      "repregunta": "¿Esa palabra cambia de forma según la palabra que acompaña?"}],
-        "hueco": "Debe escribirse medio porque es ___.",
+        "hueco": "Es un adverbio y no cambia de número: debe escribirse «med___».",
         "pista": "Piensa si esa palabra cambia de forma como los adjetivos.",
         "opciones": [
             "Debe escribirse «medio», porque esa palabra no cambia de número.",
@@ -161,6 +161,45 @@ def prueba_e6_opcion_completa() -> None:
     assert "opción correcta" in " ".join(s.problemas_item(s._armar(corta, FUENTES_ADV)))
 
 
+def prueba_hueco_no_delata() -> None:
+    """TASK-67: la frase para completar no trae la respuesta: el ___ va donde está la respuesta."""
+    assert s._item(adverbio_crudo(), FUENTES_ADV) is not None
+    for malo in ("Debe escribirse medio porque es ___.", "Debe escribirse «medio» porque es un ___."):
+        crudo = adverbio_crudo()
+        crudo["hueco"] = malo
+        assert "la frase para completar trae la respuesta" in s.problemas_item(s._armar(crudo, FUENTES_ADV)), malo
+    sino = {"pregunta": "¿Es «de metal» un adjetivo?", "reformulacion": "",
+            "partes": [{"texto": "No es un adjetivo.", "claves": ["adjetiv"]}]}
+    assert s.hueco_delata({**sino, "hueco": "No es un adjetivo porque se une con una ___."})
+    assert not s.hueco_delata({**sino, "hueco": "«De metal» ___ es un adjetivo, porque se une al sustantivo con una preposición."})
+
+
+def prueba_revision_pr59() -> None:
+    """Revisión del PR #59: claves con tilde, plazo del juicio del ejemplo y «Para repasar» sin lo resuelto."""
+    item = {"pregunta": "Según su acento, ¿qué tipo de palabra es «rápido»?", "reformulacion": "",
+            "partes": [{"texto": "Es una palabra de ese tipo.", "claves": ["Esdrújula"]}],
+            "hueco": "Es una palabra esdrujula porque ___."}
+    assert s.hueco_delata(item)  # la clave con tilde y mayúscula se compara normalizada
+    assert not s.hueco_delata({**item, "hueco": "Es una palabra ___ porque el acento cae en la antepenúltima sílaba."})
+    import time
+    lento = lambda sis, usu: (time.sleep(s.PLAZO_CLASIFICAR_S + 1), "{}")[1]
+    plazo, s.PLAZO_CLASIFICAR_S = s.PLAZO_CLASIFICAR_S, 0.2
+    try:
+        inicio = time.monotonic()
+        assert s._juzgar_analogia({"pregunta": "p", "idea": "i"}, "un ejemplo", lento) is None
+        assert time.monotonic() - inicio < 1.5
+    finally:
+        s.PLAZO_CLASIFICAR_S = plazo
+    estado = {**s.nuevo_estado(), "fase": "fin", "terminado": True, "ideas": [
+        {"caso": 0, "fase": "principal", "texto": "a", "estado": "construida", "idea": "I0"},
+        {"caso": 1, "fase": "principal", "texto": "b", "estado": "con_material", "idea": "I1"},
+        {"caso": 2, "fase": "principal", "texto": "", "estado": "para_repasar", "idea": "I2"},
+        {"caso": 2, "fase": "cierre", "texto": "c", "estado": "comprobada", "idea": "I3"}]}
+    banco = {"tema": {"nombre": "T"}, "casos": [{}, {}, {}]}
+    vista = s.armar_vista(banco, estado, [], None)
+    assert [r["texto"] for r in vista["repasar"]] == ["I1", "I2"], vista["repasar"]
+
+
 def prueba_opciones_como_objetos() -> None:
     """Hallazgo al regenerar: el modelo puede mandar las opciones como objetos con su marca de correcta."""
     crudo = adverbio_crudo()
@@ -174,6 +213,8 @@ def prueba_opciones_como_objetos() -> None:
 
 PRUEBAS_DOCENTE = [
     prueba_opciones_como_objetos,
+    prueba_hueco_no_delata,
+    prueba_revision_pr59,
     prueba_e5_ayuda_visible,
     prueba_e7_acumula,
     prueba_e9_no_se_con_avance,
@@ -246,8 +287,9 @@ def main() -> None:
     assert e["rama"] == "error" and e["clasificador"] == "llm" and "hermano" in v["mensajes"][0]["texto"]
     est, v, e = s.paso(b, estado, "responder", "las novelas", generar_json=falso([True, False]))
     assert e["rama"] == "parcial" and "¿Por qué lo sabes?" in v["mensajes"][0]["texto"]
+    # TASK-67: la segunda vez parcial sube a la pista 1; ninguna pista se adelanta.
     est, v, e = s.paso(b, est, "responder", "las novelas", generar_json=falso([True, False]))
-    assert "___" in v["mensajes"][0]["texto"]
+    assert v["nivel"] == 1 and "Te doy una pista" in v["mensajes"][0]["texto"] and "___" not in v["mensajes"][0]["texto"]
     _, v, e = s.paso(b, estado, "responder", "algo", generar_json=falso([False, False]))
     assert e["rama"] == "vaga" and v["mensajes"][0]["texto"].startswith("Ajá")
     # Si el modelo falla, se usan las palabras clave.
@@ -282,13 +324,22 @@ def main() -> None:
     # La analogía: repetir la respuesta no vale; una explicación floja pide otra; una buena cierra el ejercicio.
     _, v, e = s.paso(con_mini, est, "responder", principal["idea"])
     assert e["rama"] == "copia"
-    juez = lambda entendio, comentario="": (lambda sis, usu: json.dumps({"entendio": entendio, "comentario": comentario}))
-    est2, v, e = s.paso(con_mini, est, "responder", "es como algo", generar_json=juez(False, "di quién concuerda"))
-    assert e["rama"] == "analogia_floja" and "di quién concuerda" in v["mensajes"][0]["texto"] and not est2["listo"]
+    juez = lambda veredicto, detalle="": (lambda sis, usu: json.dumps({"veredicto": veredicto, "detalle": detalle}))
+    est2, v, e = s.paso(con_mini, est, "responder", "es como algo", generar_json=juez("no", "¿Quién concuerda en tu ejemplo?"))
+    texto = v["mensajes"][0]["texto"]
+    assert e["rama"] == "analogia_floja" and "¿Quién concuerda en tu ejemplo?" in texto and not est2["listo"]
+    assert "salta" not in texto  # la salida se ofrece desde el segundo intento flojo
+    _, v, _ = s.paso(con_mini, est2, "responder", "es como otra cosa", generar_json=juez("no", "Piensa en el verbo.."))
+    assert ".." not in v["mensajes"][0]["texto"] and "salta" in v["mensajes"][0]["texto"]
     analogia = "Es como un equipo: el capitán y la camiseta van juntos, si son varios jugadores cambian todas las camisetas."
-    est, v, e = s.paso(con_mini, est2, "responder", analogia, generar_json=juez(True))
-    assert e["rama"] == "analogia_ok" and e["resultado"] == "con_material" and v["acciones"] == ["siguiente"]
-    # Sin modelo, una explicación propia de ocho palabras o más se acepta.
+    est, v, e = s.paso(con_mini, est2, "responder", analogia, generar_json=juez("entendio"))
+    assert e["rama"] == "analogia_ok" and e["resultado"] == "con_material" and v["acciones"] == ["siguiente", "parecido"]
+    assert v["mensajes"][0]["texto"].startswith(s.FELICIDADES)
+    # Si se acerca, se valida igual y se suma el matiz que faltó.
+    _, v, e = s.paso(con_mini, est2, "responder", analogia, generar_json=juez("cerca", "si mezclas géneros, gana el masculino"))
+    assert e["rama"] == "analogia_cerca" and e["resultado"] == "con_material"
+    assert "Un detalle más: si mezclas géneros, gana el masculino." in v["mensajes"][0]["texto"]
+    # Sin modelo, una explicación propia de seis palabras o más se acepta.
     _, _, e = s.paso(con_mini, est2, "responder", analogia, generar_json=None)
     assert e["rama"] == "analogia_ok"
     # Bancos sin «mini»: la pista y la pregunta de la primera parte.
@@ -306,13 +357,19 @@ def main() -> None:
     # Recorrido completo sin ayuda: construida → comprobada en el caso nuevo.
     est = estado
     est, v, e = s.paso(b, est, "responder", "las novelas, concuerda", generar_json=falso([True, True]))
-    assert e["resultado"] == "construida"
-    est, v, e = s.paso(b, est, "siguiente")
+    assert e["resultado"] == "construida" and v["mensajes"][0]["texto"].startswith(s.FELICIDADES)
+    assert v["acciones"] == ["siguiente", "parecido"]
+    # TASK-67: el caso parecido es opcional. «Siguiente ejercicio» pasa al caso 2.
+    salto, v2, _ = s.paso(b, est, "siguiente")
+    assert salto["caso"] == 1 and v2["fase"] == "principal"
+    est, v, e = s.paso(b, est, "parecido")
     assert v["fase"] == "comprobacion" and v["niveles"] == [1, 2, 3, 4]
     est, v, e = s.paso(b, est, "ayuda")
     assert v["nivel"] == 1
     est, v, e = s.paso(b, est, "responder", "tu silencio, concuerda", generar_json=falso([True, True]))
-    assert e["resultado"] == "comprobada" and "nivel 1" in v["mensajes"][0]["texto"]
+    assert e["resultado"] == "comprobada" and "ayuda 1" in v["mensajes"][0]["texto"] and v["acciones"] == ["siguiente"]
+    quieto, _, e = s.paso(b, est, "parecido")  # desde la comprobación no hay otro parecido
+    assert e["rama"] == "parecido" and quieto["fase"] == "comprobacion" and quieto["caso"] == est["caso"]
     for _ in range(3):
         est, v, e = s.paso(b, est, "siguiente")
         if v["fase"] == "cierre":
@@ -328,7 +385,7 @@ def main() -> None:
 
     # Invariante: en 1.000 recorridos al azar nada revela la idea ni la frase antes del nivel 3.
     rng = random.Random(7)
-    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar", "saltar"]
+    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "parecido", "repasar", "saltar"]
     for _ in range(1000):
         est = s.nuevo_estado()
         for _ in range(rng.randint(1, 25)):
@@ -430,7 +487,7 @@ def diccionario_y_estres() -> None:
         assert e["resultado"] == "construida", (tema, e)
 
     rng = random.Random(4)
-    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar", "saltar"]
+    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "parecido", "repasar", "saltar"]
     textos = ["", "no sé", "mmm", "asdf", "la " * 80, "no entiendo", "sí", "¿?"]
     for tema, banco in bancos:
         est = s.nuevo_estado()

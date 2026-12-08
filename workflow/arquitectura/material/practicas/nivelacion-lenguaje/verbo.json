@@ -33,7 +33,7 @@
             "pregunta": "¿Cómo se calcula la raíz de este verbo?"
           }
         ],
-        "hueco": "El lexema es 'trabaj-' y el morfema es '-ó'; el lexema se obtiene tras ___ la terminación -ar al infinitivo.",
+        "hueco": "Si al infinitivo de la acción le quitas la terminación que indica que es un verbo, la parte invariable que queda es el ___ y la terminación que se añade para conjugarlo es el ___.",
         "errores": [
           {
             "id": "e1",
@@ -57,7 +57,11 @@
         "idea": "El lexema es 'trabaj-' y el morfema es '-ó'; el lexema se obtiene al quitar la terminación '-ar' al infinitivo 'trabajar'.",
         "frase": "Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo.",
         "pagina": 51,
-        "pasaje": "…portamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
+        "pasaje": "…portamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…",
+        "mini": [
+          "Si piensas en la palabra \"cantó\", ¿qué parte de esa palabra se mantiene igual cuando dices \"cantamos\", \"cantas\" o \"cantaron\"?",
+          "En el caso de \"trabajó\", ¿cuál es esa parte fija que contiene el significado básico y cuál es la terminación que cambia según quién realiza la acción?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la forma verbal 'partía', ¿cuál es el lexema, cuál es el morfema y cómo se obtuvo ese lexema?",
@@ -84,7 +88,7 @@
             "pregunta": "¿De qué manera se extrae la raíz en este caso?"
           }
         ],
-        "hueco": "El lexema es 'part-' y el morfema es '-ía'; el lexema se obtiene tras ___ la terminación -ir al infinitivo.",
+        "hueco": "Al retirar la terminación de infinitivo de este verbo, la raíz que contiene el significado básico es el ___ y la desinencia que indica el tiempo es el ___.",
         "errores": [
           {
             "id": "e1",
@@ -107,7 +111,11 @@
         "idea": "El lexema es 'part-' y el morfema es '-ía'; el lexema se obtiene al quitar la terminación '-ir' al infinitivo 'partir'.",
         "frase": "Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo.",
         "pagina": 51,
-        "pasaje": "…portamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
+        "pasaje": "…portamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…",
+        "mini": [
+          "Si piensas en el verbo 'escribir' y le quitas la terminación que comparte con todos los verbos de su grupo, ¿qué base te queda?",
+          "Para la palabra de tu ejercicio, ¿cuál es la parte fija que se repite en 'partieron' o 'partes', y qué fragmento final indica el tiempo en que ocurre?"
+        ]
       }
     },
     {
@@ -146,7 +154,7 @@
             "pregunta": "¿Cómo se divide internamente el participio?"
           }
         ],
-        "hueco": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'has' y el ___ 'trabajado'.",
+        "hueco": "Cuando un verbo se conjuga usando el verbo auxiliar 'haber' acompañado de otra palabra en participio, decimos que tiene una estructura ___.",
         "errores": [
           {
             "id": "e1",
@@ -172,7 +180,11 @@
         "idea": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'has' (morfema) y el participio 'trabajado' (con lexema 'trabaj-' y morfema de participio '-ado').",
         "frase": "trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras:",
         "pagina": 51,
-        "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
+        "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…",
+        "mini": [
+          "Cuando dices \"he comido\" o \"has vivido\", ¿cómo se le llama gramaticalmente a esa segunda palabra que termina en \"-ido\"?",
+          "En la frase \"has trabajado\", ¿qué clase de forma no personal es la palabra \"trabajado\"?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la expresión 'había partido', ¿se trata de una forma simple o compuesta, y cuáles son sus componentes morfológicos?",
@@ -210,7 +222,7 @@
             "pregunta": "¿Cómo se descompone el participio?"
           }
         ],
-        "hueco": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'había' y el ___ 'partido'.",
+        "hueco": "A diferencia de las formas que constan de un solo vocablo, las que se apoyan en un auxiliar como 'había' se clasifican como ___.",
         "errores": [
           {
             "id": "e1",
@@ -237,8 +249,8 @@
         "pagina": 51,
         "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…",
         "mini": [
-          "En la morfología verbal, los tiempos compuestos constan de un auxiliar que aporta los rasgos de tiempo y persona, acompañado de la forma no personal del verbo que aporta el significado léxico.",
-          "Determina la categoría morfológica exacta que adopta el verbo 'partir' cuando se combina con el auxiliar 'había'."
+          "Si alguien dice \"había cantado\", ¿qué nombre recibe la forma verbal \"cantado\" dentro de esa estructura?",
+          "En la expresión \"había partido\", ¿qué término gramatical define el papel de \"partido\" junto al auxiliar?"
         ]
       }
     },
@@ -268,7 +280,7 @@
             "pregunta": "¿Por qué se deben cambiar esas palabras?"
           }
         ],
-        "hueco": "Deben escribirse 'obtuvimos' y 'reharemos', porque las formas originales presentan ___ de conjugación.",
+        "hueco": "Los verbos derivados siguen la conjugación de sus bases ('tener' y 'hacer'); por lo tanto, si decimos 'tuvimos' y 'haremos', las formas correctas con sus prefijos son ___.",
         "errores": [
           {
             "id": "e1",
@@ -296,8 +308,8 @@
         "pagina": 62,
         "pasaje": "IX. Corrija los errores de conjugación verbal en las siguientes oraciones. 1. Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto. 2. Yo atestigúo que él es una persona huraña que siempre se aisla del resto. 3. El agente de viajes dedució que tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cum…",
         "mini": [
-          "Los verbos irregulares y sus derivados suelen presentar alteraciones en su raíz o en sus desinencias que debemos respetar para no cometer faltas de adecuación.",
-          "Analiza qué tipo de desviaciones o fallos normativos se han cometido al intentar conjugar los verbos 'obtener' y 'rehacer' en el enunciado."
+          "Si alguien dice \"yo sabo la respuesta\" en lugar de \"yo sé\", ¿qué tipo de fallo está cometiendo al aplicar las reglas del verbo?",
+          "¿Qué tienen en común los fenómenos que ocurren al decir \"obtenimos\" y \"rehaceremos\" en lugar de las formas adecuadas?"
         ]
       },
       "comprobacion": {
@@ -325,7 +337,7 @@
             "pregunta": "¿Cuál es la razón del cambio?"
           }
         ],
-        "hueco": "Deben escribirse 'satisfizo' y 'entregaste', porque las formas originales son ___ de conjugación.",
+        "hueco": "Como el verbo 'satisfacer' se conjuga exactamente igual que 'hacer' (él hizo), la forma correcta para el primero es ___ y, dado que la segunda persona del pretérito nunca termina en 's', la forma para el segundo es ___.",
         "errores": [
           {
             "id": "e1",
@@ -352,8 +364,8 @@
         "pagina": 62,
         "pasaje": "…tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cumplido los objetivos antes de que se adecue el reglamento. 12. Vacearon su maleta y retuvieron los insumos que le di para que produciera su licor. 13. Si Roberto fuese…",
         "mini": [
-          "Ciertos verbos siguen el modelo de conjugación de sus verbos base (como 'hacer' para 'satisfacer') y la segunda persona del pretérito perfecto simple nunca lleva una 's' final.",
-          "Evalúa qué tipo de anomalías o incorrecciones gramaticales representan las palabras 'satisfació' y 'entregastes' respecto a la norma estándar."
+          "Si un niño dice \"yo poní el juguete ahí\", ¿cómo describirías el tropiezo que ha tenido con la conjugación?",
+          "¿Qué clase de anomalías o desviaciones representan las palabras \"satisfació\" y \"entregastes\" respecto a la norma del idioma?"
         ]
       }
     }
@@ -421,9 +433,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 3,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

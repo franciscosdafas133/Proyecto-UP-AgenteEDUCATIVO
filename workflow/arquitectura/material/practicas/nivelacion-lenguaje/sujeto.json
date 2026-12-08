@@ -30,7 +30,7 @@
             "pregunta": "¿Cuál es la palabra principal o núcleo de ese sujeto?"
           }
         ],
-        "hueco": "El sujeto de la oración es \"buenos amigos\" y su núcleo es el sustantivo \"___\".",
+        "hueco": "Si cambiamos el verbo a singular («me visita»), la parte de la oración que obligatoriamente debe cambiar a singular para mantener la concordancia es ___.",
         "errores": [
           {
             "id": "e1",
@@ -55,8 +55,8 @@
         "pagina": 98,
         "pasaje": "…os litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastante exigente. MD N N Lo ominoso S/P surgía a cada momento en esa vieja casa. MD N N 94…",
         "mini": [
-          "Recuerda que el núcleo del sujeto es la palabra con mayor jerarquía sintáctica dentro de esa frase, la cual suele ser un sustantivo o un pronombre.",
-          "Fíjate en el sujeto \"buenos amigos\" y determina cuál de las dos palabras funciona como el sustantivo principal que concuerda con el verbo."
+          "Si digo \"Ayer me gustaron mucho los chocolates\", ¿qué es lo que me gustó: el ayer o los chocolates?",
+          "En la oración del ejercicio, ¿quiénes realizan la acción de \"visitan\"?"
         ]
       },
       "comprobacion": {
@@ -82,7 +82,7 @@
             "pregunta": "¿Qué tipo de palabra es \"algunos\" en este sujeto?"
           }
         ],
-        "hueco": "El sujeto es \"algunos\" y su núcleo es un ___ en función sustantiva.",
+        "hueco": "Si cambiamos el verbo a la tercera persona del singular («guarda»), la palabra que realiza la acción y que también debe cambiar a singular es ___.",
         "errores": [
           {
             "id": "e1",
@@ -107,8 +107,8 @@
         "pagina": 98,
         "pasaje": "…úcleo indirectamente, con preposición] Núcleo (N) • Sustantivo: Policías S/P capturaron al fugitivo en esa casa abandonada. N N Mañana en la tarde, P/S María José S/P ya me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiá…",
         "mini": [
-          "El núcleo del sujeto no siempre es un sustantivo común; a veces, otras clases de palabras pueden asumir esa misma función sintáctica.",
-          "Observa la palabra \"algunos\" y clasifícala según su categoría gramatical cuando reemplaza a un grupo de personas."
+          "Si digo \"Muchos compramos entradas para el cine\", ¿quiénes realizan la acción de comprar: \"muchos\" o \"las entradas\"?",
+          "En tu ejercicio, ¿quiénes realizan la acción de \"guardamos\"?"
         ]
       }
     },
@@ -146,7 +146,7 @@
             "pregunta": "¿Por qué se clasifica como modificador indirecto?"
           }
         ],
-        "hueco": "El sujeto es \"Negocios sin licencia\" y \"sin licencia\" es un modificador ___ porque modifica al núcleo con una preposición.",
+        "hueco": "Si cambiamos el verbo a singular («recibirá»), todo el grupo de palabras que debe pasar a singular para mantener la concordancia con el verbo es ___.",
         "errores": [
           {
             "id": "e1",
@@ -173,8 +173,8 @@
         "pagina": 99,
         "pasaje": "…nversábamos tranquilamente S/P eran escasos en ese pueblo. N MD N • Aposición:1 ¿Resolvió finalmente P/S don Mario S/P ese problema? [sustantivo] N N MD (Ap.) Ellas, las hermanas de Ricardo, S/P nunca lo dirían. [sintagma sustantivo] N MD (Ap.) N Modificador indirecto (MI) • Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…",
         "mini": [
-          "Los modificadores del sujeto se clasifican según si se unen al núcleo de manera directa o si requieren de un nexo subordinante como una preposición.",
-          "Analiza cómo se conecta la frase \"sin licencia\" con el núcleo \"Negocios\" para determinar qué tipo de modificador es."
+          "Si digo \"café con leche\", ¿qué palabra une \"café\" con \"leche\"? ¿Esa palabra permite que se unan directamente o funciona como un puente?",
+          "En la frase \"Negocios sin licencia\", ¿qué hace la palabra \"sin\" para conectar \"licencia\" con \"Negocios\"?"
         ]
       },
       "comprobacion": {
@@ -207,7 +207,7 @@
             "pregunta": "¿Qué tipo específico de modificador indirecto es?"
           }
         ],
-        "hueco": "La frase \"como estos\" es un modificador indirecto que funciona como ___ comparativa.",
+        "hueco": "Si cambiamos el verbo a singular («aumenta»), todo el bloque de palabras que realiza esa acción y que debe adaptarse en número es ___.",
         "errores": [
           {
             "id": "e1",
@@ -232,8 +232,8 @@
         "pagina": 99,
         "pasaje": "…• Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…",
         "mini": [
-          "Dentro de los modificadores indirectos, existen estructuras que establecen una relación de semejanza utilizando nexos como \"como\".",
-          "Identifica el nombre técnico que recibe la estructura que introduce una comparación dentro del sujeto."
+          "Si digo \"un auto como el tuyo\", ¿qué palabra introduce la comparación con tu auto? ¿Es esa palabra un adjetivo?",
+          "En la frase \"como estos\", ¿qué tipo de relación establece la palabra \"como\" respecto a \"Casas y edificios\"?"
         ]
       }
     },
@@ -263,7 +263,7 @@
             "pregunta": "¿Qué estructura o tipo de palabra es el núcleo \"partir\"?"
           }
         ],
-        "hueco": "El sujeto es \"partir tan temprano hacia la playa\" y su núcleo es un ___ infinitivo.",
+        "hueco": "Si reemplazamos la acción por el pronombre «eso» («Me parecía innecesario eso») y lo pluralizamos a «esas cosas», el verbo cambia a «parecían»; esto demuestra que el sujeto es ___.",
         "errores": [
           {
             "id": "e1",
@@ -287,7 +287,11 @@
         "idea": "El sujeto es \"partir tan temprano hacia la playa\" y su núcleo es un sintagma infinitivo.",
         "frase": "Me parecía innecesario P/S partir tan temprano hacia la playa.",
         "pagina": 98,
-        "pasaje": "…esa casa abandonada. N N Mañana en la tarde, P/S María José S/P ya me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastan…"
+        "pasaje": "…esa casa abandonada. N N Mañana en la tarde, P/S María José S/P ya me habrá contado su versión. N N • Pronombre en función sustantiva: ¿Tú S/P habías visto esas extrañas luces en Chilca antes? N N Por precaución, P/S algunos S/P guardamos nuestras pertenencias bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastan…",
+        "mini": [
+          "Si digo \"Me duele la cabeza\", ¿qué es lo que realiza la acción de doler: el \"me\" o \"la cabeza\"?",
+          "En la oración del ejercicio, ¿qué es lo que \"parecía innecesario\"?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración \"Ojalá no le haya importado al profesor que faltáramos a la clase de ayer\", ¿cuál es el sujeto y qué estructura tiene?",
@@ -313,7 +317,7 @@
             "pregunta": "¿Qué estructura gramatical tiene este sujeto que empieza con \"que\"?"
           }
         ],
-        "hueco": "El sujeto es \"que faltáramos a la clase de ayer\" y es una ___ subordinada sustantiva.",
+        "hueco": "Al probar la sustitución por «eso» («no le haya importado eso») y cambiarlo a plural («esas cosas»), el verbo cambia a «hayan importado»; por lo tanto, el sujeto es ___.",
         "errores": [
           {
             "id": "e1",
@@ -339,8 +343,8 @@
         "pagina": 98,
         "pasaje": "…as bajo llave. N N • Sintagma infinitivo: Me parecía innecesario P/S partir tan temprano hacia la playa. N N El tomar dos litros de agua al día S/P contribuye a una vida saludable. N N • Proposición subordinada sustantiva: Quien resolviere esta ecuación S/P recibirá un punto extra en el examen. N N Ojalá no le haya importado al profesor P/S que faltáramos a la clase de ayer. N N Modificador directo (MD) • Adjetivo: Siempre me visitan P/S buenos amigos S/P los fines de semana. N MD N Atleta peruano S/P venció a rivales europeos y asiáticos en las Olimpíadas. N MD N • Artículo: Según muchos, P/S la Universidad del Pacífico S/P es bastante exigente. MD N N Lo ominoso S/P surgía a cada momento en esa vieja casa. MD N N 94…",
         "mini": [
-          "Cuando el sujeto es una estructura que contiene su propio verbo conjugado y está introducida por un nexo como \"que\", se trata de una oración compleja.",
-          "Identifica el término gramatical para referirse a este tipo de estructura o cláusula que depende de un verbo principal."
+          "Si digo \"A mi hermano le molesta que grites\", ¿qué es lo que causa la molestia: \"A mi hermano\" o \"que grites\"?",
+          "En la oración del ejercicio, ¿qué es lo que \"no ha importado\"?"
         ]
       }
     }
@@ -419,9 +423,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 5,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

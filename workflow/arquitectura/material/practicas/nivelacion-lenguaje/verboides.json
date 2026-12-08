@@ -37,7 +37,7 @@
             "pregunta": "¿Qué tipo de relación temporal incorrecta tiene la acción de morir respecto a nacer en esta oración?"
           }
         ],
-        "hueco": "Debe escribirse «Miguel de Unamuno nació en Bilbao y murió en Salamanca» porque los gerundios no pueden expresar una acción ___ a la del verbo principal.",
+        "hueco": "Dado que la muerte es un hecho posterior al nacimiento y el gerundio no debe indicar posterioridad, debemos unir ambas acciones cronológicas mediante una conjunción copulativa: «Miguel de Unamuno nació en Bilbao ___».",
         "errores": [
           {
             "id": "e1",
@@ -63,8 +63,8 @@
         "pagina": 65,
         "pasaje": "…gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndos…",
         "mini": [
-          "Recuerda que el gerundio tiene restricciones temporales muy claras respecto al verbo principal de la oración.",
-          "Analiza la relación temporal entre el nacimiento de Unamuno y su fallecimiento para determinar qué tipo de relación cronológica no está permitida para este verboide."
+          "Si dices «tropecé en la calle, cayéndome al suelo», ¿ocurrieron las dos cosas al mismo tiempo o una después de la otra?",
+          "En la frase sobre Unamuno, ¿ocurrió el nacimiento antes, al mismo tiempo o después del fallecimiento? ¿Cómo conectarías cronológicamente ambos hechos?"
         ]
       },
       "comprobacion": {
@@ -96,7 +96,7 @@
             "pregunta": "¿Por qué es incorrecto usar el gerundio si esa acción ocurre después de llegar?"
           }
         ],
-        "hueco": "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio» porque el gerundio no puede expresar una acción ___ a la del verbo principal.",
+        "hueco": "Como la acción de trasladarse ocurre después de la de llegar, no podemos usar el gerundio; en su lugar, debemos conectar ambas acciones usando la conjunción copulativa «___».",
         "errores": [
           {
             "id": "e1",
@@ -121,7 +121,11 @@
         "idea": "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio» porque el gerundio no puede expresar una acción posterior a la del verbo principal.",
         "frase": "Los gerundios no pueden expresar una acción posterior a la del verbo principal:",
         "pagina": 65,
-        "pasaje": "…gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndos…"
+        "pasaje": "…gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndos…",
+        "mini": [
+          "Si alguien dice \"Entré a la tienda, comprando un pastel\", ¿puedes comprar el pastel antes de entrar? ¿Suena natural usar el gerundio para la acción que va después?",
+          "En el caso de los jugadores, ¿qué acción se realiza primero, llegar al aeropuerto o trasladarse al estadio? ¿Qué tipo de relación temporal se está intentando establecer con el gerundio?"
+        ]
       }
     },
     {
@@ -154,7 +158,7 @@
             "pregunta": "¿Qué función gramatical no pueden cumplir los gerundios respecto a un sustantivo como «cofre»?"
           }
         ],
-        "hueco": "Debe escribirse «Ana ha encontrado un cofre que contiene antiguas fotografías» porque es incorrecto emplear los gerundios como ___.",
+        "hueco": "Como el gerundio no puede funcionar como un adjetivo que describe directamente a un objeto («cofre»), debemos reemplazarlo por una oración de relativo: «Ana ha encontrado un cofre ___».",
         "errores": [
           {
             "id": "e1",
@@ -181,8 +185,8 @@
         "pagina": 65,
         "pasaje": "III. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Ob…",
         "mini": [
-          "Ten en cuenta que los gerundios tienen una función principalmente adverbial o verbal, no nominal.",
-          "Fíjate a qué palabra se refiere directamente el término «conteniendo» y qué categoría gramatical tiene esa palabra en la oración."
+          "Si dices «compré una caja conteniendo juguetes», ¿qué palabra usarías en lugar de «conteniendo» para describir la caja de forma más natural?",
+          "En la frase del ejercicio, ¿qué palabra o conector necesitas usar para describir las características del cofre en lugar de usar el gerundio?"
         ]
       },
       "comprobacion": {
@@ -214,7 +218,7 @@
             "pregunta": "¿Por qué no se puede usar el gerundio directamente al lado del sustantivo «decreto»?"
           }
         ],
-        "hueco": "Debe escribirse «Se acaba de publicar un decreto que modifica la tarifa del transporte público» porque es incorrecto usar el gerundio como ___ para modificar un sustantivo.",
+        "hueco": "Para evitar el uso del gerundio como adjetivo que califica a un sustantivo, debemos reemplazarlo por una oración de relativo introducida por el pronombre «___».",
         "errores": [
           {
             "id": "e1",
@@ -242,8 +246,8 @@
         "pagina": 65,
         "pasaje": "III. NORMATIVA DEL GERUNDIO a) Los gerundios modifican verbos. Es incorrecto emplearlos como adjetivos (es decir, como modificadores de sustantivos): Ana ha encontrado un cofre conteniendo antiguas fotografías. ✗ Ana ha encontrado un cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Ob…",
         "mini": [
-          "Por regla general, el gerundio no debe cumplir la función de calificar o especificar a un sustantivo como si fuera otra clase de palabra.",
-          "Identifica la relación entre «decreto» y «modificando» para ver si el gerundio está actuando incorrectamente como un modificador directo del nombre."
+          "Si lees \"Aprobamos una ley prohibiendo el plástico\", ¿cómo suena más natural describir esa ley? ¿Qué clase de palabra usamos habitualmente para calificar o detallar las características de un objeto?",
+          "En la frase sobre el decreto, ¿qué palabra es \"decreto\" y qué función realiza \"modificando\" al unirse directamente a ella?"
         ]
       }
     },
@@ -275,7 +279,7 @@
             "pregunta": "¿Qué relación temporal tiene la evaluación del currículo respecto a la contratación?"
           }
         ],
-        "hueco": "Es correcto porque los gerundios pueden expresar una acción ___ a la del verbo principal.",
+        "hueco": "Si comparamos el momento en que la empresa contrata con el momento en que evalúa el currículo, notamos que la evaluación ocurre ___ de la contratación, lo cual valida este uso del gerundio.",
         "errores": [
           {
             "id": "e1",
@@ -302,8 +306,8 @@
         "pagina": 65,
         "pasaje": "…horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndose en el concurso. ✓ * Se debe evitar el uso incorrecto del gerundio siendo en función adjetiva: Hay varios obstáculos, siendo el peor la falta de fondos. ✗ Hay varios obstáculos, de los cuales es el peor la falta de fondos. ✓ 61…",
         "mini": [
-          "Para que un gerundio sea correcto, la acción que describe debe ocurrir antes o al mismo tiempo que la acción del verbo principal.",
-          "Compara el momento en que se evalúa el currículo con el momento en que se realiza la contratación."
+          "Si dices «Habiendo terminado la tarea, salí a jugar», ¿qué pasó primero: terminar la tarea o salir a jugar?",
+          "En la frase del ejercicio, ¿qué ocurrió antes: la evaluación del currículo o la contratación?"
         ]
       },
       "comprobacion": {
@@ -332,7 +336,7 @@
             "pregunta": "¿Qué relación temporal tiene escuchar música con manejar el vehículo?"
           }
         ],
-        "hueco": "Es correcto porque los gerundios pueden expresar una acción ___ a la del verbo principal.",
+        "hueco": "Si la acción de escuchar ocurre al mismo tiempo que la de manejar, el uso de este gerundio es ___.",
         "errores": [
           {
             "id": "e1",
@@ -357,8 +361,8 @@
         "pagina": 65,
         "pasaje": "…n cofre que contiene antiguas fotografías. ✓ Ana ha encontrado un cofre con antiguas fotografías. ✓ b) Los gerundios no pueden expresar una acción posterior a la del verbo principal: Tomó el vuelo, llegando a Ámsterdam doce horas después. ✗ Tomó el vuelo y llegó a Ámsterdam doce horas después. ✓ c) Los gerundios sí pueden expresar una acción simultánea a la del verbo principal: Montando bicicleta, Luis Miguel se ejercita. ✓ Su amiga lo recibió en la puerta sonriéndole. ✓ Manejaba escuchando música a todo volumen. ✓ d) Los gerundios también pueden expresar una acción anterior a la del verbo principal: Habiendo evaluado mi currículo, la empresa me contrató. ✓ Obtuvo el primer premio inscribiéndose en el concurso. ✓ * Se debe evitar el uso incorrecto del gerundio siendo en función adjetiva: Hay varios obstáculos, siendo el peor la falta de fondos. ✗ Hay varios obstáculos, de los cuales es e…",
         "mini": [
-          "El gerundio es plenamente válido cuando describe una acción que se desarrolla en coincidencia temporal con el verbo principal.",
-          "Evalúa si las acciones de manejar y escuchar música se realizan de manera concurrente en el tiempo."
+          "Si dices \"Camino cantando mi canción favorita\", ¿puedes hacer ambas cosas a la vez? ¿Cómo se relacionan en el tiempo estas dos acciones?",
+          "En la frase del conductor, ¿en qué momento se realiza la acción de escuchar música respecto a la acción de manejar? ¿Qué tipo de coincidencia temporal se produce aquí?"
         ]
       }
     }
@@ -426,9 +430,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 5,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }

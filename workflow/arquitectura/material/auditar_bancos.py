@@ -39,7 +39,7 @@ def auditar(banco: dict, fuentes: list[dict]) -> list[str]:
             violaciones.append(f"{donde}: falta el ítem")
             continue
         try:
-            motivos = socratico.problemas_item(item)
+            motivos = socratico.problemas_item(item, con_pistas=donde != "cierre")
         except (KeyError, TypeError) as exc:
             violaciones.append(f"{donde}: ítem incompleto ({exc})")
             continue

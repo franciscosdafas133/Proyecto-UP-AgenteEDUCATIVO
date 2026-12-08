@@ -42,7 +42,7 @@
             "pregunta": "¿Cuál es la regla de acentuación para este tipo de palabras?"
           }
         ],
-        "hueco": "Debe escribirse «carácter» con tilde porque es una palabra ___ que termina en una consonante distinta de -n o -s.",
+        "hueco": "Dado que la sílaba tónica es la penúltima y la palabra termina en 'r', se clasifica como llana y debe llevar tilde, por lo que se escribe ___.",
         "errores": [
           {
             "id": "e1",
@@ -68,8 +68,8 @@
         "pagina": 12,
         "pasaje": "…ÓN EJEMPLOS Agudas palabras cuya última sílaba es acentuada Llevan tilde cuando terminan en vocal, o cuando terminan en las consonantes -n o -s (excepto cuando -s está precedida de otra consonante). colibrí reloj balón además feliz tictacs Graves / Llanas palabras cuya penúltima sílaba es acentuada Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación). césped canon González Gonzales bíceps vóley Esdrújulas palabras cuya antepenúltima sílaba es acentuada Siempre llevan tilde. esdrújula hábitat díselo Sobresdrújulas palabras cuya sílaba acentuada es anterior a la antepenúltima Siempre llevan tilde. cómetelas devuélvemelo Monosílabos palabras de una sola sílaba No llevan tilde, salvo en los casos de tilde diacrítica. fe vi mas / más tu / tú II. DIPTONGOS, HIA…",
         "mini": [
-          "Recuerda que las palabras se clasifican según la posición de su sílaba tónica y que esto determina qué regla de acentuación se les aplica.",
-          "Identifica cuál es la sílaba que suena con más fuerza en la palabra «caracter» para saber a qué grupo pertenece."
+          "Si pronuncias la palabra \"árbol\", ¿en qué sílaba recae la fuerza de voz? ¿Qué tipo de palabra es según la posición de su acento?",
+          "Al pronunciar \"caracter\", ¿dónde pones el golpe de voz? ¿En qué letra termina esta palabra y qué regla de acentuación se aplica en este caso?"
         ]
       },
       "comprobacion": {
@@ -94,7 +94,7 @@
             "pregunta": "¿Qué tipo de palabra es y en qué letra termina?"
           }
         ],
-        "hueco": "Debe escribirse «difícil» con tilde porque es una palabra ___ que termina en la consonante -l.",
+        "hueco": "Si comparas esta palabra con «fácil», notas que ambas tienen la sílaba tónica en la penúltima posición y terminan en la consonante -l, por lo tanto, debe escribirse ___.",
         "errores": [
           {
             "id": "e1",
@@ -119,8 +119,8 @@
         "pagina": 12,
         "pasaje": "…ÓN EJEMPLOS Agudas palabras cuya última sílaba es acentuada Llevan tilde cuando terminan en vocal, o cuando terminan en las consonantes -n o -s (excepto cuando -s está precedida de otra consonante). colibrí reloj balón además feliz tictacs Graves / Llanas palabras cuya penúltima sílaba es acentuada Llevan tilde cuando terminan en consonante (excepto -n y -s), cuando terminan en -s precedida de otra consonante, o cuando terminan en -y (considerada consonante a efectos de acentuación). césped canon González Gonzales bíceps vóley Esdrújulas palabras cuya antepenúltima sílaba es acentuada Siempre llevan tilde. esdrújula hábitat díselo Sobresdrújulas palabras cuya sílaba acentuada es anterior a la antepenúltima Siempre llevan tilde. cómetelas devuélvemelo Monosílabos palabras de una sola sílaba No llevan tilde, salvo en los casos de tilde diacrítica. fe vi mas / más tu / tú II. DIPTONGOS, HIA…",
         "mini": [
-          "Las palabras que llevan la fuerza de voz en la penúltima sílaba se rigen por una regla específica dependiendo de su letra final.",
-          "Pronuncia «dificil» en voz alta y determina en qué posición se encuentra su sílaba tónica."
+          "Cuando dices \"un examen fácil\", ¿por qué lleva tilde la palabra \"fácil\"? ¿Qué tienen en común su terminación y la posición de su acento?",
+          "En la palabra \"dificil\", ¿cuál es la sílaba que suena con más fuerza? ¿Qué letra tiene al final y qué regla de acentuación le corresponde?"
         ]
       }
     },
@@ -162,7 +162,7 @@
             "pregunta": "¿Dónde se coloca la tilde en este tipo de hiato y qué pasa con las reglas generales?"
           }
         ],
-        "hueco": "Debe escribirse «maíz» con tilde porque presenta un ___ acentual con la vocal cerrada tónica.",
+        "hueco": "Cuando pronuncias esta palabra, la fuerza de voz recae sobre la vocal cerrada \"i\" que está junto a la \"a\", por lo que se rompe el diptongo y se debe escribir ___.",
         "errores": [
           {
             "id": "e1",
@@ -186,7 +186,11 @@
         "idea": "Debe escribirse «maíz» con tilde porque presenta un hiato acentual con la vocal cerrada tónica, por lo que siempre lleva tilde sobre dicha vocal sin seguir las reglas generales.",
         "frase": "Siempre lleva tilde sobre la vocal cerrada tónica.",
         "pagina": 13,
-        "pasaje": "…r chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los elementos del término compuesto se escriben juntos, s…"
+        "pasaje": "…r chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los elementos del término compuesto se escriben juntos, s…",
+        "mini": [
+          "Cuando pronuncias la palabra «baúl», ¿notas cómo la fuerza de voz separa las vocales en dos sílabas distintas aunque una sea débil?",
+          "Al pronunciar «maiz», ¿en cuál de las dos vocales recae la fuerza de voz y qué efecto produce esto en la separación de sus sílabas?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la lista de palabras, ¿cómo debe escribirse «reune» y por qué?",
@@ -213,7 +217,7 @@
             "pregunta": "¿Qué fenómeno vocálico ocurre entre la e y la u?"
           }
         ],
-        "hueco": "Debe escribirse «reúne» con tilde porque tiene un ___ acentual.",
+        "hueco": "Al pronunciar la palabra, la fuerza de voz recae en la vocal cerrada \"u\" que está al lado de la vocal abierta \"e\", lo que genera un hiato acentual; por esta razón, debe escribirse ___.",
         "errores": [
           {
             "id": "e1",
@@ -238,7 +242,11 @@
         "idea": "Debe escribirse «reúne» con tilde porque tiene un hiato acentual y la vocal cerrada tónica siempre lleva tilde.",
         "frase": "Siempre lleva tilde sobre la vocal cerrada tónica.",
         "pagina": 13,
-        "pasaje": "…r chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los elementos del término compuesto se escriben juntos, s…"
+        "pasaje": "…r chiita zoólogo galaadita dos vocales abiertas distintas Sigue las reglas generales de acentuación. teatro océano anchoa coágulo cutáneo león leona vocal cerrada tónica + vocal abierta átona / vocal abierta átona + vocal cerrada tónica (hiato acentual) No sigue las reglas generales de acentuación. Siempre lleva tilde sobre la vocal cerrada tónica. armonía grúa raíz egoísmo transeúnte dúo Triptongos secuencia de tres vocales en una misma sílaba vocal cerrada átona + vocal abierta tónica + vocal cerrada átona Sigue las reglas generales de acentuación. opioide guau denunciéis huaico averiguáis decíais [hiato + dipt.] III. PALABRAS COMPUESTAS CASO ACENTUACIÓN EJEMPLOS Elementos separados Si los elementos del término compuesto se escriben separados, se tildan como palabras independientes. vigésimo séptimo así mismo Elementos juntos Si los elementos del término compuesto se escriben juntos, s…",
+        "mini": [
+          "En la palabra \"baúl\", ¿por qué se coloca una tilde sobre la 'u' a pesar de que termina en 'l'? ¿Qué pasa con la separación de sus vocales al pronunciarla?",
+          "Al decir \"reune\", ¿cómo se agrupan o se separan las vocales 'e' y 'u'? ¿Cuál de las dos vocales estás pronunciando con mayor intensidad?"
+        ]
       }
     },
     {
@@ -276,7 +284,7 @@
             "pregunta": "¿Qué función cumple «mi» al acompañar a «dinero»?"
           }
         ],
-        "hueco": "Debe escribirse «dé» con tilde porque es el verbo dar, y «mi» sin tilde porque funciona como ___.",
+        "hueco": "Para diferenciar palabras idénticas, usamos la tilde diacrítica: cuando la primera palabra equivale a una forma del verbo «dar» y la segunda es un posesivo que acompaña al sustantivo «dinero», debe escribirse ___.",
         "errores": [
           {
             "id": "e1",
@@ -301,7 +309,11 @@
         "idea": "Debe escribirse «dé» con tilde porque es el verbo dar, y «mi» sin tilde porque funciona como adjetivo posesivo.",
         "frase": "dé verbo dar",
         "pagina": 14,
-        "pasaje": "…abajas. mi posesivo mi trabajo mi sustantivo nota musical acorde de mi mayor mí pronombre personal Trabaja para mí.1 té sustantivo infusión beber té te pronombre personal Juan te vio. se pronombre personal Se ha caído. sé verbos saber y ser Solo yo lo sé. Sé más astuto. de preposición libro de Juan dé verbo dar Ojalá le dé el libro. si conjunciones Lo hará si se lo pido. Le preguntó si lo haría. Está más feliz que si hubiera ido. si sustantivo nota musical concierto en si bemol sí adverbio de afirmación Sí lo hará. sí sustantivo consentimiento, aprobación, permiso Ya tengo el sí de mi jefe. sí pronombre personal para sí mismo más adverbio/adjetivo de cantidad asunto más grave más personas que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el…"
+        "pasaje": "…abajas. mi posesivo mi trabajo mi sustantivo nota musical acorde de mi mayor mí pronombre personal Trabaja para mí.1 té sustantivo infusión beber té te pronombre personal Juan te vio. se pronombre personal Se ha caído. sé verbos saber y ser Solo yo lo sé. Sé más astuto. de preposición libro de Juan dé verbo dar Ojalá le dé el libro. si conjunciones Lo hará si se lo pido. Le preguntó si lo haría. Está más feliz que si hubiera ido. si sustantivo nota musical concierto en si bemol sí adverbio de afirmación Sí lo hará. sí sustantivo consentimiento, aprobación, permiso Ya tengo el sí de mi jefe. sí pronombre personal para sí mismo más adverbio/adjetivo de cantidad asunto más grave más personas que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el…",
+        "mini": [
+          "Si comparas \"este es mi libro\" con \"esto es para mí\", ¿qué diferencia de significado y de función notas entre ambos \"mi\"?",
+          "En la frase del ejercicio, ¿qué función cumple la palabra \"mi\" al estar justo antes de \"dinero\"? ¿Necesita distinguirse de otra palabra idéntica?"
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración «Esa taza de te es para ti, y esta es para mi», ¿cómo deben escribirse las palabras «te», «ti» y «mi» y por qué?",
@@ -328,7 +340,7 @@
             "pregunta": "¿Qué funciones gramaticales justifican la acentuación de cada una?"
           }
         ],
-        "hueco": "Debe escribirse «té» con tilde por ser el sustantivo, «ti» sin tilde porque el pronombre ___ no lleva tilde diacrítica, y «mí» con tilde por ser pronombre.",
+        "hueco": "Como la bebida se distingue del pronombre con tilde, el pronombre de segunda persona nunca la lleva, y el pronombre personal de primera persona sí la requiere, las formas correctas son ___.",
         "errores": [
           {
             "id": "e1",
@@ -355,8 +367,8 @@
         "pagina": 14,
         "pasaje": "…que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el joven que vino que conjunciones Me dijo que no vendría. peor que antes Estuvo grita que grita. 1 El pronombre personal ti no lleva tilde diacrítica. 10…",
         "mini": [
-          "Existen monosílabos que nunca llevan tilde porque no tienen un par idéntico con el cual confundirse en la lengua escrita.",
-          "Compara la función de «ti» con la de «mi» en la oración para ver cuál de ellos requiere diferenciarse de un posesivo."
+          "Si comparas el pronombre \"mí\" con el pronombre \"ti\", ¿existe alguna otra palabra \"ti\" en español que signifique algo distinto y con la que se pueda confundir?",
+          "¿Por qué crees que el pronombre \"mí\" necesita tilde para diferenciarse de su posesivo, mientras que para \"ti\" no existe esa duplicidad de funciones?"
         ]
       }
     }
@@ -422,9 +434,10 @@
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "revisadas": false,
-    "con_mini": 3,
-    "items": 6
+    "con_mini": 6,
+    "items": 6,
+    "revisor": "pulir_pistas.py"
   }
 }
