@@ -214,6 +214,29 @@ def es_seguimiento(texto: str) -> bool:
 
 FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
 
+# Pidió la RAE pero no llegó ficha (no se halló la palabra o la RAE no respondió). Sin esto el modelo
+# contestaba de memoria con «Según la RAE…» (prueba con la docente, TASK-65).
+AVISO_SIN_RAE = (
+    "En este turno no hubo consulta a la RAE. No atribuyas nada a la RAE ni a su diccionario: "
+    "dile que no pudiste consultarla y pídele la palabra exacta que quiere buscar."
+)
+FRASE_SIN_RAE = (
+    "No pude consultar la RAE en este turno. Escríbeme la palabra exacta que quieres buscar, "
+    "por ejemplo: «¿Qué significa reservar según la RAE?»."
+)
+_ATRIBUYE_RAE = re.compile(
+    r"\b(?:seg[uú]n|de acuerdo con|para)\s+(?:la\s+)?(?:rae|real academia)\b"
+    r"|\b(?:rae|real academia(?:\s+espa[nñ]ola)?)\s*(?:\(rae\)\s*)?,?\s*"
+    r"(?:dice|define|se[nñ]ala|indica|establece|recoge|registra|acepta|considera)\b"
+    r"|\bdiccionario de la (?:rae|real academia|lengua espa[nñ]ola)\b",
+    re.I,
+)
+
+
+def atribuye_rae(texto: str) -> bool:
+    """«Según la RAE…», «la RAE define…»: el texto dice que algo sale de la RAE."""
+    return bool(_ATRIBUYE_RAE.search(texto or ""))
+
 
 def ancla_del_hilo(usuarios: list[str]) -> str:
     actual = usuarios[-1]
@@ -898,6 +921,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
             extra += "\n" + revision_manual.AVISO_ARGUMENTATIVO + " No inventes una definición."
         if aviso:
             extra = (extra + "\n" + aviso).strip()
+        if politica == "citar_rae" and not rae:
+            extra += "\n" + AVISO_SIN_RAE
         nota = nota_de_revision(rev, mensajes_usuario(messages), politica)
         if nota:
             extra = f"{extra}\n\n{nota}"
@@ -942,6 +967,9 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if politica == "rechazar":
         return FRASE_RECHAZO, "Fuente: ninguna."
     cuerpo = cuerpo_seguro(crudo, usados, politica)
+    # Sin ficha de la RAE ni pasajes, «según la RAE» solo puede venir de la memoria del modelo.
+    if politica == "citar_rae" and not rae and not usados and atribuye_rae(cuerpo):
+        return FRASE_SIN_RAE, "Fuente: ninguna."
     if politica == "pista":
         ultimo = str(prep.get("ultimo") or "").strip()
         usuarios = [str(t).strip() for t in (prep.get("usuarios") or []) if str(t).strip()]
