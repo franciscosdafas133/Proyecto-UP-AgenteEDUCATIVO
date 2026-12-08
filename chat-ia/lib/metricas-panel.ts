@@ -28,7 +28,7 @@ export function anuncioLectura(que: string, filas: number, completo: boolean, di
 
 export function notaDemo(conDemo: boolean, aplicado: boolean, dias: number, que: string): string {
   if (conDemo && !aplicado) {
-    return `${que}: últimos ${dias} días, sin cuentas de prueba. El interruptor de demo está activo, pero esta lectura aún no puede incluirlas.`;
+    return `${que}: últimos ${dias} días, sin cuentas de prueba. Esta lectura aún no puede incluir las cuentas demo.`;
   }
   return `${que}: últimos ${dias} días, ${conDemo ? "con" : "sin"} cuentas demo.`;
 }
