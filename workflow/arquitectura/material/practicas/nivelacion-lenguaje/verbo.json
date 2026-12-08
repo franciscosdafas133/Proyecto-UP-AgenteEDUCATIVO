@@ -235,7 +235,11 @@
         "idea": "Es una forma compuesta que consta de dos palabras: el verbo auxiliar 'había' (morfema) y el participio 'partido' (con lexema 'part-' y morfema de participio '-ido').",
         "frase": "trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras:",
         "pagina": 51,
-        "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…"
+        "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…",
+        "mini": [
+          "En la morfología verbal, los tiempos compuestos constan de un auxiliar que aporta los rasgos de tiempo y persona, acompañado de la forma no personal del verbo que aporta el significado léxico.",
+          "Determina la categoría morfológica exacta que adopta el verbo 'partir' cuando se combina con el auxiliar 'había'."
+        ]
       }
     },
     {
@@ -290,7 +294,11 @@
         "idea": "Deben escribirse 'obtuvimos' y 'reharemos', porque 'obtenimos' y 'rehaceremos' son conjugaciones incorrectas de los verbos obtener y rehacer.",
         "frase": "Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto.",
         "pagina": 62,
-        "pasaje": "IX. Corrija los errores de conjugación verbal en las siguientes oraciones. 1. Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto. 2. Yo atestigúo que él es una persona huraña que siempre se aisla del resto. 3. El agente de viajes dedució que tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cum…"
+        "pasaje": "IX. Corrija los errores de conjugación verbal en las siguientes oraciones. 1. Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto. 2. Yo atestigúo que él es una persona huraña que siempre se aisla del resto. 3. El agente de viajes dedució que tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cum…",
+        "mini": [
+          "Los verbos irregulares y sus derivados suelen presentar alteraciones en su raíz o en sus desinencias que debemos respetar para no cometer faltas de adecuación.",
+          "Analiza qué tipo de desviaciones o fallos normativos se han cometido al intentar conjugar los verbos 'obtener' y 'rehacer' en el enunciado."
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración 'Al camarero no le satisfació en absoluto la mezquina propina que le entregastes', corrija las formas verbales incorrectas y explique por qué.",
@@ -342,7 +350,11 @@
         "idea": "Deben escribirse 'satisfizo' y 'entregaste', porque 'satisfació' y 'entregastes' son conjugaciones incorrectas.",
         "frase": "Al camarero no le satisfació en absoluto la mezquina propina que le entregastes.",
         "pagina": 62,
-        "pasaje": "…tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cumplido los objetivos antes de que se adecue el reglamento. 12. Vacearon su maleta y retuvieron los insumos que le di para que produciera su licor. 13. Si Roberto fuese…"
+        "pasaje": "…tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cumplido los objetivos antes de que se adecue el reglamento. 12. Vacearon su maleta y retuvieron los insumos que le di para que produciera su licor. 13. Si Roberto fuese…",
+        "mini": [
+          "Ciertos verbos siguen el modelo de conjugación de sus verbos base (como 'hacer' para 'satisfacer') y la segunda persona del pretérito perfecto simple nunca lleva una 's' final.",
+          "Evalúa qué tipo de anomalías o incorrecciones gramaticales representan las palabras 'satisfació' y 'entregastes' respecto a la norma estándar."
+        ]
       }
     }
   ],
@@ -407,5 +419,11 @@
     "estado": "borrador",
     "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
+  },
+  "mini": {
+    "fecha": "2026-12-07",
+    "revisadas": false,
+    "con_mini": 3,
+    "items": 6
   }
 }

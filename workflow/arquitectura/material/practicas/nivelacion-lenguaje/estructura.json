@@ -63,7 +63,11 @@
         "idea": "Debe escribirse 'El estudio del universo es crucial por dos razones principales. En primer lugar...'. Las oraciones de un párrafo se separan mediante punto y seguido, no por comas.",
         "frase": "Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido.",
         "pagina": 5,
-        "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…"
+        "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…",
+        "mini": [
+          "Recuerda que cada oración independiente dentro de un párrafo debe delimitarse con el signo de puntuación adecuado para marcar el fin de una idea completa.",
+          "Observa la relación entre 'dos razones principales' y 'en primer lugar', y piensa qué signo gráfico es el único que puede separar estas dos ideas autónomas."
+        ]
       },
       "comprobacion": {
         "pregunta": "En el siguiente fragmento, las ideas se han separado con una coma: 'La sombra de la Tierra sobre la Luna era siempre redonda, si la Tierra hubiera sido un disco plano, su sombra habría sido alargada'. ¿Cómo debe escribirse correctamente esta secuencia y por qué?",
@@ -120,7 +124,11 @@
         "idea": "Debe escribirse 'La sombra de la Tierra sobre la Luna era siempre redonda. Si la Tierra hubiera sido un disco plano...'. Las oraciones de un párrafo se separan mediante punto y seguido.",
         "frase": "Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido.",
         "pagina": 5,
-        "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…"
+        "pasaje": "…de un texto en párrafos responde a la unidad temática. Cada párrafo suele desarrollar un solo tema. En ese sentido, se deben evitar las digresiones: rupturas del hilo del discurso por la introducción de ideas sin relación con el tema desarrollado. Los párrafos están compuestos de varias oraciones. Las oraciones no se separan por comas ni por punto y coma, sino mediante punto y seguido. II. ORACIÓN La oración es una unidad lingüística con sentido y con autonomía sintáctica. Por un lado, tiene sentido porque expresa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no…",
+        "mini": [
+          "Ten en cuenta que la coma no tiene la fuerza sintáctica suficiente para separar dos enunciados que poseen autonomía completa.",
+          "Fíjate en el punto donde termina la primera afirmación sobre la sombra redonda y comienza la hipótesis sobre el disco plano."
+        ]
       }
     },
     {
@@ -224,7 +232,11 @@
         "idea": "No constituye una oración completa porque no presenta ningún verbo conjugado, por lo que no expresa una idea completa ni tiene autonomía sintáctica.",
         "frase": "Las oraciones simples presentan un solo verbo conjugado.",
         "pagina": 5,
-        "pasaje": "…resa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no subordinado. Expresan una idea completa y coherente. Oración compuesta Las oraciones compuestas presentan más de un verbo conjugado. Relacionan dos o más ideas de manera completa y coherente. Para que la relación lógica de las ideas sea comprensible, se recomienda emplear pocos verbos en la oración. Pueden ser compuestas por coordinación o subordinación. Coordinación Las oraciones compuestas por coordinación coordinan dos o más verbos principales (de la misma jerarquía sintáctica). La coordinación se produce m…"
+        "pasaje": "…resa una idea completa y coherente. Por otro lado, es sintácticamente autónoma porque no forma parte de una oración mayor, y está delimitada por el empleo de una mayúscula inicial y de un punto. Según la cantidad de verbos que contengan, las oraciones pueden ser simples o compuestas. Oración simple Las oraciones simples presentan un solo verbo conjugado. Este debe ser principal, no subordinado. Expresan una idea completa y coherente. Oración compuesta Las oraciones compuestas presentan más de un verbo conjugado. Relacionan dos o más ideas de manera completa y coherente. Para que la relación lógica de las ideas sea comprensible, se recomienda emplear pocos verbos en la oración. Pueden ser compuestas por coordinación o subordinación. Coordinación Las oraciones compuestas por coordinación coordinan dos o más verbos principales (de la misma jerarquía sintáctica). La coordinación se produce m…",
+        "mini": [
+          "Una oración requiere indispensablemente de un elemento que realice la acción o exprese el estado, el cual se manifiesta a través de una forma verbal específica.",
+          "Examina detenidamente el enunciado y busca si existe alguna palabra que funcione como el núcleo del predicado."
+        ]
       }
     },
     {
@@ -282,7 +294,11 @@
         "idea": "Se llama 'Idea principal' y debe presentar una 'oración temática' cuya función es formular de manera clara el tema central del párrafo.",
         "frase": "Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo.",
         "pagina": 7,
-        "pasaje": "…cipal del primer párrafo? ¿Cómo podemos resumirla en una oración? ¿Cuál es la idea principal del segundo párrafo? ¿Cómo podemos resumirla en una oración? III. ESTRUCTURA DE PÁRRAFO ANALIZANTE En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…"
+        "pasaje": "…cipal del primer párrafo? ¿Cómo podemos resumirla en una oración? ¿Cuál es la idea principal del segundo párrafo? ¿Cómo podemos resumirla en una oración? III. ESTRUCTURA DE PÁRRAFO ANALIZANTE En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…",
+        "mini": [
+          "En la organización de un párrafo analizante, la parte inicial requiere un tipo de enunciado muy específico que sintetiza el contenido que se va a desarrollar.",
+          "Revisa cómo se denomina técnicamente a la oración que encabeza este tipo de párrafo y que contiene la tesis o idea directriz."
+        ]
       },
       "comprobacion": {
         "pregunta": "En la estructura de un párrafo analizante, ¿cómo se llama la última parte, qué oración la compone y cuál es su función?",
@@ -335,7 +351,11 @@
         "idea": "Se llama 'Cierre' y consiste en una oración que debe resumir la idea central y concluir el párrafo.",
         "frase": "Cierre: la última oración debe resumir la idea central y concluir el párrafo.",
         "pagina": 7,
-        "pasaje": "…zantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…"
+        "pasaje": "…zantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…",
+        "mini": [
+          "La sección final de un párrafo analizante tiene el propósito de redondear el texto, conectando directamente con la idea expuesta al inicio.",
+          "Fíjate en la función que debe cumplir esta última oración para dar por terminado el desarrollo del tema de manera lógica."
+        ]
       }
     }
   ],
@@ -400,5 +420,11 @@
     "estado": "borrador",
     "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
+  },
+  "mini": {
+    "fecha": "2026-12-07",
+    "revisadas": false,
+    "con_mini": 5,
+    "items": 6
   }
 }

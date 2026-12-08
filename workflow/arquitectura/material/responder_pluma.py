@@ -4,6 +4,7 @@
 La búsqueda usa los últimos mensajes del estudiante, no solo el último. La salida es el texto que ve el estudiante.
 """
 
+import http.client
 import json
 import os
 import re
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
+import comprension
 import config
 import error_proveedor
 import indice_meta
@@ -58,6 +60,7 @@ LLM_URL = (
     f"publishers/google/models/{config.MODELO_LLM}:generateContent"
 )
 STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
+FICHA_URL = LLM_URL.replace(f"/models/{config.MODELO_LLM}:", f"/models/{config.MODELO_FICHA}:")
 PLUMA = """# 1. Rol e Identidad
 Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
@@ -147,6 +150,10 @@ def mensajes_usuario(messages: list[dict]) -> list[str]:
 
 def es_seguimiento(texto: str) -> bool:
     """Deixis o intento corto sobre el ejercicio; no abre otro tema del manual."""
+    # Con la ficha del paso 1 decide el modelo, que ve los mensajes anteriores.
+    sigue = comprension.sigue_tema(texto)
+    if sigue is not None:
+        return sigue
     limpio = texto.strip()
     if not limpio:
         return False
@@ -214,6 +221,29 @@ def es_seguimiento(texto: str) -> bool:
 
 FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
 
+# Pidió la RAE pero no llegó ficha (no se halló la palabra o la RAE no respondió). Sin esto el modelo
+# contestaba de memoria con «Según la RAE…» (prueba con la docente, TASK-65).
+AVISO_SIN_RAE = (
+    "En este turno no hubo consulta a la RAE. No atribuyas nada a la RAE ni a su diccionario: "
+    "dile que no pudiste consultarla y pídele la palabra exacta que quiere buscar."
+)
+FRASE_SIN_RAE = (
+    "No pude consultar la RAE en este turno. Escríbeme la palabra exacta que quieres buscar, "
+    "por ejemplo: «¿Qué significa reservar según la RAE?»."
+)
+_ATRIBUYE_RAE = re.compile(
+    r"\b(?:seg[uú]n|de acuerdo con|para)\s+(?:la\s+)?(?:rae|real academia)\b"
+    r"|\b(?:rae|real academia(?:\s+espa[nñ]ola)?)\s*(?:\(rae\)\s*)?,?\s*"
+    r"(?:dice|define|se[nñ]ala|indica|establece|recoge|registra|acepta|considera)\b"
+    r"|\bdiccionario de la (?:rae|real academia|lengua espa[nñ]ola)\b",
+    re.I,
+)
+
+
+def atribuye_rae(texto: str) -> bool:
+    """«Según la RAE…», «la RAE define…»: el texto dice que algo sale de la RAE."""
+    return bool(_ATRIBUYE_RAE.search(texto or ""))
+
 
 def ancla_del_hilo(usuarios: list[str]) -> str:
     actual = usuarios[-1]
@@ -231,6 +261,11 @@ def palabra_para_rae(messages: list[dict]) -> str:
         if msg.get("role") == "user" and str(msg.get("content") or "").strip():
             ultimo = str(msg["content"]).strip()
             break
+    # «segun la rae que significa reservar»: la regla tomaba «que». La ficha trae la palabra,
+    # también cuando el mensaje no la repite («¿puedes consultar a la rae?»).
+    elegida = comprension.palabra(ultimo)
+    if elegida:
+        return elegida
     if not re.search(r"\b(rae|dle|diccionario)\b|qu[eé] significa|definici[oó]n de", ultimo, re.I):
         return ""
     citado = re.search(r"[«\"']([^»\"']{2,40})[»\"']", ultimo)
@@ -596,7 +631,44 @@ def config_chat(temperature: float) -> dict:
     return salida
 
 
-def pedir(body: dict, reintentos: int | None = None) -> dict:
+_conexiones = threading.local()
+# Fallos de una conexión reutilizada que Google ya cerró: se reintenta una vez con una nueva.
+_CONEXION_VIEJA = (http.client.RemoteDisconnected, http.client.CannotSendRequest, http.client.ResponseNotReady,
+                   ConnectionResetError, BrokenPipeError)
+
+
+def _post(url: str, cuerpo: bytes, cabeceras: dict, plazo: float) -> tuple[int, bytes]:
+    """POST HTTPS reutilizando la conexión del hilo. Abrir una conexión nueva en cada llamada pagaba el
+    saludo TLS cada vez, y en algunas redes ese saludo tarda 3 s más (medido en la red de la universidad)."""
+    partes = urllib.parse.urlsplit(url)
+    ruta = partes.path + (f"?{partes.query}" if partes.query else "")
+    abiertas = getattr(_conexiones, "por_host", None)
+    if abiertas is None:
+        abiertas = _conexiones.por_host = {}
+    for _ in range(2):
+        con = abiertas.get(partes.netloc)
+        nueva = con is None
+        if nueva:
+            con = abiertas[partes.netloc] = http.client.HTTPSConnection(partes.netloc, timeout=plazo)
+        elif con.sock is not None:
+            con.sock.settimeout(plazo)
+        try:
+            con.request("POST", ruta, body=cuerpo, headers=cabeceras)
+            respuesta = con.getresponse()
+            return respuesta.status, respuesta.read()
+        except _CONEXION_VIEJA:
+            con.close()
+            abiertas.pop(partes.netloc, None)
+            if nueva:
+                raise
+        except BaseException:
+            con.close()
+            abiertas.pop(partes.netloc, None)
+            raise
+    raise http.client.CannotSendRequest("conexión cerrada")
+
+
+def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict:
     """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
 
     if reintentos is None:
@@ -604,24 +676,17 @@ def pedir(body: dict, reintentos: int | None = None) -> dict:
     ultimo = ""
     intentos = max(1, reintentos + 1)
     for intento in range(intentos):
-        req = urllib.request.Request(
-            LLM_URL,
-            data=json.dumps(body).encode(),
-            headers=_cabeceras(),
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                return json.loads(resp.read().decode())
-        except urllib.error.HTTPError as exc:
-            ultimo = exc.read().decode()[:400]
-            if exc.code != 429 or intento >= intentos - 1:
-                raise error_proveedor.ErrorProveedor(f"HTTP {exc.code}: {ultimo}") from exc
-            time.sleep(min(8 * (intento + 1), 20))
-        # socket.timeout es TimeoutError desde 3.10. El plazo de la conexión sale envuelto en URLError;
-        # el de la lectura, como TimeoutError.
-        except (urllib.error.URLError, TimeoutError) as exc:
+            estado, crudo = _post(url, json.dumps(body).encode(), _cabeceras(), 90)
+        # Red caída, DNS o plazo vencido (TimeoutError es OSError): mismo error de proveedor que antes.
+        except (OSError, http.client.HTTPException) as exc:
             raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {exc}") from exc
+        if estado < 400:
+            return json.loads(crudo.decode())
+        ultimo = crudo.decode(errors="replace")[:400]
+        if estado != 429 or intento >= intentos - 1:
+            raise error_proveedor.ErrorProveedor(f"HTTP {estado}: {ultimo}")
+        time.sleep(min(8 * (intento + 1), 20))
     raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
 
 
@@ -633,6 +698,7 @@ def generar(
     temperature: float = 0.3,
     max_tokens: int = 2048,
     pensamiento: str | None = None,
+    url: str = LLM_URL,
 ) -> str:
     del access
     config = {"temperature": temperature, "maxOutputTokens": max_tokens}
@@ -647,7 +713,7 @@ def generar(
         "contents": [{"role": "user", "parts": [{"text": usuario}]}],
         "generationConfig": config,
     }
-    payload = pedir(body)
+    payload = pedir(body, url=url)
     candidatos = payload.get("candidates") if isinstance(payload, dict) else None
     if not isinstance(candidatos, list) or not candidatos:
         raise error_proveedor.ErrorProveedor("sin candidatos")
@@ -815,6 +881,59 @@ def generar_revision(sistema: str, usuario: str) -> str:
     return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
 
 
+def generar_ficha(sistema: str, usuario: str) -> str:
+    """Paso 1: respuesta de pocas palabras, con el modelo liviano (config.MODELO_FICHA)."""
+    return generar("", sistema, usuario, json_mode=True, max_tokens=256, url=FICHA_URL)
+
+
+_comprensor = ThreadPoolExecutor(max_workers=4)
+
+
+def lanzar_ficha(data: dict, messages: list[dict]):
+    """Arranca la ficha del último mensaje (comprension.py) mientras se busca en el manual.
+
+    PLUMA_COMPRENSION=0 la apaga: entonces deciden solo las reglas, como antes. Solo corre con sesión
+    («prueba» en data, la app siempre la manda): ahí se guarda la ficha. Los scripts y las pruebas sin
+    sesión no llaman al modelo.
+    """
+    previas = data["prueba"].get("fichas") if isinstance(data.get("prueba"), dict) else None
+    comprension.abrir(previas)
+    usuarios = mensajes_usuario(messages)
+    apagado = os.environ.get("PLUMA_COMPRENSION", "1") == "0" or "prueba" not in data
+    if apagado or not usuarios or comprension.ficha(usuarios[-1]) is not None:
+        return None
+    return _comprensor.submit(comprension.pedir, messages, generar_ficha), usuarios[-1]
+
+
+def resolver_ficha(tarea) -> None:
+    """Anota la ficha antes de decidir el hilo, la revisión y la política. Si falla, deciden las reglas."""
+    if tarea is None:
+        return
+    futuro, ultimo = tarea
+    try:
+        ficha = futuro.result(timeout=comprension.PLAZO_S)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 — el paso 1 nunca tumba la respuesta
+        sys.stderr.write(f"comprension: {type(exc).__name__}\n")
+        return
+    if ficha is not None:
+        comprension.anotar(ultimo, ficha)
+    sys.stderr.write(f"comprension: {json.dumps(ficha, ensure_ascii=False)}\n")
+
+
+def entender_y_buscar(data: dict, messages: list[dict]):
+    """Paso 1 y búsqueda. La ficha se pide mientras se buscan en el manual todos los mensajes del hilo;
+    el hilo (qué mensaje ancla la búsqueda) y la revisión la necesitan, así que van después."""
+    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    tarea_ficha = lanzar_ficha(data, messages)
+    if tarea_ficha is not None:
+        # Mientras el modelo lee el pedido: pasajes_del_hilo luego toma estas búsquedas de la memoria.
+        for texto in mensajes_usuario(messages):
+            buscar(texto)
+        resolver_ficha(tarea_ficha)
+    tarea = iniciar_revision(messages, previo)
+    return tarea, pasajes_del_hilo(messages)
+
+
 def iniciar_revision(messages: list[dict], previo) -> dict | None:
     """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo."""
     usuarios = mensajes_usuario(messages)
@@ -824,7 +943,7 @@ def iniciar_revision(messages: list[dict], previo) -> dict | None:
     if texto is not None:
         if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
             return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
-        return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_hilo, usuarios, None, generar_revision)}
+        return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None, generar_revision)}
     ultimo = usuarios[-1]
     previa = next((str(m.get("content") or "") for m in reversed(messages[:-1]) if m.get("role") != "user"), "")
     if (
@@ -865,13 +984,18 @@ def nota_de_revision(rev: dict | None, usuarios: list[str], politica: str) -> st
 def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
     """Estado que se guarda en la sesión: el del quiz y, al lado, la revisión. Ninguno pisa al otro."""
     estado = quiz.estado_memoria()
-    if not rev or not rev.get("estado"):
+    fichas = comprension.guardadas()
+    hay_revision = bool(rev and rev.get("estado"))
+    if not hay_revision and not fichas:
         return estado
-    revisado = json.loads(json.dumps(rev["estado"]))
-    if politica == "explicar_solucion":
-        revision.marcar_mostrado(revisado, usuarios)
     base = dict(estado) if isinstance(estado, dict) else {}
-    base["revision"] = revisado
+    if hay_revision:
+        revisado = json.loads(json.dumps(rev["estado"]))
+        if politica == "explicar_solucion":
+            revision.marcar_mostrado(revisado, usuarios)
+        base["revision"] = revisado
+    if fichas:
+        base["fichas"] = fichas
     return base
 
 
@@ -898,6 +1022,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
             extra += "\n" + revision_manual.AVISO_ARGUMENTATIVO + " No inventes una definición."
         if aviso:
             extra = (extra + "\n" + aviso).strip()
+        if politica == "citar_rae" and not rae:
+            extra += "\n" + AVISO_SIN_RAE
         nota = nota_de_revision(rev, mensajes_usuario(messages), politica)
         if nota:
             extra = f"{extra}\n\n{nota}"
@@ -942,6 +1068,9 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if politica == "rechazar":
         return FRASE_RECHAZO, "Fuente: ninguna."
     cuerpo = cuerpo_seguro(crudo, usados, politica)
+    # Sin ficha de la RAE ni pasajes, «según la RAE» solo puede venir de la memoria del modelo.
+    if politica == "citar_rae" and not rae and not usados and atribuye_rae(cuerpo):
+        return FRASE_SIN_RAE, "Fuente: ninguna."
     if politica == "pista":
         ultimo = str(prep.get("ultimo") or "").strip()
         usuarios = [str(t).strip() for t in (prep.get("usuarios") or []) if str(t).strip()]
@@ -1148,6 +1277,7 @@ def fluir(data: dict):
         yield {"tipo": "fin", "estado": "error"}
     finally:
         cerrar_peticion()
+        comprension.cerrar()
 
 
 def _fluir(data: dict):
@@ -1157,9 +1287,7 @@ def _fluir(data: dict):
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
-    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-    tarea = iniciar_revision(messages, previo)
-    pasajes = pasajes_del_hilo(messages)
+    tarea, pasajes = entender_y_buscar(data, messages)
     rev = resolver_revision(tarea)
     prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
@@ -1254,9 +1382,7 @@ def main() -> None:
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
-    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-    tarea = iniciar_revision(messages, previo)
-    pasajes = pasajes_del_hilo(messages)
+    tarea, pasajes = entender_y_buscar(data, messages)
     rev = resolver_revision(tarea)
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
     prep = preparar(messages, pasajes, rev)

@@ -138,6 +138,22 @@ describe("Reenvío de la confirmación", () => {
   });
 });
 
+it("muestra 👍/👎 sin pasar el mouse y envía la valoración del turno", async () => {
+  const onValorar = vi.fn();
+  await act(async () => raiz.render(
+    h(MessageBubble, {
+      message: { id: "respuesta", role: "assistant", content: "Una respuesta de Pluma", createdAt: 0 },
+      turnoValorable: "11111111-1111-4111-8111-111111111111",
+      onValorar,
+    }),
+  ));
+  const barra = contenedor.querySelector("[data-acciones-respuesta]");
+  expect(barra?.className).not.toMatch(/opacity-0/);
+  await clic("Me sirvió");
+  expect(onValorar).toHaveBeenCalledWith("respuesta", "11111111-1111-4111-8111-111111111111", 1);
+  boton("No me sirvió");
+});
+
 it("anuncia el rechazo del portapapeles y confirma solo después de escribir", async () => {
   const escribir = vi.fn().mockRejectedValueOnce(new Error("Permiso denegado"));
   let terminar!: () => void;

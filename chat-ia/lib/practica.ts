@@ -4,7 +4,7 @@ import { temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 // Práctica socrática: el motor vive en Python (workflow/arquitectura/material/socratico.py).
 // Aquí solo se valida lo que manda el navegador y se arma lo que se le devuelve.
 
-export const ACCIONES = ["iniciar", "abrir", "responder", "ayuda", "no_se", "opcion", "siguiente", "repasar"] as const;
+export const ACCIONES = ["iniciar", "abrir", "responder", "ayuda", "no_se", "opcion", "siguiente", "repasar", "saltar"] as const;
 export type Accion = (typeof ACCIONES)[number];
 
 const cuerpo = z.object({
@@ -56,10 +56,12 @@ export function soltarCupoPractica(): void {
 }
 
 export type Mensaje = { tipo: "ok" | "sigue" | "info" | "aviso" | "ayuda"; texto: string };
+// TASK-61: niveles 1 y 2 son mini explicaciones («pista»), 3 el hueco y 4 la respuesta (pide una analogía).
+// El motor arma la vista en cada paso: una práctica guardada con la escalera anterior ya llega así.
 export type Ayuda =
-  | { nivel: 1; tipo: "pista"; texto: string }
-  | { nivel: 2; tipo: "opciones"; opciones: string[]; elegida: number | null }
-  | { nivel: 3 | 4 | 5; tipo: "frase" | "material" | "idea"; texto: string; pagina: number };
+  | { nivel: 1 | 2; tipo: "pista"; texto: string }
+  | { nivel: 3; tipo: "hueco"; texto: string }
+  | { nivel: 4; tipo: "respuesta"; texto: string; pagina: number };
 
 export type Vista = {
   fase: "principal" | "comprobacion" | "cierre" | "fin";

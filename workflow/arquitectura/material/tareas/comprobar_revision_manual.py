@@ -227,9 +227,11 @@ def prueba_conducta() -> None:
     assert "respuesta correcta" not in clave_vista.casefold()
     assert "alfa" not in clave_vista and "pieza-1" not in clave_vista
 
-    guardados = {n: getattr(rp, n) for n in ("buscar", "hablar", "pedir_flujo")}
+    guardados = {n: getattr(rp, n) for n in ("buscar", "hablar", "pedir_flujo", "generar_ficha")}
     try:
         rp.buscar = lambda q: PASAJE
+        # Sin red: el paso 1 falla y deciden las reglas, que es lo que mide esta prueba.
+        rp.generar_ficha = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sin red en pruebas"))
         rp.hablar = lambda *a, **k: "Compré pantalones, camisas, polos y zapatos."
         rp.pedir_flujo = lambda body: (_ for _ in ()).throw(AssertionError("no debe transmitir la oración corregida"))
         texto = rp.redactar([{"role": "user", "content": G13}], PASAJE)
@@ -330,9 +332,11 @@ def prueba_hilo_sin_lista() -> None:
     _sin_lista(f"{cuerpo}\n{cierre}")
 
     mensajes = [{"role": "user", "content": t} for t in hilo]
-    guardados = {n: getattr(rp, n) for n in ("buscar", "hablar", "pedir_flujo")}
+    guardados = {n: getattr(rp, n) for n in ("buscar", "hablar", "pedir_flujo", "generar_ficha")}
     try:
         rp.buscar = lambda q: PASAJE
+        # Sin red: el paso 1 falla y deciden las reglas, que es lo que mide esta prueba.
+        rp.generar_ficha = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sin red en pruebas"))
         rp.hablar = lambda *a, **k: respuesta
         rp.pedir_flujo = lambda body: (_ for _ in ()).throw(AssertionError("no debe transmitir la lista"))
         _sin_lista(rp.redactar(mensajes, PASAJE))

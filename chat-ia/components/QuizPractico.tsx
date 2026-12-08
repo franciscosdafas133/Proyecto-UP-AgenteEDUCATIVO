@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
-import { modoDelPedido, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
+import { desfaseServidor, modoDelPedido, restanteQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { etiquetaOpcion } from "./RespuestaQuiz";
 import FotoManuscrita from "./FotoManuscrita";
@@ -48,6 +48,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const [respuestas, setRespuestas] = useState<RespuestasQuiz>({});
   const [minutos, setMinutos] = useState(0);
   const [ahora, setAhora] = useState(() => Date.now());
+  const [desfase, setDesfase] = useState(0);
   const [ocupado, setOcupado] = useState(false);
   const [armando, setArmando] = useState(false);
   const [boton, setBoton] = useState("");
@@ -68,7 +69,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     seccion.items.map((item) => ({ item, seccion: seccion.titulo }))) ?? [];
   const posicion = vista?.posicion ?? 0;
   const actual = preguntas[posicion];
-  const restante = Math.max(0, (vista?.finaliza ? vista.finaliza - ahora : vista?.restante) ?? 0);
+  const restante = restanteQuiz(vista, ahora, desfase);
 
   function encolar<T>(tarea: () => Promise<T>): Promise<T> {
     const corre = colaRef.current.then(tarea, tarea);
@@ -84,6 +85,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     }
     setVista(nueva);
     vistaRef.current = nueva;
+    // Con la computadora una hora atrasada, 15 minutos se mostraban como 75.
+    setDesfase(desfaseServidor(nueva.servidor, Date.now()));
   }
 
   // `cual` marca el botón que espera la respuesta: solo ese brilla.

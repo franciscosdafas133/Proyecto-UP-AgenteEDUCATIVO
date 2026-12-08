@@ -10,6 +10,8 @@ PROYECTO = os.environ.get("PLUMA_GCP_PROJECT", "agente-ai-tutor")
 MODELO_EMBED = os.environ.get("PLUMA_MODELO_EMBED", "gemini-embedding-001")
 DIMENSIONES = int(os.environ.get("PLUMA_DIMENSIONES", "768"))
 MODELO_LLM = os.environ.get("PLUMA_MODELO_LLM", "gemini-3.5-flash")
+# Paso 1 (comprension.py): la ficha es corta y va antes de responder; el modelo liviano tarda ~1 s.
+MODELO_FICHA = os.environ.get("PLUMA_MODELO_FICHA", "gemini-3.5-flash-lite")
 UMBRAL_SINONIMIA = float(os.environ.get("PLUMA_UMBRAL_SINONIMIA", "0.95"))
 INDICE_VERSION = os.environ.get("PLUMA_INDICE_VERSION", "2026-12-02")
 # dpr | grafo. La fase 2 lo deja en dpr si D1 elige la opción (c).

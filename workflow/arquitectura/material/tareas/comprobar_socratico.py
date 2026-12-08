@@ -256,33 +256,59 @@ def main() -> None:
     _, v, e = s.paso(b, estado, "responder", "las novelas porque concuerdan en número", generar_json=roto)
     assert e["clasificador"] == "palabras" and e["rama"] == "completa"
 
-    # Escalera: niveles 3-4 bloqueados sin intento.
+    # Escalera (TASK-61): dos mini explicaciones, completar la frase y la respuesta con analogía.
+    # Los niveles 3 y 4 se bloquean sin intento. Ya no hay opciones ni material completo.
+    con_mini = json.loads(json.dumps(b))
+    principal = con_mini["casos"][0]["principal"]
+    principal["mini"] = ["El sujeto es quien concuerda con el verbo.", "Mira qué palabra cambia si el verbo pasa a singular."]
     est = estado
-    est, v, e = s.paso(b, est, "ayuda")
-    assert v["nivel"] == 1 and v["ayuda"]["tipo"] == "pista"
-    est, v, e = s.paso(b, est, "ayuda")
-    assert v["nivel"] == 2 and v["ayuda"]["tipo"] == "opciones" and "correcta" not in v["ayuda"]
-    est, v, e = s.paso(b, est, "ayuda")
+    est, v, e = s.paso(con_mini, est, "ayuda")
+    assert v["nivel"] == 1 and v["ayuda"] == {"nivel": 1, "tipo": "pista", "texto": principal["mini"][0]}
+    assert principal["mini"][0] in v["mensajes"][0]["texto"]
+    est, v, e = s.paso(con_mini, est, "ayuda")
+    assert v["nivel"] == 2 and v["ayuda"]["texto"] == principal["mini"][1] and "opcion" not in v["acciones"]
+    est, v, e = s.paso(con_mini, est, "ayuda")
     assert e["rama"] == "ayuda_bloqueada" and v["nivel"] == 2
-    est, v, e = s.paso(b, est, "opcion", opcion=1)
-    assert e["rama"] == "opcion_incorrecta" and v["nivel"] == 2  # sigue bloqueado sin intento
-    est, v, e = s.paso(b, est, "responder", "no estoy seguro, quizás algo", generar_json=falso([False, False]))
-    est, v, e = s.paso(b, est, "ayuda")
-    assert v["nivel"] == 3 and v["ayuda"]["texto"] == item["frase"]
-    est, v, e = s.paso(b, est, "ayuda")
-    assert v["nivel"] == 4 and v["ayuda"]["tipo"] == "material"
-    est, v, e = s.paso(b, est, "ayuda")
-    assert e["rama"] == "ultimo_recurso" and v["ayuda"]["tipo"] == "idea" and "repasar" in v["acciones"]
-    # Con el material a la vista no cuenta como comprobada.
-    est, v, e = s.paso(b, est, "responder", "las novelas, concuerda", generar_json=falso([True, True]))
-    assert e["resultado"] == "con_material" and v["acciones"] == ["siguiente"]
+    _, _, e = s.paso(con_mini, est, "opcion", opcion=1)
+    assert e["rama"] == "opcion_fuera"
+    est, v, e = s.paso(con_mini, est, "responder", "no estoy seguro, quizás algo", generar_json=falso([False, False]))
+    est, v, e = s.paso(con_mini, est, "ayuda")
+    assert v["nivel"] == 3 and v["ayuda"] == {"nivel": 3, "tipo": "hueco", "texto": principal["hueco"]}
+    est, v, e = s.paso(con_mini, est, "ayuda")
+    assert v["nivel"] == 4 and v["ayuda"]["tipo"] == "respuesta" and v["ayuda"]["texto"] == principal["idea"]
+    assert "analogía" in v["mensajes"][0]["texto"] and v["acciones"] == ["responder", "saltar"]
+    est, v, e = s.paso(con_mini, est, "ayuda")
+    assert e["rama"] == "ultimo_recurso"
+    # La analogía: repetir la respuesta no vale; una explicación floja pide otra; una buena cierra el ejercicio.
+    _, v, e = s.paso(con_mini, est, "responder", principal["idea"])
+    assert e["rama"] == "copia"
+    juez = lambda entendio, comentario="": (lambda sis, usu: json.dumps({"entendio": entendio, "comentario": comentario}))
+    est2, v, e = s.paso(con_mini, est, "responder", "es como algo", generar_json=juez(False, "di quién concuerda"))
+    assert e["rama"] == "analogia_floja" and "di quién concuerda" in v["mensajes"][0]["texto"] and not est2["listo"]
+    analogia = "Es como un equipo: el capitán y la camiseta van juntos, si son varios jugadores cambian todas las camisetas."
+    est, v, e = s.paso(con_mini, est2, "responder", analogia, generar_json=juez(True))
+    assert e["rama"] == "analogia_ok" and e["resultado"] == "con_material" and v["acciones"] == ["siguiente"]
+    # Sin modelo, una explicación propia de ocho palabras o más se acepta.
+    _, _, e = s.paso(con_mini, est2, "responder", analogia, generar_json=None)
+    assert e["rama"] == "analogia_ok"
+    # Bancos sin «mini»: la pista y la pregunta de la primera parte.
+    _, v, _ = s.paso(b, estado, "ayuda")
+    assert v["ayuda"]["texto"] == item["pista"]
+
+    # Saltar: queda para repasar y pasa al caso siguiente, también desde el caso de comprobación.
+    est, v, e = s.paso(b, estado, "saltar")
+    assert e["rama"] == "saltar" and e["resultado"] == "para_repasar"
+    assert est["caso"] == 1 and est["fase"] == "principal" and est["ideas"][-1]["estado"] == "para_repasar"
+    # Variante 1: cada caso empieza por su comprobación; una práctica nueva no repite la pregunta.
+    otra_vez = s.atender({"accion": "iniciar", "tema": TEMA, "banco": b, "variante": 1}, archivo=None)
+    assert otra_vez["vista"]["pregunta"] == b["casos"][0]["comprobacion"]["pregunta"] != item["pregunta"]
 
     # Recorrido completo sin ayuda: construida → comprobada en el caso nuevo.
     est = estado
     est, v, e = s.paso(b, est, "responder", "las novelas, concuerda", generar_json=falso([True, True]))
     assert e["resultado"] == "construida"
     est, v, e = s.paso(b, est, "siguiente")
-    assert v["fase"] == "comprobacion" and v["niveles"] == [1, 4]
+    assert v["fase"] == "comprobacion" and v["niveles"] == [1, 2, 3, 4]
     est, v, e = s.paso(b, est, "ayuda")
     assert v["nivel"] == 1
     est, v, e = s.paso(b, est, "responder", "tu silencio, concuerda", generar_json=falso([True, True]))
@@ -302,7 +328,7 @@ def main() -> None:
 
     # Invariante: en 1.000 recorridos al azar nada revela la idea ni la frase antes del nivel 3.
     rng = random.Random(7)
-    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar"]
+    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar", "saltar"]
     for _ in range(1000):
         est = s.nuevo_estado()
         for _ in range(rng.randint(1, 25)):
@@ -404,7 +430,7 @@ def diccionario_y_estres() -> None:
         assert e["resultado"] == "construida", (tema, e)
 
     rng = random.Random(4)
-    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar"]
+    acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "repasar", "saltar"]
     textos = ["", "no sé", "mmm", "asdf", "la " * 80, "no entiendo", "sí", "¿?"]
     for tema, banco in bancos:
         est = s.nuevo_estado()
