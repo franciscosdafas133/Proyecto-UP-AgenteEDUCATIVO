@@ -69,8 +69,17 @@ export async function POST(req: Request) {
         .order("creado", { ascending: false })
         .limit(1)
         .maybeSingle();
+      // Una práctica nueva alterna la variante: la segunda empieza cada caso por su comprobación (TASK-61).
+      const { count: previas } = await servicio
+        .from("practicas")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("tema", tema.id);
       const motor = await llamar(
-        { accion, curso: curso.id, tema: temaMotor, banco: guardado?.contenido ?? null, origen: guardado?.origen ?? null },
+        {
+          accion, curso: curso.id, tema: temaMotor, banco: guardado?.contenido ?? null, origen: guardado?.origen ?? null,
+          variante: (previas ?? 0) % 2,
+        },
         req.signal,
         PLAZO_INICIAR_MS,
       );

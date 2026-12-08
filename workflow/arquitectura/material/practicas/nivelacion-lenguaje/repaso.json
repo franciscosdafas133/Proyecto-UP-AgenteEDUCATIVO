@@ -128,7 +128,11 @@
         "idea": "Debe escribirse «medio loca» y «vigésimo piso» porque «medio» es un adverbio invariable y para los pisos se usan ordinales.",
         "frase": "La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras.",
         "pagina": 160,
-        "pasaje": "VI. NORMATIVA Identifique los errores de normativa en las siguientes oraciones. Solo se considerará la información que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. To…"
+        "pasaje": "VI. NORMATIVA Identifique los errores de normativa en las siguientes oraciones. Solo se considerará la información que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. To…",
+        "mini": [
+          "Ten en cuenta que los adjetivos que indican orden o sucesión numérica tienen formas específicas que se diferencian de las que indican fracciones o partes de un todo.",
+          "Analiza si la palabra que acompaña a «piso» debe expresar una división fraccionaria o la posición que ocupa en el edificio."
+        ]
       }
     },
     {
@@ -233,7 +237,11 @@
         "idea": "Debe escribirse «entretuvimos» porque el verbo «entretener» sigue la conjugación irregular de «tener».",
         "frase": "Nos entretenimos mucho participando en ese taller el fin de semana.",
         "pagina": 165,
-        "pasaje": "…cil hacerlo sino reciben el apoyo de inversionistas. b) Nadie entendía el por qué de su reticencia, ignorándola luego para proceder con el plan. c) Si habríamos sido mejores amigos, nos habría pedido de que lo ayudáramos. d) A pesar de que componieran nuevas canciones, no había con que tocarlas. e) Nos entretenimos mucho participando en ese taller el fin de semana. f) Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…"
+        "pasaje": "…cil hacerlo sino reciben el apoyo de inversionistas. b) Nadie entendía el por qué de su reticencia, ignorándola luego para proceder con el plan. c) Si habríamos sido mejores amigos, nos habría pedido de que lo ayudáramos. d) A pesar de que componieran nuevas canciones, no había con que tocarlas. e) Nos entretenimos mucho participando en ese taller el fin de semana. f) Se pasó media mañana soportando los comentarios desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 161…",
+        "mini": [
+          "Los verbos derivados de un verbo base irregular suelen heredar exactamente las mismas irregularidades de conjugación de su verbo de origen.",
+          "Identifica cuál es el verbo base dentro de «entretener» y conjúgalo en el tiempo y persona que requiere la oración."
+        ]
       }
     }
   ],
@@ -304,5 +312,11 @@
     "estado": "borrador",
     "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
+  },
+  "mini": {
+    "fecha": "2026-12-07",
+    "revisadas": false,
+    "con_mini": 2,
+    "items": 4
   }
 }

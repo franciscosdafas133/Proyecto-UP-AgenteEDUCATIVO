@@ -6,7 +6,7 @@ import { TEMAS, type Tema } from "@/lib/temas";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
 import "./practica.css";
 
-const ESCALERA = ["Dónde mirar", "Elige la que se parece", "Una frase del material", "El material completo"];
+const ESCALERA = ["Una explicación", "Más cerca", "Completa la frase", "La respuesta"];
 const FASE: Record<Vista["fase"], string> = {
   principal: "Pregunta",
   comprobacion: "Comprueba con un caso nuevo",
@@ -16,7 +16,7 @@ const FASE: Record<Vista["fase"], string> = {
 const ESTADO_IDEA: Record<string, string> = {
   construida: "Construida",
   comprobada: "Comprobada",
-  con_material: "Con el material",
+  con_material: "Con la respuesta",
   para_repasar: "Para repasar",
 };
 
@@ -62,6 +62,8 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   const ayudaRef = useRef<HTMLDivElement>(null);
   const mensajesRef = useRef<HTMLDivElement>(null);
   const iniciado = useRef(false);
+  // Al volver a entrar con una práctica a medias: «Continuar» o «Empezar otra» (TASK-61).
+  const [aMedias, setAMedias] = useState(false);
 
   const enviar = useCallback(async (accion: Accion, extra: { texto?: string; opcion?: number } = {}) => {
     if (bloqueo.current) return;
@@ -83,8 +85,13 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       }
       let data;
       if (accion === "abrir") {
+        const reabre = Boolean(intento.current?.practicaId);
         data = await pedir({ accion, practicaId: intento.current?.practicaId });
         if (data && data.practicaId === null) data = await pedir({ accion: "iniciar" });
+        else if (data?.vista && !reabre && data.vista.fase !== "fin") setAMedias(true);
+      } else if (accion === "iniciar") {
+        data = await pedir({ accion });
+        setAMedias(false);
       } else {
         const gesto = JSON.stringify({ accion, ...extra });
         if (pendiente.current?.gesto !== gesto) pendiente.current = { gesto, operacion: crypto.randomUUID() };
@@ -105,7 +112,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         }, 0);
         return data.vista;
       });
-      if (accion === "responder" || accion === "siguiente" || accion === "repasar") setTexto("");
+      if (accion === "responder" || accion === "siguiente" || accion === "repasar" || accion === "saltar") setTexto("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Pluma no pudo responder.");
     } finally {
@@ -147,6 +154,25 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   }
 
   const fin = vista.fase === "fin";
+  if (aMedias) {
+    return (
+      <section className="practica" aria-labelledby="practica-pregunta">
+        <header className="practica-cab">
+          <div>
+            <p className="practica-kicker">Paso a paso · {vista.tema}</p>
+            <h2 id="practica-pregunta" tabIndex={-1}>Tienes una práctica a medias</h2>
+            <p className="practica-sub">Vas en el caso {vista.caso} de {vista.total}. Puedes seguir donde quedaste o empezar con otros ejercicios.</p>
+          </div>
+          <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
+        </header>
+        <div className="practica-acciones">
+          <button type="button" className="practica-btn principal" disabled={ocupado} onClick={() => setAMedias(false)}>Continuar</button>
+          <button type="button" className="practica-btn" disabled={ocupado} aria-busy={cargando === "iniciar"}
+            onClick={() => void enviar("iniciar")}>Empezar otra</button>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="practica" aria-labelledby="practica-pregunta">
       <header className="practica-cab">
@@ -162,7 +188,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             </div>
           )}
         </div>
-        <button type="button" className="practica-btn" onClick={onSalir}>Salir</button>
+        <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
       </header>
 
       <article className="practica-tarjeta">
@@ -202,7 +228,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
               })}
             </ol>
             {vista.ayuda && !yaDicha(vista) && (
-              <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} ocupado={ocupado || conflicto} onElegir={(i) => void enviar("opcion", { opcion: i })} />
+              <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} />
             )}
           </div>
         )}
@@ -220,7 +246,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
               }}
               placeholder={vista.fase === "cierre"
                 ? "Explícalo con tus palabras y escribe un ejemplo tuyo. Sin mirar el material."
-                : "Escribe con tus palabras, aunque no estés seguro."} />
+                : vista.ayuda?.tipo === "respuesta"
+                  ? "Explícala con una analogía o un ejemplo de tu vida diaria."
+                  : "Escribe con tus palabras, aunque no estés seguro."} />
           </>
         )}
 
@@ -230,10 +258,13 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
 
         <div className="practica-acciones">
           {puede("siguiente") || (vista.acciones.includes("siguiente") && ocupado) ? (
-            <button type="button" className="practica-btn principal" disabled={ocupado}
-              aria-busy={cargando === "siguiente"} onClick={() => void enviar("siguiente")}>
-              {cargando === "siguiente" ? "…" : "Siguiente"}
-            </button>
+            <>
+              <button type="button" className="practica-btn principal" disabled={ocupado}
+                aria-busy={cargando === "siguiente"} onClick={() => void enviar("siguiente")}>
+                {cargando === "siguiente" ? "…" : "Siguiente ejercicio"}
+              </button>
+              <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
+            </>
           ) : !fin && (
             <>
               <button type="button" className="practica-btn principal" disabled={!puede("responder") || !texto.trim()}
@@ -245,6 +276,10 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
               )}
               {vista.acciones.includes("no_se") && (
                 <button type="button" className="practica-btn" disabled={!puede("no_se")} aria-busy={cargando === "no_se"} onClick={() => void enviar("no_se")}>No sé</button>
+              )}
+              {vista.acciones.includes("saltar") && (
+                <button type="button" className="practica-btn" disabled={!puede("saltar")} aria-busy={cargando === "saltar"}
+                  onClick={() => void enviar("saltar")}>Saltar este ejercicio</button>
               )}
               {vista.acciones.includes("repasar") && (
                 <button type="button" className="practica-btn" disabled={!puede("repasar")} aria-busy={cargando === "repasar"} onClick={() => void enviar("repasar")}>
@@ -294,34 +329,19 @@ function yaDicha(vista: Vista): boolean {
   return ayuda?.tipo === "pista" && vista.mensajes.some((m) => m.texto.includes(ayuda.texto));
 }
 
-function CajaAyuda({ ayuda, ocupado, onElegir, ref }: {
-  ayuda: Ayuda;
-  ocupado: boolean;
-  onElegir: (i: number) => void;
-  ref?: Ref<HTMLDivElement>;
-}) {
-  if (ayuda.tipo === "opciones") {
-    return (
-      <div className="practica-caja" ref={ref} tabIndex={-1}>
-        <p>¿Cuál de estas respuestas coincide con el material?</p>
-        <div className="practica-opciones">
-          {ayuda.opciones.map((opcion, i) => (
-            <button key={i} type="button" disabled={ocupado} aria-pressed={ayuda.elegida === i} onClick={() => onElegir(i)}>
-              {opcion}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
+function CajaAyuda({ ayuda, ref }: { ayuda: Ayuda; ref?: Ref<HTMLDivElement> }) {
   if (ayuda.tipo === "pista") {
-    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>Dónde mirar:</strong> {ayuda.texto}</p></div>;
+    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>{ESCALERA[ayuda.nivel - 1]}:</strong> {ayuda.texto}</p></div>;
+  }
+  if (ayuda.tipo === "hueco") {
+    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>Completa la frase:</strong> {ayuda.texto}</p></div>;
   }
   return (
     <div className="practica-caja" ref={ref} tabIndex={-1}>
       <blockquote className="practica-cita">
-        «{ayuda.texto}»<footer>{ayuda.tipo === "idea" ? "La idea completa" : "Material del curso"}, p. {ayuda.pagina}</footer>
+        «{ayuda.texto}»<footer>La respuesta, p. {ayuda.pagina}</footer>
       </blockquote>
+      <p>Ahora explícamela con una analogía o un ejemplo tuyo.</p>
     </div>
   );
 }

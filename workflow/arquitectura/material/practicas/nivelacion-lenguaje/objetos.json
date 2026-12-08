@@ -111,7 +111,11 @@
         "idea": "El objeto directo es \"la montaña\" y no lleva la preposición \"a\" porque se refiere a un objeto inanimado.",
         "frase": "Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos).",
         "pagina": 104,
-        "pasaje": "…a, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretament…"
+        "pasaje": "…a, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretament…",
+        "mini": [
+          "La presencia o ausencia de la preposición \"a\" en el objeto directo nos ayuda a distinguir entre diferentes tipos de entidades.",
+          "Analiza la naturaleza de \"la montaña\" y compárala con la de un ser humano o animal para ver qué rasgo la define."
+        ]
       }
     },
     {
@@ -164,7 +168,11 @@
         "idea": "El objeto indirecto es el pronombre \"le\", mientras que \"para María\" funciona como una circunstancia de destinatario.",
         "frase": "Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario",
         "pagina": 105,
-        "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…"
+        "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
+        "mini": [
+          "Ten en cuenta que la gramática distingue formalmente entre el verdadero objeto indirecto y los complementos que indican el destino final de la acción.",
+          "Observa la preposición que encabeza el sintagma \"para María\" y compárala con la que introduce típicamente al objeto indirecto."
+        ]
       },
       "comprobacion": {
         "pregunta": "En la oración \"Sergio compró flores a María\", ¿cuál es el objeto indirecto y por qué no es una circunstancia de destinatario?",
@@ -213,7 +221,11 @@
         "idea": "El objeto indirecto es \"a María\" y no es circunstancia de destinatario porque está encabezado por la preposición \"a\" y no por \"para\".",
         "frase": "Los objetos indirectos no pronominales comienzan con la preposición a.",
         "pagina": 105,
-        "pasaje": "…s, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…"
+        "pasaje": "…s, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
+        "mini": [
+          "El objeto indirecto no pronominal requiere de una marca preposicional específica y obligatoria para introducir al destinatario de la acción verbal.",
+          "Mira con qué letra o palabra exacta empieza el sintagma \"a María\" en esta oración."
+        ]
       }
     },
     {
@@ -266,7 +278,11 @@
         "idea": "En la primera oración \"te\" funciona como objeto directo, mientras que en la segunda funciona como objeto indirecto porque ya hay un objeto directo (\"los zapatos\").",
         "frase": "Ella te miraba siempre con disgusto.",
         "pagina": 108,
-        "pasaje": "III. En las siguientes oraciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu…"
+        "pasaje": "III. En las siguientes oraciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu…",
+        "mini": [
+          "Cuando un pronombre de segunda persona puede cumplir ambas funciones, debes identificar si en la oración ya existe otro elemento que funcione como el objeto directo.",
+          "Compara la estructura de ambas oraciones y localiza qué elemento recibe directamente la acción en \"Ella te miraba los zapatos\"."
+        ]
       },
       "comprobacion": {
         "pregunta": "En las oraciones \"El velocista de Kenia casi me alcanza\" y \"Este dinero no me alcanza para pagar la deuda\", ¿qué función cumple el pronombre \"me\" en cada una?",
@@ -318,7 +334,11 @@
         "idea": "En la primera oración \"me\" es objeto directo, y en la segunda \"me\" es objeto indirecto.",
         "frase": "El velocista de Kenia casi me alcanza en la recta final de la carrera.",
         "pagina": 108,
-        "pasaje": "…aciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu carrera. 12. Recién el v…"
+        "pasaje": "…aciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu carrera. 12. Recién el v…",
+        "mini": [
+          "Un mismo pronombre átono puede desempeñar distintas funciones sintácticas según la estructura y el significado que el verbo adquiera en cada contexto.",
+          "En la segunda oración, analiza el papel que cumple \"me\" en relación con la suficiencia del dinero para el hablante."
+        ]
       }
     }
   ],
@@ -383,5 +403,11 @@
     "estado": "borrador",
     "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
+  },
+  "mini": {
+    "fecha": "2026-12-07",
+    "revisadas": false,
+    "con_mini": 5,
+    "items": 6
   }
 }

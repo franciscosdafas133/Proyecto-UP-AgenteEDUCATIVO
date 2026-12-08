@@ -13,7 +13,7 @@ export function PanelPractica({ datos, nota }: { datos: Datos; nota?: string }) 
       </h2>
       <p className="mt-1 text-sm leading-6 text-[#44608f]">
         Preguntas guiadas por tema. Una idea queda <b>comprobada</b> cuando el alumno resuelve un caso nuevo sin ver el material;
-        <b> con material</b> cuando necesitó la ayuda de nivel 4 (el material completo). Pedir el material sin intentar antes es una señal de abuso de pistas.
+        <b> con material</b> cuando necesitó la ayuda de nivel 4 (ver la respuesta y explicarla con una analogía). Llegar ahí sin intentar antes es una señal de abuso de pistas.
         {nota ? ` ${nota}` : ""}
       </p>
       {datos.practicas === 0 ? (

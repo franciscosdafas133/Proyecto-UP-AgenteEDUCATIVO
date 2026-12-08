@@ -59,7 +59,11 @@
         "idea": "Debe escribirse \"Estimado profesor Jiménez:\" porque la fórmula de saludo en un correo formal requiere dos puntos de vocativo de encabezamiento.",
         "frase": "Fórmula de saludo (con dos puntos de vocativo de encabezamiento)",
         "pagina": 131,
-        "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…"
+        "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…",
+        "mini": [
+          "Recuerda que en la correspondencia formal en español, el saludo inicial requiere un signo de puntuación específico para introducir el cuerpo del mensaje.",
+          "Fíjate en el signo que se coloca inmediatamente después del nombre del destinatario en el saludo para ver cuál cumple esa función formal."
+        ]
       },
       "comprobacion": {
         "pregunta": "Corrija el saludo \"Estimada profesora Lopez,\" y explique qué regla de puntuación se aplica en esta parte del correo.",
@@ -112,7 +116,11 @@
         "idea": "Debe escribirse \"Estimada profesora López:\" porque la fórmula de saludo de un correo formal debe cerrarse con dos puntos.",
         "frase": "Fórmula de saludo (con dos puntos de vocativo de encabezamiento)",
         "pagina": 131,
-        "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…"
+        "pasaje": "CORREOS ELECTRÓNICOS FORMALES Estructura de un correo electrónico formal ü Asunto preciso ü Fórmula de saludo (con dos puntos de vocativo de encabezamiento) ü Cuerpo del correo (con datos del emisor y motivo del correo) ü Despedida (con coma) ü Firma Ejemplo 1 De: Juliana Pérez Quispe <j.perezq@alum.up.edu.pe> Para: Ana María López Castro <am.lopezc@up.edu.pe> Asunto: Consulta sobre lectura para la próxima sesión Estimada profesora López: Mi nombre es Juliana Pérez y soy su alumna de Nivelación en Lenguaje, del horario F. Le escribo este correo debido a que, por motivos de salud, no he podido asistir a clases la última semana y quisiera saber si podría indicarme el texto que debo leer para la próxima sesión. Agradezco su atención. Quedo a la espera de su respuesta. Saludos cordiales, Juliana Pérez (000-123-456) Ejemplo 2 De: Raúl Gabriel Portillo Vidal <rg.portillov@alum.up.edu.pe> Para:…",
+        "mini": [
+          "Ten en cuenta que la puntuación al final del saludo en un correo formal sigue una regla distinta a la del inglés, donde se suele usar la coma.",
+          "Observa qué signo de puntuación debe cerrar la fórmula de saludo antes de empezar a redactar el mensaje principal."
+        ]
       }
     },
     {
@@ -171,7 +179,11 @@
         "idea": "Debe escribirse \"Saludos cordiales,\" seguido de un renglón en blanco y luego la firma, porque debe haber un renglón en blanco entre cada una de las partes del texto y la despedida lleva coma.",
         "frase": "Debe haber un renglón en blanco entre cada una de las partes del texto.",
         "pagina": 132,
-        "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…"
+        "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…",
+        "mini": [
+          "Recuerda que la distribución visual de un correo formal exige separar claramente sus secciones para facilitar la lectura.",
+          "Analiza qué elemento de separación visual debe existir entre la línea de la despedida y la línea donde firmas con tu nombre."
+        ]
       },
       "comprobacion": {
         "pregunta": "Un estudiante termina su correo escribiendo \"Atentamente Raul Portillo\". Corrija esta sección indicando la puntuación y el espaciado correctos.",
@@ -283,7 +295,11 @@
         "idea": "Es inadecuado porque no emplea un léxico adecuado al contexto formal; debe reemplazarse por una fórmula de saludo formal como \"Estimada profesora:\" seguida de dos puntos.",
         "frase": "Emplee un léxico adecuado al contexto formal.",
         "pagina": 132,
-        "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…"
+        "pasaje": "* Considere lo siguiente: – Debe haber un renglón en blanco entre cada una de las partes del texto. – Emplee un léxico adecuado al contexto formal. – Cuide la ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), la gramática y la sintaxis (construcción oracional). – El mensaje debe ser claro y preciso. – Envíe el correo desde su cuenta institucional de la UP. EJERCICIOS I. Identifique los problemas que presentan los siguientes correos electrónicos y proponga una posible corrección. 1. 2. Profe me acabo de dar cuenta que tengo un examen medico que me mando mi doctor el jueves, que se hace a partir de las 9 de la mañana así que no se si llegue a la clase de las 11:30, qué hago? Podré entrar a su clase de las 3:30, porfa? Me comenta Ana. 3. Estimado profesor Ricardo: Estaba viendo mi examen parcial de Nivelación en Lenguaje y encontré de que hay un error en la corrección porqu…",
+        "mini": [
+          "Recuerda que el registro lingüístico de un correo académico debe adecuarse a la relación jerárquica y de respeto con el destinatario.",
+          "Evalúa el nivel de formalidad de las palabras elegidas en el saludo original y piensa qué tipo de vocabulario exige la situación comunicativa."
+        ]
       },
       "comprobacion": {
         "pregunta": "En el ejercicio 2 se lee: \"Profe me acabo de dar cuenta que tengo un examen medico...\". Identifique el error de léxico en el saludo y proponga la corrección formal correspondiente.",
@@ -402,5 +418,11 @@
     "estado": "borrador",
     "generado": "2026-12-05",
     "modelo": "gemini-3.5-flash"
+  },
+  "mini": {
+    "fecha": "2026-12-07",
+    "revisadas": false,
+    "con_mini": 4,
+    "items": 6
   }
 }
