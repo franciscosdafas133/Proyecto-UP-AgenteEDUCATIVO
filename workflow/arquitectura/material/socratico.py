@@ -209,7 +209,14 @@ def hueco_delata(item: dict) -> bool:
     visibles = fichas(_visibles(item))
     tokens = fichas(plano)
     for clave in primera.get("claves") or []:
-        if clave in CLAVES_GENERICAS or any(v.startswith(clave) for v in visibles):
+        clave = normalizar(clave)
+        if not clave or clave in CLAVES_GENERICAS:
+            continue
+        if " " in clave:  # clave de varias palabras: se busca la frase entera
+            if clave in plano and clave not in normalizar(_visibles(item)):
+                return True
+            continue
+        if any(v.startswith(clave) for v in visibles):
             continue
         if any(tok.startswith(clave) for tok in tokens):
             return True
@@ -703,12 +710,11 @@ def _frase(texto: str) -> str:
 def _juzgar_analogia(item: dict, texto: str, generar_json) -> tuple[str, str] | None:
     if generar_json is None:
         return None
+    usuario = f"Pregunta: {item['pregunta']}\nRespuesta correcta: {item['idea']}\n\n<<<EXPLICACION>>>\n{texto}\n<<<FIN>>>"
     try:
-        data = _json(generar_json(
-            SISTEMA_ANALOGIA,
-            f"Pregunta: {item['pregunta']}\nRespuesta correcta: {item['idea']}\n\n<<<EXPLICACION>>>\n{texto}\n<<<FIN>>>",
-        ))
-    except Exception:  # noqa: BLE001 — sin modelo decide la regla
+        # Mismo plazo que la clasificación: si el modelo se cuelga, el alumno no se queda esperando.
+        data = _json(_hilos.submit(generar_json, SISTEMA_ANALOGIA, usuario).result(timeout=PLAZO_CLASIFICAR_S))
+    except Exception:  # noqa: BLE001 — sin modelo (o fuera de plazo) decide la regla
         return None
     veredicto = data.get("veredicto")
     if veredicto not in VEREDICTOS:
@@ -966,7 +972,9 @@ def armar_vista(banco: dict, estado: dict, msgs: list[dict], cita: dict | None) 
             "total": total,
             "mensajes": msgs + [{"tipo": "ok", "texto": f"Terminaste la práctica: resolviste {resueltos} de {total} ejercicios."}],
             "ideas": ideas,
-            "repasar": [{"texto": i["idea"], "estado": i["estado"]} for i in estado["ideas"] if i["estado"] != "comprobada"],
+            # TASK-67: lo resuelto sin ver la respuesta (construida) no va a repasar: contradiría la felicitación.
+            "repasar": [{"texto": i["idea"], "estado": i["estado"]} for i in estado["ideas"]
+                        if i["estado"] in ("con_material", "para_repasar")],
             "acciones": [],
         }
     item = item_actual(banco, estado)

@@ -174,6 +174,32 @@ def prueba_hueco_no_delata() -> None:
     assert not s.hueco_delata({**sino, "hueco": "«De metal» ___ es un adjetivo, porque se une al sustantivo con una preposición."})
 
 
+def prueba_revision_pr59() -> None:
+    """Revisión del PR #59: claves con tilde, plazo del juicio del ejemplo y «Para repasar» sin lo resuelto."""
+    item = {"pregunta": "Según su acento, ¿qué tipo de palabra es «rápido»?", "reformulacion": "",
+            "partes": [{"texto": "Es una palabra de ese tipo.", "claves": ["Esdrújula"]}],
+            "hueco": "Es una palabra esdrujula porque ___."}
+    assert s.hueco_delata(item)  # la clave con tilde y mayúscula se compara normalizada
+    assert not s.hueco_delata({**item, "hueco": "Es una palabra ___ porque el acento cae en la antepenúltima sílaba."})
+    import time
+    lento = lambda sis, usu: (time.sleep(s.PLAZO_CLASIFICAR_S + 1), "{}")[1]
+    plazo, s.PLAZO_CLASIFICAR_S = s.PLAZO_CLASIFICAR_S, 0.2
+    try:
+        inicio = time.monotonic()
+        assert s._juzgar_analogia({"pregunta": "p", "idea": "i"}, "un ejemplo", lento) is None
+        assert time.monotonic() - inicio < 1.5
+    finally:
+        s.PLAZO_CLASIFICAR_S = plazo
+    estado = {**s.nuevo_estado(), "fase": "fin", "terminado": True, "ideas": [
+        {"caso": 0, "fase": "principal", "texto": "a", "estado": "construida", "idea": "I0"},
+        {"caso": 1, "fase": "principal", "texto": "b", "estado": "con_material", "idea": "I1"},
+        {"caso": 2, "fase": "principal", "texto": "", "estado": "para_repasar", "idea": "I2"},
+        {"caso": 2, "fase": "cierre", "texto": "c", "estado": "comprobada", "idea": "I3"}]}
+    banco = {"tema": {"nombre": "T"}, "casos": [{}, {}, {}]}
+    vista = s.armar_vista(banco, estado, [], None)
+    assert [r["texto"] for r in vista["repasar"]] == ["I1", "I2"], vista["repasar"]
+
+
 def prueba_opciones_como_objetos() -> None:
     """Hallazgo al regenerar: el modelo puede mandar las opciones como objetos con su marca de correcta."""
     crudo = adverbio_crudo()
@@ -188,6 +214,7 @@ def prueba_opciones_como_objetos() -> None:
 PRUEBAS_DOCENTE = [
     prueba_opciones_como_objetos,
     prueba_hueco_no_delata,
+    prueba_revision_pr59,
     prueba_e5_ayuda_visible,
     prueba_e7_acumula,
     prueba_e9_no_se_con_avance,

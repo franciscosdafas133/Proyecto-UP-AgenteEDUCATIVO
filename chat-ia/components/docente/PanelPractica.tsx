@@ -18,7 +18,7 @@ export function PanelPractica({ datos, nota, directorio, enlaceAlumno }: {
     <Desplegable
       id="practica"
       titulo="Práctica paso a paso"
-      ayuda={`Preguntas guiadas por tema. Una idea queda comprobada cuando el alumno resuelve un caso nuevo sin ver el material; con material, cuando necesitó la ayuda de nivel 4. Llegar ahí sin intentar antes es una señal de abuso de pistas.${nota ? ` ${nota}` : ""}`}
+      ayuda={`Preguntas guiadas por tema. Resueltas: preguntas que el alumno resolvió sin ver la respuesta, con o sin pistas. Comprobadas: además resolvió un caso parecido, que es opcional. Con material: necesitó ver la respuesta (ayuda 4). Llegar ahí sin intentar antes es una señal de abuso de pistas.${nota ? ` ${nota}` : ""}`}
     >
       {datos.practicas === 0 ? (
         <p className="mt-5 rounded-2xl bg-[#f5f8ff] px-4 py-6 text-center text-sm text-[#44608f]">
@@ -41,7 +41,8 @@ export function PanelPractica({ datos, nota, directorio, enlaceAlumno }: {
                 <tr>
                   <th className="py-2 pr-3">Tema</th>
                   <th className="py-2 pr-3 text-right">Prácticas</th>
-                  <th className="py-2 pr-3 text-right">Comprobadas</th>
+                  <th className="py-2 pr-3 text-right" title="Resueltas sin ver la respuesta, con o sin pistas">Resueltas</th>
+                  <th className="py-2 pr-3 text-right" title="Además resolvió el caso parecido (opcional)">Comprobadas</th>
                   <th className="py-2 pr-3 text-right">Con material</th>
                   <th className="py-2 pr-3 text-right" title="Nivel de ayuda medio por pregunta resuelta (0 a 4)">Ayuda media</th>
                   <th className="py-2 pr-3 text-right" title="Pidió ver el material sin escribir un intento">Sin intentar</th>
@@ -53,8 +54,9 @@ export function PanelPractica({ datos, nota, directorio, enlaceAlumno }: {
                   <tr key={t.id} className="border-t border-[#eef3fc]">
                     <td className="py-2 pr-3 font-semibold">{t.nombre}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{t.practicas}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{t.resueltas}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{t.comprobadas}</td>
-                    <td className={`py-2 pr-3 text-right tabular-nums ${t.conMaterial > t.comprobadas ? "font-semibold text-[#b45309]" : ""}`}>{t.conMaterial}</td>
+                    <td className={`py-2 pr-3 text-right tabular-nums ${t.conMaterial > t.resueltas ? "font-semibold text-[#b45309]" : ""}`}>{t.conMaterial}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{t.nivelMedio === null ? "—" : t.nivelMedio.toFixed(1)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{t.ayudaSinIntento}</td>
                     <td className="py-2 text-right tabular-nums">{t.errores}</td>
