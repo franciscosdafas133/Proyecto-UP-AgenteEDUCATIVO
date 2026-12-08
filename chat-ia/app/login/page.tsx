@@ -83,11 +83,11 @@ export default function LoginPage() {
       {/* Foto del campus, traslúcida, detrás de todo; el velo la funde con el fondo para que el formulario se lea. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-[url('/campus-up.webp')] bg-cover bg-left opacity-25 dark:opacity-20"
+        className="pointer-events-none fixed inset-0 -z-10 bg-[url('/campus-up.webp')] bg-cover bg-left opacity-60 dark:opacity-45"
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_45%_70%_at_50%_50%,_#f5f8ff_25%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_45%_70%_at_50%_50%,_#0a1428_25%,_transparent_100%)]"
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_32%_60%_at_50%_50%,_rgba(245,248,255,0.88)_30%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_32%_60%_at_50%_50%,_rgba(10,20,40,0.88)_30%,_transparent_100%)]"
       />
       {/* Halo azul tenue, sin centro blanco: se funde con el fondo en ambos modos. */}
       <div
