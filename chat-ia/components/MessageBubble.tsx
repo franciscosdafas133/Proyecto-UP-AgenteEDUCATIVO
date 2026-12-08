@@ -68,7 +68,8 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
         )}
 
         {!streaming && message.content && !message.interrumpido && (
-          <div className="mt-2 flex gap-1 text-zinc-500 transition md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100">
+          // Siempre visibles: ocultos hasta pasar el mouse, el alumno no encontraba 👍/👎 (prueba con la docente).
+          <div data-acciones-respuesta className="mt-2 flex gap-1 text-zinc-500">
             <button onClick={copy} title="Copiar" aria-label="Copiar respuesta"
               className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
               {estadoCopia === "copiado" ? <CheckIcon /> : <CopyIcon />}
