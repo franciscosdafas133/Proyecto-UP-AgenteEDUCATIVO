@@ -27,4 +27,10 @@ La recuperación está en las mismas tareas (TASK-33 → TASK-40).
 
 La lectura, que redacta la respuesta, sigue en esas tareas (TASK-45 → TASK-53). TASK-41 a TASK-44 quedaron bloqueadas porque mezclaban varios pasos.
 
+La comprensión del pedido (paso 1: entender qué quiere el alumno antes de buscar y responder) está en `material/tareas/` (TASK-54 → TASK-60, propuesta).
+
+La práctica socrática con pistas que hacen razonar y salida libre está en `material/tareas/TASK-61-practica-socratica.md` (pendiente).
+
+Los demás errores del documento de pruebas «AGENTE IA TUTOR» están en `material/tareas/` (TASK-62 → TASK-66).
+
 Estado mecánico: `../estado.json`.
