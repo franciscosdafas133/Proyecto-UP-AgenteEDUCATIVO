@@ -1,0 +1,44 @@
+# Informe: paso 1, entender qué pide el alumno
+
+Casos: `extraido/comprension/casos.json` (33; 15 marcados `corto`). Prueba: `tareas/comprobar_comprension.py`.
+
+## Línea base: reglas de hoy (TASK-56)
+
+`python3 tareas/comprobar_comprension.py --reglas` — sin red.
+
+| Grupo | Bien |
+|---|---|
+| RAE: palabra y política | 2/7 |
+| Revisar el texto | 1/7 |
+| Ayuda o intento | 2/9 |
+| Seguir el tema o cambiar | 2/8 |
+| Saludo | 1/1 |
+| Temas vistos | 1/1 |
+| **Total** | **9/33** |
+
+Con la ficha correcta, Pluma hace lo esperado en 33/33 (prueba sin red `ConFichaCorrecta`).
+
+## Modelo (TASK-57)
+
+`python3 tareas/comprobar_comprension.py --modelo 15` — 15 llamadas, 7 de diciembre de 2026.
+
+| | Modelo | Reglas de hoy |
+|---|---|---|
+| Ficha igual a la esperada | 15/15 | — |
+| Pluma hace lo esperado | 15/15 | 0/15 |
+
+Las instrucciones del modelo se escribieron antes de medir y no se ajustaron después. Las fichas esperadas las escribió Claude y falta que las revise el usuario. 15 casos validan el método; no miden el acierto en uso real.
+
+## Final: conversaciones del documento (TASK-60)
+
+`python3 tareas/comprobar_comprension.py --final` — paso 1 real (3 llamadas); búsqueda, RAE, revisión y respuesta con dobles. Sin `PLUMA_INDICE_URL` ni `RAE_API_KEY` en la máquina, la búsqueda y la RAE reales quedan para la prueba con la cuenta demo.
+
+| Conversación | Sin paso 1 (main) | Con paso 1 |
+|---|---|---|
+| «segun la rae que significa reservar» | a la RAE va «que» | a la RAE va «reservar» |
+| «¿puedes consultar a la rae?» | no se consulta la RAE | a la RAE va «reservar» |
+| «Mira lo que escribí y dime qué está mal» + párrafo | no se revisa | el modelo tardó más de 6 s: decidieron las reglas y no se revisó |
+
+## Tiempo del paso 1
+
+Medido desde esta máquina con `gemini-3.5-flash` y razonamiento mínimo: 2,8 a 4,6 s por mensaje; una vez pasó de 6 s. Corre a la vez que la búsqueda, así que suma la diferencia: unos 2 a 3 s por mensaje nuevo. Si pasa de 6 s, deciden las reglas. Pendiente de decisión: aceptar ese tiempo, probar un modelo más liviano solo para la ficha, o subir el plazo.

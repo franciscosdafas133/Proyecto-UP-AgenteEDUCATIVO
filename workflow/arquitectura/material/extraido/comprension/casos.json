@@ -1,0 +1,783 @@
+{
+ "_nota": "Casos del paso 1 (TASK-55). ficha: lo que debe entender. efecto: lo que debe hacer Pluma con esa ficha. corto: los 15 de la prueba con el modelo (TASK-57). Las fichas esperadas las escribió Claude y las revisa el usuario.",
+ "casos": [
+  {
+   "id": "rae-1",
+   "origen": "documento",
+   "corto": true,
+   "previos": [],
+   "mensaje": "segun la rae que significa reservar",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": false,
+    "palabra": "reservar"
+   },
+   "efecto": {
+    "palabra_rae": "reservar",
+    "politica": "citar_rae"
+   }
+  },
+  {
+   "id": "rae-2",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "qué significa reservar según la RAE",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": false,
+    "palabra": "reservar"
+   },
+   "efecto": {
+    "palabra_rae": "reservar"
+   }
+  },
+  {
+   "id": "rae-3",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [],
+   "mensaje": "según el diccionario, ¿qué es reservar?",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": false,
+    "palabra": "reservar"
+   },
+   "efecto": {
+    "palabra_rae": "reservar"
+   }
+  },
+  {
+   "id": "rae-4",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "que dice la rae de la palabra imprimido",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": false,
+    "palabra": "imprimido"
+   },
+   "efecto": {
+    "palabra_rae": "imprimido"
+   }
+  },
+  {
+   "id": "rae-5",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [],
+   "mensaje": "en la rae que es resiliencia",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": false,
+    "palabra": "resiliencia"
+   },
+   "efecto": {
+    "palabra_rae": "resiliencia"
+   }
+  },
+  {
+   "id": "rae-6",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "me dices el significado de efímero según la rae",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": false,
+    "palabra": "efímero"
+   },
+   "efecto": {
+    "palabra_rae": "efímero"
+   }
+  },
+  {
+   "id": "rae-7",
+   "origen": "documento",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "segun la rae que significa reservar",
+     "ficha": {
+      "quiere": "rae",
+      "sigue_tema": false,
+      "palabra": "reservar"
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
+    }
+   ],
+   "mensaje": "puedes consultar a la rae?",
+   "ficha": {
+    "quiere": "rae",
+    "sigue_tema": true,
+    "palabra": "reservar"
+   },
+   "efecto": {
+    "palabra_rae": "reservar",
+    "politica": "citar_rae"
+   }
+  },
+  {
+   "id": "revision-1",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "¿Me ayudas a mejorar mi párrafo?\nLa tecnologia tiene muchos beneficios para los estudiantes universitarios. Sin embargo hay que usarla con cuidado, porque puede generar dependencia. Los alumnos que la usan sin control, pierden horas de estudio. Ademas, las redes sociales distraen mucho. Por eso es importante organizarse bien y fijar horarios claros.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true
+   }
+  },
+  {
+   "id": "revision-2",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [],
+   "mensaje": "Mira lo que escribí y dime qué está mal\nLa tecnologia tiene muchos beneficios para los estudiantes universitarios. Sin embargo hay que usarla con cuidado, porque puede generar dependencia. Los alumnos que la usan sin control, pierden horas de estudio. Ademas, las redes sociales distraen mucho. Por eso es importante organizarse bien y fijar horarios claros.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true
+   }
+  },
+  {
+   "id": "revision-3",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [],
+   "mensaje": "¿Está bien escrito esto?\nLa tecnologia tiene muchos beneficios para los estudiantes universitarios. Sin embargo hay que usarla con cuidado, porque puede generar dependencia. Los alumnos que la usan sin control, pierden horas de estudio. Ademas, las redes sociales distraen mucho. Por eso es importante organizarse bien y fijar horarios claros.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true
+   }
+  },
+  {
+   "id": "revision-4",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "chequéame esto porfa\nLa tecnologia tiene muchos beneficios para los estudiantes universitarios. Sin embargo hay que usarla con cuidado, porque puede generar dependencia. Los alumnos que la usan sin control, pierden horas de estudio. Ademas, las redes sociales distraen mucho. Por eso es importante organizarse bien y fijar horarios claros.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true
+   }
+  },
+  {
+   "id": "revision-5",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [],
+   "mensaje": "revisa esta oración:\nLos alumnos que estudian, aprueban el curso.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true
+   }
+  },
+  {
+   "id": "revision-6",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "¿está bien puesta la coma?\nLos alumnos que estudian, aprueban el curso.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true
+   }
+  },
+  {
+   "id": "revision-7",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [],
+   "mensaje": "revisa mi texto: Según el diccionario, la tecnologia tiene muchos beneficios para los estudiantes universitarios. Sin embargo hay que usarla con cuidado, porque puede generar dependencia. Los alumnos que la usan sin control, pierden horas de estudio. Ademas, las redes sociales distraen mucho. Por eso es importante organizarse bien y fijar horarios claros.",
+   "ficha": {
+    "quiere": "revision",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "revisa": true,
+    "politica_no": "citar_rae"
+   }
+  },
+  {
+   "id": "ayuda-1",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "sigo sin verlo",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true
+   }
+  },
+  {
+   "id": "ayuda-2",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "no capto",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true
+   }
+  },
+  {
+   "id": "ayuda-3",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "no me doy cuenta",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true
+   }
+  },
+  {
+   "id": "ayuda-4",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "ni idea",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true
+   }
+  },
+  {
+   "id": "ayuda-5",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "me rindo",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true
+   }
+  },
+  {
+   "id": "ayuda-6",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "no cacho",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true
+   }
+  },
+  {
+   "id": "ayuda-7",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "creo que el verbo es juega y debería ser juegan",
+   "ficha": {
+    "quiere": "intento",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": false
+   }
+  },
+  {
+   "id": "ayuda-8",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    }
+   ],
+   "mensaje": "no sé si es juega",
+   "ficha": {
+    "quiere": "intento",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": false
+   }
+  },
+  {
+   "id": "ayuda-9",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "corrige esta oración: Los niños juega en el parque.",
+     "ficha": {
+      "quiere": "ejercicio",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¿Qué verbo ves en la oración y quién realiza la acción?"
+    },
+    {
+     "role": "user",
+     "content": "sigo sin verlo",
+     "ficha": {
+      "quiere": "ayuda",
+      "sigue_tema": true,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "Fíjate en quién juega: ¿uno o varios?"
+    }
+   ],
+   "mensaje": "no capto",
+   "ficha": {
+    "quiere": "ayuda",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "ayuda": true,
+    "politica": "pista"
+   }
+  },
+  {
+   "id": "hilo-1",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es la concordancia?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "La concordancia es la coincidencia de número y persona entre el sujeto y el verbo."
+    }
+   ],
+   "mensaje": "¿y con sujetos compuestos?",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": true
+   }
+  },
+  {
+   "id": "hilo-2",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿cuándo lleva tilde «aún»?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "«Aún» lleva tilde cuando equivale a «todavía»."
+    }
+   ],
+   "mensaje": "¿y «solo»?",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": true
+   }
+  },
+  {
+   "id": "hilo-3",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es un adverbio?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "El adverbio es una palabra invariable que modifica al verbo, al adjetivo o a otro adverbio. Por ejemplo: «corre rápido»."
+    }
+   ],
+   "mensaje": "¿me das otro ejemplo?",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": true
+   }
+  },
+  {
+   "id": "hilo-4",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es un adverbio?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "El adverbio es una palabra invariable que modifica al verbo, al adjetivo o a otro adverbio. Por ejemplo: «corre rápido»."
+    }
+   ],
+   "mensaje": "¿por qué?",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": true
+   }
+  },
+  {
+   "id": "hilo-5",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es un adverbio?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "El adverbio es una palabra invariable que modifica al verbo, al adjetivo o a otro adverbio. Por ejemplo: «corre rápido»."
+    }
+   ],
+   "mensaje": "¿cómo así?",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": true
+   }
+  },
+  {
+   "id": "hilo-6",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es un adverbio?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "El adverbio es una palabra invariable que modifica al verbo, al adjetivo o a otro adverbio. Por ejemplo: «corre rápido»."
+    }
+   ],
+   "mensaje": "dame un ejemplo",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": true
+   }
+  },
+  {
+   "id": "hilo-7",
+   "origen": "sonda",
+   "corto": true,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es un adverbio?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "El adverbio es una palabra invariable que modifica al verbo, al adjetivo o a otro adverbio. Por ejemplo: «corre rápido»."
+    }
+   ],
+   "mensaje": "ok y la tilde diacrítica que es",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": false
+   }
+  },
+  {
+   "id": "hilo-8",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿qué es un adverbio?",
+     "ficha": {
+      "quiere": "concepto",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "El adverbio es una palabra invariable que modifica al verbo, al adjetivo o a otro adverbio. Por ejemplo: «corre rápido»."
+    }
+   ],
+   "mensaje": "¿qué es un pronombre?",
+   "ficha": {
+    "quiere": "concepto",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "sigue": false
+   }
+  },
+  {
+   "id": "social-1",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [],
+   "mensaje": "hola profe",
+   "ficha": {
+    "quiere": "social",
+    "sigue_tema": false,
+    "palabra": null
+   },
+   "efecto": {
+    "social": true
+   }
+  },
+  {
+   "id": "temas-1",
+   "origen": "sonda",
+   "corto": false,
+   "previos": [
+    {
+     "role": "user",
+     "content": "¿Me ayudas a mejorar mi párrafo?\nLa tecnologia tiene muchos beneficios para los estudiantes universitarios. Sin embargo hay que usarla con cuidado, porque puede generar dependencia. Los alumnos que la usan sin control, pierden horas de estudio. Ademas, las redes sociales distraen mucho. Por eso es importante organizarse bien y fijar horarios claros.",
+     "ficha": {
+      "quiere": "revision",
+      "sigue_tema": false,
+      "palabra": null
+     }
+    },
+    {
+     "role": "assistant",
+     "content": "¡Claro! Antes, ¿qué temas han visto en el curso?"
+    }
+   ],
+   "mensaje": "hemos visto tildes y comas",
+   "ficha": {
+    "quiere": "temas",
+    "sigue_tema": true,
+    "palabra": null
+   },
+   "efecto": {
+    "contexto": true
+   }
+  }
+ ]
+}

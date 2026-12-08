@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
+import comprension
 import config
 import error_proveedor
 import indice_meta
@@ -147,6 +148,10 @@ def mensajes_usuario(messages: list[dict]) -> list[str]:
 
 def es_seguimiento(texto: str) -> bool:
     """Deixis o intento corto sobre el ejercicio; no abre otro tema del manual."""
+    # Con la ficha del paso 1 decide el modelo, que ve los mensajes anteriores.
+    sigue = comprension.sigue_tema(texto)
+    if sigue is not None:
+        return sigue
     limpio = texto.strip()
     if not limpio:
         return False
@@ -254,6 +259,11 @@ def palabra_para_rae(messages: list[dict]) -> str:
         if msg.get("role") == "user" and str(msg.get("content") or "").strip():
             ultimo = str(msg["content"]).strip()
             break
+    # «segun la rae que significa reservar»: la regla tomaba «que». La ficha trae la palabra,
+    # también cuando el mensaje no la repite («¿puedes consultar a la rae?»).
+    elegida = comprension.palabra(ultimo)
+    if elegida:
+        return elegida
     if not re.search(r"\b(rae|dle|diccionario)\b|qu[eé] significa|definici[oó]n de", ultimo, re.I):
         return ""
     citado = re.search(r"[«\"']([^»\"']{2,40})[»\"']", ultimo)
@@ -838,6 +848,59 @@ def generar_revision(sistema: str, usuario: str) -> str:
     return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
 
 
+def generar_ficha(sistema: str, usuario: str) -> str:
+    """Paso 1: respuesta de pocas palabras y razonamiento mínimo."""
+    return generar("", sistema, usuario, json_mode=True, max_tokens=512, pensamiento="minimal")
+
+
+_comprensor = ThreadPoolExecutor(max_workers=4)
+
+
+def lanzar_ficha(data: dict, messages: list[dict]):
+    """Arranca la ficha del último mensaje (comprension.py) mientras se busca en el manual.
+
+    PLUMA_COMPRENSION=0 la apaga: entonces deciden solo las reglas, como antes. Solo corre con sesión
+    («prueba» en data, la app siempre la manda): ahí se guarda la ficha. Los scripts y las pruebas sin
+    sesión no llaman al modelo.
+    """
+    previas = data["prueba"].get("fichas") if isinstance(data.get("prueba"), dict) else None
+    comprension.abrir(previas)
+    usuarios = mensajes_usuario(messages)
+    apagado = os.environ.get("PLUMA_COMPRENSION", "1") == "0" or "prueba" not in data
+    if apagado or not usuarios or comprension.ficha(usuarios[-1]) is not None:
+        return None
+    return _comprensor.submit(comprension.pedir, messages, generar_ficha), usuarios[-1]
+
+
+def resolver_ficha(tarea) -> None:
+    """Anota la ficha antes de decidir el hilo, la revisión y la política. Si falla, deciden las reglas."""
+    if tarea is None:
+        return
+    futuro, ultimo = tarea
+    try:
+        ficha = futuro.result(timeout=comprension.PLAZO_S)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 — el paso 1 nunca tumba la respuesta
+        sys.stderr.write(f"comprension: {type(exc).__name__}\n")
+        return
+    if ficha is not None:
+        comprension.anotar(ultimo, ficha)
+    sys.stderr.write(f"comprension: {json.dumps(ficha, ensure_ascii=False)}\n")
+
+
+def entender_y_buscar(data: dict, messages: list[dict]):
+    """Paso 1 y búsqueda. La ficha se pide mientras se buscan en el manual todos los mensajes del hilo;
+    el hilo (qué mensaje ancla la búsqueda) y la revisión la necesitan, así que van después."""
+    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    tarea_ficha = lanzar_ficha(data, messages)
+    if tarea_ficha is not None:
+        # Mientras el modelo lee el pedido: pasajes_del_hilo luego toma estas búsquedas de la memoria.
+        for texto in mensajes_usuario(messages):
+            buscar(texto)
+        resolver_ficha(tarea_ficha)
+    tarea = iniciar_revision(messages, previo)
+    return tarea, pasajes_del_hilo(messages)
+
+
 def iniciar_revision(messages: list[dict], previo) -> dict | None:
     """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo."""
     usuarios = mensajes_usuario(messages)
@@ -847,7 +910,7 @@ def iniciar_revision(messages: list[dict], previo) -> dict | None:
     if texto is not None:
         if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
             return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
-        return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_hilo, usuarios, None, generar_revision)}
+        return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None, generar_revision)}
     ultimo = usuarios[-1]
     previa = next((str(m.get("content") or "") for m in reversed(messages[:-1]) if m.get("role") != "user"), "")
     if (
@@ -888,13 +951,18 @@ def nota_de_revision(rev: dict | None, usuarios: list[str], politica: str) -> st
 def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
     """Estado que se guarda en la sesión: el del quiz y, al lado, la revisión. Ninguno pisa al otro."""
     estado = quiz.estado_memoria()
-    if not rev or not rev.get("estado"):
+    fichas = comprension.guardadas()
+    hay_revision = bool(rev and rev.get("estado"))
+    if not hay_revision and not fichas:
         return estado
-    revisado = json.loads(json.dumps(rev["estado"]))
-    if politica == "explicar_solucion":
-        revision.marcar_mostrado(revisado, usuarios)
     base = dict(estado) if isinstance(estado, dict) else {}
-    base["revision"] = revisado
+    if hay_revision:
+        revisado = json.loads(json.dumps(rev["estado"]))
+        if politica == "explicar_solucion":
+            revision.marcar_mostrado(revisado, usuarios)
+        base["revision"] = revisado
+    if fichas:
+        base["fichas"] = fichas
     return base
 
 
@@ -1176,6 +1244,7 @@ def fluir(data: dict):
         yield {"tipo": "fin", "estado": "error"}
     finally:
         cerrar_peticion()
+        comprension.cerrar()
 
 
 def _fluir(data: dict):
@@ -1185,9 +1254,7 @@ def _fluir(data: dict):
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
-    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-    tarea = iniciar_revision(messages, previo)
-    pasajes = pasajes_del_hilo(messages)
+    tarea, pasajes = entender_y_buscar(data, messages)
     rev = resolver_revision(tarea)
     prep = preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
@@ -1282,9 +1349,7 @@ def main() -> None:
         raise SystemExit("no hay pregunta")
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
-    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-    tarea = iniciar_revision(messages, previo)
-    pasajes = pasajes_del_hilo(messages)
+    tarea, pasajes = entender_y_buscar(data, messages)
     rev = resolver_revision(tarea)
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
     prep = preparar(messages, pasajes, rev)

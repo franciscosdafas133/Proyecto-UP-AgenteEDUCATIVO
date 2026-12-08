@@ -1,9 +1,15 @@
-"""Política pedagógica de D4. No llama al modelo."""
+"""Política pedagógica de D4. No llama al modelo.
+
+La intención de cada mensaje la da comprension.py (la ficha del pedido) cuando la conoce;
+si no, deciden las expresiones de abajo, como antes.
+"""
 
 from __future__ import annotations
 
 import re
 import unicodedata
+
+import comprension
 
 FRASE_FIJA = "Basado en el material del curso."
 
@@ -47,6 +53,9 @@ def pide_volcado(texto: str) -> bool:
 
 
 def es_ejercicio(texto: str) -> bool:
+    conocida = comprension.quiere(texto)
+    if conocida is not None:
+        return conocida in ("revision", "ejercicio")
     if re.search(
         r"\b(revisa|revisar|revises|analiza|analizar|corrige|corregir|corrijas|encuentra el error|"
         r"d[oó]nde van|tilde est[aá] bien|completa)\b",
@@ -133,6 +142,9 @@ AYUDA = re.compile(
 
 def es_pedido_ayuda(texto: str) -> bool:
     """«No la veo», «no entiendo», «otra pista»: pedir ayuda no es un intento (Aleven y Koedinger, 2000)."""
+    conocida = comprension.quiere(texto)
+    if conocida is not None:
+        return conocida == "ayuda"
     if len(texto) >= 100 or not AYUDA.search(texto):
         return False
     # «No sé si es la lluvia» propone una respuesta: sí es un intento.
@@ -141,6 +153,9 @@ def es_pedido_ayuda(texto: str) -> bool:
 
 def es_contexto(texto: str) -> bool:
     """El texto a revisar o la respuesta a «¿qué temas han visto?»: tampoco es un intento."""
+    conocida = comprension.quiere(texto)
+    if conocida is not None:
+        return conocida in ("texto", "temas")
     return len(texto) >= 200 or bool(
         re.search(r"\b(hemos visto|vimos|hemos estudiado|estamos viendo|hemos llevado|nos ense[nñ]aron)\b", texto, re.I)
     )
@@ -156,12 +171,18 @@ ANCLA_SOCIAL = re.compile(r"\b(hola|holi|buen[oa]s?|gracias|chao|adi[oó]s|hasta
 
 def es_social(texto: str) -> bool:
     """Saludo, agradecimiento o despedida sin pregunta del curso (E12)."""
+    conocida = comprension.quiere(texto)
+    if conocida is not None:
+        return conocida == "social"
     plano = "".join(c for c in unicodedata.normalize("NFD", texto.casefold()) if unicodedata.category(c) != "Mn")
     palabras = re.findall(r"[a-zñ]+", plano)
     return 0 < len(palabras) <= 8 and all(p in SOCIAL for p in palabras) and bool(ANCLA_SOCIAL.search(plano))
 
 
 def es_concepto(texto: str) -> bool:
+    conocida = comprension.quiere(texto)
+    if conocida is not None:
+        return conocida == "concepto"
     return bool(
         re.search(
             r"\b(qu[eé] es|qu[eé] son|definici[oó]n|qu[eé] diferencia|qu[eé] papel|qu[eé] partes)\b",
@@ -172,6 +193,9 @@ def es_concepto(texto: str) -> bool:
 
 
 def pide_rae(texto: str) -> bool:
+    conocida = comprension.quiere(texto)
+    if conocida is not None:
+        return conocida == "rae"
     # Solo con mención explícita; «qué significa X» sin RAE no abre citar_rae.
     return bool(re.search(r"\b(rae|dle|diccionario)\b", texto, re.I))
 
