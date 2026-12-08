@@ -41,4 +41,8 @@ Las instrucciones del modelo se escribieron antes de medir y no se ajustaron des
 
 ## Tiempo del paso 1
 
-Medido desde esta máquina con `gemini-3.5-flash` y razonamiento mínimo: 2,8 a 4,6 s por mensaje; una vez pasó de 6 s. Corre a la vez que la búsqueda, así que suma la diferencia: unos 2 a 3 s por mensaje nuevo. Si pasa de 6 s, deciden las reglas. Pendiente de decisión: aceptar ese tiempo, probar un modelo más liviano solo para la ficha, o subir el plazo.
+El cuello de botella no era la ficha sino el modelo y la conexión (medido desde esta máquina):
+- `gemini-3.5-flash` tarda 1,4 a 2,8 s aun en una respuesta de «ok» (sin tokens de razonamiento). La ficha tardaba 2,8 a 4,6 s.
+- Abrir la conexión con Google a veces tarda 3 s en vez de 0,1 s; pasa en cualquier llamada.
+
+Cambio: la ficha usa `gemini-3.5-flash-lite` (`PLUMA_MODELO_FICHA`) y el plazo baja a 4 s. Los mismos 15 casos: **15/15 bien, mediana 1,27 s** (mín. 1,06 s, máx. 4,21 s, la vez que la conexión tardó). Como corre a la vez que la búsqueda en el manual, casi no suma tiempo; si pasa de 4 s, deciden las reglas.

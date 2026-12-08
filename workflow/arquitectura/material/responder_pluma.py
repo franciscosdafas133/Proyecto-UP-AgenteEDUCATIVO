@@ -59,6 +59,7 @@ LLM_URL = (
     f"publishers/google/models/{config.MODELO_LLM}:generateContent"
 )
 STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
+FICHA_URL = LLM_URL.replace(f"/models/{config.MODELO_LLM}:", f"/models/{config.MODELO_FICHA}:")
 PLUMA = """# 1. Rol e Identidad
 Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
@@ -629,7 +630,7 @@ def config_chat(temperature: float) -> dict:
     return salida
 
 
-def pedir(body: dict, reintentos: int | None = None) -> dict:
+def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict:
     """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
 
     if reintentos is None:
@@ -638,7 +639,7 @@ def pedir(body: dict, reintentos: int | None = None) -> dict:
     intentos = max(1, reintentos + 1)
     for intento in range(intentos):
         req = urllib.request.Request(
-            LLM_URL,
+            url,
             data=json.dumps(body).encode(),
             headers=_cabeceras(),
             method="POST",
@@ -666,6 +667,7 @@ def generar(
     temperature: float = 0.3,
     max_tokens: int = 2048,
     pensamiento: str | None = None,
+    url: str = LLM_URL,
 ) -> str:
     del access
     config = {"temperature": temperature, "maxOutputTokens": max_tokens}
@@ -680,7 +682,7 @@ def generar(
         "contents": [{"role": "user", "parts": [{"text": usuario}]}],
         "generationConfig": config,
     }
-    payload = pedir(body)
+    payload = pedir(body, url=url)
     candidatos = payload.get("candidates") if isinstance(payload, dict) else None
     if not isinstance(candidatos, list) or not candidatos:
         raise error_proveedor.ErrorProveedor("sin candidatos")
@@ -849,8 +851,8 @@ def generar_revision(sistema: str, usuario: str) -> str:
 
 
 def generar_ficha(sistema: str, usuario: str) -> str:
-    """Paso 1: respuesta de pocas palabras y razonamiento mínimo."""
-    return generar("", sistema, usuario, json_mode=True, max_tokens=512, pensamiento="minimal")
+    """Paso 1: respuesta de pocas palabras, con el modelo liviano (config.MODELO_FICHA)."""
+    return generar("", sistema, usuario, json_mode=True, max_tokens=256, url=FICHA_URL)
 
 
 _comprensor = ThreadPoolExecutor(max_workers=4)

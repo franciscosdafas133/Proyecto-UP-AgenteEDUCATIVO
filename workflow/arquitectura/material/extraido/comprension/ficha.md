@@ -8,7 +8,7 @@ El paso 1 (`comprension.py`) lee cada mensaje nuevo del alumno con el modelo, vi
 | `sigue_tema` | true / false | `responder_pluma.es_seguimiento`: qué mensaje ancla la búsqueda en el manual | las expresiones de `es_seguimiento` |
 | `palabra` | la entrada de diccionario, solo si `quiere` es rae | `responder_pluma.palabra_para_rae`: qué palabra se manda a la RAE | la regla que tomaba la palabra después de «rae» |
 
-- Cascada: modelo (llamada JSON corta, razonamiento mínimo, mientras se busca en el manual) → reglas de siempre si el modelo falla, tarda más de 6 s o devuelve algo inválido.
+- Cascada: modelo liviano (`PLUMA_MODELO_FICHA`, por defecto `gemini-3.5-flash-lite`; llamada JSON corta, mientras se busca en el manual) → reglas de siempre si el modelo falla, tarda más de 4 s o devuelve algo inválido.
 - Memoria: la ficha se guarda en la sesión (`fichas`, por huella del texto, sin el texto del alumno). Cada mensaje se lee una vez.
 - `PLUMA_COMPRENSION=0` la apaga. Sin sesión (scripts, pruebas) no llama al modelo.
 - Fuera de la ficha: quiz, foto y práctica guiada se abren en el navegador (`chat-ia/lib/intencion.ts`) antes de llegar aquí; el quiz además tiene la función `hacer_quiz` del modelo.

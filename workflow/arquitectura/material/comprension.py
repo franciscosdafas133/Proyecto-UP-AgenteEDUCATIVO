@@ -26,7 +26,7 @@ import threading
 import unicodedata
 
 INTENCIONES = ("revision", "texto", "ejercicio", "concepto", "intento", "ayuda", "temas", "social", "rae", "otro")
-PLAZO_S = 6.0
+PLAZO_S = 4.0  # con el modelo liviano tarda ~1 s; si pasa de esto, deciden las reglas
 MAX_GUARDADAS = 40
 MAX_CONTEXTO = 600  # caracteres de cada mensaje anterior que ve el modelo
 TURNOS_PREVIOS = 4
