@@ -42,7 +42,7 @@ export default function LoginPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email: limpio, password });
     setEnviando(false);
     if (error || !data.user) {
-      setAviso("Correo o contraseña incorrectos. Si aún no tienes cuenta, créala.");
+      setAviso("Correo o contraseña incorrectos.");
       return;
     }
     const { data: perfil } = await supabase
@@ -52,30 +52,6 @@ export default function LoginPage() {
       .maybeSingle();
     router.push(perfil?.rol === "docente" ? "/docente" : "/");
     router.refresh();
-  };
-
-  const crear = async () => {
-    const limpio = listo();
-    if (!limpio) return;
-    setEnviando(true);
-    setAviso("");
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({ email: limpio, password });
-    setEnviando(false);
-    if (error) {
-      setAviso(error.message);
-      return;
-    }
-    if (data.session) {
-      router.push("/");
-      router.refresh();
-      return;
-    }
-    if (process.env.NEXT_PUBLIC_CONFIRMAR_CORREO === "1") {
-      setAviso("Revisa tu correo para confirmar la cuenta. Si no llega, reenvía el mensaje.");
-      return;
-    }
-    setAviso("La cuenta quedó creada. Entra con tu correo y tu contraseña.");
   };
 
   const reenviar = async () => {
@@ -104,6 +80,15 @@ export default function LoginPage() {
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
+      {/* Foto del campus, traslúcida, detrás de todo; el velo la funde con el fondo para que el formulario se lea. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-[url('/campus-up.webp')] bg-cover bg-left opacity-25 dark:opacity-20"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_45%_70%_at_50%_50%,_#f5f8ff_25%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_45%_70%_at_50%_50%,_#0a1428_25%,_transparent_100%)]"
+      />
       {/* Halo azul tenue, sin centro blanco: se funde con el fondo en ambos modos. */}
       <div
         aria-hidden
@@ -151,14 +136,6 @@ export default function LoginPage() {
           className="!mt-6 w-full rounded-full bg-[#0061ff] px-3 py-2.5 font-medium text-white shadow-[0_8px_24px_-8px_rgba(0,97,255,0.6)] transition hover:bg-[#0050d4] disabled:opacity-60"
         >
           {enviando ? "Entrando…" : "Entrar"}
-        </button>
-        <button
-          type="button"
-          disabled={enviando}
-          onClick={crear}
-          className="w-full rounded-full border-[1.5px] border-zinc-200 bg-white px-3 py-2.5 font-medium text-zinc-800 transition hover:border-[#0061ff] hover:text-[#0061ff] disabled:opacity-60 dark:border-white/15 dark:bg-transparent dark:text-zinc-200 dark:hover:border-[#4d8dff] dark:hover:text-white"
-        >
-          Crear cuenta
         </button>
         {process.env.NEXT_PUBLIC_CONFIRMAR_CORREO === "1" && (
           <button
