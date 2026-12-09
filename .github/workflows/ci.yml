@@ -38,6 +38,15 @@ jobs:
           pip install --require-hashes -r requirements-servidor.txt
           # Solo para comprobar_eval (PageRank oficial). El servidor en runtime usa motor=propio.
           pip install "igraph==0.11.8"
+      # embeddings.json pesa 36 MB y vive en Supabase Storage. Bajarlo en cada corrida
+      # agotó el Cached Egress del plan Free (aviso del 9/12/2026). La caché lo guarda
+      # una vez por versión del manifiesto; descargar_indice.py solo baja lo que falta
+      # y verifica el hash, así que una caché vieja o rota no pasa.
+      - name: Caché del índice
+        uses: actions/cache@v4
+        with:
+          path: workflow/arquitectura/material/extraido/embeddings.json
+          key: indice-${{ hashFiles('workflow/arquitectura/material/extraido/manifiesto-indice.json') }}
       - name: Índice (embeddings.json no está en git)
         env:
           PLUMA_INDICE_URL: ${{ secrets.PLUMA_INDICE_URL }}
