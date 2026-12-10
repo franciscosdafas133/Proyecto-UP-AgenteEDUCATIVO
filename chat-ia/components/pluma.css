@@ -281,11 +281,8 @@
 
 .pluma-user-message { background: var(--pluma-soft); overflow-wrap: anywhere; }
 .pluma-send { background: var(--pluma-accent); color: var(--pluma-on-accent); }
-.pluma-assistant-icon {
-  background: var(--pluma-soft);
-  border: 1px solid var(--pluma-line);
-}
-.pluma-assistant-icon img { width: 1.4rem; height: 1.4rem; object-fit: contain; }
+/* El avatar va suelto, sin burbuja: el robot ya tiene su propia silueta. */
+.pluma-assistant-icon img { width: 3rem; height: 3rem; object-fit: contain; }
 .pluma-shell .prose-chat a { color: var(--pluma-accent); }
 
 .pluma-composer {

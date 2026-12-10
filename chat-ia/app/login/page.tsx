@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { AvatarEduka, LEMA, NombreEduka, SelloUp } from "@/components/Marca";
+import { AvatarEduka, LEMA, LogoUpHorizontal, NombreEduka } from "@/components/Marca";
 import { correoUp } from "@/lib/correo";
 
 export default function LoginPage() {
@@ -95,7 +95,7 @@ export default function LoginPage() {
         className="pointer-events-none fixed inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.10)_0%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.22)_0%,_transparent_100%)]"
       />
       <div className="relative flex flex-col items-center text-center">
-        <SelloUp className="text-[#0061ff] dark:text-[#67e7ff]" />
+        <LogoUpHorizontal className="h-16" />
         <AvatarEduka className="mt-6 h-36 w-36 drop-shadow-[0_14px_24px_rgba(0,97,255,0.25)]" />
         <h1 className="mt-3">
           <NombreEduka className="h-12" />

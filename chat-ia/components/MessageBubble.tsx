@@ -52,7 +52,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
 
   return (
     <div className="group flex gap-3">
-      <div className="pluma-assistant-icon mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
+      <div className="pluma-assistant-icon -mt-1 flex h-12 w-12 shrink-0 items-center justify-center">
         <AvatarEduka />
       </div>
       <div className="min-w-0 flex-1">
