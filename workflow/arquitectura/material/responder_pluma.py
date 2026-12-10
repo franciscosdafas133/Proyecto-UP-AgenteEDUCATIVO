@@ -219,6 +219,11 @@ def es_seguimiento(texto: str) -> bool:
 
 
 FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
+SOBRE_TI = (
+    "Si pregunta quién eres, cómo te llamas, de qué curso eres o qué puedes hacer, respóndelo: eres EDÜKA, "
+    "tutor de Nivelación en Lenguaje de la Universidad del Pacífico; explicas los temas del manual, guías "
+    "ejercicios con pistas, revisas sus textos y armas quizzes."
+)
 
 # Pidió la RAE pero no llegó ficha (no se halló la palabra o la RAE no respondió). Sin esto el modelo
 # contestaba de memoria con «Según la RAE…» (prueba con la docente, TASK-65).
@@ -1012,6 +1017,9 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
     contenidos = contenidos_api(messages, materiales if con_material else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
+        # Solo en el turno social: si va en el prompt fijo, el modelo se presenta también al explicar un tema.
+        if politica == "social":
+            extra += " " + SOBRE_TI
         if politica == "pista" and pide_solucion_ya(ultimo_usuario(messages)):
             extra += (
                 " No escribas la oración ya corregida, ni pongas las comas o las tildes que faltan. "

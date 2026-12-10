@@ -164,18 +164,26 @@ def es_contexto(texto: str) -> bool:
 SOCIAL = set(
     "hola holi buenas buenos buen dia dias tardes noches gracias muchas mil muchisimas ok okay vale perfecto genial "
     "chevere bacan chao adios hasta luego pronto manana nos vemos me sirvio ayudo mucho entendido listo excelente "
-    "super que tal como estas esta usted bien muy todo saludos profe pluma y tu igualmente por ayuda".split()
+    "super que tal como estas esta usted bien muy todo saludos profe eduka pluma y tu igualmente por ayuda".split()
 )
 ANCLA_SOCIAL = re.compile(r"\b(hola|holi|buen[oa]s?|gracias|chao|adi[oó]s|hasta luego|saludos|qu[eé] tal|c[oó]mo est[aá]s?)\b", re.I)
+# Preguntas sobre el propio tutor: no son del manual, pero las responde EDÜKA (sobre texto sin tildes).
+SOBRE_TUTOR = re.compile(
+    r"\b(quien eres|que eres|como te llamas|cual es tu nombre|de que (curso|materia) eres|"
+    r"(que|cual) (curso|materia) es (este|esta|esto)|en que curso estoy|que (puedes|sabes) hacer|"
+    r"en que (me )?(puedes|podes) ayudar|para que sirves)\b"
+)
 
 
 def es_social(texto: str) -> bool:
-    """Saludo, agradecimiento o despedida sin pregunta del curso (E12)."""
+    """Saludo, agradecimiento, despedida o pregunta sobre el propio tutor, sin pregunta del curso (E12)."""
     conocida = comprension.quiere(texto)
     if conocida is not None:
         return conocida == "social"
     plano = "".join(c for c in unicodedata.normalize("NFD", texto.casefold()) if unicodedata.category(c) != "Mn")
     palabras = re.findall(r"[a-zñ]+", plano)
+    if 0 < len(palabras) <= 12 and SOBRE_TUTOR.search(plano):
+        return True
     return 0 < len(palabras) <= 8 and all(p in SOCIAL for p in palabras) and bool(ANCLA_SOCIAL.search(plano))
 
 
