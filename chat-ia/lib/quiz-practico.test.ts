@@ -37,7 +37,7 @@ describe("entrada desde el chat", () => {
 
 describe("enlaces al quiz dentro del chat", () => {
   const origen = "https://pluma.example/";
-  it("reconoce el enlace que da Pluma y el de un intento guardado", () => {
+  it("reconoce el enlace que da EDÜKA y el de un intento guardado", () => {
     expect(enlaceQuiz("/quiz?pedir=voz%20pasiva", origen)).toEqual({ pedido: "voz pasiva" });
     expect(enlaceQuiz("/quiz", origen)).toEqual({ pedido: "" });
     expect(enlaceQuiz("https://pluma.example/quiz/?id=abc", origen)).toEqual({ pedido: "", id: "abc" });

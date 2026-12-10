@@ -133,7 +133,7 @@ def vertex(url: str, body: dict) -> dict:
 
 def clasificar(previo: str, texto: str, respuesta: str) -> dict:
     sistema = (
-        "Clasificas un turno de un estudiante con Pluma, un tutor del curso Nivelación en Lenguaje "
+        "Clasificas un turno de un estudiante con EDÜKA, un tutor del curso Nivelación en Lenguaje "
         "(ortografía, gramática y redacción en español). Responde solo JSON con estas claves:\n"
         '- "modo": "saber" si pregunta un concepto, "hacer" si resuelve o pide revisar un ejercicio o un texto suyo.\n'
         '- "tipo_error": uno de la lista, solo si el texto del ESTUDIANTE muestra un error de lengua o una idea '
@@ -143,15 +143,15 @@ def clasificar(previo: str, texto: str, respuesta: str) -> dict:
         '- "detalle": si hay error, una frase corta y concreta (p. ej. «coma entre sujeto y verbo», '
         '«confunde objeto directo con indirecto»). Si no, "".\n'
         '- "resuelto": true si en este turno el estudiante llega solo a la respuesta correcta; false solo si '
-        "en esta respuesta Pluma da la solución completa; null si Pluma solo da una pista, hace una pregunta, "
+        "en esta respuesta EDÜKA da la solución completa; null si EDÜKA solo da una pista, hace una pregunta, "
         "explica un concepto o el ejercicio sigue abierto.\n"
         '- "fuera_material": true si la pregunta no es del curso.\n'
         "Tipos de error: " + "; ".join(TIPOS_ERROR) + "."
     )
     usuario = (
-        f"Mensaje anterior de Pluma:\n{previo or '(ninguno)'}\n\n"
+        f"Mensaje anterior de EDÜKA:\n{previo or '(ninguno)'}\n\n"
         f"Estudiante:\n{texto}\n\n"
-        f"Respuesta de Pluma:\n{respuesta or '(ninguna)'}"
+        f"Respuesta de EDÜKA:\n{respuesta or '(ninguna)'}"
     )
     body = {
         "systemInstruction": {"parts": [{"text": sistema}]},

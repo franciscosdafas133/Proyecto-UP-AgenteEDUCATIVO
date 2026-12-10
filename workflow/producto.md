@@ -6,10 +6,10 @@
 
 ## Qué es
 
-Pluma Académica es el tutor de Nivelación en Lenguaje de la Universidad del Pacífico. Recupera pasajes del material (capa de arquitectura, estilo HippoRAG 2) y responde con el criterio del curso (capa de aprendizaje).
+EDÜKA es el tutor de Nivelación en Lenguaje de la Universidad del Pacífico. Recupera pasajes del material (capa de arquitectura, estilo HippoRAG 2) y responde con el criterio del curso (capa de aprendizaje).
 
 - **Trazabilidad:** la respuesta se apoya en pasajes con página.
-- **No inventar la regla:** si el material no cubre el tema, Pluma lo dice (D4).
+- **No inventar la regla:** si el material no cubre el tema, EDÜKA lo dice (D4).
 
 ## Capas
 

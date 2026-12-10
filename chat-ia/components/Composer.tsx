@@ -86,7 +86,7 @@ export default function Composer({ onSend, onStop, isStreaming, visible, onAdjun
               submit();
             }
           }}
-          aria-label="Mensaje para el tutor"
+          aria-label="Mensaje para EDÜKA"
           aria-describedby={aviso ? avisoId : undefined}
           aria-invalid={aviso ? true : undefined}
           placeholder="Escribe un mensaje…"

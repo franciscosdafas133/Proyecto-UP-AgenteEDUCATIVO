@@ -1,4 +1,4 @@
-/* Tema Pluma alineado a Student UP (conocestudent.up.edu.pe). */
+/* Tema EDÜKA alineado a Student UP (conocestudent.up.edu.pe). */
 .pluma-shell {
   --pluma-bg: #f5f8ff;
   --pluma-surface: #ffffff;
@@ -109,10 +109,14 @@
   place-items: center;
   width: 2.6rem;
   aspect-ratio: 1;
-  border-radius: 10px;
-  padding: 0.15rem;
-  background: #ffffff;
 }
+
+/* Wordmark EDÜKA en el header; la altura manda y el ancho sigue la proporción. */
+.pluma-brand-name { display: block; height: 1.35rem; }
+.pluma-brand-icon img { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+
+/* Sello de la UP en la bienvenida: discreto, debajo del texto. */
+.pluma-welcome-sello { margin-top: 0.9rem; color: var(--pluma-hero-muted); }
 
 .pluma-brand-icon img,
 .pluma-welcome-icon img {
@@ -239,7 +243,7 @@
   color: var(--pluma-hero-ink);
 }
 
-.pluma-welcome-icon { width: 2.75rem; }
+.pluma-welcome-icon { width: 4.5rem; }
 .pluma-welcome h2 {
   font-family: var(--pluma-font-display);
   font-size: clamp(1.85rem, 4vw, 3.1rem);
@@ -278,10 +282,10 @@
 .pluma-user-message { background: var(--pluma-soft); overflow-wrap: anywhere; }
 .pluma-send { background: var(--pluma-accent); color: var(--pluma-on-accent); }
 .pluma-assistant-icon {
-  background: #ffffff;
+  background: var(--pluma-soft);
   border: 1px solid var(--pluma-line);
 }
-.pluma-assistant-icon img { width: 1.25rem; height: 1.25rem; object-fit: contain; }
+.pluma-assistant-icon img { width: 1.4rem; height: 1.4rem; object-fit: contain; }
 .pluma-shell .prose-chat a { color: var(--pluma-accent); }
 
 .pluma-composer {
@@ -341,7 +345,8 @@
   .pluma-header-content { min-height: 3.65rem; }
   .pluma-brand { gap: 0.5rem; font-size: 1rem; }
   .pluma-brand small { font-size: 0.65rem; }
-  .pluma-brand-icon { width: 2rem; }
+  .pluma-brand-icon { width: 2.1rem; }
+  .pluma-brand-name { height: 1.1rem; }
   .pluma-header-actions { gap: 0.1rem; }
   .pluma-sidebar { width: min(18rem, 85vw); }
   .pluma-sidebar-label h2 { margin-bottom: 0; }
@@ -353,9 +358,20 @@
 }
 
 @media (max-width: 510px) {
+  /* En el teléfono el header solo lleva avatar y wordmark: el subtítulo largo aplastaba el menú. */
+  .pluma-brand small { display: none; }
+  .pluma-brand { gap: 0.4rem; }
+  .pluma-brand > span:last-child { flex: none; }
+  .pluma-brand-name { height: 0.95rem; }
+  .pluma-icon-button, .pluma-exit { padding-inline: 0.3rem; font-size: 0.8rem; white-space: nowrap; }
   .pluma-welcome-intro { gap: 0.7rem; }
   .pluma-welcome-icon { display: none; }
   .pluma-suggestions { grid-template-columns: 1fr; }
   .pluma-suggestions button { min-height: 44px; }
   .pluma-composer-hint { display: none; }
+}
+
+/* En los teléfonos más angostos el menú no cabe junto al wordmark: queda el avatar. */
+@media (max-width: 380px) {
+  .pluma-brand > span:last-child { display: none; }
 }

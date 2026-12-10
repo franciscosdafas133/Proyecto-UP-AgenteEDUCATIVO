@@ -17,7 +17,7 @@ import MessageBubble from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
 import FotoManuscrita from "./FotoManuscrita";
-import { LogoUp } from "./LogoUp";
+import { AvatarEduka, NombreEduka, SelloUp } from "./Marca";
 import { MenuIcon, MoonIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
@@ -203,7 +203,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       });
       if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
       if (!res.ok || !res.body) {
-        if (res.status === 429) throw new Error((await res.text()) || "Pluma está ocupada, intenta en unos segundos");
+        if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
         throw new Error("No se pudo obtener respuesta");
       }
       const nuevaSesion = res.headers.get("x-sesion-id");
@@ -218,7 +218,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
       const terminal = await leerRespuestaChat(res.body, (texto) => appendToMessage(convId, assistant.id, texto));
       if (terminal.estado === "ok") {
-        setAnuncio(terminal.persistencia === "guardada" ? "Pluma respondió" : "Pluma respondió, pero no pude guardar el turno");
+        setAnuncio(terminal.persistencia === "guardada" ? "EDÜKA respondió" : "EDÜKA respondió, pero no pude guardar el turno");
         if (terminal.persistencia === "fallida") setError("No se pudo guardar la respuesta en el historial.");
         return;
       }
@@ -230,7 +230,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         setError("Detuviste la respuesta.");
       } else {
         const texto = e instanceof Error ? e.message : "";
-        const aviso = texto.startsWith("Llegaste") || texto.startsWith("Pluma está ocupada")
+        const aviso = texto.startsWith("Llegaste") || texto.startsWith("Hay muchas consultas")
           ? texto
           : "No se pudo obtener respuesta";
         setError(aviso);
@@ -263,7 +263,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     setPractica(tema);
   };
 
-  /* Los enlaces al quiz dentro de las respuestas (los da Pluma) abren el quiz aquí mismo. */
+  /* Los enlaces al quiz dentro de las respuestas (los da EDÜKA) abren el quiz aquí mismo. */
   const enlaceEnChat = (evento: Clic) => {
     if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
     const enlace = (evento.target as HTMLElement).closest("a");
@@ -432,9 +432,12 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     <div className="pluma-shell">
       <header className="pluma-header">
         <div className="pluma-header-content">
-          <a href="#chat" className="pluma-brand">
-            <span className="pluma-brand-icon"><LogoUp /></span>
-            <span>Agente AI Tutor<small>Tutor de Nivelación en Lenguaje</small></span>
+          <a href="#chat" className="pluma-brand" aria-label="EDÜKA, ir al chat">
+            <span className="pluma-brand-icon"><AvatarEduka /></span>
+            <span>
+              <NombreEduka tono="claro" className="pluma-brand-name" />
+              <small>Nivelación en Lenguaje · Universidad del Pacífico</small>
+            </span>
           </a>
           <div className="pluma-header-actions">
             <button type="button" className="pluma-exit" onClick={() => abrirQuiz()}
@@ -552,7 +555,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   );
 }
 
-// Tras una explicación, Pluma ofrece practicar el tema paso a paso (sin tocar el prompt).
+// Tras una explicación, EDÜKA ofrece practicar el tema paso a paso (sin tocar el prompt).
 function Oferta({ messages, onPracticar }: { messages: Message[]; onPracticar: (tema: Tema) => void }) {
   const ultima = messages.at(-1);
   if (ultima?.role !== "assistant" || !ultima.content || ultima.interrumpido) return null;
@@ -574,10 +577,11 @@ function EmptyState({ onPick, onPracticar }: { onPick: (t: string) => void; onPr
   return (
     <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
       <div className="pluma-welcome-intro">
-        <span className="pluma-welcome-icon"><LogoUp /></span>
+        <span className="pluma-welcome-icon"><AvatarEduka /></span>
         <div>
           <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
-          <p>Pregunta sobre Nivelación en Lenguaje. El tutor responde con el material del curso.</p>
+          <p>Pregunta sobre Nivelación en Lenguaje. EDÜKA responde con el material del curso.</p>
+          <SelloUp className="pluma-welcome-sello" texto="Material del curso de la Universidad del Pacífico" />
         </div>
       </div>
       <div className="pluma-suggestions" aria-label="Preguntas sugeridas">

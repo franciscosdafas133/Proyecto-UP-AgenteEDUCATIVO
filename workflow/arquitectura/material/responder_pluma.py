@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recupera pasajes y redacta la respuesta con el estilo de Pluma Académica.
+"""Recupera pasajes y redacta la respuesta con el estilo de EDÜKA.
 
 La búsqueda usa los últimos mensajes del estudiante, no solo el último. La salida es el texto que ve el estudiante.
 """
@@ -62,7 +62,7 @@ LLM_URL = (
 STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
 FICHA_URL = LLM_URL.replace(f"/models/{config.MODELO_LLM}:", f"/models/{config.MODELO_FICHA}:")
 PLUMA = """# 1. Rol e Identidad
-Eres Pluma Académica, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
+Eres EDÜKA, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
 # 2. El Criterio Principal (Saber vs. Hacer)
 Ante cualquier petición, determina si el estudiante necesita SABER información o HACER un análisis empírico. Mantén tu proceso de decisión en absoluto silencio y ve directamente a la acción:

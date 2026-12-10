@@ -10,7 +10,7 @@
 | Los indicadores sirven más cuando están atados al modelo del dominio (temario), no a métricas genéricas de uso. | Ley et al. 2023 (model-based learning analytics); Kaliisa et al. 2022 (CADA) | Todo se agrupa por **tema del manual** (mapa página → tema en `chat-ia/lib/temas.ts`). |
 | Mostrar al docente quién tiene dificultades en tiempo real mejora el aprendizaje, sobre todo de los alumnos más rezagados. | Holstein, McLaren y Aleven 2018 (Lumilo, 286 alumnos, experimento) | Tabla **Alumnos** ordenada por acierto, con temas difíciles y enlace a su conversación. |
 | Agrupar las preguntas de los alumnos a un LLM y mostrar las frecuentes por tema es lo que más piden los docentes. | Thys et al. 2025 (INSIGHT); KCluster 2025 (arXiv:2505.06469) | Sección **Preguntas frecuentes**. Hoy agrupa por palabras en común; el siguiente paso es por significado (embeddings). |
-| En tutores LLM, muchos alumnos buscan la respuesta en vez de razonar, ignoran pistas y usan el tutor de noche. | Liu et al. 2026 (L@S, 12.000 conversaciones); Lai et al. 2025; Liu et al. 2025 | Sección **Cuándo usan Pluma** (semanas y franjas). La conducta de búsqueda de ayuda queda como siguiente paso. |
+| En tutores LLM, muchos alumnos buscan la respuesta en vez de razonar, ignoran pistas y usan el tutor de noche. | Liu et al. 2026 (L@S, 12.000 conversaciones); Lai et al. 2025; Liu et al. 2025 | Sección **Cuándo usan EDÜKA** (semanas y franjas). La conducta de búsqueda de ayuda queda como siguiente paso. |
 | Pedir pistas antes de intentar y abusar de ellas se asocia a menos aprendizaje. | Aleven y Koedinger 2000; Baker et al. 2004; An et al. 2026 | Siguiente paso: guardar la política del tutor por turno (`pista`, `explicar`, …) para medirlo. |
 | En español, los errores más frecuentes de universitarios son de acentuación (omisión de tilde, diacríticas como *más*). | Suárez Ramírez et al. 2019 y 2021; Ferreira-Cabrera et al. 2023 y 2024 | Los **errores frecuentes** salen de las prácticas: pregunta, opción elegida, opción correcta y por qué. |
 | Pocos tableros tratan la privacidad como requisito. | Kaliisa et al. 2023; Cabral et al. 2025 | Funciones de solo lectura, solo docentes, sin cuentas de docentes y con las cuentas demo fuera por defecto. |
@@ -25,7 +25,7 @@
 | Errores frecuentes | `pruebas.estado`: cada ítem guarda ahora la opción `elegida` |
 | Preguntas frecuentes | Turnos del alumno agrupados por palabras en común dentro del tema |
 | Vacíos del material | Respuestas con «No tengo soporte en el material del curso» |
-| Cuándo usan Pluma | Hora de Lima de cada pregunta |
+| Cuándo usan EDÜKA | Hora de Lima de cada pregunta |
 | Alumnos | Acierto, temas con menos de 50 % y último uso |
 
 ## Cambios de datos

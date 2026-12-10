@@ -276,7 +276,7 @@ describe("fase 2: ayuda, valoraciones, errores de IA y agrupamiento por signific
 
   it("cuenta pistas, soluciones y resolución", () => {
     const { ayuda } = armarPanel(turnos, [], { ahora: AHORA });
-    // t1 dice resuelto=false, pero Pluma respondió con una pista: no cuenta como solución dada.
+    // t1 dice resuelto=false, pero EDÜKA respondió con una pista: no cuenta como solución dada.
     expect(ayuda).toMatchObject({ pistas: 2, soluciones: 1, resueltoPluma: 0, respuestas: 3 });
     expect(ayuda.alumnosSolucion).toEqual([{ alumno: "ana", soluciones: 1, pistas: 1, sesionId: "s1" }]);
   });

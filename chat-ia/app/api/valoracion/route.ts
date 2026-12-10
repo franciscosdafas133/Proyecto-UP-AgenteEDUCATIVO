@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-// 👍/👎 de una respuesta. turnoId es el turno del alumno al que responde Pluma.
+// 👍/👎 de una respuesta. turnoId es el turno del alumno al que responde EDÜKA.
 export async function POST(req: Request) {
   let body: unknown;
   try {

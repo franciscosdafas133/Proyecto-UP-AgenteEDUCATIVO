@@ -72,7 +72,7 @@ order by t.creado desc
 limit 6;
 ```
 
-Esperado: las respuestas de Pluma (`assistant`) tienen `politica` (`explicar`, `pista`…), y la pregunta que valoraste (`user`) tiene `valoracion = 1`.
+Esperado: las respuestas de EDÜKA (`assistant`) tienen `politica` (`explicar`, `pista`…), y la pregunta que valoraste (`user`) tiene `valoracion = 1`.
 
 **Etiquetado (tras correr el workflow):**
 

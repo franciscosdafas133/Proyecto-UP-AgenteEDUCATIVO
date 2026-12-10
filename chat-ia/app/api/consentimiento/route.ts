@@ -38,7 +38,7 @@ export async function POST() {
     console.error("consentimiento perfil", errorPerfil.code);
     return json({ error: NO_SE_PUDO }, 500);
   }
-  if (!perfil) return json({ error: "Tu cuenta no tiene perfil en Pluma. Escribe a tu docente para que lo revise." }, 409);
+  if (!perfil) return json({ error: "Tu cuenta no tiene perfil en EDÜKA. Escribe a tu docente para que lo revise." }, 409);
   if (avisoVigente(perfil)) return json({ ok: true });
   return json({ error: NO_SE_PUDO }, 500);
 }

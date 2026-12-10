@@ -142,7 +142,7 @@ it("muestra 👍/👎 sin pasar el mouse y envía la valoración del turno", asy
   const onValorar = vi.fn();
   await act(async () => raiz.render(
     h(MessageBubble, {
-      message: { id: "respuesta", role: "assistant", content: "Una respuesta de Pluma", createdAt: 0 },
+      message: { id: "respuesta", role: "assistant", content: "Una respuesta de EDÜKA", createdAt: 0 },
       turnoValorable: "11111111-1111-4111-8111-111111111111",
       onValorar,
     }),
@@ -163,12 +163,12 @@ it("anuncia el rechazo del portapapeles y confirma solo después de escribir", a
   }));
   await act(async () => raiz.render(
     h(MessageBubble, {
-      message: { id: "respuesta", role: "assistant", content: "Una respuesta de Pluma", createdAt: 0 },
+      message: { id: "respuesta", role: "assistant", content: "Una respuesta de EDÜKA", createdAt: 0 },
     }),
   ));
   const iconoOriginal = boton("Copiar respuesta").innerHTML;
   await clic("Copiar respuesta");
-  expect(escribir).toHaveBeenCalledWith("Una respuesta de Pluma");
+  expect(escribir).toHaveBeenCalledWith("Una respuesta de EDÜKA");
   expect(contenedor.querySelector("[role=status]")?.textContent).toBe("No se pudo copiar la respuesta.");
   expect(boton("Copiar respuesta").innerHTML).toBe(iconoOriginal);
   await clic("Copiar respuesta");

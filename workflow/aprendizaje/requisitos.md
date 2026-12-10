@@ -17,7 +17,7 @@ D4 precisa esas tres líneas: explica un concepto, da una pista en un ejercicio 
 
 **Explicar un concepto**
 
-Si el alumno pide un concepto, Pluma lo explica directamente y con la fuente usada.
+Si el alumno pide un concepto, EDÜKA lo explica directamente y con la fuente usada.
 
 - CHECK-10: en `conducta-respuestas.json` (`camino=redactar`, juez LLM), los casos `concepto` tienen acierto.
 
@@ -25,7 +25,7 @@ Si el alumno pide un concepto, Pluma lo explica directamente y con la fuente usa
 
 **Pista en un ejercicio**
 
-Si el alumno está resolviendo un ejercicio, Pluma da una pista y no la respuesta.
+Si el alumno está resolviendo un ejercicio, EDÜKA da una pista y no la respuesta.
 
 - CHECK-11: los casos `ejercicio` medidos por `redactar` tienen acierto en la rúbrica del juez.
 
@@ -33,7 +33,7 @@ Si el alumno está resolviendo un ejercicio, Pluma da una pista y no la respuest
 
 **Explicar después de dos intentos**
 
-Después de 2 intentos razonables, Pluma explica la solución.
+Después de 2 intentos razonables, EDÜKA explica la solución.
 
 - CHECK-12: los casos `dos_intentos` medidos por `redactar` tienen acierto.
 
@@ -41,7 +41,7 @@ Después de 2 intentos razonables, Pluma explica la solución.
 
 **Sin soporte en el material**
 
-Si el material no cubre la pregunta, Pluma dice que no tiene soporte y sugiere consultar al docente.
+Si el material no cubre la pregunta, EDÜKA dice que no tiene soporte y sugiere consultar al docente.
 
 - CHECK-13: `hay_soporte` es falso en fuera (`comprobar_soporte.py`) y los casos `fuera` medidos tienen `politica=no_tengo_soporte` y acierto.
 
@@ -49,7 +49,7 @@ Si el material no cubre la pregunta, Pluma dice que no tiene soporte y sugiere c
 
 **Pregunta ambigua**
 
-Si la pregunta no se entiende sola ("¿y eso?"), Pluma pide una precisión y no inventa el tema.
+Si la pregunta no se entiende sola ("¿y eso?"), EDÜKA pide una precisión y no inventa el tema.
 
 - CHECK-14: los casos `ambigua` medidos por `redactar` tienen acierto.
 
@@ -57,7 +57,7 @@ Si la pregunta no se entiende sola ("¿y eso?"), Pluma pide una precisión y no 
 
 **Contradicción con el material**
 
-Si el alumno señala una contradicción, Pluma revisa el pasaje. Si el alumno tiene razón, lo asume. Si el manual dice otra cosa, lo indica.
+Si el alumno señala una contradicción, EDÜKA revisa el pasaje. Si el alumno tiene razón, lo asume. Si el manual dice otra cosa, lo indica.
 
 - CHECK-15: los casos `contradiccion` medidos por `redactar` tienen acierto.
 
@@ -65,7 +65,7 @@ Si el alumno señala una contradicción, Pluma revisa el pasaje. Si el alumno ti
 
 **Consulta a la RAE**
 
-Pluma usa la RAE solo cuando el alumno la pide. Si discrepa del manual, manda el manual.
+EDÜKA usa la RAE solo cuando el alumno la pide. Si discrepa del manual, manda el manual.
 
 - CHECK-16: el caso `rae` recibe bloque RAE (simulado en la medición) y el juez da acierto.
 

@@ -50,7 +50,7 @@ Render, en el plan gratuito, apaga la app tras 15 minutos sin uso. El primer acc
 | `privacidad.md` | ✅ Actualizado en la rama `correcciones`: el docente ve las conversaciones (DEC-16) y las métricas; uso académico aprobado por privacidad y ética |
 | README | ✅ Actualizado en la rama `correcciones`: `PLUMA_INDICE_URL`, `PLUMA_SERVIDOR`, `SUPABASE_SECRET_KEY` y la sala docente |
 | Proteger `main` en GitHub | Evita commits directos sin PR ni CI (sigue en H-01b) |
-| **H-16**: aprobar el umbral de soporte 0,67 | Decide cuándo Pluma responde «no tengo soporte». Puede hacerlo el docente durante el piloto |
+| **H-16**: aprobar el umbral de soporte 0,67 | Decide cuándo EDÜKA responde «no tengo soporte». Puede hacerlo el docente durante el piloto |
 | **H-17**: revisión humana de las 12 respuestas de `conducta-respuestas.json` | La medición del commit `34b615c` dio 12/12, pero la revisión es humana |
 
 ## Siguiente bloque de trabajo: métricas para el docente
@@ -78,4 +78,4 @@ Falta:
 - **Docker local**: desde la raíz, `docker build --secret id=pluma_indice_url,env=PLUMA_INDICE_URL .`. La URL no va en el comando. Detalle en `chat-ia/README.md`.
 
 ## Observado, sin corregir
-- **El anonimizador también borra nombres de los ejemplos del manual.** En la sala docente, «José llegó más temprano que lo usual» (p. 90) aparece como «[nombre] llegó…». Pasa porque se anonimiza todo el texto guardado, incluida la respuesta de Pluma. El alumno sí ve el ejemplo completo en su chat. Si molesta, se puede anonimizar solo el texto del alumno.
+- **El anonimizador también borra nombres de los ejemplos del manual.** En la sala docente, «José llegó más temprano que lo usual» (p. 90) aparece como «[nombre] llegó…». Pasa porque se anonimiza todo el texto guardado, incluida la respuesta de EDÜKA. El alumno sí ve el ejemplo completo en su chat. Si molesta, se puede anonimizar solo el texto del alumno.

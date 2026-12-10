@@ -3,9 +3,9 @@
 
 Sin argumentos (sin red, lo corre la CI):
   - el módulo comprension.py (ficha válida, memoria de la sesión, hilos);
-  - con la ficha correcta, Pluma hace lo esperado en los 33 casos de extraido/comprension/casos.json;
+  - con la ficha correcta, EDÜKA hace lo esperado en los 33 casos de extraido/comprension/casos.json;
   - el flujo: la ficha se pide con sesión, se guarda, y si el modelo falla deciden las reglas.
---reglas            línea base: qué hace Pluma con las reglas solas (sin ficha).
+--reglas            línea base: qué hace EDÜKA con las reglas solas (sin ficha).
 --modelo [N]        llama al modelo en los N primeros casos «corto» (máximo 15) y compara la ficha.
 """
 
@@ -45,7 +45,7 @@ def con_fichas(caso: dict, ultima: dict | None) -> None:
 
 
 def efecto(caso: dict) -> dict[str, tuple[bool, object]]:
-    """Lo que hace Pluma con las fichas cargadas (o con las reglas, si no hay)."""
+    """Lo que hace EDÜKA con las fichas cargadas (o con las reglas, si no hay)."""
     msgs = mensajes(caso)
     usuarios = RP.mensajes_usuario(msgs)
     ultimo = caso["mensaje"]
@@ -132,7 +132,7 @@ class Modulo(unittest.TestCase):
 
 
 class ConFichaCorrecta(unittest.TestCase):
-    """Si el paso 1 entiende bien, Pluma hace lo esperado en todos los casos."""
+    """Si el paso 1 entiende bien, EDÜKA hace lo esperado en todos los casos."""
 
     def test_todos_los_casos(self):
         for caso in CASOS:
@@ -245,13 +245,13 @@ def medir_modelo(casos: list[dict]) -> None:
         filas_efecto.append((caso, efecto(caso)))
         comprension.cerrar()
     tabla(filas_ficha, "Modelo: ficha igual a la esperada")
-    tabla(filas_efecto, "Modelo: Pluma hace lo esperado con esa ficha")
+    tabla(filas_efecto, "Modelo: EDÜKA hace lo esperado con esa ficha")
     tabla(medir_reglas(casos), "Reglas de hoy en los mismos casos")
 
 
 def final_documento() -> None:
     """TASK-60: conversaciones del documento de la docente por fluir(), con el paso 1 real (3 llamadas).
-    La búsqueda, la RAE, la revisión y la respuesta son dobles: aquí se mira qué decide Pluma."""
+    La búsqueda, la RAE, la revisión y la respuesta son dobles: aquí se mira qué decide EDÜKA."""
     parrafo = next(c for c in CASOS if c["id"] == "revision-2")["mensaje"]
     conversaciones = [
         ("RAE, turno 1", [{"role": "user", "content": "segun la rae que significa reservar"}], None),

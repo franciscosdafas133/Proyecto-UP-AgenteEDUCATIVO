@@ -92,6 +92,6 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
 }
 
 export function mensajeAlumno(codigo: number | null): string {
-  if (codigo === null) return "Pluma no pudo empezar. Inténtalo otra vez.";
-  return "Pluma no pudo responder. Inténtalo otra vez.";
+  if (codigo === null) return "EDÜKA no pudo empezar. Inténtalo otra vez.";
+  return "EDÜKA no pudo responder. Inténtalo otra vez.";
 }

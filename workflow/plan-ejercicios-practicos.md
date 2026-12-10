@@ -15,7 +15,7 @@
 |---|---|
 | Teoría y práctica | Pesa la práctica. Se reducen las preguntas de teoría; no se eliminan. |
 | Opción múltiple | Sale la opción múltiple genérica (A/B/C) del quiz actual. Se mantienen los formatos de elección **que trae el solucionario** («marque con un aspa la alternativa…», homófonas «rebeló / reveló»), tal como están ahí. |
-| Ejercicios propios | Pluma genera ejercicios del tema pedido, **los resuelve y comprueba su respuesta** como se corrige ese tema en el curso. Van en el quiz, los retos del chat y la práctica. |
+| Ejercicios propios | EDÜKA genera ejercicios del tema pedido, **los resuelve y comprueba su respuesta** como se corrige ese tema en el curso. Van en el quiz, los retos del chat y la práctica. |
 | Banco | Ya no se generan 500 ejercicios. La **base son los 22 bancos de la práctica paso a paso** que ya existen, adaptados y ampliados a los formatos del plan (4·A). Los solucionarios sirven de modelo y de prueba. |
 | Siglas de los solucionarios | Gemini lee la alineación de las siglas a partir de una imagen de cada página. |
 | Contenido del manual | Las **reglas y la gramática salen solo del manual**. Las oraciones de los ejercicios pueden tratar cualquier situación (por ejemplo, fútbol o una noticia). |
@@ -35,12 +35,12 @@
 | Solucionarios | Los 22 solucionarios del curso son **clave** para plantear ejercicios. Viven **solo en local**: `Solucionarios/` está en `.gitignore` (sección 7). |
 | Retos del chat | Siguen como están hoy. |
 | Siglas | Se incluyen todas: N, NS, NP, MD, MI, Ap., OD, OI, C, PS, PO, S/P, P/S, ST/P. |
-| Pregunta de lenguaje fuera del manual | Ya no se responde «No tengo soporte». Pluma responde: «Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.» No responde la pregunta (opción a). La RAE se sigue usando para el significado de palabras. |
-| Ejercicio resuelto a mano | Pluma lee el enunciado y las respuestas del alumno, resuelve el ejercicio por su cuenta y corrige comparando. |
+| Pregunta de lenguaje fuera del manual | Ya no se responde «No tengo soporte». EDÜKA responde: «Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.» No responde la pregunta (opción a). La RAE se sigue usando para el significado de palabras. |
+| Ejercicio resuelto a mano | EDÜKA lee el enunciado y las respuestas del alumno, resuelve el ejercicio por su cuenta y corrige comparando. |
 | Dispositivo | Principalmente computadora. |
 | Foto | Se **carga un archivo** (no se toma en el momento). Una sola página. A mano. Se revisa **cualquier contenido**: párrafo, oraciones o un ejercicio resuelto a mano. |
 | Confirmación de la foto | Con **botones**. El alumno puede editar lo leído, aunque así arregle sus propias faltas. |
-| Foto ilegible | Pluma pide otra foto. |
+| Foto ilegible | EDÜKA pide otra foto. |
 | Foto y docente | La docente no ve la foto. Ve métricas de uso: fotos subidas; leídas bien a la primera, corregidas o ilegibles; errores por tema y tipo (4·D). |
 | Panel docente | Resultados de los formatos nuevos **por tema y por tipo de error**. No por alumno (los datos están anonimizados). |
 | Umbral 0,67 | Se prueba con unas 150 preguntas de todo tipo, ejercitando todas las funciones, y se ajusta si hace falta. |
@@ -48,9 +48,9 @@
 
 ## 3. Referencia de formato: Práctica de rezagados 2025-2
 
-Ocho secciones, 20 puntos en total. Así se trasladaría cada una a Pluma:
+Ocho secciones, 20 puntos en total. Así se trasladaría cada una a EDÜKA:
 
-| # | Sección (puntaje) | Qué hace el alumno | Interacción en Pluma | Cómo se corrige |
+| # | Sección (puntaje) | Qué hace el alumno | Interacción en EDÜKA | Cómo se corrige |
 |---|---|---|---|---|
 | I | Análisis de sujeto y predicado (3; 1 por oración) | Escribe siglas bajo las palabras (MD, NS, NP, C, PS, OD, OI, MI) y señala si el sujeto es tácito o la oración es unimembre | Desplegable de siglas bajo cada palabra, marca del límite S/P y casillas «sujeto tácito» y «unimembre» | Compara cada sigla con la clave; puntaje parcial por sigla correcta |
 | II | Puntuación (3) | Coloca comas, punto y coma y dos puntos | Puntos de inserción entre palabras donde elige el signo | Compara signo y posición con la clave |
@@ -68,11 +68,11 @@ Ocho secciones, 20 puntos en total. Así se trasladaría cada una a Pluma:
 **Hoy:** el quiz y los retos sacan las preguntas de los pasajes del manual que encuentra la búsqueda, y se generan en cada pedido.
 
 **Propuesta:** un **banco ampliado por tema y por formato**, generado de antemano.
-1. Para cada tema y cada formato de la sección 3, Pluma genera muchos ejercicios con su clave.
+1. Para cada tema y cada formato de la sección 3, EDÜKA genera muchos ejercicios con su clave.
 2. Cada ejercicio se **resuelve otra vez sin ver la clave**. Si las dos respuestas no coinciden, se descarta.
 3. Donde el código puede aplicar la regla (tildes, algunas normas), también la comprueba.
 4. El banco se guarda como los bancos de la práctica, en «borrador», para que la docente pueda revisarlo.
-5. Al pedir un quiz, Pluma **elige** del banco según lo que pidió el alumno. Solo genera en el momento si al banco le falta ese tema o formato.
+5. Al pedir un quiz, EDÜKA **elige** del banco según lo que pidió el alumno. Solo genera en el momento si al banco le falta ese tema o formato.
 
 **Ventajas:** menos llamadas al modelo, respuesta más rápida y ejercicios que se pueden revisar antes.
 
@@ -171,9 +171,9 @@ Componente para elegir siglas bajo las palabras (I), insertar signos (II), delim
 **Flujo:**
 1. El alumno carga un archivo JPEG o un PDF de una página.
 2. El navegador la reduce y comprime.
-3. Gemini transcribe literal, sin corregir, y marca lo ilegible. Si no puede leerla, Pluma pide otra.
-4. Pluma muestra la transcripción con dos botones: «Sí, es lo que escribí» y «Corregir la lectura» (editable).
-5. Con el texto confirmado, Pluma revisa el contenido: párrafo, oraciones u otros ejercicios.
+3. Gemini transcribe literal, sin corregir, y marca lo ilegible. Si no puede leerla, EDÜKA pide otra.
+4. EDÜKA muestra la transcripción con dos botones: «Sí, es lo que escribí» y «Corregir la lectura» (editable).
+5. Con el texto confirmado, EDÜKA revisa el contenido: párrafo, oraciones u otros ejercicios.
 
 **Sin ocupar espacio:**
 - La imagen solo viaja en la petición y se descarta al terminar la lectura.
@@ -188,16 +188,16 @@ El segundo dato dice si la lectura de letra a mano funciona: si muchos alumnos c
 
 ### E · Prueba del umbral
 
-**Qué es.** Cuando el alumno pregunta, Pluma busca la página del manual más parecida a la pregunta y le da un puntaje de parecido entre 0 y 1. Si ese puntaje es de 0,67 o más, responde con el manual. Si es menor, dice que el tema está fuera del material.
+**Qué es.** Cuando el alumno pregunta, EDÜKA busca la página del manual más parecida a la pregunta y le da un puntaje de parecido entre 0 y 1. Si ese puntaje es de 0,67 o más, responde con el manual. Si es menor, dice que el tema está fuera del material.
 
 **El problema.** El 0,67 se fijó el 2/12 con pocas preguntas.
-- Si es **muy alto**, Pluma rechaza preguntas que sí están en el manual (pasó con «gracias», que ya se corrigió aparte).
-- Si es **muy bajo**, Pluma responde preguntas que no están en el manual y puede inventar.
+- Si es **muy alto**, EDÜKA rechaza preguntas que sí están en el manual (pasó con «gracias», que ya se corrigió aparte).
+- Si es **muy bajo**, EDÜKA responde preguntas que no están en el manual y puede inventar.
 
 **La prueba.**
 1. Se arman unas 150 preguntas variadas: de los 21 temas, ejercicios, temas fuera del curso, saludos, pedidos de quiz y foto.
 2. A cada una se le pone de antemano la respuesta correcta: «está en el manual» o «no está». Para eso se busca en el manual.
-3. Se mide cuántas veces Pluma acierta con 0,67 y con otros valores (0,60; 0,63; 0,70…).
+3. Se mide cuántas veces EDÜKA acierta con 0,67 y con otros valores (0,60; 0,63; 0,70…).
 4. Se propone el valor que menos se equivoca. El responsable decide si se cambia.
 
 ### F · Panel docente
@@ -260,8 +260,8 @@ Unas 1.800 líneas con respuesta marcada:
 ### 7.3 Cómo se usan en el plan
 
 1. **Formatos:** el quiz y el banco usan las consignas reales de cada tema (tabla de 4·B).
-2. **Ejemplos para generar:** al armar el banco ampliado, Pluma recibe ejercicios del solucionario del tema como modelo. Genera ejercicios **nuevos**; no los copia.
-3. **Prueba de «resolver y comprobar»:** Pluma resuelve los ejercicios con clave exacta (unos 1.150) **sin ver la clave** y se mide su acierto por tema. Donde acierte poco, la docente revisa sí o sí antes de usar esos ejercicios.
+2. **Ejemplos para generar:** al armar el banco ampliado, EDÜKA recibe ejercicios del solucionario del tema como modelo. Genera ejercicios **nuevos**; no los copia.
+3. **Prueba de «resolver y comprobar»:** EDÜKA resuelve los ejercicios con clave exacta (unos 1.150) **sin ver la clave** y se mide su acierto por tema. Donde acierte poco, la docente revisa sí o sí antes de usar esos ejercicios.
 4. **Reglas de corrección:** se adoptan las del curso: respuestas alternativas, signos opcionales y «CORRECTA».
 
 ## 8. Dudas que quedan

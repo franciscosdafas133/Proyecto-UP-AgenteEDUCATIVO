@@ -1,6 +1,6 @@
 # chat-ia
 
-App de Pluma. El estado del producto está en el [README de la raíz](../README.md).
+App de EDÜKA. El estado del producto está en el [README de la raíz](../README.md).
 
 ```bash
 npm ci

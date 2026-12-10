@@ -41,7 +41,7 @@ def entrar(page: Page) -> None:
     page.fill("#clave", clave)
     page.click("button[type=submit]")
     page.wait_for_url(lambda u: "/login" not in u, timeout=60000)
-    page.wait_for_selector('[aria-label="Mensaje para Pluma"]', timeout=60000)
+    page.wait_for_selector('[aria-label="Mensaje para EDÜKA"]', timeout=60000)
 
 
 def captura(page: Page, nombre: str) -> str:
@@ -57,7 +57,7 @@ def visible_sin_scroll(page: Page, selector: str) -> bool:
 
 def enviar(page: Page, texto: str) -> str:
     antes = page.locator(".prose-chat").count()
-    page.fill('[aria-label="Mensaje para Pluma"]', texto)
+    page.fill('[aria-label="Mensaje para EDÜKA"]', texto)
     page.click('[aria-label="Enviar"]')
     page.wait_for_function(f"document.querySelectorAll('.prose-chat').length > {antes}", timeout=120000)
     time.sleep(1)
@@ -68,7 +68,7 @@ def enviar(page: Page, texto: str) -> str:
 
 def nueva(page: Page) -> None:
     page.click("text=Nueva conversación")
-    page.wait_for_selector('[aria-label="Mensaje para Pluma"]')
+    page.wait_for_selector('[aria-label="Mensaje para EDÜKA"]')
 
 
 def chat(page: Page, nombre: str, mensajes: list[str]) -> dict:

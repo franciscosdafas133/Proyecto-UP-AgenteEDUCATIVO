@@ -28,7 +28,7 @@ export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) =>
         <div>
           <p className="practica-kicker">Paso a paso</p>
           <h2 id="practica-elegir" tabIndex={-1}>¿Qué tema quieres practicar?</h2>
-          <p className="practica-sub">Pluma te hace preguntas y te da ayuda solo cuando la necesitas. Al final, lo explicas tú.</p>
+          <p className="practica-sub">EDÜKA te hace preguntas y te da ayuda solo cuando la necesitas. Al final, lo explicas tú.</p>
         </div>
         <button type="button" className="practica-btn" onClick={onCerrar}>Volver al chat</button>
       </header>
@@ -80,7 +80,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         if (await faltaAviso(res)) return null;
         const data = await res.json().catch(() => ({}));
         if (res.status === 409) setConflicto(true);
-        if (!res.ok) throw new Error(data.error || "Pluma no pudo responder. Inténtalo otra vez.");
+        if (!res.ok) throw new Error(data.error || "EDÜKA no pudo responder. Inténtalo otra vez.");
         return data;
       }
       let data;
@@ -98,7 +98,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         data = await pedir({ accion, ...intento.current, ...extra, operacion: pendiente.current.operacion });
       }
       if (!data) return;
-      if (!data.vista) throw new Error("Pluma no pudo responder. Inténtalo otra vez.");
+      if (!data.vista) throw new Error("EDÜKA no pudo responder. Inténtalo otra vez.");
       intento.current = { practicaId: data.practicaId, version: data.version };
       pendiente.current = null;
       setConflicto(false);
@@ -114,7 +114,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       });
       if (accion === "responder" || accion === "siguiente" || accion === "parecido" || accion === "repasar" || accion === "saltar") setTexto("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Pluma no pudo responder.");
+      setError(e instanceof Error ? e.message : "EDÜKA no pudo responder.");
     } finally {
       bloqueo.current = false;
       setCargando(null);
@@ -142,7 +142,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             <p className="practica-kicker">Paso a paso · {tema.nombre}</p>
             <h2 id="practica-pregunta" tabIndex={-1}>{error ? "No se pudo empezar" : "Preparando tu práctica…"}</h2>
             <p className="practica-sub" role={error ? "alert" : "status"}>
-              {error ?? "Pluma arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto."}
+              {error ?? "EDÜKA arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto."}
             </p>
           </div>
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>

@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-La docente espera que Pluma marque los errores de normativa y explique cómo corregirlos. Hoy hay cuatro decisiones que lo impiden; son de enseñanza, no fallas del código.
+La docente espera que EDÜKA marque los errores de normativa y explique cómo corregirlos. Hoy hay cuatro decisiones que lo impiden; son de enseñanza, no fallas del código.
 
 ## Preguntas para la docente
 

@@ -14,7 +14,7 @@ vi.mock("@/lib/pluma-proceso", () => ({
   tomarCupo: () => tomarCupo(),
   soltarCupo: () => soltarCupo(),
   ejecutarPython: (...args: unknown[]) => ejecutarPython(...args),
-  mensajeAlumno: () => "Pluma no pudo responder. Inténtalo otra vez.",
+  mensajeAlumno: () => "EDÜKA no pudo responder. Inténtalo otra vez.",
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -267,7 +267,7 @@ describe("POST /api/chat", () => {
       body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
     }));
     expect(res.status).toBe(429);
-    expect(await res.text()).toMatch(/ocupada/);
+    expect(await res.text()).toMatch(/muchas consultas/);
     expect(ejecutarPython).not.toHaveBeenCalled();
   });
 

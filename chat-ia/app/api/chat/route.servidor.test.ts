@@ -70,7 +70,7 @@ describe("POST /api/chat con el servidor persistente", () => {
 
     const tercera = await preguntar("rapido");
     expect(tercera.status).toBe(429);
-    expect(await tercera.text()).toMatch(/ocupada/);
+    expect(await tercera.text()).toMatch(/muchas consultas/);
     expect((await salud()).activos).toBe(2);
 
     await liberar("a");
