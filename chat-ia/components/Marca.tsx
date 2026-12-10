@@ -36,6 +36,18 @@ export function NombreEduka({ className = "", tono = "auto" }: { className?: str
   );
 }
 
+// Logo horizontal completo de la Universidad del Pacífico (escudo + nombre), sin fondo.
+// La versión blanca se usa en modo oscuro para que el navy no se pierda sobre el fondo.
+export function LogoUpHorizontal({ className = "" }: { className?: string }) {
+  const comun = { width: 470, height: 156, unoptimized: true, alt: "Universidad del Pacífico" } as const;
+  return (
+    <>
+      <Image {...comun} src="/logo-up-horizontal.png" className={`w-auto object-contain dark:hidden ${className}`} />
+      <Image {...comun} src="/logo-up-horizontal-claro.png" className={`hidden w-auto object-contain dark:block ${className}`} />
+    </>
+  );
+}
+
 // Sello institucional: escudo pequeño + «Universidad del Pacífico». Acompaña a la marca
 // sin competir con ella.
 export function SelloUp({ className = "", texto = "Universidad del Pacífico" }: { className?: string; texto?: string }) {
