@@ -56,7 +56,7 @@ Render, en el plan gratuito, apaga la app tras 15 minutos sin uso. El primer acc
 ## Siguiente bloque de trabajo: métricas para el docente
 El punto 1 ya no bloquea: hay conversaciones nuevas. Ver la propuesta en `workflow/propuesta-analitica.md`.
 
-**Hecho (2026-12-03, rama `panel-docente`):** pestaña *Panel* en la sala docente con acciones para la próxima clase, temas, errores en prácticas, preguntas frecuentes, vacíos del material, uso por horario y alumnos. El tema sale de las páginas usadas (`chat-ia/lib/temas.ts`). El quiz guarda la opción elegida y las prácticas anteriores. Migración aplicada en Supabase (`supabase-panel-docente.md`). Fundamento: `workflow/sala-docente-fundamentos.md`.
+**Hecho y en producción (2026-12-03, PR #11, deploy 11:41 UTC):** pestaña *Panel* en la sala docente con acciones para la próxima clase, temas, errores en prácticas, preguntas frecuentes, vacíos del material, uso por horario y alumnos. El tema sale de las páginas usadas (`chat-ia/lib/temas.ts`). El quiz guarda la opción elegida y las prácticas anteriores. Migración aplicada en Supabase (`supabase-panel-docente.md`). Fundamento: `workflow/sala-docente-fundamentos.md`. Verificado en producción con una práctica demo (`verificar-panel-produccion.md`).
 
 Falta:
 1. Guardar en cada turno la política del tutor y el 👍/👎.
