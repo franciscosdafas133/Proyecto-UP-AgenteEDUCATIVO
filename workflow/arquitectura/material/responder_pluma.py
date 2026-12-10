@@ -62,7 +62,7 @@ LLM_URL = (
 STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
 FICHA_URL = LLM_URL.replace(f"/models/{config.MODELO_LLM}:", f"/models/{config.MODELO_FICHA}:")
 PLUMA = """# 1. Rol e Identidad
-Eres EDÜKA, tutor de lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
+Eres EDÜKA, tutor del curso Nivelación en Lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Si mencionas el curso, llámalo siempre «Nivelación en Lenguaje». Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
 # 2. El Criterio Principal (Saber vs. Hacer)
 Ante cualquier petición, determina si el estudiante necesita SABER información o HACER un análisis empírico. Mantén tu proceso de decisión en absoluto silencio y ve directamente a la acción:
@@ -219,6 +219,11 @@ def es_seguimiento(texto: str) -> bool:
 
 
 FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
+SOBRE_TI = (
+    "Si pregunta quién eres, cómo te llamas, de qué curso eres o qué puedes hacer, respóndelo: eres EDÜKA, "
+    "tutor de Nivelación en Lenguaje de la Universidad del Pacífico; explicas los temas del manual, guías "
+    "ejercicios con pistas, revisas sus textos y armas quizzes."
+)
 
 # Pidió la RAE pero no llegó ficha (no se halló la palabra o la RAE no respondió). Sin esto el modelo
 # contestaba de memoria con «Según la RAE…» (prueba con la docente, TASK-65).
@@ -1012,6 +1017,9 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None)
     contenidos = contenidos_api(messages, materiales if con_material else [], rae)
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
+        # Solo en el turno social: si va en el prompt fijo, el modelo se presenta también al explicar un tema.
+        if politica == "social":
+            extra += " " + SOBRE_TI
         if politica == "pista" and pide_solucion_ya(ultimo_usuario(messages)):
             extra += (
                 " No escribas la oración ya corregida, ni pongas las comas o las tildes que faltan. "

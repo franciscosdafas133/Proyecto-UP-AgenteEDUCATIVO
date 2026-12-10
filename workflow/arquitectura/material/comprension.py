@@ -42,7 +42,7 @@ Escribe tres campos:
 - "intento": responde a una pregunta o ejercicio que le hizo EDÜKA, aunque sea una palabra o esté equivocado.
 - "ayuda": dice que no entiende, no ve, no capta o no sabe, se rinde o pide una pista o la solución, sin proponer una respuesta.
 - "temas": responde qué temas ha visto en el curso.
-- "social": saluda, agradece o se despide, sin otra pregunta.
+- "social": saluda, agradece o se despide, o pregunta por el propio tutor (quién es, cómo se llama, de qué curso es, qué puede hacer), sin otra pregunta del curso.
 - "rae": quiere el significado, la escritura o el uso de una palabra según la RAE o el diccionario.
 - "otro": nada que ver con el curso de lenguaje.
 Si mezcla un agradecimiento con otra cosa, elige la otra cosa. Si menciona la RAE o el diccionario dentro de un texto que pide revisar, es "revision".
