@@ -5,10 +5,13 @@ const NOMBRES = [
 
 const TRAS_PRESENTACION = /(?:^|[.!?]\s+|\s)(?:[Mm][Ee] llamo|[Mm]i nombre es|[Ss][Oo][Yy])\s+(\p{Lu}[\p{L}'’-]{1,30}(?:\s+(?:del|de|la|los|las|y)\s+\p{Lu}[\p{L}'’-]{1,30}|\s+\p{Lu}[\p{L}'’-]{1,30}){0,5})/gu
 
+// El tutor se presenta («Soy EDÜKA, tu tutor…»): su nombre no es un dato del alumno.
+const NOMBRE_TUTOR = /^(?:ED[ÜU]KA|Pluma(?:\s+Acad[ée]mica)?)$/iu;
+
 export function anonimizar(texto: string): string {
   let salida = texto;
   salida = salida.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[correo]");
-  salida = salida.replace(TRAS_PRESENTACION, (todo, nombre: string) => todo.replace(nombre, "[nombre]"));
+  salida = salida.replace(TRAS_PRESENTACION, (todo, nombre: string) => (NOMBRE_TUTOR.test(nombre) ? todo : todo.replace(nombre, "[nombre]")));
   salida = salida.replace(
     /(?<![\p{L}\p{N}])([\p{L}][\p{L}'’-]*?)(?![\p{L}\p{N}])/gu,
     (palabra) => {

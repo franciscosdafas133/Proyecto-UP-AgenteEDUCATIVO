@@ -46,6 +46,10 @@ const casos: Array<[string, string]> = [
   ["SOY ELENA RÍOS", "SOY [nombre]"],
   ["documento N.º 12.345.678", "[dni]"],
   ["código: 12345678", "código: [codigo]"],
+  // El nombre del tutor no es un dato personal.
+  ["¡Hola! Soy EDÜKA, tu tutor de lenguaje.", "¡Hola! Soy EDÜKA, tu tutor de lenguaje."],
+  ["Soy Pluma Académica, tu tutor.", "Soy Pluma Académica, tu tutor."],
+  ["Hola, soy Ana. ¿Eres EDÜKA?", "Hola, soy [nombre]. ¿Eres EDÜKA?"],
 ];
 
 describe("anonimizar", () => {
