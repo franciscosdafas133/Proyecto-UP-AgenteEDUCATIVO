@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LogoUp } from "@/components/LogoUp";
+import { AvatarEduka, LEMA, NombreEduka, SelloUp } from "@/components/Marca";
 import { correoUp } from "@/lib/correo";
 
 export default function LoginPage() {
@@ -94,20 +94,14 @@ export default function LoginPage() {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.10)_0%,_transparent_100%)] dark:bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,_rgba(0,97,255,0.22)_0%,_transparent_100%)]"
       />
-      <LogoUp className="relative h-28 w-28" />
-      <p
-        className="relative mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0061ff]"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        Universidad del Pacífico
-      </p>
-      <h1
-        className="relative mt-2 text-4xl font-bold uppercase tracking-wide text-[#0b1a33] dark:text-[#f1f5fd]"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        Agente AI Tutor
-      </h1>
-      <div aria-hidden className="relative mt-4 h-[3px] w-12 rounded-full bg-[#0061ff]" />
+      <div className="relative flex flex-col items-center text-center">
+        <SelloUp className="text-[#0061ff] dark:text-[#67e7ff]" />
+        <AvatarEduka className="mt-6 h-36 w-36 drop-shadow-[0_14px_24px_rgba(0,97,255,0.25)]" />
+        <h1 className="mt-3">
+          <NombreEduka className="h-12" />
+        </h1>
+        <p className="mt-2 text-sm font-medium text-[#0b2544] dark:text-[#c9d6ee]">{LEMA}</p>
+      </div>
       <form onSubmit={entrar} className="relative mt-10 space-y-3">
         <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300" htmlFor="correo">Correo</label>
         <input

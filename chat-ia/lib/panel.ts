@@ -39,7 +39,7 @@ export type Consulta = {
   tema: Tema;
   sinSoporte: boolean;
   turnoId?: string;
-  // Política con la que respondió Pluma (pista, explicar, explicar_solucion…).
+  // Política con la que respondió EDÜKA (pista, explicar, explicar_solucion…).
   politica?: string;
   valoracion?: 1 | -1;
   tipoError?: string;
@@ -47,7 +47,7 @@ export type Consulta = {
   resuelto?: boolean;
   validado?: boolean | null;
   vector?: number[];
-  // Pluma explicó la solución sin haber dado antes una pista en esa conversación.
+  // EDÜKA explicó la solución sin haber dado antes una pista en esa conversación.
   sinIntentar?: boolean;
 };
 
@@ -800,7 +800,7 @@ export function armarPanel(
 }
 
 // Búsqueda de ayuda (Aleven y Koedinger; Baker): cuánto se resuelve con pistas
-// y cuánto termina en la solución explicada por Pluma.
+// y cuánto termina en la solución explicada por EDÜKA.
 export function calcularAyuda(lista: Consulta[]): Ayuda {
   const conteo = new Map<string, number>();
   const porAlumno = new Map<string, { soluciones: number; pistas: number; sesionId: string }>();
@@ -808,7 +808,7 @@ export function calcularAyuda(lista: Consulta[]): Ayuda {
   let resueltoPluma = 0;
   for (const consulta of lista) {
     if (consulta.resuelto === true) resueltoSolo += 1;
-    // Con una pista Pluma no dio la respuesta: un «false» ahí es un error de la etiqueta.
+    // Con una pista EDÜKA no dio la respuesta: un «false» ahí es un error de la etiqueta.
     if (consulta.resuelto === false && consulta.politica !== "pista") resueltoPluma += 1;
     if (!consulta.politica) continue;
     conteo.set(consulta.politica, (conteo.get(consulta.politica) ?? 0) + 1);
@@ -949,7 +949,7 @@ function acciones(resumen: Panel["resumen"], temas: FilaTema[], alumnos: FilaAlu
   const guiadas = ayuda.pistas + ayuda.soluciones;
   if (guiadas >= 5 && ayuda.soluciones / guiadas >= 0.4) {
     salida.push({
-      texto: `En el ${pct(ayuda.soluciones / guiadas)} de los ejercicios guiados Pluma terminó explicando la solución. Conviene pedir un intento propio antes de consultar.`,
+      texto: `En el ${pct(ayuda.soluciones / guiadas)} de los ejercicios guiados EDÜKA terminó explicando la solución. Conviene pedir un intento propio antes de consultar.`,
       ancla: "ayuda",
     });
   }

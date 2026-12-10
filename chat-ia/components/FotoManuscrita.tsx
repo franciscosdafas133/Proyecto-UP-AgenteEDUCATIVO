@@ -118,9 +118,9 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
       {faltaConsulta && <p id={avisoConsultaId} className="practica-msg aviso" role="alert">{PEDIR_CONSULTA_FOTO}</p>}
     </>}
     {lectura && <>
-      {editando ? <label className="quiz-campo">Corrige lo que leyó Pluma
+      {editando ? <label className="quiz-campo">Corrige lo que leyó EDÜKA
         <textarea value={texto} maxLength={5000} rows={7} disabled={bloqueado} onChange={(e) => setTexto(e.target.value)} />
-      </label> : <><h3>Lo que leyó Pluma</h3><p className="practica-cita quiz-texto">{texto}</p></>}
+      </label> : <><h3>Lo que leyó EDÜKA</h3><p className="practica-cita quiz-texto">{texto}</p></>}
       <div className="practica-acciones">
         <button type="button" className="practica-btn principal" disabled={bloqueado || !texto.trim()}
           aria-busy={Boolean(ocupado)} onClick={() => void confirmar()}>{editando ? "Confirmar lectura" : "Sí, es lo que escribí"}</button>

@@ -168,7 +168,7 @@ Míralo dos veces: sin «Incluir cuentas demo» (compáralo con las filas `de_de
 | **Errores frecuentes** | Puede decir que las prácticas anteriores solo guardaron el puntaje: es lo esperado hasta el deploy |
 | **Preguntas frecuentes** | Los grupos juntan preguntas que de verdad se parecen |
 | **Vacíos del material** | Son preguntas que el manual no cubre |
-| **Cuándo usan Pluma** | Las semanas y franjas cuadran con cuándo se usó |
+| **Cuándo usan EDÜKA** | Las semanas y franjas cuadran con cuándo se usó |
 | **Alumnos** | Al pulsar un correo se abre la conversación de ese alumno |
 | Enlace **Conversaciones** de un tema | Abre la lista filtrada por ese tema, y «Quitar el filtro de tema» la restaura |
 | Aspecto | Nada se sale de su caja ni se superpone |
@@ -225,7 +225,7 @@ Ejecuta `supabase/rollback/20261203100000_panel_docente.sql` en el SQL Editor. S
 | Errores frecuentes | ✅ «Ningún alumno ha hecho prácticas todavía» (esperado) |
 | Preguntas frecuentes | ✅ Agrupa bien «oración simple» (7×, 2 alumnos). Off-topic aparecen como ítems sueltos |
 | Vacíos | ✅ Solo la pregunta fuera de dominio («drogas…») |
-| Cuándo usan Pluma | ✅ Semana 30 nov. = 21; madrugada 100 % (hora Lima de las pruebas) |
+| Cuándo usan EDÜKA | ✅ Semana 30 nov. = 21; madrugada 100 % (hora Lima de las pruebas) |
 | Alumnos → conversación | ✅ Abre el hilo (`?vista=conversaciones&sesion=…`) |
 | Filtro por tema | ✅ `tema=acentuacion` → 5 conversaciones + «Quitar el filtro» restaura la lista |
 | Aspecto | ⚠️ Plural «1 conversaciones» en el tile Preguntas (corregido en código). Encoding viejo `?Qu?` en un preview guardado |

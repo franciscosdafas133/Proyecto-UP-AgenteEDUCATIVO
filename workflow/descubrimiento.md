@@ -23,7 +23,7 @@
 - **ASK-04** Cerrada. Lo lento es indexar y, en cada arranque, cargar el índice. El chat ya no recarga el índice por pregunta (tarea 3.1).
 - **ASK-05** Cerrada. `guardar_prueba` recibe la versión del estado.
 - **ASK-06** Cerrada. Camino: `/login` → consentimiento → `/` → salir. Docente: `/docente`.
-- **ASK-07** Abierta. El paper usa passage recall@5. El umbral de aceptación de Pluma lo fija la fase 2.
+- **ASK-07** Abierta. El paper usa passage recall@5. El umbral de aceptación de EDÜKA lo fija la fase 2.
 - **ASK-08** Cerrada. Se usa por internet en Render y en local.
 - **ASK-09** Cerrada. No hay borrado de fin de semestre. Las claves viven en el entorno, no en git.
 

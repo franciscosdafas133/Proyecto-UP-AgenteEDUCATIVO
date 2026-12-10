@@ -1,4 +1,4 @@
-# Pluma Académica. El contexto de build es la raíz del repositorio.
+# EDÜKA. El contexto de build es la raíz del repositorio.
 # Etapas: dependencias y build de Next, y una imagen final sin herramientas de build.
 # La imagen de etiquetado está en Dockerfile.etiquetar.
 

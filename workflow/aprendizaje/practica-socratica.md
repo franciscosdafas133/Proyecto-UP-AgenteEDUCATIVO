@@ -2,7 +2,7 @@
 
 **Actualizado:** 2026-12-03 · Decisión: DEC-20 en `workflow/ejecucion/decisiones.md`.
 
-El alumno elige un tema y Pluma lo guía con preguntas. La ayuda sube un escalón solo cuando hace falta. Al final, el alumno explica la idea con sus palabras y sin ver el material.
+El alumno elige un tema y EDÜKA lo guía con preguntas. La ayuda sube un escalón solo cuando hace falta. Al final, el alumno explica la idea con sus palabras y sin ver el material.
 
 ## Cómo llega el alumno
 
@@ -18,7 +18,7 @@ El alumno elige un tema y Pluma lo guía con preguntas. La ayuda sube un escaló
 
 Cada respuesta se clasifica así:
 
-| Rama | Quién decide | Qué hace Pluma |
+| Rama | Quién decide | Qué hace EDÜKA |
 |---|---|---|
 | vacía, «no sé», copia del material | Reglas (sin modelo) | Pide algo; reformula y luego da ayuda; pide decirlo con sus palabras |
 | completa, error conocido, parcial, vaga | Modelo liviano, solo en JSON (`partes` logradas y `error`); si tarda más de 8 s, palabras clave | Confirma con la frase del material; pregunta que choca con el error; pregunta por lo que falta y luego una frase con hueco; «Ajá, sigue» y luego reformula |

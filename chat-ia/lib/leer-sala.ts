@@ -59,19 +59,19 @@ async function paginar<T>(pedirRango: (desde: number, hasta: number) => Consulta
   return { error: false, filas, completo: false, falloParcial: false };
 }
 
-export const leerTurnos = cache(async (seccion?: string): Promise<Lectura<FilaTurno>> => {
+export const leerTurnos = cache(async (seccion?: string, dias: number = DIAS_PANEL): Promise<Lectura<FilaTurno>> => {
   const supabase = await createClient();
   return paginar(
-    (desde, hasta) => supabase.rpc("turnos_docente", { ...alcance(seccion), p_dias: DIAS_PANEL }).range(desde, hasta),
-    () => supabase.rpc("turnos_docente", { ...alcance(seccion), p_dias: DIAS_PANEL }),
+    (desde, hasta) => supabase.rpc("turnos_docente", { ...alcance(seccion), p_dias: dias }).range(desde, hasta),
+    () => supabase.rpc("turnos_docente", { ...alcance(seccion), p_dias: dias }),
   );
 });
 
-export const leerPruebasDocente = cache(async (seccion?: string): Promise<Lectura<FilaPrueba>> => {
+export const leerPruebasDocente = cache(async (seccion?: string, dias: number = DIAS_PANEL): Promise<Lectura<FilaPrueba>> => {
   const supabase = await createClient();
   const conVentana = await paginar<FilaPrueba>(
-    (desde, hasta) => supabase.rpc("pruebas_docente", { ...alcance(seccion), p_dias: DIAS_PANEL }).range(desde, hasta),
-    () => supabase.rpc("pruebas_docente", { ...alcance(seccion), p_dias: DIAS_PANEL }),
+    (desde, hasta) => supabase.rpc("pruebas_docente", { ...alcance(seccion), p_dias: dias }).range(desde, hasta),
+    () => supabase.rpc("pruebas_docente", { ...alcance(seccion), p_dias: dias }),
   );
   if (!conVentana.error) return conVentana;
   return paginar(
@@ -80,22 +80,22 @@ export const leerPruebasDocente = cache(async (seccion?: string): Promise<Lectur
   );
 });
 
-export const leerPracticas = cache(async (seccion?: string): Promise<Lectura<FilaEvento>> => {
+export const leerPracticas = cache(async (seccion?: string, dias: number = DIAS_PANEL): Promise<Lectura<FilaEvento>> => {
   const supabase = await createClient();
   return paginar(
-    (desde, hasta) => supabase.rpc("practicas_docente", { ...alcance(seccion), p_dias: DIAS_PANEL }).range(desde, hasta),
-    () => supabase.rpc("practicas_docente", { ...alcance(seccion), p_dias: DIAS_PANEL }),
+    (desde, hasta) => supabase.rpc("practicas_docente", { ...alcance(seccion), p_dias: dias }).range(desde, hasta),
+    () => supabase.rpc("practicas_docente", { ...alcance(seccion), p_dias: dias }),
   );
 });
 
-export const leerQuiz = cache(async (conDemo: boolean, seccion?: string): Promise<{
+export const leerQuiz = cache(async (conDemo: boolean, seccion?: string, dias: number = DIAS_PANEL): Promise<{
   error: boolean;
   filas: FilaQuizVista[];
   detalle: boolean;
   demoAplicado: boolean;
 }> => {
   const supabase = await createClient();
-  const detallado = await supabase.rpc("quiz_practico_docente", { ...alcance(seccion), p_dias: DIAS_PANEL, p_incluir_demo: conDemo });
+  const detallado = await supabase.rpc("quiz_practico_docente", { ...alcance(seccion), p_dias: dias, p_incluir_demo: conDemo });
   if (!detallado.error) {
     return {
       error: false,
@@ -104,7 +104,7 @@ export const leerQuiz = cache(async (conDemo: boolean, seccion?: string): Promis
       demoAplicado: true,
     };
   }
-  const viejo = await supabase.rpc("quiz_practico_docente", { ...alcance(seccion), p_dias: DIAS_PANEL });
+  const viejo = await supabase.rpc("quiz_practico_docente", { ...alcance(seccion), p_dias: dias });
   if (viejo.error) {
     console.error("docente quiz", viejo.error.code);
     return { error: true, filas: [], detalle: false, demoAplicado: false };

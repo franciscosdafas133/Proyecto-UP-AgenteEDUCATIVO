@@ -1,6 +1,6 @@
 # AGENTE AI TUTOR
 
-Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; Pluma recupera pasajes del material y responde con el criterio pedagógico del curso. El docente tiene una sala donde lee las conversaciones guardadas; las métricas del curso están en desarrollo.
+Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; EDÜKA recupera pasajes del material y responde con el criterio pedagógico del curso. El docente tiene una sala donde lee las conversaciones guardadas; las métricas del curso están en desarrollo.
 
 **Actualizado:** 2026-12-03.
 

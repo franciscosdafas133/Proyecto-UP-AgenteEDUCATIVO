@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-Comprobar que Pluma ahora entiende el pedido y que nada se rompió.
+Comprobar que EDÜKA ahora entiende el pedido y que nada se rompió.
 
 ## Qué hacer
 

@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   // El banco trae la clave: solo el servidor lo lee y lo escribe.
   const servicio = crearServicio();
   if (!servicio || !usarServidor()) return json({ error: "La práctica no está disponible en este momento." }, 503);
-  if (!tomarCupoPractica()) return json({ error: "Pluma está ocupada, intenta en unos segundos" }, 429);
+  if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
 
   const inicio = Date.now();
   try {
@@ -164,7 +164,7 @@ export async function POST(req: Request) {
   } catch (err) {
     if (req.signal.aborted) return json({ error: "Cancelado" }, 499);
     console.error("practica", err instanceof Error ? err.message : "error");
-    return json({ error: "Pluma no pudo responder. Inténtalo otra vez." }, 502);
+    return json({ error: "EDÜKA no pudo responder. Inténtalo otra vez." }, 502);
   } finally {
     soltarCupoPractica();
   }

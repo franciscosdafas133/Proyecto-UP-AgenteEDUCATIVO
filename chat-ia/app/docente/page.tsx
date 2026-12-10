@@ -1,28 +1,43 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Panel } from "@/components/docente/Panel";
+import { AvisoSemanal, type PuntoAviso } from "@/components/docente/AvisoSemanal";
+import { InterruptorPrueba } from "@/components/docente/InterruptorPrueba";
+import { CalidadYTendencia, ComoPidenAyuda, TablaAlumnos, TemasYErrores } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
 import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
 import { Identidad } from "@/components/docente/Identidad";
+import { Resumen } from "@/components/docente/Resumen";
+import { SelectorSeccion } from "@/components/docente/SelectorSeccion";
 import { cargarAlias, correoDeCodigo, directorioDe, esCodigoAlumno, mostrar } from "@/lib/alias";
+import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
 import { seleccionarSeccion } from "@/lib/docente-secciones";
 import { leerActivosQuiz, leerFotos, leerHilo, leerPracticas, leerPruebasDocente, leerQuiz, leerTurnos } from "@/lib/leer-sala";
-import { alumnosRecientes, anuncioLectura, DIAS_ACTIVOS, DIAS_FOTO, DIAS_PANEL, mensajeModulo, notaDemo } from "@/lib/metricas-panel";
+import { alumnosRecientes, anuncioLectura, DIAS_FOTO, DIAS_PANEL, mensajeModulo, notaDemo } from "@/lib/metricas-panel";
 import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
+import { claveSemana, focoDeClase, PERIODOS, periodoDe, saludo } from "@/lib/resumen-docente";
 import { createClient } from "@/lib/supabase/server";
-import { LogoUp } from "@/components/LogoUp";
+import { AvatarEduka, NombreEduka } from "@/components/Marca";
 import { temaPorId } from "@/lib/temas";
 
 // Por ahora se trabaja con las cuentas demo: el panel siempre las incluye (antes había una casilla).
 const INCLUIR_DEMO = true;
 
-type Parametros = { sesion?: string; vista?: string; tema?: string; senal?: string; error?: string; seccion?: string; alumno?: string };
+type Parametros = { sesion?: string; vista?: string; tema?: string; senal?: string; error?: string; seccion?: string; alumno?: string; periodo?: string };
 type Busqueda = Omit<Parametros, "seccion"> & { seccion?: string | string[] };
+type Vista = "resumen" | "temas" | "alumnos" | "actividad" | "conversaciones" | "alumno";
+
+const PESTANAS = [
+  ["resumen", "Resumen"],
+  ["temas", "Temas y errores"],
+  ["alumnos", "Alumnos"],
+  ["actividad", "Actividad"],
+  ["conversaciones", "Conversaciones"],
+] as const;
 
 const SENALES = [
   { id: "solucion", nombre: "Pidió la solución sin intentar" },
@@ -36,6 +51,13 @@ function enlace(base: Parametros, cambios: Parametros) {
   for (const [clave, valor] of Object.entries(todo)) if (valor) query.set(clave, valor);
   const texto = query.toString();
   return texto ? `/docente?${texto}` : "/docente";
+}
+
+function vistaDe(parametros: Parametros, codigoAlumno: string | undefined): Vista {
+  if (codigoAlumno) return "alumno";
+  if (parametros.vista === "conversaciones" || parametros.sesion) return "conversaciones";
+  if (parametros.vista === "temas" || parametros.vista === "alumnos" || parametros.vista === "actividad") return parametros.vista;
+  return "resumen";
 }
 
 export default async function Docente({ searchParams }: { searchParams: Promise<Busqueda> }) {
@@ -55,61 +77,53 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
   const seccion = seleccionarSeccion(solicitada, secciones ?? []);
   const parametros: Parametros = { ...busqueda, seccion: seccion ?? undefined };
   const codigoAlumno = esCodigoAlumno(parametros.alumno) ? parametros.alumno : undefined;
-  const vista = codigoAlumno ? "alumno" : parametros.vista === "conversaciones" || parametros.sesion ? "conversaciones" : "panel";
-  const conDemo = INCLUIR_DEMO;
-  const persistentes: Parametros = { seccion: parametros.seccion };
-  const filtros = { vista: vista === "conversaciones" ? vista : undefined,
-    tema: parametros.tema, senal: parametros.senal, error: parametros.error };
+  const vista = vistaDe(parametros, codigoAlumno);
+  const periodo = periodoDe(parametros.periodo);
+  // El periodo por omisión (7 días) no va en la dirección.
+  const persistentes: Parametros = { seccion: parametros.seccion, periodo: periodo.id === PERIODOS[0].id ? undefined : periodo.id };
+  const ocultos = {
+    vista: vista === "resumen" || vista === "alumno" ? undefined : vista,
+    periodo: persistentes.periodo,
+    tema: parametros.tema, senal: parametros.senal, error: parametros.error,
+  };
+  const pestana = vista === "alumno" ? "alumnos" : vista;
 
   return (
     <div className="flex h-dvh flex-col bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white px-6 py-3">
         <div className="flex items-center gap-3">
-          <LogoUp className="h-11 w-11" />
+          <AvatarEduka className="h-12 w-12" />
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
-              Agente AI Tutor
-            </p>
+            <NombreEduka tono="navy" className="h-4" />
             <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
               Sala del docente
             </h1>
           </div>
         </div>
-        <nav className="flex rounded-full bg-[#eef3fc] p-1 text-sm font-semibold" aria-label="Vistas">
-          {([
-            ["panel", "Panel"],
-            ["conversaciones", "Conversaciones"],
-          ] as const).map(([clave, nombre]) => (
+        <nav className="flex flex-wrap rounded-full bg-[#eef3fc] p-1 text-sm font-semibold" aria-label="Vistas">
+          {PESTANAS.map(([clave, nombre]) => (
             <Link
               key={clave}
-              href={enlace(persistentes, { vista: clave === "panel" ? undefined : clave })}
-              aria-current={vista === clave ? "page" : undefined}
-              className={`rounded-full px-4 py-1.5 transition ${vista === clave ? "bg-[#0061ff] text-white" : "text-[#00286b] hover:bg-white"}`}
+              href={enlace(persistentes, { vista: clave === "resumen" ? undefined : clave })}
+              aria-current={pestana === clave ? "page" : undefined}
+              className={`rounded-full px-4 py-1.5 transition ${pestana === clave ? "bg-[#0061ff] text-white" : "text-[#00286b] hover:bg-white"}`}
             >
               {nombre}
             </Link>
           ))}
         </nav>
-        <form action="/docente" className="flex items-center gap-2 text-sm">
-          {Object.entries(filtros).map(([clave, valor]) => valor && <input key={clave} type="hidden" name={clave} value={valor} />)}
-          <label htmlFor="seccion">Sección</label>
-          <select key={seccion === null ? "invalida" : seccion ?? "todas"} id="seccion" name="seccion" defaultValue={seccion === null ? "invalida" : seccion ?? ""}
-            className="rounded-lg border border-[#d4e1f7] bg-white px-2 py-1.5">
-            {seccion === null && <option value="invalida" disabled>Sección no disponible</option>}
-            <option value="">Todas mis secciones</option>
-            {secciones?.map(({ id, nombre }) => <option key={id} value={id}>{nombre}</option>)}
-          </select>
-          <button className="rounded-lg bg-[#eef3fc] px-3 py-1.5 font-semibold hover:bg-[#d4e1f7]" type="submit">Filtrar</button>
-        </form>
-        {/* Misma salida que el chat del alumno: cierra la sesión y vuelve al login. */}
-        <form action="/auth/salir" method="post">
-          <button
-            type="submit"
-            className="rounded-full border border-[#d4e1f7] px-4 py-1.5 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] hover:text-[#0061ff]"
-          >
-            Salir
-          </button>
-        </form>
+        <div className="flex items-center gap-3">
+          <SelectorSeccion secciones={secciones ?? []} seleccion={seccion ?? ""} invalida={seccion === null} ocultos={ocultos} />
+          {/* Misma salida que el chat del alumno: cierra la sesión y vuelve al login. */}
+          <form action="/auth/salir" method="post">
+            <button
+              type="submit"
+              className="rounded-full border border-[#d4e1f7] px-4 py-1.5 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] hover:text-[#0061ff]"
+            >
+              Salir
+            </button>
+          </form>
+        </div>
       </header>
 
       {errorSecciones || seccion === null ? (
@@ -118,20 +132,43 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         </main>
       ) : vista === "alumno" && codigoAlumno ? (
         <VistaAlumno codigo={codigoAlumno} persistentes={persistentes} />
-      ) : vista === "panel" ? (
-        <VistaPanel conDemo={conDemo} seccion={seccion} persistentes={persistentes} />
+      ) : vista === "conversaciones" ? (
+        <VistaConversaciones parametros={parametros} persistentes={persistentes} dias={periodo.dias} />
       ) : (
-        <VistaConversaciones parametros={parametros} persistentes={persistentes} />
+        <main className="scroll-thin flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-6xl space-y-5 px-8 py-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="mr-1 text-[#44608f]">Periodo</span>
+                {PERIODOS.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={enlace({ ...persistentes, vista: vista === "resumen" ? undefined : vista }, { periodo: item.id === PERIODOS[0].id ? undefined : item.id })}
+                    aria-current={periodo.id === item.id ? "true" : undefined}
+                    className={`rounded-full px-4 py-1.5 font-semibold transition ${periodo.id === item.id ? "bg-[#0e1f45] text-white" : "border border-[#d4e1f7] bg-white hover:border-[#0061ff]"}`}
+                  >
+                    {item.nombre}
+                  </Link>
+                ))}
+              </div>
+              <InterruptorPrueba activo={await datosPruebaActivos()} />
+            </div>
+            <Suspense key={`${vista}-${seccion ?? ""}-${periodo.id}`} fallback={<Cargando />}>
+              {vista === "resumen" ? <VistaResumen seccion={seccion} persistentes={persistentes} dias={periodo.dias} />
+                : vista === "temas" ? <VistaTemas seccion={seccion} dias={periodo.dias} />
+                  : vista === "alumnos" ? <VistaAlumnos seccion={seccion} persistentes={persistentes} dias={periodo.dias} />
+                    : <VistaActividad seccion={seccion} persistentes={persistentes} dias={periodo.dias} />}
+            </Suspense>
+          </div>
+        </main>
       )}
     </div>
   );
 }
 
-function Cargando({ nombre }: { nombre: string }) {
+function Cargando() {
   return (
-    <section className="mx-auto max-w-6xl px-8 py-4" aria-busy="true">
-      <p className="rounded-3xl border border-[#d4e1f7] bg-white px-6 py-8 text-sm text-[#44608f]">Cargando {nombre}…</p>
-    </section>
+    <p className="rounded-3xl border border-[#d4e1f7] bg-white px-6 py-8 text-sm text-[#44608f]" aria-busy="true">Cargando…</p>
   );
 }
 
@@ -148,130 +185,172 @@ function enlaceFicha(persistentes: Parametros) {
   return (codigo: string) => enlace(persistentes, { alumno: codigo });
 }
 
-async function BloqueResumen({ conDemo, seccion, persistentes }: { conDemo: boolean; seccion?: string; persistentes: Parametros }) {
+// Lo que comparten Resumen, Temas y errores, Alumnos y Actividad. Una sola lectura por petición.
+const cargarSala = cache(async (seccion: string | undefined, dias: number) => {
   const ahora = new Date();
   const [turnos, pruebas, practicas, activos] = await Promise.all([
-    leerTurnos(seccion),
-    leerPruebasDocente(seccion),
-    leerPracticas(seccion),
-    leerActivosQuiz(conDemo, seccion),
+    leerTurnos(seccion, dias),
+    leerPruebasDocente(seccion, dias),
+    leerPracticas(seccion, dias),
+    leerActivosQuiz(INCLUIR_DEMO, seccion),
   ]);
   if (turnos.error || pruebas.error) {
     const cual = turnos.error && pruebas.error
       ? "las preguntas y las prácticas"
       : turnos.error ? "las preguntas" : "las prácticas de opción múltiple";
-    return (
-      <div className="mx-auto max-w-6xl px-8 py-4">
-        <TarjetaError titulo="Resumen" nombre={cual} />
-      </div>
-    );
+    return { error: cual } as const;
   }
   const extra = new Set<string>(activos.ok ? activos.alumnos : []);
   if (!practicas.error) {
-    for (const nombre of alumnosRecientes(practicas.filas, conDemo, ahora.getTime())) extra.add(nombre);
+    for (const nombre of alumnosRecientes(practicas.filas, INCLUIR_DEMO, ahora.getTime())) extra.add(nombre);
   }
   const datos = armarPanel(turnos.filas, pruebas.filas, {
-    incluirDemo: conDemo,
+    incluirDemo: INCLUIR_DEMO,
     ahora,
-    ventanaDias: DIAS_PANEL,
+    ventanaDias: dias,
     activosExtra: [...extra],
     incluyeQuiz: activos.ok,
     avisoActivos: practicas.error ? "La práctica paso a paso no entró: falló su lectura" : undefined,
   });
+  const practica = practicas.error ? null : armarPractica(practicas.filas, { incluirDemo: INCLUIR_DEMO });
   const alias = await cargarAlias(
-    [...datos.alumnos.map((fila) => fila.alumno), ...datos.ayuda.alumnosSolucion.map((fila) => fila.alumno)],
+    [
+      ...datos.alumnos.map((fila) => fila.alumno),
+      ...datos.ayuda.alumnosSolucion.map((fila) => fila.alumno),
+      ...(practica?.alumnosAyuda.map((fila) => fila.alumno) ?? []),
+    ],
     seccion,
   );
+  // Solo se avisa cuando una lectura quedó incompleta: la lectura completa no necesita explicación.
+  const avisos = [
+    ["Preguntas", turnos],
+    ["Prácticas de opción múltiple", pruebas],
+    ["Práctica paso a paso", practicas],
+  ] as const;
+  return {
+    datos,
+    practica,
+    directorio: directorioDe(alias),
+    avisos: avisos
+      .filter(([, lectura]) => !lectura.error && (!lectura.completo || lectura.falloParcial))
+      .map(([nombre, lectura]) => anuncioLectura(nombre, lectura.filas.length, lectura.completo, dias, lectura.falloParcial)),
+  };
+});
+
+function Avisos({ avisos }: { avisos: readonly string[] }) {
+  if (avisos.length === 0) return null;
+  return (
+    <div role="status" className="space-y-1 rounded-2xl border border-[#fdba74] bg-[#fff7ed] px-4 py-3 text-xs leading-5 text-[#9a3412]">
+      {avisos.map((aviso) => <p key={aviso}>{aviso}</p>)}
+    </div>
+  );
+}
+
+function pct(valor: number) {
+  return `${Math.round(valor * 100)} %`;
+}
+
+async function VistaResumen({ seccion, persistentes, dias }: { seccion?: string; persistentes: Parametros; dias: number }) {
+  const sala = await cargarSala(seccion, dias);
+  if ("error" in sala) return <TarjetaError titulo="Resumen" nombre={sala.error ?? "los datos"} />;
+  const { datos, practica, directorio, avisos } = sala;
+  const ir = (vista: string, ancla?: string) => `${enlace(persistentes, { vista })}${ancla ? `#${ancla}` : ""}`;
+  const ahora = new Date();
+  const foco = focoDeClase(datos);
+  const puntos: PuntoAviso[] = [];
+  if (foco) {
+    const fila = datos.temas.find((item) => item.tema.id === foco.tema.id);
+    const partes = [fila && datos.resumen.preguntas > 0 ? `${fila.preguntas} de las ${datos.resumen.preguntas} preguntas de tu grupo` : ""];
+    if (fila?.tasa !== null && fila?.tasa !== undefined) partes.push(`${pct(fila.tasa)} de acierto en prácticas`);
+    puntos.push({
+      titulo: `${foco.tema.nombre} es el tema que más cuesta`,
+      detalle: `${partes.filter(Boolean).join(", con ")}.`.replace(/^\./, "Es el tema para la próxima clase."),
+      accion: "Ver tema",
+      href: ir("temas", "temas"),
+    });
+  }
+  if (datos.resumen.sinSoporte > 0) {
+    puntos.push({
+      titulo: `${datos.resumen.sinSoporte} ${datos.resumen.sinSoporte === 1 ? "pregunta que el manual no cubre" : "preguntas que el manual no cubre"}`,
+      detalle: "Conviene revisar si falta material o están fuera del curso.",
+      accion: "Revisar",
+      href: ir("temas", "vacios"),
+    });
+  }
   return (
     <>
-      <div className="mx-auto max-w-6xl space-y-1 px-8 pt-4 text-xs leading-5 text-[#44608f]">
-        <p>{anuncioLectura("Turnos", turnos.filas.length, turnos.completo, DIAS_PANEL, turnos.falloParcial)}</p>
-        <p>{anuncioLectura("Prácticas de opción múltiple", pruebas.filas.length, pruebas.completo, DIAS_PANEL, pruebas.falloParcial)}</p>
-      </div>
-      <Panel datos={datos} directorio={directorioDe(alias)} enlaceAlumno={enlaceFicha(persistentes)} />
+      <Avisos avisos={avisos} />
+      <Resumen datos={datos} practica={practica} directorio={directorio} enlace={ir} enlaceAlumno={enlaceFicha(persistentes)} />
+      <AvisoSemanal clave={claveSemana(ahora)} saludo={saludo(ahora)} puntos={puntos} />
     </>
   );
 }
 
-async function BloquePractica({ conDemo, seccion, persistentes }: { conDemo: boolean; seccion?: string; persistentes: Parametros }) {
-  const practicas = await leerPracticas(seccion);
-  const datos = practicas.error ? null : armarPractica(practicas.filas, { incluirDemo: conDemo });
-  const alias = datos ? await cargarAlias(datos.alumnosAyuda.map((fila) => fila.alumno), seccion) : [];
+async function VistaTemas({ seccion, dias }: { seccion?: string; dias: number }) {
+  const sala = await cargarSala(seccion, dias);
+  if ("error" in sala) return <TarjetaError titulo="Temas y errores" nombre={sala.error ?? "los datos"} />;
   return (
-    <div className="mx-auto max-w-6xl px-8 pb-4">
-      {!datos ? <TarjetaError titulo="Práctica paso a paso" nombre="la práctica paso a paso" /> : (
-        <>
-          <p className="mb-3 text-xs text-[#44608f]">{anuncioLectura("Práctica paso a paso", practicas.filas.length, practicas.completo, DIAS_PANEL, practicas.falloParcial)}</p>
-          <PanelPractica
-            datos={datos}
-            nota={notaDemo(conDemo, true, DIAS_PANEL, "Esta tarjeta")}
-            directorio={directorioDe(alias)}
-            enlaceAlumno={enlaceFicha(persistentes)}
-          />
-        </>
-      )}
-    </div>
+    <>
+      <Avisos avisos={sala.avisos} />
+      <TemasYErrores datos={sala.datos} />
+    </>
   );
 }
 
-async function BloqueQuiz({ conDemo, seccion }: { conDemo: boolean; seccion?: string }) {
-  const quiz = await leerQuiz(conDemo, seccion);
+async function VistaAlumnos({ seccion, persistentes, dias }: { seccion?: string; persistentes: Parametros; dias: number }) {
+  const sala = await cargarSala(seccion, dias);
+  if ("error" in sala) return <TarjetaError titulo="Alumnos" nombre={sala.error ?? "los datos"} />;
   return (
-    <div className="mx-auto max-w-6xl px-8 pb-4">
+    <>
+      <Avisos avisos={sala.avisos} />
+      <TablaAlumnos datos={sala.datos} directorio={sala.directorio} enlaceAlumno={enlaceFicha(persistentes)} />
+      <ComoPidenAyuda datos={sala.datos} directorio={sala.directorio} enlaceAlumno={enlaceFicha(persistentes)} />
+    </>
+  );
+}
+
+async function VistaActividad({ seccion, persistentes, dias }: { seccion?: string; persistentes: Parametros; dias: number }) {
+  // La tendencia siempre mira 8 semanas, aunque el periodo elegido sea más corto.
+  const [sala, serie, quiz, fotos] = await Promise.all([
+    cargarSala(seccion, dias),
+    cargarSala(seccion, DIAS_PANEL),
+    leerQuiz(INCLUIR_DEMO, seccion, dias),
+    leerFotos(INCLUIR_DEMO, seccion),
+  ]);
+  if ("error" in sala || "error" in serie) {
+    return <TarjetaError titulo="Actividad" nombre={("error" in sala ? sala.error : "error" in serie ? serie.error : null) ?? "los datos"} />;
+  }
+  return (
+    <>
+      <Avisos avisos={sala.avisos} />
+      {sala.practica ? (
+        <PanelPractica
+          datos={sala.practica}
+          nota={notaDemo(INCLUIR_DEMO, true, dias, "Esta tarjeta")}
+          directorio={sala.directorio}
+          enlaceAlumno={enlaceFicha(persistentes)}
+        />
+      ) : <TarjetaError titulo="Práctica paso a paso" nombre="la práctica paso a paso" />}
       <PanelQuizzes
         error={quiz.error}
         filas={quiz.filas}
         detalle={quiz.detalle}
-        nota={notaDemo(conDemo, quiz.demoAplicado, DIAS_PANEL, "Quizzes")}
+        nota={notaDemo(INCLUIR_DEMO, quiz.demoAplicado, dias, "Quizzes")}
       />
-    </div>
-  );
-}
-
-async function BloqueFotos({ conDemo, seccion }: { conDemo: boolean; seccion?: string }) {
-  const fotos = await leerFotos(conDemo, seccion);
-  return (
-    <div className="mx-auto max-w-6xl px-8 pb-8">
       <PanelFotos
         error={fotos.error}
         errorDetalle={fotos.errorDetalle}
         filas={fotos.filas}
         errores={fotos.errores}
-        nota={notaDemo(conDemo, fotos.demoAplicado, DIAS_FOTO, "Fotos")}
+        nota={notaDemo(INCLUIR_DEMO, fotos.demoAplicado, DIAS_FOTO, "Fotos")}
       />
-    </div>
+      <CalidadYTendencia datos={sala.datos} serie={serie.datos} />
+    </>
   );
 }
 
-async function VistaPanel({ conDemo, seccion, persistentes }: { conDemo: boolean; seccion?: string; persistentes: Parametros }) {
-  return (
-    <main className="scroll-thin flex-1 overflow-y-auto">
-      <p className="mx-auto max-w-6xl px-8 pt-6 text-sm leading-6 text-[#44608f]">
-        Preguntas, prácticas con fecha y quizzes: últimos {DIAS_PANEL} días.
-        Las prácticas sin fecha van en una serie aparte.
-        Activos: últimos {DIAS_ACTIVOS} días.
-        Fotos: últimos {DIAS_FOTO} días.
-        {conDemo ? " Con cuentas demo, cuando la tarjeta puede aplicarlas." : " Sin cuentas demo."}
-        {" "}Una prueba sin respuestas no cuenta como alumno. Los datos se actualizan al recargar.
-      </p>
-      <Suspense fallback={<Cargando nombre="el resumen" />}>
-        <BloqueResumen conDemo={conDemo} seccion={seccion} persistentes={persistentes} />
-      </Suspense>
-      <Suspense fallback={<Cargando nombre="la práctica paso a paso" />}>
-        <BloquePractica conDemo={conDemo} seccion={seccion} persistentes={persistentes} />
-      </Suspense>
-      <Suspense fallback={<Cargando nombre="los quizzes" />}>
-        <BloqueQuiz conDemo={conDemo} seccion={seccion} />
-      </Suspense>
-      <Suspense fallback={<Cargando nombre="las fotos" />}>
-        <BloqueFotos conDemo={conDemo} seccion={seccion} />
-      </Suspense>
-    </main>
-  );
-}
-
-async function VistaConversaciones({ parametros, persistentes }: { parametros: Parametros; persistentes: Parametros }) {
-  const lectura = await leerTurnos(persistentes.seccion);
+async function VistaConversaciones({ parametros, persistentes, dias }: { parametros: Parametros; persistentes: Parametros; dias: number }) {
+  const lectura = await leerTurnos(persistentes.seccion, dias);
   const conDemo = INCLUIR_DEMO;
   const turnos = conDemo ? lectura.filas : lectura.filas.filter((fila) => !fila.de_demo);
   const lista = consultas(turnos);
@@ -304,7 +383,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
             Por tema, hasta 3 preguntas típicas ya agrupadas. No es la lista completa de hilos.
           </p>
           {!lectura.error && (
-            <p className="mt-2 text-xs leading-5 text-[#44608f]">{anuncioLectura("Turnos", lectura.filas.length, lectura.completo, DIAS_PANEL, lectura.falloParcial)}</p>
+            <p className="mt-2 text-xs leading-5 text-[#44608f]">{anuncioLectura("Turnos", lectura.filas.length, lectura.completo, dias, lectura.falloParcial)}</p>
           )}
           {temas.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -434,7 +513,7 @@ async function VistaConversaciones({ parametros, persistentes }: { parametros: P
                     className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${deAlumno ? "text-[#0061ff]" : "text-[#67e7ff]"}`}
                     style={{ fontFamily: "var(--font-display)" }}
                   >
-                    {deAlumno ? "Estudiante" : "Agente AI Tutor"}
+                    {deAlumno ? "Estudiante" : "EDÜKA"}
                   </p>
                   {/* Mismo formato que ve el alumno: negritas, listas y tablas, no el markdown crudo. */}
                   <div className="prose-chat mt-2 text-[15px] leading-7">
@@ -471,7 +550,7 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
   const alias = await cargarAlias(correos, seccion);
   const correo = correoDeCodigo(alias, codigo);
   const volver = (
-    <Link href={enlace(persistentes, {})} className="text-sm font-semibold text-[#0061ff] hover:underline">← Volver al panel</Link>
+    <Link href={enlace(persistentes, { vista: "alumnos" })} className="text-sm font-semibold text-[#0061ff] hover:underline">← Volver a Alumnos</Link>
   );
   if (!correo) {
     return (

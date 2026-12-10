@@ -1,27 +1,12 @@
 import Link from "next/link";
 import { presentar, type Directorio } from "@/lib/alias";
 import { Desplegable } from "@/components/docente/Desplegable";
-import { ElegirMetrica } from "@/components/docente/ElegirMetrica";
-import { EnlaceDetalle } from "@/components/docente/EnlaceDetalle";
 import { Identidad } from "@/components/docente/Identidad";
 import { Revisar as RevisarCliente } from "@/components/docente/Revisar";
 import { historialRevisado, rotuloRevisionIA, type Consulta, type Panel as Datos, type PuntoTema } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
-const METRICAS = [
-  { id: "temas", nombre: "Temas" },
-  { id: "errores", nombre: "Errores en prácticas" },
-  { id: "errores-ia", nombre: "Errores de lengua" },
-  { id: "frecuentes", nombre: "Preguntas frecuentes" },
-  { id: "vacios", nombre: "Vacíos del material" },
-  { id: "ayuda", nombre: "Cómo piden ayuda" },
-  { id: "valoraciones", nombre: "Valoración" },
-  { id: "uso", nombre: "Tendencia" },
-  { id: "alumnos", nombre: "Alumnos" },
-  { id: "practica", nombre: "Práctica paso a paso" },
-  { id: "metricas-quizzes", nombre: "Quizzes" },
-  { id: "metricas-fotos", nombre: "Textos manuscritos" },
-];
+// Secciones de las pestañas Temas y errores, Alumnos y Actividad de la sala del docente.
 
 const AZUL = "#0061ff";
 const AMBAR = "#b45309";
@@ -47,15 +32,6 @@ function Vacio({ texto }: { texto: string }) {
   return <p className="rounded-2xl bg-[#f5f8ff] px-4 py-6 text-center text-sm text-[#44608f]">{texto}</p>;
 }
 
-function Tile({ valor, etiqueta, detalle }: { valor: string; etiqueta: string; detalle?: string }) {
-  return (
-    <div className="rounded-3xl border border-[#d4e1f7] bg-white px-5 py-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#44608f]">{etiqueta}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">{valor}</p>
-      {detalle && <p className="mt-1 text-xs text-[#44608f]">{detalle}</p>}
-    </div>
-  );
-}
 
 function Acierto({ tasa, respuestas }: { tasa: number | null; respuestas: number }) {
   if (tasa === null) return <span className="text-[#44608f]">Sin prácticas</span>;
@@ -252,64 +228,15 @@ function Reparto({ semanas }: { semanas: Datos["semanas"] }) {
   );
 }
 
-export function Panel({ datos, directorio, enlaceAlumno }: {
-  datos: Datos;
-  directorio: Directorio;
-  enlaceAlumno: (codigo: string) => string;
-}) {
-  const { resumen, temas, frecuentes, vacios, semanas, tendencia, tendenciaPeriodo, alumnos, ayuda, valoraciones, erroresIA, acciones, historico, incompatibles } = datos;
+export function TemasYErrores({ datos }: { datos: Datos }) {
+  const { resumen, temas, frecuentes, vacios, erroresIA, historico, incompatibles } = datos;
   const historial = historialRevisado(erroresIA);
-  const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
-  const guiadas = ayuda.pistas + ayuda.soluciones;
   const maxPreguntas = Math.max(1, ...temas.map((t) => t.preguntas));
-  const maxSemana = Math.max(1, ...semanas.map((s) => s.preguntas));
   const conErrores = temas.filter((t) => t.fallos.length > 0).sort((a, b) => b.fallos.length - a.fallos.length);
   const conPracticas = temas.some((t) => t.respuestas > 0);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-8 py-8">
-      <section id="acciones" className="rounded-3xl bg-[#0e1f45] p-6 text-white">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#67e7ff]" style={{ fontFamily: "var(--font-display)" }}>
-          Para la próxima clase
-        </h2>
-        {acciones.length > 0 ? (
-          <ul className="mt-4 space-y-3">
-            {acciones.map((accion) => (
-              <li key={accion.ancla} className="flex items-start justify-between gap-4 rounded-2xl bg-white/5 px-4 py-3">
-                <span className="text-[15px] leading-6">{accion.texto}</span>
-                <EnlaceDetalle id={accion.ancla} className="shrink-0 text-sm font-semibold text-[#67e7ff] hover:underline">
-                  Ver detalle
-                </EnlaceDetalle>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm leading-6 text-white/80">
-            Todavía no hay datos suficientes para sugerir acciones. Aparecen cuando los alumnos hacen preguntas y prácticas.
-          </p>
-        )}
-      </section>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Tile valor={String(resumen.alumnos)} etiqueta="Alumnos" detalle={`${resumen.alumnosSemana} ${resumen.notaActivos}`} />
-        <Tile
-          valor={String(resumen.preguntas)}
-          etiqueta="Preguntas"
-          detalle={`${resumen.preguntasSemana} en los últimos 7 días · ${resumen.conversaciones} ${resumen.conversaciones === 1 ? "conversación" : "conversaciones"}`}
-        />
-        <Tile
-          valor={pct(resumen.tasa)}
-          etiqueta="Acierto en prácticas"
-          detalle={resumen.ventanaDias
-            ? `${resumen.aciertos} de ${resumen.respuestas} con fecha en ${resumen.ventanaDias} días`
-            : `${resumen.aciertos} de ${resumen.respuestas} respuestas`}
-        />
-        <Tile valor={String(resumen.sinSoporte)} etiqueta="Sin respaldo en el manual" detalle="Preguntas que Pluma no pudo responder" />
-      </div>
-      <ElegirMetrica opciones={METRICAS} />
-      {alumnos.length > 0 && Object.keys(directorio).length === 0 && (
-        <p className="text-sm leading-6 text-[#9a3412]">No se pudieron preparar los nombres. Recarga la página. El correo no se muestra.</p>
-      )}
+    <div className="space-y-5">
       {(historico.respuestas > 0 || incompatibles > 0) && (
         <p className="text-sm leading-6 text-[#44608f]">
           {historico.respuestas > 0 && (
@@ -324,7 +251,7 @@ export function Panel({ datos, directorio, enlaceAlumno }: {
       <Seccion
         id="temas"
         titulo="Temas: qué preguntan y cuánto aciertan"
-        ayuda="El tema sale de las páginas del manual que Pluma usó para responder. El acierto sale de las prácticas de opción múltiple."
+        ayuda="El tema sale de las páginas del manual que EDÜKA usó para responder. El acierto sale de las prácticas de opción múltiple."
       >
         {temas.length === 0 ? (
           <Vacio texto="Sin preguntas todavía." />
@@ -524,11 +451,23 @@ export function Panel({ datos, directorio, enlaceAlumno }: {
             </ul>
           )}
         </Seccion>
+    </div>
+  );
+}
 
+export function ComoPidenAyuda({ datos, directorio, enlaceAlumno }: {
+  datos: Datos;
+  directorio: Directorio;
+  enlaceAlumno: (codigo: string) => string;
+}) {
+  const { ayuda } = datos;
+  const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
+  const guiadas = ayuda.pistas + ayuda.soluciones;
+  return (
         <Seccion
           id="ayuda"
           titulo="Cómo piden ayuda"
-          ayuda="Qué tipo de respuesta dio Pluma. Pedir la solución sin intentar se asocia a aprender menos; las pistas, a aprender más."
+          ayuda="Qué tipo de respuesta dio EDÜKA. Pedir la solución sin intentar se asocia a aprender menos; las pistas, a aprender más."
         >
           {ayuda.respuestas === 0 ? (
             <Vacio texto="Sin datos todavía: se registra desde esta versión, en cada respuesta nueva." />
@@ -541,13 +480,13 @@ export function Panel({ datos, directorio, enlaceAlumno }: {
               </ul>
               {guiadas > 0 && (
                 <p className="text-sm leading-6">
-                  En ejercicios guiados, Pluma dio <span className="font-semibold">{ayuda.pistas}</span> {ayuda.pistas === 1 ? "pista" : "pistas"} y explicó la solución{" "}
+                  En ejercicios guiados, EDÜKA dio <span className="font-semibold">{ayuda.pistas}</span> {ayuda.pistas === 1 ? "pista" : "pistas"} y explicó la solución{" "}
                   <span className="font-semibold">{ayuda.soluciones}</span> {ayuda.soluciones === 1 ? "vez" : "veces"} ({pct(ayuda.soluciones / guiadas)}).
                 </p>
               )}
               {ayuda.resueltoSolo + ayuda.resueltoPluma > 0 && (
                 <p className="text-sm leading-6 text-[#44608f]">
-                  Según la IA, el alumno llegó solo a la respuesta {ayuda.resueltoSolo} {ayuda.resueltoSolo === 1 ? "vez" : "veces"} y Pluma le dio la solución {ayuda.resueltoPluma} {ayuda.resueltoPluma === 1 ? "vez" : "veces"}.
+                  Según la IA, el alumno llegó solo a la respuesta {ayuda.resueltoSolo} {ayuda.resueltoSolo === 1 ? "vez" : "veces"} y EDÜKA le dio la solución {ayuda.resueltoPluma} {ayuda.resueltoPluma === 1 ? "vez" : "veces"}.
                 </p>
               )}
               {ayuda.alumnosSolucion.length > 0 && (
@@ -569,7 +508,16 @@ export function Panel({ datos, directorio, enlaceAlumno }: {
             </div>
           )}
         </Seccion>
+  );
+}
 
+// La valoración sigue el periodo elegido; la tendencia usa `serie`, que siempre cubre 8 semanas.
+export function CalidadYTendencia({ datos, serie }: { datos: Datos; serie: Datos }) {
+  const { valoraciones } = datos;
+  const { semanas, tendencia, tendenciaPeriodo } = serie;
+  const maxSemana = Math.max(1, ...semanas.map((s) => s.preguntas));
+  return (
+    <>
         <Seccion
           id="valoraciones"
           titulo="Valoración de las respuestas"
@@ -618,7 +566,21 @@ export function Panel({ datos, directorio, enlaceAlumno }: {
           <Reparto semanas={semanas} />
         </div>
       </Seccion>
+    </>
+  );
+}
 
+export function TablaAlumnos({ datos, directorio, enlaceAlumno }: {
+  datos: Datos;
+  directorio: Directorio;
+  enlaceAlumno: (codigo: string) => string;
+}) {
+  const { alumnos } = datos;
+  return (
+    <>
+      {alumnos.length > 0 && Object.keys(directorio).length === 0 && (
+        <p className="text-sm leading-6 text-[#9a3412]">No se pudieron preparar los nombres. Recarga la página. El correo no se muestra.</p>
+      )}
       <Seccion
         id="alumnos"
         titulo="Alumnos"
@@ -659,6 +621,6 @@ export function Panel({ datos, directorio, enlaceAlumno }: {
           </table>
         )}
       </Seccion>
-    </div>
+    </>
   );
 }

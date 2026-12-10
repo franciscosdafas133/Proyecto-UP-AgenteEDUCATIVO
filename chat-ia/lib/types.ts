@@ -9,7 +9,7 @@ export interface Message {
   turnoId?: string;
   // Id estable del intento: el reintento lo reenvía y el servidor no duplica la pregunta.
   solicitudId?: string;
-  // Solo en respuestas de Pluma: 👍 (1) o 👎 (-1) del alumno.
+  // Solo en respuestas de EDÜKA: 👍 (1) o 👎 (-1) del alumno.
   valoracion?: 1 | -1;
 }
 

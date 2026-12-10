@@ -294,7 +294,7 @@ def prompt_viejo(messages: list[dict], pasajes: list[dict]) -> str:
     bloques = [f"{src.get('title', '')}\n{src.get('text', '')}" for src in pasajes]
     dialogo = []
     for msg in messages[-16:]:
-        quien = "Estudiante" if msg.get("role") == "user" else "Pluma"
+        quien = "Estudiante" if msg.get("role") == "user" else "EDÜKA"
         dialogo.append(f"{quien}: {msg.get('content', '')}")
     return (
         "Pasajes del material para este hilo:\n\n"

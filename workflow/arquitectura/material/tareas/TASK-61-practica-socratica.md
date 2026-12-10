@@ -10,14 +10,14 @@ Que el alumno razone hasta la solución en vez de copiar el material, y que pued
 
 ## Flujo
 
-1. Pluma da una pregunta o ejercicio. El alumno responde con sus palabras.
+1. EDÜKA da una pregunta o ejercicio. El alumno responde con sus palabras.
 2. Si acierta: un caso totalmente diferente (otro contexto, la misma idea) para confirmar.
 3. Si falla: primero pistas en el mismo ejercicio; al llegar, el caso totalmente diferente para confirmar.
 4. Escalera de pistas (reemplaza «dónde mirar», «elige la que se parece», «una frase del material» y «el material completo»):
    1. Mini explicación de la idea previa que necesita, sin la respuesta.
    2. Mini explicación más cercana: acota dónde está el problema.
    3. Completar la frase (el hueco que ya trae el banco).
-   4. **Última (decisión del usuario):** Pluma dice la respuesta y pide explicarla con una analogía o un ejemplo propio. Se acepta si la explicación muestra que entendió, no si repite la respuesta.
+   4. **Última (decisión del usuario):** EDÜKA dice la respuesta y pide explicarla con una analogía o un ejemplo propio. Se acepta si la explicación muestra que entendió, no si repite la respuesta.
 5. La repregunta ante un error frecuente se mantiene.
 
 ## Casos totalmente diferentes (decisión del usuario)

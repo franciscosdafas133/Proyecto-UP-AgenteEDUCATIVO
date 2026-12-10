@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TASK-65: sin ficha de la RAE, Pluma no dice «según la RAE». Sin red: la RAE y el modelo son dobles."""
+"""TASK-65: sin ficha de la RAE, EDÜKA no dice «según la RAE». Sin red: la RAE y el modelo son dobles."""
 
 import sys
 import unittest
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import responder_pluma as pluma
 
-# Lo que respondió Pluma en la prueba con la docente, sin haber consultado la RAE.
+# Lo que respondió EDÜKA en la prueba con la docente, sin haber consultado la RAE.
 DE_MEMORIA = (
     "Según la Real Academia Española (RAE), el verbo reservar tiene, entre sus principales significados, "
     "los siguientes: 1. Guardar o custodiar algo con cuidado. 2. Excluir a alguien o algo de una regla."

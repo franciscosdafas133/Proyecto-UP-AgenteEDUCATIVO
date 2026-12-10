@@ -53,7 +53,7 @@ class Alumno:
         if self.mostrar:
             print(f"  alumno [{accion}] {texto}".rstrip())
             for m in self.vista["mensajes"]:
-                print(f"    Pluma: {m['texto']}")
+                print(f"    EDÜKA: {m['texto']}")
             quien = f" · decidió: {evento['clasificador']}" if evento.get("clasificador") else ""
             print(f"    pista abierta: {self.vista.get('nivel')} · botones: {self.vista['acciones']}{quien}")
         if evento.get("revelo"):

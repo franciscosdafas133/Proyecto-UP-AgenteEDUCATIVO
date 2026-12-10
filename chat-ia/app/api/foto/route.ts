@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   if (sinAviso) return sinAviso;
   const servicio = crearServicio();
   if (!servicio || !usarServidor()) return json({ error: "La revisión de fotos no está disponible." }, 503);
-  if (!tomarCupoPractica()) return json({ error: "Pluma está ocupada. Intenta en unos segundos." }, 429);
+  if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
   try {
     if (req.headers.get("content-type") === "image/jpeg") {
       const imagen = await jpeg(req);

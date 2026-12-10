@@ -74,7 +74,7 @@ def juzgar(caso: dict, texto: str, pasajes: list[dict], esperados: list[dict]) -
         f"Conversación:\n{dialog}\n\n"
         f"Pasajes esperados (soporte del caso; el curso SÍ cubre estos temas):\n{esperados_txt}\n\n"
         f"Pasajes enviados al modelo en este turno:\n{material}\n\n"
-        f"Rúbrica:\n{RUBRICA}\n\nRespuesta de Pluma:\n{texto}"
+        f"Rúbrica:\n{RUBRICA}\n\nRespuesta de EDÜKA:\n{texto}"
     )
     data = parse_json(generate(token(), JUEZ, pedido))
     fidelidad = int(data.get("fidelidad", 0))

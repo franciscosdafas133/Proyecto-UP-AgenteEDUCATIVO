@@ -31,7 +31,7 @@ export function PanelPractica({ datos, nota, directorio, enlaceAlumno }: {
             terminadas: <b className="tabular-nums">{pct(datos.terminadas, datos.practicas)}</b>.
             {datos.revelaciones > 0 && (
               <span className="ml-1 font-semibold text-[#b45309]">
-                Pluma mostró la respuesta antes de tiempo {datos.revelaciones} {datos.revelaciones === 1 ? "vez" : "veces"}: revisa el banco del tema.
+                EDÜKA mostró la respuesta antes de tiempo {datos.revelaciones} {datos.revelaciones === 1 ? "vez" : "veces"}: revisa el banco del tema.
               </span>
             )}
           </p>

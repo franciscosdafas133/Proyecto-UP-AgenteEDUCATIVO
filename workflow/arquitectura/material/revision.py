@@ -341,7 +341,7 @@ def marcar_mostrado(estado: dict | None, usuarios: list[str]) -> dict | None:
 # ---------- Respuesta corta (E10) ----------
 
 def es_respuesta_corta(ultimo: str, previa_asistente: str) -> bool:
-    """Respuesta breve del alumno a una pregunta de Pluma: se le revisan las tildes."""
+    """Respuesta breve del alumno a una pregunta de EDÜKA: se le revisan las tildes."""
     limpio = ultimo.strip()
     if not limpio or len(limpio) > MAX_RESPUESTA_CORTA or limpio.endswith("?"):
         return False

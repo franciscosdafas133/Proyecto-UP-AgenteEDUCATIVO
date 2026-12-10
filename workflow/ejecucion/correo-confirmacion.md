@@ -10,9 +10,9 @@ Estado: **preparada y apagada** (DEC-05, tarea 3.7). No se activa en el panel.
 
 ## Plantilla
 
-Asunto: Confirma tu correo de Pluma Académica
+Asunto: Confirma tu correo de EDÜKA
 
-> Hola. Para entrar a Pluma Académica confirma este correo de la Universidad del Pacífico. Si no creaste la cuenta, ignora este mensaje.
+> Hola. Para entrar a EDÜKA confirma este correo de la Universidad del Pacífico. Si no creaste la cuenta, ignora este mensaje.
 
 El SMTP (host, puerto, usuario y remitente) se configura en Authentication → SMTP del proyecto Supabase. Esas claves no van en git. Las casillas están vacías en `chat-ia/.env.example`.
 

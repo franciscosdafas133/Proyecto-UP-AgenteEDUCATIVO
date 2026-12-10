@@ -39,7 +39,7 @@ const textHeaders = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const OCUPADA = "Pluma está ocupada, intenta en unos segundos";
+const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
 
 export async function POST(req: Request) {
   let body: unknown;

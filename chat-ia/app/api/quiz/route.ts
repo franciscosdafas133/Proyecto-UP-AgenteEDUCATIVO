@@ -84,7 +84,7 @@ export async function POST(req: Request) {
           .order("actualizado", { ascending: false }).limit(8),
       ]);
       if (errorCurso || errorPerfil || errorPrevios || !curso) return json({ error: "No pude abrir el quiz." }, 502);
-      if (!tomarCupoPractica()) return json({ error: "Pluma está ocupada. Intenta en unos segundos." }, 429);
+      if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
       let motor: unknown;
       try {
         const anteriores = previos?.flatMap((p) => {
@@ -194,6 +194,6 @@ export async function POST(req: Request) {
     return vista();
   } catch {
     if (req.signal.aborted) return json({ error: "Solicitud cancelada." }, 499);
-    return json({ error: "Pluma no pudo completar el pedido. Puedes reintentar." }, 502);
+    return json({ error: "EDÜKA no pudo completar el pedido. Puedes reintentar." }, 502);
   }
 }

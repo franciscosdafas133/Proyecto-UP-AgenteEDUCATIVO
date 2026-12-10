@@ -1,4 +1,4 @@
-# Privacidad de Pluma
+# Privacidad de EDÜKA
 
 Estado: APROBADO — ver decisiones.md D2 (2026-12-02) y DEC-16.
 

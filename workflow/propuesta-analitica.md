@@ -1,4 +1,4 @@
-# Propuesta: analítica de uso de Pluma Académica
+# Propuesta: analítica de uso de EDÜKA
 
 > Estado: propuesta para discutir con el equipo.
 > Fecha: 2026-12-01.
@@ -9,7 +9,7 @@ Una vez desplegado el agente, poder ver de forma **anónima** cómo lo usan los 
 
 - qué preguntan con más frecuencia;
 - en qué temas se equivocan y qué tipo de errores cometen;
-- si logran resolver los ejercicios con las pistas o si Pluma tiene que darles la respuesta;
+- si logran resolver los ejercicios con las pistas o si EDÜKA tiene que darles la respuesta;
 - qué preguntas no cubre el material del curso.
 
 Esta información es parte central de la propuesta de valor: dar a los docentes feedback sobre las dificultades reales de los estudiantes. El diseño tiene que servir para un curso hoy (Nivelación en Lenguaje) y para muchos cursos más adelante.
@@ -52,7 +52,7 @@ Un script nocturno lee los turnos del día y le pide a Gemini, en modo JSON, que
 | Tema | Según el índice del curso (p. ej. Unidad 1 › Acentuación, Unidad 2 › Sujeto) |
 | Modo | `saber` o `hacer` |
 | Tipo de error | Tildes, coma entre sujeto y verbo, confundir objeto directo con indirecto, … |
-| ¿Se resolvió? | El estudiante llegó solo a la respuesta, o Pluma tuvo que dársela |
+| ¿Se resolvió? | El estudiante llegó solo a la respuesta, o EDÜKA tuvo que dársela |
 | ¿Fuera del material? | La pregunta no está cubierta por el manual |
 
 **Por qué en lote y no en vivo:**

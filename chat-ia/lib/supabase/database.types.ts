@@ -495,6 +495,19 @@ export type Database = {
         }
         Relationships: []
       }
+      // Datos de prueba de la sala del docente (20261209100000): qué filas creó el interruptor.
+      datos_prueba: {
+        Row: { tabla: string; id: string; creado: string }
+        Insert: { tabla: string; id: string; creado?: string }
+        Update: Partial<Database["public"]["Tables"]["datos_prueba"]["Insert"]>
+        Relationships: []
+      }
+      alias_alumno: {
+        Row: { id: number; correo: string; nombre: string; apellido: string; codigo: string; creado: string }
+        Insert: { id?: never; correo: string; nombre: string; apellido: string; codigo: string; creado?: string }
+        Update: Partial<Database["public"]["Tables"]["alias_alumno"]["Insert"]>
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -648,6 +661,10 @@ export type Database = {
       }
       valorar_respuesta: {
         Args: { p_turno: string; p_valor: number | null }
+        Returns: undefined
+      }
+      vaciar_datos_prueba: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
     }

@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-En la captura del documento, a «¿puedes consultar a la rae?» Pluma respondió «Según la Real Academia Española…» sin haber consultado la RAE: no se buscó ninguna palabra y el modelo respondió de memoria. El prompt ya lo prohíbe, pero el modelo no lo cumplió.
+En la captura del documento, a «¿puedes consultar a la rae?» EDÜKA respondió «Según la Real Academia Española…» sin haber consultado la RAE: no se buscó ninguna palabra y el modelo respondió de memoria. El prompt ya lo prohíbe, pero el modelo no lo cumplió.
 
 ## Qué hacer
 

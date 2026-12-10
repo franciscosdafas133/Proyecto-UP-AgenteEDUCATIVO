@@ -151,7 +151,7 @@ FUERA = """¿Qué es la gramaticalización de los auxiliares en el latín tardí
 ¿Qué es la rotación de cultivos?"""
 
 CONTROLES = {
-    "social": ["Hola, Pluma", "Gracias por tu ayuda", "Buenas tardes", "Muchas gracias, me sirvió", "Hasta luego"],
+    "social": ["Hola, EDÜKA", "Gracias por tu ayuda", "Buenas tardes", "Muchas gracias, me sirvió", "Hasta luego"],
     "quiz": ["Hazme un quiz de puntuación", "Quiero practicar para mi parcial", "Quiz de adjetivos y adverbios",
              "Prepara un simulacro para mi final", "Quiero un cuestionario de voz pasiva"],
     "foto": ["Quiero revisar una foto de mi párrafo", "¿Puedo cargar un PDF de mi tarea?",

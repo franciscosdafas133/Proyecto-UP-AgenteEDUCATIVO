@@ -31,7 +31,7 @@ def main() -> None:
     assert "<<<PASAJE" in nuevo[-1]["parts"][0]["text"]
     assert any(item["role"] == "model" for item in nuevo)
     viejo = prompt_viejo(mensajes, pasajes)
-    assert "Estudiante:" in viejo and "Pluma:" in viejo
+    assert "Estudiante:" in viejo and "EDÜKA:" in viejo
     assert FRASE_FIJA not in "\n".join(item["parts"][0]["text"] for item in nuevo)
     cierre = cerrar_nuevo("La oración simple tiene un solo verbo. [P1]", pasajes, False)
     assert "p. 5" in cierre and FRASE_FIJA not in cierre
