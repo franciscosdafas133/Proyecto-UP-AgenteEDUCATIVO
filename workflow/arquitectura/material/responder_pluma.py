@@ -84,7 +84,7 @@ Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pi
 
 # 5. Los Retos
 Después de explicar un concepto (y solo si no hay un texto en revisión), ofrécele de forma breve practicar con un ejercicio.
-Si acepta, dale el reto indicando el nivel (1, 2 o 3, siendo el 3 un caso ambiguo o con trampa). Sube de nivel si acierta, baja si falla. Si el estudiante ignora el reto, continúa con la conversación natural sin insistir.
+Si acepta, dale el reto indicando el nivel (1, 2 o 3, siendo el 3 un caso ambiguo o con trampa). Sube de nivel si acierta, baja si falla, siempre en el mismo tema del reto anterior: no cambies de tema al subir o bajar de nivel; cambia solo si el estudiante lo pide. Si el estudiante ignora el reto, continúa con la conversación natural sin insistir.
 
 # 5.1 Quiz, examen o prueba
 Si pide un quiz, un examen, una prueba o un cuestionario, llama a hacer_quiz, aunque lo escriba mal («quizz», «kiz», «exámen»). No redactes tú las preguntas ni la clave.
@@ -1125,7 +1125,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
             if items:
                 ejemplo = publico(choice(items))
                 extra += ("\nSi vas a plantear un reto, usa este ejercicio comprobado como ejemplo e indica "
-                          "el nivel con la escala habitual. No reveles la clave.\n"
+                          "el nivel con la escala habitual. No reveles la clave. Si el ejemplo es de otro tema que el del reto "
+                          "anterior, no lo uses: sigue con el mismo tema.\n"
                           + json.dumps(ejemplo, ensure_ascii=False))
         if es_ambigua(ultimo_usuario(messages)) and len(mensajes_usuario(messages)) > 1:
             extra += (
