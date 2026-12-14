@@ -191,6 +191,13 @@ export async function POST(req: Request) {
         console.error("chat turno pluma", asistente.error.code);
         return "fallida";
       }
+      if (validado.regenerar && reutiliza) {
+        // Solo al persistir la nueva respuesta se borra la valoración de la anterior.
+        const limpiar = await escritura.from("turnos").update({ valoracion: null }).eq("id", preguntaId);
+        if (limpiar.error && !COLUMNA_FALTANTE.has(limpiar.error.code)) {
+          console.error("chat limpiar valoracion", limpiar.error.code);
+        }
+      }
       if (!validado.regenerar && respuesta.prueba != null) {
         // El cliente ya no puede escribir el avance: lo valida y anonimiza el servidor.
         const estado = respuesta.prueba;

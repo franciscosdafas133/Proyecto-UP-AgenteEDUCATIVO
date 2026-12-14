@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!user) return new NextResponse("Entra con tu correo", { status: 401 });
 
   // null quita la valoración. La función solo acepta turnos del propio alumno.
-  const { error } = await supabase.rpc("valorar_respuesta", { p_turno: turnoId, p_valor: valor as number });
+  const { error } = await supabase.rpc("valorar_respuesta", { p_turno: turnoId, p_valor: valor });
   if (error) {
     console.error("valoracion", error.code);
     return new NextResponse("No se pudo guardar", { status: 400 });

@@ -138,20 +138,304 @@ describe("Reenvío de la confirmación", () => {
   });
 });
 
-it("muestra 👍/👎 sin pasar el mouse y envía la valoración del turno", async () => {
+it("muestra ¿Te sirvió? con Sí/No visibles, aria-pressed y estado de valoración", async () => {
   const onValorar = vi.fn();
+  const turno = "11111111-1111-4111-8111-111111111111";
   await act(async () => raiz.render(
     h(MessageBubble, {
       message: { id: "respuesta", role: "assistant", content: "Una respuesta de EDÜKA", createdAt: 0 },
-      turnoValorable: "11111111-1111-4111-8111-111111111111",
+      turnoValorable: turno,
       onValorar,
     }),
   ));
   const barra = contenedor.querySelector("[data-acciones-respuesta]");
   expect(barra?.className).not.toMatch(/opacity-0/);
-  await clic("Me sirvió");
-  expect(onValorar).toHaveBeenCalledWith("respuesta", "11111111-1111-4111-8111-111111111111", 1);
-  boton("No me sirvió");
+  expect(barra?.textContent).toContain("¿Te sirvió?");
+  expect(boton("Sí, me sirvió").textContent?.trim()).toBe("Sí");
+  expect(boton("No me sirvió").textContent?.trim()).toBe("No");
+  expect(boton("Sí, me sirvió").getAttribute("aria-pressed")).toBe("false");
+  await clic("Sí, me sirvió");
+  expect(onValorar).toHaveBeenCalledWith("respuesta", turno, 1);
+
+  await act(async () => raiz.render(
+    h(MessageBubble, {
+      message: { id: "respuesta", role: "assistant", content: "Una respuesta de EDÜKA", createdAt: 0, valoracion: 1 },
+      turnoValorable: turno,
+      onValorar,
+      estadoValoracion: { tipo: "guardada", texto: "Gracias por tu valoración" },
+    }),
+  ));
+  expect(boton("Sí, me sirvió").getAttribute("aria-pressed")).toBe("true");
+  expect(contenedor.querySelector("[data-estado-valoracion=guardada]")?.textContent).toBe("Gracias por tu valoración");
+
+  await act(async () => raiz.render(
+    h(MessageBubble, {
+      message: { id: "respuesta", role: "assistant", content: "Una respuesta de EDÜKA", createdAt: 0 },
+      turnoValorable: turno,
+      onValorar,
+      estadoValoracion: { tipo: "error", texto: "No se pudo guardar tu valoración. Intenta de nuevo." },
+    }),
+  ));
+  const avisoError = contenedor.querySelector("[data-estado-valoracion=error]");
+  expect(avisoError?.textContent).toBe("No se pudo guardar tu valoración. Intenta de nuevo.");
+  // Sin role duplicado: el anuncio accesible vive en la región global aria-live de Chat.tsx.
+  expect(avisoError?.getAttribute("role")).toBeNull();
+});
+
+describe("Valoración de respuestas en el chat", () => {
+  const S1 = "11111111-1111-4111-8111-111111111111";
+  const T1 = "22222222-2222-4222-8222-222222222222";
+
+  function streamNDJSON(eventos: unknown[], headers: Record<string, string> = {}) {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const ev of eventos) controller.enqueue(encoder.encode(`${JSON.stringify(ev)}\n`));
+        controller.close();
+      },
+    });
+    return new Response(body, {
+      status: 200,
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", ...headers },
+    });
+  }
+
+  it("permite valorar tras recibir respuesta del chat y revierte con error visible si falla", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/historial") return Response.json({ conversaciones: [] });
+      if (url === "/api/chat") {
+        return streamNDJSON(
+          [
+            { tipo: "trozo", texto: "La oración simple tiene un solo verbo conjugado." },
+            { tipo: "fin", estado: "ok", persistencia: "guardada" },
+          ],
+          { "x-sesion-id": S1, "x-turno-id": T1 },
+        );
+      }
+      if (url === "/api/valoracion") {
+        const body = JSON.parse(String(init?.body)) as { turnoId: string; valor: 1 | -1 | null };
+        if (body.valor === -1) return new Response("No se pudo guardar", { status: 400 });
+        return Response.json({ ok: true });
+      }
+      return Response.json({});
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    Element.prototype.scrollIntoView = vi.fn();
+
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-1" })));
+    await clic("¿Qué es una oración simple?↗");
+
+    expect(contenedor.textContent).toContain("La oración simple tiene un solo verbo conjugado.");
+    expect(contenedor.textContent).toContain("¿Te sirvió?");
+
+    await clic("Sí, me sirvió");
+    expect(boton("Sí, me sirvió").getAttribute("aria-pressed")).toBe("true");
+    expect(contenedor.querySelector("[data-estado-valoracion=guardada]")?.textContent).toBe("Gracias por tu valoración");
+    expect(contenedor.querySelector("[aria-live=polite]")?.textContent).toBe("Gracias, quedó registrada tu valoración");
+    expect(fetchMock).toHaveBeenCalledWith("/api/valoracion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ turnoId: T1, valor: 1 }),
+    });
+
+    // Al hacer clic en "No me sirvió" cuando el servidor falla, revierte al estado previo (1) y muestra error visible.
+    await clic("No me sirvió");
+    expect(boton("Sí, me sirvió").getAttribute("aria-pressed")).toBe("true");
+    expect(boton("No me sirvió").getAttribute("aria-pressed")).toBe("false");
+    expect(contenedor.querySelector("[data-estado-valoracion=error]")?.textContent)
+      .toBe("No se pudo guardar tu valoración. Intenta de nuevo.");
+    expect(contenedor.querySelector("[aria-live=polite]")?.textContent)
+      .toBe("No se pudo guardar tu valoración. Intenta de nuevo.");
+
+    // Volver a pulsar "Sí, me sirvió" quita la valoración (valor: null).
+    await clic("Sí, me sirvió");
+    expect(boton("Sí, me sirvió").getAttribute("aria-pressed")).toBe("false");
+    expect(contenedor.querySelector("[data-estado-valoracion=guardada]")?.textContent).toBe("Valoración quitada");
+    expect(fetchMock).toHaveBeenCalledWith("/api/valoracion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ turnoId: T1, valor: null }),
+    });
+  });
+
+  it("mantiene el foco en el botón mientras guarda, ignora doble clic y limpia errores al cambiar de conversación", async () => {
+    const conv1 = {
+      id: "conv-1",
+      title: "Conversación 1",
+      updatedAt: 2000,
+      sesionId: S1,
+      messages: [
+        { id: "u1", role: "user", content: "¿Qué es sujeto?", createdAt: 1, turnoId: T1 },
+        { id: "a1", role: "assistant", content: "El sujeto realiza la acción.", createdAt: 2 },
+      ],
+    };
+    const conv2 = {
+      id: "conv-2",
+      title: "Conversación 2",
+      updatedAt: 1000,
+      sesionId: "33333333-3333-4333-8333-333333333333",
+      messages: [
+        { id: "u2", role: "user", content: "Otra duda", createdAt: 3, turnoId: "44444444-4444-4444-8444-444444444444" },
+        { id: "a2", role: "assistant", content: "Otra respuesta.", createdAt: 4 },
+      ],
+    };
+    localStorage.setItem("chat-ia:conversations:alumno-3:conv-1", JSON.stringify(conv1));
+    localStorage.setItem("chat-ia:conversations:alumno-3:conv-2", JSON.stringify(conv2));
+
+    let resolverPost!: (res: Response) => void;
+    let llamadasValoracion = 0;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "/api/historial") return Promise.resolve(Response.json({ conversaciones: [] }));
+      if (url === "/api/valoracion") {
+        llamadasValoracion += 1;
+        if (llamadasValoracion === 1) {
+          return new Promise<Response>((resolver) => { resolverPost = resolver; });
+        }
+        return Promise.resolve(new Response("Error", { status: 400 }));
+      }
+      return Promise.resolve(Response.json({ ok: true }));
+    }));
+    Element.prototype.scrollIntoView = vi.fn();
+
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-3" })));
+
+    // Doble clic seguido antes de que responda el servidor: solo sale 1 POST y el foco no se pierde.
+    const btnSi = boton("Sí, me sirvió");
+    await act(async () => {
+      btnSi.focus();
+      btnSi.click();
+    });
+    expect(btnSi.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(btnSi);
+    await act(async () => {
+      btnSi.click();
+    });
+    expect(llamadasValoracion).toBe(1);
+
+    await act(async () => resolverPost(Response.json({ ok: true })));
+    expect(btnSi.getAttribute("aria-disabled")).toBe("false");
+    expect(document.activeElement).toBe(btnSi);
+    expect(contenedor.querySelector("[data-estado-valoracion=guardada]")?.textContent).toBe("Gracias por tu valoración");
+
+    // Provocar un error y verificar que se limpia al cambiar de conversación.
+    await clic("No me sirvió");
+    expect(contenedor.querySelector("[data-estado-valoracion=error]")).not.toBeNull();
+    await clic("Conversación 2");
+    expect(contenedor.querySelector("[data-estado-valoracion=error]")).toBeNull();
+    await clic("Conversación 1");
+    expect(contenedor.querySelector("[data-estado-valoracion=error]")).toBeNull();
+  });
+
+  it("habilita la valoración en conversaciones locales sin turnoId al sincronizar con /api/historial", async () => {
+    const convLocal = {
+      id: "conv-vieja",
+      title: "Soy Ana, ¿qué es tilde?",
+      updatedAt: 1000,
+      sesionId: S1,
+      messages: [
+        { id: "m-u1", role: "user", content: "Soy Ana, ¿qué es tilde?", createdAt: 1 },
+        { id: "m-a1", role: "assistant", content: "La tilde marca la sílaba tónica.", createdAt: 2 },
+      ],
+    };
+    localStorage.setItem("chat-ia:conversations:alumno-2:conv-vieja", JSON.stringify(convLocal));
+
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input) === "/api/historial") {
+        return Response.json({
+          conversaciones: [{
+            id: S1,
+            title: "Soy [nombre], ¿qué es tilde?",
+            updatedAt: 1000,
+            sesionId: S1,
+            messages: [
+              { id: T1, role: "user", content: "Soy [nombre], ¿qué es tilde?", createdAt: 1, turnoId: T1 },
+              { id: "r1", role: "assistant", content: "La tilde marca la sílaba tónica.", createdAt: 2, valoracion: 1 },
+            ],
+          }],
+        });
+      }
+      return Response.json({ ok: true });
+    }));
+    Element.prototype.scrollIntoView = vi.fn();
+
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-2" })));
+
+    expect(contenedor.textContent).toContain("Soy Ana, ¿qué es tilde?");
+    expect(contenedor.textContent).toContain("¿Te sirvió?");
+    expect(boton("Sí, me sirvió").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("conserva el estado guardando al cambiar y volver de conversación y no anuncia si la conversación no está activa", async () => {
+    const conv1 = {
+      id: "conv-1",
+      title: "Conversación 1",
+      updatedAt: 2000,
+      sesionId: S1,
+      messages: [
+        { id: "u1", role: "user", content: "¿Qué es sujeto?", createdAt: 1, turnoId: T1 },
+        { id: "a1", role: "assistant", content: "El sujeto realiza la acción.", createdAt: 2 },
+      ],
+    };
+    const conv2 = {
+      id: "conv-2",
+      title: "Conversación 2",
+      updatedAt: 1000,
+      sesionId: "33333333-3333-4333-8333-333333333333",
+      messages: [
+        { id: "u2", role: "user", content: "Otra duda", createdAt: 3, turnoId: "44444444-4444-4444-8444-444444444444" },
+        { id: "a2", role: "assistant", content: "Otra respuesta.", createdAt: 4 },
+      ],
+    };
+    localStorage.setItem("chat-ia:conversations:alumno-4:conv-1", JSON.stringify(conv1));
+    localStorage.setItem("chat-ia:conversations:alumno-4:conv-2", JSON.stringify(conv2));
+
+    let resolverPost!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "/api/historial") return Promise.resolve(Response.json({ conversaciones: [] }));
+      if (url === "/api/valoracion") {
+        return new Promise<Response>((resolver) => { resolverPost = resolver; });
+      }
+      return Promise.resolve(Response.json({ ok: true }));
+    }));
+    Element.prototype.scrollIntoView = vi.fn();
+
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-4" })));
+    await clic("Sí, me sirvió");
+    expect(boton("Sí, me sirvió").getAttribute("aria-disabled")).toBe("true");
+
+    // Cambia a conv-2 y vuelve a conv-1 mientras sigue guardando: los botones siguen deshabilitados.
+    await clic("Conversación 2");
+    await clic("Conversación 1");
+    expect(boton("Sí, me sirvió").getAttribute("aria-disabled")).toBe("true");
+
+    // Cambia a conv-2 y se resuelve el guardado de conv-1: no anuncia para conv-2.
+    await clic("Conversación 2");
+    await act(async () => resolverPost(Response.json({ ok: true })));
+    expect(contenedor.querySelector("[aria-live=polite]")?.textContent).toBe("");
+
+    // Desmontar mientras un guardado sigue pendiente no lanza errores.
+    await clic("Sí, me sirvió");
+    await act(async () => raiz.unmount());
+    await act(async () => resolverPost(Response.json({ ok: true })));
+    raiz = createRoot(contenedor);
+  });
+
+  it("enlaza el grupo de valoración con la pregunta visible mediante aria-labelledby", async () => {
+    await act(async () => raiz.render(
+      h(MessageBubble, {
+        message: { id: "respuesta", role: "assistant", content: "Respuesta", createdAt: 0 },
+        turnoValorable: T1,
+        onValorar: vi.fn(),
+      }),
+    ));
+    const grupo = contenedor.querySelector("[role=group]");
+    const id = grupo?.getAttribute("aria-labelledby");
+    expect(id).toBeTruthy();
+    expect(document.getElementById(id!)?.textContent).toBe("¿Te sirvió?");
+  });
 });
 
 it("anuncia el rechazo del portapapeles y confirma solo después de escribir", async () => {

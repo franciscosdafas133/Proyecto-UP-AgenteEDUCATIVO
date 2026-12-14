@@ -40,14 +40,14 @@ SECCIONES = (
 FORMATOS = {
     "estructura": ("texto", "normativa", "redaccion"),
     "acentuacion": ("texto", "normativa"),
-    "sustantivo": ("texto", "normativa", "redaccion"),
+    "sustantivo": ("marcar", "texto", "normativa", "redaccion"),
     "adjetivo": ("adjetivos", "marcar", "texto", "normativa", "redaccion"),
-    "articulo": ("texto", "normativa", "redaccion"),
+    "articulo": ("marcar", "texto", "normativa", "redaccion"),
     "adverbio": ("adverbios", "marcar", "texto", "normativa", "redaccion"),
-    "pronombres": ("texto", "normativa", "redaccion"),
-    "verbo": ("texto", "normativa"),
+    "pronombres": ("marcar", "texto", "normativa", "redaccion"),
+    "verbo": ("marcar", "texto", "normativa"),
     "verboides": ("texto", "normativa", "redaccion"),
-    "nexos": ("conjunciones", "texto", "normativa", "redaccion"),
+    "nexos": ("conjunciones", "marcar", "texto", "normativa", "redaccion"),
     "coma": ("puntuacion", "redaccion"),
     "punto-y-coma": ("puntuacion", "redaccion"),
     "oracion": ("proposiciones", "texto"),
@@ -58,7 +58,7 @@ FORMATOS = {
     "voz-pasiva": ("sintaxis", "normativa", "texto", "redaccion"),
     "letras": ("texto", "normativa", "eleccion"),
     "correo": ("normativa", "redaccion"),
-    "repaso": ("texto", "normativa", "redaccion", "eleccion"),
+    "repaso": ("marcar", "texto", "normativa", "redaccion", "eleccion"),
 }
 
 TIPOS_ERROR = {
@@ -122,7 +122,10 @@ def campos(item: dict) -> list[dict]:
 
 
 def publico(item: dict) -> dict:
-    return {k: item[k] for k in ("id", "tema", "formato", "enunciado", "texto")} | {"campos": campos(item)}
+    base = {k: item[k] for k in ("id", "tema", "formato", "enunciado", "texto")} | {"campos": campos(item)}
+    if isinstance(item.get("fuente"), str) and item["fuente"].strip():
+        base["fuente"] = item["fuente"].strip()
+    return base
 
 
 TEMAS_PARRAFO = frozenset({"estructura", "repaso"})
@@ -229,6 +232,8 @@ def preparar(raw: dict, tema: str) -> dict | None:
                 return None
             item["tramos"] = raw["tramos"]
     item["explicacion"] = str(raw.get("explicacion") or "")[:1300]
+    if isinstance(raw.get("fuente"), str) and raw["fuente"].strip():
+        item["fuente"] = raw["fuente"].strip()[:200]
     sello = json.dumps([tema, formato, normalizar(enunciado), normalizar(texto)], ensure_ascii=False)
     item["id"] = hashlib.sha256(sello.encode()).hexdigest()[:24]
     return item
@@ -459,6 +464,98 @@ def fraccion_por_clave(clave: dict, mal: list, faltas: list) -> float:
     return max(0.0, aciertos / len(clave) - min(0.50, len(faltas) * 0.25))
 
 
+def fraccion_desde_aportes(clave: dict, aportes: dict[str, float], extras: int, faltas: list) -> float:
+    aciertos = sum(aportes.get(k, 0.0) for k in clave)
+    return max(0.0, (aciertos - extras) / len(clave) - min(0.50, len(faltas) * 0.25))
+
+
+def _partes_escritas(texto: str, esperadas: list[str]) -> list[str]:
+    """Separa los elementos escritos por el alumno; si todas las esperadas son de una palabra, también acepta espacios."""
+    trozos = [t.strip(" .") for t in re.split(r",|;|\s+y\s+|\s+e\s+", texto) if t.strip(" .")]
+    if all(" " not in p for p in esperadas):
+        salida: list[str] = []
+        for trozo in trozos:
+            if " " in trozo:
+                salida.extend(w.strip(" .") for w in trozo.split() if w.strip(" ."))
+            else:
+                salida.append(trozo)
+        return salida
+    return trozos
+
+
+def _calificar_lista(
+    escrita: str,
+    correcta: str,
+    tolera_tildes: bool,
+    lexico: set[str],
+    mostradas: set[str],
+) -> tuple[float, list[dict], int, int]:
+    """Evalúa un campo de lista separada por comas elemento a elemento, sin depender del orden.
+
+    Devuelve (aporte en [0, 1], faltas_tildes, faltantes, sobrantes).
+    """
+    mejor: tuple[float, list[dict], int, int] | None = None
+    for alternativa in expandir_alternativas(correcta):
+        esperadas_crudas = [t.strip(" .") for t in re.split(r",|;|\s+y\s+|\s+e\s+", alternativa) if t.strip(" .")]
+        if len(esperadas_crudas) <= 1:
+            continue
+        esperadas_norm = [normalizar(p) for p in esperadas_crudas]
+        escritas_crudas = _partes_escritas(escrita, esperadas_norm)
+        escritas_norm = [normalizar(p) for p in escritas_crudas]
+
+        # 1. Emparejamiento exacto (multiconjunto: soporta elementos repetidos).
+        usados_esp = [False] * len(esperadas_norm)
+        usados_esc = [False] * len(escritas_norm)
+        aciertos = 0
+        for i, esc in enumerate(escritas_norm):
+            for j, esp in enumerate(esperadas_norm):
+                if not usados_esp[j] and esc == esp:
+                    usados_esc[i] = True
+                    usados_esp[j] = True
+                    aciertos += 1
+                    break
+
+        # 2. Emparejamiento tolerante a tildes verificadas para los restantes.
+        faltas: list[dict] = []
+        if tolera_tildes:
+            for i, esc_cruda in enumerate(escritas_crudas):
+                if usados_esc[i]:
+                    continue
+                for j, esp_cruda in enumerate(esperadas_crudas):
+                    if usados_esp[j]:
+                        continue
+                    pareja = _coincide_sin_tildes(esc_cruda, esp_cruda, lexico, mostradas)
+                    if pareja:
+                        usados_esc[i] = True
+                        usados_esp[j] = True
+                        aciertos += 1
+                        faltas.extend(pareja)
+                        break
+
+        faltantes = sum(1 for u in usados_esp if not u)
+        sobrantes = sum(1 for u in usados_esc if not u)
+        aporte = max(0.0, (aciertos - sobrantes) / len(esperadas_norm))
+        candidato = (aporte, faltas, faltantes, sobrantes)
+        if mejor is None or (candidato[0], -len(candidato[1]), -candidato[3]) > (mejor[0], -len(mejor[1]), -mejor[3]):
+            mejor = candidato
+    return mejor if mejor is not None else (0.0, [], 1, 0)
+
+
+_ETIQUETA_LISTA = re.compile(r"sep[aá]ral[oa]s\s+con\s+comas", re.I)
+
+
+def _es_campo_lista(item: dict, campo_id: str, correcta: str) -> bool:
+    """Solo activa calificación por elementos en campos declarados explícitamente como lista."""
+    if item["formato"] not in ESCRITOS or item.get("revision") == "contiene":
+        return False
+    campo_def = next((c for c in campos(item) if c["id"] == campo_id), None)
+    etiqueta = str(campo_def.get("etiqueta") or "") if isinstance(campo_def, dict) else ""
+    declarado = bool(item.get("lista") is True or _ETIQUETA_LISTA.search(etiqueta))
+    if not declarado:
+        return False
+    return any(len(_partes(alt)) > 1 for alt in expandir_alternativas(correcta))
+
+
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     formato = item["formato"]
     respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
@@ -472,48 +569,178 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
             clave = ubicar_siglas(item, clave, respuesta)
         faltas = []
         mal = []
+        revisar = []
+        aportes: dict[str, float] = {}
         for id, correcta in clave.items():
             escrita = respuesta[id]
-            if coincide(item, escrita, correcta):
+            es_lista = _es_campo_lista(item, id, correcta)
+            if coincide(item, escrita, correcta, es_lista=es_lista):
+                aportes[id] = 1.0
                 continue
-            elif tolera_tildes and acentuacion.solo_difiere_en_tildes(normalizar(escrita), normalizar(correcta)):
-                pares = zip(acentuacion.palabras(escrita), acentuacion.palabras(correcta))
-                comprobadas = [
-                    {"escrita": a, "correcta": b}
-                    for a, b in pares if a.casefold() != b.casefold() and acentuacion.verificar_palabra(a, b, lexico)[0]
-                ]
-                if comprobadas and not any(f["escrita"].casefold() in mostradas for f in comprobadas):
-                    faltas.extend(comprobadas)
-                else:
+            if es_lista and escrita:
+                aporte, faltas_lista, faltantes, sobrantes = _calificar_lista(
+                    escrita, correcta, tolera_tildes, lexico, mostradas,
+                )
+                aportes[id] = aporte
+                faltas.extend(faltas_lista)
+                if faltantes > 0 or sobrantes > 0:
                     mal.append(id)
+                    # Solo consultar al modelo si hay elementos no reconocidos (sobrantes), no por una lista incompleta.
+                    if sobrantes > 0 and por_revisar(item, escrita, correcta):
+                        revisar.append(id)
+                continue
+            if tolera_tildes and (pareja := _coincide_sin_tildes(escrita, correcta, lexico, mostradas)):
+                aportes[id] = 1.0
+                faltas.extend(pareja)
             else:
+                aportes[id] = 0.0
                 mal.append(id)
+                if por_revisar(item, escrita, correcta):
+                    revisar.append(id)
+        extras = 0
         if formato != "sintaxis":
-            mal.extend(id for id, texto in respuesta.items() if texto and id not in clave)
+            for id, texto in respuesta.items():
+                if texto and id not in clave:
+                    mal.append(id)
+                    extras += 1
         elif respuesta["limite2"] and "limite2" not in clave:
             mal.append("limite2")
-        resultado = {"fraccion": fraccion_por_clave(clave, mal, faltas), "mal": mal,
+            extras += 1
+        fraccion = fraccion_desde_aportes(clave, aportes, extras, faltas)
+        resultado = {"fraccion": fraccion, "mal": mal,
                      "faltas": faltas, "clave": clave, "explicacion": item["explicacion"],
-                     "revisar": [id for id in mal if id in clave and por_revisar(item, respuesta[id], clave[id])]}
+                     "revisar": revisar, "aportes": aportes, "extras": extras}
         opciones.append(resultado)
     return max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
+
+
+_LIMITE_SINTAXIS = re.compile(r"\b(?:S/P|P/S|ST/P)\b")
+_FRACCION_O_UNIDAD = re.compile(
+    r"(?:\b\d+/\d+\b|\bkm/h\b|\bm/s\b|\by/o\b|\bc/u\b|\ba/c\b|\bS/\.)",
+    re.I,
+)
+_RELATIVOS_COMPUESTOS = frozenset({"el cual", "la cual", "los cuales", "las cuales", "el que", "la que"})
+
+
+def _expandir_opcionales(texto: str) -> list[str]:
+    """Expande palabras opcionales entre paréntesis dentro de una frase (p. ej. «por (lo) tanto»)."""
+    m = re.search(r"\s*\(([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:\s+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?)\)\s*", texto)
+    if not m:
+        return [texto]
+    antes, dentro, despues = texto[:m.start()].strip(), m.group(1).strip(), texto[m.end():].strip()
+    if not antes and not despues:
+        return [texto]
+    con = " ".join(p for p in (antes, dentro, despues) if p)
+    sin = " ".join(p for p in (antes, despues) if p)
+    return list(dict.fromkeys([con, sin]))
+
+
+_CLITICOS = frozenset({"lo", "la", "le", "los", "las", "les", "me", "te", "se", "nos"})
+_ARTICULOS = frozenset({"el", "la", "lo", "los", "las", "un", "una", "unos", "unas"})
+
+
+def _son_variantes_morfologicas(a: str, b: str) -> bool:
+    """Detecta pares flexivos con la misma raíz (hubiera/hubiese) o pares de clíticos/artículos (lo/le, el/la)."""
+    na = "".join(c for c in unicodedata.normalize("NFD", normalizar(a)) if unicodedata.category(c) != "Mn")
+    nb = "".join(c for c in unicodedata.normalize("NFD", normalizar(b)) if unicodedata.category(c) != "Mn")
+    if na == nb:
+        return False
+    if (na in _CLITICOS and nb in _CLITICOS) or (na in _ARTICULOS and nb in _ARTICULOS):
+        return True
+    if len(na) < 4 or len(nb) < 4 or na[:3] != nb[:3]:
+        return False
+    return difflib.SequenceMatcher(None, na, nb).ratio() >= 0.65
+
+
+def expandir_alternativas(texto: str) -> list[str]:
+    """Separa alternativas empaquetadas con «/» sin romper cortes sintácticos (S/P, P/S, ST/P)."""
+    limpio = texto.strip()
+    if not limpio:
+        return [limpio]
+    if any(m in limpio for m in ("⟦", "⟧", "||", "[", "]")):
+        return [limpio]
+    if _LIMITE_SINTAXIS.search(limpio) or _FRACCION_O_UNIDAD.search(limpio):
+        return [limpio]
+    if "/" not in limpio:
+        partes = [limpio]
+    elif " / " in limpio or limpio.count("/") >= 2:
+        partes = [p.strip() for p in limpio.split("/") if p.strip()]
+    else:
+        izq, der = [p.strip() for p in limpio.split("/", 1)]
+        if not izq or not der or izq.startswith(("¿", "¡")):
+            partes = [limpio]
+        elif " " not in izq and " " in der:
+            m = re.match(r"^(,\s*(?:pero|mas|sino))\s+(.+)$", der, re.I)
+            if m:
+                partes = [f"{izq} {m.group(2)}", f"{m.group(1)} {m.group(2)}"]
+            else:
+                prim, cola = der.split(" ", 1)
+                if _son_variantes_morfologicas(izq, prim):
+                    partes = [f"{izq} {cola}", f"{prim} {cola}"]
+                else:
+                    # Alternativa entre una palabra y una locución/frase (p. ej. «pero/sin embargo», «pues/ya que»).
+                    partes = [izq, der]
+        elif izq.casefold() in _RELATIVOS_COMPUESTOS and " " in der:
+            prim, cola = der.split(" ", 1)
+            partes = [f"{izq} {cola}", f"{prim} {cola}"]
+        else:
+            partes = [izq, der]
+    salida: list[str] = []
+    for parte in partes:
+        for variante in _expandir_opcionales(parte):
+            if variante and variante not in salida:
+                salida.append(variante)
+    return salida or [limpio]
+
+
+def _coincide_sin_tildes(escrita: str, correcta: str, lexico: set[str], mostradas: set[str]) -> list[dict]:
+    escrita_norm = normalizar(escrita)
+    for alternativa in expandir_alternativas(correcta):
+        if not acentuacion.solo_difiere_en_tildes(escrita_norm, normalizar(alternativa)):
+            continue
+        pares = zip(acentuacion.palabras(escrita), acentuacion.palabras(alternativa))
+        comprobadas = [
+            {"escrita": a, "correcta": b}
+            for a, b in pares if a.casefold() != b.casefold() and acentuacion.verificar_palabra(a, b, lexico)[0]
+        ]
+        if comprobadas and not any(f["escrita"].casefold() in mostradas for f in comprobadas):
+            return comprobadas
+    return []
 
 
 def _partes(texto: str) -> list[str]:
     return [p for p in (normalizar(t).strip(" .") for t in re.split(r",|;|\s+y\s+|\s+e\s+", texto)) if p]
 
 
-def coincide(item: dict, escrita: str, correcta: str) -> bool:
-    """Coincidencias que no necesitan modelo: la clave, una lista en otro orden o la forma dentro de la oración."""
+def coincide(item: dict, escrita: str, correcta: str, es_lista: bool = False) -> bool:
+    """Coincidencias que no necesitan modelo: la clave, alternativas con «/», listas en otro orden o «contiene»."""
     a, b = normalizar(escrita).strip(" ."), normalizar(correcta).strip(" .")
     if a == b:
         return True
     if not a or item["formato"] not in ESCRITOS:
         return False
-    if item.get("revision") == "contiene":
-        return bool(re.search(rf"(?<!\w){re.escape(b)}(?!\w)", a))
-    partes_a, partes_b = _partes(escrita), _partes(correcta)
-    return len(partes_b) > 1 and sorted(partes_a) == sorted(partes_b)
+    partes_a = _partes(escrita)
+    for alternativa in expandir_alternativas(correcta):
+        objetivo = normalizar(alternativa).strip(" .")
+        if a == objetivo:
+            return True
+        if item.get("revision") == "contiene":
+            if re.search(rf"(?<!\w){re.escape(objetivo)}(?!\w)", a):
+                return True
+            continue
+        # Solo permitir reordenamiento en campos lista explícitos o enumeraciones cortas (sin puntuación final
+        # de oración), para no aceptar oraciones con cláusulas invertidas («Él, que sabía más, calló.»).
+        es_enumeracion_corta = (
+            ("," in objetivo or ";" in objetivo)
+            and not alternativa.strip().endswith((".", "?", "!"))
+        )
+        if es_lista or es_enumeracion_corta:
+            partes_b = _partes(alternativa)
+            if (len(partes_b) > 1
+                    and (es_lista or all(len(p.split()) <= 3 for p in partes_b))
+                    and sorted(partes_a) == sorted(partes_b)):
+                return True
+    return False
 
 
 def por_revisar(item: dict, escrita: str, correcta: str) -> bool:

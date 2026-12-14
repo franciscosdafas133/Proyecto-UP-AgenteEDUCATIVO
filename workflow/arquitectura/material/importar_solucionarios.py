@@ -24,6 +24,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import auditar_banco_quiz as auditor
 import ediciones_banco as ed
 import ejercicios as e
 
@@ -203,9 +204,77 @@ def combinaciones(listas: list[list[str]]) -> list[dict]:
     return [{str(i): v for i, v in enumerate(combo)} for combo in itertools.product(*listas)]
 
 
+def _es_identificacion(etiqueta: str) -> bool:
+    return etiqueta.strip().casefold() in ("identificación", "identificacion")
+
+
+def _es_respuesta_generica(etiqueta: str) -> bool:
+    return bool(re.fullmatch(r"respuesta(?:\s+\d+)?", etiqueta.strip(), re.I))
+
+
+def _etiqueta_identificacion(enunciado: str, tema: str, plural: bool) -> str:
+    en = sin_tildes(enunciado.casefold())
+    if "preposicion" in en or "preposiciones" in en:
+        return "Preposiciones y locuciones encontradas (sepáralas con comas)" if plural else "Preposición o locución encontrada"
+    if "articulo" in en or tema == "articulo":
+        return "Artículos encontrados (sepáralos con comas)" if plural else "Artículo encontrado"
+    if "sustantivo" in en or tema == "sustantivo":
+        return "Sustantivos encontrados (sepáralos con comas)" if plural else "Sustantivo encontrado"
+    if "adverbio" in en or tema == "adverbio":
+        return "Adverbios y locuciones encontrados (sepáralos con comas)" if plural else "Adverbio o locución encontrado"
+    if "verbo" in en or tema == "verbo":
+        return "Verbos encontrados (sepáralos con comas)" if plural else "Verbo encontrado"
+    if "pronombre" in en or tema == "pronombres":
+        return "Pronombres encontrados (sepáralos con comas)" if plural else "Pronombre encontrado"
+    if "conjuncion" in en or tema == "nexos":
+        return "Conjunciones encontradas (sepáralas con comas)" if plural else "Conjunción encontrada"
+    return "Elementos identificados (sepáralos con comas)" if plural else "Elemento identificado"
+
+
+def _etiqueta_respuesta(enunciado: str, tema: str) -> str:
+    en = enunciado.casefold()
+    if "errores" in en:
+        return "Errores identificados"
+    if "oración completa" in en or "oracion completa" in en:
+        return "Evaluación del enunciado"
+    if "silábicamente" in en or "silabicamente" in en or tema == "acentuacion":
+        return "Separación silábica y clase"
+    if "preguntas" in en:
+        return "Pregunta formulada"
+    return "Respuesta del ejercicio"
+
+
+def _deduplicar_etiquetas(etiquetas: list[str]) -> list[str]:
+    totales = Counter(et.casefold() for et in etiquetas)
+    vistas: Counter[str] = Counter()
+    salida = []
+    for et in etiquetas:
+        clave = et.casefold()
+        if totales[clave] > 1:
+            vistas[clave] += 1
+            salida.append(f"{et} ({vistas[clave]}.ª aparición)")
+        else:
+            salida.append(et)
+    return salida
+
+
+def _expandir_opciones(valores: list[str], con_guion_silaba: bool = False) -> list[str]:
+    salida: list[str] = []
+    for valor in valores:
+        for alternativa in e.expandir_alternativas(valor):
+            if alternativa not in salida:
+                salida.append(alternativa)
+            if con_guion_silaba and "|" in alternativa and "||" not in alternativa:
+                con_guion = alternativa.replace("|", "-")
+                if con_guion not in salida:
+                    salida.append(con_guion)
+    return salida
+
+
 def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
     """Devuelve el ejercicio para preparar(), las oraciones que ve el alumno y las respuestas escritas."""
     formato = crudo.get("formato")
+    tema = str(crudo.get("tema") or "")
     enunciado = str(crudo.get("enunciado") or "").strip()
     base = {"formato": formato, "enunciado": enunciado, "explicacion": crudo.get("explicacion") or ""}
     if formato == "marcar":
@@ -219,18 +288,32 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
         respuestas = crudo.get("respuestas")
         if not isinstance(respuestas, list) or not respuestas:
             raise Problema("faltan respuestas")
-        listas, todas = [], []
+        listas, todas, etiquetas_crudas = [], [], []
         for r in respuestas:
             if not isinstance(r, dict) or not str(r.get("correcta") or "").strip():
                 raise Problema("respuesta sin «correcta»")
-            valen = [str(r["correcta"]).strip(), *[str(v).strip() for v in r.get("tambien_valen") or [] if str(v).strip()]]
+            escritas = [str(r["correcta"]).strip(), *[str(v).strip() for v in r.get("tambien_valen") or [] if str(v).strip()]]
             # Separación en sílabas: la barra del solucionario es difícil de teclear; vale también el guion.
-            escritas = list(valen)
-            valen += [v.replace("|", "-") for v in valen if "|" in v and v.replace("|", "-") not in valen]
-            listas.append(valen)
+            listas.append(_expandir_opciones(escritas, con_guion_silaba=True))
             todas += escritas
-        campos = [{"etiqueta": str(r.get("pregunta") or f"Respuesta {i + 1}")} for i, r in enumerate(respuestas)]
+            etiquetas_crudas.append(str(r.get("pregunta") or "").strip())
         texto = str(crudo.get("texto") or "")
+        # Múltiples «Identificación» se colapsan en un único campo de lista separada por comas.
+        if len(respuestas) >= 2 and all(_es_identificacion(et) for et in etiquetas_crudas):
+            combos_lista = combinaciones(listas)
+            soluciones = list({", ".join(c[str(i)] for i in range(len(listas))): {"0": ", ".join(c[str(i)] for i in range(len(listas)))}
+                               for c in combos_lista}.values())
+            campos = [{"etiqueta": _etiqueta_identificacion(enunciado, tema, plural=True)}]
+            return {**base, "texto": texto, "campos": campos, "soluciones": soluciones}, [texto], todas
+        etiquetas = []
+        for et in etiquetas_crudas:
+            if _es_identificacion(et):
+                etiquetas.append(_etiqueta_identificacion(enunciado, tema, plural=False))
+            elif not et or _es_respuesta_generica(et):
+                etiquetas.append(_etiqueta_respuesta(enunciado, tema))
+            else:
+                etiquetas.append(et)
+        campos = [{"etiqueta": et} for et in _deduplicar_etiquetas(etiquetas)]
         # Se comprueban todas las claves escritas (la principal y las alternativas), no solo la primera.
         return {**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)}, [texto], todas
     if formato == "normativa":
@@ -238,18 +321,22 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
         if not isinstance(casos, list) or not casos:
             raise Problema("faltan casos")
         varios = len(casos) > 1
-        campos, clave, oraciones = [], {}, []
+        campos, listas, oraciones, respuestas_fiel = [], [], [], []
         for n, caso in enumerate(casos, 1):
             if not all(str(caso.get(k) or "").strip() for k in ("oracion", "error", "correccion")):
                 raise Problema("caso incompleto")
             oraciones.append(str(caso["oracion"]).strip())
             sufijo = f" de la oración {n}" if varios else ""
             campos += [{"etiqueta": f"Error{sufijo}"}, {"etiqueta": f"Corrección{sufijo}"}]
-            clave[str(len(clave))] = str(caso["error"]).strip()
-            clave[str(len(clave))] = str(caso["correccion"]).strip()
+            error = str(caso["error"]).strip()
+            correccion = str(caso["correccion"]).strip()
+            listas.append(_expandir_opciones([error]))
+            listas.append(_expandir_opciones([correccion]))
+            for valor in (error, correccion):
+                if valor != "CORRECTA":
+                    respuestas_fiel.append(valor)
         texto = "\n".join(f"{n}. {o}" for n, o in enumerate(oraciones, 1)) if varios else oraciones[0]
-        respuestas = [v for v in clave.values() if v != "CORRECTA"]
-        return {**base, "texto": texto, "campos": campos, "soluciones": [clave]}, oraciones, respuestas
+        return {**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)}, oraciones, respuestas_fiel
     if formato == "eleccion":
         opciones = [str(o).strip() for o in crudo.get("opciones") or []]
         correcta = str(crudo.get("correcta") or "").strip()
@@ -264,7 +351,8 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
         if texto.count("___") != len(respuestas) or not respuestas:
             raise Problema("la cantidad de espacios no coincide con las respuestas")
         campos = [{"etiqueta": f"Espacio {i + 1}"} for i in range(len(respuestas))]
-        return ({**base, "texto": texto, "campos": campos, "soluciones": [{str(i): r for i, r in enumerate(respuestas)}]},
+        listas = [_expandir_opciones([r]) for r in respuestas]
+        return ({**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)},
                 [texto], respuestas)
     if formato == "puntuacion":
         texto, claves = puntuacion(str(crudo.get("marcado") or ""))
@@ -489,6 +577,7 @@ def tramo(texto: str, fuente: str) -> tuple[str, str] | None:
         return valor(encontrado.group(1)) if encontrado else None
 
     inicio, fin = 0, len(crudas)
+    encabezado = None
     if bloque:
         lugares = [i for i, p in enumerate(planas) if p.casefold() == bloque.casefold()]
         if len(lugares) != 1:
@@ -496,15 +585,25 @@ def tramo(texto: str, fuente: str) -> tuple[str, str] | None:
         inicio = lugares[0] + 1
         fin = next((i for i in range(inicio, len(planas)) if BLOQUE.fullmatch(planas[i])), len(planas))
     else:
-        # La teoría numera sus apartados igual que los ejercicios: se busca después de «EJERCICIOS».
-        # Si esa línea no está, no se parte del inicio: un «I.» de la teoría aprobaría la clave del ejemplo.
+        # La teoría numera sus apartados en romanos: para ejercicios en romanos se exige «EJERCICIOS».
+        # En documentos sin «EJERCICIOS» con ejercicios intercalados en arábigos (p. ej. 1. Estructura),
+        # empezamos después del primer encabezado romano si existe, evitando listas numeradas al inicio.
         encabezado = next((i for i, p in enumerate(planas) if p.startswith("EJERCICIOS")), None)
         if encabezado is None:
-            return None
-        inicio = encabezado + 1
-    desde = next((i for i in range(inicio, fin) if numero(i, romano) == seccion), None)
-    if desde is None:
+            if romano:
+                return None
+            primer_romano = next((i for i in range(len(planas)) if numero(i, True) is not None), None)
+            inicio = primer_romano + 1 if primer_romano is not None else 0
+        else:
+            inicio = encabezado + 1
+    candidatos = [i for i in range(inicio, fin) if numero(i, romano) == seccion]
+    if not candidatos:
         return None
+    # Sin «EJERCICIOS», si hay más de un apartado arábigo con el mismo número (p. ej. teoría numerada +
+    # ejercicios), es ambiguo: devolver None envía el ítem a revisión humana en vez de adivinar.
+    if not romano and bloque is None and encabezado is None and len(candidatos) > 1:
+        return None
+    desde = candidatos[0]
     # La sección termina en la siguiente (n + 1): un «I.» dentro de unas alternativas no la corta.
     hasta = next((i for i in range(desde + 1, fin) if numero(i, romano) == seccion + 1), fin)
     seccion_txt = "\n".join(crudas[desde:hasta])
@@ -611,14 +710,21 @@ CONSIGNA_MARCAR = {
 }
 
 
+def _marcar_trozo(m: re.Match) -> str:
+    cuerpo = m.group(1)
+    izq = cuerpo[:len(cuerpo) - len(cuerpo.lstrip())]
+    der = cuerpo[len(cuerpo.rstrip()):]
+    return izq + " ".join("\x01" + p for p in cuerpo.split()) + der
+
+
 def marcadas_en_word(oracion: str, fuente: "Fuente") -> tuple[str, list[int]] | None:
-    """Busca la oración en el Word y devuelve sus palabras resaltadas (⟦h:…⟧), por posición."""
+    """Busca la oración en el Word y devuelve sus palabras resaltadas (⟦h:…⟧, ⟦hu:…⟧), por posición."""
     buscada = palabras(oracion)
     for linea in fuente.crudas:
         if palabras(MARCA.sub(r"\1", linea)) != buscada:
             continue
         # Cada palabra resaltada lleva un aviso pegado; después se quitan las demás marcas.
-        avisada = re.sub(r"⟦h:(.*?)⟧", lambda m: " ".join("\x01" + p for p in m.group(1).split()), linea)
+        avisada = re.sub(r"⟦[a-z]*h[a-z]*:(.*?)⟧", _marcar_trozo, linea)
         tokens = MARCA.sub(r"\1", avisada).split()
         marcadas = [i for i, t in enumerate(tokens) if "\x01" in t]
         texto = " ".join(t.replace("\x01", "") for t in tokens)
@@ -647,6 +753,48 @@ def adaptar(crudo: dict, fuente: "Fuente") -> dict | None:
         if hallado:
             texto, marcadas = hallado
             return {"formato": "marcar", "enunciado": CONSIGNA_MARCAR[formato], "texto": texto, "marcadas": marcadas}
+    if formato == "texto":
+        enunciado = str(crudo.get("enunciado") or "").strip()
+        texto = str(crudo.get("texto") or "").strip()
+        respuestas = crudo.get("respuestas") if isinstance(crudo.get("respuestas"), list) else []
+        # Ejercicios de reconocimiento/subrayado con marcas «Identificación»: si el Word ya resalta
+        # las palabras exactas (⟦h:…⟧ / ⟦hu:…⟧) y la oración cabe en `marcar` (2–60 palabras), el
+        # alumno puede subrayar/marcar directamente haciendo clic en las palabras de la oración.
+        tema = str(crudo.get("tema") or "")
+        if (respuestas and "marcar" in e.FORMATOS.get(tema, ())
+                and all(isinstance(r, dict) and _es_identificacion(str(r.get("pregunta") or "")) for r in respuestas)):
+            hallado = marcadas_en_word(texto, fuente)
+            if hallado:
+                texto_w, marcadas = hallado
+                if 2 <= len(texto_w.split()) <= 60:
+                    consigna_marcar = (
+                        "Marque el pronombre relativo «que» en la oración."
+                        if tema == "pronombres" and "pronombre relativo" in enunciado.casefold()
+                        else enunciado
+                    )
+                    return {
+                        "formato": "marcar",
+                        "enunciado": consigna_marcar,
+                        "texto": texto_w,
+                        "marcadas": marcadas,
+                        "explicacion": crudo.get("explicacion") or "",
+                    }
+        # Tabla de clasificación derivada de la sopa de letras: cada adverbio ya viene dado en `texto`.
+        if ("sopa de letras" in enunciado.casefold() and "siguiente tabla" in enunciado.casefold()
+                and texto and " " not in texto and len(respuestas) == 1
+                and isinstance(respuestas[0], dict) and str(respuestas[0].get("pregunta") or "").strip().casefold() == "clase"):
+            return {**crudo, "enunciado": "Indique la clase del siguiente adverbio."}
+        # El Word decía «palabra resaltada», pero el campo ya nombra explícitamente «palabra».
+        if ("palabra resaltada" in enunciado.casefold() and len(respuestas) == 1
+                and isinstance(respuestas[0], dict) and "«" in str(respuestas[0].get("pregunta") or "")):
+            return {**crudo, "enunciado": re.sub(r"\bresaltada\b", "indicada", enunciado, flags=re.I)}
+        # Consignas de papel («Subraye…», «Encierre en un círculo…») adaptadas a identificación escrita.
+        if (respuestas and all(isinstance(r, dict) and _es_identificacion(str(r.get("pregunta") or "")) for r in respuestas)
+                and re.match(r"^(?:encierre\s+(?:en|con)\s+un\s+c[ií]rculo|subraye)\b", enunciado, re.I)):
+            limpio = re.sub(r"^(?:encierre\s+(?:en|con)\s+un\s+c[ií]rculo|subraye)\b", "Identifique",
+                            enunciado, count=1, flags=re.I)
+            return {**crudo, "enunciado": limpio}
+        return None
     if formato != "redaccion" or not crudo.get("respuesta_modelo"):
         return None
     consigna = str(crudo.get("consigna") or "")
@@ -703,7 +851,7 @@ def agregar_tramos(item: dict, indice: dict) -> None:
 
 
 COLUMNAS = ["total", "listo", "dudoso", "no se pudo convertir", "no pasa la validación del quiz",
-            "no se ubicó en el Word", "no coincide con el Word", "repetido", "tema no válido"]
+            "no se ubicó en el Word", "no coincide con el Word", "problemas de calidad", "repetido", "tema no válido"]
 
 
 def importar(local: Path) -> tuple[dict, dict, dict]:
@@ -759,6 +907,13 @@ def importar(local: Path) -> tuple[dict, dict, dict]:
             if faltas:
                 cuenta["no coincide con el Word"] += 1
                 problemas[ruta.stem].append(f"{lugar}: " + "; ".join(faltas))
+                continue
+            hallazgos = [h for h in auditor.auditar_item(item, tema) if h["severidad"] == "error"]
+            if hallazgos:
+                cuenta["problemas de calidad"] += 1
+                problemas[ruta.stem].append(
+                    f"{lugar}: calidad (" + "; ".join(f"{h['regla']}: {h['detalle']}" for h in hallazgos) + ")"
+                )
                 continue
             if item["id"] in bancos[tema]:
                 cuenta["repetido"] += 1

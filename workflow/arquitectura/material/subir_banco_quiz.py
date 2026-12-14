@@ -25,6 +25,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+import auditar_banco_quiz as auditor
 import ediciones_banco as ed
 import ejercicios as e
 from quiz_practico import OBJETO_BANCO
@@ -77,6 +78,13 @@ def cargar(carpeta: Path) -> tuple[dict, dict]:
         if len(validos) != len(banco["ejercicios"]):
             raise SystemExit(f"{tema}: {len(banco['ejercicios']) - len(validos)} ejercicios no pasan preparar()")
         print(f"{tema:15} {len(validos):4}")
+    resumen = auditor.auditar_banco(bancos)
+    if resumen["errores"] > 0:
+        reglas = ", ".join(f"{r}={n}" for r, n in resumen["por_regla"].items())
+        raise SystemExit(
+            f"La edición tiene {resumen['errores']} hallazgos de calidad ({reglas}). "
+            f"Revisa con auditar_banco_quiz.py --dir {carpeta}"
+        )
     return manifiesto, bancos
 
 
