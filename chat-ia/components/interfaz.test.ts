@@ -5,7 +5,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LoginPage from "@/app/login/page";
 import Chat from "./Chat";
+import { LogoUpHorizontal } from "./Marca";
 import MessageBubble from "./MessageBubble";
+import RespuestaQuiz from "./RespuestaQuiz";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 
@@ -459,4 +461,67 @@ it("anuncia el rechazo del portapapeles y confirma solo después de escribir", a
   expect(contenedor.querySelector("[role=status]")?.textContent).toBe("");
   await act(async () => terminar());
   expect(contenedor.querySelector("[role=status]")?.textContent).toBe("Copiado");
+});
+
+describe("Logo institucional UP", () => {
+  it("LogoUpHorizontal respeta los tonos claro, navy y auto", async () => {
+    await act(async () => raiz.render(h(LogoUpHorizontal, { tono: "claro" })));
+    let imgs = [...contenedor.querySelectorAll("img")];
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute("src")).toContain("logo-up-horizontal-claro.png");
+    expect(imgs[0].getAttribute("alt")).toBe("Universidad del Pacífico");
+
+    await act(async () => raiz.render(h(LogoUpHorizontal, { tono: "navy" })));
+    imgs = [...contenedor.querySelectorAll("img")];
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute("src")).toContain("logo-up-horizontal.png");
+    expect(imgs[0].getAttribute("alt")).toBe("Universidad del Pacífico");
+
+    await act(async () => raiz.render(h(LogoUpHorizontal)));
+    imgs = [...contenedor.querySelectorAll("img")];
+    expect(imgs).toHaveLength(2);
+    expect(imgs.map((img) => img.getAttribute("src"))).toEqual([
+      expect.stringContaining("logo-up-horizontal.png"),
+      expect.stringContaining("logo-up-horizontal-claro.png"),
+    ]);
+    expect(imgs.every((img) => img.getAttribute("alt") === "Universidad del Pacífico")).toBe(true);
+  });
+
+  it("la tarjeta de bienvenida del chat muestra el logo horizontal claro de la UP", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ conversaciones: [] })));
+    await act(async () => raiz.render(h(Chat, { usuarioId: "bienvenida" })));
+
+    const firma = contenedor.querySelector(".pluma-welcome-institucional");
+    expect(firma).not.toBeNull();
+    const logo = firma?.querySelector("img");
+    expect(logo?.getAttribute("src")).toContain("logo-up-horizontal-claro.png");
+    expect(logo?.getAttribute("alt")).toBe("Universidad del Pacífico");
+    expect(firma?.textContent).toContain("Material del curso");
+  });
+});
+
+describe("Sopa de letras del quiz", () => {
+  const item = { id: "s", tema: "adverbio", formato: "sopa" as const, enunciado: "Encuentre los adverbios.",
+    texto: "YAXCERCA\nSXXXXXXX\nIXISAXXX", campos: [{ id: "0", etiqueta: "Palabras encontradas", opciones: [] }] };
+
+  it("arma la palabra con la primera y la última letra, la resalta y deja quitarla", async () => {
+    let valor = "";
+    const pintar = () => act(async () => raiz.render(h(RespuestaQuiz, {
+      item, valores: { "0": valor }, ocupado: false, elegir: (_id: string, v: string) => { valor = v; },
+    })));
+    await pintar();
+    await clic("Fila 1, columna 4: C");
+    expect(boton("Fila 1, columna 4: C").getAttribute("aria-pressed")).toBe("true");
+    await clic("Fila 1, columna 8: A");
+    expect(valor).toBe("cerca");
+    await pintar();
+    expect(boton("Fila 1, columna 6: R").className).toContain("hallada");
+    // Un tramo torcido no agrega nada y avisa.
+    await clic("Fila 1, columna 1: Y");
+    await clic("Fila 2, columna 3: X");
+    expect(valor).toBe("cerca");
+    expect(contenedor.querySelector(".quiz-sopa-aviso")?.textContent).toMatch(/misma fila, columna o diagonal/);
+    await clic("Quitar cerca");
+    expect(valor).toBe("");
+  });
 });

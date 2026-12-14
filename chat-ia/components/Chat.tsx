@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
-import { uid, type Conversation, type Message } from "@/lib/types";
+import { uid, type AdjuntoMensaje, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { alCambiarConversacion } from "@/lib/cierre-vista";
 import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, leerConversaciones } from "@/lib/conversaciones";
 import { fusionarHistorial } from "@/lib/historial-servidor";
 import { NDJSON_CHAT, leerRespuestaChat, puedeValorarRespuesta } from "@/lib/flujo-chat";
+import { CONSULTA_ADJUNTO_DEFECTO, prepararAdjunto, type AdjuntoPayload } from "@/lib/preparar-adjunto";
 import { trasReemplazo } from "@/lib/reemplazo";
-import { enlaceQuiz, PALABRA_QUIZ, pideFoto, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
+import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
 import Sidebar from "./Sidebar";
@@ -16,8 +17,7 @@ import Composer from "./Composer";
 import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
-import FotoManuscrita from "./FotoManuscrita";
-import { AvatarEduka, NombreEduka, SelloUp } from "./Marca";
+import { AvatarEduka, LogoUpHorizontal, NombreEduka } from "./Marca";
 import { MenuIcon, MoonIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
@@ -44,8 +44,13 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
-  // Revisión de un texto a mano: tarjeta dentro de la conversación, no se guarda en el historial.
-  const [foto, setFoto] = useState<{ archivo?: File; consulta?: string; clave: number } | null>(null);
+  const [preparandoAdjunto, setPreparandoAdjunto] = useState(false);
+  const [focoAdjuntar, setFocoAdjuntar] = useState(0);
+  // Adjuntos procesados en sesión (por solicitudId) para reintentar/regenerar sin guardar base64 en localStorage.
+  const adjuntosRef = useRef<Map<string, AdjuntoPayload>>(new Map());
+  const previewUrlsRef = useRef<string[]>([]);
+  // Generación de vista/conversación: si el usuario cambia antes de terminar prepararAdjunto, se cancela el envío.
+  const contextoEnvioRef = useRef(0);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const historialRef = useRef<Conversation[]>([]);
   const guardarQuiz = useRef<(() => void) | null>(null);
@@ -68,9 +73,13 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const [loaded, setLoaded] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const desplazarAlFinal = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, []);
   const vista = quiz ?? practica;
   const vistaAnterior = useRef(vista);
   const tituloVista = quiz ? "quiz-titulo" : practica === "elegir" ? "practica-elegir" : practica ? "practica-pregunta" : "chat-title";
@@ -78,7 +87,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   useEffect(() => {
     if (vistaAnterior.current === vista) return;
     vistaAnterior.current = vista;
-    document.getElementById(tituloVista)?.focus();
+    document.getElementById(tituloVista)?.focus({ preventScroll: true });
   }, [vista, tituloVista]);
 
   const storageKey = claveHistorial(usuarioId);
@@ -139,8 +148,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
-    if (stickToBottom.current) bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
+    if (!vista && stickToBottom.current) desplazarAlFinal();
+  }, [messages, vista, streamingId, error, desplazarAlFinal]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -178,10 +187,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   /* ---------- Llamada al backend con streaming ---------- */
-  const streamReply = async (convId: string, history: Message[], sesionId?: string, regenerar = false) => {
+  const streamReply = async (
+    convId: string,
+    history: Message[],
+    sesionId?: string,
+    regenerar = false,
+    adjunto?: AdjuntoPayload,
+  ) => {
     const base = history.map((m) => ({ ...m }));
     const pregunta = [...base].reverse().find((m) => m.role === "user" && m.interrumpido !== true);
     if (pregunta && !pregunta.solicitudId) pregunta.solicitudId = crypto.randomUUID();
+    const adjuntoAEnviar = adjunto ?? (pregunta?.solicitudId ? adjuntosRef.current.get(pregunta.solicitudId) : undefined);
     const sesion = idEstable(sesionId);
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({
@@ -209,11 +225,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           regenerar,
           turnoId: pregunta?.turnoId,
           solicitudId: pregunta?.solicitudId,
+          ...(adjuntoAEnviar ? { adjunto: adjuntoAEnviar } : {}),
         }),
       });
       if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
       if (!res.ok || !res.body) {
         if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
+        if (res.status === 413) throw new Error((await res.text()) || "El archivo adjunto es demasiado grande.");
+        if (res.status === 409) {
+          const detalle = (await res.text()).trim();
+          if (detalle.startsWith("Vuelve a adjuntar")) throw new Error(detalle);
+        }
         throw new Error("No se pudo obtener respuesta");
       }
       const nuevaSesion = res.headers.get("x-sesion-id");
@@ -240,7 +262,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         setError("Detuviste la respuesta.");
       } else {
         const texto = e instanceof Error ? e.message : "";
-        const aviso = texto.startsWith("Llegaste") || texto.startsWith("Hay muchas consultas")
+        const aviso = texto.startsWith("Llegaste")
+          || texto.startsWith("Hay muchas consultas")
+          || texto.startsWith("El archivo adjunto")
+          || texto.startsWith("Vuelve a adjuntar")
           ? texto
           : "No se pudo obtener respuesta";
         setError(aviso);
@@ -255,20 +280,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const abrirQuiz = (apertura: AperturaQuiz = { pedido: "" }) => {
+    contextoEnvioRef.current += 1;
     stop();
     setPractica(null);
     setSidebarOpen(false);
     setQuiz({ ...apertura, clave: Date.now() });
   };
 
-  const revisarFoto = (archivo?: File, consulta?: string) => {
-    setQuiz(null);
-    setPractica(null);
-    setFoto({ archivo, consulta, clave: Date.now() });
-    requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: "end" }));
-  };
-
   const practicar = (tema: Tema | "elegir") => {
+    contextoEnvioRef.current += 1;
     setQuiz(null);
     setPractica(tema);
   };
@@ -284,13 +304,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const send = (text: string, nueva = false) => {
+    contextoEnvioRef.current += 1;
     const guiada = pidePasoAPaso(text);
     if (guiada) {
       practicar(guiada);
-      return;
-    }
-    if (pideFoto(text)) {
-      revisarFoto();
       return;
     }
     if (pideQuiz(text)) {
@@ -328,6 +345,83 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     streamReply(convId!, history, sesionParaEnviar);
   };
 
+  const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
+    if (!archivo) {
+      send(text);
+      return true;
+    }
+    const contextoInicial = contextoEnvioRef.current;
+    const convInicial = activeIdRef.current;
+    setPreparandoAdjunto(true);
+    setError(null);
+    let payload: AdjuntoPayload;
+    try {
+      payload = await prepararAdjunto(archivo);
+    } catch (err) {
+      return err instanceof Error ? err.message : "No se pudo leer el archivo adjunto.";
+    } finally {
+      if (montadoRef.current) setPreparandoAdjunto(false);
+    }
+    if (!montadoRef.current || contextoEnvioRef.current !== contextoInicial || activeIdRef.current !== convInicial) {
+      return false;
+    }
+
+    let previewUrl: string | undefined;
+    if (payload.tipo === "imagen" && typeof URL.createObjectURL === "function") {
+      previewUrl = URL.createObjectURL(archivo);
+      previewUrlsRef.current.push(previewUrl);
+    }
+    const meta: AdjuntoMensaje = {
+      nombre: payload.nombre,
+      tipo: payload.tipo,
+      tamano: archivo.size,
+      ...(previewUrl ? { previewUrl } : {}),
+    };
+    const consulta = text.trim() || CONSULTA_ADJUNTO_DEFECTO;
+    const solicitudId = crypto.randomUUID();
+    adjuntosRef.current.set(solicitudId, payload);
+    if (adjuntosRef.current.size > 20) {
+      const primeraClave = adjuntosRef.current.keys().next().value;
+      if (primeraClave) adjuntosRef.current.delete(primeraClave);
+    }
+
+    const userMsg: Message = {
+      id: uid(),
+      role: "user",
+      content: consulta,
+      createdAt: Date.now(),
+      solicitudId,
+      adjunto: meta,
+    };
+
+    const actual = historialRef.current.find((c) => c.id === activeIdRef.current) ?? null;
+    let convId = actual?.id ?? null;
+    let history: Message[];
+    let sesionParaEnviar = actual?.sesionId;
+
+    if (!actual) {
+      const sesionNueva = crypto.randomUUID();
+      const tituloBase = text.trim() || payload.nombre;
+      const conv: Conversation = {
+        id: uid(),
+        title: tituloBase.slice(0, 40) + (tituloBase.length > 40 ? "…" : ""),
+        messages: [],
+        updatedAt: Date.now(),
+        sesionId: sesionNueva,
+      };
+      guardar(conv);
+      setActiveId(conv.id);
+      convId = conv.id;
+      history = [userMsg];
+      sesionParaEnviar = sesionNueva;
+    } else {
+      history = [...actual.messages, userMsg];
+    }
+
+    void streamReply(convId!, history, sesionParaEnviar, false, payload);
+    return true;
+  };
+
   /* «Practicar» desde Tu repaso: /?pedir=... abre una conversación nueva con ese pedido. */
   const pedidoHecho = useRef(false);
   useEffect(() => {
@@ -354,13 +448,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   }, []);
 
   /* /quiz redirige aquí con ?quiz=<pedido> o ?quizId=<intento>: el quiz se abre dentro del chat.
-     /foto redirige con ?foto: se abre la tarjeta para cargar la página. */
+     /foto redirige con ?foto: enfoca y resalta el botón adjuntar del compositor. */
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.has("foto")) {
       url.searchParams.delete("foto");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-      setFoto({ clave: Date.now() });
+      setQuiz(null);
+      setPractica(null);
+      setFocoAdjuntar((n) => n + 1);
       return;
     }
     if (!url.searchParams.has("quiz") && !url.searchParams.has("quizId")) return;
@@ -372,18 +468,34 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     setQuiz({ pedido, ...(id ? { id } : {}), clave: Date.now() });
   }, []);
 
+  const faltaPayloadAdjunto = (msgs: Message[]) => {
+    const ultimaPregunta = [...msgs].reverse().find((m) => m.role === "user" && m.interrumpido !== true);
+    if (!ultimaPregunta?.adjunto) return false;
+    return !ultimaPregunta.solicitudId || !adjuntosRef.current.has(ultimaPregunta.solicitudId);
+  };
+
   const regenerate = () => {
     if (!active) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
-    if (msgs.length) streamReply(active.id, msgs, active.sesionId, true);
+    if (!msgs.length) return;
+    if (faltaPayloadAdjunto(msgs)) {
+      setError("Vuelve a adjuntar el archivo para regenerar esta respuesta.");
+      return;
+    }
+    streamReply(active.id, msgs, active.sesionId, true);
   };
 
   const reintentar = () => {
     if (!active || streamingId || abortRef.current) return;
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
-    if (msgs.length) streamReply(active.id, msgs, active.sesionId, false);
+    if (!msgs.length) return;
+    if (faltaPayloadAdjunto(msgs)) {
+      setError("Vuelve a adjuntar el archivo para reintentar.");
+      return;
+    }
+    streamReply(active.id, msgs, active.sesionId, false);
   };
 
   const stop = () => abortRef.current?.abort();
@@ -412,10 +524,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   useEffect(() => {
     montadoRef.current = true;
     const timers = timersValoracionRef.current;
+    const urls = previewUrlsRef.current;
     return () => {
       montadoRef.current = false;
       for (const timer of timers.values()) clearTimeout(timer);
       timers.clear();
+      if (typeof URL.revokeObjectURL === "function") {
+        for (const url of urls) URL.revokeObjectURL(url);
+      }
+      urls.length = 0;
       if (anuncioTimerRef.current) {
         clearTimeout(anuncioTimerRef.current);
         anuncioTimerRef.current = null;
@@ -496,14 +613,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   }, [anunciar, updateConv]);
 
   const cambiarConversacion = (id: string | null) => {
+    contextoEnvioRef.current += 1;
     stop();
     const cierre = alCambiarConversacion({ quiz, practica });
     if (cierre.guardarIntento) guardarQuiz.current?.();
     setQuiz(cierre.quiz);
     setPractica(cierre.practica);
-    setFoto(null);
     setActiveId(id);
     setError(null);
+    stickToBottom.current = true;
     for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
     timersValoracionRef.current.clear();
     // Conservar los estados en vuelo («guardando») para que al volver los botones reflejen el bloqueo real.
@@ -529,7 +647,15 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     <div className="pluma-shell">
       <header className="pluma-header">
         <div className="pluma-header-content">
-          <a href="#chat" className="pluma-brand" aria-label="EDÜKA, ir al chat">
+          <a
+            href="#chat"
+            className="pluma-brand"
+            aria-label="EDÜKA, ir al chat"
+            onClick={(evento) => {
+              evento.preventDefault();
+              document.getElementById(tituloVista)?.focus({ preventScroll: true });
+            }}
+          >
             <span className="pluma-brand-icon"><AvatarEduka /></span>
             <span>
               <NombreEduka tono="claro" className="pluma-brand-name" />
@@ -597,7 +723,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             </div>
 
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
-              {messages.length === 0 && !foto ? (
+              {messages.length === 0 ? (
                 <EmptyState onPick={send} onPracticar={() => practicar("elegir")} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
@@ -605,13 +731,16 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                     const previa = m.role === "assistant" && !m.interrumpido ? messages[i - 1] : undefined;
                     const turnoId = previa?.role === "user" ? previa.turnoId : undefined;
                     const valorable = puedeValorarRespuesta(m.interrumpido, m.id !== streamingId ? turnoId : undefined);
+                    const puedeRegenerar = !isStreaming && !m.interrumpido && (
+                      !previa?.adjunto || Boolean(previa.solicitudId && adjuntosRef.current.has(previa.solicitudId))
+                    );
                     return (
                       <MessageBubble
                         key={m.id}
                         message={m}
                         streaming={m.id === streamingId}
                         isLast={i === messages.length - 1}
-                        onRegenerate={!isStreaming && !m.interrumpido ? regenerate : undefined}
+                        onRegenerate={puedeRegenerar ? regenerate : undefined}
                         turnoValorable={valorable ? turnoId : undefined}
                         onValorar={valorar}
                         estadoValoracion={estadosValoracion[m.id]}
@@ -619,30 +748,24 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                     );
                   })}
                   {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
-                  {foto && (
-                    <section className="practica-tarjeta pluma-foto" aria-labelledby="foto-titulo">
-                      <div className="pluma-foto-cab">
-                        <div>
-                          <h2 id="foto-titulo">Revisar texto a mano</h2>
-                          <p className="practica-sub">Una página en JPEG, PNG o PDF: un párrafo, oraciones o un ejercicio resuelto.</p>
-                        </div>
-                        <button type="button" className="practica-btn" onClick={() => setFoto(null)}>Cerrar</button>
-                      </div>
-                      <FotoManuscrita key={foto.clave} archivoInicial={foto.archivo} consultaInicial={foto.consulta} />
-                    </section>
-                  )}
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
                       <button onClick={reintentar} className="font-medium underline">Reintentar</button>
                     </div>
                   )}
-                  <div ref={bottomRef} />
                 </div>
               )}
             </div>
 
-            <Composer onSend={send} onStop={stop} isStreaming={isStreaming} visible onAdjuntar={revisarFoto} />
+            <Composer
+              onSend={enviarMensaje}
+              onStop={stop}
+              isStreaming={isStreaming}
+              visible
+              preparando={preparandoAdjunto}
+              focoAdjuntar={focoAdjuntar}
+            />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
           )}
@@ -676,10 +799,14 @@ function EmptyState({ onPick, onPracticar }: { onPick: (t: string) => void; onPr
     <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
       <div className="pluma-welcome-intro">
         <span className="pluma-welcome-icon"><AvatarEduka /></span>
-        <div>
+        <div className="pluma-welcome-copy">
           <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
           <p>Pregunta sobre Nivelación en Lenguaje. EDÜKA responde con el material del curso.</p>
-          <SelloUp className="pluma-welcome-sello" texto="Material del curso de la Universidad del Pacífico" />
+          <div className="pluma-welcome-institucional">
+            <LogoUpHorizontal tono="claro" className="pluma-welcome-up-logo" />
+            <span className="pluma-welcome-up-sep" aria-hidden="true" />
+            <span className="pluma-welcome-up-nota">Material del curso</span>
+          </div>
         </div>
       </div>
       <div className="pluma-suggestions" aria-label="Preguntas sugeridas">

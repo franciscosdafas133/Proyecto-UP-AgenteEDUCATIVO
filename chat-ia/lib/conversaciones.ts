@@ -1,4 +1,16 @@
-import type { Conversation, Message } from "@/lib/types";
+import type { AdjuntoMensaje, Conversation, Message, TipoAdjunto } from "@/lib/types";
+
+const TIPOS_ADJUNTO = new Set<TipoAdjunto>(["imagen", "pdf", "documento", "texto"]);
+
+function adjuntoValido(a: unknown): a is AdjuntoMensaje {
+  if (!a || typeof a !== "object") return false;
+  const dato = a as AdjuntoMensaje;
+  return typeof dato.nombre === "string"
+    && dato.nombre.length > 0
+    && TIPOS_ADJUNTO.has(dato.tipo)
+    && (dato.tamano === undefined || (typeof dato.tamano === "number" && Number.isFinite(dato.tamano) && dato.tamano >= 0))
+    && (dato.previewUrl === undefined || typeof dato.previewUrl === "string");
+}
 
 function mensajeValido(m: unknown): m is Message {
   if (!m || typeof m !== "object") return false;
@@ -10,7 +22,8 @@ function mensajeValido(m: unknown): m is Message {
     && (fila.interrumpido === undefined || typeof fila.interrumpido === "boolean")
     && (fila.turnoId === undefined || typeof fila.turnoId === "string")
     && (fila.solicitudId === undefined || typeof fila.solicitudId === "string")
-    && (fila.valoracion === undefined || fila.valoracion === 1 || fila.valoracion === -1);
+    && (fila.valoracion === undefined || fila.valoracion === 1 || fila.valoracion === -1)
+    && (fila.adjunto === undefined || adjuntoValido(fila.adjunto));
 }
 
 export function leerConversaciones(raw: string): Conversation[] {
@@ -46,9 +59,23 @@ function claves(storage: Storage, prefijo: string) {
   return lista;
 }
 
+function paraGuardar(conversacion: Conversation): Conversation {
+  // No persistir previewUrl (`blob:` o base64) en localStorage; solo metadatos livianos.
+  const tieneEfimero = conversacion.messages.some((m) => m.adjunto?.previewUrl !== undefined);
+  if (!tieneEfimero) return conversacion;
+  return {
+    ...conversacion,
+    messages: conversacion.messages.map((m) => {
+      if (!m.adjunto || m.adjunto.previewUrl === undefined) return m;
+      const { previewUrl: _omit, ...limpio } = m.adjunto;
+      return { ...m, adjunto: limpio };
+    }),
+  };
+}
+
 export function guardarConversacion(storage: Storage, base: string, conversacion: Conversation) {
   // Una clave por conversación: la escritura no reemplaza el historial de la otra pestaña.
-  storage.setItem(`${base}:${conversacion.id}`, JSON.stringify(conversacion));
+  storage.setItem(`${base}:${conversacion.id}`, JSON.stringify(paraGuardar(conversacion)));
 }
 
 export function leerConversacion(storage: Storage, base: string, clave: string): Conversation | null {

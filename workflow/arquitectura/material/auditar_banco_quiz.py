@@ -12,6 +12,8 @@ en el quiz:
   - alternativas_en_barra: soluciones con alternativas separadas por «/» empaquetadas en una cadena
     (excluyendo cortes sintácticos S/P, P/S, ST/P)
   - notacion_cruda: marcas editoriales del Word o solucionario (⟦, ⟧, ||, [h], [d], etc.)
+  - consigna_plural_singular (advertencia): «las siguientes oraciones» con una sola oración
+  - oracion_repetida: el texto muestra dos veces la misma oración (un caso por error en vez de agrupar)
 
 Uso:
   python auditar_banco_quiz.py
@@ -33,12 +35,15 @@ import ejercicios as e
 
 FORMATOS_CAMPOS = ("texto", "normativa", "conjunciones", "eleccion")
 
+IMAGEN_CITADA = re.compile(r"imagen|gr[aá]fico|figura", re.I)
+
 ETIQUETA_GENERICA = re.compile(r"^(?:identificaci[oó]n|respuesta(?:\s+\d+)?)$", re.I)
 
 REFERENCIA_VISUAL = re.compile(
     r"\b(?:"
     r"sopa de letras"
     r"|siguiente tabla|tabla previa|siguiente cuadro|cuadro previo"
+    r"|(?:de|en|a)\s+la\s+tabla|(?:del|en\s+el)\s+cuadro"
     r"|resaltad[ao]s?|subrayad[ao]s?"
     r"|en negrita|en cursiva|en rojo|en azul|en color"
     r"|(?:siguiente|la siguiente|esta)\s+imagen|imagen(?:es)?\s+(?:siguiente|previa|adjunta|anterior)|(?:observe|observa|en)\s+la\s+imagen"
@@ -106,8 +111,28 @@ def auditar_item(item: dict, tema: str) -> list[dict]:
                 f"etiqueta genérica poco clara: {', '.join(f'«{et}»' for et in genericas)}",
             ))
 
-    if formato not in ("sintaxis", "puntuacion", "proposiciones", "marcar", "adjetivos", "adverbios"):
+    if (formato != "redaccion" and len([l for l in texto.split("\n") if l.strip()]) == 1
+            and re.search(r"\blas siguientes oraciones\b|\blas oraciones siguientes\b", enunciado, re.I)
+            and not re.search(r"[.!?…]\s+[¿¡«]?[A-ZÁÉÍÓÚÑ]", texto)):
+        hallazgos.append(_hallazgo(
+            "consigna_plural_singular",
+            "la consigna habla de «las siguientes oraciones» y el ítem muestra una sola",
+            severidad="advertencia",
+        ))
+
+    lineas = [re.sub(r"^\d+\.\s*", "", l).strip().casefold() for l in texto.split("\n") if l.strip()]
+    repetidas_txt = sorted({l for l, n in Counter(lineas).items() if n > 1})
+    if repetidas_txt:
+        hallazgos.append(_hallazgo(
+            "oracion_repetida",
+            f"el texto repite la misma oración: «{repetidas_txt[0][:80]}»",
+        ))
+
+    if formato not in ("sintaxis", "puntuacion", "proposiciones", "marcar", "adjetivos", "adverbios", "sopa"):
         m_vis = REFERENCIA_VISUAL.search(enunciado)
+        # Con «imagen» en el ítem, la imagen o el gráfico que cita el enunciado sí se muestra.
+        if m_vis and item.get("imagen") and IMAGEN_CITADA.search(m_vis.group(0)):
+            m_vis = None
         if m_vis:
             hallazgos.append(_hallazgo(
                 "referencia_visual_rota",

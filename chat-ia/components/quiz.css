@@ -24,6 +24,7 @@
 .quiz-reloj, .quiz-puntaje { font-variant-numeric: tabular-nums; font-weight: 700; }
 .quiz-puntaje { font-size: 1.5rem; }
 .quiz-texto { white-space: pre-wrap; }
+.quiz-imagen { display: block; max-width: 100%; max-height: 28rem; height: auto; margin-block: .5rem; border-radius: .5rem; border: 1px solid var(--pluma-line); }
 .quiz-nuevo { width: fit-content; }
 .quiz-foto { display: grid; gap: .65rem; }
 .quiz-preparando { display: grid; gap: .4rem; margin-top: 1rem; }
@@ -83,3 +84,19 @@
   word-break: break-word;
   user-select: all;
 }
+
+/* Sopa de letras: cuadrícula de botones; la primera letra elegida y las palabras halladas se resaltan. */
+.quiz-sopa { display: grid; gap: .2rem; width: fit-content; max-width: 100%; overflow-x: auto; padding-block: .25rem; }
+.quiz-sopa-fila { display: flex; gap: .2rem; }
+.quiz-sopa button {
+  width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--pluma-line); border-radius: .35rem;
+  background: var(--pluma-bg); color: var(--pluma-ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.quiz-sopa button.hallada { background: var(--pluma-accent); border-color: var(--pluma-accent); color: var(--pluma-on-accent); }
+.quiz-sopa button.inicio, .quiz-sopa button:focus-visible { outline: 2px solid var(--pluma-accent-ink); outline-offset: 1px; }
+.quiz-sopa button.inicio { background: var(--pluma-soft); }
+.quiz-sopa-aviso { min-height: 1.2em; margin: 0; color: var(--pluma-muted); }
+.quiz-sopa-lista { display: flex; flex-wrap: wrap; gap: .4rem; }
+.quiz-sopa-lista span { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; border: 1px solid var(--pluma-line); border-radius: 999px; }
+.quiz-sopa-lista span button { border: 0; background: none; cursor: pointer; font: inherit; line-height: 1; }
+@media (max-width: 40rem) { .quiz-sopa button { width: 1.6rem; height: 1.6rem; font-size: .85rem; } }

@@ -167,4 +167,31 @@ describe("historial por conversación", () => {
     expect(storage.getItem(claveHistorial("alumno-2"))).toBe("[]");
     expect(storage.getItem(`${claveHistorial("alumno-2")}:z`)).toBe("{}");
   });
+
+  it("persiste metadatos livianos del adjunto y omite previewUrl efímero sin mutar el objeto en memoria", () => {
+    const storage = new Memoria();
+    const base = claveHistorial("alumno-1");
+    const conv: Conversation = {
+      id: "adj-1",
+      title: "Foto",
+      updatedAt: 10,
+      messages: [
+        {
+          id: "m-adj",
+          role: "user",
+          content: "Corrige las tildes",
+          createdAt: 10,
+          adjunto: { nombre: "cuaderno.jpg", tipo: "imagen", tamano: 4096, previewUrl: "blob:efimero" },
+        },
+      ],
+    };
+    guardarConversacion(storage, base, conv);
+    const crudo = storage.getItem(`${base}:adj-1`) ?? "";
+    expect(crudo).toContain("cuaderno.jpg");
+    expect(crudo).not.toContain("blob:efimero");
+    // El objeto en memoria conserva su miniatura para la sesión actual.
+    expect(conv.messages[0].adjunto?.previewUrl).toBe("blob:efimero");
+    const recargada = cargarHistorial(storage, base);
+    expect(recargada[0].messages[0].adjunto).toEqual({ nombre: "cuaderno.jpg", tipo: "imagen", tamano: 4096 });
+  });
 });

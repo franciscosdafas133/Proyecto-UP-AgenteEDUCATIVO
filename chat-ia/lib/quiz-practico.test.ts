@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desfaseServidor, enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
+import { armado, desfaseServidor, enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -75,5 +75,24 @@ describe("reloj del quiz con la hora de la computadora desfasada", () => {
     expect(restanteQuiz({ finaliza: null, restante: QUINCE }, 0, 123)).toBe(QUINCE);
     expect(desfaseServidor(undefined, 5)).toBe(0);
     expect(restanteQuiz({ finaliza: servidor, restante: null }, servidor + 1, 0)).toBe(0);
+  });
+});
+
+describe("imagen del ejercicio", () => {
+  const vista = (imagen: unknown) => armado.safeParse({
+    ok: true, tiempos: [10, 5, 1],
+    secciones: [{ titulo: "Redacción", puntos: 3, items: [{ id: "a", tema: "sujeto", formato: "redaccion", enunciado: "Describa la imagen.", texto: "" }] }],
+    vistas: [{ id: "a", tema: "sujeto", formato: "redaccion", enunciado: "Describa la imagen.", texto: "",
+      campos: [{ id: "respuesta", etiqueta: "Tu redacción", opciones: [] }], imagen }],
+  });
+
+  it("acepta un data URI de imagen con su descripción", () => {
+    const r = vista({ src: "data:image/jpeg;base64,AAAA", alt: "Obreros almuerzan sobre una viga." });
+    expect(r.success).toBe(true);
+  });
+
+  it("rechaza una imagen que no es data URI (no se cargan URLs externas)", () => {
+    expect(vista({ src: "https://ejemplo.com/a.jpg", alt: "Algo" }).success).toBe(false);
+    expect(vista({ src: "data:text/html;base64,AAAA", alt: "Algo" }).success).toBe(false);
   });
 });

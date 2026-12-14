@@ -102,3 +102,77 @@ it("la última ayuda muestra la respuesta y pide una analogía; las mini explica
   expect(contenedor.querySelector("textarea")?.placeholder).toContain("analogía");
   expect(contenedor.textContent).not.toMatch(/material completo|Elige la que se parece/);
 });
+
+function pasosEscalera() {
+  return [...contenedor.querySelectorAll<HTMLLIElement>("ol.practica-escalera > li")].map((li) => ({
+    texto: li.querySelector(".practica-paso-texto")?.textContent?.trim(),
+    nodo: li.querySelector(".practica-paso-nodo")?.textContent?.trim(),
+    check: Boolean(li.querySelector(".practica-paso-nodo svg")),
+    nodoOculto: li.querySelector(".practica-paso-nodo")?.getAttribute("aria-hidden"),
+    estado: li.dataset.estado,
+    activo: li.hasAttribute("data-activo"),
+    fuera: li.hasAttribute("data-fuera"),
+    alcanzado: li.hasAttribute("data-alcanzado"),
+    superado: li.hasAttribute("data-superado"),
+    current: li.getAttribute("aria-current"),
+  }));
+}
+
+it("la escalera de pistas se muestra como línea de tiempo conectada en niveles 0, 2 y 4", async () => {
+  await abrir(vista({ nivel: 0 }), false);
+  expect(contenedor.querySelector("ol.practica-escalera")?.getAttribute("aria-label")).toBe("Ayuda 0 de 4");
+  expect(contenedor.querySelector(".practica-ayuda-titulo")?.textContent).toBe("Camino de pistas");
+  expect(contenedor.querySelector(".practica-ayuda-cuenta")?.textContent).toBe("Sin pistas aún");
+  expect(pasosEscalera()).toEqual([
+    { texto: "Una pregunta", nodo: "1", check: false, nodoOculto: "true", estado: "pendiente", activo: false, fuera: false, alcanzado: false, superado: false, current: null },
+    { texto: "Más directa", nodo: "2", check: false, nodoOculto: "true", estado: "pendiente", activo: false, fuera: false, alcanzado: false, superado: false, current: null },
+    { texto: "Completa la frase", nodo: "3", check: false, nodoOculto: "true", estado: "pendiente", activo: false, fuera: false, alcanzado: false, superado: false, current: null },
+    { texto: "La respuesta", nodo: "4", check: false, nodoOculto: "true", estado: "pendiente", activo: false, fuera: false, alcanzado: false, superado: false, current: null },
+  ]);
+
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  await abrir(vista({ nivel: 2, ayuda: { nivel: 2, tipo: "pista", texto: "Fíjate en el verbo." } }), false);
+  expect(contenedor.querySelector("ol.practica-escalera")?.getAttribute("aria-label")).toBe("Ayuda 2 de 4");
+  expect(contenedor.querySelector(".practica-ayuda-cuenta")?.textContent).toBe("Paso 2 de 4");
+  expect(pasosEscalera()).toEqual([
+    { texto: "Una pregunta", nodo: "", check: true, nodoOculto: "true", estado: "hecho", activo: true, fuera: false, alcanzado: true, superado: true, current: null },
+    { texto: "Más directa", nodo: "2", check: false, nodoOculto: "true", estado: "actual", activo: true, fuera: false, alcanzado: true, superado: false, current: "step" },
+    { texto: "Completa la frase", nodo: "3", check: false, nodoOculto: "true", estado: "pendiente", activo: false, fuera: false, alcanzado: false, superado: false, current: null },
+    { texto: "La respuesta", nodo: "4", check: false, nodoOculto: "true", estado: "pendiente", activo: false, fuera: false, alcanzado: false, superado: false, current: null },
+  ]);
+
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  await abrir(vista({ nivel: 4, ayuda: { nivel: 4, tipo: "respuesta", texto: "Concuerda con el verbo.", pagina: 12 } }), false);
+  expect(contenedor.querySelector("ol.practica-escalera")?.getAttribute("aria-label")).toBe("Ayuda 4 de 4");
+  expect(contenedor.querySelector(".practica-ayuda-cuenta")?.textContent).toBe("Paso 4 de 4");
+  expect(pasosEscalera()).toEqual([
+    { texto: "Una pregunta", nodo: "", check: true, nodoOculto: "true", estado: "hecho", activo: true, fuera: false, alcanzado: true, superado: true, current: null },
+    { texto: "Más directa", nodo: "", check: true, nodoOculto: "true", estado: "hecho", activo: true, fuera: false, alcanzado: true, superado: true, current: null },
+    { texto: "Completa la frase", nodo: "", check: true, nodoOculto: "true", estado: "hecho", activo: true, fuera: false, alcanzado: true, superado: true, current: null },
+    { texto: "La respuesta", nodo: "4", check: false, nodoOculto: "true", estado: "actual", activo: true, fuera: false, alcanzado: true, superado: false, current: "step" },
+  ]);
+});
+
+it("marca los niveles no disponibles como fuera sin romper la conexión de la línea de tiempo", async () => {
+  await abrir(vista({ nivel: 2, niveles: [1, 2, 4] }), false);
+  expect(pasosEscalera().map((p) => ({ estado: p.estado, activo: p.activo, fuera: p.fuera, current: p.current }))).toEqual([
+    { estado: "hecho", activo: true, fuera: false, current: null },
+    { estado: "actual", activo: true, fuera: false, current: "step" },
+    { estado: "fuera", activo: false, fuera: true, current: null },
+    { estado: "pendiente", activo: false, fuera: false, current: null },
+  ]);
+
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  await abrir(vista({ nivel: 4, niveles: [1, 2, 4] }), false);
+  expect(pasosEscalera().map((p) => ({
+    estado: p.estado, activo: p.activo, fuera: p.fuera, alcanzado: p.alcanzado, superado: p.superado, current: p.current,
+  }))).toEqual([
+    { estado: "hecho", activo: true, fuera: false, alcanzado: true, superado: true, current: null },
+    { estado: "hecho", activo: true, fuera: false, alcanzado: true, superado: true, current: null },
+    { estado: "fuera", activo: false, fuera: true, alcanzado: true, superado: true, current: null },
+    { estado: "actual", activo: true, fuera: false, alcanzado: true, superado: false, current: "step" },
+  ]);
+});

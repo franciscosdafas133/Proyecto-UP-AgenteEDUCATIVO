@@ -136,7 +136,7 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar=None, corp
         return {"ok": False, "error": "No encontré suficientes ejercicios distintos. Vuelve a intentar."}
     redacciones = sum(i["formato"] == "redaccion" for s in secciones for i in s["items"])
     armado = {"ok": True, "secciones": secciones, "tiempos": tiempos(modo, len(ids), redacciones),
-              "vistas": [e.publico(i) for s in secciones for i in s["items"]]}
+              "vistas": [e.publico(i, con_imagen=True) for s in secciones for i in s["items"]]}
     if obtenidas < pedidas:
         armado["aviso"] = (f"Este quiz tiene {obtenidas} de {pedidas} preguntas: el banco del curso todavía no tiene "
                            "más ejercicios de estos temas.")

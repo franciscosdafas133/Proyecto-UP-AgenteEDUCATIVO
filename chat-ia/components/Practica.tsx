@@ -213,25 +213,62 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
           )}
         </div>
 
-        {!fin && vista.fase !== "cierre" && (
-          <div className="practica-ayuda" aria-label="Ayuda">
-            <ol className="practica-escalera" aria-label={`Ayuda ${vista.nivel ?? 0} de 4`}>
-              {ESCALERA.map((nombre, i) => {
-                const nivel = i + 1;
-                const disponible = vista.niveles?.includes(nivel);
-                return (
-                  <li key={nombre} data-activo={(vista.nivel ?? 0) >= nivel && disponible ? "" : undefined}
-                    data-fuera={disponible ? undefined : ""}>
-                    {nombre}
-                  </li>
-                );
-              })}
-            </ol>
-            {vista.ayuda && !yaDicha(vista) && (
-              <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} />
-            )}
-          </div>
-        )}
+        {!fin && vista.fase !== "cierre" && (() => {
+          const actual = vista.nivel ?? 0;
+          return (
+            <div className="practica-ayuda" role="region" aria-label="Ayuda">
+              <div className="practica-escalera-bloque">
+                <div className="practica-ayuda-cab">
+                  <span className="practica-ayuda-titulo">Camino de pistas</span>
+                  <span className="practica-ayuda-cuenta" data-activo={actual > 0 ? "" : undefined}>
+                    {actual > 0 ? `Paso ${actual} de ${ESCALERA.length}` : "Sin pistas aún"}
+                  </span>
+                </div>
+                <ol className="practica-escalera" aria-label={`Ayuda ${actual} de ${ESCALERA.length}`}>
+                  {ESCALERA.map((nombre, i) => {
+                    const nivel = i + 1;
+                    const disponible = Boolean(vista.niveles?.includes(nivel));
+                    const estado = !disponible
+                      ? "fuera"
+                      : nivel === actual
+                        ? "actual"
+                        : nivel < actual
+                          ? "hecho"
+                          : "pendiente";
+                    return (
+                      <li
+                        key={nombre}
+                        className="practica-paso"
+                        data-estado={estado}
+                        data-activo={actual >= nivel && disponible ? "" : undefined}
+                        data-fuera={disponible ? undefined : ""}
+                        data-alcanzado={actual >= nivel ? "" : undefined}
+                        data-superado={actual > nivel ? "" : undefined}
+                        aria-current={estado === "actual" ? "step" : undefined}
+                      >
+                        <span className="practica-paso-nodo" aria-hidden="true">
+                          {estado === "hecho" ? (
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M3.5 8.5 6.5 11.5 12.5 5" />
+                            </svg>
+                          ) : (
+                            nivel
+                          )}
+                        </span>
+                        <span className="practica-paso-texto">{nombre}</span>
+                        {estado === "hecho" && <span className="sr-only"> (completado)</span>}
+                        {estado === "fuera" && <span className="sr-only"> (no disponible)</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+              {vista.ayuda && !yaDicha(vista) && (
+                <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} />
+              )}
+            </div>
+          );
+        })()}
 
         {!fin && vista.acciones.includes("responder") && (
           <>

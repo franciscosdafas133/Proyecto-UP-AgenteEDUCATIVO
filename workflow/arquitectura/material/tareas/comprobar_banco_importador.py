@@ -377,6 +377,162 @@ Aquella antigua ⟦c:[h]⟧arpa italiana es valiosa.
             assert "hallazgos de calidad" in str(exc)
 
 
+def probar_normativa_agrupada() -> None:
+    """Una oración con dos errores se muestra una vez y sus errores valen en cualquier orden."""
+    import auditar_banco_quiz as auditor
+    import ejercicios as e
+    oracion = "Interpreto de que sus muchos excesos lo llevaron a ese si no tan trágico."
+    crudo = {"tema": "nexos", "formato": "normativa", "enunciado": "Corrija las siguientes oraciones.",
+             "casos": [{"oracion": oracion, "error": "de que", "correccion": "que"},
+                       {"oracion": oracion, "error": "si no", "correccion": "sino"}]}
+    convertido, oraciones, _ = imp.convertir(crudo)
+    assert oraciones == [oracion], oraciones
+    assert convertido["texto"] == oracion, convertido["texto"]
+    assert [c["etiqueta"] for c in convertido["campos"]] == ["Error 1", "Corrección 1", "Error 2", "Corrección 2"]
+    item = e.preparar(convertido, "nexos")
+    assert item and not [h for h in auditor.auditar_item(item, "nexos") if h["severidad"] == "error"]
+    en_orden = e.comparar(item, {"0": "de que", "1": "que", "2": "si no", "3": "sino"})
+    invertido = e.comparar(item, {"0": "si no", "1": "sino", "2": "de que", "3": "que"})
+    assert en_orden["fraccion"] == 1 and invertido["fraccion"] == 1, (en_orden, invertido)
+    # Dos oraciones distintas siguen numeradas, y una repetida en el banco viejo la marca el auditor.
+    dos = imp.convertir({**crudo, "casos": [crudo["casos"][0], {"oracion": "Vino ayer.", "error": "CORRECTA",
+                                                                  "correccion": "CORRECTA"}]})[0]
+    assert dos["texto"].startswith("1. ") and "Error de la oración 2" in [c["etiqueta"] for c in dos["campos"]]
+    viejo = {**item, "texto": f"1. {oracion}\n2. {oracion}"}
+    assert any(h["regla"] == "oracion_repetida" for h in auditor.auditar_item(viejo, "nexos"))
+
+
+def probar_consignas_ajustadas() -> None:
+    """Sin tablas del Word, en singular si el ítem muestra una sola oración y con etiquetas claras."""
+    import auditar_banco_quiz as auditor
+    tabla = imp.ajustar_consigna({"formato": "texto", "texto": "caminar · primera · singular",
+                                  "enunciado": "Conjugue los infinitivos de la tabla de acuerdo con los accidentes indicados.",
+                                  "campos": [{"etiqueta": "verbo"}]})
+    assert tabla["enunciado"] == "Conjugue el infinitivo de acuerdo con los accidentes indicados."
+    assert tabla["campos"] == [{"etiqueta": "Forma conjugada"}]
+    una = imp.ajustar_consigna({"formato": "texto", "texto": "Se tolerante y ganaras amigos.",
+                                "enunciado": "Tilde diacrítica. Coloque las tildes necesarias en las siguientes oraciones."})
+    assert una["enunciado"].endswith("en la siguiente oración."), una["enunciado"]
+    mayus = imp.ajustar_consigna({"formato": "texto", "texto": "Vino.", "enunciado": "Las siguientes oraciones tienen errores."})
+    assert mayus["enunciado"] == "La siguiente oración tienen errores." or mayus["enunciado"].startswith("La siguiente oración")
+    # Dos oraciones en la misma línea, o dos líneas: queda en plural.
+    for texto in ("Espero que vengas. De no ser así, avisa.", "1. Vino.\n2. Fue."):
+        plural = imp.ajustar_consigna({"formato": "texto", "texto": texto, "enunciado": "Corrija las siguientes oraciones."})
+        assert plural["enunciado"] == "Corrija las siguientes oraciones.", texto
+    hallazgos = auditor.auditar_item({"formato": "texto", "enunciado": "Conjugue los verbos de la tabla.",
+                                      "texto": "x", "campos": [{"etiqueta": "Forma"}], "soluciones": [{"0": "y"}]}, "verbo")
+    assert any(h["regla"] == "referencia_visual_rota" for h in hallazgos), hallazgos
+
+
+def probar_recuperacion_automatica() -> None:
+    """Claves que están en el Word aunque no como palabra suelta junto a la oración."""
+    # Letra en el hueco: «De⟦c:b⟧es» es «Debes»; la oración rellenada tiene que estar en el Word.
+    word = imp.Fuente("I. Añada b o v.\nDe⟦c:b⟧es usar la esponja para a⟦c:b⟧sorber.\n")
+    hueco = {"formato": "texto", "texto": "De___es usar la esponja para a___sorber.",
+             "soluciones": [{"0": "b", "1": "b"}]}
+    assert imp.huecos_verificados(hueco, word) == {"b"}
+    assert imp.huecos_verificados({**hueco, "soluciones": [{"0": "v", "1": "b"}]}, word) == set()
+    # Tabla «palabra | clave» y tabla con X bajo la columna de la clase.
+    tabla = imp.Fuente("| error | corrección |\n| ⟦c:álbums⟧ | ⟦c:álbumes⟧ |\n| ⟦c:onceavo⟧ | ⟦c:undécimo / décimo primero⟧ |\n"
+                       "|  | ⟦c:Tiempo⟧ | ⟦c:Modo⟧ |\n| ⟦c:despacio⟧ |  | ⟦c:X⟧ |\n")
+    oracion = ["La tienda de álbums queda en el onceavo piso."]
+    assert tabla.en_tabla("álbumes", oracion) and tabla.en_tabla("undécimo", oracion)
+    assert not tabla.en_tabla("álbumes", ["Otra oración sin la palabra."])
+    assert tabla.en_tabla("Modo", ["despacio"]) and not tabla.en_tabla("Tiempo", ["despacio"])
+    # Un texto con 13 respuestas se parte por oración; un marcar de más de 60 palabras, también.
+    texto = "Quizás piense mucho. Luego se acercó. " + " ".join(f"Verbo{i} corre." for i in range(11))
+    respuestas = [{"pregunta": "piense", "correcta": "subjuntivo"}, {"pregunta": "acercó", "correcta": "indicativo"},
+                  *[{"pregunta": f"Verbo{i}", "correcta": "indicativo"} for i in range(11)]]
+    piezas = imp.partir({"formato": "texto", "texto": texto, "respuestas": respuestas})
+    assert len(piezas) == 13 and piezas[0]["texto"] == "Quizás piense mucho." and len(piezas[0]["respuestas"]) == 1
+    largo = " ".join(["palabra"] * 40) + ". " + " ".join(["otra"] * 30) + " fin."
+    marcar = imp.partir({"formato": "marcar", "texto": largo, "marcadas": [0, 45]})
+    assert [p["marcadas"] for p in marcar] == [[0], [5]], marcar
+    # Pregunta del Word como ancla: la clave va debajo de la pregunta, no junto al texto de lectura.
+    convertido, oraciones, _ = imp.convertir({"formato": "texto", "texto": "Texto largo.", "enunciado": "Responda.",
+                                              "respuestas": [{"pregunta": "¿Cuántos párrafos presenta el texto?",
+                                                              "correcta": "Dos."}]})
+    assert "¿Cuántos párrafos presenta el texto?" in oraciones
+
+
+def probar_formatos_de_revision() -> None:
+    """Lo que necesitó la Fase 4: alternativas de signo, enclíticos, clases cerradas y párrafos largos."""
+    import ejercicios as e
+    # «[,/;]»: cualquiera de los dos signos vale; la clave del Word conserva la barra para compararla.
+    texto, claves, completa = imp.puntuacion_completa("Llegó tarde [,/;] pero entró.")
+    assert claves == [{"2": ","}, {"2": ";"}] and completa == {"2": ",/;"}, claves
+    word = imp.Fuente("Llegó tarde⟦c:,/;⟧ pero entró.\n")
+    assert word.puntuada(texto, completa) and not word.puntuada(texto, {"2": ":"})
+    # «[…]» es parte del texto (omisión), no un signo.
+    assert imp.puntuacion("Estimada profesora [:] Le escribo […]")[0].endswith("[…]")
+    # «¿(Lo habrá…)?»: el signo de apertura va con la palabra; el paréntesis, antes.
+    texto, clave = imp.proposiciones("¿(Lo habrá hecho) o (acaso no)?")
+    assert texto.startswith("¿Lo") and clave == {"0": "(", "3": ")", "4": "(", "6": ")"}, clave
+    # Sujeto tácito sin siglas: la clave es solo el límite.
+    assert imp.sintaxis("Pronto descubrirán combustibles.", "ST/P")[1] == {"limite": "ST/P"}
+    # Enclíticos separados con guion: se comparan con el Word unidos.
+    assert imp.unir_encliticos("Salúda -las fríamente.") == "Salúdalas fríamente."
+    # Clases cerradas de acentuación: acento y grupos vocálicos con los códigos del Word.
+    assert imp.opciones_cerradas(["llana"], "acentuacion")[1] == {"llana": "grave"}
+    assert imp.opciones_cerradas(["hd", "h"], "acentuacion")[1] == {"hd": "diptongo e hiato", "h": "hiato"}
+    assert imp.opciones_cerradas(["h"], "letras") is None
+    # Un párrafo de proposiciones de más de 60 palabras se reparte por oraciones con paréntesis.
+    largo = "(" + " ".join(["uno"] * 30) + ") y (" + " ".join(["dos"] * 10) + "). " + " ".join(["sin"] * 25) + ". (" \
+        + " ".join(["tres"] * 10) + "), luego fin."
+    piezas = imp.partir({"formato": "proposiciones", "marcado": largo})
+    assert len(piezas) == 2 and all("(" in p["marcado"] for p in piezas), [p["marcado"][:40] for p in piezas]
+    # Singular con contracción: «de los siguientes textos» → «del siguiente texto».
+    uno = imp.ajustar_consigna({"formato": "texto", "texto": "Corre.", "campos": [],
+                                "enunciado": "Reconozca los verbos de los siguientes textos."})
+    assert uno["enunciado"] == "Reconozca los verbos del siguiente texto.", uno["enunciado"]
+    uno = imp.ajustar_consigna({"formato": "eleccion", "texto": "Corre.", "campos": [], "enunciado":
+                                "Señale cuál(es) de los siguientes enunciados presenta(n) una oración completa."})
+    assert uno["enunciado"] == "Señale si el siguiente enunciado presenta una oración completa.", uno["enunciado"]
+    # El correo se califica con la estructura del correo formal, no como párrafo analizante.
+    assert e.rubrica_del_item({}, "correo") == e.RUBRICA_CORREO
+    # Un requisito que ya está en la consigna no se repite debajo.
+    convertido, _, _ = imp.convertir({"formato": "redaccion", "enunciado": "Redacte un correo y solicite la prueba.",
+                                      "requisitos": ["y solicite la prueba", "cinco oraciones"]})
+    assert convertido["enunciado"] == "Redacte un correo y solicite la prueba.\n- cinco oraciones", convertido["enunciado"]
+
+
+def probar_revision(raiz: Path) -> None:
+    """La capa de revisión acepta claves que el Word no escribe, pero el texto visible sigue verificado."""
+    quiz = raiz / "_quiz"
+    previo = (quiz / "90.json").read_text(encoding="utf-8")
+    fuente = "90, ejercicio II.1"
+    # El Word solo resalta «si»: la clase no está escrita, así que sin revisión no entra.
+    clase = {**BASE, "fuente": fuente, "enunciado": "Identifique las conjunciones de las siguientes oraciones.",
+             "texto": "Iremos al cine si termina la tarea.",
+             "respuestas": [{"pregunta": "si", "correcta": "conjunción subordinante"}]}
+    try:
+        (quiz / "90.json").write_text(json.dumps([clase], ensure_ascii=False), encoding="utf-8")
+        bancos, _, _ = imp.importar(raiz)
+        assert not any(b["ejercicios"] for b in bancos.values()), "sin revisión la clase no debe entrar"
+        (quiz / "_revision.json").write_text(json.dumps({"ejercicios": {fuente: {"motivo": "prueba", "claves": True}}}),
+                                             encoding="utf-8")
+        bancos, resumen, _ = imp.importar(raiz)
+        items = [i for b in bancos.values() for i in b["ejercicios"]]
+        assert len(items) == 1 and items[0]["origen"] == "revision", items
+        assert resumen["nexos"]["verificado por revisión"] == 1
+        # Un reemplazo corrige la transcripción, pero una oración que no está en el Word no pasa.
+        (quiz / "_revision.json").write_text(json.dumps({"ejercicios": {fuente: {
+            "motivo": "prueba", "claves": True, "reemplazo": {"texto": "Una oración que no existe en el Word."}}}}),
+            encoding="utf-8")
+        bancos, _, problemas = imp.importar(raiz)
+        assert not any(b["ejercicios"] for b in bancos.values()), problemas
+        # Una revisión sin motivo se rechaza.
+        (quiz / "_revision.json").write_text(json.dumps({"ejercicios": {fuente: {"claves": True}}}), encoding="utf-8")
+        try:
+            imp.importar(raiz)
+            raise AssertionError("una revisión sin motivo debe rechazarse")
+        except SystemExit:
+            pass
+    finally:
+        (quiz / "90.json").write_text(previo, encoding="utf-8")
+        (quiz / "_revision.json").unlink(missing_ok=True)
+
+
 def main() -> None:
     probar_tramos()
     probar_clave_cerca()
@@ -385,7 +541,12 @@ def main() -> None:
         probar_importacion(raiz)
         probar_ediciones(raiz)
         probar_corrida(raiz)
+        probar_revision(raiz)
     probar_calidad_y_adaptaciones()
+    probar_normativa_agrupada()
+    probar_consignas_ajustadas()
+    probar_recuperacion_automatica()
+    probar_formatos_de_revision()
     print("importador: tramo por ejercicio, claves completas, ediciones con manifiesto y caída de cobertura")
     print("otro ítem: su respuesta no entra al banco")
 

@@ -72,6 +72,9 @@ def volcar_ndjson(escribir, generador) -> None:
             escribir({"tipo": "fin", "estado": "error"})
 
 
+MAX_CUERPO = 5_000_000
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -94,8 +97,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         camino = self.path.split("?", 1)[0]
-        largo = int(self.headers.get("Content-Length") or "0")
-        if largo < 0 or largo > 1_000_000:
+        try:
+            largo = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            self._json(400, {"ok": False})
+            return
+        if largo < 0 or largo > MAX_CUERPO:
             self._json(413, {"ok": False})
             return
         try:
@@ -120,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
                 fin = next(evento for evento in eventos if evento.get("tipo") == "fin")
                 self._json(200, fin)
                 return
-        except (error_proveedor.ErrorProveedor, SystemExit, KeyError, TypeError, StopIteration):
+        except (error_proveedor.ErrorProveedor, SystemExit, KeyError, TypeError, ValueError, OSError, RuntimeError, StopIteration):
             sys.stderr.write("servidor error\n")
             self._json(500, {"ok": False})
             return

@@ -1,5 +1,15 @@
 export type Role = "user" | "assistant";
 
+export type TipoAdjunto = "imagen" | "pdf" | "documento" | "texto";
+
+export interface AdjuntoMensaje {
+  nombre: string;
+  tipo: TipoAdjunto;
+  tamano?: number;
+  /** URL efímera en sesión (`blob:`) para miniatura; nunca se guarda en localStorage. */
+  previewUrl?: string;
+}
+
 export interface Message {
   id: string;
   role: Role;
@@ -11,6 +21,8 @@ export interface Message {
   solicitudId?: string;
   // Solo en respuestas de EDÜKA: 👍 (1) o 👎 (-1) del alumno.
   valoracion?: 1 | -1;
+  // Metadatos livianos del archivo adjuntado por el alumno (sin base64).
+  adjunto?: AdjuntoMensaje;
 }
 
 export interface Conversation {

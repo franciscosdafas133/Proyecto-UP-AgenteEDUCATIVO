@@ -1,6 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import type { ItemQuiz } from "@/lib/quiz-practico";
+import { buscarEnSopa, filasSopa, palabraEnTramo, palabrasDeValor, tramoSopa, type Celda } from "@/lib/quiz-sopa";
+
+export function ImagenQuiz({ item }: { item: ItemQuiz }) {
+  if (!item.imagen?.src) return null;
+  // Data URI del banco: next/image no optimiza nada aquí.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="quiz-imagen" src={item.imagen.src} alt={item.imagen.alt} />;
+}
 
 export function etiquetaOpcion(item: ItemQuiz, opcion: string): string {
   if (!opcion) return "";
@@ -29,6 +38,48 @@ export function placeholderCampo(etiqueta: string): string | undefined {
     return "Ej.: palabra 1, palabra 2";
   }
   return undefined;
+}
+
+function SopaLetras({ item, valor, elegir, ocupado }: {
+  item: ItemQuiz; valor: string | undefined; elegir: (valor: string) => void; ocupado: boolean;
+}) {
+  const filas = filasSopa(item.texto);
+  const halladas = palabrasDeValor(valor);
+  const [inicio, setInicio] = useState<Celda | null>(null);
+  const [aviso, setAviso] = useState("");
+  const marcadas = new Set(halladas.flatMap((p) => buscarEnSopa(filas, p) ?? []).map(([y, x]) => `${y},${x}`));
+  const tocar = (celda: Celda) => {
+    if (!inicio) { setInicio(celda); setAviso(""); return; }
+    setInicio(null);
+    const tramo = tramoSopa(inicio, celda);
+    if (!tramo) { setAviso("Elige la última letra en la misma fila, columna o diagonal que la primera."); return; }
+    const palabra = palabraEnTramo(filas, tramo).toLowerCase();
+    if (halladas.some((p) => p.toLowerCase() === palabra)) { setAviso(`«${palabra}» ya está en tu lista.`); return; }
+    setAviso("");
+    elegir([...halladas, palabra].join(", "));
+  };
+  return <>
+    <p className="quiz-marcar-ayuda">Haz clic en la primera letra de una palabra y luego en la última. Puede ir en horizontal,
+      vertical o diagonal, y en cualquier sentido.</p>
+    <div className="quiz-sopa" role="group" aria-label="Sopa de letras">
+      {filas.map((fila, y) => <div className="quiz-sopa-fila" key={y}>
+        {[...fila].map((letra, x) => {
+          const elegida = inicio?.[0] === y && inicio?.[1] === x;
+          return <button type="button" key={x} disabled={ocupado} aria-pressed={elegida}
+            aria-label={`Fila ${y + 1}, columna ${x + 1}: ${letra}`}
+            className={[elegida && "inicio", marcadas.has(`${y},${x}`) && "hallada"].filter(Boolean).join(" ") || undefined}
+            onClick={() => tocar([y, x])}>{letra}</button>;
+        })}
+      </div>)}
+    </div>
+    <p className="quiz-sopa-aviso" role="status">{aviso}</p>
+    <div className="quiz-sopa-lista" aria-label="Palabras encontradas">
+      {halladas.length ? halladas.map((palabra) => <span key={palabra}>{palabra}
+        <button type="button" disabled={ocupado} aria-label={`Quitar ${palabra}`}
+          onClick={() => elegir(halladas.filter((p) => p !== palabra).join(", "))}>×</button>
+      </span>) : <small>Todavía no marcaste ninguna palabra.</small>}
+    </div>
+  </>;
 }
 
 export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
@@ -67,6 +118,9 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
       </span>)}
     </div>;
   }
+  if (item.formato === "sopa") {
+    return <SopaLetras item={item} valor={valores["0"]} elegir={(valor) => elegir("0", valor)} ocupado={ocupado} />;
+  }
   if (item.formato === "marcar") {
     // Valor «x» = marcada; vacío = sin marcar. Es la clave que guarda el banco.
     return <>
@@ -90,6 +144,7 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
     </>;
   }
   return <>
+    <ImagenQuiz item={item} />
     {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
     {item.campos.map((campo) => <label className="quiz-campo" key={campo.id}>
       {campo.etiqueta}

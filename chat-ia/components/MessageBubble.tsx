@@ -3,10 +3,11 @@
 import { memo, useEffect, useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { formatearTamano } from "@/lib/preparar-adjunto";
 import type { Message } from "@/lib/types";
 import { textoParaAlumno } from "@/lib/visible";
 import { AvatarEduka } from "./Marca";
-import { CheckIcon, CopyIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
+import { CheckIcon, CopyIcon, FileIcon, FileTextIcon, ImageIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
 
 export type EstadoValoracion =
   | { tipo: "guardando" }
@@ -48,10 +49,38 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
   };
 
   if (isUser) {
+    const adj = message.adjunto;
     return (
       <div className="flex justify-end">
         <div className="pluma-user-message max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5">
-          {message.content}
+          {adj && (
+            <div className="pluma-msg-adjunto">
+              {adj.tipo === "imagen" && adj.previewUrl ? (
+                <figure className="pluma-msg-adjunto-fig">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={adj.previewUrl} alt={adj.nombre} className="pluma-msg-adjunto-img" />
+                  <figcaption className="pluma-msg-adjunto-cap" title={adj.nombre}>{adj.nombre}</figcaption>
+                </figure>
+              ) : (
+                <div className="pluma-msg-adjunto-pill">
+                  <span className="pluma-msg-adjunto-ico" aria-hidden="true">
+                    {adj.tipo === "imagen" ? (
+                      <ImageIcon className="h-4 w-4" />
+                    ) : adj.tipo === "pdf" || adj.tipo === "documento" ? (
+                      <FileTextIcon className="h-4 w-4" />
+                    ) : (
+                      <FileIcon className="h-4 w-4" />
+                    )}
+                  </span>
+                  <span className="pluma-msg-adjunto-nombre" title={adj.nombre}>{adj.nombre}</span>
+                  {adj.tamano !== undefined && (
+                    <span className="pluma-msg-adjunto-tamano">{formatearTamano(adj.tamano)}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          {message.content && <div>{message.content}</div>}
         </div>
       </div>
     );

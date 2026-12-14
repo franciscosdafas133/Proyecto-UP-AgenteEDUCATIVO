@@ -531,4 +531,55 @@ describe("POST /api/chat", () => {
     expect(res.status).toBe(500);
     expect(turnos.find((t) => t.id === preguntaId)?.valoracion).toBe(-1);
   });
+
+  it("reenvía el adjunto al motor Python y nunca guarda base64 en Supabase turnos", async () => {
+    const { supabase, turnos } = memoriaTurnos();
+    const sesion = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const solicitud = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const b64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/";
+    createClient.mockResolvedValue(supabase);
+    ejecutarPython.mockResolvedValue({
+      code: 0,
+      stdout: JSON.stringify({ texto: "Veo tu foto." }),
+      stderr: "",
+    });
+
+    const cuerpo = {
+      messages: [{ role: "user", content: "Corrige las tildes de mi correo ana@up.edu.pe" }],
+      sesionId: sesion,
+      solicitudId: solicitud,
+      adjunto: {
+        nombre: "foto.jpg",
+        tipo: "imagen",
+        imagenes: [{ mimeType: "image/jpeg", datosBase64: b64 }],
+      },
+    };
+    const res = await postChat(cuerpo);
+    expect(res.status).toBe(200);
+    const { fin } = await finDe(res);
+    expect(fin).toEqual({ tipo: "fin", estado: "ok", persistencia: "guardada" });
+
+    // El motor Python recibe el adjunto completo.
+    const enviado = JSON.parse(String(ejecutarPython.mock.calls[0][1]));
+    expect(enviado.adjunto).toEqual(cuerpo.adjunto);
+
+    // Supabase solo guarda el resumen anonimizado, nunca el base64.
+    const turnoUsuario = turnos.find((t) => t.rol === "user");
+    expect(turnoUsuario?.texto_anonimizado).toBe("[Adjunto: foto.jpg]\nCorrige las tildes de mi correo [correo]");
+    expect(turnoUsuario?.texto_anonimizado).not.toContain(b64);
+
+    // Un reintento con el mismo solicitudId y adjunto reutiliza el turno sin duplicar.
+    const reintento = await postChat(cuerpo);
+    expect(reintento.status).toBe(200);
+    expect(turnos.filter((t) => t.rol === "user")).toHaveLength(1);
+  });
+
+  it("rechaza un adjunto inválido antes de consultar Supabase", async () => {
+    const res = await postChat({
+      messages: [{ role: "user", content: "Revisa" }],
+      adjunto: { nombre: "vacio.pdf", tipo: "pdf" },
+    });
+    expect(res.status).toBe(400);
+    expect(createClient).not.toHaveBeenCalled();
+  });
 });
