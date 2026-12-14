@@ -190,7 +190,9 @@ def prueba_rubrica_correo() -> None:
     hechos = e.generar_ejercicios(
         "correo", ["redaccion"], [{"page": 21, "title": "Correo", "text": "formal"}], generar,
     )
-    assert hechos and hechos[0]["rubrica"] == revision_manual.rubrica_redaccion()
+    # Sin rúbrica escrita, el correo generado se califica con la estructura del correo formal (solucionario 21),
+    # nunca con la que inventa el modelo ni como párrafo analizante.
+    assert hechos and hechos[0]["rubrica"] == e.RUBRICA_CORREO
     assert "inventado" not in " ".join(hechos[0]["rubrica"])
 
     nota = quiz_practico.corregir_redaccion(

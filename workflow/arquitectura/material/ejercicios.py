@@ -38,27 +38,27 @@ SECCIONES = (
     ("redaccion", "Redacción", 3, 1),
 )
 FORMATOS = {
-    "estructura": ("texto", "normativa", "redaccion"),
-    "acentuacion": ("texto", "normativa"),
+    "estructura": ("texto", "normativa", "redaccion", "eleccion"),
+    "acentuacion": ("texto", "normativa", "redaccion"),
     "sustantivo": ("marcar", "texto", "normativa", "redaccion"),
-    "adjetivo": ("adjetivos", "marcar", "texto", "normativa", "redaccion"),
+    "adjetivo": ("adjetivos", "marcar", "texto", "normativa", "redaccion", "eleccion"),
     "articulo": ("marcar", "texto", "normativa", "redaccion"),
-    "adverbio": ("adverbios", "marcar", "texto", "normativa", "redaccion"),
-    "pronombres": ("marcar", "texto", "normativa", "redaccion"),
-    "verbo": ("marcar", "texto", "normativa"),
+    "adverbio": ("adverbios", "marcar", "texto", "normativa", "redaccion", "sopa"),
+    "pronombres": ("marcar", "texto", "normativa", "redaccion", "eleccion"),
+    "verbo": ("marcar", "texto", "normativa", "redaccion"),
     "verboides": ("texto", "normativa", "redaccion"),
     "nexos": ("conjunciones", "marcar", "texto", "normativa", "redaccion"),
-    "coma": ("puntuacion", "redaccion"),
+    "coma": ("puntuacion", "redaccion", "eleccion"),
     "punto-y-coma": ("puntuacion", "redaccion"),
     "oracion": ("proposiciones", "texto"),
-    "sujeto": ("sintaxis", "texto"),
-    "objetos": ("sintaxis", "normativa", "texto"),
-    "circunstancial": ("sintaxis", "texto"),
-    "predicativos": ("sintaxis", "texto"),
+    "sujeto": ("sintaxis", "texto", "normativa", "redaccion"),
+    "objetos": ("sintaxis", "normativa", "texto", "redaccion"),
+    "circunstancial": ("sintaxis", "texto", "redaccion"),
+    "predicativos": ("sintaxis", "texto", "redaccion"),
     "voz-pasiva": ("sintaxis", "normativa", "texto", "redaccion"),
     "letras": ("texto", "normativa", "eleccion"),
     "correo": ("normativa", "redaccion"),
-    "repaso": ("marcar", "texto", "normativa", "redaccion", "eleccion"),
+    "repaso": ("marcar", "texto", "normativa", "redaccion", "eleccion", "puntuacion", "proposiciones", "sintaxis"),
 }
 
 TIPOS_ERROR = {
@@ -118,14 +118,76 @@ def campos(item: dict) -> list[dict]:
                 for i, palabra in enumerate(palabras)]
     if formato == "marcar":
         return [campo(str(i), palabra, [MARCA]) for i, palabra in enumerate(palabras)]
+    if formato == "sopa":
+        return [campo("0", "Palabras encontradas")]
     return item["campos"]
 
 
-def publico(item: dict) -> dict:
+# ---------- sopa de letras: el alumno marca la primera y la última letra de cada palabra ----------
+
+DIRECCIONES = ((0, 1), (1, 0), (1, 1), (-1, 1), (0, -1), (-1, 0), (-1, -1), (1, -1))
+MAX_SOPA = 20  # filas y columnas
+
+
+def _letras(palabra: str) -> str:
+    plano = unicodedata.normalize("NFD", palabra.upper())
+    return "".join(c for c in plano if unicodedata.category(c) != "Mn" and c.isalpha())
+
+
+def cuadricula(texto: str) -> list[str] | None:
+    filas = [f.strip().upper() for f in texto.splitlines() if f.strip()]
+    if not 2 <= len(filas) <= MAX_SOPA or len({len(f) for f in filas}) != 1 or not 2 <= len(filas[0]) <= MAX_SOPA:
+        return None
+    return filas if all(re.fullmatch(r"[A-ZÑ]+", f) for f in filas) else None
+
+
+def en_sopa(filas: list[str], palabra: str) -> bool:
+    """La palabra está en línea recta (horizontal, vertical o diagonal, en cualquier sentido)."""
+    letras = _letras(palabra)
+    alto, ancho = len(filas), len(filas[0])
+    return len(letras) >= 2 and any(
+        all(0 <= y + dy * i < alto and 0 <= x + dx * i < ancho and filas[y + dy * i][x + dx * i] == letras[i]
+            for i in range(len(letras)))
+        for y in range(alto) for x in range(ancho) for dy, dx in DIRECCIONES)
+
+
+def _comparar_sopa(item: dict, escrita: str) -> dict:
+    """Puntaje por palabras de la clave halladas; cada palabra que no es de la clave resta media."""
+    clave = item["soluciones"][0]
+    pedidas = {_letras(p): p.strip() for p in clave["0"].split(",") if p.strip()}
+    halladas = {_letras(p) for p in escrita.split(",") if p.strip()}
+    aciertos = len(halladas & pedidas.keys())
+    sobrantes = len(halladas - pedidas.keys())
+    fraccion = max(0.0, (aciertos - 0.5 * sobrantes) / len(pedidas))
+    return {"fraccion": round(fraccion, 4), "mal": [] if fraccion == 1 else ["0"], "faltas": [], "clave": clave,
+            "explicacion": item["explicacion"], "revisar": [], "aportes": {"0": fraccion}, "extras": sobrantes}
+
+
+def publico(item: dict, con_imagen: bool = False) -> dict:
+    """Lo que ve el alumno, sin claves. La imagen (decenas de KB) solo va a la vista del alumno
+    (`con_imagen`); al modelo que corrige le basta su descripción."""
     base = {k: item[k] for k in ("id", "tema", "formato", "enunciado", "texto")} | {"campos": campos(item)}
     if isinstance(item.get("fuente"), str) and item["fuente"].strip():
         base["fuente"] = item["fuente"].strip()
+    if item.get("imagen"):
+        base["imagen"] = {"alt": item["imagen"]["alt"]} | ({"src": item["imagen"]["src"]} if con_imagen else {})
     return base
+
+
+IMAGEN_SRC = re.compile(r"data:image/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*")
+MAX_IMAGEN = 280_000  # caracteres del data URI: unos 200 KB de imagen
+
+
+def imagen_valida(imagen) -> dict | None:
+    """Estímulo visual del Word (viñetas, gráfico, cómic): data URI chico y su descripción para lectores de pantalla."""
+    if not isinstance(imagen, dict):
+        return None
+    src, alt = imagen.get("src"), imagen.get("alt")
+    if not (isinstance(src, str) and len(src) <= MAX_IMAGEN and IMAGEN_SRC.fullmatch(src)):
+        return None
+    if not (isinstance(alt, str) and 10 <= len(alt.strip()) <= 600):
+        return None
+    return {"src": src, "alt": alt.strip()}
 
 
 TEMAS_PARRAFO = frozenset({"estructura", "repaso"})
@@ -146,11 +208,24 @@ def rubrica_escrita(rubrica) -> list[str] | None:
     return criterios
 
 
+# Estructura y recomendaciones del correo formal, tal como las da el solucionario 21.
+RUBRICA_CORREO = [
+    "Estructura del correo formal: asunto preciso, saludo con dos puntos, cuerpo con los datos del emisor "
+    "y el motivo, despedida con coma y firma (solucionario 21).",
+    "Léxico adecuado al contexto formal; mensaje claro y preciso (solucionario 21).",
+    "Ortografía (tildes, grafías, mayúsculas y minúsculas, puntuación), gramática y sintaxis cuidadas "
+    "(solucionario 21).",
+]
+
+
 def rubrica_del_item(raw: dict, tema: str) -> list[str]:
     """Párrafo analizante en estructura, repaso y en lo generado sin rúbrica escrita.
 
-    Si el banco ya trae la suya, como el correo, se conserva.
+    Si el banco ya trae la suya, se conserva. El correo se califica con su propia estructura, no como párrafo.
     """
+    if tema == "correo":
+        propia = rubrica_escrita(raw.get("rubrica") if isinstance(raw, dict) else None)
+        return propia if propia is not None else list(RUBRICA_CORREO)
     if tema in TEMAS_PARRAFO:
         return revision_manual.rubrica_redaccion()
     propia = rubrica_escrita(raw.get("rubrica") if isinstance(raw, dict) else None)
@@ -165,7 +240,8 @@ def preparar(raw: dict, tema: str) -> dict | None:
     texto = raw.get("texto") or ""
     if not isinstance(enunciado, str) or not 0 < len(enunciado.strip()) <= 1000:
         return None
-    if not isinstance(texto, str) or len(texto) > 1800:
+    # Estructura y repaso leen textos de varios párrafos; el resto, una oración o un fragmento.
+    if not isinstance(texto, str) or len(texto) > (4000 if tema in TEMAS_PARRAFO else 1800):
         return None
     if formato in POR_PALABRA and not 2 <= len(texto.split()) <= 60:
         return None
@@ -175,6 +251,11 @@ def preparar(raw: dict, tema: str) -> dict | None:
         if revision not in REVISIONES:
             return None
         item["revision"] = revision
+    if formato == "sopa":
+        filas = cuadricula(texto)
+        if not filas:
+            return None
+        item["texto"] = "\n".join(filas)
     if formato == "redaccion":
         # Estructura, repaso y lo que no trae rúbrica escrita: criterios fijos del párrafo.
         # La rúbrica propia del banco (el correo) se conserva; el modelo no la redacta.
@@ -193,11 +274,11 @@ def preparar(raw: dict, tema: str) -> dict | None:
             if not isinstance(entrada, dict) or not isinstance(entrada.get("etiqueta"), str):
                 return None
             opciones = entrada.get("opciones") or []
-            if formato == "eleccion":
+            # En eleccion todos los campos tienen opciones; en los escritos, un campo puede ser un selector
+            # (clases cerradas: cardinal / ordinal…), que se corrige por clave sin consultar al modelo.
+            if formato == "eleccion" or opciones:
                 if not isinstance(opciones, list) or not 2 <= len(opciones) <= 10 or not all(isinstance(o, str) and o.strip() for o in opciones):
                     return None
-            elif opciones:
-                return None
             item["campos"].append(campo(str(indice), entrada["etiqueta"], opciones))
     if formato != "redaccion":
         posibles = {c["id"]: c["opciones"] for c in campos(item)}
@@ -211,7 +292,7 @@ def preparar(raw: dict, tema: str) -> dict | None:
                 return None
             if formato in ("texto", "conjunciones", "normativa", "eleccion") and clave.keys() != posibles.keys():
                 return None
-            if not all(isinstance(v, str) and v.strip() and len(v) <= 800
+            if not all(isinstance(v, str) and v.strip() and len(v) <= (5000 if tema in TEMAS_PARRAFO else 800)
                        and (not posibles[k] or v in posibles[k]) for k, v in clave.items()):
                 return None
             if formato == "sintaxis" and "limite2" in clave:
@@ -226,15 +307,30 @@ def preparar(raw: dict, tema: str) -> dict | None:
                     and normalizar(escrita) != normalizar(correccion)
                     and not acentuacion.verificar_palabra(escrita, correccion)[0]):
                     return None
+        if formato == "sopa":
+            # Una sola clave: la lista de palabras, todas escondidas de verdad en la cuadrícula.
+            palabras_clave = [p for p in claves[0]["0"].split(",") if p.strip()] if len(claves) == 1 else []
+            if not palabras_clave or not all(en_sopa(item["texto"].splitlines(), p) for p in palabras_clave):
+                return None
         item["soluciones"] = claves
         if formato == "sintaxis" and len(claves) == 1 and raw.get("tramos"):
             if not tramos_validos(raw["tramos"], claves[0], len(texto.split())):
                 return None
             item["tramos"] = raw["tramos"]
+    if raw.get("imagen") is not None:
+        imagen = imagen_valida(raw["imagen"])
+        if not imagen:
+            return None
+        item["imagen"] = imagen
     item["explicacion"] = str(raw.get("explicacion") or "")[:1300]
     if isinstance(raw.get("fuente"), str) and raw["fuente"].strip():
         item["fuente"] = raw["fuente"].strip()[:200]
-    sello = json.dumps([tema, formato, normalizar(enunciado), normalizar(texto)], ensure_ascii=False)
+    sello = [tema, formato, normalizar(enunciado), normalizar(texto)]
+    # Una oración con más de 12 campos se reparte en partes con el mismo texto: el número las distingue.
+    if isinstance(raw.get("parte"), int) and raw["parte"] > 1:
+        item["parte"] = raw["parte"]
+        sello.append(raw["parte"])
+    sello = json.dumps(sello, ensure_ascii=False)
     item["id"] = hashlib.sha256(sello.encode()).hexdigest()[:24]
     return item
 
@@ -558,6 +654,8 @@ def _es_campo_lista(item: dict, campo_id: str, correcta: str) -> bool:
 
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     formato = item["formato"]
+    if formato == "sopa":
+        return _comparar_sopa(item, str(respuesta.get("0") or ""))
     respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
     lexico = acentuacion.lexico_de([item["texto"], item["enunciado"], item["explicacion"]])
     # Si la forma sin tilde ya está en el ejercicio, escribirla es repetir el error que se debía corregir.
@@ -571,9 +669,10 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
         mal = []
         revisar = []
         aportes: dict[str, float] = {}
+        cerrados = {c["id"] for c in campos(item) if c["opciones"]}
         for id, correcta in clave.items():
             escrita = respuesta[id]
-            es_lista = _es_campo_lista(item, id, correcta)
+            es_lista = id not in cerrados and _es_campo_lista(item, id, correcta)
             if coincide(item, escrita, correcta, es_lista=es_lista):
                 aportes[id] = 1.0
                 continue
@@ -595,7 +694,7 @@ def comparar(item: dict, respuesta: dict[str, str]) -> dict:
             else:
                 aportes[id] = 0.0
                 mal.append(id)
-                if por_revisar(item, escrita, correcta):
+                if id not in cerrados and por_revisar(item, escrita, correcta):
                     revisar.append(id)
         extras = 0
         if formato != "sintaxis":

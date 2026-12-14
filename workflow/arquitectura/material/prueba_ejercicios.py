@@ -10,6 +10,33 @@ import quiz_practico as quiz
 
 
 class EjerciciosTest(unittest.TestCase):
+    def test_sopa_de_letras_califica_por_palabras_halladas(self):
+        raw = {"formato": "sopa", "enunciado": "Encuentre los adverbios ocultos en la siguiente sopa de letras.",
+               "texto": "YAXCERCA\nSXXXXXXX\nIXISAXXX", "soluciones": [{"0": "ya, cerca, sí, así"}]}
+        item = e.preparar(raw, "adverbio")
+        self.assertEqual([c["id"] for c in e.publico(item)["campos"]], ["0"])
+        # «sí» va en vertical y «así», de derecha a izquierda en la última fila; las tildes no cuentan.
+        self.assertEqual(e.comparar(item, {"0": "YA, CERCA, SI, ASI"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"0": "ya, cerca"})["fraccion"], 0.5)
+        # Cada palabra que no es de la clave resta media.
+        self.assertEqual(e.comparar(item, {"0": "ya, cerca, xyz"})["fraccion"], 0.375)
+        self.assertEqual(e.comparar(item, {"0": ""})["revisar"], [])
+        # Una clave que no está en la cuadrícula, o una cuadrícula irregular, no entra al banco.
+        self.assertIsNone(e.preparar({**raw, "soluciones": [{"0": "ya, lejos"}]}, "adverbio"))
+        self.assertIsNone(e.preparar({**raw, "texto": "YAX\nSI"}, "adverbio"))
+
+    def test_imagen_solo_en_la_vista_del_alumno(self):
+        base = {"formato": "redaccion", "enunciado": "Describa la siguiente imagen en cinco oraciones."}
+        imagen = {"src": "data:image/jpeg;base64,QUJD", "alt": "Obreros almuerzan sobre una viga en 1932."}
+        item = e.preparar({**base, "imagen": imagen}, "sujeto")
+        self.assertEqual(item["imagen"], imagen)
+        # Al modelo que corrige le basta la descripción; el data URI va solo a la vista del alumno.
+        self.assertEqual(e.publico(item)["imagen"], {"alt": imagen["alt"]})
+        self.assertEqual(e.publico(item, con_imagen=True)["imagen"], imagen)
+        self.assertIsNone(e.preparar({**base, "imagen": {**imagen, "src": "https://x.com/a.jpg"}}, "sujeto"))
+        self.assertIsNone(e.preparar({**base, "imagen": {**imagen, "alt": ""}}, "sujeto"))
+        self.assertNotIn("imagen", e.publico(e.preparar(base, "sujeto")))
+
     def test_sintaxis_califica_solo_las_siglas_solicitadas(self):
         item = e.preparar({
             "formato": "sintaxis", "enunciado": "Separa sujeto y predicado y marca el núcleo del sujeto.",
