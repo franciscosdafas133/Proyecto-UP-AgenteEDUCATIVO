@@ -11,8 +11,12 @@ const svg = (d: React.ReactNode) =>
   };
 
 export const PlusIcon = svg(<path d="M12 5v14M5 12h14" />);
+export const CloseIcon = svg(<path d="M18 6L6 18M6 6l12 12" />);
 export const SendIcon = svg(<path d="M12 19V5M5 12l7-7 7 7" />);
 export const ClipIcon = svg(<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" />);
+export const FileTextIcon = svg(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" /></>);
+export const FileIcon = svg(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>);
+export const ImageIcon = svg(<><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></>);
 export const StopIcon = svg(<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />);
 export const TrashIcon = svg(<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />);
 export const CopyIcon = svg(<><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></>);

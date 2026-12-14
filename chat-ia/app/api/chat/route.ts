@@ -2,7 +2,7 @@ import path from "node:path";
 import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
-import { validarCuerpo, type MensajeValido } from "@/lib/validar";
+import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
 import { cupoUnico } from "@/lib/cupo";
@@ -40,14 +40,52 @@ const textHeaders = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
+const MAX_CUERPO_CHAT = 5_000_000;
+
+async function leerJsonAcotado(req: Request): Promise<{ ok: true; body: unknown } | { ok: false; status: 400 | 413 }> {
+  const largoDeclarado = Number(req.headers.get("content-length"));
+  if (Number.isFinite(largoDeclarado) && largoDeclarado > MAX_CUERPO_CHAT) return { ok: false, status: 413 };
+  const lector = req.body?.getReader();
+  if (!lector) {
+    try {
+      return { ok: true, body: await req.json() };
+    } catch {
+      return { ok: false, status: 400 };
+    }
+  }
+  const partes: Uint8Array[] = [];
+  let largo = 0;
+  try {
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      largo += value.byteLength;
+      if (largo > MAX_CUERPO_CHAT) {
+        await lector.cancel();
+        return { ok: false, status: 413 };
+      }
+      partes.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400 };
+  } finally {
+    lector.releaseLock();
+  }
+  try {
+    return { ok: true, body: JSON.parse(Buffer.concat(partes, largo).toString("utf8")) };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
 
 export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return new Response("Cuerpo inválido", { status: 400 });
+  const leido = await leerJsonAcotado(req);
+  if (!leido.ok) {
+    return new Response(leido.status === 413 ? "El archivo adjunto es demasiado grande." : "Cuerpo inválido", {
+      status: leido.status,
+    });
   }
+  const body = leido.body;
   const validado = validarCuerpo(body);
   if (!validado.ok) return new Response("Cuerpo inválido", { status: 400 });
 
@@ -115,7 +153,7 @@ export async function POST(req: Request) {
       return new Response("No se pudo recuperar el historial", { status: 500 });
     }
     const ultimo = validado.messages.at(-1)!;
-    const textoAnonimo = anonimizar(ultimo.content);
+    const textoAnonimo = textoTurnoAnonimo(ultimo.content, validado.adjunto);
     const guardados = previos ?? [];
     const ultimoUsuario = guardados.find((fila) => fila.rol === "user");
     const idPedido = validado.turnoId ?? validado.solicitudId;
@@ -124,6 +162,9 @@ export async function POST(req: Request) {
       return new Response("No hay una respuesta que regenerar", { status: 400 });
     }
     if (reutiliza && ultimoUsuario?.texto_anonimizado !== textoAnonimo) {
+      if (!validado.adjunto && ultimoUsuario?.texto_anonimizado?.startsWith("[Adjunto: ")) {
+        return new Response("Vuelve a adjuntar el archivo para reintentar.", { status: 409 });
+      }
       return new Response("La pregunta no coincide con la guardada", { status: 409 });
     }
     let historial: MensajeValido[] = armarHistorial(guardados, ultimo.content, reutiliza);
@@ -169,7 +210,7 @@ export async function POST(req: Request) {
     }
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
     const entregar = usarServidor() ? responderServidor : responder;
-    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? null : estadoDe(prueba), cabeceras, ndjson, async (respuesta) => {
+    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? null : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
       const base = {
         sesion_id: sesionId,
         rol: "assistant" as const,
@@ -225,15 +266,27 @@ export async function POST(req: Request) {
 
 type GuardarRespuesta = (respuesta: Respuesta) => Promise<Persistencia>;
 
+function textoTurnoAnonimo(consulta: string, adjunto: AdjuntoValido | null): string {
+  const consultaAnon = anonimizar(consulta);
+  if (!adjunto) return consultaAnon;
+  const nombreAnon = anonimizar(adjunto.nombre).replace(/[\r\n\]]+/g, " ").trim() || "archivo";
+  return `[Adjunto: ${nombreAnon}]\n${consultaAnon}`;
+}
+
+function cuerpoMotor(messages: MensajeValido[], prueba: unknown, adjunto: AdjuntoValido | null): string {
+  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto } : { messages, prueba: prueba ?? null });
+}
+
 async function responder(
   messages: MensajeValido[],
   signal: AbortSignal,
   prueba: unknown,
+  adjunto: AdjuntoValido | null,
   cabeceras: Record<string, string>,
   ndjson: boolean,
   guardar: GuardarRespuesta,
 ) {
-  const salida = await ejecutarPython(RESPONDER, JSON.stringify({ messages, prueba: prueba ?? null }), signal);
+  const salida = await ejecutarPython(RESPONDER, cuerpoMotor(messages, prueba, adjunto), signal);
   if (salida.errorArranque) console.error("chat arranque", salida.errorArranque);
   if (signal.aborted) return new Response(null, { status: 499 });
   if (salida.code !== 0 || !salida.stdout.trim()) {
@@ -260,13 +313,14 @@ async function responderServidor(
   messages: MensajeValido[],
   signal: AbortSignal,
   prueba: unknown,
+  adjunto: AdjuntoValido | null,
   cabeceras: Record<string, string>,
   ndjson: boolean,
   guardar: GuardarRespuesta,
 ) {
   let flujo: Awaited<ReturnType<typeof abrirFlujo>>;
   try {
-    flujo = await abrirFlujo(JSON.stringify({ messages, prueba: prueba ?? null }), signal);
+    flujo = await abrirFlujo(cuerpoMotor(messages, prueba, adjunto), signal);
   } catch {
     if (signal.aborted) return new Response(null, { status: 499, headers: cabeceras });
     console.error("chat servidor");

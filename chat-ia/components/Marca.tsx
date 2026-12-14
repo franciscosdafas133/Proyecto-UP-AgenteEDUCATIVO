@@ -37,13 +37,18 @@ export function NombreEduka({ className = "", tono = "auto" }: { className?: str
 }
 
 // Logo horizontal completo de la Universidad del Pacífico (escudo + nombre), sin fondo.
-// La versión blanca se usa en modo oscuro para que el navy no se pierda sobre el fondo.
-export function LogoUpHorizontal({ className = "" }: { className?: string }) {
-  const comun = { width: 470, height: 156, unoptimized: true, alt: "Universidad del Pacífico" } as const;
+// `tono` elige la tinta: "auto" sigue el modo claro/oscuro de la página; "claro" es para
+// fondos navy fijos (como la bienvenida del chat) y "navy" para fondos claros fijos.
+export function LogoUpHorizontal({ className = "", tono = "auto" }: { className?: string; tono?: "auto" | "claro" | "navy" }) {
+  const comun = { width: 470, height: 156, unoptimized: true } as const;
+  if (tono !== "auto") {
+    const src = tono === "claro" ? "/logo-up-horizontal-claro.png" : "/logo-up-horizontal.png";
+    return <Image {...comun} alt="Universidad del Pacífico" src={src} className={`w-auto object-contain ${className}`} />;
+  }
   return (
     <>
-      <Image {...comun} src="/logo-up-horizontal.png" className={`w-auto object-contain dark:hidden ${className}`} />
-      <Image {...comun} src="/logo-up-horizontal-claro.png" className={`hidden w-auto object-contain dark:block ${className}`} />
+      <Image {...comun} alt="Universidad del Pacífico" src="/logo-up-horizontal.png" className={`w-auto object-contain dark:hidden ${className}`} />
+      <Image {...comun} alt="Universidad del Pacífico" src="/logo-up-horizontal-claro.png" className={`hidden w-auto object-contain dark:block ${className}`} />
     </>
   );
 }

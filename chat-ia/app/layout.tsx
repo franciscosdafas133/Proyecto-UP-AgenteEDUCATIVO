@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -27,6 +27,12 @@ const body = localFont({
 export const metadata: Metadata = {
   title: "EDÜKA",
   description: "Tu copiloto universitario. Tutor de Nivelación en Lenguaje de la Universidad del Pacífico.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
