@@ -11,6 +11,7 @@ const casos: Array<[string, string]> = [
   ["documento 12 345 678", "[dni]"],
   ["mi código es 000123456", "mi código es [codigo]"],
   ["alumno 000654321", "alumno [codigo]"],
+  ["tarea_000123456.pdf", "tarea_[codigo].pdf"],
   ["correo ana@up.edu.pe", "correo [correo]"],
   ["escribe a a.b+c@alum.up.edu.pe", "escribe a [correo]"],
   ["celular 987654321", "[telefono]"],
