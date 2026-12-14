@@ -8,6 +8,14 @@ describe("esImagen", () => {
     expect(esImagen({ type: "image/jpeg", name: "foto" })).toBe(true);
   });
 
+  it("acepta fotos HEIC del iPhone/Mac y WebP", () => {
+    expect(esImagen({ type: "image/heic", name: "IMG_0001.HEIC" })).toBe(true);
+    expect(esImagen({ type: "", name: "foto.heif" })).toBe(true);
+    expect(esImagen({ type: "image/webp", name: "a.webp" })).toBe(true);
+    expect(TIPOS_FOTO).toContain(".heic");
+    expect(TIPOS_FOTO).toContain("image/heic");
+  });
+
   it("rechaza otros formatos", () => {
     expect(esImagen({ type: "image/gif", name: "a.gif" })).toBe(false);
     expect(esImagen({ type: "application/pdf", name: "a.pdf" })).toBe(false);
