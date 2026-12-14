@@ -4,7 +4,7 @@
 - Ciclo de cada pregunta y reacción según la calidad de la respuesta:
   Graesser, Person y Magliano (1995), pp. 499, 504-510.
 - Escalera de ayuda, verbal antes que directa: Wood, Bruner y Ross (1976), pp. 92, 98.
-- Los niveles 3 y 4 exigen un intento previo (abuso de pistas: Aleven et al., 2006).
+- «Pedir ayuda» abre todos los niveles en orden; un segundo «no sé» salta al nivel 3.
 
 Nada vive en memoria global: entra (banco, estado, acción) y sale (estado, vista, evento).
 El banco trae la clave; la vista nunca la trae completa antes del nivel 4.
@@ -37,7 +37,9 @@ FELICIDADES = "¡Felicidades, terminaste este ejercicio!"
 _hilos = ThreadPoolExecutor(max_workers=8)
 
 NO_SE = re.compile(
-    r"^\s*(no\s*s[eé]|ni\s+idea|no\s+tengo\s+idea|no\s+lo\s+s[eé]|no\s+entiendo|no\s+entend[ií]|\?+|nose)\s*[.!?]*\s*$",
+    r"^\s*(no\s*s[eé](\s+nada)?|ni\s+(la\s+)?(m[aá]s\s+)?(remota|menor|m[ií]nima\s+)?\s*idea|"
+    r"no\s+tengo\s+(ni\s+)?(la\s+)?(m[aá]s\s+)?(remota|menor|m[ií]nima)?\s*idea|"
+    r"no\s+lo\s+s[eé]|no\s+(lo\s+)?entiendo(\s+nada)?|no\s+entend[ií](\s+nada)?|\?+|nose)\s*[.!?]*\s*$",
     re.I,
 )
 
@@ -644,7 +646,7 @@ def _texto_ayuda(nivel: int, item: dict) -> str:
     return f"{nombre}. Léela abajo y explícamela con una analogía o un ejemplo de tu vida diaria, con tus palabras."
 
 
-def _subir(estado: dict, msgs: list[dict], item: dict) -> str:
+def _subir(estado: dict, msgs: list[dict], item: dict, minimo: int = 0) -> str:
     """Sube un escalón. Devuelve la rama del evento."""
     if estado["fase"] == "cierre":
         msgs.append({"tipo": "info", "texto": "En el cierre no hay ayuda: escribe lo que recuerdes, aunque sea incompleto."})
@@ -654,10 +656,9 @@ def _subir(estado: dict, msgs: list[dict], item: dict) -> str:
         msgs.append({"tipo": "info", "texto": "Ya tienes la respuesta arriba: explícala con una analogía o un ejemplo tuyo. "
                      "Si prefieres, salta este ejercicio y lo repasas después."})
         return "ultimo_recurso"
-    nivel = siguientes[0]
-    if nivel >= 3 and not estado["intento"]:
-        msgs.append({"tipo": "aviso", "texto": "Antes de seguir, escribe un intento, aunque no estés seguro: así razonas tú."})
-        return "ayuda_bloqueada"
+    # «Pedir ayuda» siempre abre el escalón siguiente, también el 3 y el 4 (pedido del responsable, 2026-12-14).
+    # Un «no sé» repetido salta directo al nivel 3 (minimo=3).
+    nivel = max(siguientes[0], minimo) if minimo in _niveles(estado) and minimo > estado["nivel"] else siguientes[0]
     estado["nivel"] = nivel
     estado["elegida"] = None
     if nivel == 4:
@@ -853,7 +854,7 @@ def _respuestas(estado: dict, texto: str) -> str:
 
 def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
     cierre = estado["fase"] == "cierre"
-    # Copiar el material no cuenta como intento: no abre los niveles 3 y 4.
+    # Copiar el material no cuenta como intento.
     if rama not in ("vacia", "no_se", "copia"):
         estado["intento"] = True
     if rama == "vacia":
@@ -908,9 +909,13 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
         elif estado["nose"] == 1 and item["reformulacion"]:
             estado["alt"] = True
             msgs.append({"tipo": "info", "texto": "Te lo pregunto de otra forma."})
-        else:
+        elif estado["nose"] == 1:
             msgs.append({"tipo": "info", "texto": "No pasa nada. Vamos con una ayuda."})
             _subir(estado, msgs, item)
+        else:
+            # Flujo fijo: primer «no sé» = otra forma de preguntar; el siguiente = ayuda 3 de frente.
+            msgs.append({"tipo": "info", "texto": "No pasa nada. Vamos con una ayuda."})
+            _subir(estado, msgs, item, minimo=3)
         return None, None
 
     logradas = sum(partes)

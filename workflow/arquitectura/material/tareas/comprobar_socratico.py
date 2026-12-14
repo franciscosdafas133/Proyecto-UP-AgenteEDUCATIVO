@@ -299,7 +299,7 @@ def main() -> None:
     assert e["clasificador"] == "palabras" and e["rama"] == "completa"
 
     # Escalera (TASK-61): dos mini explicaciones, completar la frase y la respuesta con analogía.
-    # Los niveles 3 y 4 se bloquean sin intento. Ya no hay opciones ni material completo.
+    # «Pedir ayuda» abre los niveles 3 y 4 sin exigir un intento. Ya no hay opciones ni material completo.
     con_mini = json.loads(json.dumps(b))
     principal = con_mini["casos"][0]["principal"]
     principal["mini"] = ["El sujeto es quien concuerda con el verbo.", "Mira qué palabra cambia si el verbo pasa a singular."]
@@ -309,11 +309,19 @@ def main() -> None:
     assert principal["mini"][0] in v["mensajes"][0]["texto"]
     est, v, e = s.paso(con_mini, est, "ayuda")
     assert v["nivel"] == 2 and v["ayuda"]["texto"] == principal["mini"][1] and "opcion" not in v["acciones"]
-    est, v, e = s.paso(con_mini, est, "ayuda")
-    assert e["rama"] == "ayuda_bloqueada" and v["nivel"] == 2
     _, _, e = s.paso(con_mini, est, "opcion", opcion=1)
     assert e["rama"] == "opcion_fuera"
-    est, v, e = s.paso(con_mini, est, "responder", "no estoy seguro, quizás algo", generar_json=falso([False, False]))
+    # Flujo fijo del «no sé» en el nivel 2: otra forma de preguntar y luego la ayuda 3 de frente.
+    est_ns, v, e = s.paso(con_mini, est, "no_se")
+    assert e["rama"] == "no_se" and v["nivel"] == 2 and v["alt"]
+    est_ns, v, e = s.paso(con_mini, est_ns, "responder", "no tengo la más remota idea")
+    assert e["rama"] == "no_se" and v["nivel"] == 3 and v["ayuda"]["tipo"] == "hueco"
+    est_ns, v, e = s.paso(con_mini, est_ns, "ayuda")
+    assert v["nivel"] == 4 and v["ayuda"]["tipo"] == "respuesta"
+    # Desde el inicio, dos «no sé» también llevan directo a la ayuda 3.
+    est_ns, v, _ = s.paso(con_mini, s.nuevo_estado(), "no_se")
+    est_ns, v, _ = s.paso(con_mini, est_ns, "no_se")
+    assert v["nivel"] == 3
     est, v, e = s.paso(con_mini, est, "ayuda")
     assert v["nivel"] == 3 and v["ayuda"] == {"nivel": 3, "tipo": "hueco", "texto": principal["hueco"]}
     est, v, e = s.paso(con_mini, est, "ayuda")
