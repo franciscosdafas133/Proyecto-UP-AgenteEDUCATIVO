@@ -1,12 +1,17 @@
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message } from "@/lib/types";
 import { textoParaAlumno } from "@/lib/visible";
 import { AvatarEduka } from "./Marca";
 import { CheckIcon, CopyIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
+
+export type EstadoValoracion =
+  | { tipo: "guardando" }
+  | { tipo: "guardada"; texto: string }
+  | { tipo: "error"; texto: string };
 
 interface Props {
   message: Message;
@@ -16,10 +21,12 @@ interface Props {
   // Turno guardado de la pregunta: la valoración va a ese turno. Sin él no hay 👍/👎.
   turnoValorable?: string;
   onValorar?: (msgId: string, turnoId: string, valor: 1 | -1 | null) => void;
+  estadoValoracion?: EstadoValoracion;
 }
 
-function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorable, onValorar }: Props) {
+function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorable, onValorar, estadoValoracion }: Props) {
   const [estadoCopia, setEstadoCopia] = useState<"pendiente" | "copiado" | "error" | null>(null);
+  const preguntaValoracionId = useId();
   const isUser = message.role === "user";
   const visible = isUser ? message.content : textoParaAlumno(message.content, streaming);
 
@@ -70,30 +77,59 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
 
         {!streaming && message.content && !message.interrumpido && (
           // Siempre visibles: ocultos hasta pasar el mouse, el alumno no encontraba 👍/👎 (prueba con la docente).
-          <div data-acciones-respuesta className="mt-2 flex gap-1 text-zinc-500">
-            <button onClick={copy} title="Copiar" aria-label="Copiar respuesta"
-              className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
-              {estadoCopia === "copiado" ? <CheckIcon /> : <CopyIcon />}
-            </button>
-            {onValorar && turnoValorable && ([
-              [1, "Me sirvió", ThumbUpIcon],
-              [-1, "No me sirvió", ThumbDownIcon],
-            ] as const).map(([valor, etiqueta, Icono]) => {
-              const elegido = message.valoracion === valor;
+          <div data-acciones-respuesta className="pluma-respuesta-acciones">
+            {onValorar && turnoValorable && (() => {
+              const guardando = estadoValoracion?.tipo === "guardando";
               return (
-                <button key={valor} onClick={() => onValorar(message.id, turnoValorable, elegido ? null : valor)} title={etiqueta}
-                  aria-label={etiqueta} aria-pressed={elegido}
-                  className={`rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800 ${elegido ? "text-[#0061ff] dark:text-[#67e7ff]" : ""}`}>
-                  <Icono />
-                </button>
+                <div className="pluma-valoracion" role="group" aria-labelledby={preguntaValoracionId}>
+                  <span id={preguntaValoracionId} className="pluma-valoracion-pregunta">¿Te sirvió?</span>
+                  <div className="pluma-valoracion-botones">
+                    {([
+                      [1, "Sí, me sirvió", "Sí", ThumbUpIcon],
+                      [-1, "No me sirvió", "No", ThumbDownIcon],
+                    ] as const).map(([valor, etiqueta, texto, Icono]) => {
+                      const elegido = message.valoracion === valor;
+                      return (
+                        <button
+                          key={valor}
+                          type="button"
+                          onClick={() => { if (!guardando) onValorar(message.id, turnoValorable, elegido ? null : valor); }}
+                          title={etiqueta}
+                          aria-label={etiqueta}
+                          aria-pressed={elegido}
+                          aria-disabled={guardando}
+                          className={`pluma-valoracion-btn${elegido ? " is-active" : ""}${elegido && valor === -1 ? " is-negative" : ""}`}
+                        >
+                          <Icono className="h-4 w-4 shrink-0" />
+                          <span>{texto}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {estadoValoracion && estadoValoracion.tipo !== "guardando" && (
+                    // El anuncio para lectores de pantalla vive en Chat.tsx (evita doble lectura).
+                    <span
+                      data-estado-valoracion={estadoValoracion.tipo}
+                      className={`pluma-valoracion-estado${estadoValoracion.tipo === "error" ? " is-error" : ""}`}
+                    >
+                      {estadoValoracion.texto}
+                    </span>
+                  )}
+                </div>
               );
-            })}
-            {isLast && onRegenerate && (
-              <button onClick={onRegenerate} title="Regenerar respuesta" aria-label="Regenerar respuesta"
-                className="rounded-md p-1.5 hover:bg-zinc-100 focus-visible:opacity-100 dark:hover:bg-zinc-800">
-                <RefreshIcon />
+            })()}
+            <div className="pluma-respuesta-utilidades">
+              <button type="button" onClick={copy} title="Copiar" aria-label="Copiar respuesta"
+                className="pluma-accion-icon">
+                {estadoCopia === "copiado" ? <CheckIcon /> : <CopyIcon />}
               </button>
-            )}
+              {isLast && onRegenerate && (
+                <button type="button" onClick={onRegenerate} title="Regenerar respuesta" aria-label="Regenerar respuesta"
+                  className="pluma-accion-icon">
+                  <RefreshIcon />
+                </button>
+              )}
+            </div>
           </div>
         )}
         <p role="status" className={estadoCopia === "error" ? "mt-1 text-sm text-red-700 dark:text-red-300" : "sr-only"}>

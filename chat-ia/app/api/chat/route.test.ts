@@ -45,6 +45,9 @@ function cadena(alLeer: unknown, alEsperar: unknown = { data: [], error: null })
         }),
       });
     },
+    update: () => ({
+      eq: async () => ({ error: null }),
+    }),
     then: (ok: (valor: unknown) => unknown, mal?: (error: unknown) => unknown) =>
       Promise.resolve(alEsperar).then(ok, mal),
   };
@@ -91,7 +94,7 @@ function flujoDe(fin: Record<string, unknown>, mostrado = "") {
 }
 
 function memoriaTurnos() {
-  const turnos: { id?: string; rol: string; texto_anonimizado?: string; pregunta_id?: string }[] = [];
+  const turnos: { id?: string; rol: string; texto_anonimizado?: string; pregunta_id?: string; valoracion?: number | null }[] = [];
   const supabase = {
     auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
     from: (tabla: string) => {
@@ -109,10 +112,17 @@ function memoriaTurnos() {
               }),
             }),
           }),
-          insert: async (fila: { id?: string; rol: string; texto_anonimizado?: string; pregunta_id?: string }) => {
+          insert: async (fila: { id?: string; rol: string; texto_anonimizado?: string; pregunta_id?: string; valoracion?: number | null }) => {
             turnos.unshift({ ...fila });
             return { error: null };
           },
+          update: (cambios: { valoracion?: number | null }) => ({
+            eq: async (_col: string, id: string) => {
+              const fila = turnos.find((t) => t.id === id);
+              if (fila && "valoracion" in cambios) fila.valoracion = cambios.valoracion;
+              return { error: null };
+            },
+          }),
         };
       }
       return cadena({ data: null, error: null });
@@ -478,5 +488,47 @@ describe("POST /api/chat", () => {
     expect(fin).toEqual({ tipo: "fin", estado: "ok", persistencia: "guardada" });
     expect(crudo).toContain("No pude guardar el avance de la prueba.");
     expect(crudo).not.toContain("No se pudo guardar la respuesta en el historial.");
+  });
+
+  it("al regenerar limpia la valoración previa del turno del alumno", async () => {
+    const { supabase, turnos } = memoriaTurnos();
+    const preguntaId = "11111111-1111-4111-8111-111111111111";
+    const sesion = "22222222-2222-4222-8222-222222222222";
+    turnos.unshift({ id: preguntaId, rol: "user", texto_anonimizado: "¿Qué es un verbo?", valoracion: -1 });
+    turnos.unshift({ id: "resp-1", rol: "assistant", texto_anonimizado: "Respuesta inicial", pregunta_id: preguntaId });
+    createClient.mockResolvedValue(supabase);
+    ejecutarPython.mockResolvedValue({
+      code: 0,
+      stdout: JSON.stringify({ texto: "Respuesta regenerada" }),
+      stderr: "",
+    });
+
+    const { fin } = await finDe(await postChat({
+      messages: [{ role: "user", content: "¿Qué es un verbo?" }],
+      sesionId: sesion,
+      turnoId: preguntaId,
+      regenerar: true,
+    }));
+    expect(fin).toEqual({ tipo: "fin", estado: "ok", persistencia: "guardada" });
+    expect(turnos.find((t) => t.id === preguntaId)?.valoracion).toBeNull();
+  });
+
+  it("si falla la regeneración conserva la valoración previa del turno del alumno", async () => {
+    const { supabase, turnos } = memoriaTurnos();
+    const preguntaId = "11111111-1111-4111-8111-111111111111";
+    const sesion = "22222222-2222-4222-8222-222222222222";
+    turnos.unshift({ id: preguntaId, rol: "user", texto_anonimizado: "¿Qué es un verbo?", valoracion: -1 });
+    turnos.unshift({ id: "resp-1", rol: "assistant", texto_anonimizado: "Respuesta inicial", pregunta_id: preguntaId });
+    createClient.mockResolvedValue(supabase);
+    ejecutarPython.mockResolvedValue({ code: 1, stdout: "", stderr: "fallo" });
+
+    const res = await postChat({
+      messages: [{ role: "user", content: "¿Qué es un verbo?" }],
+      sesionId: sesion,
+      turnoId: preguntaId,
+      regenerar: true,
+    });
+    expect(res.status).toBe(500);
+    expect(turnos.find((t) => t.id === preguntaId)?.valoracion).toBe(-1);
   });
 });

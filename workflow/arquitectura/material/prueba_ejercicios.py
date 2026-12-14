@@ -3,6 +3,7 @@
 import json
 import unittest
 
+import auditar_banco_quiz as auditor
 import ejercicios as e
 import foto
 import quiz_practico as quiz
@@ -340,6 +341,219 @@ class EjerciciosTest(unittest.TestCase):
         self.assertEqual(primera[0]["fraccion"], 1)
         self.assertNotIn("pendiente", primera[0])
         self.assertEqual(primera[1]["pendiente"], "redaccion")
+
+    def test_expandir_alternativas_separa_barras_y_preserva_sintaxis(self):
+        self.assertEqual(e.expandir_alternativas("altísimo / sumamente alto"), ["altísimo", "sumamente alto"])
+        self.assertEqual(
+            e.expandir_alternativas("conque/así que/de modo que/por lo que"),
+            ["conque", "así que", "de modo que", "por lo que"],
+        )
+        self.assertEqual(
+            e.expandir_alternativas("en consecuencia/por (lo) tanto/por ende"),
+            ["en consecuencia", "por lo tanto", "por tanto", "por ende"],
+        )
+        self.assertEqual(e.expandir_alternativas("hubiera/hubiese curado"), ["hubiera curado", "hubiese curado"])
+        self.assertEqual(e.expandir_alternativas("el cual/que produjo"), ["el cual produjo", "que produjo"])
+        self.assertEqual(e.expandir_alternativas("y/, pero se paró"), ["y se paró", ", pero se paró"])
+        self.assertEqual(e.expandir_alternativas("que es/al ser"), ["que es", "al ser"])
+        # Cortes sintácticos, fracciones y notación cruda no se parten.
+        self.assertEqual(e.expandir_alternativas("Ella S/P era generosa."), ["Ella S/P era generosa."])
+        self.assertEqual(e.expandir_alternativas("ST/P Hace trabajos."), ["ST/P Hace trabajos."])
+        self.assertEqual(e.expandir_alternativas("Ha llegado P/S el verano."), ["Ha llegado P/S el verano."])
+        self.assertEqual(e.expandir_alternativas("[un/yo] rí|o [h] || [él] rio [d]"),
+                         ["[un/yo] rí|o [h] || [él] rio [d]"])
+
+    def test_comparar_acepta_alternativas_en_barra_y_tolera_tildes(self):
+        item = e.preparar({
+            "formato": "conjunciones",
+            "enunciado": "Complete con la conjunción pertinente.",
+            "texto": "Invirtió mucho, ___ resultó un éxito.",
+            "campos": [{"etiqueta": "Espacio 1"}],
+            "soluciones": [{"0": "conque/así que/por (lo) tanto"}],
+        }, "nexos")
+        self.assertEqual(e.comparar(item, {"0": "así que"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"0": "por tanto"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"0": "por lo tanto"})["fraccion"], 1)
+        sin_tilde = e.comparar(item, {"0": "asi que"})
+        self.assertEqual(sin_tilde["fraccion"], 0.75)
+        self.assertEqual(sin_tilde["faltas"], [{"escrita": "asi", "correcta": "así"}])
+
+    def test_pronombres_admite_formato_marcar(self):
+        item = e.preparar({
+            "formato": "marcar",
+            "enunciado": "Marque el pronombre relativo «que» en la oración.",
+            "texto": "Supongo que tienes razón: las observaciones que nos compartiste son pertinentes.",
+            "soluciones": [{"6": "x"}],
+        }, "pronombres")
+        self.assertIsNotNone(item)
+        self.assertEqual(e.comparar(item, {"6": "x"})["fraccion"], 1)
+        self.assertEqual(e.comparar(item, {"1": "x"})["fraccion"], 0)
+
+    def test_auditor_detecta_defectos_y_aprueba_item_limpio(self):
+        limpio = e.preparar({
+            "formato": "texto",
+            "enunciado": "Reconozca los artículos presentes en la oración.",
+            "texto": "El perro corrió hacia la plaza.",
+            "campos": [{"etiqueta": "Artículos encontrados (sepáralos con comas)"}],
+            "soluciones": [{"0": "El, la"}],
+        }, "articulo")
+        self.assertEqual(auditor.auditar_item(limpio, "articulo"), [])
+
+        con_sp = e.preparar({
+            "formato": "texto",
+            "enunciado": "Señale el límite sujeto-predicado.",
+            "texto": "Ella era generosa.",
+            "campos": [{"etiqueta": "Análisis"}],
+            "soluciones": [{"0": "Ella S/P era generosa."}],
+        }, "oracion")
+        self.assertEqual(auditor.auditar_item(con_sp, "oracion"), [])
+
+        roto = {
+            "formato": "texto",
+            "enunciado": "Subraye las circunstancias resaltadas de la siguiente tabla y sopa de letras.",
+            "texto": "Ayer Lucía entregó el trabajo.",
+            "campos": [{"id": "0", "etiqueta": "Identificación", "opciones": []},
+                       {"id": "1", "etiqueta": "Identificación", "opciones": []}],
+            "soluciones": [{"0": "altísimo / sumamente alto", "1": "[h]"}],
+        }
+        reglas = {h["regla"] for h in auditor.auditar_item(roto, "circunstancial")}
+        self.assertEqual(reglas, {
+            "etiquetas_repetidas",
+            "etiqueta_generica",
+            "referencia_visual_rota",
+            "marcar_en_texto",
+            "alternativas_en_barra",
+            "notacion_cruda",
+        })
+
+    def test_lista_colapsada_da_credito_parcial_tildes_sin_orden_espacios_y_sobrantes(self):
+        item = e.preparar({
+            "formato": "texto",
+            "enunciado": "Identifique los sustantivos presentes en la oración.",
+            "texto": "La tripulación del transbordador vio una estrella brillante.",
+            "campos": [{"etiqueta": "Sustantivos encontrados (sepáralos con comas)"}],
+            "soluciones": [{"0": "tripulación, transbordador, estrella"}],
+            "fuente": "3, ejercicio II.1",
+        }, "sustantivo")
+        self.assertEqual(e.publico(item)["fuente"], "3, ejercicio II.1")
+
+        # Parcial (2 de 3): 2/3 de puntaje y no dispara revisión con modelo (no hay sobrantes).
+        parcial = e.comparar(item, {"0": "tripulación, transbordador"})
+        self.assertAlmostEqual(parcial["fraccion"], 2 / 3)
+        self.assertEqual(parcial["mal"], ["0"])
+        self.assertEqual(parcial["revisar"], [])
+
+        # Otro orden + tilde omitida: descuento estándar de tilde (0.75) y sin marcar campo mal.
+        sin_tilde = e.comparar(item, {"0": "estrella, tripulacion, transbordador"})
+        self.assertAlmostEqual(sin_tilde["fraccion"], 0.75)
+        self.assertEqual(sin_tilde["mal"], [])
+        self.assertEqual(sin_tilde["faltas"], [{"escrita": "tripulacion", "correcta": "tripulación"}])
+
+        # Separado solo por espacios o mezcla de espacios + «y» cuando todas las esperadas son de una palabra.
+        espacios = e.comparar(item, {"0": "tripulación transbordador estrella"})
+        self.assertEqual(espacios["fraccion"], 1.0)
+        self.assertEqual(espacios["mal"], [])
+        mixto = e.comparar(item, {"0": "tripulación transbordador y estrella"})
+        self.assertEqual(mixto["fraccion"], 1.0)
+        self.assertEqual(mixto["mal"], [])
+
+        # Una palabra de más: descuenta el sobrante en lugar de dar 0.
+        sobrante = e.comparar(item, {"0": "tripulación, transbordador, estrella, coche"})
+        self.assertAlmostEqual(sobrante["fraccion"], 2 / 3)
+        self.assertEqual(sobrante["mal"], ["0"])
+        self.assertEqual(sobrante["revisar"], ["0"])
+
+    def test_revisar_pendientes_conserva_credito_parcial_de_lista(self):
+        item = e.preparar({
+            "formato": "texto",
+            "enunciado": "Identifique los sustantivos y un sinónimo de perro.",
+            "texto": "La tripulación del transbordador vio una estrella y un perro.",
+            "campos": [
+                {"etiqueta": "Sustantivos encontrados (sepáralos con comas)"},
+                {"etiqueta": "Sinónimo"},
+            ],
+            "soluciones": [{"0": "tripulación, transbordador, estrella", "1": "perro"}],
+        }, "sustantivo")
+        secciones = [{"titulo": "Sustantivo", "puntos": 2, "items": [item]}]
+        respuestas = {item["id"]: {"0": "tripulación, transbordador", "1": "can"}}
+        def aceptar_can(sistema, pedido):
+            casos = json.loads(pedido)["casos"]
+            return json.dumps({"casos": [{"id": c["id"], "correcta": True, "motivo": "Sinónimo válido."} for c in casos]})
+        resultados = quiz.corregir(secciones, respuestas, aceptar_can, lambda: {})
+        fila = resultados[0]
+        self.assertAlmostEqual(fila["fraccion"], (2 / 3 + 1.0) / 2)
+        self.assertNotIn("aportes", fila)
+        self.assertNotIn("extras", fila)
+
+    def test_expandir_alternativas_no_corrompe_nexos_palabra_y_frase(self):
+        self.assertEqual(e.expandir_alternativas("pero/sin embargo"), ["pero", "sin embargo"])
+        self.assertEqual(e.expandir_alternativas("pues/ya que"), ["pues", "ya que"])
+        self.assertEqual(e.expandir_alternativas("conque/así que"), ["conque", "así que"])
+        self.assertEqual(e.expandir_alternativas("aunque/a pesar de que"), ["aunque", "a pesar de que"])
+        self.assertEqual(e.expandir_alternativas("sino/sino que"), ["sino", "sino que"])
+        self.assertEqual(e.expandir_alternativas("mientras/mientras que"), ["mientras", "mientras que"])
+        self.assertEqual(e.expandir_alternativas("como/como si"), ["como", "como si"])
+        self.assertEqual(e.expandir_alternativas("lo/le dije"), ["lo dije", "le dije"])
+        self.assertEqual(e.expandir_alternativas("el/la casa"), ["el casa", "la casa"])
+        self.assertEqual(e.expandir_alternativas("hubiera/hubiese curado"), ["hubiera curado", "hubiese curado"])
+        self.assertEqual(e.expandir_alternativas("hubiéramos/hubiésemos sido"), ["hubiéramos sido", "hubiésemos sido"])
+        self.assertEqual(e.expandir_alternativas("y/, pero se paró"), ["y se paró", ", pero se paró"])
+        self.assertEqual(e.expandir_alternativas("el cual/que produjo"), ["el cual produjo", "que produjo"])
+        self.assertEqual(e.expandir_alternativas("y/o"), ["y/o"])
+        self.assertEqual(e.expandir_alternativas("S/. 20"), ["S/. 20"])
+        self.assertEqual(e.expandir_alternativas("c/u"), ["c/u"])
+        self.assertEqual(e.expandir_alternativas("a/c"), ["a/c"])
+
+    def test_oracion_completa_con_y_no_se_califica_como_lista(self):
+        item = e.preparar({
+            "formato": "texto",
+            "enunciado": "Coloque las tildes que falten en la oración.",
+            "texto": "Se tolerante y ganaras amigos.",
+            "campos": [{"etiqueta": "Texto con tildes"}],
+            "soluciones": [{"0": "Sé tolerante y ganarás amigos."}],
+        }, "acentuacion")
+        mitad = e.comparar(item, {"0": "Sé tolerante."})
+        self.assertEqual(mitad["fraccion"], 0.0)
+        self.assertEqual(mitad["mal"], ["0"])
+        self.assertEqual(mitad["revisar"], ["0"])
+
+        invertida = e.comparar(item, {"0": "ganarás amigos y Sé tolerante"})
+        self.assertEqual(invertida["fraccion"], 0.0)
+        self.assertEqual(invertida["mal"], ["0"])
+
+        sin_tilde = e.comparar(item, {"0": "Sé tolerante y ganaras amigos."})
+        self.assertEqual(sin_tilde["fraccion"], 0.0)
+        self.assertEqual(sin_tilde["mal"], ["0"])
+
+        # Una oración completa con comas tampoco puede reordenar sus cláusulas.
+        con_comas = e.preparar({
+            "formato": "texto",
+            "enunciado": "Coloque las tildes que falten en la oración.",
+            "texto": "El, que sabia mas, callo.",
+            "campos": [{"etiqueta": "Texto con tildes"}],
+            "soluciones": [{"0": "Él, que sabía más, calló."}],
+        }, "acentuacion")
+        self.assertEqual(e.comparar(con_comas, {"0": "calló, Él, que sabía más"})["fraccion"], 0.0)
+
+        # El auditor protege las mismas abreviaturas con «/» que expandir_alternativas.
+        con_abrev = e.preparar({
+            "formato": "texto",
+            "enunciado": "Escriba el costo indicado.",
+            "texto": "Cuesta S/. 20 c/u y/o se paga a/c.",
+            "campos": [{"etiqueta": "Respuesta del ejercicio"}],
+            "soluciones": [{"0": "S/. 20 c/u y/o a/c"}],
+        }, "letras")
+        self.assertEqual(auditor.auditar_item(con_abrev, "letras"), [])
+
+    def test_auditor_no_da_falso_positivo_en_acento_grafico_ni_figura_literaria(self):
+        item = e.preparar({
+            "formato": "texto",
+            "enunciado": "Explique el uso del acento gráfico, la figura literaria y la imagen que proyecta el autor.",
+            "texto": "El ágil relámpago iluminó la noche.",
+            "campos": [{"etiqueta": "Explicación"}],
+            "soluciones": [{"0": "Esdrújula con acento gráfico."}],
+        }, "acentuacion")
+        self.assertEqual(auditor.auditar_item(item, "acentuacion"), [])
 
 
 if __name__ == "__main__":

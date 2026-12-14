@@ -1,6 +1,7 @@
 """Composición y corrección de evaluaciones con el banco privado."""
 
 from pathlib import Path
+from typing import NamedTuple
 import json
 import os
 import random
@@ -179,13 +180,22 @@ def corregir_redaccion(item, texto, fuentes, generar):
             "explicacion": "\n\n".join(notas)}
 
 
+class _Pendiente(NamedTuple):
+    fila: dict
+    item: dict
+    respuesta: dict
+    campos: list[str]
+    aportes: dict[str, float] | None
+    extras: int
+
+
 def corregir(secciones, respuestas, generar, corpus, finalizados=None):
     hechos = {}
     for previo in finalizados or []:
         if isinstance(previo, dict) and previo.get("id") and not previo.get("pendiente"):
             hechos[previo["id"]] = previo
     resultados = []
-    pendientes = []
+    pendientes: list[_Pendiente] = []
     for seccion in secciones:
         valor = seccion["puntos"] / len(seccion["items"])
         for item in seccion["items"]:
@@ -212,14 +222,16 @@ def corregir(secciones, respuestas, generar, corpus, finalizados=None):
             fila = {"id": item["id"], "tema": item["tema"], "formato": item["formato"],
                     "puntos": valor * resultado["fraccion"], "maximo": valor,
                     "tipoError": e.tipo_error(item["tema"]), **resultado}
+            aportes = fila.pop("aportes", None)
+            extras = fila.pop("extras", 0)
             if fila.pop("revisar", None):
-                pendientes.append((fila, item, respuesta, resultado["revisar"]))
+                pendientes.append(_Pendiente(fila, item, respuesta, resultado["revisar"], aportes, extras))
             resultados.append(fila)
     revisar_pendientes(pendientes, generar, corpus)
     return resultados
 
 
-def revisar_pendientes(pendientes, generar, corpus) -> None:
+def revisar_pendientes(pendientes: list[_Pendiente], generar, corpus) -> None:
     """Respuestas escritas que no coinciden con la clave: una sola consulta al modelo por entrega.
 
     Solo llegan aquí las que podrían tener otra forma válida (ejercicios.por_revisar). Si el modelo
@@ -228,14 +240,14 @@ def revisar_pendientes(pendientes, generar, corpus) -> None:
     if not pendientes:
         return
     casos = []
-    for fila, item, respuesta, campos in pendientes:
-        etiquetas = {c["id"]: c["etiqueta"] for c in e.campos(item)}
-        for campo in campos:
-            casos.append({"id": f"{item['id']}:{campo}", "consigna": item["enunciado"], "texto": item["texto"],
-                          "campo": etiquetas.get(campo, campo), "referencia": fila["clave"][campo],
-                          "respuesta": str(respuesta.get(campo, "")).strip()})
-    temas = list(dict.fromkeys(item["tema"] for _, item, _, _ in pendientes))
-    fuentes = [p for tema in temas for p in socratico.pasajes_tema(
+    for p in pendientes:
+        etiquetas = {c["id"]: c["etiqueta"] for c in e.campos(p.item)}
+        for campo in p.campos:
+            casos.append({"id": f"{p.item['id']}:{campo}", "consigna": p.item["enunciado"], "texto": p.item["texto"],
+                          "campo": etiquetas.get(campo, campo), "referencia": p.fila["clave"][campo],
+                          "respuesta": str(p.respuesta.get(campo, "")).strip()})
+    temas = list(dict.fromkeys(p.item["tema"] for p in pendientes))
+    fuentes = [f for tema in temas for f in socratico.pasajes_tema(
         corpus(), e.TEMAS[tema]["desde"], e.TEMAS[tema]["hasta"], 9000 // len(temas))]
     try:
         aceptadas = e.revisar_abiertas(casos, fuentes, generar)
@@ -243,22 +255,26 @@ def revisar_pendientes(pendientes, generar, corpus) -> None:
         if isinstance(exc, (KeyboardInterrupt, GeneratorExit)):
             raise
         sys.stderr.write(f"quiz: revisión de respuestas abiertas falló ({type(exc).__name__})\n")
-        for fila, *_resto in pendientes:
-            fila["pendiente"] = "alternativas"
+        for p in pendientes:
+            p.fila["pendiente"] = "alternativas"
         return
-    for fila, item, respuesta, campos in pendientes:
+    for p in pendientes:
         notas = []
-        for campo in campos:
-            caso = aceptadas.get(f"{item['id']}:{campo}")
+        mapa_aportes = dict(p.aportes) if isinstance(p.aportes, dict) else {
+            k: 0.0 if k in p.fila["mal"] else 1.0 for k in p.fila["clave"]
+        }
+        for campo in p.campos:
+            caso = aceptadas.get(f"{p.item['id']}:{campo}")
             if not caso:
                 continue
-            fila["mal"] = [m for m in fila["mal"] if m != campo]
-            notas.append(f"Tu respuesta «{str(respuesta.get(campo, '')).strip()}» también es válida. "
+            p.fila["mal"] = [m for m in p.fila["mal"] if m != campo]
+            mapa_aportes[campo] = 1.0
+            notas.append(f"Tu respuesta «{str(p.respuesta.get(campo, '')).strip()}» también es válida. "
                          f"{str(caso.get('motivo') or '').strip()}".strip())
         if notas:
-            fila["fraccion"] = e.fraccion_por_clave(fila["clave"], fila["mal"], fila["faltas"])
-            fila["puntos"] = fila["maximo"] * fila["fraccion"]
-            fila["explicacion"] = "\n\n".join([*notas, fila["explicacion"]]).strip()
+            p.fila["fraccion"] = e.fraccion_desde_aportes(p.fila["clave"], mapa_aportes, p.extras, p.fila["faltas"])
+            p.fila["puntos"] = p.fila["maximo"] * p.fila["fraccion"]
+            p.fila["explicacion"] = "\n\n".join([*notas, p.fila["explicacion"]]).strip()
 
 
 def servicio(data: dict) -> dict:

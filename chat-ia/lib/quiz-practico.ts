@@ -17,7 +17,14 @@ export const pedidoQuiz = z.discriminatedUnion("accion", [
 ]);
 
 const campo = z.object({ id: z.string(), etiqueta: z.string(), opciones: z.array(z.string()) });
-const item = z.object({ id: z.string(), tema: z.string(), formato, enunciado: z.string(), texto: z.string() });
+const item = z.object({
+  id: z.string(),
+  tema: z.string(),
+  formato,
+  enunciado: z.string(),
+  texto: z.string(),
+  fuente: z.string().optional(),
+});
 const itemPrivado = item.passthrough();
 const secciones = z.array(z.object({
   titulo: z.string(), puntos: z.number().positive(), items: z.array(itemPrivado).min(1),

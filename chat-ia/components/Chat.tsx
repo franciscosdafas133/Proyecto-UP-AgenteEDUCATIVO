@@ -13,7 +13,7 @@ import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
-import MessageBubble from "./MessageBubble";
+import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
 import FotoManuscrita from "./FotoManuscrita";
@@ -50,7 +50,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const historialRef = useRef<Conversation[]>([]);
   const guardarQuiz = useRef<(() => void) | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const activeIdRef = useRef<string | null>(null);
+  activeIdRef.current = activeId;
   const [anuncio, setAnuncio] = useState("");
+  const anuncioRef = useRef("");
+  const anuncioTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [estadosValoracion, setEstadosValoracion] = useState<Record<string, EstadoValoracion>>({});
+  const valorandoRef = useRef<Set<string>>(new Set());
+  const valoradosLocalRef = useRef<Set<string>>(new Set());
+  const guardadosSesionRef = useRef<Set<string>>(new Set());
+  const montadoRef = useRef(true);
+  const timersValoracionRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -112,7 +122,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         if (!vigente || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
         const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones));
         // Una conversación que está respondiendo nunca tiene menos mensajes que el servidor: no se reemplaza.
-        const { lista: unida, cambiadas } = fusionarHistorial(historialRef.current, remotas);
+        const { lista: unida, cambiadas } = fusionarHistorial(historialRef.current, remotas, valoradosLocalRef.current);
         if (!cambiadas.length) return;
         for (const fila of cambiadas) {
           try { guardarConversacion(localStorage, storageKey, fila); } catch {}
@@ -378,19 +388,74 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   const stop = () => abortRef.current?.abort();
 
+  const anunciar = useCallback((texto: string) => {
+    if (anuncioTimerRef.current) {
+      clearTimeout(anuncioTimerRef.current);
+      anuncioTimerRef.current = null;
+    }
+    if (texto && anuncioRef.current === texto) {
+      // Fuerza el cambio del DOM para que lectores de pantalla vuelvan a anunciar mensajes repetidos.
+      anuncioRef.current = "";
+      setAnuncio("");
+      anuncioTimerRef.current = setTimeout(() => {
+        anuncioTimerRef.current = null;
+        if (!montadoRef.current) return;
+        anuncioRef.current = texto;
+        setAnuncio(texto);
+      }, 0);
+      return;
+    }
+    anuncioRef.current = texto;
+    setAnuncio(texto);
+  }, []);
+
+  useEffect(() => {
+    montadoRef.current = true;
+    const timers = timersValoracionRef.current;
+    return () => {
+      montadoRef.current = false;
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      if (anuncioTimerRef.current) {
+        clearTimeout(anuncioTimerRef.current);
+        anuncioTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // 👍/👎: se marca enseguida y se revierte si el servidor no lo guarda.
   // Estable entre renders: así el streaming no vuelve a dibujar todas las burbujas.
   const valorar = useCallback(async (msgId: string, turnoId: string, valor: 1 | -1 | null) => {
+    if (valorandoRef.current.has(msgId)) return;
     const conv = historialRef.current.find((c) => c.messages.some((m) => m.id === msgId));
     if (!conv) return;
     const convId = conv.id;
     const previo = conv.messages.find((m) => m.id === msgId)?.valoracion;
+    const limpiarTimer = () => {
+      const actual = timersValoracionRef.current.get(msgId);
+      if (actual) {
+        clearTimeout(actual);
+        timersValoracionRef.current.delete(msgId);
+      }
+    };
     const fijar = (v: 1 | -1 | undefined) =>
       updateConv(convId, (c) => ({
         ...c,
-        messages: c.messages.map((m) => (m.id === msgId ? { ...m, valoracion: v } : m)),
+        messages: c.messages.map((m) => {
+          if (m.id !== msgId) return m;
+          if (v === undefined) {
+            const { valoracion: _omit, ...resto } = m;
+            return resto;
+          }
+          return { ...m, valoracion: v };
+        }),
       }));
+
+    limpiarTimer();
+    valorandoRef.current.add(msgId);
+    valoradosLocalRef.current.add(msgId);
     fijar(valor ?? undefined);
+    setEstadosValoracion((prev) => ({ ...prev, [msgId]: { tipo: "guardando" } }));
     try {
       const res = await fetch("/api/valoracion", {
         method: "POST",
@@ -398,12 +463,37 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         body: JSON.stringify({ turnoId, valor }),
       });
       if (!res.ok) throw new Error();
-      setAnuncio(valor === null ? "Valoración quitada" : "Gracias, quedó registrada tu valoración");
+      guardadosSesionRef.current.add(msgId);
+      if (!montadoRef.current) return;
+      const textoVisible = valor === null ? "Valoración quitada" : "Gracias por tu valoración";
+      setEstadosValoracion((prev) => ({ ...prev, [msgId]: { tipo: "guardada", texto: textoVisible } }));
+      if (activeIdRef.current === convId) {
+        anunciar(valor === null ? "Valoración quitada" : "Gracias, quedó registrada tu valoración");
+      }
+      const timer = setTimeout(() => {
+        timersValoracionRef.current.delete(msgId);
+        if (!montadoRef.current) return;
+        setEstadosValoracion((prev) => {
+          if (prev[msgId]?.tipo !== "guardada") return prev;
+          const { [msgId]: _omit, ...resto } = prev;
+          return resto;
+        });
+      }, 4000);
+      timersValoracionRef.current.set(msgId, timer);
     } catch {
       fijar(previo);
-      setAnuncio("No se pudo guardar la valoración");
+      if (!guardadosSesionRef.current.has(msgId)) valoradosLocalRef.current.delete(msgId);
+      if (!montadoRef.current) return;
+      const errorTexto = "No se pudo guardar tu valoración. Intenta de nuevo.";
+      setEstadosValoracion((prev) => ({
+        ...prev,
+        [msgId]: { tipo: "error", texto: errorTexto },
+      }));
+      if (activeIdRef.current === convId) anunciar(errorTexto);
+    } finally {
+      valorandoRef.current.delete(msgId);
     }
-  }, [updateConv]);
+  }, [anunciar, updateConv]);
 
   const cambiarConversacion = (id: string | null) => {
     stop();
@@ -414,6 +504,13 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     setFoto(null);
     setActiveId(id);
     setError(null);
+    for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
+    timersValoracionRef.current.clear();
+    // Conservar los estados en vuelo («guardando») para que al volver los botones reflejen el bloqueo real.
+    setEstadosValoracion((prev) => {
+      const enVuelo = Object.entries(prev).filter(([, estado]) => estado.tipo === "guardando");
+      return enVuelo.length ? Object.fromEntries(enVuelo) : {};
+    });
     setSidebarOpen(false);
   };
 
@@ -517,6 +614,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                         onRegenerate={!isStreaming && !m.interrumpido ? regenerate : undefined}
                         turnoValorable={valorable ? turnoId : undefined}
                         onValorar={valorar}
+                        estadoValoracion={estadosValoracion[m.id]}
                       />
                     );
                   })}

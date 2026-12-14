@@ -3,24 +3,39 @@
 import type { ItemQuiz } from "@/lib/quiz-practico";
 
 export function etiquetaOpcion(item: ItemQuiz, opcion: string): string {
-  const palabras = item.texto.split(/\s+/);
+  if (!opcion) return "";
+  const texto = item.texto.trim();
+  const palabras = texto ? texto.split(/\s+/) : [];
   if (item.formato === "adjetivos" || item.formato === "adverbios") {
-    return `${palabras[Number(opcion)]} (${Number(opcion) + 1})`;
+    if (!/^\d+$/.test(opcion)) return opcion;
+    const indice = Number(opcion);
+    return indice < palabras.length ? `${palabras[indice]} (${indice + 1})` : opcion;
   }
   const corte = opcion.match(/^(\d+) (S\/P|P\/S)$/);
   if (corte) {
     const indice = Number(corte[1]);
-    return `${palabras[indice - 1]} | ${palabras[indice]} · ${corte[2]}`;
+    if (indice >= 1 && indice < palabras.length) {
+      return `${palabras[indice - 1]} | ${palabras[indice]} · ${corte[2]}`;
+    }
+    return opcion;
   }
   if (opcion === "ST/P") return "Sujeto tácito (ST/P)";
   if (opcion === "OU – P") return "Oración unimembre (OU – P)";
   return opcion;
 }
 
+export function placeholderCampo(etiqueta: string): string | undefined {
+  if (/sep[aá]ral[oa]s con comas|separad[oa]s con comas/i.test(etiqueta)) {
+    return "Ej.: palabra 1, palabra 2";
+  }
+  return undefined;
+}
+
 export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
   item: ItemQuiz; valores: Record<string, string>; elegir: (id: string, valor: string) => void; ocupado: boolean;
 }) {
-  const palabras = item.texto.split(/\s+/);
+  const texto = item.texto.trim();
+  const palabras = texto ? texto.split(/\s+/) : [];
   const porId = new Map(item.campos.map((campo) => [campo.id, campo]));
   const selector = (id: string, etiqueta?: string, bloqueado = false) => {
     const campo = porId.get(id);
@@ -54,14 +69,17 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
   }
   if (item.formato === "marcar") {
     // Valor «x» = marcada; vacío = sin marcar. Es la clave que guarda el banco.
-    return <div className="quiz-marcar" role="group" aria-label={item.enunciado}>
-      {palabras.map((palabra, i) => {
-        const marcada = valores[String(i)] === "x";
-        return <button type="button" key={i} aria-pressed={marcada} disabled={ocupado}
-          className={marcada ? "marcada" : undefined}
-          onClick={() => elegir(String(i), marcada ? "" : "x")}>{palabra}</button>;
-      })}
-    </div>;
+    return <>
+      <p className="quiz-marcar-ayuda">Haz clic en cada palabra que quieras subrayar o marcar (vuelve a hacer clic para quitarla).</p>
+      <div className="quiz-marcar" role="group" aria-label={item.enunciado}>
+        {palabras.map((palabra, i) => {
+          const marcada = valores[String(i)] === "x";
+          return <button type="button" key={i} aria-pressed={marcada} disabled={ocupado}
+            className={marcada ? "marcada" : undefined}
+            onClick={() => elegir(String(i), marcada ? "" : "x")}>{palabra}</button>;
+        })}
+      </div>
+    </>;
   }
   if (item.formato === "adjetivos" || item.formato === "adverbios") {
     return <>
@@ -78,8 +96,8 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
       {campo.opciones.length ? selector(campo.id) : item.formato === "redaccion"
         ? <textarea maxLength={5000} value={valores[campo.id] ?? ""} disabled={ocupado}
             onChange={(evento) => elegir(campo.id, evento.target.value)} rows={7} />
-        : <input type="text" autoComplete="off" maxLength={800} value={valores[campo.id] ?? ""}
-            disabled={ocupado} onChange={(evento) => elegir(campo.id, evento.target.value)} />}
+        : <input type="text" autoComplete="off" maxLength={800} placeholder={placeholderCampo(campo.etiqueta)}
+            value={valores[campo.id] ?? ""} disabled={ocupado} onChange={(evento) => elegir(campo.id, evento.target.value)} />}
     </label>)}
   </>;
 }

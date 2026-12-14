@@ -132,6 +132,16 @@ def probar_tramos() -> None:
     assert imp.tramo(sin_encabezado, "90, ejercicio I.1") is None
     seccion, _ = imp.tramo(sin_encabezado.replace("Ejercicios", "EJERCICIOS", 1), "90, ejercicio I.1")
     assert seccion.startswith("I. Complete") and "Teoría" not in seccion
+    # Sin EJERCICIOS, si el documento repite «1.» en teoría y ejercicios es ambiguo y devuelve None.
+    teoria_y_ejercicios = (
+        "I. Teoría.\n1. Primer punto teórico.\n2. Segundo punto teórico.\n\n"
+        "II. Más teoría.\n1. Identifique el error.\nTexto real.\n2. Corrija la oración.\nOtro texto.\n"
+    )
+    assert imp.tramo(teoria_y_ejercicios, "1, ejercicio 1.1") is None
+    # Documento sin romanos ni EJERCICIOS con apartados arábigos únicos.
+    solo_arabigos = "1. Primera consigna.\nOración uno.\n2. Segunda consigna.\nOración dos.\n"
+    sec_solo, _ = imp.tramo(solo_arabigos, "1, ejercicio 1.1")
+    assert sec_solo.startswith("1. Primera consigna") and "Segunda consigna" not in sec_solo
 
 
 def probar_clave_cerca() -> None:
@@ -237,6 +247,136 @@ def probar_corrida(raiz: Path) -> None:
     assert not (raiz / "_quiz" / "_banco").exists() and not (raiz / "_quiz" / "_reporte.md").exists()
 
 
+def probar_calidad_y_adaptaciones() -> None:
+    """Colapsa «Identificación», deduplica etiquetas, separa barras, adapta pronombres y filtra ítems rotos."""
+    word = """⟦c:EJERCICIOS⟧
+
+I. Subraye los sustantivos presentes en las siguientes oraciones.
+
+La tripulación del transbordador espacial observó la estrella.
+⟦c:tripulación, transbordador, estrella⟧
+
+II. Identifique las conjunciones y clasifíquelas.
+
+Trabajará, sea en casa, sea en oficina.
+⟦c:coordinante⟧
+
+III. Complete con las conjunciones pertinentes.
+
+Invirtió mucho, ⟦c:conque/así que/por (lo) tanto⟧ resultó un éxito.
+
+IV. Reconozca el pronombre relativo ⟦h:que⟧ en las oraciones siguientes.
+
+Supongo que tienes razón: las observaciones ⟦h:que⟧ nos compartiste son pertinentes.
+
+V. Formule preguntas para las circunstancias resaltadas de las siguientes oraciones.
+
+Ayer Lucía te entregó su parte del trabajo.
+⟦c:¿Cuándo te entregó Lucía su parte del trabajo?⟧
+
+VI. Añada h de ser necesario.
+
+Aquella antigua ⟦c:[h]⟧arpa italiana es valiosa.
+"""
+    ejercicios = [
+        # 1. Múltiples «Identificación» + consigna «Subraye» -> colapsa a un campo limpio + adapta verbo.
+        {"tema": "sustantivo", "formato": "texto", "fuente": "91, ejercicio I.1",
+         "enunciado": "Subraye los sustantivos presentes en las siguientes oraciones.",
+         "texto": "La tripulación del transbordador espacial observó la estrella.",
+         "respuestas": [
+             {"pregunta": "Identificación", "correcta": "tripulación"},
+             {"pregunta": "Identificación", "correcta": "transbordador"},
+             {"pregunta": "Identificación", "correcta": "estrella"},
+         ]},
+        # 2. Fidelidad estricta: una respuesta inventada dentro de múltiples «Identificación» sigue rechazándose.
+        {"tema": "sustantivo", "formato": "texto", "fuente": "91, ejercicio I.1",
+         "enunciado": "Subraye los sustantivos presentes en las siguientes oraciones.",
+         "texto": "La tripulación del transbordador espacial observó la estrella.",
+         "respuestas": [
+             {"pregunta": "Identificación", "correcta": "tripulación"},
+             {"pregunta": "Identificación", "correcta": "planeta"},
+         ]},
+        # 3. Etiquetas repetidas no genéricas -> deduplicadas con ordinal.
+        {"tema": "nexos", "formato": "texto", "fuente": "91, ejercicio II.1",
+         "enunciado": "Identifique las conjunciones y clasifíquelas.",
+         "texto": "Trabajará, sea en casa, sea en oficina.",
+         "respuestas": [
+             {"pregunta": "sea", "correcta": "coordinante"},
+             {"pregunta": "sea", "correcta": "coordinante"},
+         ]},
+        # 4. Alternativas con «/» y opcional «(lo)» -> soluciones separadas limpias.
+        {"tema": "nexos", "formato": "conjunciones", "fuente": "91, ejercicio III.1",
+         "enunciado": "Complete con las conjunciones pertinentes.",
+         "texto": "Invirtió mucho, ___ resultó un éxito.",
+         "respuestas": ["conque/así que/por (lo) tanto"]},
+        # 5. Pronombre relativo «que» -> formato marcar usando resaltado del Word.
+        {"tema": "pronombres", "formato": "texto", "fuente": "91, ejercicio IV.1",
+         "enunciado": "Reconozca el pronombre relativo que en las oraciones siguientes.",
+         "texto": "Supongo que tienes razón: las observaciones que nos compartiste son pertinentes.",
+         "respuestas": [{"pregunta": "Identificación", "correcta": "que"}]},
+        # 6. Referencia visual rota («circunstancias resaltadas» sin resaltado) -> calidad lo envía a revisión humana.
+        {"tema": "circunstancial", "formato": "texto", "fuente": "91, ejercicio V.1",
+         "enunciado": "Formule preguntas para las circunstancias resaltadas de las siguientes oraciones.",
+         "texto": "Ayer Lucía te entregó su parte del trabajo.",
+         "respuestas": [{"pregunta": "Respuesta", "correcta": "¿Cuándo te entregó Lucía su parte del trabajo?"}]},
+        # 7. Notación editorial cruda «[h]» -> calidad lo envía a revisión humana.
+        {"tema": "letras", "formato": "texto", "fuente": "91, ejercicio VI.1",
+         "enunciado": "Añada h de ser necesario.",
+         "texto": "Aquella antigua ___arpa italiana es valiosa.",
+         "respuestas": [{"pregunta": "Espacio 1", "correcta": "[h]"}]},
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        raiz = Path(tmp) / "Solucionarios"
+        (raiz / "_texto").mkdir(parents=True)
+        (raiz / "_quiz").mkdir()
+        (raiz / "_texto" / "91. Calidad (sol.).txt").write_text(word, encoding="utf-8")
+        (raiz / "_quiz" / "91.json").write_text(json.dumps(ejercicios, ensure_ascii=False), encoding="utf-8")
+        bancos, resumen, problemas = imp.importar(raiz)
+        assert sum(c["listo"] for c in resumen.values()) == 4, (resumen, problemas)
+        sust = bancos["sustantivo"]["ejercicios"][0]
+        assert sust["enunciado"].startswith("Identifique los sustantivos")
+        assert len(sust["campos"]) == 1
+        assert "sepáralos con comas" in sust["campos"][0]["etiqueta"]
+        assert sust["soluciones"] == [{"0": "tripulación, transbordador, estrella"}]
+
+        nexos = {it["fuente"]: it for it in bancos["nexos"]["ejercicios"]}
+        assert [c["etiqueta"] for c in nexos["91, ejercicio II.1"]["campos"]] == [
+            "sea (1.ª aparición)", "sea (2.ª aparición)",
+        ]
+        assert nexos["91, ejercicio III.1"]["soluciones"] == [
+            {"0": "conque"}, {"0": "así que"}, {"0": "por lo tanto"}, {"0": "por tanto"},
+        ]
+
+        pron = bancos["pronombres"]["ejercicios"][0]
+        assert pron["formato"] == "marcar" and pron["soluciones"] == [{"6": "x"}]
+
+        rev = "\n".join(problemas["91"])
+        assert "la respuesta no está literal en el Word: «planeta»" in rev
+        assert "referencia_visual_rota" in rev
+        assert "notacion_cruda" in rev
+        assert "circunstancial" not in bancos and "letras" not in bancos
+
+        # subir_banco_quiz.cargar() rechaza una edición si contiene errores de auditoría.
+        ed_rota = ed.nueva_carpeta(raiz / "_quiz" / "_ediciones")
+        ed.escribir_edicion(ed_rota, {
+            "articulo": {
+                "estado": "aprobado", "tema": "articulo", "origen": "prueba",
+                "ejercicios": [{
+                    "id": "abc123", "tema": "articulo", "formato": "texto",
+                    "enunciado": "Reconozca los artículos.", "texto": "El perro y la gata.",
+                    "campos": [{"id": "0", "etiqueta": "Identificación", "opciones": []},
+                               {"id": "1", "etiqueta": "Identificación", "opciones": []}],
+                    "soluciones": [{"0": "El", "1": "la"}], "explicacion": "",
+                }],
+            },
+        })
+        try:
+            subir.cargar(ed_rota)
+            raise AssertionError("subir.cargar debe rechazar ediciones con hallazgos de calidad")
+        except SystemExit as exc:
+            assert "hallazgos de calidad" in str(exc)
+
+
 def main() -> None:
     probar_tramos()
     probar_clave_cerca()
@@ -245,6 +385,7 @@ def main() -> None:
         probar_importacion(raiz)
         probar_ediciones(raiz)
         probar_corrida(raiz)
+    probar_calidad_y_adaptaciones()
     print("importador: tramo por ejercicio, claves completas, ediciones con manifiesto y caída de cobertura")
     print("otro ítem: su respuesta no entra al banco")
 
