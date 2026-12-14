@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones", "adjetivos",
-  "adverbios", "normativa", "redaccion", "texto", "eleccion", "marcar"]);
+  "adverbios", "normativa", "redaccion", "texto", "eleccion", "marcar", "sopa"]);
 const respuesta = z.record(z.string().max(20), z.string().max(5000));
 const respuestas = z.record(z.string().max(30), respuesta);
 export const modoQuiz = z.enum(["parcial", "final", "temas"]);
@@ -24,6 +24,8 @@ const item = z.object({
   enunciado: z.string(),
   texto: z.string(),
   fuente: z.string().optional(),
+  // Estímulo visual del solucionario (viñetas, gráfico, cómic): data URI y su descripción.
+  imagen: z.object({ src: z.string().regex(/^data:image\/(?:jpeg|png|webp);base64,/).optional(), alt: z.string() }).optional(),
 });
 const itemPrivado = item.passthrough();
 const secciones = z.array(z.object({

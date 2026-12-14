@@ -4,7 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { desfaseServidor, modoDelPedido, restanteQuiz, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { TEMAS, temaPorId } from "@/lib/temas";
-import RespuestaQuiz, { etiquetaOpcion } from "./RespuestaQuiz";
+import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
 import FotoManuscrita from "./FotoManuscrita";
 import "./pluma.css";
 import "./practica.css";
@@ -448,6 +448,7 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
       const cabecera = <>
         <p className="practica-fase">{temaPorId(resultado.tema)?.nombre} · {numero.format(resultado.puntos)} / {numero.format(resultado.maximo)}</p>
         <h2>{item.enunciado}</h2>
+        <ImagenQuiz item={item} />
         {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
         {resultado.pendiente === "redaccion" && <p>Esta redacción todavía no tiene corrección.</p>}
         {resultado.pendiente === "alternativas" && <p>Esta nota es la corrección por clave. La revisión de otras respuestas quedó pendiente.</p>}
