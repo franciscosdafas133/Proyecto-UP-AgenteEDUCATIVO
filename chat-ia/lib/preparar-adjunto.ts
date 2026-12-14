@@ -1,3 +1,4 @@
+import { decodificarConRespaldo, mensajeDecodificacion } from "@/lib/heic";
 import type { TipoAdjunto } from "@/lib/types";
 
 export const MAX_TAMANO_ARCHIVO = 20 * 1024 * 1024;
@@ -45,7 +46,7 @@ export type AdjuntoPayload =
       datosBase64: string;
     };
 
-const EXT_IMAGEN = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+const EXT_IMAGEN = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
 const EXT_PDF = /\.pdf$/i;
 const EXT_DOCX = /\.docx$/i;
 const EXT_DOC_ANTIGUO = /\.doc$/i;
@@ -169,7 +170,7 @@ async function lienzoAJpegBase64(lienzo: HTMLCanvasElement): Promise<string> {
 
 async function decodificarImagen(archivo: File): Promise<{ fuente: CanvasImageSource; ancho: number; alto: number; cerrar: () => void }> {
   if (typeof createImageBitmap === "function") {
-    const bmp = await createImageBitmap(archivo);
+    const bmp = await decodificarConRespaldo(archivo);
     return { fuente: bmp, ancho: bmp.width, alto: bmp.height, cerrar: () => bmp.close() };
   }
   const url = URL.createObjectURL(archivo);
@@ -177,7 +178,7 @@ async function decodificarImagen(archivo: File): Promise<{ fuente: CanvasImageSo
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("No se pudo leer la imagen."));
+      el.onerror = () => reject(new Error(mensajeDecodificacion(archivo)));
       el.src = url;
     });
     return { fuente: img, ancho: img.naturalWidth, alto: img.naturalHeight, cerrar: () => URL.revokeObjectURL(url) };

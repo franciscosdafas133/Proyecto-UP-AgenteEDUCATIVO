@@ -1,11 +1,14 @@
+import { decodificarConRespaldo, esHeic } from "@/lib/heic";
+
 const LADO = 2200;
 
 // El navegador pasa toda imagen a JPEG antes de enviarla: el servidor solo recibe JPEG.
-export const TIPOS_FOTO = "image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf";
-export const TIPOS_FOTO_AVISO = "Elige una imagen JPEG o PNG, o un PDF de una página.";
+export const TIPOS_FOTO =
+  "image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.pdf";
+export const TIPOS_FOTO_AVISO = "Elige una imagen (JPEG, PNG, WebP o HEIC), o un PDF de una página.";
 
 export function esImagen(archivo: { type: string; name: string }): boolean {
-  return ["image/jpeg", "image/png"].includes(archivo.type) || /\.(jpe?g|png)$/i.test(archivo.name);
+  return ["image/jpeg", "image/png", "image/webp"].includes(archivo.type) || /\.(jpe?g|png|webp)$/i.test(archivo.name) || esHeic(archivo);
 }
 
 function medidas(ancho: number, alto: number) {
@@ -40,7 +43,7 @@ export async function prepararFoto(archivo: File): Promise<Blob> {
   if (archivo.type === "application/pdf" || /\.pdf$/i.test(archivo.name)) {
     await pdfEnLienzo(archivo, lienzo);
   } else if (esImagen(archivo)) {
-    const imagen = await createImageBitmap(archivo);
+    const imagen = await decodificarConRespaldo(archivo);
     try {
       const { ancho, alto } = medidas(imagen.width, imagen.height);
       lienzo.width = ancho;
