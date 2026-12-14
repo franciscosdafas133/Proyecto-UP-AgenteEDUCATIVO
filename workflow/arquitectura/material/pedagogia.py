@@ -272,7 +272,12 @@ def bloques_pasajes(pasajes: list[dict], rae: str = "") -> str:
     return "\n\n".join(partes)
 
 
-def contenidos_api(messages: list[dict], pasajes: list[dict], rae: str = "") -> list[dict]:
+def contenidos_api(
+    messages: list[dict],
+    pasajes: list[dict],
+    rae: str = "",
+    partes_extra: list[dict] | None = None,
+) -> list[dict]:
     """Historial con roles de la API y los pasajes delimitados, fuera del texto del modelo."""
 
     historia: list[dict] = []
@@ -289,12 +294,15 @@ def contenidos_api(messages: list[dict], pasajes: list[dict], rae: str = "") -> 
         else:
             historia.append({"role": rol, "parts": [{"text": texto}]})
     bloque = bloques_pasajes(pasajes, rae)
+    extra = [dict(parte) for parte in (partes_extra or []) if isinstance(parte, dict)]
     if not historia:
-        return [{"role": "user", "parts": [{"text": bloque}]}]
+        return [{"role": "user", "parts": [{"text": bloque}, *extra]}]
     if historia[-1]["role"] == "user":
         historia[-1]["parts"][0]["text"] = bloque + "\n\n" + historia[-1]["parts"][0]["text"]
+        if extra:
+            historia[-1]["parts"].extend(extra)
     else:
-        historia.append({"role": "user", "parts": [{"text": bloque}]})
+        historia.append({"role": "user", "parts": [{"text": bloque}, *extra]})
     return historia
 
 

@@ -272,9 +272,9 @@ def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
     return 0, ""
 
 
-def nota_revision(estado: dict, usuarios: list[str], politica: str) -> str:
+def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explicito: str | None = None) -> str:
     """Lo que el modelo recibe para redactar. Las cantidades salen solo de aquí."""
-    texto = texto_en_revision(usuarios) or ""
+    texto = texto_explicito if texto_explicito is not None else (texto_en_revision(usuarios) or "")
     lineas = ["Revisión verificada del texto del alumno (la hizo el sistema; no busques otros errores de tildes por tu cuenta):"]
     tipos = list(NOMBRE_TIPO)
     todos = visibles(estado, usuarios)
@@ -315,6 +315,11 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str) -> str:
     lineas.append("- No anuncies cantidades ni errores que no estén en esta lista.")
     lineas.append(revision_manual.nota_criterios(texto, usuarios))
     return "\n".join(lineas)
+
+
+def revisar_texto(texto: str, generar_json) -> dict:
+    """Revisa un texto explícito (p. ej. extraído de un archivo adjunto) sin exigir palabras clave dentro del texto."""
+    return {"huella": huella(texto), "errores": verificar(texto, detectar(texto, generar_json))}
 
 
 def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json) -> dict | None:
