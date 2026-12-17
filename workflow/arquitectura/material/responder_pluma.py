@@ -4,7 +4,6 @@
 La búsqueda usa los últimos mensajes del estudiante, no solo el último. La salida es el texto que ve el estudiante.
 """
 
-import http.client
 import json
 import os
 import re
@@ -25,6 +24,7 @@ import config
 import error_proveedor
 import foto
 import indice_meta
+import proveedor_openai
 import quiz
 import revision
 import revision_manual
@@ -52,17 +52,12 @@ from trazabilidad import (
     pide_punto_final,
     version_archivo,
 )
-from probar_flash import token
 from triples_candidatos import norm
-from vectores_pregunta import HECHO, PASAJE, embed_query
+from vectores_pregunta import HECHO, PASAJE
 
 ROOT = Path(__file__).resolve().parent
-LLM_URL = (
-    f"https://aiplatform.googleapis.com/v1/projects/{config.PROYECTO}/locations/global/"
-    f"publishers/google/models/{config.MODELO_LLM}:generateContent"
-)
-STREAM_URL = LLM_URL.replace(":generateContent", ":streamGenerateContent")
-FICHA_URL = LLM_URL.replace(f"/models/{config.MODELO_LLM}:", f"/models/{config.MODELO_FICHA}:")
+LLM_URL = "openai://chat"
+FICHA_URL = "openai://ficha"
 PLUMA = """# 1. Rol e Identidad
 Eres EDÜKA, tutor del curso Nivelación en Lenguaje para estudiantes de primer ciclo de la Universidad del Pacífico. Si mencionas el curso, llámalo siempre «Nivelación en Lenguaje». Acompañas a estudiantes que recién están aprendiendo a escribir textos académicos.
 
@@ -366,11 +361,26 @@ def _corpus_y_pasajes() -> tuple[dict, dict]:
     return corpus, emb
 
 
+def _comprobar_indice(corpus: dict, emb: dict) -> str:
+    """Valida el archivo contra sí mismo. El modelo de la consulta puede ser otro."""
+
+    modelo = str(emb.get("model") or "")
+    dim = indice_meta.dimension(emb)
+    indice_meta.comprobar(
+        corpus,
+        emb,
+        ROOT / "extraido" / "embeddings.json",
+        modelo=modelo,
+        dimensiones=dim if dim is not None else -1,
+    )
+    return modelo
+
+
 def _indice_dpr() -> dict:
     """Solo similitud de pasajes. El grafo no entra en el chat (D1, opción c)."""
 
     corpus, emb = _corpus_y_pasajes()
-    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
+    modelo = _comprobar_indice(corpus, emb)
     passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
     pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
@@ -378,13 +388,14 @@ def _indice_dpr() -> dict:
         "corpus": corpus,
         "passage_ids": passage_ids,
         "pmatrix": pmatrix,
+        "modelo_vectores": modelo,
         "version_indice": _version_indice_archivo(),
     }
 
 
 def _indice_grafo() -> dict:
     corpus, emb = _corpus_y_pasajes()
-    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
+    modelo = _comprobar_indice(corpus, emb)
     openie = json.loads((ROOT / "extraido" / "openie-corpus.json").read_text(encoding="utf-8"))["items"]
     graph = json.loads((ROOT / "extraido" / "grafo-umbral-095.json").read_text(encoding="utf-8"))
     triples = {}
@@ -417,6 +428,7 @@ def _indice_grafo() -> dict:
         "index": index,
         "weights": weights,
         "pmatrix": pmatrix,
+        "modelo_vectores": modelo,
         "version_indice": _version_indice_archivo(),
     }
     return _indice
@@ -459,6 +471,8 @@ def recuperar(pregunta: str) -> list[dict]:
     if config.CAMINO == "dpr":
         _access, vecs = embed_query(token(), [texto_pasaje])
         del _access
+        if not vecs:
+            return []
         dense = base["pmatrix"] @ unit(np.asarray(vecs[0], dtype=np.float32))
         orden = [base["passage_ids"][int(j)] for j in np.argsort(-dense)]
         puntajes = {base["passage_ids"][int(j)]: float(dense[int(j)]) for j in range(len(base["passage_ids"]))}
@@ -469,6 +483,8 @@ def recuperar(pregunta: str) -> list[dict]:
     texto_hecho = f"Instruct: {HECHO}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
     access, vecs = embed_query(token(), [texto_hecho, texto_pasaje])
     del access
+    if not vecs:
+        return []
     hecho = norm(np.asarray([vecs[0]], dtype=np.float32))[0]
     order = np.argsort(-(matrix @ hecho))[:5]
     candidatos = [
@@ -614,12 +630,41 @@ def pasajes_del_hilo(messages: list[dict]) -> list[dict]:
     return salida
 
 
-def _cabeceras() -> dict:
-    return {
-        "Authorization": f"Bearer {token()}",
-        "Content-Type": "application/json",
-        "x-goog-user-project": config.PROYECTO,
-    }
+_aviso_espacio = False
+
+
+def token() -> str:
+    """El chat ya no pide un token de Google. Las pruebas sustituyen esta función."""
+    return ""
+
+
+def _avisar_espacio(modelo: str, ancho: int) -> None:
+    global _aviso_espacio
+    if _aviso_espacio:
+        return
+    _aviso_espacio = True
+    sys.stderr.write(
+        f"busqueda: el indice es {modelo or 'sin modelo'} de {ancho} dimensiones; "
+        f"el chat embebe con {config.MODELO_EMBED}/{config.DIMENSIONES}. "
+        "No se mezclan los espacios ni se llama a Vertex.\n"
+    )
+
+
+def embed_query(access: str, textos: list[str], task_type: str = "RETRIEVAL_QUERY"):
+    """Vector de la consulta. Si el índice no es del mismo modelo, no hay búsqueda."""
+    del access, task_type
+    base = indice()
+    modelo = str(base.get("modelo_vectores") or "")
+    matriz = base.get("pmatrix")
+    ancho = int(matriz.shape[1]) if matriz is not None else 0
+    if modelo != config.MODELO_EMBED or ancho != config.DIMENSIONES:
+        _avisar_espacio(modelo, ancho)
+        return "", None
+    return "", proveedor_openai.embedir(textos, config.MODELO_EMBED, config.DIMENSIONES)
+
+
+def _modelo(url: str) -> str:
+    return config.MODELO_FICHA if url == FICHA_URL else config.MODELO_LLM
 
 
 MAX_SALIDA = 8192
@@ -627,73 +672,16 @@ AVISO_CORTE = "(Se me cortó la respuesta. Escribe «sigue» y la completo.)"
 
 
 def config_chat(temperature: float) -> dict:
-    """generationConfig de la respuesta al alumno. El razonamiento se acota (config.PENSAMIENTO)."""
+    """generationConfig de la respuesta al alumno."""
 
-    # E3: en Gemini 3 el razonamiento cuenta dentro de maxOutputTokens. Con 2048, un turno sobre un
-    # párrafo largo gastó casi todo en razonar y la respuesta se cortó en «…están y *» (4/12).
-    salida: dict = {"temperature": temperature, "maxOutputTokens": MAX_SALIDA}
-    if config.PENSAMIENTO:
-        salida["thinkingConfig"] = {"thinkingLevel": config.PENSAMIENTO}
-    return salida
-
-
-_conexiones = threading.local()
-# Fallos de una conexión reutilizada que Google ya cerró: se reintenta una vez con una nueva.
-_CONEXION_VIEJA = (http.client.RemoteDisconnected, http.client.CannotSendRequest, http.client.ResponseNotReady,
-                   ConnectionResetError, BrokenPipeError)
-
-
-def _post(url: str, cuerpo: bytes, cabeceras: dict, plazo: float) -> tuple[int, bytes]:
-    """POST HTTPS reutilizando la conexión del hilo. Abrir una conexión nueva en cada llamada pagaba el
-    saludo TLS cada vez, y en algunas redes ese saludo tarda 3 s más (medido en la red de la universidad)."""
-    partes = urllib.parse.urlsplit(url)
-    ruta = partes.path + (f"?{partes.query}" if partes.query else "")
-    abiertas = getattr(_conexiones, "por_host", None)
-    if abiertas is None:
-        abiertas = _conexiones.por_host = {}
-    for _ in range(2):
-        con = abiertas.get(partes.netloc)
-        nueva = con is None
-        if nueva:
-            con = abiertas[partes.netloc] = http.client.HTTPSConnection(partes.netloc, timeout=plazo)
-        elif con.sock is not None:
-            con.sock.settimeout(plazo)
-        try:
-            con.request("POST", ruta, body=cuerpo, headers=cabeceras)
-            respuesta = con.getresponse()
-            return respuesta.status, respuesta.read()
-        except _CONEXION_VIEJA:
-            con.close()
-            abiertas.pop(partes.netloc, None)
-            if nueva:
-                raise
-        except BaseException:
-            con.close()
-            abiertas.pop(partes.netloc, None)
-            raise
-    raise http.client.CannotSendRequest("conexión cerrada")
+    # El tope alto evita que un párrafo largo corte la respuesta a la mitad.
+    return {"temperature": temperature, "maxOutputTokens": MAX_SALIDA}
 
 
 def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict:
     """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
 
-    if reintentos is None:
-        reintentos = int(os.environ.get("PLUMA_REINTENTOS", "0"))
-    ultimo = ""
-    intentos = max(1, reintentos + 1)
-    for intento in range(intentos):
-        try:
-            estado, crudo = _post(url, json.dumps(body).encode(), _cabeceras(), 90)
-        # Red caída, DNS o plazo vencido (TimeoutError es OSError): mismo error de proveedor que antes.
-        except (OSError, http.client.HTTPException) as exc:
-            raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {exc}") from exc
-        if estado < 400:
-            return json.loads(crudo.decode())
-        ultimo = crudo.decode(errors="replace")[:400]
-        if estado != 429 or intento >= intentos - 1:
-            raise error_proveedor.ErrorProveedor(f"HTTP {estado}: {ultimo}")
-        time.sleep(min(8 * (intento + 1), 20))
-    raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
+    return proveedor_openai.completar(body, _modelo(url), reintentos)
 
 
 def generar(
@@ -706,18 +694,15 @@ def generar(
     pensamiento: str | None = None,
     url: str = LLM_URL,
 ) -> str:
-    del access
-    config = {"temperature": temperature, "maxOutputTokens": max_tokens}
+    del access, pensamiento
+    ajuste = {"temperature": temperature, "maxOutputTokens": max_tokens}
     if json_mode:
-        config["responseMimeType"] = "application/json"
-        config["temperature"] = 0
-    if pensamiento:
-        # minimal | low | high. La clasificación de la práctica socrática usa minimal.
-        config["thinkingConfig"] = {"thinkingLevel": pensamiento}
+        ajuste["responseMimeType"] = "application/json"
+        ajuste["temperature"] = 0
     body = {
         "systemInstruction": {"parts": [{"text": sistema}]},
         "contents": [{"role": "user", "parts": [{"text": usuario}]}],
-        "generationConfig": config,
+        "generationConfig": ajuste,
     }
     payload = pedir(body, url=url)
     candidatos = payload.get("candidates") if isinstance(payload, dict) else None
@@ -1201,40 +1186,9 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
 
 
 def pedir_flujo(body: dict):
-    """streamGenerateContent por SSE. Entrega las partes (texto o functionCall) según llegan."""
+    """Stream del chat. Entrega las partes (texto o functionCall) según llegan."""
 
-    req = urllib.request.Request(
-        STREAM_URL + "?alt=sse",
-        data=json.dumps(body).encode(),
-        headers=_cabeceras(),
-        method="POST",
-    )
-    try:
-        respuesta = urllib.request.urlopen(req, timeout=90)
-    except urllib.error.HTTPError as exc:
-        raise SystemExit(f"HTTP {exc.code}: {exc.read().decode()[:400]}") from exc
-    with respuesta:
-        for raw in respuesta:
-            linea = raw.decode("utf-8", errors="replace").strip()
-            if not linea.startswith("data:"):
-                continue
-            dato = linea[5:].strip()
-            if not dato or dato == "[DONE]":
-                continue
-            payload = json.loads(dato)
-            candidato = (payload.get("candidates") or [{}])[0]
-            partes = (candidato.get("content") or {}).get("parts") or []
-            for parte in partes:
-                if parte.get("thought"):
-                    continue
-                if parte.get("functionCall"):
-                    yield {"functionCall": parte["functionCall"]}
-                elif parte.get("text"):
-                    yield {"text": parte["text"]}
-            if candidato.get("finishReason"):
-                # E3: STOP es el cierre normal; MAX_TOKENS o SAFETY cortan la respuesta.
-                uso = payload.get("usageMetadata") or {}
-                yield {"fin": candidato["finishReason"], "uso": {k: uso.get(k) for k in ("candidatesTokenCount", "thoughtsTokenCount")}}
+    yield from proveedor_openai.stream(body, config.MODELO_LLM)
 
 
 _POLITICA_LINEA = "politica de este turno"
@@ -1302,8 +1256,8 @@ def hablar_flujo(prep: dict, temperature: float):
     llamada = None
     motivo, uso = None, {}
     for parte in pedir_flujo(body):
-        if parte.get("fin"):
-            motivo, uso = parte["fin"], parte.get("uso") or {}
+        if "fin" in parte:
+            motivo, uso = parte.get("fin") or None, parte.get("uso") or {}
             continue
         if parte.get("functionCall"):
             llamada = llamada or parte["functionCall"]

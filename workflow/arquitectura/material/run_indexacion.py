@@ -139,8 +139,8 @@ def reconstruir(destino: Path, umbral: float | None = None, vectores_entidad: di
     grafo = {
         "directed": False,
         "synonymy_threshold": umbral,
-        "llm_model": config.MODELO_LLM,
-        "embedding_model": emb.get("model") or config.MODELO_EMBED,
+        "llm_model": config.MODELO_LLM_INDICE,
+        "embedding_model": emb.get("model") or config.MODELO_EMBED_INDICE,
         "alias": {key: alias[key] for key in sorted(alias)},
         "nodes": [nodos[key] for key in sorted(nodos)],
         "edges": aristas,
@@ -190,9 +190,9 @@ def manifiesto_desde_cero(destino: Path, digest: str, umbral: float, desfase: di
     return {
         "umbral": umbral,
         "proyecto": config.PROYECTO,
-        "modelo_embed": config.MODELO_EMBED,
-        "dimensiones": config.DIMENSIONES,
-        "modelo_llm": config.MODELO_LLM,
+        "modelo_embed": config.MODELO_EMBED_INDICE,
+        "dimensiones": config.DIMENSIONES_INDICE,
+        "modelo_llm": config.MODELO_LLM_INDICE,
         "indice_version": config.INDICE_VERSION,
         "entradas": entradas,
         "grafo": digest,

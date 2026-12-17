@@ -17,7 +17,7 @@ import config
 import indice_meta as im
 
 ROOT = Path(__file__).resolve().parent.parent
-DIM = config.DIMENSIONES
+DIM = config.DIMENSIONES_INDICE
 
 
 def vector(x: float) -> list[float]:
@@ -54,21 +54,21 @@ def probar_reanudacion() -> None:
 
 def probar_validacion() -> None:
     corpus = {"p1": {"title": "T", "text": "uno"}, "p2": {"title": "T", "text": "dos"}}
-    emb = {"model": config.MODELO_EMBED, "passage": {"p1": vector(1), "p2": vector(1)}, "entity": {}, "fact": {}}
+    emb = {"model": config.MODELO_EMBED_INDICE, "passage": {"p1": vector(1), "p2": vector(1)}, "entity": {}, "fact": {}}
     meta = im.describir(corpus, emb, "abc")
-    assert im.problemas(corpus, emb, "abc", meta) == []
+    assert im.problemas(corpus, emb, "abc", meta, modelo=emb["model"], dimensiones=DIM) == []
     cambiado = {**corpus, "p1": {"title": "T", "text": "uno cambiado"}}
-    assert any("cambiaron de texto" in p for p in im.problemas(cambiado, emb, "abc", meta))
-    assert any("no es el archivo" in p for p in im.problemas(corpus, emb, "otro", meta))
-    assert any("la consulta usa" in p for p in im.problemas(corpus, emb, "abc", meta, modelo="otro"))
-    assert any("dimensión" in p for p in im.problemas(corpus, emb, "abc", meta, dimensiones=DIM * 2))
+    assert any("cambiaron de texto" in p for p in im.problemas(cambiado, emb, "abc", meta, modelo=emb["model"], dimensiones=DIM))
+    assert any("no es el archivo" in p for p in im.problemas(corpus, emb, "otro", meta, modelo=emb["model"], dimensiones=DIM))
+    assert any("la consulta usa" in p for p in im.problemas(corpus, emb, "abc", meta, modelo="otro", dimensiones=DIM))
+    assert any("dimensión" in p for p in im.problemas(corpus, emb, "abc", meta, modelo=emb["model"], dimensiones=DIM * 2))
     sin_p2 = {**emb, "passage": {"p1": vector(1)}}
-    assert any("ids no coinciden" in p for p in im.problemas(corpus, sin_p2, "abc", None))
+    assert any("ids no coinciden" in p for p in im.problemas(corpus, sin_p2, "abc", None, modelo=emb["model"], dimensiones=DIM))
     with tempfile.TemporaryDirectory() as tmp:
         ruta = Path(tmp) / "embeddings.json"
         ruta.write_text(json.dumps(emb), encoding="utf-8")
         (Path(tmp) / im.META).write_text(json.dumps(im.describir(corpus, emb, im.sha256_archivo(ruta))), encoding="utf-8")
-        im.comprobar(corpus, emb, ruta)
+        im.comprobar(corpus, emb, ruta, modelo=emb["model"], dimensiones=DIM)
         try:
             im.comprobar(cambiado, emb, ruta)
             raise AssertionError("un pasaje con otro texto tiene que impedir la carga")
@@ -82,7 +82,8 @@ def probar_indice_actual() -> None:
     corpus = im.leer_corpus(ROOT / "extraido" / "corpus-grafo.jsonl")
     ruta = ROOT / "extraido" / "embeddings.json"
     emb = json.loads(ruta.read_text(encoding="utf-8"))
-    im.comprobar(corpus, emb, ruta)
+    dim = im.dimension(emb)
+    im.comprobar(corpus, emb, ruta, modelo=str(emb.get("model") or ""), dimensiones=dim if dim is not None else -1)
     meta = json.loads((ROOT / "extraido" / im.META).read_text(encoding="utf-8"))
     manifiesto = json.loads((ROOT / "extraido" / "manifiesto-indice.json").read_text(encoding="utf-8"))
     oficial = next(a["sha256"] for a in manifiesto["archivos"] if a["ruta"] == "embeddings.json")
@@ -93,14 +94,15 @@ def probar_indice_actual() -> None:
         base = rp.indice()
     finally:
         rp._indice = previo
-    assert len(base["passage_ids"]) == 194 and base["pmatrix"].shape == (194, 768), base["pmatrix"].shape
+    assert len(base["passage_ids"]) == 194 and base["pmatrix"].shape == (194, dim), base["pmatrix"].shape
+    assert base.get("modelo_vectores") == emb.get("model")
 
 
 def main() -> None:
     probar_reanudacion()
     probar_validacion()
     probar_indice_actual()
-    print(f"índice: vectores atados a texto, modelo ({config.MODELO_EMBED}) y dimensión ({DIM}); el actual carga")
+    print(f"índice: vectores atados a texto, modelo ({config.MODELO_EMBED_INDICE}) y dimensión ({DIM}); el actual carga")
 
 
 if __name__ == "__main__":

@@ -24,10 +24,10 @@ CORPUS = ROOT / "extraido" / "corpus-grafo.jsonl"
 OPENIE = ROOT / "extraido" / "openie-corpus.json"
 PARTIAL = ROOT / "extraido" / "embeddings-parcial.jsonl"
 OUT = ROOT / "extraido" / "embeddings.json"
-MODEL = config.MODELO_EMBED
+MODEL = config.MODELO_EMBED_INDICE
 URL = (
     f"https://us-central1-aiplatform.googleapis.com/v1/projects/{config.PROYECTO}/"
-    f"locations/us-central1/publishers/google/models/{config.MODELO_EMBED}:predict"
+    f"locations/us-central1/publishers/google/models/{config.MODELO_EMBED_INDICE}:predict"
 )
 BATCH = 16
 
@@ -41,7 +41,7 @@ def embed_batch(access: str, texts: list[str]) -> tuple[str, list[list[float]]]:
         "instances": [
             {"content": text[:8000], "task_type": "RETRIEVAL_DOCUMENT"} for text in texts
         ],
-        "parameters": {"outputDimensionality": config.DIMENSIONES},
+        "parameters": {"outputDimensionality": config.DIMENSIONES_INDICE},
     }
     delay = 4
     for _ in range(6):
@@ -102,7 +102,7 @@ def jobs() -> list[tuple[str, str, str]]:
 
 def firma(texto: str) -> dict:
     """Lo que identifica a un vector: la huella del texto codificado, el modelo y la dimensión."""
-    return {"huella": indice_meta.huella(texto), "modelo": MODEL, "dimensiones": config.DIMENSIONES}
+    return {"huella": indice_meta.huella(texto), "modelo": MODEL, "dimensiones": config.DIMENSIONES_INDICE}
 
 
 def reutilizables(parcial: Path, trabajos: list[tuple[str, str, str]]) -> dict:
@@ -117,14 +117,14 @@ def reutilizables(parcial: Path, trabajos: list[tuple[str, str, str]]) -> dict:
         row = json.loads(ln)
         clave = (row["kind"], row["key"])
         esperada = vigentes.get(clave)
-        if esperada and all(row.get(k) == v for k, v in esperada.items()) and len(row["values"]) == config.DIMENSIONES:
+        if esperada and all(row.get(k) == v for k, v in esperada.items()) and len(row["values"]) == config.DIMENSIONES_INDICE:
             done[clave] = row["values"]
     return done
 
 
 def armar(trabajos: list[tuple[str, str, str]], done: dict) -> dict:
     """embeddings.json con solo los vectores de los trabajos vigentes (nada de ids que ya no existen)."""
-    payload = {"model": MODEL, "dimensiones": config.DIMENSIONES, "passage": {}, "entity": {}, "fact": {}}
+    payload = {"model": MODEL, "dimensiones": config.DIMENSIONES_INDICE, "passage": {}, "entity": {}, "fact": {}}
     for kind, key, _ in trabajos:
         vec = done[(kind, key)]
         norma = sum(float(x) * float(x) for x in vec) ** 0.5 or 1.0

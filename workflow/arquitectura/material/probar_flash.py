@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 MUESTRA = ROOT / "extraido" / "muestra-20.jsonl"
 OUT = ROOT / "extraido" / "muestra-openie.json"
 PROJECT = config.PROYECTO
-MODEL = config.MODELO_LLM
+MODEL = config.MODELO_LLM_INDICE
 URL = (
     "https://aiplatform.googleapis.com/v1/projects/"
     f"{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent"

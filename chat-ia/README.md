@@ -18,7 +18,7 @@ Copia `.env.example` a `.env.local`. No hay modo demo sin Supabase.
 | `SUPABASE_SECRET_KEY` | Guardar turnos y leer la sala docente (solo servidor) |
 | `PLUMA_INDICE_URL` | URL base del índice; solo el build local, como secreto de Docker |
 | `PLUMA_SERVIDOR=1` | Proceso Python persistente + streaming |
-| `GCP_SA_JSON` / `RAE_API_KEY` | Vertex y consultas a la RAE |
+| `OPENAI_API_KEY` / `RAE_API_KEY` | Modelo del tutor y consultas a la RAE. La clave de OpenAI va en `.env.local` |
 
 ## Índice y disponibilidad en Render
 

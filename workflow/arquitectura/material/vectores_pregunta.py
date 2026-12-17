@@ -17,14 +17,14 @@ HECHO = "Dada una pregunta, recupera hechos en tripletes relevantes que coincida
 PASAJE = "Dada una pregunta, recupera documentos relevantes que mejor respondan a la pregunta."
 URL = (
     "https://us-central1-aiplatform.googleapis.com/v1/projects/"
-    f"{config.PROYECTO}/locations/us-central1/publishers/google/models/{config.MODELO_EMBED}:predict"
+    f"{config.PROYECTO}/locations/us-central1/publishers/google/models/{config.MODELO_EMBED_INDICE}:predict"
 )
 
 
 def embed_query(access: str, texts: list[str], task_type: str = "RETRIEVAL_QUERY") -> tuple[str, list[list[float]]]:
     body = {
         "instances": [{"content": text[:8000], "task_type": task_type} for text in texts],
-        "parameters": {"outputDimensionality": config.DIMENSIONES},
+        "parameters": {"outputDimensionality": config.DIMENSIONES_INDICE},
     }
     delay = 4
     for _ in range(6):
@@ -73,7 +73,7 @@ def main() -> None:
     for (qid, kind), vec in zip(keys, vectors):
         items.setdefault(qid, {})[kind] = vec
     OUT.write_text(
-        json.dumps({"model": config.MODELO_EMBED, "items": items}, ensure_ascii=False),
+        json.dumps({"model": config.MODELO_EMBED_INDICE, "items": items}, ensure_ascii=False),
         encoding="utf-8",
     )
     print(f"vectores {len(items)}")

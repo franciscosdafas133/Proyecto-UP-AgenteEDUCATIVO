@@ -25,6 +25,8 @@ services:
         value: sb_publishable_4okGobrVFyPXSa5KoP5fCA_62mc9ktl
       - key: RAE_API_KEY
         sync: false
+      - key: OPENAI_API_KEY
+        sync: false
       - key: GCP_SA_JSON
         sync: false
       - key: SUPABASE_URL

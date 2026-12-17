@@ -93,13 +93,23 @@ def problemas(corpus: dict, emb: dict, emb_sha256: str, meta: dict | None,
     return salida
 
 
-def comprobar(corpus: dict, emb: dict, ruta_emb: Path, ruta_meta: Path | None = None) -> None:
-    """Lanza IndiceInvalido si el índice no corresponde al corpus o a la configuración de la consulta."""
+def comprobar(corpus: dict, emb: dict, ruta_emb: Path, ruta_meta: Path | None = None, *,
+              modelo: str | None = None, dimensiones: int | None = None) -> None:
+    """Lanza IndiceInvalido si el índice no corresponde al corpus.
+
+    Sin modelo ni dimensión, se comparan con la consulta del chat. El arranque
+    pasa los del propio archivo para poder cargar un índice ya construido.
+    """
     ruta_meta = ruta_meta or ruta_emb.with_name(META)
     meta = json.loads(ruta_meta.read_text(encoding="utf-8")) if ruta_meta.is_file() else None
     if meta is None:
         sys.stderr.write(f"índice: falta {ruta_meta.name}; no puedo comprobar el texto de cada pasaje\n")
-    faltas = problemas(corpus, emb, sha256_archivo(ruta_emb), meta)
+    kwargs = {}
+    if modelo is not None:
+        kwargs["modelo"] = modelo
+    if dimensiones is not None:
+        kwargs["dimensiones"] = dimensiones
+    faltas = problemas(corpus, emb, sha256_archivo(ruta_emb), meta, **kwargs)
     if faltas:
         raise IndiceInvalido("índice no válido: " + "; ".join(faltas)
                              + ". Recalcula con calcular_embeddings.py (corpus, OpenIE y embeddings juntos).")
@@ -121,9 +131,11 @@ def main() -> int:
     ruta_emb = args.extraido / "embeddings.json"
     emb = json.loads(ruta_emb.read_text(encoding="utf-8"))
     sha = sha256_archivo(ruta_emb)
+    dim = dimension(emb)
+    propio = str(emb.get("model") or "")
     if args.escribir:
-        # Solo si lo verificable sin metadatos ya cuadra: modelo, dimensión y cobertura de ids.
-        faltas = problemas(corpus, emb, sha, None)
+        # Integridad del archivo: ids, dimensión uniforme y el modelo que el propio archivo declara.
+        faltas = problemas(corpus, emb, sha, None, modelo=propio, dimensiones=dim if dim is not None else -1)
         if faltas:
             raise SystemExit("no escribo metadatos: " + "; ".join(faltas))
         meta = describir(corpus, emb, sha)
@@ -132,8 +144,11 @@ def main() -> int:
         (args.extraido / META).write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{META}: {meta['modelo']} · {meta['dimensiones']} dims · {len(meta['pasajes'])} pasajes")
         return 0
-    comprobar(corpus, emb, ruta_emb)
-    print(f"índice válido: {emb['model']} · {dimension(emb)} dims · {len(corpus)} pasajes")
+    comprobar(corpus, emb, ruta_emb, modelo=propio, dimensiones=dim if dim is not None else -1)
+    aviso = ""
+    if propio != config.MODELO_EMBED or dim != config.DIMENSIONES:
+        aviso = f" aviso: el chat embebe con {config.MODELO_EMBED}/{config.DIMENSIONES} y no busca en este índice"
+    print(f"índice válido: {emb['model']} · {dim} dims · {len(corpus)} pasajes{aviso}")
     return 0
 
 

@@ -9,7 +9,7 @@ Fuente original (PDF) en `fuente/`. Aquí se preparan los pasajes que luego reci
 - Pasajes: `extraido/corpus-grafo.jsonl` (194, de la página 5 a la 167).
 - OpenIE de los 194: `extraido/openie-corpus.json`.
 - Grafo de la indexación: `extraido/grafo-completo.json`. 1278 nodos y 15869 aristas (relación, contexto y sinonimia con umbral 0,8).
-- Embeddings: `gemini-embedding-001`. Informe: `informe-indexacion.md`.
+- Embeddings del corpus: `gemini-embedding-001` (768). Informe: `informe-indexacion.md`. El chat pregunta con `text-embedding-3-small` y no mezcla ese espacio: hasta reindexar, una pregunta de curso sigue el camino sin soporte.
 - Recuperación: pendiente.
 
 ## Qué falta al armar el corpus
