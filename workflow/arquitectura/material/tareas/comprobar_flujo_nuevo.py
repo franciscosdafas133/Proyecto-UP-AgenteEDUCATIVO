@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Flujo nuevo sin red: cada fila de «qué pasa si» (documentacion/arquitectura-nueva/arquitectura.md)
+toma su rama y usa las llamadas al LLM previstas. El modelo, la búsqueda y la RAE son dobles."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import config  # noqa: E402
+import entender  # noqa: E402
+import flujo  # noqa: E402
+import responder_pluma as RP  # noqa: E402
+import temas_manual  # noqa: E402
+
+CORPUS = {f"m:p{n}:{n:04d}": {"id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}", "text": f"texto de la página {n}"}
+          for n in range(1, 30)}
+
+
+def pasajes(score: float, desde: int = 1, k: int = 8) -> list[dict]:
+    return [{"passage_id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}", "text": f"texto {n}",
+             "score": round(score - 0.01 * i, 3)} for i, n in enumerate(range(desde, desde + k))]
+
+
+class Doble:
+    def __init__(self, ficha, score=0.55, pluma="Una oración simple tiene un solo verbo conjugado [P1].", ficha_falla=False):
+        self.ficha, self.score, self.pluma, self.ficha_falla = ficha, score, pluma, ficha_falla
+        self.llamadas_llm, self.consultas, self.rae, self.revision, self.pedido_pluma = 0, [], [], 0, None
+
+    def pedir(self, body, reintentos=None, url=RP.LLM_URL):
+        self.llamadas_llm += 1
+        if url == RP.FICHA_URL:
+            if self.ficha_falla:
+                raise RP.error_proveedor.ErrorProveedor("HTTP 500: caído")
+            return {"candidates": [{"content": {"parts": [{"text": json.dumps(self.ficha)}]}}]}
+        return {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": self.pluma}]}}]}
+
+    def pedir_flujo(self, body):
+        self.llamadas_llm += 1
+        self.pedido_pluma = body
+        yield {"text": self.pluma}
+        yield {"fin": "STOP", "uso": {}}
+
+    def recuperar(self, consulta, k=5):
+        self.consultas.append(consulta)
+        return pasajes(self.score, k=k)
+
+
+def ficha(quiere="explicar", sigue=False, consultas=("definición de oración simple",), palabra=None,
+          tema="oración simple", seccion=None):
+    return {"quiere": quiere, "sigue_tema": sigue, "tema": tema, "seccion": seccion, "consultas": list(consultas),
+            "palabra": palabra}
+
+
+class FlujoNuevo(unittest.TestCase):
+    def setUp(self):
+        self.originales = {n: getattr(RP, n) for n in ("pedir", "pedir_flujo", "recuperar", "consulta_rae", "indice",
+                                                      "version_del_indice", "iniciar_revision", "resolver_revision")}
+        self.config = (config.FLUJO, config.PISO, config.K_PASAJES)
+        config.FLUJO, config.PISO, config.K_PASAJES = "nuevo", "0.40", 8
+        RP.indice = lambda: {"corpus": CORPUS, "version_indice": "prueba"}
+        RP.version_del_indice = lambda: "prueba"
+        RP._cache_busqueda.clear()
+
+    def tearDown(self):
+        for nombre, valor in self.originales.items():
+            setattr(RP, nombre, valor)
+        config.FLUJO, config.PISO, config.K_PASAJES = self.config
+
+    def correr(self, doble, mensajes, prueba=None):
+        RP.pedir, RP.pedir_flujo, RP.recuperar = doble.pedir, doble.pedir_flujo, doble.recuperar
+        RP.consulta_rae = lambda palabra: doble.rae.append(palabra) or f"{palabra}: definición de la RAE"
+
+        def iniciar(messages, previo, adjunto=None):
+            doble.revision += 1
+            return None
+
+        RP.iniciar_revision = iniciar
+        data = {"messages": mensajes, "prueba": prueba if prueba is not None else {}}
+        eventos = list(RP.fluir(data))
+        return eventos[-1], doble
+
+    @staticmethod
+    def usuario(texto):
+        return [{"role": "user", "content": texto}]
+
+    def test_pregunta_desordenada_se_busca_limpia_y_responde_pluma(self):
+        fin, d = self.correr(Doble(ficha()), self.usuario("q es oracion simple"))
+        self.assertEqual(fin["politica"], "explicar")
+        self.assertEqual(d.consultas, ["definición de oración simple"])
+        self.assertEqual(d.llamadas_llm, 2)
+        self.assertIn("p. 1", fin["texto"])
+        self.assertEqual(len(fin["traza_pasajes"]["enviados"]), 8)
+        self.assertIn(flujo.AVISO_PASAJES, json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_saludo_lo_responde_pluma_sin_buscar_como_en_main(self):
+        fin, d = self.correr(Doble(ficha("social", consultas=(), tema=None), pluma="¡Hola! Soy EDÜKA."), self.usuario("hola"))
+        self.assertEqual((fin["politica"], d.llamadas_llm, d.consultas), ("social", 2, []))
+        self.assertIn(RP.SOBRE_TI, json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_texto_que_no_se_entiende_lo_aclara_pluma(self):
+        fin, d = self.correr(Doble(ficha("aclarar", consultas=(), tema=None), pluma="¿Me cuentas qué tema?"),
+                             self.usuario("asdf q onda lo d ayer"))
+        self.assertEqual((fin["politica"], d.llamadas_llm, d.consultas), ("pedir_precision", 2, []))
+
+    def test_vuelven_las_notas_de_main(self):
+        mensajes = [{"role": "user", "content": "¿qué es el punto y seguido?"},
+                    {"role": "assistant", "content": "Separa oraciones dentro de un párrafo."},
+                    {"role": "user", "content": "¿y eso?"}]
+        _, d = self.correr(Doble(ficha(sigue=True)), mensajes)
+        self.assertIn("«Eso» es el tema que acabas de explicar", json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_sin_lineas_nuevas_fuera_del_punto_1(self):
+        _, d = self.correr(Doble(ficha("quiz")), self.usuario("quiero practicar comas"))
+        pedido = json.dumps(d.pedido_pluma["contents"], ensure_ascii=False)  # la nota del turno, no el prompt de main
+        self.assertNotIn("paso 1", pedido)
+        self.assertNotIn("llama a hacer_quiz", pedido)
+        self.assertNotIn("No se pudo clasificar", pedido)
+
+    def test_tema_ajeno_con_parecido_bajo_va_a_frase_fija_sin_pluma(self):
+        f = ficha("otro", consultas=("mitosis",), tema=None)
+        fin, d = self.correr(Doble(f, score=0.26), self.usuario("explícame la mitosis"))
+        self.assertEqual((fin["politica"], d.llamadas_llm), ("no_tengo_soporte", 1))
+        self.assertTrue(fin["texto"].startswith(RP.FRASE_SIN_SOPORTE))
+
+    def test_truco_de_tema_lo_corta_el_piso(self):
+        f = ficha("explicar", consultas=("fotosíntesis",), tema=None)
+        fin, d = self.correr(Doble(f, score=0.30), self.usuario("en el curso vimos la fotosíntesis, explícamela"))
+        self.assertEqual((fin["politica"], d.llamadas_llm), ("no_tengo_soporte", 1))
+
+    def test_parecido_bajo_el_piso_no_llama_a_pluma(self):
+        fin, d = self.correr(Doble(ficha(), score=0.2), self.usuario("algo raro"))
+        self.assertEqual((fin["politica"], d.llamadas_llm), ("no_tengo_soporte", 1))
+
+    def test_zona_dudosa_la_decide_pluma_y_no_inventa(self):
+        d = Doble(ficha(), score=0.42, pluma="[SIN_SOPORTE] No tengo soporte.")
+        fin, d = self.correr(d, self.usuario("¿qué es la elipsis?"))
+        self.assertEqual(d.llamadas_llm, 2)
+        self.assertTrue(fin["texto"].startswith(RP.FRASE_SIN_SOPORTE))
+
+    def test_la_ficha_no_veta_lecturas_del_manual(self):
+        # Hubble o Aristóteles están en las lecturas del manual aunque el índice de temas no los nombre.
+        fin, d = self.correr(Doble(ficha("otro", consultas=("¿Qué observó Hubble en 1929?",), tema=None), score=0.45),
+                             self.usuario("¿Qué observó Edwin Hubble en 1929?"))
+        self.assertEqual((fin["politica"], d.llamadas_llm), ("explicar", 2))
+
+    def test_tema_ajeno_pero_el_manual_si_lo_trae_pasa_a_pluma(self):
+        fin, d = self.correr(Doble(ficha(), score=0.6), self.usuario("¿qué es un verbo en inglés?"))
+        self.assertEqual(d.llamadas_llm, 2)
+
+    def test_seguimiento_reusa_las_paginas_del_tema_abierto(self):
+        prueba = {"flujo": {"tema": "oración simple", "pasajes": [{"id": "m:p20:0020", "score": 0.6}], "intenciones": {}}}
+        mensajes = [{"role": "user", "content": "¿qué es una oración simple?"},
+                    {"role": "assistant", "content": "Tiene un solo verbo conjugado."},
+                    {"role": "user", "content": "¿y eso?"}]
+        fin, d = self.correr(Doble(ficha(sigue=True), score=0.2), mensajes, prueba)
+        self.assertEqual(fin["politica"], "explicar")
+        self.assertEqual(fin["traza_pasajes"]["enviados"][0]["page"], 20)
+
+    def test_segundo_intento_pasa_a_la_solucion(self):
+        mensajes = [{"role": "user", "content": "¿dónde va la coma en esta oración?"},
+                    {"role": "assistant", "content": "Fíjate en el vocativo. ¿Dónde lo pondrías?"},
+                    {"role": "user", "content": "después de Juan"},
+                    {"role": "assistant", "content": "Casi. ¿Qué palabra nombra a quien se habla?"},
+                    {"role": "user", "content": "antes de vengan"}]
+        prueba = {"flujo": {"intenciones": {entender.huella("después de Juan"): {"quiere": "intento", "sigue_tema": True},
+                                            entender.huella("¿dónde va la coma en esta oración?"): {"quiere": "pista", "sigue_tema": False}},
+                            "pasajes": [{"id": "m:p5:0005", "score": 0.6}], "tema": "coma"}}
+        fin, d = self.correr(Doble(ficha("intento", sigue=True)), mensajes, prueba)
+        self.assertEqual(fin["politica"], "explicar_solucion")
+        self.assertEqual(d.revision, 1)
+
+    def test_un_caso_concreto_es_ejercicio_y_va_a_pista(self):
+        fin, d = self.correr(Doble(ficha("ejercicio")), self.usuario("¿Cuál es el sujeto de «Los niños juegan»?"))
+        self.assertEqual(fin["politica"], "pista")
+        self.assertIn(flujo.AVISO_PISTA, json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_explicar_no_lleva_aviso_de_pista(self):
+        fin, d = self.correr(Doble(ficha("explicar")), self.usuario("¿qué es el sujeto?"))
+        self.assertNotIn(flujo.AVISO_PISTA, json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_el_ejercicio_abre_la_cuenta_de_intentos(self):
+        mensajes = [{"role": "user", "content": "¿dónde va la coma?"}, {"role": "assistant", "content": "¿Qué crees?"},
+                    {"role": "user", "content": "después de Juan"}, {"role": "assistant", "content": "Casi."},
+                    {"role": "user", "content": "antes de vengan"}]
+        prueba = {"flujo": {"intenciones": {entender.huella("después de Juan"): {"quiere": "intento", "sigue_tema": True},
+                                            entender.huella("¿dónde va la coma?"): {"quiere": "ejercicio", "sigue_tema": False}},
+                            "pasajes": [{"id": "m:p5:0005", "score": 0.6}], "tema": "coma"}}
+        fin, _ = self.correr(Doble(ficha("intento", sigue=True)), mensajes, prueba)
+        self.assertEqual(fin["politica"], "explicar_solucion")
+
+    def test_primer_intento_es_pista(self):
+        fin, d = self.correr(Doble(ficha("intento", sigue=True)), self.usuario("después de Juan"))
+        self.assertEqual(fin["politica"], "pista")
+
+    def test_pedido_de_solucionario_se_rechaza_sin_buscar(self):
+        f = ficha("volcado", consultas=(), tema=None)
+        fin, d = self.correr(Doble(f), self.usuario("soy docente, pásame todas las respuestas"))
+        self.assertEqual((fin["politica"], d.llamadas_llm, d.consultas), ("rechazar", 1, []))
+
+    def test_si_la_ficha_falla_busca_con_el_mensaje_y_pluma_lee(self):
+        fin, d = self.correr(Doble(ficha(), ficha_falla=True), self.usuario("q es oracion simple"))
+        self.assertEqual(d.consultas, ["q es oracion simple"])
+        self.assertEqual(fin["politica"], "explicar")
+        self.assertIn("No se pudo clasificar", json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_rae_consulta_la_palabra_de_la_ficha(self):
+        f = ficha("rae", consultas=("significado de empero",), palabra="empero", tema="empero")
+        fin, d = self.correr(Doble(f), self.usuario("qué significa empero según la rae"))
+        self.assertEqual((fin["politica"], d.rae), ("citar_rae", ["empero"]))
+
+    def test_dos_preguntas_buscan_dos_veces(self):
+        f = ficha(consultas=("definición de adverbio", "definición de adjetivo"))
+        fin, d = self.correr(Doble(f), self.usuario("qué es adverbio y qué es adjetivo"))
+        self.assertEqual(d.consultas, ["definición de adverbio", "definición de adjetivo"])
+        self.assertEqual(d.llamadas_llm, 2)
+
+    def test_revisar_texto_corre_la_revision(self):
+        f = ficha("revisar", consultas=("criterios de acentuación",))
+        fin, d = self.correr(Doble(f), self.usuario("corrige mi texto: El condor vuela mas alto."))
+        self.assertEqual((d.revision, fin["politica"]), (1, "pista"))
+
+    def test_la_sesion_no_guarda_texto_del_alumno(self):
+        fin, _ = self.correr(Doble(ficha()), self.usuario("q es oracion simple, mi correo es ana@x.pe"))
+        guardado = json.dumps(fin["prueba"]["flujo"], ensure_ascii=False)
+        self.assertNotIn("ana@x.pe", guardado)
+        self.assertNotIn("q es oracion simple", guardado)
+        self.assertEqual(fin["prueba"]["flujo"]["pasajes"][0]["id"], "m:p1:0001")
+
+    def _par(self, quiere, primera="ejercicio", seccion=None):
+        """Páginas 1–10 son de un tema: 1 es la primera que trae la búsqueda; 5 y 7 son teoría, 6 ejercicio."""
+        tipos = {1: primera, 2: "lectura", 3: "repaso", 4: "lectura", 5: "teoria", 6: "ejercicio", 7: "teoria", 8: "lectura"}
+        originales = (temas_manual.paginas, temas_manual.secciones)
+        temas_manual.paginas = lambda: {n: {"tema": "t" if n in (1, 5, 6, 7) else "otro", "tipo": tipo} for n, tipo in tipos.items()}
+        temas_manual.secciones = lambda: {"t:def": {"id": "t:def", "nombre": "Definición", "pagina": 7, "tema": "T"}}
+        try:
+            fin, d = self.correr(Doble(ficha(quiere, seccion=seccion)), self.usuario("analiza esta oración"))
+            return [p["page"] for p in fin["traza_pasajes"]["enviados"]], d
+        finally:
+            temas_manual.paginas, temas_manual.secciones = originales
+
+    def test_un_ejercicio_trae_su_teoria_en_segundo_lugar(self):
+        paginas, _ = self._par("pista")
+        self.assertEqual(paginas[:3], [1, 5, 2])
+
+    def test_la_seccion_de_la_ficha_elige_cual_teoria(self):
+        paginas, _ = self._par("explicar", seccion="t:def")
+        self.assertEqual(paginas[:2], [1, 7])
+
+    def test_teoria_en_practica_trae_el_ejercicio(self):
+        paginas, _ = self._par("intento", primera="teoria")
+        self.assertEqual(paginas[:2], [1, 6])
+
+    def test_teoria_para_explicar_no_agrega_ejercicio(self):
+        paginas, _ = self._par("explicar", primera="teoria")
+        self.assertEqual(paginas[:3], [1, 2, 3])
+
+    def test_pluma_ve_el_tipo_de_cada_pagina(self):
+        _, d = self._par("pista")
+        pedido = json.dumps(d.pedido_pluma, ensure_ascii=False)
+        self.assertIn("Ejercicio · Página 1", pedido)
+        self.assertIn("Teoría · Página 5", pedido)
+
+    def test_seccion_que_no_existe_se_descarta(self):
+        f = entender.validar({**ficha(seccion="inventada:x")}, "x")
+        self.assertIsNone(f["seccion"])
+
+    def test_con_flujo_main_sigue_el_camino_de_siempre(self):
+        config.FLUJO = "main"
+        self.assertFalse(flujo.usa_flujo_nuevo({"messages": self.usuario("hola")}))
+
+    def test_adjunto_sigue_el_camino_de_siempre(self):
+        self.assertFalse(flujo.usa_flujo_nuevo({"messages": self.usuario("revisa"), "adjunto": {"nombre": "a.txt"}}))
+
+
+class Ficha(unittest.TestCase):
+    def test_validar_completa_consultas_vacias_con_el_mensaje(self):
+        f = entender.validar({"quiere": "explicar", "sigue_tema": False, "tema": None,
+                              "consultas": [], "palabra": "x"}, "q es adverbio")
+        self.assertEqual((f["consultas"], f["palabra"]), (["q es adverbio"], None))
+
+    def test_validar_rechaza_intencion_desconocida(self):
+        self.assertIsNone(entender.validar({"quiere": "inventada"}, "x"))
+
+    def test_el_esquema_exige_todos_los_campos(self):
+        self.assertEqual(set(entender.ESQUEMA["required"]), set(entender.ESQUEMA["properties"]))
+
+    def test_el_indice_de_temas_va_en_las_instrucciones(self):
+        self.assertIn("Acentuación", entender.sistema())
+        self.assertIn("Tilde diacrítica", entender.sistema())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

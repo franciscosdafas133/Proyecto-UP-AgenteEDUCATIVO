@@ -1,0 +1,801 @@
+[
+ {
+  "id": "estructura",
+  "tema": "Párrafo y oración",
+  "bloque": "Texto",
+  "paginas": [
+   5,
+   11
+  ],
+  "secciones": [
+   {
+    "id": "estructura:parrafo",
+    "nombre": "Párrafo",
+    "pagina": 5
+   },
+   {
+    "id": "estructura:oracion",
+    "nombre": "Oración",
+    "pagina": 5
+   },
+   {
+    "id": "estructura:estructura-de-parrafo-analizante",
+    "nombre": "Estructura de párrafo analizante",
+    "pagina": 7
+   }
+  ],
+  "tipos": {
+   "5": "teoria",
+   "6": "teoria",
+   "7": "teoria",
+   "8": "teoria",
+   "9": "teoria",
+   "10": "teoria",
+   "11": "teoria"
+  }
+ },
+ {
+  "id": "acentuacion",
+  "tema": "Acentuación",
+  "bloque": "Ortografía",
+  "paginas": [
+   12,
+   19
+  ],
+  "secciones": [
+   {
+    "id": "acentuacion:reglas-generales-de-acentuacion",
+    "nombre": "Reglas generales de acentuación",
+    "pagina": 12
+   },
+   {
+    "id": "acentuacion:diptongos-hiatos-y-triptongos",
+    "nombre": "Diptongos, hiatos y triptongos",
+    "pagina": 12
+   },
+   {
+    "id": "acentuacion:palabras-compuestas",
+    "nombre": "Palabras compuestas",
+    "pagina": 13
+   },
+   {
+    "id": "acentuacion:tilde-diacritica",
+    "nombre": "Tilde diacrítica",
+    "pagina": 14
+   }
+  ],
+  "tipos": {
+   "12": "teoria",
+   "13": "teoria",
+   "14": "teoria",
+   "15": "teoria",
+   "16": "ejercicio",
+   "17": "ejercicio",
+   "18": "ejercicio",
+   "19": "ejercicio"
+  }
+ },
+ {
+  "id": "sustantivo",
+  "tema": "Sustantivo",
+  "bloque": "Gramática",
+  "paginas": [
+   20,
+   24
+  ],
+  "secciones": [
+   {
+    "id": "sustantivo:definicion",
+    "nombre": "Definición",
+    "pagina": 20
+   },
+   {
+    "id": "sustantivo:clases",
+    "nombre": "Clases",
+    "pagina": 20
+   },
+   {
+    "id": "sustantivo:accidentes-gramaticales",
+    "nombre": "Accidentes gramaticales",
+    "pagina": 20
+   }
+  ],
+  "tipos": {
+   "20": "teoria",
+   "21": "teoria",
+   "22": "ejercicio",
+   "23": "ejercicio",
+   "24": "ejercicio"
+  }
+ },
+ {
+  "id": "adjetivo",
+  "tema": "Adjetivo",
+  "bloque": "Gramática",
+  "paginas": [
+   25,
+   32
+  ],
+  "secciones": [
+   {
+    "id": "adjetivo:definicion",
+    "nombre": "Definición",
+    "pagina": 25
+   },
+   {
+    "id": "adjetivo:clases",
+    "nombre": "Clases",
+    "pagina": 25
+   },
+   {
+    "id": "adjetivo:grados",
+    "nombre": "Grados",
+    "pagina": 26
+   }
+  ],
+  "tipos": {
+   "25": "teoria",
+   "26": "teoria",
+   "27": "teoria",
+   "28": "ejercicio",
+   "29": "ejercicio",
+   "30": "ejercicio",
+   "31": "ejercicio",
+   "32": "ejercicio"
+  }
+ },
+ {
+  "id": "articulo",
+  "tema": "Artículo",
+  "bloque": "Gramática",
+  "paginas": [
+   33,
+   36
+  ],
+  "secciones": [
+   {
+    "id": "articulo:definicion",
+    "nombre": "Definición",
+    "pagina": 33
+   },
+   {
+    "id": "articulo:genero-y-numero",
+    "nombre": "Género y número",
+    "pagina": 33
+   },
+   {
+    "id": "articulo:contracciones",
+    "nombre": "Contracciones",
+    "pagina": 34
+   },
+   {
+    "id": "articulo:articulos-y-pronombres-personales-lo-la-",
+    "nombre": "Artículos y pronombres personales (lo, la, los, las)",
+    "pagina": 34
+   }
+  ],
+  "tipos": {
+   "33": "teoria",
+   "34": "teoria",
+   "35": "ejercicio",
+   "36": "ejercicio"
+  }
+ },
+ {
+  "id": "adverbio",
+  "tema": "Adverbio",
+  "bloque": "Gramática",
+  "paginas": [
+   37,
+   42
+  ],
+  "secciones": [
+   {
+    "id": "adverbio:definicion",
+    "nombre": "Definición",
+    "pagina": 37
+   },
+   {
+    "id": "adverbio:accidentes",
+    "nombre": "Accidentes",
+    "pagina": 37
+   },
+   {
+    "id": "adverbio:apocope",
+    "nombre": "Apócope",
+    "pagina": 37
+   },
+   {
+    "id": "adverbio:clases",
+    "nombre": "Clases",
+    "pagina": 38
+   },
+   {
+    "id": "adverbio:locuciones-adverbiales",
+    "nombre": "Locuciones adverbiales",
+    "pagina": 38
+   }
+  ],
+  "tipos": {
+   "37": "teoria",
+   "38": "teoria",
+   "39": "ejercicio",
+   "40": "ejercicio",
+   "41": "ejercicio",
+   "42": "ejercicio"
+  }
+ },
+ {
+  "id": "pronombres",
+  "tema": "Pronombres",
+  "bloque": "Gramática",
+  "paginas": [
+   43,
+   50
+  ],
+  "secciones": [
+   {
+    "id": "pronombres:definicion",
+    "nombre": "Definición",
+    "pagina": 43
+   },
+   {
+    "id": "pronombres:cuadro-de-pronombres",
+    "nombre": "Cuadro de pronombres",
+    "pagina": 43
+   },
+   {
+    "id": "pronombres:clases-y-funciones",
+    "nombre": "Clases y funciones",
+    "pagina": 44
+   },
+   {
+    "id": "pronombres:normativa",
+    "nombre": "Normativa",
+    "pagina": 45
+   }
+  ],
+  "tipos": {
+   "43": "teoria",
+   "44": "teoria",
+   "45": "teoria",
+   "46": "ejercicio",
+   "47": "ejercicio",
+   "48": "ejercicio",
+   "49": "ejercicio",
+   "50": "ejercicio"
+  }
+ },
+ {
+  "id": "verbo",
+  "tema": "Verbo",
+  "bloque": "Gramática",
+  "paginas": [
+   51,
+   63
+  ],
+  "secciones": [
+   {
+    "id": "verbo:definicion",
+    "nombre": "Definición",
+    "pagina": 51
+   },
+   {
+    "id": "verbo:morfologia",
+    "nombre": "Morfología",
+    "pagina": 51
+   },
+   {
+    "id": "verbo:accidentes",
+    "nombre": "Accidentes",
+    "pagina": 51
+   },
+   {
+    "id": "verbo:cuadro-de-las-tres-conjugaciones-regular",
+    "nombre": "Cuadro de las tres conjugaciones regulares",
+    "pagina": 52
+   }
+  ],
+  "tipos": {
+   "51": "teoria",
+   "52": "teoria",
+   "53": "teoria",
+   "54": "teoria",
+   "55": "teoria",
+   "56": "ejercicio",
+   "57": "ejercicio",
+   "58": "ejercicio",
+   "59": "ejercicio",
+   "60": "ejercicio",
+   "61": "ejercicio",
+   "62": "ejercicio",
+   "63": "ejercicio"
+  }
+ },
+ {
+  "id": "verboides",
+  "tema": "Verboides",
+  "bloque": "Gramática",
+  "paginas": [
+   64,
+   69
+  ],
+  "secciones": [
+   {
+    "id": "verboides:definicion",
+    "nombre": "Definición",
+    "pagina": 64
+   },
+   {
+    "id": "verboides:tipos",
+    "nombre": "Tipos",
+    "pagina": 64
+   },
+   {
+    "id": "verboides:normativa-del-gerundio",
+    "nombre": "Normativa del gerundio",
+    "pagina": 65
+   }
+  ],
+  "tipos": {
+   "64": "teoria",
+   "65": "teoria",
+   "66": "ejercicio",
+   "67": "ejercicio",
+   "68": "ejercicio",
+   "69": "ejercicio"
+  }
+ },
+ {
+  "id": "nexos",
+  "tema": "Nexos: conjunciones y preposiciones",
+  "bloque": "Gramática",
+  "paginas": [
+   70,
+   79
+  ],
+  "secciones": [
+   {
+    "id": "nexos:definicion",
+    "nombre": "Definición",
+    "pagina": 70
+   },
+   {
+    "id": "nexos:conjunciones",
+    "nombre": "Conjunciones",
+    "pagina": 70
+   },
+   {
+    "id": "nexos:normativa-de-conjunciones",
+    "nombre": "Normativa de conjunciones",
+    "pagina": 71
+   },
+   {
+    "id": "nexos:preposiciones",
+    "nombre": "Preposiciones",
+    "pagina": 72
+   },
+   {
+    "id": "nexos:queismo-y-dequeismo",
+    "nombre": "Queísmo y dequeísmo",
+    "pagina": 72
+   }
+  ],
+  "tipos": {
+   "70": "teoria",
+   "71": "teoria",
+   "72": "teoria",
+   "73": "ejercicio",
+   "74": "ejercicio",
+   "75": "ejercicio",
+   "76": "ejercicio",
+   "77": "ejercicio",
+   "78": "ejercicio",
+   "79": "ejercicio"
+  }
+ },
+ {
+  "id": "coma",
+  "tema": "Puntuación: la coma",
+  "bloque": "Puntuación",
+  "paginas": [
+   80,
+   84
+  ],
+  "secciones": [
+   {
+    "id": "coma",
+    "nombre": "Puntuación: la coma",
+    "pagina": 80
+   }
+  ],
+  "tipos": {
+   "80": "teoria",
+   "81": "teoria",
+   "82": "ejercicio",
+   "83": "ejercicio",
+   "84": "ejercicio"
+  }
+ },
+ {
+  "id": "punto-y-coma",
+  "tema": "Puntuación: punto y coma y dos puntos",
+  "bloque": "Puntuación",
+  "paginas": [
+   85,
+   89
+  ],
+  "secciones": [
+   {
+    "id": "punto-y-coma",
+    "nombre": "Puntuación: punto y coma y dos puntos",
+    "pagina": 85
+   }
+  ],
+  "tipos": {
+   "85": "teoria",
+   "86": "teoria",
+   "87": "ejercicio",
+   "88": "ejercicio",
+   "89": "ejercicio"
+  }
+ },
+ {
+  "id": "oracion",
+  "tema": "Oración, proposición y locución",
+  "bloque": "Sintaxis",
+  "paginas": [
+   90,
+   97
+  ],
+  "secciones": [
+   {
+    "id": "oracion:clasificacion-de-oracion-por-la-forma",
+    "nombre": "Clasificación de oración por la forma",
+    "pagina": 90
+   },
+   {
+    "id": "oracion:definicion-de-oracion",
+    "nombre": "Definición de oración",
+    "pagina": 90
+   },
+   {
+    "id": "oracion:definicion-de-proposicion",
+    "nombre": "Definición de proposición",
+    "pagina": 91
+   },
+   {
+    "id": "oracion:definicion-de-locucion",
+    "nombre": "Definición de locución",
+    "pagina": 91
+   },
+   {
+    "id": "oracion:tipos-de-oracion-compuesta",
+    "nombre": "Tipos de oración compuesta",
+    "pagina": 91
+   },
+   {
+    "id": "oracion:oraciones-unimembres",
+    "nombre": "Oraciones unimembres",
+    "pagina": 92
+   }
+  ],
+  "tipos": {
+   "90": "teoria",
+   "91": "teoria",
+   "92": "teoria",
+   "93": "ejercicio",
+   "94": "ejercicio",
+   "95": "ejercicio",
+   "96": "ejercicio",
+   "97": "ejercicio"
+  }
+ },
+ {
+  "id": "sujeto",
+  "tema": "Sujeto",
+  "bloque": "Sintaxis",
+  "paginas": [
+   98,
+   103
+  ],
+  "secciones": [
+   {
+    "id": "sujeto",
+    "nombre": "Sujeto",
+    "pagina": 98
+   }
+  ],
+  "tipos": {
+   "98": "teoria",
+   "99": "teoria",
+   "100": "ejercicio",
+   "101": "ejercicio",
+   "102": "ejercicio",
+   "103": "ejercicio"
+  }
+ },
+ {
+  "id": "objetos",
+  "tema": "Objeto directo e indirecto",
+  "bloque": "Sintaxis",
+  "paginas": [
+   104,
+   109
+  ],
+  "secciones": [
+   {
+    "id": "objetos:objeto-directo",
+    "nombre": "Objeto directo",
+    "pagina": 104
+   },
+   {
+    "id": "objetos:objeto-indirecto",
+    "nombre": "Objeto indirecto",
+    "pagina": 105
+   }
+  ],
+  "tipos": {
+   "104": "teoria",
+   "105": "teoria",
+   "106": "ejercicio",
+   "107": "ejercicio",
+   "108": "ejercicio",
+   "109": "ejercicio"
+  }
+ },
+ {
+  "id": "circunstancial",
+  "tema": "Complemento circunstancial",
+  "bloque": "Sintaxis",
+  "paginas": [
+   110,
+   114
+  ],
+  "secciones": [
+   {
+    "id": "circunstancial",
+    "nombre": "Complemento circunstancial",
+    "pagina": 110
+   }
+  ],
+  "tipos": {
+   "110": "teoria",
+   "111": "teoria",
+   "112": "ejercicio",
+   "113": "ejercicio",
+   "114": "ejercicio"
+  }
+ },
+ {
+  "id": "predicativos",
+  "tema": "Predicativo subjetivo y objetivo",
+  "bloque": "Sintaxis",
+  "paginas": [
+   115,
+   119
+  ],
+  "secciones": [
+   {
+    "id": "predicativos:predicativo-subjetivo",
+    "nombre": "Predicativo subjetivo",
+    "pagina": 115
+   },
+   {
+    "id": "predicativos:predicativo-objetivo",
+    "nombre": "Predicativo objetivo",
+    "pagina": 115
+   }
+  ],
+  "tipos": {
+   "115": "teoria",
+   "116": "ejercicio",
+   "117": "ejercicio",
+   "118": "ejercicio",
+   "119": "ejercicio"
+  }
+ },
+ {
+  "id": "voz-pasiva",
+  "tema": "Voz pasiva",
+  "bloque": "Sintaxis",
+  "paginas": [
+   120,
+   126
+  ],
+  "secciones": [
+   {
+    "id": "voz-pasiva",
+    "nombre": "Voz pasiva",
+    "pagina": 120
+   }
+  ],
+  "tipos": {
+   "120": "teoria",
+   "121": "teoria",
+   "122": "ejercicio",
+   "123": "ejercicio",
+   "124": "ejercicio",
+   "125": "ejercicio",
+   "126": "ejercicio"
+  }
+ },
+ {
+  "id": "letras",
+  "tema": "Ortografía de letras (b/v, c/s/z, g/j)",
+  "bloque": "Ortografía",
+  "paginas": [
+   127,
+   130
+  ],
+  "secciones": [
+   {
+    "id": "letras",
+    "nombre": "Ortografía de letras (b/v, c/s/z, g/j)",
+    "pagina": 127
+   }
+  ],
+  "tipos": {
+   "127": "teoria",
+   "128": "teoria",
+   "129": "teoria",
+   "130": "teoria"
+  }
+ },
+ {
+  "id": "correo",
+  "tema": "Correo electrónico formal",
+  "bloque": "Texto",
+  "paginas": [
+   131,
+   133
+  ],
+  "secciones": [
+   {
+    "id": "correo",
+    "nombre": "Correo electrónico formal",
+    "pagina": 131
+   }
+  ],
+  "tipos": {
+   "131": "teoria",
+   "132": "ejercicio",
+   "133": "ejercicio"
+  }
+ },
+ {
+  "id": "textos",
+  "tema": "Textos (lecturas del anexo)",
+  "bloque": "Texto",
+  "paginas": [
+   134,
+   156
+  ],
+  "secciones": [
+   {
+    "id": "textos",
+    "nombre": "Textos (lecturas del anexo)",
+    "pagina": 134
+   }
+  ],
+  "tipos": {
+   "134": "lectura",
+   "135": "lectura",
+   "136": "lectura",
+   "137": "lectura",
+   "138": "lectura",
+   "139": "lectura",
+   "140": "lectura",
+   "141": "lectura",
+   "142": "lectura",
+   "143": "lectura",
+   "144": "lectura",
+   "145": "lectura",
+   "146": "lectura",
+   "147": "lectura",
+   "148": "lectura",
+   "149": "lectura",
+   "150": "lectura",
+   "151": "lectura",
+   "152": "lectura",
+   "153": "lectura",
+   "154": "lectura",
+   "155": "lectura",
+   "156": "lectura"
+  }
+ },
+ {
+  "id": "repaso",
+  "tema": "Ejercicios de repaso",
+  "bloque": "Repaso",
+  "paginas": [
+   157,
+   167
+  ],
+  "secciones": [
+   {
+    "id": "repaso:acentuacion",
+    "nombre": "Acentuación",
+    "pagina": 157
+   },
+   {
+    "id": "repaso:sustantivo-y-adjetivo",
+    "nombre": "Sustantivo y adjetivo",
+    "pagina": 157
+   },
+   {
+    "id": "repaso:adverbio",
+    "nombre": "Adverbio",
+    "pagina": 158
+   },
+   {
+    "id": "repaso:articulo",
+    "nombre": "Artículo",
+    "pagina": 159
+   },
+   {
+    "id": "repaso:sustantivo-adjetivo-articulo-adverbio",
+    "nombre": "Sustantivo, adjetivo, artículo, adverbio",
+    "pagina": 159
+   },
+   {
+    "id": "repaso:normativa",
+    "nombre": "Normativa",
+    "pagina": 160
+   },
+   {
+    "id": "repaso:ortografia",
+    "nombre": "Ortografía",
+    "pagina": 160
+   },
+   {
+    "id": "repaso:pronombre",
+    "nombre": "Pronombre",
+    "pagina": 161
+   },
+   {
+    "id": "repaso:verbo",
+    "nombre": "Verbo",
+    "pagina": 162
+   },
+   {
+    "id": "repaso:verboides",
+    "nombre": "Verboides",
+    "pagina": 163
+   },
+   {
+    "id": "repaso:conjunciones",
+    "nombre": "Conjunciones",
+    "pagina": 164
+   },
+   {
+    "id": "repaso:preposiciones",
+    "nombre": "Preposiciones",
+    "pagina": 164
+   },
+   {
+    "id": "repaso:puntuacion",
+    "nombre": "Puntuación",
+    "pagina": 166
+   },
+   {
+    "id": "repaso:oracion-y-proposicion",
+    "nombre": "Oración y proposición",
+    "pagina": 166
+   }
+  ],
+  "tipos": {
+   "157": "repaso",
+   "158": "repaso",
+   "159": "repaso",
+   "160": "repaso",
+   "161": "repaso",
+   "162": "repaso",
+   "163": "repaso",
+   "164": "repaso",
+   "165": "repaso",
+   "166": "repaso",
+   "167": "repaso"
+  }
+ }
+]

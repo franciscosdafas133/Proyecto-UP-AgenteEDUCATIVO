@@ -52,9 +52,10 @@ from trazabilidad import (
     pide_punto_final,
     version_archivo,
 )
-from probar_flash import token
+from probar_flash import token as _token_gcp
 from triples_candidatos import norm
 from vectores_pregunta import HECHO, PASAJE, embed_query
+import proveedor_openai
 
 ROOT = Path(__file__).resolve().parent
 LLM_URL = (
@@ -452,22 +453,21 @@ def hay_soporte(pasajes: list[dict]) -> bool:
     return max(float(p.get("score") or 0.0) for p in pasajes) >= config.UMBRAL_SOPORTE
 
 
-def recuperar(pregunta: str) -> list[dict]:
+def recuperar(pregunta: str, k: int = 5) -> list[dict]:
     base = indice()
     corpus = base["corpus"]
     texto_pasaje = f"Instruct: {PASAJE}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
     if config.CAMINO == "dpr":
-        _access, vecs = embed_query(token(), [texto_pasaje])
-        del _access
+        vecs = embeber([texto_pasaje])
         dense = base["pmatrix"] @ unit(np.asarray(vecs[0], dtype=np.float32))
         orden = [base["passage_ids"][int(j)] for j in np.argsort(-dense)]
         puntajes = {base["passage_ids"][int(j)]: float(dense[int(j)]) for j in range(len(base["passage_ids"]))}
-        return cupo(corpus, orden, puntajes)
+        return cupo(corpus, orden, puntajes, k=k)
     triples = base["triples"]
     fact_ids = base["fact_ids"]
     matrix = base["matrix"]
     texto_hecho = f"Instruct: {HECHO}\nQuery: {pregunta}" if config.PREFIJO_EMBED else pregunta
-    access, vecs = embed_query(token(), [texto_hecho, texto_pasaje])
+    access, vecs = "", embeber([texto_hecho, texto_pasaje])
     del access
     hecho = norm(np.asarray([vecs[0]], dtype=np.float32))[0]
     order = np.argsort(-(matrix @ hecho))[:5]
@@ -674,11 +674,27 @@ def _post(url: str, cuerpo: bytes, cabeceras: dict, plazo: float) -> tuple[int, 
     raise http.client.CannotSendRequest("conexión cerrada")
 
 
+def token() -> str:
+    """Credencial de Google. Con OpenAI no hace falta: la clave la pone proveedor_openai."""
+    return "" if config.PROVEEDOR == "openai" else _token_gcp()
+
+
+def embeber(textos: list[str]) -> list[list[float]]:
+    """Enchufe de embeddings: el mismo modelo con que se construyó el índice (config.MODELO_EMBED)."""
+    if config.PROVEEDOR == "openai":
+        return proveedor_openai.embedir(textos, config.MODELO_EMBED, config.DIMENSIONES)
+    _access, vecs = embed_query(token(), textos)
+    return vecs
+
+
 def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict:
     """El chat no reintenta 429 (plazo corto). Los scripts de medición pueden pedir más."""
 
     if reintentos is None:
         reintentos = int(os.environ.get("PLUMA_REINTENTOS", "0"))
+    if config.PROVEEDOR == "openai":
+        modelo = config.MODELO_FICHA if url == FICHA_URL else config.MODELO_LLM
+        return proveedor_openai.completar(body, modelo, reintentos)
     ultimo = ""
     intentos = max(1, reintentos + 1)
     for intento in range(intentos):
@@ -1203,6 +1219,9 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
 def pedir_flujo(body: dict):
     """streamGenerateContent por SSE. Entrega las partes (texto o functionCall) según llegan."""
 
+    if config.PROVEEDOR == "openai":
+        yield from proveedor_openai.stream(body, config.MODELO_LLM)
+        return
     req = urllib.request.Request(
         STREAM_URL + "?alt=sse",
         data=json.dumps(body).encode(),
@@ -1352,8 +1371,11 @@ def fluir(data: dict):
 
     abrir_peticion()
     emitio = False
+    import flujo  # el flujo nuevo importa este módulo; aquí se elige cuál atiende el turno
+
+    turno = flujo.fluir if flujo.usa_flujo_nuevo(data) else _fluir
     try:
-        for evento in _fluir(data):
+        for evento in turno(data):
             if evento.get("tipo") in ("trozo", "reemplazo"):
                 emitio = True
             yield evento
@@ -1391,6 +1413,13 @@ def _fluir(data: dict):
             salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
         yield salida
         return
+    yield from responder_turno(prep, data, messages, pasajes, rev, inicio, politica)
+
+
+def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[dict], rev, inicio: float,
+                   politica: str, sesion_extra: dict | None = None):
+    """PLUMA por streaming, cierre y paquete final. Lo comparten el flujo de main y el nuevo."""
+
     enviado = ""
     motivo, uso = None, {}
     corte_explicito = False
@@ -1432,6 +1461,10 @@ def _fluir(data: dict):
         salida["fin_modelo"] = motivo
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
+        if sesion_extra:
+            base = dict(salida["prueba"]) if isinstance(salida.get("prueba"), dict) else {}
+            base.update(sesion_extra)
+            salida["prueba"] = base
     yield salida
 
 
@@ -1468,6 +1501,21 @@ def main() -> None:
     messages = data.get("messages") or []
     if not mensajes_usuario(messages):
         raise SystemExit("no hay pregunta")
+    import flujo
+
+    if flujo.usa_flujo_nuevo(data):
+        # Sin streaming: se consume el turno entero y se entrega el último evento, como antes.
+        cerrar_peticion()
+        final = {}
+        for evento in fluir(data):
+            if evento.get("tipo") == "fin":
+                final = evento
+        if final.get("estado") == "cortado" and "texto" in final and "traza_pasajes" not in final:
+            final = {"texto": final["texto"], "pasajes": [], "latencia_ms": int((time.perf_counter() - inicio) * 1000)}
+        for clave in ("tipo", "estado"):
+            final.pop(clave, None)
+        sys.stdout.write(json.dumps(final, ensure_ascii=False))
+        return
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     adjunto = _preparar_adjunto_turno(data)

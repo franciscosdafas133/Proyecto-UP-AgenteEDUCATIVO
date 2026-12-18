@@ -18,6 +18,8 @@ from unittest.mock import patch
 
 MAT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MAT))
+import config as _config_flujo  # noqa: E402
+_config_flujo.FLUJO = "main"  # Prueba el camino de main; el flujo nuevo está en comprobar_flujo_nuevo.py.
 
 import comprension  # noqa: E402
 import pedagogia as P  # noqa: E402

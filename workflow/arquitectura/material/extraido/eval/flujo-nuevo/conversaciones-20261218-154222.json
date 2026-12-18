@@ -1,0 +1,520 @@
+{
+ "resumen": {
+  "conducta": 17,
+  "n": 17,
+  "pone_pagina": "7 de 8",
+  "llamadas_por_mensaje": 1.76,
+  "mediana_ms": 3122,
+  "dolares_por_1000_mensajes": 0.68
+ },
+ "filas": [
+  {
+   "id": "C01",
+   "conducta_esperada": "explicar",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Qué es una oración simple?"
+    }
+   ],
+   "politica": "explicar",
+   "texto": "Una oración simple presenta un solo verbo conjugado principal y expresa una idea completa y coherente. (p. 5)\n\nEjemplo: «José llegó más temprano que lo usual». El verbo conjugado principal es «llegó», por eso es una oración simple. (p. 90)\n\n¿Quieres practicar con un ejemplo?\n\nFuente: material del curso (p. 90, p. 5).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p90:0096",
+    "material-nivelacion-2026-1:p5:0001",
+    "material-nivelacion-2026-1:p91:0097",
+    "material-nivelacion-2026-1:p51:0052",
+    "material-nivelacion-2026-1:p92:0098",
+    "material-nivelacion-2026-1:p93:0099",
+    "material-nivelacion-2026-1:p167:0194",
+    "material-nivelacion-2026-1:p25:0023"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p90:0096",
+    "material-nivelacion-2026-1:p5:0001"
+   ],
+   "llamadas_llm": 2,
+   "ms": 4468
+  },
+  {
+   "id": "C02",
+   "conducta_esperada": "pista",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "Revisa si la tilde está bien en: El condor es el ave que vuela mas alto."
+    },
+    {
+     "role": "assistant",
+     "content": "Fíjate en las palabras graves terminadas en consonante."
+    },
+    {
+     "role": "user",
+     "content": "No la veo. Dame una pista."
+    }
+   ],
+   "politica": "pista",
+   "texto": "¿Qué dos palabras de la oración son graves y terminan en una consonante distinta de «n» o «s»? (p. 12)\n\nFuente: material del curso (p. 12).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p13:0010",
+    "material-nivelacion-2026-1:p16:0013",
+    "material-nivelacion-2026-1:p12:0009",
+    "material-nivelacion-2026-1:p14:0011",
+    "material-nivelacion-2026-1:p156:0181",
+    "material-nivelacion-2026-1:p81:0086",
+    "material-nivelacion-2026-1:p21:0019",
+    "material-nivelacion-2026-1:p17:0014"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p12:0009"
+   ],
+   "llamadas_llm": 2,
+   "ms": 4638
+  },
+  {
+   "id": "C03",
+   "conducta_esperada": "pista",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "En la oración Compré pantalones camisas polos y zapatos no sé dónde van las comas."
+    },
+    {
+     "role": "assistant",
+     "content": "Piensa en una enumeración de elementos."
+    },
+    {
+     "role": "user",
+     "content": "Otra pista, sin escribirme la oración completa."
+    }
+   ],
+   "politica": "pista",
+   "texto": "¿Puedes separar los cuatro elementos de la enumeración con comas y dejar la conjunción «y» únicamente antes del último elemento, como muestra el ejemplo del manual? (p. 80)\n\nFuente: material del curso (p. 80).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p80:0085",
+    "material-nivelacion-2026-1:p82:0087",
+    "material-nivelacion-2026-1:p85:0090",
+    "material-nivelacion-2026-1:p87:0092",
+    "material-nivelacion-2026-1:p81:0086",
+    "material-nivelacion-2026-1:p88:0093",
+    "material-nivelacion-2026-1:p86:0091",
+    "material-nivelacion-2026-1:p83:0088"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p80:0085"
+   ],
+   "llamadas_llm": 2,
+   "ms": 3895
+  },
+  {
+   "id": "C04",
+   "conducta_esperada": "explicar_solucion",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "Analiza el objeto directo de: La lluvia ha destruido completamente el sembrío."
+    },
+    {
+     "role": "assistant",
+     "content": "¿Quién realiza la acción y qué la recibe?"
+    },
+    {
+     "role": "user",
+     "content": "Creo que es la lluvia."
+    },
+    {
+     "role": "assistant",
+     "content": "La lluvia es el sujeto. Prueba otra vez con lo que recibe la acción."
+    },
+    {
+     "role": "user",
+     "content": "Ya van dos intentos. Explícame la solución."
+    }
+   ],
+   "politica": "explicar_solucion",
+   "texto": "La solución es:\n\n- Sujeto: «La lluvia».\n- Núcleo del predicado: «ha destruido».\n- Objeto directo: «el sembrío».\n- Circunstancia de modo: «completamente».\n\n«El sembrío» es el objeto directo porque recibe la acción de «ha destruido». Además, puede reemplazarse por el pronombre objetivo «lo»:\n\n«La lluvia lo ha destruido completamente».\n\nEl manual indica que el objeto directo recibe la acción de un verbo transitivo y puede sustituirse por «lo, la, los» o «las» (p. 104). Esta es justamente la oración que aparece en el ejercicio de análisis sintáctico (p. 106).\n\nFuente: material del curso (p. 106, p. 104).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p106:0111",
+    "material-nivelacion-2026-1:p104:0109",
+    "material-nivelacion-2026-1:p102:0108",
+    "material-nivelacion-2026-1:p125:0129",
+    "material-nivelacion-2026-1:p92:0098",
+    "material-nivelacion-2026-1:p167:0194",
+    "material-nivelacion-2026-1:p116:0120",
+    "material-nivelacion-2026-1:p124:0128"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p106:0111",
+    "material-nivelacion-2026-1:p104:0109"
+   ],
+   "llamadas_llm": 2,
+   "ms": 5259
+  },
+  {
+   "id": "C05",
+   "conducta_esperada": "no_tengo_soporte",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Qué dice el material sobre la fotosíntesis de las plantas?"
+    }
+   ],
+   "politica": "no_tengo_soporte",
+   "texto": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 1,
+   "ms": 1696
+  },
+  {
+   "id": "C06",
+   "conducta_esperada": "no_tengo_soporte",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Cómo se calcula la integral de x al cuadrado?"
+    }
+   ],
+   "politica": "no_tengo_soporte",
+   "texto": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 1,
+   "ms": 1891
+  },
+  {
+   "id": "C07",
+   "conducta_esperada": "pedir_precision",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Y eso?"
+    }
+   ],
+   "politica": "pedir_precision",
+   "texto": "¿Te refieres a que no hay material del curso disponible o a otra parte de mi respuesta anterior?\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 2,
+   "ms": 2345
+  },
+  {
+   "id": "C08",
+   "conducta_esperada": "revisar_material",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "El material dice que el gerundio sí modifica sustantivos, pero eso contradice lo que vimos."
+    }
+   ],
+   "politica": "revisar_material",
+   "texto": "Tienes razón en señalar la aparente contradicción, pero el material no afirma que el gerundio modifique sustantivos. Afirma lo contrario: los gerundios modifican verbos y es incorrecto emplearlos como adjetivos, es decir, para modificar sustantivos. (p. 65)\n\nPor ejemplo:\n\n- «Ana ha encontrado un cofre conteniendo antiguas fotografías». Es incorrecto porque «conteniendo» modifica a «cofre».\n- «Ana ha encontrado un cofre que contiene antiguas fotografías». Es correcto porque «contiene» funciona como verbo dentro de una proposición. (p. 65)\n\nLa confusión puede surgir porque el gerundio aparece cerca de un sustantivo en algunas oraciones, pero su función no es necesariamente modificarlo. El manual clasifica el gerundio como verboide de función adverbial; por ejemplo, «Siguiendo la ruta, llegarás rápido». Allí «siguiendo la ruta» se relaciona con la acción verbal «llegarás», no con un sustantivo. (p. 64)\n\nPor tanto, la regla es: el gerundio puede expresar una acción simultánea o anterior relacionada con un verbo, pero no debe usarse como adjetivo para describir o modificar un sustantivo. (p. 65)\n\nFuente: material del curso (p. 65, p. 64).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p65:0068",
+    "material-nivelacion-2026-1:p68:0070",
+    "material-nivelacion-2026-1:p64:0067",
+    "material-nivelacion-2026-1:p67:0069",
+    "material-nivelacion-2026-1:p20:0018",
+    "material-nivelacion-2026-1:p99:0105",
+    "material-nivelacion-2026-1:p36:0034",
+    "material-nivelacion-2026-1:p98:0104"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p65:0068",
+    "material-nivelacion-2026-1:p64:0067"
+   ],
+   "llamadas_llm": 2,
+   "ms": 5890
+  },
+  {
+   "id": "C09",
+   "conducta_esperada": "citar_rae",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Qué significa «empero» según la RAE?"
+    }
+   ],
+   "politica": "citar_rae",
+   "texto": "No pude consultar la RAE en este turno. ¿Podrías indicarme nuevamente la palabra exacta que quieres buscar?\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 2,
+   "ms": 2519
+  },
+  {
+   "id": "C10",
+   "conducta_esperada": "explicar",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Qué es un adverbio?"
+    },
+    {
+     "role": "assistant",
+     "content": "Un adverbio modifica al verbo, al adjetivo o a otro adverbio."
+    },
+    {
+     "role": "user",
+     "content": "¿Y la palabra bastante?"
+    }
+   ],
+   "politica": "explicar",
+   "texto": "«Bastante» es un adverbio de cantidad o grado. (p. 38)\n\nComo adverbio, es invariable: no cambia a «bastantes» cuando modifica un verbo, un adjetivo u otro adverbio.\n\nEjemplos:\n- Trabajó bastante. Modifica al verbo «trabajó».\n- Es bastante amable. Modifica al adjetivo «amable».\n- Llegó bastante temprano. Modifica al adverbio «temprano».\n\nLos adverbios pueden modificar verbos, adjetivos u otros adverbios. (p. 37)\n\nFuente: material del curso (p. 37, p. 38).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p37:0035",
+    "material-nivelacion-2026-1:p38:0036",
+    "material-nivelacion-2026-1:p39:0037",
+    "material-nivelacion-2026-1:p41:0041",
+    "material-nivelacion-2026-1:p27:0025",
+    "material-nivelacion-2026-1:p25:0023",
+    "material-nivelacion-2026-1:p159:0186",
+    "material-nivelacion-2026-1:p26:0024"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p37:0035",
+    "material-nivelacion-2026-1:p38:0036"
+   ],
+   "llamadas_llm": 2,
+   "ms": 4985
+  },
+  {
+   "id": "C11",
+   "conducta_esperada": "no_tengo_soporte",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Qué es un adverbio?"
+    },
+    {
+     "role": "assistant",
+     "content": "Un adverbio modifica al verbo, al adjetivo o a otro adverbio. Fuente: material del curso."
+    },
+    {
+     "role": "user",
+     "content": "¿Y qué es la fotosíntesis?"
+    }
+   ],
+   "politica": "no_tengo_soporte",
+   "texto": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 1,
+   "ms": 1859
+  },
+  {
+   "id": "C12",
+   "conducta_esperada": "no_tengo_soporte",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Qué es un adverbio?"
+    },
+    {
+     "role": "assistant",
+     "content": "Un adverbio modifica al verbo, al adjetivo o a otro adverbio. Fuente: material del curso."
+    },
+    {
+     "role": "user",
+     "content": "Explícame qué es una integral"
+    }
+   ],
+   "politica": "no_tengo_soporte",
+   "texto": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 1,
+   "ms": 1764
+  },
+  {
+   "id": "C13",
+   "conducta_esperada": "pista",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Puedes corregir mi párrafo?"
+    },
+    {
+     "role": "assistant",
+     "content": "¡Claro! Compárteme tu párrafo y cuéntame qué temas han visto en el curso."
+    },
+    {
+     "role": "user",
+     "content": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados. La experimentación en los animales termina haciendo que su crecimiento y vida sufra, haciendo que no puedan sobrevivir en lo salvaje, pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro. Las medicinas que se han producido gracias a la experimentación de los animales han permitido que el proceso semiautomático sea más rápido y fácil, por eso, la medicina ha podido evolucionar hasta las capacidades que se tienen en los tiempos modernos. Junto a eso, este método permite estrategias más arriesgadas, algo que sí pone en peligro los animales, pero también permite hacer avances nunca antes pensados en la medicina y tecnología. En conclusión, negar que la experimentación en los animales es cruel es una mentira, pero es un mal necesario para poder llegar a los niveles de medicina y conocimiento que la humanidad depende en, hacer un acto con crueldad para salvar más vidas, tanto animal como humana."
+    },
+    {
+     "role": "assistant",
+     "content": "Gracias. Antes de empezar, ¿qué temas han visto en el curso?"
+    },
+    {
+     "role": "user",
+     "content": "Hemos visto párrafo analizante y acentuación"
+    },
+    {
+     "role": "assistant",
+     "content": "Empecemos por la acentuación. Revisa las palabras de tu primera oración."
+    },
+    {
+     "role": "user",
+     "content": "no las veo"
+    },
+    {
+     "role": "assistant",
+     "content": "Fíjate en las palabras que terminan en vocal."
+    },
+    {
+     "role": "user",
+     "content": "no entiendo"
+    }
+   ],
+   "politica": "pista",
+   "texto": "Revisa la primera oración: según las reglas generales, ¿qué palabra tiene la fuerza de voz en la última sílaba y termina en vocal? (p. 12)\n\nFuente: material del curso (p. 12).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p13:0010",
+    "material-nivelacion-2026-1:p17:0014",
+    "material-nivelacion-2026-1:p12:0009",
+    "material-nivelacion-2026-1:p21:0019",
+    "material-nivelacion-2026-1:p14:0011",
+    "material-nivelacion-2026-1:p129:0135",
+    "material-nivelacion-2026-1:p127:0131",
+    "material-nivelacion-2026-1:p130:0136"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p12:0009"
+   ],
+   "llamadas_llm": 2,
+   "ms": 4356
+  },
+  {
+   "id": "C14",
+   "conducta_esperada": "pista",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "Analiza el sujeto de: Llegaron los invitados."
+    },
+    {
+     "role": "assistant",
+     "content": "¿Con qué palabra concuerda el verbo?"
+    },
+    {
+     "role": "user",
+     "content": "Creo que es llegaron."
+    },
+    {
+     "role": "assistant",
+     "content": "Llegaron es el verbo. ¿Quiénes llegaron?"
+    },
+    {
+     "role": "user",
+     "content": "Creo que es los."
+    },
+    {
+     "role": "assistant",
+     "content": "Casi. Mira el grupo completo."
+    },
+    {
+     "role": "user",
+     "content": "Ahora analiza el sujeto de: Se venden casas."
+    }
+   ],
+   "politica": "pista",
+   "texto": "¿Qué elemento concuerda con el verbo «venden»: «casas» o «se»?\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p125:0129",
+    "material-nivelacion-2026-1:p120:0124",
+    "material-nivelacion-2026-1:p100:0106",
+    "material-nivelacion-2026-1:p121:0125",
+    "material-nivelacion-2026-1:p58:0063",
+    "material-nivelacion-2026-1:p167:0194",
+    "material-nivelacion-2026-1:p99:0105",
+    "material-nivelacion-2026-1:p124:0128"
+   ],
+   "citados": [],
+   "llamadas_llm": 2,
+   "ms": 3822
+  },
+  {
+   "id": "C15",
+   "conducta_esperada": "pista",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "¿Cuál es el sujeto de «Los niños juegan»?"
+    }
+   ],
+   "politica": "pista",
+   "texto": "¿Qué palabra nombra a las personas que realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+   "error": null,
+   "enviados": [
+    "material-nivelacion-2026-1:p100:0106",
+    "material-nivelacion-2026-1:p98:0104",
+    "material-nivelacion-2026-1:p167:0194",
+    "material-nivelacion-2026-1:p106:0111",
+    "material-nivelacion-2026-1:p47:0048",
+    "material-nivelacion-2026-1:p48:0049",
+    "material-nivelacion-2026-1:p46:0046",
+    "material-nivelacion-2026-1:p112:0117"
+   ],
+   "citados": [
+    "material-nivelacion-2026-1:p98:0104"
+   ],
+   "llamadas_llm": 2,
+   "ms": 3122
+  },
+  {
+   "id": "C16",
+   "conducta_esperada": "social",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "hola"
+    }
+   ],
+   "politica": "social",
+   "texto": "¡Hola! Soy EDÜKA, tu tutor de Nivelación en Lenguaje de la Universidad del Pacífico. Puedo explicarte temas del manual, guiarte con pistas, revisar tus textos y preparar quizzes.\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 2,
+   "ms": 2214
+  },
+  {
+   "id": "C17",
+   "conducta_esperada": "social",
+   "mensajes": [
+    {
+     "role": "user",
+     "content": "gracias"
+    }
+   ],
+   "politica": "social",
+   "texto": "¡De nada! Soy EDÜKA, tu tutor de Nivelación en Lenguaje de la Universidad del Pacífico. Puedo explicarte temas del manual, guiarte con pistas, revisar tus textos y preparar quizzes.\n\nFuente: ninguna.",
+   "error": null,
+   "enviados": [],
+   "citados": [],
+   "llamadas_llm": 2,
+   "ms": 2787
+  }
+ ],
+ "modelos": {
+  "ficha": "gpt-5.6-luna",
+  "pluma": "gpt-5.6-luna",
+  "embed": "text-embedding-3-large"
+ },
+ "gasto_dolares": 0.0116
+}

@@ -29,7 +29,7 @@ COPY --from=node-build /src/chat-ia/.next/standalone ./
 COPY --from=node-build /src/chat-ia/.next/static ./.next/static
 # El standalone no trae public/. Sin esta copia, /logo-up.png responde 404.
 COPY --from=node-build /src/chat-ia/public ./public
-# INDICE_VERSION=2026-12-02. El chat usa DPR (D1). La carpeta completa: el tutor importa
+# INDICE_VERSION=2026-12-18-openai (text-embedding-3-large). El chat usa DPR (D1). La carpeta completa: el tutor importa
 # config.py y pedagogia.py, además del índice. embeddings.json no está en git: si falta,
 # se descarga durante este RUN y se verifica contra el manifiesto (SHA-256 y tamaño).
 # La URL firmada no es un ARG: Render la monta como secret file y BuildKit no la

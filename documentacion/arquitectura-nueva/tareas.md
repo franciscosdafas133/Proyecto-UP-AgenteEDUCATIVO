@@ -1,0 +1,59 @@
+# Tareas (propuesta)
+
+Cada tarea termina cuando Francisco aprueba su resultado. Ninguna gasta API sin avisar antes el monto. Presupuesto de prueba: 3 $.
+
+Rama local `arquitectura-nueva`, desde `main`, sin commit ni push.
+
+| Id | Tarea | Estado | Costo |
+|---|---|---|---|
+| T1 | **Índice de temas del manual**: `temas_manual.py` → `extraido/temas-manual.json`. Sale del CONTENIDO del manual (pág. 3) y de los subtítulos de cada tema | Hecho | 0 $ |
+| T2 | **Banco de pruebas**: `medir_flujo.py`, con 42 preguntas del curso, sus variantes (sin tildes, tipeo, saludo, coloquial), 20 de fuera, 33 casos de ficha, 17 conversaciones y el juez. Tiene freno de gasto (`--max`) | Búsqueda medida (abajo); ficha, conversaciones y juez sin correr | 0,06 $ gastados |
+| T3 | **Ficha nueva** (llamada 1): `entender.py`, con esquema fijo, índice de temas, respuesta corta en saludos y aclaraciones, y ficha mínima si falla | Hecho y probado sin red | 0 $ |
+| T4 | **Búsqueda ancha** (8 páginas, hasta 2 consultas, páginas del tema abierto) y **pisos** guardados con el índice (`calibrar_piso.py`) | Hecho: piso 0,402 con text-embedding-3-large | < 0,001 $ |
+| T5 | **Ramas del flujo** (`flujo.py`), en una sola tabla de decisión: `decidir()` | Hecho: 23 pruebas sin red (`tareas/comprobar_flujo_nuevo.py`) | 0 $ |
+| T6 | **Enchufe de proveedor**: `proveedor_openai.py` y el cambio en `responder_pluma.py` (`pedir`, `pedir_flujo`, `embeber`). PLUMA con razonamiento low y streaming | Hecho. Pasan las mismas 47 pruebas que en `main`, más la nueva | 0 $ |
+| T7 | **Prueba final contra Gemini** | Por correr | ~1,00 $ |
+
+## Pasos que quedan, en orden, con su costo
+
+1. `python3 calibrar_piso.py`: reescribe la ficha del índice large y calibra los pisos (< 0,001 $).
+2. `python3 medir_flujo.py ficha --max 0.05`.
+3. `python3 medir_flujo.py busqueda --max 0.15`.
+4. `python3 medir_flujo.py conversaciones --max 0.10`.
+5. `python3 medir_flujo.py juez --max 0.60`.
+
+Total estimado: unos 0,85 $. Los pasos 4 y 5 se repiten una vez para confirmar.
+
+## Resultado de la recuperación (18/12/2026)
+
+42 preguntas del curso con su página correcta, cada una en 5 formas: original, sin tildes, con tipeo, con saludo y coloquial (210 en total). Además, 17 preguntas de fuera del curso.
+
+| | Búsqueda sola (como main) | Flujo nuevo (ficha + búsqueda) |
+|---|---|---|
+| Página correcta entre las 5 primeras | 42 de 42 en cada forma | 41 de 42 en cada forma (E21) |
+| Página correcta en 1.er lugar | 35–36 de 42 | 34–36 de 42 |
+| Tema correcto en 1.er lugar | 38 de 42 | 38 de 42 |
+| Preguntas del curso rechazadas por error | 1 de 210 (un tipeo) | 0 de 210 |
+| Preguntas de fuera rechazadas | 16 de 17 | 16 de 17 (la otra pasa a PLUMA, que lee las páginas) |
+
+Cambio decidido con estos datos: la ficha ya no veta temas «fuera del curso». Con veto rechazaba 13 de 210 preguntas del curso: las lecturas del manual (Hubble, Aristóteles) no aparecen en el índice de temas. Sin veto, 0 de 210.
+
+Los «no primera» que quedan caen casi todos en una página que también responde. «Oración simple» la definen la pág. 5 y la pág. 90. E21 (revisar tildes) trae las reglas de acentuación (págs. 12–14) y no la 18.
+
+## Producción (18/12/2026)
+
+| Id | Tarea | Estado |
+|---|---|---|
+| P1 | **Flujo**: `arquitectura.md` con el diseño final y el resultado contra Gemini | Hecho |
+| P2 | **Programación para producción**: manifiesto del índice large (`manifiesto-indice.json`, versión `2026-12-18-openai`), `render.yaml` (`OPENAI_API_KEY`, `PLUMA_PROVEEDOR=openai`), `chat-ia/.env.example`, URL de OpenAI configurable (`PLUMA_OPENAI_URL`) | Hecho |
+| P3 | **Prueba sin gastar**: `tareas/comprobar_produccion.py` levanta un OpenAI falso en la máquina y corre los procesos de Render: `responder_pluma.py` por stdin y `servidor_pluma.py` (`/health`, `/v1/flujo` con streaming, `/v1/responder`). Suite completa: 49 de 59; las 10 que fallan ya fallaban en `main` | Hecho, 0 $ |
+
+### Pasos que hace Francisco para subir a producción
+
+1. **Cambiar la clave de OpenAI.** La actual se pegó en el chat. Crear una nueva y fijar un tope de gasto en OpenAI (Settings → Limits).
+2. **Subir el índice.** Subir `workflow/arquitectura/material/extraido/embeddings.json` (12 MB, el large) al bucket del índice, en `indice/2026-12-18-openai/embeddings.json`. Luego crear la URL firmada de esa carpeta y ponerla en el Secret File `pluma_indice_url` de Render. El build la verifica con el manifiesto (SHA-256 y tamaño).
+3. **Render.** Agregar `OPENAI_API_KEY` en el panel. `PLUMA_PROVEEDOR=openai` ya viene en `render.yaml`.
+4. **Git.** Hacer commit en la rama `arquitectura-nueva` con los archivos nuevos y llevarla a `main`. Render despliega `main`.
+   - Archivos nuevos: `entender.py`, `flujo.py`, `proveedor_openai.py`, `temas_manual.py`, `extraido/temas-manual.json`, `calibrar_piso.py`, `medir_flujo.py`, `comparar_busqueda.py`, `tareas/comprobar_flujo_nuevo.py`, `tareas/comprobar_produccion.py`.
+   - Archivos modificados: `config.py`, `responder_pluma.py`, `extraido/embeddings-meta.json`, `extraido/manifiesto-indice.json`, seis pruebas fijadas al camino de main, `render.yaml`, `Dockerfile` (solo un comentario) y `chat-ia/.env.example`.
+5. **Volver atrás sin tocar código:** `PLUMA_PROVEEDOR=gemini` y `PLUMA_FLUJO=main` en Render, con el índice de Gemini en el Secret File.

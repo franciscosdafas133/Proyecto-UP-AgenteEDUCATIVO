@@ -25,6 +25,11 @@ services:
         value: sb_publishable_4okGobrVFyPXSa5KoP5fCA_62mc9ktl
       - key: RAE_API_KEY
         sync: false
+      # Flujo con OpenAI (documentacion/arquitectura-nueva). La clave va en el panel, nunca aquí.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PLUMA_PROVEEDOR
+        value: openai
       - key: GCP_SA_JSON
         sync: false
       - key: SUPABASE_URL

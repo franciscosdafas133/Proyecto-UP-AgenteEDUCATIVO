@@ -1,7 +1,7 @@
 {
- "modelo": "gemini-embedding-001",
- "dimensiones": 768,
- "embeddings_sha256": "3d90baa6bfb0d3d8fefa93d3ff3afad636101fbf34bdeb4ecb50dbbab315d2de",
+ "modelo": "text-embedding-3-large",
+ "dimensiones": 3072,
+ "embeddings_sha256": "ce2425a72d76433d9ecfbc8ffae48ba579301c9247ff14b4f15a91bcb97448f0",
  "pasajes": {
   "material-nivelacion-2026-1:p100:0106": "e7b35a399ae14916",
   "material-nivelacion-2026-1:p101:0107": "61417c11ea869bf0",
@@ -198,5 +198,11 @@
   "material-nivelacion-2026-1:p99:0105": "5378859220491428",
   "material-nivelacion-2026-1:p9:0006": "7e6e26048e34b1a9"
  },
- "nota": "Metadatos añadidos el 2026-12-06 al índice 2026-12-02 sin recalcular vectores. La huella es la del texto vigente de corpus-grafo.jsonl (sin regenerar desde ese índice). Al recodificar 15 pasajes hoy con calcular_embeddings.embed_batch el coseno con el vector guardado es 0,57-0,58 (las consultas sí reproducen 1,0): el vector guardado no se reproduce exactamente con la llamada actual. Regenerar corpus, OpenIE y embeddings juntos fija una huella verificada."
+ "piso": 0.402,
+ "piso_calibrado": {
+  "curso": 37,
+  "fuera": 13,
+  "curso_min": 0.452,
+  "fuera_max": 0.445
+ }
 }

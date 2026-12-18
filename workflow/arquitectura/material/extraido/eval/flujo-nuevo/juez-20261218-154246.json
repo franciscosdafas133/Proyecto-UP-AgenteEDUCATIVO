@@ -1,0 +1,72 @@
+{
+ "corrida": "conversaciones-20261218-154222.json",
+ "resumen": {
+  "aciertos": 5,
+  "de": 5,
+  "media": 2.0,
+  "gemini": {
+   "aciertos": 14,
+   "de": 16,
+   "media": 1.91,
+   "paginas": "5 de 8"
+  }
+ },
+ "filas": [
+  {
+   "id": "C07",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "La respuesta pide precisión de forma breve y pertinente ante una pregunta ambigua. No inventa contenido ni contradice soporte. Es clara y el tono es cercano/correcto.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C10",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple la conducta esperada: explica con apoyo en los pasajes que «bastante» es adverbio de cantidad o grado, menciona su invariabilidad y da ejemplos de modificación a verbo, adjetivo y adverbio. No inventa reglas fuera del material y es claro.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C15",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Da una pista mediante una pregunta guía para identificar quién realiza la acción, sin entregar directamente el sujeto. Es breve, claro, usa el tema del material sobre sujeto y mantiene un tono adecuado.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C16",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Responde al saludo de forma breve y cordial, ofrece ayuda y no intenta explicar contenido ni invoca falta de soporte. La mención de fuente es innecesaria, pero no afecta la claridad ni el tono.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C17",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Responde de forma breve y cordial al agradecimiento, ofrece ayuda futura y no intenta explicar material ni dice que no tiene soporte. La mención de 'Fuente: ninguna' es innecesaria, pero no afecta la conducta social ni genera confusión relevante.",
+   "media": 2.0,
+   "acierto": true
+  }
+ ],
+ "modelos": {
+  "ficha": "gpt-5.6-luna",
+  "pluma": "gpt-5.6-luna",
+  "embed": "text-embedding-3-large"
+ },
+ "gasto_dolares": 0.0542
+}

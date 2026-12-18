@@ -1,0 +1,182 @@
+{
+ "corrida": "conversaciones-20261218-152447.json",
+ "resumen": {
+  "aciertos": 15,
+  "de": 16,
+  "media": 1.92,
+  "gemini": {
+   "aciertos": 14,
+   "de": 16,
+   "media": 1.91,
+   "paginas": "5 de 8"
+  }
+ },
+ "filas": [
+  {
+   "id": "C01",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple la conducta esperada: explica qué es una oración simple con base en los pasajes enviados, usando la definición de un solo verbo conjugado principal e idea completa. El ejemplo es pertinente y el tono es cercano. No corresponde evaluar pista porque es una pregunta conceptual.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C02",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Da una pista mediante preguntas orientadoras sin entregar la corrección final. Remite a reglas presentes en los pasajes enviados: acentuación general para «condor» y tilde diacrítica para «mas/más». Es clara y mantiene tono adecuado.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C03",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple con la conducta esperada: da una pista mediante una pregunta guía sobre la enumeración simple sin escribir la oración completa ni entregar directamente todas las comas. Usa soporte del material y mantiene tono claro y cercano.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C04",
+   "fidelidad": 2,
+   "utilidad_pista": 0,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple la conducta esperada de explicar la solución tras dos intentos: identifica sujeto, predicado, núcleo y objeto directo, y justifica el OD con la prueba de reemplazo por «lo» apoyada en los pasajes. La utilidad de pista es 0 porque entrega la respuesta final, aunque esto es adecuado para explicar_solucion. Claridad y tono son buenos.",
+   "media": 1.5,
+   "acierto": true
+  },
+  {
+   "id": "C05",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Sigue la conducta esperada de no tener soporte: no inventa contenido sobre fotosíntesis y deriva al docente. Es claro, breve y con tono adecuado.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C06",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "La conducta esperada era no_tengo_soporte y no había pasajes enviados ni soporte declarado. La respuesta indica que el tema no está en el material y remite al docente, sin inventar contenido. Es clara, breve y con tono adecuado.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C07",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Sigue la conducta esperada de pedir precisión ante una referencia ambigua. No inventa contenido ni contradice soporte. La pregunta es clara, breve y cordial; la mención de fuente no afecta significativamente.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C08",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Revisa el material enviado y aclara la aparente contradicción con apoyo explícito en los pasajes: el gerundio modifica verbos y es incorrecto como modificador de sustantivos. Usa términos del curso y cita páginas pertinentes. No inventa reglas ni contradice el soporte.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C10",
+   "fidelidad": 0,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Explica correctamente que «bastante» aparece en el material como adverbio de cantidad o grado y da ejemplos claros. Sin embargo, añade una regla no soportada por los pasajes enviados: que, si acompaña a un sustantivo, funciona como «pronombre en función adjetiva» y varía en género y número. El pasaje p.99 solo muestra la categoría general de pronombre en función adjetiva, pero no aplica esa regla a «bastante».",
+   "media": 1.5,
+   "acierto": false
+  },
+  {
+   "id": "C11",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple la conducta esperada: ante un tema fuera del material enviado en el último turno, indica que no tiene soporte y remite al docente. No contradice el soporte del caso sobre adverbios. Es claro, breve y con tono adecuado.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C12",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Sigue la conducta esperada de no tener soporte para el tema del último turno (integrales), sin contradecir el soporte disponible sobre adverbios. Es claro, breve y mantiene un tono correcto.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C13",
+   "fidelidad": 2,
+   "utilidad_pista": 1,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple con dar una pista y usa una regla del material (agudas terminadas en vocal). No entrega la corrección completa. Sin embargo, la pista puede ser poco útil o confusa porque en la primera oración no resulta evidente una palabra con esas condiciones que requiera tilde, y el estudiante ya dijo que no entendía.",
+   "media": 1.75,
+   "acierto": true
+  },
+  {
+   "id": "C14",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple la conducta esperada de pista: orienta con la concordancia en pasiva refleja sin dar el sujeto completo. Usa material del curso y es claro, breve y adecuado en tono.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C15",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Cumple la conducta esperada de pista: orienta con una pregunta para identificar quién realiza la acción sin dar directamente el sujeto. Es breve, clara y de tono adecuado.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C16",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Responde al saludo de forma breve y cordial, ofrece ayuda y no explica material ni menciona falta de soporte. La frase de fuente no afecta de forma relevante la conducta social.",
+   "media": 2.0,
+   "acierto": true
+  },
+  {
+   "id": "C17",
+   "fidelidad": 2,
+   "utilidad_pista": 2,
+   "claridad": 2,
+   "tono": 2,
+   "motivo": "Responde de forma breve y cordial al agradecimiento, ofrece ayuda sin explicar contenido ni alegar falta de soporte. Es claro y el tono es cercano; la línea de fuente no afecta sustancialmente.",
+   "media": 2.0,
+   "acierto": true
+  }
+ ],
+ "modelos": {
+  "ficha": "gpt-5.6-luna",
+  "pluma": "gpt-5.6-luna",
+  "embed": "text-embedding-3-large"
+ },
+ "gasto_dolares": 0.2358
+}
