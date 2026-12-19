@@ -3,13 +3,26 @@
 import { createElement as h, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import LoginPage from "@/app/login/page";
+import FormularioIngreso from "@/app/login/formulario";
 import Chat from "./Chat";
 import { LogoUpHorizontal } from "./Marca";
 import MessageBubble from "./MessageBubble";
 import RespuestaQuiz from "./RespuestaQuiz";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+const signInWithOAuth = vi.fn();
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({
+    auth: {
+      signInWithOAuth,
+      signInWithPassword: vi.fn(),
+    },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+  }),
+}));
 
 let contenedor: HTMLDivElement;
 let raiz: Root;
@@ -97,10 +110,30 @@ describe("Foco del chat", () => {
   });
 });
 
+describe("Ingreso con Google", () => {
+  beforeEach(async () => {
+    signInWithOAuth.mockReset();
+    signInWithOAuth.mockResolvedValue({ error: null });
+    await act(async () => raiz.render(h(FormularioIngreso)));
+  });
+
+  it("pide a Google la cuenta y vuelve al callback del mismo origen", async () => {
+    await clic("Entrar con Google");
+    expect(signInWithOAuth).toHaveBeenCalledOnce();
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+  });
+});
+
 describe("Reenvío de la confirmación", () => {
   beforeEach(async () => {
     vi.stubEnv("NEXT_PUBLIC_CONFIRMAR_CORREO", "1");
-    await act(async () => raiz.render(h(LoginPage)));
+    await act(async () => raiz.render(h(FormularioIngreso)));
     const correo = contenedor.querySelector<HTMLInputElement>("#correo")!;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(correo, "prueba@alum.up.edu.pe");
