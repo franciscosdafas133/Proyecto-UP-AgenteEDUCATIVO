@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { correoUp } from "@/lib/correo";
 import type { Database } from "@/lib/supabase/database.types";
 
 function esPublica(ruta: string): boolean {
@@ -29,6 +30,20 @@ export async function updateSession(request: NextRequest) {
     },
   );
   const { data: { user } } = await supabase.auth.getUser();
+  // El callback de Google cierra por su cuenta una sesión ajena; si el middleware
+  // la corta antes, se pierde el código de OAuth.
+  if (user && !correoUp(user.email ?? "") && !ruta.startsWith("/auth/")) {
+    await supabase.auth.signOut();
+    if (ruta !== "/login") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "error=dominio";
+      const redir = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((cookie) => redir.cookies.set(cookie));
+      return redir;
+    }
+    return response;
+  }
   if (!user && !esPublica(ruta)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
