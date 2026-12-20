@@ -159,9 +159,10 @@ export function resumirFotos(filas: { estado: string; total: number }[]): Resume
   const primera = cantidad("primera");
   const corregida = cantidad("corregida");
   const ilegible = cantidad("ilegible");
-  const pendienteConfirmacion = cantidad("pendiente");
+  // 'revisando' es la confirmación reclamada mientras el motor revisa: sigue sin confirmar.
+  const pendienteConfirmacion = cantidad("pendiente") + cantidad("revisando");
   const falloLectura = cantidad("fallo_lectura");
-  const conocidos = new Set(["primera", "corregida", "ilegible", "pendiente", "fallo_lectura"]);
+  const conocidos = new Set(["primera", "corregida", "ilegible", "pendiente", "revisando", "fallo_lectura"]);
   const otros = filas.filter((fila) => !conocidos.has(fila.estado)).reduce((suma, fila) => suma + fila.total, 0);
   return {
     subidas: primera + corregida + ilegible + pendienteConfirmacion + otros,

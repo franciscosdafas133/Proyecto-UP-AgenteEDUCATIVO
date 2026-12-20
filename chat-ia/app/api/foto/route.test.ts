@@ -9,17 +9,24 @@ const URL = "http://localhost/api/foto";
 const pedirJSON = vi.fn();
 let fila: { estado: string; comprobante: string } | null;
 let perdioTransicion: boolean;
+let cupoHora: boolean;
+let cupoInstancia: boolean;
+const reservas: unknown[] = [];
 
 vi.mock("@/lib/pluma-servicio", () => ({
   pedirJSON: (...args: unknown[]) => pedirJSON(...args), usarServidor: () => true,
 }));
 vi.mock("@/lib/practica", () => ({
-  tomarCupoPractica: () => true, soltarCupoPractica: () => undefined,
+  tomarCupoPractica: () => cupoInstancia, soltarCupoPractica: () => undefined,
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: "alumno" } } }) },
     from: () => cadena(() => ({ es_demo: true, consentimiento_en: "2026-12-06T00:00:00Z", consentimiento_version: VERSION_AVISO })),
+    rpc: async (nombre: string, args: unknown) => {
+      reservas.push([nombre, args]);
+      return { data: cupoHora, error: null };
+    },
   }),
 }));
 vi.mock("@/lib/supabase/servicio", () => ({
@@ -65,6 +72,9 @@ describe("POST /api/foto", () => {
   beforeEach(() => {
     fila = null;
     perdioTransicion = false;
+    cupoHora = true;
+    cupoInstancia = true;
+    reservas.length = 0;
     pedirJSON.mockReset();
     pedirJSON.mockResolvedValueOnce({ ok: true, legible: true, incompleta: false, texto: TEXTO });
     pedirJSON.mockResolvedValue({ ok: true, cumple: true, comentario: "La idea principal está al inicio.", errores: [] });
@@ -120,5 +130,68 @@ describe("POST /api/foto", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ incompleta: true });
     expect(fila).toBeNull();
+  });
+
+  it("responde 429 sin llamar al motor si el alumno agotó las fotos de la hora", async () => {
+    cupoHora = false;
+    const res = await cargar();
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/máximo de fotos/);
+    expect(pedirJSON).not.toHaveBeenCalled();
+    expect(reservas).toEqual([["reservar_uso_ruta", { p_ruta: "foto" }]]);
+  });
+
+  it("responde 413 a una imagen que pasa del tope sin leerla", async () => {
+    const res = await POST(new Request(URL, { method: "POST",
+      headers: { "Content-Type": "image/jpeg", "content-length": "700000" }, body: new Uint8Array([0xff, 0xd8, 0xff]) }));
+    expect(res.status).toBe(413);
+    expect(reservas).toHaveLength(0);
+  });
+
+  it("responde 413 a una confirmación demasiado grande", async () => {
+    const res = await confirmar({ relleno: "a".repeat(70_000) });
+    expect(res.status).toBe(413);
+  });
+
+  it("valida el cuerpo antes de tomar el cupo compartido", async () => {
+    cupoInstancia = false;
+    const res = await POST(new Request(URL, { method: "POST", headers: { "Content-Type": "image/jpeg" },
+      body: new Uint8Array([0x00, 0x01, 0x02]) }));
+    expect(res.status).toBe(400);
+  });
+
+  it("solo un pedido reclama la revisión: el simultáneo recibe 409 y el motor revisa una vez", async () => {
+    const lectura = await (await cargar()).json();
+    let soltar: (valor: unknown) => void = () => {};
+    pedirJSON.mockReset().mockImplementation(() => new Promise((ok) => { soltar = ok; }));
+    const primera = confirmar({ ...lectura, consulta: CONSULTA });
+    await vi.waitFor(() => expect(pedirJSON).toHaveBeenCalledTimes(1));
+    expect(fila?.estado).toBe("revisando");
+    const segunda = await confirmar({ ...lectura, consulta: CONSULTA });
+    expect(segunda.status).toBe(409);
+    soltar({ ok: true, cumple: true, comentario: "Bien.", errores: [] });
+    expect((await primera).status).toBe(200);
+    expect(fila?.estado).toBe("primera");
+    expect(pedirJSON).toHaveBeenCalledTimes(1);
+  });
+
+  it("dos confirmaciones a la vez: una revisa y la otra recibe 409", async () => {
+    const lectura = await (await cargar()).json();
+    pedirJSON.mockReset().mockResolvedValue({ ok: true, cumple: true, comentario: "Bien.", errores: [] });
+    const estados = (await Promise.all([
+      confirmar({ ...lectura, consulta: CONSULTA }), confirmar({ ...lectura, consulta: CONSULTA }),
+    ])).map((res) => res.status).sort();
+    expect(estados).toEqual([200, 409]);
+    expect(pedirJSON).toHaveBeenCalledTimes(1);
+  });
+
+  it("si la revisión falla, la transcripción vuelve a pendiente para reintentar", async () => {
+    const lectura = await (await cargar()).json();
+    pedirJSON.mockReset().mockRejectedValue(new Error("motor caído"));
+    expect((await confirmar({ ...lectura, consulta: CONSULTA })).status).toBe(502);
+    expect(fila?.estado).toBe("pendiente");
+    pedirJSON.mockReset().mockResolvedValue({ ok: true, cumple: true, comentario: "Bien.", errores: [] });
+    expect((await confirmar({ ...lectura, consulta: CONSULTA })).status).toBe(200);
+    expect(fila?.estado).toBe("primera");
   });
 });

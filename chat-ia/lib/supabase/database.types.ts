@@ -630,6 +630,7 @@ export type Database = {
         }[]
       }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
+      reservar_uso_ruta: { Args: { p_ruta: string }; Returns: boolean }
       turnos_docente: {
         Args: { p_dias?: number; p_seccion?: string }
         Returns: {

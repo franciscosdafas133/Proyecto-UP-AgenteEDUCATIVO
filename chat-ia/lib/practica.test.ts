@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sinClave, validarPractica, type Vista } from "./practica";
+import { bancoEnPausa, olvidarPausasBanco, PAUSA_BANCO_MS, pausarBanco, sinClave, validarPractica, type Vista } from "./practica";
 
 const UUID = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f01";
 
@@ -60,5 +60,16 @@ describe("sinClave", () => {
       expect(limpia).not.toContain(campo);
     }
     expect(limpia).toContain("¿Cuál es el sujeto?");
+  });
+});
+
+describe("pausa del banco fallido", () => {
+  it("pausa el tema diez minutos y luego lo libera", () => {
+    olvidarPausasBanco();
+    expect(bancoEnPausa("coma", 0)).toBe(false);
+    pausarBanco("coma", 0);
+    expect(bancoEnPausa("coma", PAUSA_BANCO_MS - 1)).toBe(true);
+    expect(bancoEnPausa("punto-y-coma", 1)).toBe(false);
+    expect(bancoEnPausa("coma", PAUSA_BANCO_MS)).toBe(false);
   });
 });
