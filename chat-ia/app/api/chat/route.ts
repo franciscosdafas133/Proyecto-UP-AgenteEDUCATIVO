@@ -1,5 +1,5 @@
 import path from "node:path";
-import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
@@ -214,7 +214,7 @@ export async function POST(req: Request) {
       const base = {
         sesion_id: sesionId,
         rol: "assistant" as const,
-        texto_anonimizado: anonimizar(respuesta.texto ?? ""),
+        texto_anonimizado: anonimizar(respuesta.texto ?? "", SIN_TERCEROS),
         paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: preguntaId },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
@@ -246,7 +246,7 @@ export async function POST(req: Request) {
           ? await servicio.rpc("guardar_prueba_servidor", {
             p_sesion: sesionId,
             p_usuario: user.id,
-            p_estado: anonimizarDatos(estado) as Json,
+            p_estado: anonimizarDatos(estado, SIN_TERCEROS) as Json,
             p_version: versionDe(prueba) ?? undefined,
           })
           : null;

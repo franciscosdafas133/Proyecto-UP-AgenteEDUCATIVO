@@ -1,4 +1,4 @@
-import { anonimizarDatos } from "@/lib/anonimizar";
+import { anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
@@ -160,7 +160,7 @@ export async function POST(req: Request) {
           finalizados: estado.resultados?.filter((r) => !r.pendiente) ?? [],
         }, req.signal, plazo));
         if (!motor.success) return vista();
-        estado.resultados = anonimizarDatos(motor.data.resultados) as ResultadoQuiz[];
+        estado.resultados = anonimizarDatos(motor.data.resultados, SIN_TERCEROS) as ResultadoQuiz[];
       } catch {
         return vista();
       } finally {
