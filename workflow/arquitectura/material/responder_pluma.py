@@ -748,19 +748,24 @@ def generar(
     max_tokens: int = 2048,
     pensamiento: str | None = None,
     url: str = LLM_URL,
+    esquema: tuple[str, dict] | None = None,
 ) -> str:
+    """`esquema` = (nombre, esquema JSON) de un corrector (esquemas.py): con OpenAI viaja como salida
+    estricta. Vertex no lo recibe: allí lo valida esquemas.leer al volver."""
     del access
-    config = {"temperature": temperature, "maxOutputTokens": max_tokens}
+    ajuste = {"temperature": temperature, "maxOutputTokens": max_tokens}
     if json_mode:
-        config["responseMimeType"] = "application/json"
-        config["temperature"] = 0
+        ajuste["responseMimeType"] = "application/json"
+        ajuste["temperature"] = 0
+    if esquema and config.PROVEEDOR == "openai":
+        ajuste["nombreEsquema"], ajuste["responseJsonSchema"] = esquema
     if pensamiento:
         # minimal | low | high. La clasificación de la práctica socrática usa minimal.
-        config["thinkingConfig"] = {"thinkingLevel": pensamiento}
+        ajuste["thinkingConfig"] = {"thinkingLevel": pensamiento}
     body = {
         "systemInstruction": {"parts": [{"text": sistema}]},
         "contents": [{"role": "user", "parts": [{"text": usuario}]}],
-        "generationConfig": config,
+        "generationConfig": ajuste,
     }
     payload = pedir(body, url=url)
     candidatos = payload.get("candidates") if isinstance(payload, dict) else None
@@ -991,13 +996,13 @@ REVISION_CAIDA = (
 )
 
 
-def generar_revision(sistema: str, usuario: str) -> str:
-    return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low")
+def generar_revision(sistema: str, usuario: str, esquema: tuple[str, dict] | None = None) -> str:
+    return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low", esquema=esquema)
 
 
-def generar_ficha(sistema: str, usuario: str) -> str:
+def generar_ficha(sistema: str, usuario: str, esquema: tuple[str, dict] | None = None) -> str:
     """Paso 1: respuesta de pocas palabras, con el modelo liviano (config.MODELO_FICHA)."""
-    return generar("", sistema, usuario, json_mode=True, max_tokens=256, url=FICHA_URL)
+    return generar("", sistema, usuario, json_mode=True, max_tokens=256, url=FICHA_URL, esquema=esquema)
 
 
 _comprensor = ThreadPoolExecutor(max_workers=4)

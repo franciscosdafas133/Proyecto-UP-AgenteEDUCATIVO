@@ -12,6 +12,7 @@ import urllib.request
 
 import ejercicios as e
 import error_proveedor
+import esquemas
 import revision
 import revision_manual
 import saneo
@@ -167,13 +168,12 @@ def corregir_redaccion(item, texto, fuentes, generar):
     )
     pedido = json.dumps({"ejercicio": e.publico(item), "manual": fuentes, "rubrica": nombres,
                          "respuesta": saneo.marcar(texto), "faltas_verificadas": faltas}, ensure_ascii=False)
-    evaluacion = e.objeto(generar(sistema, pedido))
-    criterios = evaluacion.get("criterios")
-    if not isinstance(criterios, list) or len(criterios) != 3 or not all(
-        isinstance(c, dict) and c.get("puntaje") in (0, .5, 1) and isinstance(c.get("observacion"), str)
-        for c in criterios
-    ):
+    evaluacion = esquemas.leer(esquemas.llamar(generar, sistema, pedido, "redaccion", esquemas.REDACCION),
+                               esquemas.REDACCION, "quiz.redaccion")
+    if evaluacion is None:
+        # Fuera del esquema: la redacción queda pendiente con 0 puntos (corregir() lo atrapa).
         raise ValueError("rúbrica incompleta")
+    criterios = evaluacion["criterios"]
     notas = [f"{nombre} · {c['puntaje']:g}/1. {c['observacion']}" for nombre, c in zip(nombres, criterios)]
     return {"fraccion": sum(c["puntaje"] for c in criterios) / 3,
             "mal": ["respuesta"] if any(c["puntaje"] < 1 for c in criterios) else [],

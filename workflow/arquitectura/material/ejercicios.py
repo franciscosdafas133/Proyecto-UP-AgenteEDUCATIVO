@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 
 import acentuacion
+import esquemas
 import revision_manual
 import socratico
 
@@ -870,5 +871,10 @@ def revisar_abiertas(casos: list[dict], fuentes, generar) -> dict[str, dict]:
     if not casos:
         return {}
     pedido = json.dumps({"casos": casos, "manual": fuentes}, ensure_ascii=False)
-    datos = lista_json(generar(REVISOR, pedido), "casos")
-    return {str(d.get("id")): d for d in datos if isinstance(d, dict) and d.get("correcta") is True}
+    esquema = esquemas.abiertas(len(casos))
+    datos = esquemas.leer(esquemas.llamar(generar, REVISOR, pedido, "abiertas", esquema), esquema, "quiz.abiertas")
+    if datos is None:
+        # Fuera del esquema: nada se acepta; queda la corrección por clave (revisar_pendientes lo atrapa).
+        raise ValueError("revisión inválida")
+    pedidos = {c["id"] for c in casos}
+    return {d["id"]: d for d in datos["casos"] if d["correcta"] is True and d["id"] in pedidos}

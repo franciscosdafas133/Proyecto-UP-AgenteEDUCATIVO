@@ -25,6 +25,7 @@ from pathlib import Path
 import acentuacion
 import comprension
 import error_proveedor
+import esquemas
 import revision_manual
 import saneo
 
@@ -80,25 +81,16 @@ def lexico():
 
 # ---------- Detección ----------
 
-def _json(crudo: str) -> dict:
-    texto = str(crudo or "").strip()
-    if texto.startswith("```"):
-        texto = re.sub(r"^```(?:json)?", "", texto).strip()
-        texto = re.sub(r"```$", "", texto).strip()
-    data = json.loads(texto)
-    if not isinstance(data, dict):
-        raise ValueError("json")
-    return data
-
-
 def detectar(texto: str, generar_json, solo_tildes: bool = False) -> list[dict]:
     sistema = SISTEMA_TILDES if solo_tildes else SISTEMA_DETECTAR
+    usuario = f"<<<TEXTO>>>\n{saneo.marcar(texto[:MAX_TEXTO])}\n<<<FIN>>>"
     try:
-        data = _json(generar_json(sistema, f"<<<TEXTO>>>\n{saneo.marcar(texto[:MAX_TEXTO])}\n<<<FIN>>>"))
+        crudo = esquemas.llamar(generar_json, sistema, usuario, "detectar", esquemas.DETECTAR)
     except (json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError, KeyError):
         return []
-    errores = data.get("errores")
-    return [e for e in errores if isinstance(e, dict)] if isinstance(errores, list) else []
+    # Fuera del esquema: no se marca ningún error (lo mismo que si el modelo fallara).
+    data = esquemas.leer(crudo, esquemas.DETECTAR, "revision.detectar", cercas=True)
+    return list(data["errores"]) if data else []
 
 
 # ---------- Verificación ----------
