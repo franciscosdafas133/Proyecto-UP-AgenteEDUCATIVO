@@ -23,6 +23,7 @@ import adjuntos
 import comprension
 import config
 import error_proveedor
+import filtro_salida
 import foto
 import indice_meta
 import quiz
@@ -126,6 +127,8 @@ Si el manual parte una palabra con una barra (tic|tacs, co|li|brí), escríbela 
 Revisa tus propias tildes y puntuación: como tutor tu texto debe ser impecable.
 Si recibes una «Nota ortográfica verificada» sobre la respuesta del alumno, confírmale primero lo que hizo bien y menciona la tilde en una línea, con su regla.
 Saluda de manera cálida al inicio de la conversación. Celebra los logros y anima cuando algo cueste. Mantén una actitud cercana, académica y tutéalo. Evita la jerga lingüística sin explicarla y nunca lo hagas sentir mal por equivocarse. Evita elogios vacíos o fórmulas repetitivas turno tras turno."""
+# T12: canario al azar por proceso, en una línea propia al final. Si sale en la respuesta, el modelo copió el prompt.
+PLUMA += "\n" + filtro_salida.LINEA_CANARIO
 
 
 def cargar_clave_rae() -> None:
@@ -1209,6 +1212,20 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
 
 
 def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
+    """Cuerpo visible y línea de fuente. Si el texto filtra instrucciones internas, la frase fija (T12/T13)."""
+
+    cuerpo, cierre = _cerrar(prep, crudo)
+    cuerpo = filtro_salida.quitar_etiquetas(cuerpo)
+    # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
+    # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
+    tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
+    if tipo:
+        filtro_salida.registrar_bloqueo(tipo, camino="cierre", politica=str(prep.get("politica") or ""))
+        return filtro_salida.MENSAJE_BLOQUEO, "Fuente: ninguna."
+    return cuerpo, cierre
+
+
+def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
     rae, politica, usados = prep["rae"], prep["politica"], prep["usados"]
@@ -1474,17 +1491,35 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3, prep.get("instrucciones_turno") or "")
     else:
         crudo = ""
-        for evento in hablar_flujo(prep, 0.3):
+        # T12/T13: el texto acumulado se revisa en cada trozo y los últimos caracteres esperan al siguiente.
+        guardia = filtro_salida.Guardia()
+        trozos = hablar_flujo(prep, 0.3)
+        for evento in trozos:
             if "trozo" in evento:
-                yield {"tipo": "trozo", "texto": evento["trozo"]}
+                listo = guardia.agregar(evento["trozo"])
+                if guardia.bloqueado:
+                    trozos.close()
+                    break
+                if listo:
+                    yield {"tipo": "trozo", "texto": listo}
             else:
-                crudo, enviado = evento["crudo"], evento["enviado"]
+                crudo = evento["crudo"]
                 motivo, uso = evento.get("motivo"), evento.get("uso") or {}
+        if not guardia.bloqueado and filtro_salida.detectar(crudo) == "canario":
+            guardia.bloqueado = "canario"
+        if guardia.bloqueado:
+            yield from _bloquear(guardia.bloqueado, prep, pasajes, inicio, politica, data, rev, messages, sesion_extra)
+            return
+        # Lo retenido va recién con el cierre (o aquí, si el turno se cortó).
+        enviado = guardia.enviado
         # Sin finishReason el cierre no es un éxito: el texto que ya salió queda cortado.
         if motivo != "STOP":
             sys.stderr.write(f"flujo: fin del modelo {motivo or 'ausente'} {json.dumps(uso)}\n")
             if not motivo:
-                yield {"tipo": "fin", "estado": "cortado", "texto": enviado}
+                resto = guardia.soltar()
+                if resto:
+                    yield {"tipo": "trozo", "texto": resto}
+                yield {"tipo": "fin", "estado": "cortado", "texto": guardia.enviado}
                 return
             corte_explicito = True
     cuerpo, cierre = cerrar(prep, crudo)
@@ -1506,6 +1541,25 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     salida["estado"] = "cortado" if corte_explicito else "ok"
     if corte_explicito and motivo:
         salida["fin_modelo"] = motivo
+    if "prueba" in data:
+        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
+        if sesion_extra:
+            base = dict(salida["prueba"]) if isinstance(salida.get("prueba"), dict) else {}
+            base.update(sesion_extra)
+            salida["prueba"] = base
+    yield salida
+
+
+def _bloquear(tipo: str, prep: dict, pasajes: list[dict], inicio: float, politica: str, data: dict, rev,
+              messages: list[dict], sesion_extra: dict | None):
+    """El stream filtró instrucciones internas: se corta y el estudiante recibe solo la frase fija."""
+
+    filtro_salida.registrar_bloqueo(tipo, camino="stream", politica=str(prep.get("politica") or ""))
+    texto = filtro_salida.TEXTO_BLOQUEO
+    yield {"tipo": "reemplazo", "texto": texto}
+    salida = empaquetar(texto, [], inicio)
+    salida["traza_pasajes"] = armar_traza("", prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
+    salida.update({"politica": politica, "tipo": "fin", "estado": "ok", "bloqueo": tipo})
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
         if sesion_extra:
