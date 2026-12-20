@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as PlazoVencido
 
 import config
+import saneo
 import temas_manual
 
 QUIERE = ("explicar", "ejercicio", "pista", "solucion", "intento", "revisar", "objeta", "rae", "quiz", "social", "aclarar",
@@ -105,6 +106,8 @@ def validar(crudo, mensaje: str) -> dict | None:
         consultas = [mensaje]
     palabra = crudo.get("palabra")
     palabra = str(palabra).strip().lower() if quiere == "rae" and palabra and str(palabra).strip() else None
+    # Va en la URL de la RAE: solo letras del español, de 2 a 40.
+    palabra = saneo.palabra_valida(palabra) or None
     tema = crudo.get("tema")
     return {
         "quiere": quiere,

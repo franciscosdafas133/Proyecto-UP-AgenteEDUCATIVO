@@ -75,8 +75,19 @@ def volcar_ndjson(escribir, generador) -> None:
 MAX_CUERPO = 5_000_000
 
 
+def leer_cuerpo(crudo: bytes) -> dict | None:
+    """El cuerpo del pedido como objeto JSON, o None si no lo es (bytes inválidos, JSON roto o muy anidado)."""
+    try:
+        data = json.loads(crudo.decode() or "{}")
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    # Plazo de cada lectura o escritura del socket: un cliente que no termina de enviar no ocupa el hilo.
+    timeout = 30
 
     def log_message(self, fmt: str, *args) -> None:
         del fmt, args
@@ -106,8 +117,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json(413, {"ok": False})
             return
         try:
-            data = json.loads(self.rfile.read(largo).decode() or "{}")
-        except json.JSONDecodeError:
+            crudo = self.rfile.read(largo)
+        except OSError:  # incluye el plazo vencido: el cliente dejó de enviar
+            self.close_connection = True
+            return
+        data = leer_cuerpo(crudo)
+        if data is None:
             self._json(400, {"ok": False})
             return
         motores = {"/v1/socratico": socratico.servicio, "/v1/quiz": quiz_practico.servicio, "/v1/foto": foto.servicio}

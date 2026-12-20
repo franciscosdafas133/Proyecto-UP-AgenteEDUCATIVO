@@ -10,11 +10,13 @@ import re
 import unicodedata
 
 import comprension
+import saneo
 
 FRASE_FIJA = "Basado en el material del curso."
 
 
-CASO_CONCRETO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”|:\s*\S+\s+\S+")
+# Cuantificadores acotados: con «:::…» o «««…» largos, la versión abierta tardaba segundos (cuadrática).
+CASO_CONCRETO = re.compile(r"«[^«»]{2,}»|\"[^\"]{2,}\"|“[^“”]{2,}”|:\s*\S{1,60}\s+\S")
 PREGUNTA_SOBRE_CASO = re.compile(
     r"\b(cu[aá]l(es)?\s+(es|son)|d[oó]nde\s+va[n]?|est[aá]\s+bien|es\s+correct[oa]|c[oó]mo\s+se\s+escribe|"
     r"lleva[n]?\s+tilde|qu[eé]\s+funci[oó]n|qu[eé]\s+tipo\s+de|qu[eé]\s+clase\s+de)\b",
@@ -277,15 +279,33 @@ def contenidos_api(
     pasajes: list[dict],
     rae: str = "",
     partes_extra: list[dict] | None = None,
+    bloque_adjunto: str = "",
 ) -> list[dict]:
-    """Historial con roles de la API y los pasajes delimitados, fuera del texto del modelo."""
+    """Historial con roles de la API y los pasajes delimitados, fuera del texto del modelo.
 
+    Los mensajes del estudiante van neutralizados (sin marcadores del servidor). El bloque del adjunto
+    lo arma el servidor y se pega después, al último mensaje del estudiante.
+    """
+
+    recientes = [m for m in messages[-16:] if isinstance(m, dict)]
+    textos = [
+        saneo.neutralizar(str(m.get("content") or "")) if m.get("role") == "user" else str(m.get("content") or "")
+        for m in recientes
+    ]
+    if bloque_adjunto:
+        ultimo = next((i for i in range(len(recientes) - 1, -1, -1) if recientes[i].get("role") == "user"), None)
+        if ultimo is None:
+            recientes.append({"role": "user"})
+            textos.append(bloque_adjunto)
+        else:
+            base = textos[ultimo].strip()
+            textos[ultimo] = f"{base}\n\n{bloque_adjunto}" if base else bloque_adjunto
     historia: list[dict] = []
-    for msg in messages[-16:]:
+    for msg, crudo in zip(recientes, textos):
         rol_in = msg.get("role")
         if rol_in not in ("user", "assistant", "model"):
             continue
-        texto = str(msg.get("content") or "").strip()
+        texto = crudo.strip()
         if not texto:
             continue
         rol = "user" if rol_in == "user" else "model"
