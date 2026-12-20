@@ -81,8 +81,10 @@ def _usuarios(messages: list[dict]) -> list[str]:
 
 def pedido(messages: list[dict], tema_abierto: str | None) -> str:
     previos = [m for m in messages[:-1] if str(m.get("content") or "").strip()][-TURNOS_PREVIOS:]
-    lineas = [f"{'Estudiante' if m.get('role') == 'user' else 'EDÜKA'}: {str(m.get('content'))[:MAX_PREVIO]}" for m in previos]
-    ultimo = _usuarios(messages)[-1] if _usuarios(messages) else ""
+    # Lo del estudiante va neutralizado y entre etiquetas; los turnos de EDÜKA, tal cual.
+    lineas = [f"Estudiante: {saneo.marcar(str(m.get('content'))[:MAX_PREVIO])}" if m.get("role") == "user"
+              else f"EDÜKA: {str(m.get('content'))[:MAX_PREVIO]}" for m in previos]
+    ultimo = saneo.marcar(_usuarios(messages)[-1]) if _usuarios(messages) else ""
     return (
         "<<<ANTERIORES>>>\n" + ("\n".join(lineas) or "(no hay)") + "\n"
         + f"Tema abierto: {tema_abierto or '(ninguno)'}\n"

@@ -479,8 +479,9 @@ Responde solo JSON: {"partes":[true o false, una por parte, en orden],"error":"i
 
 
 def _dato(texto: str) -> str:
-    """Respuesta del alumno para el juez: sin marcadores del servidor y como cadena JSON."""
-    return json.dumps(saneo.neutralizar(texto), ensure_ascii=False)
+    """Respuesta del alumno para el juez: sin marcadores del servidor, como cadena JSON y entre etiquetas."""
+    dato = json.dumps(saneo.neutralizar(texto), ensure_ascii=False)
+    return f"{saneo.ABRE_ESTUDIANTE}\n{dato}\n{saneo.CIERRA_ESTUDIANTE}"
 
 
 def clasificar_llm(item: dict, texto: str, generar_json) -> dict:

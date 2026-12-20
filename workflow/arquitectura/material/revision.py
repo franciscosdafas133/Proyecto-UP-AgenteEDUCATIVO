@@ -26,6 +26,7 @@ import acentuacion
 import comprension
 import error_proveedor
 import revision_manual
+import saneo
 
 ROOT = Path(__file__).resolve().parent
 MIN_TEXTO = 200
@@ -93,7 +94,7 @@ def _json(crudo: str) -> dict:
 def detectar(texto: str, generar_json, solo_tildes: bool = False) -> list[dict]:
     sistema = SISTEMA_TILDES if solo_tildes else SISTEMA_DETECTAR
     try:
-        data = _json(generar_json(sistema, f"<<<TEXTO>>>\n{texto[:MAX_TEXTO]}\n<<<FIN>>>"))
+        data = _json(generar_json(sistema, f"<<<TEXTO>>>\n{saneo.marcar(texto[:MAX_TEXTO])}\n<<<FIN>>>"))
     except (json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError, KeyError):
         return []
     errores = data.get("errores")

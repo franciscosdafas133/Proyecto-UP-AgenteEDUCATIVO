@@ -43,10 +43,11 @@ class FotoTest(unittest.TestCase):
         self.assertEqual(resultado, {"ok": True, "cumple": True,
                                      "comentario": foto.revision_manual.comentario(True, texto, consulta),
                                      "errores": []})
-        self.assertEqual(pedidos[0]["consulta"], consulta)
-        self.assertEqual(pedidos[1]["pregunta_del_alumno"], consulta)
+        # Al modelo, la consulta y el texto van entre etiquetas del estudiante.
+        self.assertEqual(pedidos[0]["consulta"], foto.saneo.marcar(consulta))
+        self.assertEqual(pedidos[1]["pregunta_del_alumno"], foto.saneo.marcar(consulta))
         for pedido in pedidos[:2]:
-            self.assertEqual(pedido["texto"], texto)
+            self.assertEqual(pedido["texto"], foto.saneo.marcar(texto))
 
     def test_marca_transcripcion_truncada(self):
         lectura = transcribir("a" * 5003)

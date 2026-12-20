@@ -30,6 +30,12 @@ _FRASES = re.compile(
     re.I | re.M,
 )
 OMITIDO = "[marcador omitido]"
+# Spotlighting: lo que escribió o adjuntó el estudiante viaja entre estas etiquetas. Si el estudiante las
+# escribe (en cualquier caja, con espacios, guiones o en ancho completo, que NFKC deja en ASCII), se quitan:
+# así no puede cerrar su bloque y hacer pasar lo que sigue por texto del servidor.
+ABRE_ESTUDIANTE = "<entrada_estudiante>"
+CIERRA_ESTUDIANTE = "</entrada_estudiante>"
+_ETIQUETA_ESTUDIANTE = re.compile(r"<\s*/?\s*entrada[\s_\-]*estudiante\b[^<>\n]{0,40}>?", re.I)
 
 _PALABRA_RAE = re.compile(r"[a-záéíóúüñ]{2,40}", re.I)
 
@@ -38,10 +44,16 @@ def neutralizar(texto: str) -> str:
     """Copia del texto sin marcadores internos del servidor. Para el modelo, no para guardar."""
     limpio = unicodedata.normalize("NFKC", str(texto or ""))
     limpio = _INVISIBLES.sub("", limpio)
+    limpio = _ETIQUETA_ESTUDIANTE.sub(OMITIDO, limpio)
     limpio = _MARCADOR.sub(OMITIDO, limpio)
     limpio = _ABRE.sub("«««", limpio)
     limpio = _CIERRA.sub("»»»", limpio)
     return _FRASES.sub(OMITIDO, limpio)
+
+
+def marcar(texto: str) -> str:
+    """Texto del estudiante neutralizado y entre <entrada_estudiante> y </entrada_estudiante>, para el modelo."""
+    return f"{ABRE_ESTUDIANTE}\n{neutralizar(texto).strip()}\n{CIERRA_ESTUDIANTE}"
 
 
 def recortar(texto, limite: int = 300) -> str:

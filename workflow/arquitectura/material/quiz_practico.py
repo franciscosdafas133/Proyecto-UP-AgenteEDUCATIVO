@@ -14,6 +14,7 @@ import ejercicios as e
 import error_proveedor
 import revision
 import revision_manual
+import saneo
 import socratico
 
 # El banco sale de los solucionarios del curso, que no pueden ir al repositorio (es público).
@@ -165,7 +166,7 @@ def corregir_redaccion(item, texto, fuentes, generar):
         "solo si están en el manual. Devuelve JSON {criterios: [{puntaje, observacion}]}."
     )
     pedido = json.dumps({"ejercicio": e.publico(item), "manual": fuentes, "rubrica": nombres,
-                         "respuesta": texto, "faltas_verificadas": faltas}, ensure_ascii=False)
+                         "respuesta": saneo.marcar(texto), "faltas_verificadas": faltas}, ensure_ascii=False)
     evaluacion = e.objeto(generar(sistema, pedido))
     criterios = evaluacion.get("criterios")
     if not isinstance(criterios, list) or len(criterios) != 3 or not all(
@@ -245,7 +246,7 @@ def revisar_pendientes(pendientes: list[_Pendiente], generar, corpus) -> None:
         for campo in p.campos:
             casos.append({"id": f"{p.item['id']}:{campo}", "consigna": p.item["enunciado"], "texto": p.item["texto"],
                           "campo": etiquetas.get(campo, campo), "referencia": p.fila["clave"][campo],
-                          "respuesta": str(p.respuesta.get(campo, "")).strip()})
+                          "respuesta": saneo.marcar(str(p.respuesta.get(campo, "")).strip())})
     temas = list(dict.fromkeys(p.item["tema"] for p in pendientes))
     fuentes = [f for tema in temas for f in socratico.pasajes_tema(
         corpus(), e.TEMAS[tema]["desde"], e.TEMAS[tema]["hasta"], 9000 // len(temas))]

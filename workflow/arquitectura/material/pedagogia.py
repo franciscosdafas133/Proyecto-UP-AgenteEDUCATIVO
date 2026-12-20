@@ -283,15 +283,21 @@ def contenidos_api(
 ) -> list[dict]:
     """Historial con roles de la API y los pasajes delimitados, fuera del texto del modelo.
 
-    Los mensajes del estudiante van neutralizados (sin marcadores del servidor). El bloque del adjunto
-    lo arma el servidor y se pega después, al último mensaje del estudiante.
+    Cada mensaje del estudiante va neutralizado (sin marcadores del servidor) y entre <entrada_estudiante>
+    y </entrada_estudiante>. Los turnos del tutor no se marcan. El bloque del adjunto (formatear_bloque, con
+    su contenido ya marcado) se pega después, al último mensaje del estudiante. Los pasajes y la RAE los
+    pone el servidor: van fuera de las etiquetas.
     """
 
     recientes = [m for m in messages[-16:] if isinstance(m, dict)]
-    textos = [
-        saneo.neutralizar(str(m.get("content") or "")) if m.get("role") == "user" else str(m.get("content") or "")
-        for m in recientes
-    ]
+
+    def texto_de(m: dict) -> str:
+        crudo = str(m.get("content") or "")
+        if m.get("role") != "user":
+            return crudo
+        return saneo.marcar(crudo) if saneo.neutralizar(crudo).strip() else ""
+
+    textos = [texto_de(m) for m in recientes]
     if bloque_adjunto:
         ultimo = next((i for i in range(len(recientes) - 1, -1, -1) if recientes[i].get("role") == "user"), None)
         if ultimo is None:

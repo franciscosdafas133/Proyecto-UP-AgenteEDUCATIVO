@@ -262,7 +262,8 @@ def preparar_adjunto(adjunto: dict | None, transcribir_fn=None) -> dict | None:
 
 
 def formatear_bloque(info: dict) -> str:
-    """Bloque del adjunto para el modelo. El texto va neutralizado; info["texto"] queda igual."""
+    """Bloque del adjunto para el modelo. El texto va neutralizado y entre <entrada_estudiante> y
+    </entrada_estudiante>; los marcadores <<<ARCHIVO ADJUNTO>>> son del servidor. info["texto"] queda igual."""
     nombre = limpiar_nombre(info.get("nombre") or "archivo")
     paginas = info.get("paginas")
     encabezado = f"{nombre} ({paginas} páginas)" if paginas and paginas > 1 else nombre
@@ -271,7 +272,7 @@ def formatear_bloque(info: dict) -> str:
     aviso = str(info.get("aviso") or "").strip()
     if texto:
         nota = "\n[Además se adjunta la imagen original para referencia visual.]" if tiene_imagenes else ""
-        return f"<<<ARCHIVO ADJUNTO: {encabezado}>>>\n{texto}{nota}\n<<<FIN ARCHIVO ADJUNTO>>>"
+        return f"<<<ARCHIVO ADJUNTO: {encabezado}>>>\n{saneo.marcar(texto)}{nota}\n<<<FIN ARCHIVO ADJUNTO>>>"
     if tiene_imagenes:
         return (
             f"<<<ARCHIVO ADJUNTO: {encabezado}>>>\n"
