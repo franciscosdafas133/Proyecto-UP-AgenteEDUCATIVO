@@ -167,7 +167,9 @@ export async function POST(req: Request) {
       }
       return new Response("La pregunta no coincide con la guardada", { status: 409 });
     }
-    let historial: MensajeValido[] = armarHistorial(guardados, ultimo.content, reutiliza);
+    // Al motor (y a OpenAI) solo llega la versión anonimizada, igual que la que se guarda.
+    const consultaMotor = anonimizar(ultimo.content);
+    let historial: MensajeValido[] = armarHistorial(guardados, consultaMotor, reutiliza);
 
     const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
     if (errorReserva) {
@@ -202,7 +204,7 @@ export async function POST(req: Request) {
         if (existente?.id !== preguntaId || existente.texto_anonimizado !== textoAnonimo) {
           return new Response("La pregunta ya pertenece a otro intento", { status: 409 });
         }
-        historial = armarHistorial(recientes ?? [], ultimo.content, true);
+        historial = armarHistorial(recientes ?? [], consultaMotor, true);
       } else if (usuario.error) {
         console.error("chat turno alumno", usuario.error.code);
         return new Response("No se pudo guardar tu pregunta", { status: 500 });
@@ -273,8 +275,17 @@ function textoTurnoAnonimo(consulta: string, adjunto: AdjuntoValido | null): str
   return `[Adjunto: ${nombreAnon}]\n${consultaAnon}`;
 }
 
+/** El nombre y el texto del adjunto van anonimizados. Las imágenes y el .docx van tal cual (no se leen aquí). */
+function adjuntoMotor(adjunto: AdjuntoValido): AdjuntoValido {
+  const nombre = anonimizar(adjunto.nombre);
+  if ((adjunto.tipo === "texto" || adjunto.tipo === "pdf") && adjunto.texto) {
+    return { ...adjunto, nombre, texto: anonimizar(adjunto.texto) };
+  }
+  return { ...adjunto, nombre };
+}
+
 function cuerpoMotor(messages: MensajeValido[], prueba: unknown, adjunto: AdjuntoValido | null): string {
-  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto } : { messages, prueba: prueba ?? null });
+  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto: adjuntoMotor(adjunto) } : { messages, prueba: prueba ?? null });
 }
 
 async function responder(

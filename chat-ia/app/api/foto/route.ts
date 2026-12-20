@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
+import { anonimizar } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { MAX_CONSULTA_FOTO, PEDIR_CONSULTA_FOTO } from "@/lib/consulta-foto";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
@@ -125,7 +126,10 @@ export async function POST(req: Request) {
     if (!foto || foto.estado === "ilegible") return json({ error: "No encontré esa transcripción." }, 404);
     if (foto.estado !== "pendiente") return json({ error: YA_CONFIRMADA }, 409);
     const resultado = destino === "revision"
-      ? revision.parse(await pedirJSON("/v1/foto", { accion: "revisar", texto, tema, consulta: entrada.data.consulta }, req.signal, 110_000))
+      // La revisión no compara con la foto: el motor recibe la transcripción sin datos personales.
+      ? revision.parse(await pedirJSON("/v1/foto", {
+        accion: "revisar", texto: anonimizar(texto), tema, consulta: anonimizar(entrada.data.consulta),
+      }, req.signal, 110_000))
       : null;
     const errores = resultado?.errores.map(({ tema, tipo }) => ({ tema, tipo })) ?? [];
     const { data: guardada, error: errorGuardar } = await servicio.from("foto_metricas").update({
