@@ -1,3 +1,4 @@
+import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar, anonimizarEstado } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
@@ -37,6 +38,9 @@ function incluyeOperacion(estado: Json, operacion: string | undefined) {
 }
 
 export async function POST(req: Request) {
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("practica");
+  if (enPausa) return enPausa;
   const leido = await leerJsonAcotado(req);
   if (!leido.ok) return json({ error: leido.status === 413 ? DEMASIADO_GRANDE : "Cuerpo inválido" }, leido.status === 413 ? 413 : 400);
   const validado = validarPractica(leido.body);

@@ -1,3 +1,4 @@
+import { respuestaApagada } from "@/lib/apagado";
 import { anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
@@ -64,6 +65,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("quiz");
+  if (enPausa) return enPausa;
   const leido = await leerJsonAcotado(req, MAX_CUERPO_QUIZ);
   if (!leido.ok && leido.status === 413) return json({ error: DEMASIADO_GRANDE }, 413);
   const pedido = pedidoQuiz.safeParse(leido.ok ? leido.body : null);

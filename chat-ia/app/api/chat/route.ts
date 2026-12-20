@@ -1,4 +1,5 @@
 import path from "node:path";
+import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
@@ -44,6 +45,9 @@ const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.
 const MAX_CUERPO_CHAT = 5_000_000;
 
 export async function POST(req: Request) {
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("chat");
+  if (enPausa) return enPausa;
   const leido = await leerJsonAcotado(req, MAX_CUERPO_CHAT);
   if (!leido.ok) {
     return new Response(leido.status === 413 ? "El archivo adjunto es demasiado grande." : "Cuerpo inválido", {
