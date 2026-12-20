@@ -337,6 +337,11 @@ def fluir(data: dict):
     usuarios = RP.mensajes_usuario(messages)
     if not usuarios:
         raise SystemExit("no hay pregunta")
+    # T14: un intento evidente de inyección recibe la frase fija antes de la ficha (llamada 1) y de todo lo demás.
+    ataque = RP.responder_ataque(data, messages, inicio)
+    if ataque:
+        yield from ataque
+        return
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     sesion = _sesion(data)

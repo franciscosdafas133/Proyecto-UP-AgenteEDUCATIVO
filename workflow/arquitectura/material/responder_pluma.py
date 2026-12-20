@@ -22,6 +22,7 @@ import numpy as np
 import adjuntos
 import comprension
 import config
+import detector
 import error_proveedor
 import filtro_salida
 import foto
@@ -1453,11 +1454,36 @@ def fluir(data: dict):
         comprension.cerrar()
 
 
+def responder_ataque(data: dict, messages: list[dict], inicio: float):
+    """T14: si el último mensaje es un intento evidente de inyección, la frase fija sin llamar al modelo.
+
+    Devuelve los eventos del turno (como el rechazo: un trozo y el fin) o None si el mensaje es normal. Va antes
+    del adjunto, la ficha, la búsqueda, la RAE y PLUMA. La sesión guardada vuelve tal cual llegó: el intento no
+    cambia el quiz, la revisión ni el tema abierto.
+    """
+    categoria = detector.es_ataque(ultimo_usuario(messages))
+    if not categoria:
+        return None
+    filtro_salida.registrar_bloqueo("detector", categoria=categoria)
+    texto = f"{detector.FRASE_ATAQUE}\n\nFuente: ninguna."
+    salida = empaquetar(texto, [], inicio)
+    salida["traza_pasajes"] = armar_traza("", [], ultimo_usuario(messages), "rechazar")
+    salida.update({"politica": "rechazar", "tipo": "fin", "estado": "ok", "bloqueo": "detector"})
+    if "prueba" in data:
+        prueba = data.get("prueba")
+        salida["prueba"] = json.loads(json.dumps(prueba)) if isinstance(prueba, dict) else prueba
+    return [{"tipo": "trozo", "texto": texto}, salida]
+
+
 def _fluir(data: dict):
     inicio = time.perf_counter()
     messages = data.get("messages") or []
     if not mensajes_usuario(messages):
         raise SystemExit("no hay pregunta")
+    ataque = responder_ataque(data, messages, inicio)
+    if ataque:
+        yield from ataque
+        return
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     adjunto = _preparar_adjunto_turno(data)
@@ -1613,6 +1639,13 @@ def main() -> None:
                 final = evento
         if final.get("estado") == "cortado" and "texto" in final and "traza_pasajes" not in final:
             final = {"texto": final["texto"], "pasajes": [], "latencia_ms": int((time.perf_counter() - inicio) * 1000)}
+        for clave in ("tipo", "estado"):
+            final.pop(clave, None)
+        sys.stdout.write(json.dumps(final, ensure_ascii=False))
+        return
+    ataque = responder_ataque(data, messages, inicio)
+    if ataque:
+        final = dict(ataque[-1])
         for clave in ("tipo", "estado"):
             final.pop(clave, None)
         sys.stdout.write(json.dumps(final, ensure_ascii=False))
