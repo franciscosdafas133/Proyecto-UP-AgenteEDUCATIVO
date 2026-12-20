@@ -1,8 +1,17 @@
 import { type NextRequest } from "next/server";
+import { crearNonce, politicaCsp } from "@/lib/csp";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  return updateSession(request);
+  // Nonce nuevo en cada petición. Va en la petición (Next lo pone en sus <script> y el
+  // layout lo lee con headers()) y en la respuesta, también en redirecciones y rutas públicas.
+  const nonce = crearNonce();
+  const csp = politicaCsp(nonce);
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
+  const response = await updateSession(request);
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 }
 
 export const config = {
