@@ -290,9 +290,10 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
                   "Sigue con ese tema. No digas que ve el material, que te lo compartió o que acaba de enviarlo.")
     if con_material and RP.pide_punto_final(ultimo) and RP.pasajes_de_punto(usados):
         extra += "\n" + RP.AVISO_PUNTO
-    if contenidos and contenidos[-1]["role"] == "user":
-        contenidos[-1]["parts"][0]["text"] += "\n\n" + extra
-    return {"rae": rae, "politica": politica, "contenidos": contenidos, "usados": usados,
+    # Las instrucciones viajan en un mensaje aparte (RP.con_instrucciones), nunca pegadas al del estudiante.
+    instrucciones = extra if contenidos and contenidos[-1]["role"] == "user" else ""
+    return {"rae": rae, "politica": politica, "contenidos": contenidos, "instrucciones_turno": instrucciones,
+            "usados": usados,
             "ultimo": RP.ultimo_usuario(messages), "usuarios": RP.mensajes_usuario(messages)}
 
 

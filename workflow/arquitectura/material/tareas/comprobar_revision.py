@@ -104,7 +104,10 @@ def prueba_integracion_fluir() -> None:
         rp.buscar = lambda q: [{"passage_id": "p1", "page": 16, "title": "Acentuación", "text": "x", "score": 0.8}]
 
         def flujo(body):
-            vistos.append(body["contents"][-1]["parts"][0]["text"])
+            vistos.append("\n".join(p.get("text") or "" for c in body["contents"][-1:] for p in c["parts"]))
+            # La nota del servidor nunca va dentro de un mensaje del estudiante.
+            assert "Revisión verificada" not in json.dumps(
+                [c for c in body["contents"] if c["role"] == "user"], ensure_ascii=False)
             return iter([{"text": texto}, {"fin": "STOP"}])
 
         rp.pedir_flujo = flujo
@@ -151,7 +154,10 @@ def prueba_e10_fluir() -> None:
         rp.buscar = lambda q: [{"passage_id": "p1", "page": 165, "title": "Verbo", "text": "x", "score": 0.8}]
 
         def flujo(body):
-            vistos.append(body["contents"][-1]["parts"][0]["text"])
+            vistos.append("\n".join(p.get("text") or "" for c in body["contents"][-1:] for p in c["parts"]))
+            # La nota del servidor nunca va dentro de un mensaje del estudiante.
+            assert "Revisión verificada" not in json.dumps(
+                [c for c in body["contents"] if c["role"] == "user"], ensure_ascii=False)
             return iter([{"text": texto}, {"fin": "STOP"}])
 
         rp.pedir_flujo = flujo
