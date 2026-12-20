@@ -347,8 +347,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
+    const nueva = nuevaPorPedido.current;
+    nuevaPorPedido.current = false;
     if (!archivo) {
-      send(text);
+      send(text, nueva);
       return true;
     }
     const contextoInicial = contextoEnvioRef.current;
@@ -423,8 +425,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     return true;
   };
 
-  /* «Practicar» desde Tu repaso: /?pedir=... abre una conversación nueva con ese pedido. */
+  /* «Practicar» desde Tu repaso: /?pedir=... deja el pedido escrito; solo se envía si el alumno lo confirma.
+     Un enlace ajeno no puede hablar en nombre del alumno. Al enviarlo, abre una conversación nueva. */
   const pedidoHecho = useRef(false);
+  const nuevaPorPedido = useRef(false);
+  const [borrador, setBorrador] = useState<{ texto: string; id: number } | null>(null);
   useEffect(() => {
     if (!loaded || pedidoHecho.current) return;
     const url = new URL(window.location.href);
@@ -433,9 +438,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     pedidoHecho.current = true;
     url.searchParams.delete("pedir");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    send(pedido, true);
-    // send cambia en cada render; esto corre una sola vez al cargar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    nuevaPorPedido.current = true;
+    setBorrador({ texto: pedido, id: Date.now() });
   }, [loaded]);
 
   /* «Paso a paso» desde Tu repaso: /?practicar=<tema> abre la práctica guiada. */
@@ -615,6 +619,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   const cambiarConversacion = (id: string | null) => {
     contextoEnvioRef.current += 1;
+    nuevaPorPedido.current = false;
     stop();
     const cierre = alCambiarConversacion({ quiz, practica });
     if (cierre.guardarIntento) guardarQuiz.current?.();
@@ -766,6 +771,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               visible
               preparando={preparandoAdjunto}
               focoAdjuntar={focoAdjuntar}
+              borrador={borrador}
             />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
