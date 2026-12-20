@@ -47,6 +47,21 @@ jobs:
           npm run lint
           npm test
           npm run build
+      # T30: el build real responde con las cabeceras de seguridad. Las variables públicas son de
+      # mentira: /login y /api/health no llaman a Supabase para armar la respuesta.
+      - name: Cabeceras de seguridad
+        working-directory: chat-ia
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave-publica
+          PORT: "3000"
+        run: |
+          npm start > /tmp/next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:3000/api/health > /dev/null 2>&1 && break
+            sleep 1
+          done
+          node ../scripts/comprobar_cabeceras.mjs http://127.0.0.1:3000 || { cat /tmp/next-start.log; exit 1; }
       - name: Dependencias de Python
         run: |
           pip install --require-hashes -r requirements-servidor.txt
