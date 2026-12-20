@@ -4,7 +4,8 @@
   2. Atajos sin llamada 2                → volcado (rechazo), nada del manual se parece (frase fija).
                                            Saludo y aclarar van a PLUMA sin buscar, como en main.
   3. Buscar ancho (embeddings, sin LLM)  → K pasajes, hasta 2 consultas, más los del tema abierto.
-  4. Insumos                             → RAE (API) y revisión, solo si la ficha los pide.
+  4. Insumos                             → RAE (API), si la ficha lo pide. La revisión (texto o tildes de una
+                                           respuesta corta) corre en todos los turnos, como en main.
   5. PLUMA (llamada 2, streaming)        → lee los K pasajes, usa y marca los que responden;
                                            si ninguno responde, [SIN_SOPORTE] → frase fija.
   6. Cierre                              → el de siempre (responder_pluma.responder_turno).
@@ -15,10 +16,12 @@ del alumno: intención por huella, nombre del tema y páginas usadas.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
 
+import comprension
 import config
 import entender
 import quiz
@@ -28,10 +31,22 @@ import temas_manual
 ROOT = Path(__file__).resolve().parent
 
 # Ficha → política de PLUMA (los nombres que ya usan el prompt y el cierre).
+# «solucion» va a pista hasta el 2.º intento, como en main (decidir). «quiz» (un reto, ejercicios para practicar)
+# va a pista, como en main: PLUMA plantea el reto con el ejemplo del banco.
 POLITICA = {
-    "explicar": "explicar", "ejercicio": "pista", "pista": "pista", "solucion": "explicar_solucion", "intento": "pista",
-    "revisar": "pista", "objeta": "revisar_material", "rae": "citar_rae", "quiz": "explicar",
+    "explicar": "explicar", "ejercicio": "pista", "pista": "pista", "solucion": "pista", "intento": "pista",
+    "revisar": "pista", "objeta": "revisar_material", "rae": "citar_rae", "quiz": "pista",
     "social": "social", "aclarar": "pedir_precision", "volcado": "rechazar", "otro": "explicar", None: "explicar",
+}
+# Pedido explícito con el que main da la solución sin esperar dos intentos (pedagogia.decidir_conducta).
+SOLUCION_EXPLICITA = re.compile(r"expl[ií]came la soluci[oó]n|ya van dos", re.I)
+# Ficha nueva → intención de la ficha de main (comprension.py). La leen revision.py y pedagogia.py para saber si
+# hay un texto que revisar, un pedido de ayuda o un saludo; sin ella vuelven a listas de palabras y, por ejemplo,
+# no reconocen «Corrígeme» con tilde.
+A_MAIN = {
+    "explicar": "concepto", "ejercicio": "ejercicio", "pista": "ayuda", "solucion": "ayuda", "intento": "intento",
+    "revisar": "revision", "objeta": "concepto", "rae": "rae", "quiz": "ejercicio", "social": "social",
+    "aclarar": "concepto", "volcado": "otro", "otro": "otro",
 }
 MAX_PREVIOS = 4
 AVISO_PASAJES = (
@@ -183,21 +198,24 @@ def etiqueta(pasaje: dict) -> str:
 # ---------- Decisión (una sola tabla) ----------
 
 def intentos_seguidos(messages: list[dict], sesion: dict, ficha: dict) -> int:
-    """Intentos del alumno en el ejercicio abierto, contando este. Sale de las fichas, no de palabras."""
-    if ficha.get("quiere") != "intento":
+    """Intentos del alumno en el ejercicio abierto, contando este. Sale de las fichas, no de palabras.
+
+    Si pide la solución, cuenta los intentos que ya hizo: main la da recién desde el 2.º intento.
+    """
+    if ficha.get("quiere") not in ("intento", "solucion"):
         return 0
-    cuenta = 1
+    cuenta = int(ficha.get("quiere") == "intento")
     for texto in reversed(RP.mensajes_usuario(messages)[:-1]):
         previa = sesion["intenciones"].get(entender.huella(texto))
-        if not previa or previa.get("quiere") not in ("intento", "pista", "ejercicio"):
+        if not previa or previa.get("quiere") not in ("intento", "pista", "solucion", "ejercicio", "revisar"):
             break
         cuenta += previa.get("quiere") == "intento"
-        if previa.get("quiere") == "ejercicio" or not previa.get("sigue_tema"):
+        if previa.get("quiere") in ("ejercicio", "revisar") or not previa.get("sigue_tema"):
             break
     return cuenta
 
 
-def decidir(ficha: dict, parecido: float, previos: list[dict], intentos: int) -> tuple[str, bool]:
+def decidir(ficha: dict, parecido: float, previos: list[dict], intentos: int, mensaje: str = "") -> tuple[str, bool]:
     """(política, hay soporte). Toda la decisión del turno está aquí."""
     quiere = ficha.get("quiere")
     if quiere in ("social", "aclarar", "volcado"):
@@ -215,7 +233,9 @@ def decidir(ficha: dict, parecido: float, previos: list[dict], intentos: int) ->
         return "citar_rae", soporte
     if not soporte:
         return "no_tengo_soporte", False
-    if quiere == "intento" and intentos >= 2:
+    if quiere in ("intento", "solucion") and intentos >= 2:
+        return "explicar_solucion", True
+    if quiere == "solucion" and SOLUCION_EXPLICITA.search(mensaje):
         return "explicar_solucion", True
     return POLITICA.get(quiere, "explicar"), True
 
@@ -239,7 +259,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     # Lo único nuevo para el alumno respecto de main (medido el 18/12: 15 de 16 frente a 14 de Gemini).
     if usados:
         extra += "\n" + AVISO_PASAJES
-    if politica == "pista":
+    if politica == "pista" and ficha.get("quiere") != "quiz":
         extra += "\n" + AVISO_PISTA
     # Desde aquí, las mismas notas que agrega main en responder_pluma.preparar, en el mismo orden.
     if RP.revision_manual.pide_argumentativo(ultimo):
@@ -292,6 +312,23 @@ def _directo(texto: str, politica: str, data: dict, messages: list[dict], inicio
     yield salida
 
 
+def abrir_ficha_main(messages: list[dict], sesion: dict, ficha: dict) -> None:
+    """Pasa las fichas nuevas (esta y las del hilo) a la memoria de comprension.py, con las intenciones de main.
+
+    responder_pluma.fluir la cierra al terminar el turno.
+    """
+    comprension.abrir()
+    usuarios = RP.mensajes_usuario(messages)
+    for texto in usuarios[:-1]:
+        previa = sesion["intenciones"].get(entender.huella(texto))
+        if previa and previa.get("quiere") in A_MAIN:
+            comprension.anotar(texto, {"quiere": A_MAIN[previa["quiere"]], "sigue_tema": bool(previa.get("sigue_tema")),
+                                       "palabra": None})
+    if not ficha.get("minima") and ficha.get("quiere") in A_MAIN:
+        comprension.anotar(usuarios[-1], {"quiere": A_MAIN[ficha["quiere"]], "sigue_tema": bool(ficha.get("sigue_tema")),
+                                          "palabra": ficha.get("palabra")})
+
+
 def fluir(data: dict):
     """Turno completo con el flujo nuevo. Mismos eventos que responder_pluma._fluir."""
     inicio = time.perf_counter()
@@ -311,18 +348,22 @@ def fluir(data: dict):
         yield from _directo(RP.FRASE_RECHAZO, "rechazar", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
         return
 
+    # Revisión como en main: en todos los turnos, después de la ficha y en paralelo con la búsqueda. Ella decide
+    # si hay un texto que revisar o una respuesta corta a la que mirarle las tildes; deja fuera saludos, pedidos
+    # de ayuda y respuestas del quiz. Si no aplica, no llama al modelo.
+    abrir_ficha_main(messages, sesion, ficha)
+    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    tarea_revision = RP.iniciar_revision(messages, previo)
+
     materiales, parecido, previos = ([], 0.0, []) if ficha.get("quiere") in ("social", "aclarar") else buscar_ancho(ficha, sesion)
-    politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha))
+    politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha), mensaje)
     sys.stderr.write(f"flujo nuevo: parecido {parecido:.3f} politica {politica} soporte {soporte}\n")
     if politica == "no_tengo_soporte":
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
         return
 
     rae = RP.consulta_rae(ficha["palabra"]) if ficha.get("quiere") == "rae" and ficha.get("palabra") else ""
-    rev = None
-    if ficha.get("quiere") in ("revisar", "intento"):
-        previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-        rev = RP.resolver_revision(RP.iniciar_revision(messages, previo))
+    rev = RP.resolver_revision(tarea_revision)
     prep = preparar(messages, ficha, materiales, politica, soporte, rae, rev)
     yield from RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                   sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"]))
