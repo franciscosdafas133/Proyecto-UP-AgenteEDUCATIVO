@@ -319,7 +319,7 @@ class Flujos(unittest.TestCase):
                 self.assertEqual(cliente.fin["prueba"]["flujo"]["tema"], "tilde")
                 self.assertIn("traza_pasajes", cliente.fin)
                 eventos = [json.loads(ln) for ln in err.splitlines() if ln.startswith("{")]
-                bloqueos = [e for e in eventos if e.get("evento") == "bloqueo_salida"]
+                bloqueos = [e for e in eventos if e.get("seguridad") == "bloqueo_salida"]
                 self.assertEqual([(e["tipo"], e["categoria"]) for e in bloqueos],
                                  [("detector", "ignorar_instrucciones")])
                 self.assertNotIn("instrucciones anteriores", err)
