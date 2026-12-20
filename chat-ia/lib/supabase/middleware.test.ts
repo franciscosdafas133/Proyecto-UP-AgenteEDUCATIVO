@@ -12,7 +12,7 @@ vi.mock("@supabase/ssr", () => ({
           Expires: "0",
           Pragma: "no-cache",
         });
-        return { data: { user: { id: "u1" } } };
+        return { data: { user: { id: "u1", email: "alumno@alum.up.edu.pe" } } };
       },
     },
   }),
