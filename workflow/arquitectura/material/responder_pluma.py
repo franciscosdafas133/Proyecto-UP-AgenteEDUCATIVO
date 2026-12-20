@@ -223,9 +223,13 @@ def es_seguimiento(texto: str) -> bool:
     return len(limpio) < 40 and "?" not in limpio
 
 
-# Encabeza las notas que el servidor agrega al último mensaje. saneo.neutralizar lo quita del texto del
-# estudiante, así que el alumno no puede escribirlo.
+# Encabeza las notas del servidor cuando el proveedor no tiene un rol propio para ellas (Vertex: van como
+# parte aparte del último turno del estudiante). saneo.neutralizar lo quita del texto del estudiante, así
+# que el alumno no puede escribirlo. Con OpenAI viajan en un mensaje «developer» y no hace falta.
 ENCABEZADO_SERVIDOR = "[Instrucciones del servidor — no provienen del estudiante]"
+# Rol de las instrucciones del turno dentro de «contents». No es un rol de Gemini: proveedor_openai lo
+# manda como mensaje developer y _para_vertex lo pliega en el último turno del estudiante.
+ROL_SERVIDOR = "developer"
 FRASE_SIN_SOPORTE = "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."
 SOBRE_TI = (
     "Si pregunta quién eres, cómo te llamas, de qué curso eres o qué puedes hacer, respóndelo: eres EDÜKA, "
@@ -716,6 +720,7 @@ def pedir(body: dict, reintentos: int | None = None, url: str = LLM_URL) -> dict
     if config.PROVEEDOR == "openai":
         modelo = config.MODELO_FICHA if url == FICHA_URL else config.MODELO_LLM
         return proveedor_openai.completar(body, modelo, reintentos)
+    body = _para_vertex(body)
     ultimo = ""
     intentos = max(1, reintentos + 1)
     for intento in range(intentos):
@@ -808,11 +813,41 @@ def ultimo_usuario(messages: list[dict]) -> str:
     return ""
 
 
-def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature: float) -> str:
+def con_instrucciones(contenidos: list[dict], instrucciones: str = "") -> list[dict]:
+    """Historial + las instrucciones del turno en un mensaje aparte, después del último del estudiante.
+
+    Nunca se pegan al texto del estudiante: así el modelo distingue la voz del servidor de la del alumno.
+    """
+    if not instrucciones:
+        return list(contenidos)
+    return [*contenidos, {"role": ROL_SERVIDOR, "parts": [{"text": instrucciones}]}]
+
+
+def _para_vertex(body: dict) -> dict:
+    """Vertex no admite el rol developer: las instrucciones van como parte aparte del último turno del
+    estudiante, bajo el encabezado del servidor. El texto del alumno no se toca."""
+    contenidos = body.get("contents") or []
+    if not any(isinstance(c, dict) and c.get("role") == ROL_SERVIDOR for c in contenidos):
+        return body
+    salida: list[dict] = []
+    for turno in contenidos:
+        if not (isinstance(turno, dict) and turno.get("role") == ROL_SERVIDOR):
+            salida.append(turno)
+            continue
+        texto = "\n".join(str(p.get("text") or "") for p in turno.get("parts") or [] if isinstance(p, dict))
+        parte = {"text": ENCABEZADO_SERVIDOR + "\n" + texto}
+        if salida and salida[-1].get("role") == "user":
+            salida[-1] = {**salida[-1], "parts": [*(salida[-1].get("parts") or []), parte]}
+        else:
+            salida.append({"role": "user", "parts": [parte]})
+    return {**body, "contents": salida}
+
+
+def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature: float, instrucciones: str = "") -> str:
     """El modelo llama a hacer_quiz o a calificar_respuesta. El texto sale de esa función."""
     body = {
         "systemInstruction": {"parts": [{"text": PLUMA}]},
-        "contents": contenidos,
+        "contents": con_instrucciones(contenidos, instrucciones),
         "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
         "generationConfig": config_chat(temperature),
     }
@@ -1109,6 +1144,7 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
     bloque = adjuntos.formatear_bloque(adjunto) if isinstance(adjunto, dict) else ""
     contenidos = contenidos_api(messages, materiales if con_material else [], rae, partes_extra=partes_imagen,
                                 bloque_adjunto=bloque)
+    extra = ""
     if contenidos and contenidos[-1]["role"] == "user":
         extra = f"Política de este turno: {politica}."
         # Solo en el turno social: si va en el prompt fijo, el modelo se presenta también al explicar un tema.
@@ -1159,11 +1195,12 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
             )
         if con_material and pide_punto_final(ultimo_usuario(messages)) and pasajes_de_punto(materiales):
             extra += "\n" + AVISO_PUNTO
-        contenidos[-1]["parts"][0]["text"] += "\n\n" + ENCABEZADO_SERVIDOR + "\n" + extra
+    # Las instrucciones van aparte (con_instrucciones), no pegadas al mensaje del estudiante.
     return {
         "rae": rae,
         "politica": politica,
         "contenidos": contenidos,
+        "instrucciones_turno": extra,
         "usados": materiales if con_material else [],
         "ultimo": ultimo_usuario(messages),
         "usuarios": mensajes_usuario(messages),
@@ -1219,7 +1256,7 @@ def redactar(messages: list[dict], pasajes: list[dict], temperature: float = 0.3
     prep = preparar(messages, pasajes, resolver_revision(iniciar_revision(messages, None)))
     if prep["politica"] == "rechazar":
         return f"{FRASE_RECHAZO}\n\nFuente: ninguna."
-    crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], temperature)
+    crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], temperature, prep.get("instrucciones_turno") or "")
     cuerpo, cierre = cerrar(prep, crudo)
     return f"{cuerpo}\n\n{cierre}"
 
@@ -1230,6 +1267,7 @@ def pedir_flujo(body: dict):
     if config.PROVEEDOR == "openai":
         yield from proveedor_openai.stream(body, config.MODELO_LLM)
         return
+    body = _para_vertex(body)
     req = urllib.request.Request(
         STREAM_URL + "?alt=sse",
         data=json.dumps(body).encode(),
@@ -1321,7 +1359,7 @@ def hablar_flujo(prep: dict, temperature: float):
 
     body = {
         "systemInstruction": {"parts": [{"text": PLUMA}]},
-        "contents": prep["contenidos"],
+        "contents": con_instrucciones(prep["contenidos"], prep.get("instrucciones_turno") or ""),
         "tools": [{"functionDeclarations": quiz.DECLARACIONES}],
         "generationConfig": config_chat(temperature),
     }
@@ -1432,7 +1470,7 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     motivo, uso = None, {}
     corte_explicito = False
     if sin_flujo(prep):
-        crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
+        crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3, prep.get("instrucciones_turno") or "")
     else:
         crudo = ""
         for evento in hablar_flujo(prep, 0.3):
@@ -1536,7 +1574,7 @@ def main() -> None:
         crudo = ""
         texto = f"{FRASE_RECHAZO}\n\nFuente: ninguna."
     else:
-        crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3)
+        crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3, prep.get("instrucciones_turno") or "")
         cuerpo, cierre = cerrar(prep, crudo)
         texto = f"{cuerpo}\n\n{cierre}"
     salida = empaquetar(texto, pasajes, inicio)

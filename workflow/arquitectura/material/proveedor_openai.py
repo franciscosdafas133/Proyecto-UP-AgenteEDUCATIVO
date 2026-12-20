@@ -83,6 +83,14 @@ def _entrada(body: dict) -> tuple[str, list[dict]]:
     for turno in body.get("contents") or []:
         if not isinstance(turno, dict):
             continue
+        # «developer»: instrucciones del turno que arma el servidor. Van en su propio mensaje, con más
+        # autoridad que el del estudiante y separadas de su texto.
+        if turno.get("role") in ("developer", "system"):
+            texto = "\n".join(str(p.get("text") or "") for p in turno.get("parts") or []
+                              if isinstance(p, dict) and p.get("text") and not p.get("thought")).strip()
+            if texto:
+                mensajes.append({"role": "developer", "content": [{"type": "input_text", "text": texto}]})
+            continue
         rol = "assistant" if turno.get("role") in ("model", "assistant") else "user"
         bloques = []
         for parte in turno.get("parts") or []:
