@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from typing import NamedTuple
+import http.client
 import json
 import os
 import random
@@ -10,6 +11,7 @@ import threading
 import time
 import urllib.request
 
+import config
 import ejercicios as e
 import error_proveedor
 import esquemas
@@ -35,9 +37,10 @@ def _descargar_banco() -> dict | None:
     req = urllib.request.Request(f"{url}/storage/v1/object/{objeto}",
                                  headers={"apikey": clave, "Authorization": f"Bearer {clave}"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        # T22: PLUMA_PLAZO_BANCO (20 s por defecto) por conexión y por lectura.
+        with urllib.request.urlopen(req, timeout=config.PLAZO_BANCO_S) as resp:
             datos = json.loads(resp.read().decode())
-    except (OSError, ValueError) as exc:  # sin banco, el quiz sigue con la generación en vivo
+    except (OSError, ValueError, http.client.HTTPException) as exc:  # sin banco, el quiz sigue con la generación en vivo
         sys.stderr.write(f"banco quiz: no se pudo descargar ({type(exc).__name__})\n")
         return None
     temas = datos.get("temas") if isinstance(datos, dict) else None

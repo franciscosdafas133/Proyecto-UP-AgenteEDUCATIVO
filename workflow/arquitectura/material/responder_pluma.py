@@ -312,15 +312,16 @@ def _ficha_rae(clave: str, palabra: str) -> dict | None:
         url,
         headers={"X-API-Key": clave, "Accept": "application/json"},
     )
+    # T22: plazo corto (PLUMA_PLAZO_RAE, 5 s por defecto); sin respuesta a tiempo, el turno sigue sin la RAE.
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=config.PLAZO_RAE_S) as resp:
             data = json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         try:
             data = json.loads(exc.read().decode())
-        except (OSError, json.JSONDecodeError):
+        except (OSError, http.client.HTTPException, ValueError):
             return None
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+    except (OSError, http.client.HTTPException, ValueError):  # URLError y TimeoutError son OSError
         return None
     return data if isinstance(data, dict) else None
 
@@ -652,7 +653,8 @@ def _cabeceras() -> dict:
     }
 
 
-MAX_SALIDA = 8192
+# T19: el tope vive en config.TOPES (PLUMA_TOPE_CHAT); ver tareas/medir_topes.py.
+MAX_SALIDA = config.TOPES["chat"]
 AVISO_CORTE = "(Se me cortó la respuesta. Escribe «sigue» y la completo.)"
 
 
@@ -872,14 +874,14 @@ def hablar(contenidos: list[dict], pasajes: list[dict], ultimo: str, temperature
             call.get("name") or "",
             args,
             pasajes,
-            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
+            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=config.TOPES["revision"]),
         )
     if quiz.pide_quiz(ultimo):
         return quiz.hacer(
             pasajes,
             ultimo,
             5,
-            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
+            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=config.TOPES["revision"]),
         )
     if quiz.parece_respuesta(ultimo):
         return quiz.calificar(ultimo)
@@ -1001,12 +1003,13 @@ REVISION_CAIDA = (
 
 
 def generar_revision(sistema: str, usuario: str, esquema: tuple[str, dict] | None = None) -> str:
-    return generar("", sistema, usuario, json_mode=True, max_tokens=8192, pensamiento="low", esquema=esquema)
+    return generar("", sistema, usuario, json_mode=True, max_tokens=config.TOPES["revision"], pensamiento="low",
+                   esquema=esquema)
 
 
 def generar_ficha(sistema: str, usuario: str, esquema: tuple[str, dict] | None = None) -> str:
     """Paso 1: respuesta de pocas palabras, con el modelo liviano (config.MODELO_FICHA)."""
-    return generar("", sistema, usuario, json_mode=True, max_tokens=256, url=FICHA_URL, esquema=esquema)
+    return generar("", sistema, usuario, json_mode=True, max_tokens=config.TOPES["ficha"], url=FICHA_URL, esquema=esquema)
 
 
 _comprensor = ThreadPoolExecutor(max_workers=4)
@@ -1410,7 +1413,7 @@ def hablar_flujo(prep: dict, temperature: float):
             llamada.get("name") or "",
             args,
             prep["usados"],
-            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=8192),
+            lambda sistema, pedido: generar(token(), sistema, pedido, json_mode=True, max_tokens=config.TOPES["revision"]),
         )
     yield {"crudo": crudo, "enviado": emisor.enviado, "motivo": motivo, "uso": uso}
 
@@ -1525,7 +1528,16 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
         # T12/T13: el texto acumulado se revisa en cada trozo y los últimos caracteres esperan al siguiente.
         guardia = filtro_salida.Guardia()
         trozos = hablar_flujo(prep, 0.3)
+        # T22: tope de la respuesta en stream (PLUMA_PLAZO_TURNO), contado desde que empieza; los pasos de antes
+        # (ficha, revisión, RAE, embeddings) tienen su propio plazo. Se mira con cada trozo; el silencio entre
+        # trozos lo corta antes el plazo del stream. Al vencer sale como error de proveedor: fluir cierra con
+        # «error».
+        limite = time.perf_counter() + config.PLAZO_TURNO_S
         for evento in trozos:
+            if time.perf_counter() > limite:
+                trozos.close()
+                sys.stderr.write("flujo: plazo del turno vencido\n")
+                raise error_proveedor.ErrorProveedor("plazo del turno vencido")
             if "trozo" in evento:
                 listo = guardia.agregar(evento["trozo"])
                 if guardia.bloqueado:

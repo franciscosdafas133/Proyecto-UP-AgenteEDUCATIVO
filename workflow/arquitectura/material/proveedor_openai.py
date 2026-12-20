@@ -9,15 +9,16 @@ La clave sale de OPENAI_API_KEY o de chat-ia/.env.local. Nunca se escribe en un 
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
 import threading
 import time
-import urllib.error
-import urllib.request
+import urllib.parse
 from pathlib import Path
 
+import config
 import error_proveedor
 import esquemas
 
@@ -152,21 +153,65 @@ def armar_pedido(body: dict, modelo: str, stream: bool) -> dict:
     return pedido
 
 
-def _post(url: str, pedido: dict, reintentos: int, plazo: float):
+class _Respuesta:
+    """Respuesta HTTP abierta: se lee entera (read) o por líneas (for). Cierra la conexión al salir."""
+
+    def __init__(self, conexion: http.client.HTTPConnection, respuesta: http.client.HTTPResponse):
+        self._conexion, self._respuesta = conexion, respuesta
+
+    def read(self) -> bytes:
+        return self._respuesta.read()
+
+    def __iter__(self):
+        return iter(self._respuesta)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self._respuesta.close()
+        self._conexion.close()
+
+
+def _abrir(url: str, datos: bytes, cabeceras: dict, conexion: float, lectura: float):
+    """POST con plazos separados (T22): `conexion` para abrir el socket (y TLS), `lectura` para cada
+    lectura posterior, también la espera de las cabeceras. Devuelve (estado, _Respuesta).
+
+    urllib usaba un solo plazo para todo; por eso va http.client. Ojo: no lee HTTPS_PROXY (hoy no se usa)."""
+    partes = urllib.parse.urlsplit(url)
+    clase = http.client.HTTPSConnection if partes.scheme == "https" else http.client.HTTPConnection
+    con = clase(partes.hostname, partes.port, timeout=conexion)
+    try:
+        con.connect()
+        con.sock.settimeout(lectura)
+        con.request("POST", partes.path + (f"?{partes.query}" if partes.query else ""), body=datos,
+                    headers=cabeceras)
+        respuesta = con.getresponse()
+    except BaseException:
+        con.close()
+        raise
+    return respuesta.status, _Respuesta(con, respuesta)
+
+
+def _post(url: str, pedido: dict, reintentos: int, plazo: float | None = None):
+    """`plazo`: segundos de lectura (por defecto config.PLAZO_LECTURA_S). La conexión usa
+    config.PLAZO_CONEXION_S. Cualquier fallo de red o de plazo sale como ErrorProveedor."""
+    lectura = config.PLAZO_LECTURA_S if plazo is None else plazo
     datos = json.dumps(pedido).encode()
     ultimo = ""
     for intento in range(max(1, reintentos + 1)):
-        req = urllib.request.Request(url, data=datos, method="POST", headers={
-            "Authorization": f"Bearer {cargar_clave()}", "Content-Type": "application/json"})
+        cabeceras = {"Authorization": f"Bearer {cargar_clave()}", "Content-Type": "application/json"}
         try:
-            return urllib.request.urlopen(req, timeout=plazo)
-        except urllib.error.HTTPError as exc:
-            ultimo = _limpiar(exc.read().decode(errors="replace"))
-            if exc.code not in (429, 500, 503) or intento >= reintentos:
-                raise error_proveedor.ErrorProveedor(f"HTTP {exc.code}: {ultimo}") from exc
-            time.sleep(min(4 * (intento + 1), 20))
-        except (OSError, TimeoutError) as exc:
+            estado, respuesta = _abrir(url, datos, cabeceras, config.PLAZO_CONEXION_S, lectura)
+            if estado < 400:
+                return respuesta
+            with respuesta:
+                ultimo = _limpiar(respuesta.read().decode(errors="replace"))
+        except (OSError, http.client.HTTPException) as exc:  # TimeoutError es OSError
             raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {_limpiar(str(exc))}") from exc
+        if estado not in (429, 500, 503) or intento >= reintentos:
+            raise error_proveedor.ErrorProveedor(f"HTTP {estado}: {ultimo}")
+        time.sleep(min(4 * (intento + 1), 20))
     raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
 
 
@@ -202,43 +247,54 @@ def _partes(respuesta: dict) -> list[dict]:
     return partes
 
 
-def completar(body: dict, modelo: str, reintentos: int = 0, plazo: float = 90) -> dict:
+def completar(body: dict, modelo: str, reintentos: int = 0, plazo: float | None = None) -> dict:
     """Pedido completo. Devuelve {"candidates": [...]} como el proveedor anterior."""
     respuesta = _post(URL_RESPUESTAS, armar_pedido(body, modelo, stream=False), reintentos, plazo)
-    with respuesta:
-        payload = json.loads(respuesta.read().decode())
+    try:
+        with respuesta:
+            payload = json.loads(respuesta.read().decode())
+    except (OSError, http.client.HTTPException, ValueError) as exc:
+        raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {_limpiar(str(exc))}") from exc
     _anotar_uso(modelo, payload.get("usage"))
     return {"candidates": [{"finishReason": _motivo(payload), "content": {"parts": _partes(payload)}}]}
 
 
 def stream(body: dict, modelo: str):
     """Entrega {text}, {functionCall} y al final {fin, uso}, como el stream anterior."""
-    respuesta = _post(URL_RESPUESTAS, armar_pedido(body, modelo, stream=True), 0, 90)
+    # Las cabeceras llegan enseguida; después, cada trozo tiene config.PLAZO_STREAM_S para llegar (T22).
+    respuesta = _post(URL_RESPUESTAS, armar_pedido(body, modelo, stream=True), 0, config.PLAZO_STREAM_S)
+    try:
+        with respuesta:
+            yield from _leer_stream(respuesta, modelo)
+    except (OSError, http.client.HTTPException) as exc:  # silencio más largo que el plazo o conexión caída
+        raise error_proveedor.ErrorProveedor(f"stream: {type(exc).__name__}: {_limpiar(str(exc))}") from exc
+
+
+def _leer_stream(respuesta, modelo: str):
     terminado = False
-    with respuesta:
-        for crudo in respuesta:
-            linea = crudo.decode("utf-8", errors="replace").strip()
-            if not linea.startswith("data:"):
-                continue
-            dato = linea[5:].strip()
-            if not dato or dato == "[DONE]":
-                continue
-            evento = json.loads(dato)
-            tipo = evento.get("type")
-            if tipo == "response.output_text.delta" and evento.get("delta"):
-                yield {"text": evento["delta"]}
-            elif tipo == "response.output_item.done" and (evento.get("item") or {}).get("type") == "function_call":
-                yield from (p for p in _partes({"output": [evento["item"]]}) if p.get("functionCall"))
-            elif tipo in ("response.completed", "response.incomplete"):
-                final = evento.get("response") or {}
-                _anotar_uso(modelo, final.get("usage"))
-                uso = final.get("usage") or {}
-                yield {"fin": _motivo(final), "uso": {"salida": uso.get("output_tokens"),
-                                                      "razonamiento": (uso.get("output_tokens_details") or {}).get("reasoning_tokens")}}
-                terminado = True
-            elif tipo in ("response.failed", "error"):
-                error = evento.get("error") or (evento.get("response") or {}).get("error") or {}
-                raise error_proveedor.ErrorProveedor(_limpiar(str(error.get("message") or error)))
+    for crudo in respuesta:
+        linea = crudo.decode("utf-8", errors="replace").strip()
+        if not linea.startswith("data:"):
+            continue
+        dato = linea[5:].strip()
+        if not dato or dato == "[DONE]":
+            continue
+        evento = json.loads(dato)
+        tipo = evento.get("type")
+        if tipo == "response.output_text.delta" and evento.get("delta"):
+            yield {"text": evento["delta"]}
+        elif tipo == "response.output_item.done" and (evento.get("item") or {}).get("type") == "function_call":
+            yield from (p for p in _partes({"output": [evento["item"]]}) if p.get("functionCall"))
+        elif tipo in ("response.completed", "response.incomplete"):
+            final = evento.get("response") or {}
+            _anotar_uso(modelo, final.get("usage"))
+            uso = final.get("usage") or {}
+            yield {"fin": _motivo(final), "uso": {"salida": uso.get("output_tokens"),
+                                                  "razonamiento": (uso.get("output_tokens_details") or {}).get("reasoning_tokens")}}
+            terminado = True
+        elif tipo in ("response.failed", "error"):
+            error = evento.get("error") or (evento.get("response") or {}).get("error") or {}
+            raise error_proveedor.ErrorProveedor(_limpiar(str(error.get("message") or error)))
     if not terminado:
         yield {"fin": "", "uso": {}}
 
@@ -247,9 +303,12 @@ def embedir(textos: list[str], modelo: str, dimensiones: int) -> list[list[float
     pedido: dict = {"model": modelo, "input": [t[:8000] for t in textos]}
     if dimensiones and modelo.startswith("text-embedding-3"):
         pedido["dimensions"] = dimensiones
-    respuesta = _post(URL_EMBED, pedido, 2, 60)
-    with respuesta:
-        payload = json.loads(respuesta.read().decode())
+    respuesta = _post(URL_EMBED, pedido, 2, config.PLAZO_EMBED_S)
+    try:
+        with respuesta:
+            payload = json.loads(respuesta.read().decode())
+    except (OSError, http.client.HTTPException, ValueError) as exc:
+        raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {_limpiar(str(exc))}") from exc
     filas = sorted(payload.get("data") or [], key=lambda fila: fila.get("index", 0))
     if len(filas) != len(textos):
         raise error_proveedor.ErrorProveedor("embeddings incompletos")
