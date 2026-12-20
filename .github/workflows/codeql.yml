@@ -1,0 +1,40 @@
+name: CodeQL
+
+# T32: análisis estático de GitHub con las consultas por defecto. Los hallazgos van a
+# Security > Code scanning (gratis en repositorios públicos). No hay build: JS/TS y Python
+# se analizan desde el código fuente (build-mode: none).
+on:
+  push:
+    branches: [main, produccion-enero]
+  pull_request:
+    branches: [main, produccion-enero]
+  schedule:
+    - cron: "41 6 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Subir resultados a code scanning necesita security-events: write; solo este job lo pide.
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        lenguaje: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.lenguaje }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.lenguaje }}
