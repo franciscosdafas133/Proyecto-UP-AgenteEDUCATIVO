@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { entornoPython } from "@/lib/entorno-python";
 
 const MAXIMO = 2;
 let enCurso = 0;
@@ -51,7 +52,7 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       // Sin esto, Python en Windows lee y escribe en cp1252 y las tildes llegan como «�».
       child = spawn(python, [script], {
         stdio: ["pipe", "pipe", "pipe"],
-        env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
+        env: entornoPython(process.env, { PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" }),
       });
     } catch (err) {
       resolve({

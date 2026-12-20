@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
+import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { DEMASIADO_GRANDE, leerAcotado, leerJsonAcotado, MAX_CUERPO_JSON } from "@/lib/cuerpo-acotado";
@@ -66,6 +67,9 @@ function rechazoCuerpo(status: 400 | 408 | 413, invalido: string) {
 }
 
 export async function POST(req: Request) {
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("foto");
+  if (enPausa) return enPausa;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);

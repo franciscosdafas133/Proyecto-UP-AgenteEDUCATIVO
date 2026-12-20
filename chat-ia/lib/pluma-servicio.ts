@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
+import { entornoPython } from "@/lib/entorno-python";
 import { plazoMs } from "@/lib/pluma-proceso";
 import { REEMPLAZO } from "@/lib/reemplazo";
 import { lineasNDJSON } from "@/lib/flujo-chat";
@@ -69,12 +70,11 @@ function arrancar(): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(pythonBin(), [scriptServidor()], {
       stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        ...process.env,
+      env: entornoPython(process.env, {
         PLUMA_PUERTO: process.env.PLUMA_PUERTO ?? "0",
         PYTHONIOENCODING: "utf-8",
         PYTHONUTF8: "1",
-      },
+      }),
     });
     let stdout = "";
     let stderr = "";

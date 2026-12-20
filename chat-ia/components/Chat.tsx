@@ -233,6 +233,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       if (!res.ok || !res.body) {
         if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
         if (res.status === 413) throw new Error((await res.text()) || "El archivo adjunto es demasiado grande.");
+        if (res.status === 503) {
+          const detalle = (await res.text()).trim();
+          if (detalle.startsWith("Esta función está en pausa")) throw new Error(detalle);
+        }
         if (res.status === 409) {
           const detalle = (await res.text()).trim();
           if (detalle.startsWith("Vuelve a adjuntar")) throw new Error(detalle);
@@ -267,6 +271,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           || texto.startsWith("Hay muchas consultas")
           || texto.startsWith("El archivo adjunto")
           || texto.startsWith("Vuelve a adjuntar")
+          || texto.startsWith("Esta función está en pausa")
           ? texto
           : "No se pudo obtener respuesta";
         setError(aviso);

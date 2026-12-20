@@ -49,6 +49,19 @@ anuncia su puerto.
 El arranque de Python tiene un plazo predeterminado de 100 segundos por intento
 (`PLUMA_PLAZO_MS`). Render consulta `/api/ready` y da hasta 15 minutos a un despliegue nuevo.
 
+## Pausar una función
+
+`PLUMA_APAGADO` pone en pausa funciones sin desplegar código. Acepta una lista separada por
+comas con `chat`, `foto`, `practica` y `quiz`, o `todo` para las cuatro (no distingue mayúsculas
+y admite espacios). La ruta en pausa responde 503 con «Esta función está en pausa por
+mantenimiento. Intenta más tarde.» antes de leer el pedido, gastar cupo o llamar al motor.
+Vacía o sin definir, todo funciona.
+
+En Render: servicio `pluma-academica` → *Environment* → agregar o editar `PLUMA_APAGADO`
+(por ejemplo `chat, quiz`) → *Save, rebuild, and deploy* o *Save and deploy*; si solo se guarda,
+reiniciar el servicio (*Manual Deploy* → *Restart service*). Para volver a encender, borrar la
+variable o dejarla vacía y reiniciar. Se lee en cada pedido, no en el build (`lib/apagado.ts`).
+
 ## Roles en la app
 
 - Alumno (`@alum.up.edu.pe`): chat y consentimiento.
