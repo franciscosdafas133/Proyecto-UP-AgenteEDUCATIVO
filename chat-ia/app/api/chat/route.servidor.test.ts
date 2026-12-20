@@ -6,7 +6,10 @@ import { apagarDoble, liberar, salud, usarDoble } from "@/lib/pruebas/doble";
 // Ruta real con el cupo real y pluma-servicio real contra el doble del servidor Python.
 // Solo Supabase es un doble.
 
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => cliente() }));
+// Cada pedido es de otro alumno salvo que la prueba fije uno: el tope por alumno es 1.
+let siguiente = 0;
+let alumnoFijo: string | null = null;
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => cliente(alumnoFijo ?? `u${(siguiente += 1)}`) }));
 vi.mock("@/lib/supabase/servicio", () => ({ crearServicio: () => null }));
 
 function cadena(alLeer: unknown, alEsperar: unknown = { data: [], error: null }) {
@@ -26,9 +29,9 @@ function cadena(alLeer: unknown, alEsperar: unknown = { data: [], error: null })
   return nodo;
 }
 
-function cliente() {
+function cliente(id: string) {
   return {
-    auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+    auth: { getUser: async () => ({ data: { user: { id } } }) },
     from: (tabla: string) => {
       if (tabla === "perfiles") return cadena({ data: { rol: "alumno", es_demo: false, consentimiento_en: "2026-12-06T00:00:00Z", consentimiento_version: VERSION_AVISO }, error: null });
       if (tabla === "cursos") return cadena({ data: { id: "curso" }, error: null });
@@ -58,7 +61,10 @@ async function preguntar(modo: string, signal?: AbortSignal) {
 
 describe("POST /api/chat con el servidor persistente", () => {
   beforeAll(() => usarDoble());
-  beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}));
+  beforeEach(() => {
+    alumnoFijo = null;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
   afterAll(() => apagarDoble());
 
   it("mantiene el cupo mientras transmite: el tercero recibe 429 hasta que uno termina", async () => {
@@ -87,6 +93,27 @@ describe("POST /api/chat con el servidor persistente", () => {
     await b.text();
     expect(libres()).toBe(2);
     expect((await salud()).maximo).toBeLessThanOrEqual(2);
+  });
+
+  it("un alumno no ocupa los dos cupos: su segunda pregunta simultánea recibe 429", async () => {
+    alumnoFijo = "mismo";
+    const a = await preguntar("esperar:m0");
+    expect(a.status).toBe(200);
+    const segunda = await preguntar("rapido");
+    expect(segunda.status).toBe(429);
+    expect(await segunda.text()).toMatch(/muchas consultas/);
+    expect(libres()).toBe(1);
+    alumnoFijo = null;
+    const otro = await preguntar("rapido");
+    expect(otro.status).toBe(200);
+    await otro.text();
+    await liberar("m0");
+    await a.text();
+    alumnoFijo = "mismo";
+    const despues = await preguntar("rapido");
+    expect(despues.status).toBe(200);
+    await despues.text();
+    expect(libres()).toBe(2);
   });
 
   it("libera el cupo una sola vez tras un error del flujo", async () => {

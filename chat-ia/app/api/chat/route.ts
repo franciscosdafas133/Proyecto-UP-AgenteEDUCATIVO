@@ -6,6 +6,7 @@ import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/val
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
 import { cupoUnico } from "@/lib/cupo";
+import { leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { NDJSON_CHAT, type EventoChat, type Persistencia, type TerminalChat } from "@/lib/flujo-chat";
 import type { Json } from "@/lib/supabase/database.types";
@@ -42,44 +43,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
 const MAX_CUERPO_CHAT = 5_000_000;
 
-async function leerJsonAcotado(req: Request): Promise<{ ok: true; body: unknown } | { ok: false; status: 400 | 413 }> {
-  const largoDeclarado = Number(req.headers.get("content-length"));
-  if (Number.isFinite(largoDeclarado) && largoDeclarado > MAX_CUERPO_CHAT) return { ok: false, status: 413 };
-  const lector = req.body?.getReader();
-  if (!lector) {
-    try {
-      return { ok: true, body: await req.json() };
-    } catch {
-      return { ok: false, status: 400 };
-    }
-  }
-  const partes: Uint8Array[] = [];
-  let largo = 0;
-  try {
-    for (;;) {
-      const { done, value } = await lector.read();
-      if (done) break;
-      largo += value.byteLength;
-      if (largo > MAX_CUERPO_CHAT) {
-        await lector.cancel();
-        return { ok: false, status: 413 };
-      }
-      partes.push(value);
-    }
-  } catch {
-    return { ok: false, status: 400 };
-  } finally {
-    lector.releaseLock();
-  }
-  try {
-    return { ok: true, body: JSON.parse(Buffer.concat(partes, largo).toString("utf8")) };
-  } catch {
-    return { ok: false, status: 400 };
-  }
-}
-
 export async function POST(req: Request) {
-  const leido = await leerJsonAcotado(req);
+  const leido = await leerJsonAcotado(req, MAX_CUERPO_CHAT);
   if (!leido.ok) {
     return new Response(leido.status === 413 ? "El archivo adjunto es demasiado grande." : "Cuerpo inválido", {
       status: leido.status,
@@ -103,8 +68,9 @@ export async function POST(req: Request) {
     console.error("chat perfil", errorPerfil.code);
     return new Response("No se pudo abrir el chat", { status: 500 });
   }
-  if (!tomarCupo()) return new Response(OCUPADA, { status: 429 });
-  const cupo = cupoUnico(soltarCupo);
+  // Un alumno ocupa a lo más uno de los cupos globales: no puede dejar al resto sin chat.
+  if (!tomarCupo(user.id)) return new Response(OCUPADA, { status: 429 });
+  const cupo = cupoUnico(() => soltarCupo(user.id));
 
   try {
     const servicio = crearServicio();

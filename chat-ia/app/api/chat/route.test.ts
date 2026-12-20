@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { VERSION_AVISO } from "@/lib/perfil";
 import { NDJSON_CHAT } from "@/lib/flujo-chat";
 
-const tomarCupo = vi.fn(() => true);
-const soltarCupo = vi.fn();
+const tomarCupo = vi.fn<(usuario?: string) => boolean>(() => true);
+const soltarCupo = vi.fn<(usuario?: string) => void>();
 const ejecutarPython = vi.fn();
 const createClient = vi.fn();
 const crearServicio = vi.fn();
@@ -11,8 +11,8 @@ const usarServidor = vi.fn(() => false);
 const abrirFlujo = vi.fn();
 
 vi.mock("@/lib/pluma-proceso", () => ({
-  tomarCupo: () => tomarCupo(),
-  soltarCupo: () => soltarCupo(),
+  tomarCupo: (usuario?: string) => tomarCupo(usuario),
+  soltarCupo: (usuario?: string) => soltarCupo(usuario),
   ejecutarPython: (...args: unknown[]) => ejecutarPython(...args),
   mensajeAlumno: () => "EDÜKA no pudo responder. Inténtalo otra vez.",
 }));
@@ -279,6 +279,28 @@ describe("POST /api/chat", () => {
     expect(res.status).toBe(429);
     expect(await res.text()).toMatch(/muchas consultas/);
     expect(ejecutarPython).not.toHaveBeenCalled();
+  });
+
+  it("toma y suelta el cupo a nombre del alumno", async () => {
+    createClient.mockResolvedValue(cliente({ user: { id: "u1" }, perfil: aviso }));
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "respuesta" }) });
+    const { POST } = await import("./route");
+    const res = await POST(new Request("https://pluma.local/api/chat", {
+      method: "POST",
+      body: JSON.stringify({ messages: [{ role: "user", content: "hola" }] }),
+    }));
+    await res.text();
+    expect(tomarCupo).toHaveBeenCalledWith("u1");
+    expect(soltarCupo).toHaveBeenCalledWith("u1");
+  });
+
+  it("responde 413 si el cuerpo pasa del tope", async () => {
+    const { POST } = await import("./route");
+    const res = await POST(new Request("https://pluma.local/api/chat", {
+      method: "POST", headers: { "content-length": "6000000" }, body: "{}",
+    }));
+    expect(res.status).toBe(413);
+    expect(tomarCupo).not.toHaveBeenCalled();
   });
 
   it("un reintento sin turnos guardados manda la pregunta nueva", async () => {
