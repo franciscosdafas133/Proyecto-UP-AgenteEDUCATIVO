@@ -116,6 +116,16 @@ export function limpiarHistorial(storage: Storage, base: string) {
   for (const clave of claves(storage, `${base}:`)) storage.removeItem(clave);
 }
 
+/** Al salir no queda en el navegador nada del chat (en un equipo compartido lo vería el siguiente). */
+export function limpiarDatosLocales(almacenes: Array<Storage | null | undefined>) {
+  for (const storage of almacenes) {
+    if (!storage) continue;
+    try {
+      for (const clave of claves(storage, "chat-ia:")) storage.removeItem(clave);
+    } catch {}
+  }
+}
+
 /** Aplica en esta pestaña el cambio que otra pestaña escribió en una sola conversación. */
 export function aplicarEventoHistorial(
   lista: Conversation[],

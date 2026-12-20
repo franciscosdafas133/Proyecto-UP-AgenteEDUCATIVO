@@ -1,5 +1,5 @@
 import path from "node:path";
-import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
@@ -167,7 +167,9 @@ export async function POST(req: Request) {
       }
       return new Response("La pregunta no coincide con la guardada", { status: 409 });
     }
-    let historial: MensajeValido[] = armarHistorial(guardados, ultimo.content, reutiliza);
+    // Al motor (y a OpenAI) solo llega la versión anonimizada, igual que la que se guarda.
+    const consultaMotor = anonimizar(ultimo.content);
+    let historial: MensajeValido[] = armarHistorial(guardados, consultaMotor, reutiliza);
 
     const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
     if (errorReserva) {
@@ -202,7 +204,7 @@ export async function POST(req: Request) {
         if (existente?.id !== preguntaId || existente.texto_anonimizado !== textoAnonimo) {
           return new Response("La pregunta ya pertenece a otro intento", { status: 409 });
         }
-        historial = armarHistorial(recientes ?? [], ultimo.content, true);
+        historial = armarHistorial(recientes ?? [], consultaMotor, true);
       } else if (usuario.error) {
         console.error("chat turno alumno", usuario.error.code);
         return new Response("No se pudo guardar tu pregunta", { status: 500 });
@@ -214,7 +216,7 @@ export async function POST(req: Request) {
       const base = {
         sesion_id: sesionId,
         rol: "assistant" as const,
-        texto_anonimizado: anonimizar(respuesta.texto ?? ""),
+        texto_anonimizado: anonimizar(respuesta.texto ?? "", SIN_TERCEROS),
         paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: preguntaId },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
@@ -246,7 +248,7 @@ export async function POST(req: Request) {
           ? await servicio.rpc("guardar_prueba_servidor", {
             p_sesion: sesionId,
             p_usuario: user.id,
-            p_estado: anonimizarDatos(estado) as Json,
+            p_estado: anonimizarDatos(estado, SIN_TERCEROS) as Json,
             p_version: versionDe(prueba) ?? undefined,
           })
           : null;
@@ -273,8 +275,17 @@ function textoTurnoAnonimo(consulta: string, adjunto: AdjuntoValido | null): str
   return `[Adjunto: ${nombreAnon}]\n${consultaAnon}`;
 }
 
+/** El nombre y el texto del adjunto van anonimizados. Las imágenes y el .docx van tal cual (no se leen aquí). */
+function adjuntoMotor(adjunto: AdjuntoValido): AdjuntoValido {
+  const nombre = anonimizar(adjunto.nombre);
+  if ((adjunto.tipo === "texto" || adjunto.tipo === "pdf") && adjunto.texto) {
+    return { ...adjunto, nombre, texto: anonimizar(adjunto.texto) };
+  }
+  return { ...adjunto, nombre };
+}
+
 function cuerpoMotor(messages: MensajeValido[], prueba: unknown, adjunto: AdjuntoValido | null): string {
-  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto } : { messages, prueba: prueba ?? null });
+  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto: adjuntoMotor(adjunto) } : { messages, prueba: prueba ?? null });
 }
 
 async function responder(
