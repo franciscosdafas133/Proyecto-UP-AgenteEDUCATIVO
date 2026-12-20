@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 
+import config
 import ejercicios as e
 import esquemas
 import revision
@@ -29,7 +30,8 @@ def transcribir(imagen: str, pedir) -> dict:
     salida = pedir({
         "systemInstruction": {"parts": [{"text": sistema}]},
         "contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": imagen}}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": 8192},
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0,
+                             "maxOutputTokens": config.TOPES["foto"]},
     })
     candidatos = salida.get("candidates") or []
     if candidatos and candidatos[0].get("finishReason") == "MAX_TOKENS":

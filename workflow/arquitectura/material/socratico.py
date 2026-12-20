@@ -21,6 +21,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as PlazoVencido
 
+import config
 import error_proveedor
 import esquemas
 import saneo
@@ -1125,7 +1126,8 @@ def generar_corto(sistema: str, usuario: str, esquema: tuple[str, dict] | None =
     """
     import responder_pluma as rp
 
-    return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=512, url=rp.FICHA_URL, esquema=esquema)
+    return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=config.TOPES["corto"], url=rp.FICHA_URL,
+                      esquema=esquema)
 
 
 def servicio(data: dict) -> dict:
@@ -1134,7 +1136,7 @@ def servicio(data: dict) -> dict:
 
     def generar_json(sistema: str, usuario: str, esquema: tuple[str, dict] | None = None) -> str:
         if sistema is SISTEMA_BANCO:
-            return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=32768)
+            return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=config.TOPES["banco"])
         return generar_corto(sistema, usuario, esquema)
 
     def pasajes_de(desde: int, hasta: int) -> list[dict]:

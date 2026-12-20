@@ -129,7 +129,7 @@ def entender(messages: list[dict], llamar, sesion: dict) -> dict:
     clave = huella(mensaje)
     if isinstance(fichas.get(clave), dict) and validar(fichas[clave], mensaje):
         return validar(fichas[clave], mensaje)
-    ajuste = {"responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": 500}
+    ajuste = {"responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": config.TOPES["entender"]}
     forma = esquema()
     if config.PROVEEDOR == "openai":
         ajuste["responseJsonSchema"] = forma
