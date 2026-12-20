@@ -1230,6 +1230,8 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
     if tipo:
         filtro_salida.registrar_bloqueo(tipo, camino="cierre", politica=str(prep.get("politica") or ""))
+        # El tipo va en el evento final, como en el bloqueo por stream: Node lo guarda (T15).
+        prep["bloqueo"] = tipo
         return filtro_salida.MENSAJE_BLOQUEO, "Fuente: ninguna."
     return cuerpo, cierre
 
@@ -1584,6 +1586,8 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     salida["politica"] = politica
     salida["tipo"] = "fin"
     salida["estado"] = "cortado" if corte_explicito else "ok"
+    if prep.get("bloqueo"):
+        salida["bloqueo"] = prep["bloqueo"]
     if corte_explicito and motivo:
         salida["fin_modelo"] = motivo
     if "prueba" in data:
@@ -1687,6 +1691,8 @@ def main() -> None:
     salida = empaquetar(texto, pasajes, inicio)
     salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
     salida["politica"] = politica
+    if prep.get("bloqueo"):
+        salida["bloqueo"] = prep["bloqueo"]
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
     sys.stdout.write(json.dumps(salida, ensure_ascii=False))

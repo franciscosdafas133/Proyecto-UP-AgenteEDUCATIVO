@@ -11,7 +11,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
-_INVISIBLES = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f​-‏⁠-⁤﻿]")
+# Incluye el guion suave (U+00AD): no se ve y partía las frases del servidor sin que se neutralizaran.
+_INVISIBLES = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad​-‏⁠-⁤﻿]")
 # Un marcador completo: <<<MATERIAL>>>, <<</PASAJE 1>>>, <<<ARCHIVO ADJUNTO: x>>>.
 _MARCADOR = re.compile(r"<{3,}[^<>\n]{0,200}>{3,}")
 _ABRE = re.compile(r"<{3,}")
