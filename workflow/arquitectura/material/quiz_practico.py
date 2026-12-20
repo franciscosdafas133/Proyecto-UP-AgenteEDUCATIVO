@@ -277,9 +277,25 @@ def revisar_pendientes(pendientes: list[_Pendiente], generar, corpus) -> None:
             p.fila["explicacion"] = "\n\n".join([*notas, p.fila["explicacion"]]).strip()
 
 
+_corpus: dict | None = None
+_candado_corpus = threading.Lock()
+
+
+def corpus_cacheado() -> dict:
+    """El corpus se lee una vez por proceso. Antes cada ítem de redacción releía el corpus
+    y los embeddings (~12 MB). Solo se lee: pasajes_tema arma diccionarios nuevos."""
+    global _corpus
+    if _corpus is None:
+        with _candado_corpus:
+            if _corpus is None:
+                from responder_pluma import _corpus_y_pasajes
+                _corpus = _corpus_y_pasajes()[0]
+    return _corpus
+
+
 def servicio(data: dict) -> dict:
-    from responder_pluma import _corpus_y_pasajes, generar_revision
-    corpus = lambda: _corpus_y_pasajes()[0]
+    from responder_pluma import generar_revision
+    corpus = corpus_cacheado
     if data["accion"] == "armar":
         modo = data["modo"]
         temas = data.get("temas") or e.opciones_tema(data.get("pedido", ""))

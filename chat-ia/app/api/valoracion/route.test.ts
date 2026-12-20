@@ -40,6 +40,12 @@ describe("POST /api/valoracion", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
+  it("rechaza con 413 un cuerpo demasiado grande", async () => {
+    const res = await POST(pedido({ turnoId: TURNO_OK, valor: 1, relleno: "a".repeat(5000) }));
+    expect(res.status).toBe(413);
+    expect(llamadasRpc).toHaveLength(0);
+  });
+
   it("rechaza JSON inválido con 400", async () => {
     const res = await POST(pedido("{mal-json"));
     expect(res.status).toBe(400);

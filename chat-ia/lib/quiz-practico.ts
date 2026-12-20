@@ -2,8 +2,19 @@ import { z } from "zod";
 
 const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones", "adjetivos",
   "adverbios", "normativa", "redaccion", "texto", "eleccion", "marcar", "sopa"]);
-const respuesta = z.record(z.string().max(20), z.string().max(5000));
-const respuestas = z.record(z.string().max(30), respuesta);
+// Topes de lo que manda el navegador. Un ítem tiene un campo por palabra (o por límite)
+// del texto y la redacción admite 5000 caracteres; el quiz más largo tiene 31 ítems.
+export const MAX_CAMPOS_ITEM = 400;
+export const MAX_ITEMS_RESPUESTAS = 40;
+export const MAX_TEXTO_RESPUESTAS = 100_000;
+const cuantas = (valor: object) => Object.keys(valor).length;
+const respuesta = z.record(z.string().max(20), z.string().max(5000))
+  .refine((valor) => cuantas(valor) <= MAX_CAMPOS_ITEM, "Demasiados campos.");
+const respuestas = z.record(z.string().max(30), respuesta)
+  .refine((valor) => cuantas(valor) <= MAX_ITEMS_RESPUESTAS, "Demasiados ítems.")
+  .refine((valor) => Object.values(valor).reduce((total, campos) =>
+    total + Object.values(campos).reduce((suma, texto) => suma + texto.length, 0), 0) <= MAX_TEXTO_RESPUESTAS,
+  "Respuestas demasiado largas.");
 export const modoQuiz = z.enum(["parcial", "final", "temas"]);
 
 export const pedidoQuiz = z.discriminatedUnion("accion", [
@@ -50,6 +61,8 @@ export const estadoQuiz = armado.omit({ ok: true }).extend({
   respuestas, posicion: z.number().int(), restante: z.number().nullable(), finaliza: z.number().nullable(),
   resultados: z.array(resultado).nullable(),
   entregado: z.boolean().default(false),
+  // Pausas usadas: con reloj, pausar sin límite permitiría consultar fuera del tiempo.
+  pausas: z.number().int().min(0).default(0),
   textoCifrado: z.string().optional(),
 });
 
@@ -83,6 +96,8 @@ export function restanteQuiz(
   if (!vista) return 0;
   return Math.max(0, (vista.finaliza ? vista.finaliza - (ahoraLocal + desfase) : vista.restante) ?? 0);
 }
+
+export const MAX_PAUSAS = 3;
 
 // La entrega automática sale del navegador al llegar a 00:00; este margen cubre la red y un reloj algo desfasado.
 export const GRACIA_ENTREGA_MS = 20_000;

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const pedirJSON = vi.fn();
 let intento: Record<string, unknown>;
 const guardados: Record<string, unknown>[] = [];
+let cupoHora = true;
 
 vi.mock("@/lib/pluma-servicio", () => ({
   pedirJSON: (...args: unknown[]) => pedirJSON(...args),
@@ -17,7 +18,11 @@ vi.mock("@/lib/practica", () => ({
 vi.mock("@/lib/aviso", () => ({ exigirAviso: async () => null }));
 
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: "alumno" } } }) } }),
+  createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: "alumno" } } }) },
+    rpc: async () => ({ data: cupoHora, error: null }),
+    from: () => consulta(() => ({ data: { id: "curso" }, error: null })),
+  }),
 }));
 
 function consulta(resultado: () => unknown) {
@@ -73,6 +78,7 @@ function entregar(respuesta: string) {
 describe("POST /api/quiz al vencer el tiempo", () => {
   beforeEach(() => {
     guardados.length = 0;
+    cupoHora = true;
     process.env.QUIZ_CLAVE_RESPUESTAS = "clave-de-prueba-quiz";
     pedirJSON.mockReset();
     pedirJSON.mockResolvedValue({ ok: true, resultados: [] });
@@ -153,5 +159,54 @@ describe("POST /api/quiz al vencer el tiempo", () => {
     expect(guardado.entregado).toBe(true);
     expect(guardado.finaliza).toBeNull();
     expect(guardado.respuestas).toEqual({ i1: { "0": "exámenes" } });
+  });
+
+  it("sin cupo de la hora entrega el quiz y deja la corrección pendiente", async () => {
+    cupoHora = false;
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(Date.now() + 60_000) };
+    const { POST } = await import("./route");
+    const res = await POST(entregar("exámenes"));
+    expect(res.status).toBe(200);
+    expect((await res.json()).entregado).toBe(true);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
+  it("responde 413 a un cuerpo demasiado grande", async () => {
+    const { POST } = await import("./route");
+    const res = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json", "content-length": String(600 * 1024) }, body: "{}",
+    }));
+    expect(res.status).toBe(413);
+  });
+
+  it("limita las pausas del quiz con reloj", async () => {
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(Date.now() + 60_000) };
+    const { POST } = await import("./route");
+    const pedir = (cuerpo: Record<string, unknown>) => POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: ID, ...cuerpo }),
+    }));
+    for (let i = 0; i < 3; i += 1) {
+      const version = intento.version as number;
+      expect((await pedir({ accion: "pausar", respuestas: {}, posicion: 0, version })).status).toBe(200);
+      expect((await pedir({ accion: "reanudar" })).status).toBe(200);
+    }
+    const cuarta = await pedir({ accion: "pausar", respuestas: {}, posicion: 0, version: intento.version });
+    expect(cuarta.status).toBe(409);
+    expect((await cuarta.json()).error).toMatch(/3 pausas/);
+  });
+});
+
+describe("POST /api/quiz al armar", () => {
+  it("responde 429 sin llamar al motor si el alumno agotó los quizzes de la hora", async () => {
+    cupoHora = false;
+    pedirJSON.mockReset();
+    const { POST } = await import("./route");
+    const res = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: "armar", modo: "temas", temas: ["sustantivo"] }),
+    }));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/máximo de quizzes/);
+    expect(pedirJSON).not.toHaveBeenCalled();
   });
 });

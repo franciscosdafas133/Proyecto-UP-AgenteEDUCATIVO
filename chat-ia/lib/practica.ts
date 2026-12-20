@@ -55,6 +55,27 @@ export function soltarCupoPractica(): void {
   enCurso = Math.max(0, enCurso - 1);
 }
 
+// Si generar el banco de un tema falla, no se vuelve a pagar (hasta 32k tokens de salida) en cada
+// «iniciar»: el tema queda en pausa unos minutos en este proceso.
+export const PAUSA_BANCO_MS = 10 * 60_000;
+const bancoFallido = new Map<string, number>();
+
+export function bancoEnPausa(tema: string, ahora = Date.now()): boolean {
+  const hasta = bancoFallido.get(tema);
+  if (hasta === undefined) return false;
+  if (hasta > ahora) return true;
+  bancoFallido.delete(tema);
+  return false;
+}
+
+export function pausarBanco(tema: string, ahora = Date.now()): void {
+  bancoFallido.set(tema, ahora + PAUSA_BANCO_MS);
+}
+
+export function olvidarPausasBanco(): void {
+  bancoFallido.clear();
+}
+
 export type Mensaje = { tipo: "ok" | "sigue" | "info" | "aviso" | "ayuda"; texto: string };
 // TASK-61/67: niveles 1 y 2 son preguntas socráticas («pista»), 3 el hueco y 4 la respuesta (pide una analogía).
 // El motor arma la vista en cada paso: una práctica guardada con la escalera anterior ya llega así.

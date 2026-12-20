@@ -1,0 +1,84 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { olvidarPausasBanco } from "@/lib/practica";
+
+const pedirJSON = vi.fn();
+let cupoHora = true;
+const reservas: unknown[] = [];
+
+vi.mock("@/lib/pluma-servicio", () => ({
+  pedirJSON: (...args: unknown[]) => pedirJSON(...args),
+  usarServidor: () => true,
+}));
+vi.mock("@/lib/aviso", () => ({ exigirAviso: async () => null }));
+
+function consulta(resultado: unknown) {
+  const nodo = {
+    select: () => nodo,
+    eq: () => nodo,
+    order: () => nodo,
+    limit: () => nodo,
+    maybeSingle: async () => resultado,
+    single: async () => resultado,
+    then: (ok: (valor: unknown) => unknown, mal?: (error: unknown) => unknown) =>
+      Promise.resolve({ data: null, count: 0, error: null }).then(ok, mal),
+  };
+  return nodo;
+}
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: "alumno" } } }) },
+    from: () => consulta({ data: { id: "curso" }, error: null }),
+    rpc: async (nombre: string, args: unknown) => {
+      reservas.push([nombre, args]);
+      return { data: cupoHora, error: null };
+    },
+  }),
+}));
+// Sin banco guardado: iniciar lo tendría que generar.
+vi.mock("@/lib/supabase/servicio", () => ({
+  crearServicio: () => ({ from: () => consulta({ data: null, error: null }) }),
+}));
+
+const URL = "http://localhost/api/practica";
+
+function pedir(cuerpo: unknown, cabeceras: Record<string, string> = {}) {
+  return new Request(URL, {
+    method: "POST", headers: { "Content-Type": "application/json", ...cabeceras }, body: JSON.stringify(cuerpo),
+  });
+}
+
+describe("POST /api/practica", () => {
+  beforeEach(() => {
+    cupoHora = true;
+    reservas.length = 0;
+    pedirJSON.mockReset();
+    olvidarPausasBanco();
+  });
+
+  it("responde 413 a un cuerpo demasiado grande", async () => {
+    const { POST } = await import("./route");
+    const res = await POST(pedir({ accion: "responder", temaId: "coma", texto: "a".repeat(70_000) }));
+    expect(res.status).toBe(413);
+    expect(reservas).toHaveLength(0);
+  });
+
+  it("responde 429 sin llamar al motor si el alumno agotó la práctica de la hora", async () => {
+    cupoHora = false;
+    const { POST } = await import("./route");
+    const res = await POST(pedir({ accion: "iniciar", temaId: "coma" }));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/máximo de pasos de práctica/);
+    expect(reservas).toEqual([["reservar_uso_ruta", { p_ruta: "practica" }]]);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
+  it("tras fallar la generación del banco no la reintenta durante la pausa", async () => {
+    pedirJSON.mockResolvedValue({ ok: false, error: "sin_material" });
+    const { POST } = await import("./route");
+    expect((await POST(pedir({ accion: "iniciar", temaId: "coma" }))).status).toBe(422);
+    const segunda = await POST(pedir({ accion: "iniciar", temaId: "coma" }));
+    expect(segunda.status).toBe(503);
+    expect(pedirJSON).toHaveBeenCalledTimes(1);
+  });
+});

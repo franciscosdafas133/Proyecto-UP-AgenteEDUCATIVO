@@ -12,6 +12,22 @@ describe("cupo de procesos", () => {
     soltarCupo();
     soltarCupo();
   });
+
+  it("deja a cada alumno un solo pedido a la vez y conserva el tope global", () => {
+    expect(tomarCupo("a")).toBe(true);
+    expect(tomarCupo("a")).toBe(false);
+    expect(tomarCupo("b")).toBe(true);
+    expect(tomarCupo("c")).toBe(false);
+    soltarCupo("a");
+    expect(tomarCupo("c")).toBe(true);
+    expect(tomarCupo("a")).toBe(false);
+    soltarCupo("b");
+    expect(tomarCupo("a")).toBe(true);
+    soltarCupo("a");
+    soltarCupo("c");
+    expect(tomarCupo("a")).toBe(true);
+    soltarCupo("a");
+  });
 });
 
 describe("ejecutarPython", () => {
