@@ -136,9 +136,9 @@ def prueba_respuesta_corta() -> None:
     assert not r.es_respuesta_corta("B", "¿Cuál es la opción?")
     nota, errores = r.nota_respuesta(
         "Nosotros nos entretuvimos con el ultimo capitulo",
-        falso([{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último"},
-               {"tipo": "tilde", "fragmento": "capitulo", "correccion": "capítulo"},
-               {"tipo": "tilde", "fragmento": "entretuvimos", "correccion": "entretuvímos"}]),
+        falso([{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último", "regla": "aguda"},
+               {"tipo": "tilde", "fragmento": "capitulo", "correccion": "capítulo", "regla": "aguda"},
+               {"tipo": "tilde", "fragmento": "entretuvimos", "correccion": "entretuvímos", "regla": "aguda"}]),
     )
     assert [e["correccion"] for e in errores] == ["último", "capítulo"], errores
     assert "Nota ortográfica verificada" in nota
@@ -162,7 +162,7 @@ def prueba_e10_fluir() -> None:
 
         rp.pedir_flujo = flujo
         rp.hablar = lambda *a, **k: texto
-        rp.generar = lambda *a, **k: json.dumps({"errores": [{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último"}]})
+        rp.generar = lambda *a, **k: json.dumps({"errores": [{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último", "regla": "aguda"}]})
         mensajes = [
             {"role": "user", "content": "quiero practicar normativa"},
             {"role": "assistant", "content": "Reto de nivel 3: ¿cómo conjugas «entretener» en «Nosotros nos … toda la tarde»?"},

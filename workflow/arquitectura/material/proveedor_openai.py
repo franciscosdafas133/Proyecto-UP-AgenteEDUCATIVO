@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 import error_proveedor
+import esquemas
 
 ROOT = Path(__file__).resolve().parent
 # PLUMA_OPENAI_URL cambia el servidor (la prueba de humo usa uno local que no cobra).
@@ -126,8 +127,11 @@ def armar_pedido(body: dict, modelo: str, stream: bool) -> dict:
     elif "temperature" in ajuste:
         pedido["temperature"] = ajuste["temperature"]
     if ajuste.get("responseJsonSchema"):
-        pedido["text"] = {"format": {"type": "json_schema", "name": "salida", "strict": True,
-                                     "schema": ajuste["responseJsonSchema"]}}
+        # Structured Outputs: el modelo solo puede devolver JSON que cumple el esquema (T16). Los largos
+        # máximos no viajan (el modo estricto no los admite); los valida esquemas.leer al volver.
+        nombre = re.sub(r"[^A-Za-z0-9_-]", "_", str(ajuste.get("nombreEsquema") or "salida"))[:64]
+        pedido["text"] = {"format": {"type": "json_schema", "name": nombre, "strict": True,
+                                     "schema": esquemas.para_openai(ajuste["responseJsonSchema"])}}
     elif ajuste.get("responseMimeType") == "application/json":
         pedido["text"] = {"format": {"type": "json_object"}}
         # OpenAI exige la palabra «json» en los mensajes (no basta con las instrucciones).

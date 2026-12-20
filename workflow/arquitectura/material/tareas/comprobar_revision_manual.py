@@ -52,6 +52,23 @@ def generar_modelo(sistema, pedido):
         return json.dumps({"errores": []})
     if "Identifica hasta tres temas" in sistema:
         return json.dumps({"temas": ["estructura"]})
+    # Cumple el esquema (T16), pero la observación cita una página que no es del criterio: se descarta.
+    return json.dumps({
+        "cumple": False,
+        "observaciones": [{
+            "fragmento": "La lectura",
+            "pregunta": "¿Lo cambio todo?",
+            "criterio": "cierre",
+            "pagina": 99,
+            "tema": "estructura",
+        }],
+    })
+
+
+def generar_con_solucion(sistema, pedido):
+    """El modelo cuela una solución y una corrección: fuera del esquema, la revisión entera se rechaza."""
+    if "Identifica hasta tres temas" in sistema or "ortografía" in sistema.casefold():
+        return generar_modelo(sistema, pedido)
     return json.dumps({
         "cumple": False,
         "comentario": REESCRITO,
@@ -102,6 +119,13 @@ def prueba_foto() -> None:
     arg = foto.revisar(TEXTO_OK, "estructura", generar_modelo, CORPUS, "¿Esto es un párrafo argumentativo?")
     assert "no define el párrafo argumentativo" in arg["comentario"].casefold()
 
+    try:
+        foto.revisar(TEXTO_OK, "estructura", generar_con_solucion, CORPUS)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("una revisión con campos extra no debe aceptarse")
+
 
 def prueba_rubrica() -> None:
     inventada = ["criterio inventado uno", "criterio inventado dos", "criterio inventado tres"]
@@ -138,7 +162,7 @@ def prueba_rubrica() -> None:
                 {"puntaje": 1, "observacion": "cumple"},
                 {"puntaje": 1, "observacion": "cumple"},
                 {"puntaje": 1, "observacion": "cumple"},
-            ], "modelo": "NO DEBE APARECER ESTE MODELO REESCRITO"})
+            ]})
         return json.dumps({"viable": True, "respuesta": "Un párrafo de cinco oraciones.", "requisitos": ["cinco oraciones"]})
 
     hechos = e.generar_ejercicios("estructura", ["redaccion"], [{"page": 7, "title": "P", "text": "analizante"}], generar)
@@ -297,7 +321,9 @@ def prueba_observacion_con_reescritura() -> None:
             return json.dumps({"errores": []})
         if "Identifica hasta tres temas" in sistema:
             return json.dumps({"temas": ["estructura"]})
-        return json.dumps({"cumple": True, "observaciones": [cruda]})
+        # Con salida estricta (T16) el modelo no puede agregar correccion ni tipo: van solo los campos del esquema.
+        return json.dumps({"cumple": True, "observaciones": [
+            {k: v for k, v in cruda.items() if k not in ("correccion", "tipo")}]})
 
     salida = foto.revisar(TEXTO_OK, "estructura", generar, CORPUS)
     assert salida["cumple"] is False, salida

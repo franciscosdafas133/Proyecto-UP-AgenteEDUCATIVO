@@ -20,11 +20,11 @@ from __future__ import annotations
 
 import functools
 import hashlib
-import json
 import re
 import threading
 import unicodedata
 
+import esquemas
 import saneo
 
 INTENCIONES = ("revision", "texto", "ejercicio", "concepto", "intento", "ayuda", "temas", "social", "rae", "otro")
@@ -153,12 +153,13 @@ def validar(crudo) -> dict | None:
     }
 
 
+ESQUEMA = esquemas.comprension(INTENCIONES)
+
+
 def leer(crudo: str) -> dict | None:
-    texto = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(crudo or "").strip())
-    try:
-        return validar(json.loads(texto))
-    except (json.JSONDecodeError, TypeError):
-        return None
+    """Solo JSON que cumple ESQUEMA (se admite un bloque ```json que lo envuelva entero)."""
+    dato = esquemas.leer(crudo, ESQUEMA, "comprension.ficha", cercas=True)
+    return validar(dato) if dato is not None else None
 
 
 def mensaje_modelo(messages: list[dict]) -> str:
@@ -184,4 +185,4 @@ def pedir(messages: list[dict], generar_json) -> dict | None:
     usuario = mensaje_modelo(messages)
     if not usuario:
         return None
-    return leer(generar_json(SISTEMA, usuario))
+    return leer(esquemas.llamar(generar_json, SISTEMA, usuario, "ficha_main", ESQUEMA))

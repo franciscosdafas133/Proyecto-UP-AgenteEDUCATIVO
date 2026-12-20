@@ -10,11 +10,11 @@ cual) y PLUMA entiende leyendo la conversación.
 from __future__ import annotations
 
 import hashlib
-import json
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as PlazoVencido
 
 import config
+import esquemas
 import saneo
 import temas_manual
 
@@ -24,19 +24,13 @@ TURNOS_PREVIOS = 4
 MAX_PREVIO = 600
 MAX_CONSULTA = 300
 
-ESQUEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "properties": {
-        "quiere": {"type": "string", "enum": list(QUIERE)},
-        "sigue_tema": {"type": "boolean"},
-        "tema": {"type": ["string", "null"]},
-        "seccion": {"anyOf": [{"type": "string", "enum": sorted(temas_manual.secciones())}, {"type": "null"}]},
-        "consultas": {"type": "array", "items": {"type": "string"}},
-        "palabra": {"type": ["string", "null"]},
-    },
-    "required": ["quiere", "sigue_tema", "tema", "seccion", "consultas", "palabra"],
-}
+# Salida estricta (T16): campos exactos, sin extras, a lo más dos consultas.
+ESQUEMA = esquemas.ficha(QUIERE, temas_manual.secciones())
+
+
+def esquema() -> dict:
+    """El de ESQUEMA, con las secciones vigentes del índice."""
+    return esquemas.ficha(QUIERE, temas_manual.secciones())
 
 
 def sistema() -> str:
@@ -136,8 +130,10 @@ def entender(messages: list[dict], llamar, sesion: dict) -> dict:
     if isinstance(fichas.get(clave), dict) and validar(fichas[clave], mensaje):
         return validar(fichas[clave], mensaje)
     ajuste = {"responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": 500}
+    forma = esquema()
     if config.PROVEEDOR == "openai":
-        ajuste["responseJsonSchema"] = ESQUEMA
+        ajuste["responseJsonSchema"] = forma
+        ajuste["nombreEsquema"] = "ficha"
     body = {
         "systemInstruction": {"parts": [{"text": sistema()}]},
         "contents": [{"role": "user", "parts": [{"text": pedido(messages, sesion.get("tema"))}]}],
@@ -148,7 +144,9 @@ def entender(messages: list[dict], llamar, sesion: dict) -> dict:
         payload = llamar(body)
         partes = (payload.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
         texto = "".join(p.get("text") or "" for p in partes).strip()
-        return validar(json.loads(texto[texto.find("{"): texto.rfind("}") + 1]), mensaje)
+        # Solo el objeto JSON, sin prosa alrededor; fuera del esquema queda la ficha mínima.
+        dato = esquemas.leer(texto, forma, "entender.ficha")
+        return validar(dato, mensaje) if dato is not None else None
 
     try:
         ficha = _pool.submit(una_vez).result(timeout=config.PLAZO_FICHA_S)
