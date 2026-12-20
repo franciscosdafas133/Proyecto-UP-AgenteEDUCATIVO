@@ -5,24 +5,38 @@ on:
   push:
     branches: [main]
 
+# Permisos mínimos del GITHUB_TOKEN para todos los jobs (T34). Un job pide más solo si lo necesita.
+# Las acciones van fijadas por SHA de commit; el comentario dice la versión. Dependabot las actualiza.
+permissions:
+  contents: read
+
 jobs:
   compilar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: gitleaks
+        # El sha256 sale de gitleaks_8.30.0_checksums.txt del release. Si el archivo cambia, no se ejecuta.
+        env:
+          GITLEAKS_VERSION: 8.30.0
+          GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz | tar -xz gitleaks
+          archivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archivo}"
+          echo "${GITLEAKS_SHA256}  ${archivo}" | sha256sum -c -
+          tar -xzf "$archivo" gitleaks
+          rm -f "$archivo"
           ./gitleaks detect --redact --exit-code 1 --config .gitleaks.toml
           rm -f gitleaks
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: chat-ia/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Node
@@ -43,7 +57,7 @@ jobs:
       # una vez por versión del manifiesto; descargar_indice.py solo baja lo que falta
       # y verifica el hash, así que una caché vieja o rota no pasa.
       - name: Caché del índice
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: workflow/arquitectura/material/extraido/embeddings.json
           key: indice-${{ hashFiles('workflow/arquitectura/material/extraido/manifiesto-indice.json') }}

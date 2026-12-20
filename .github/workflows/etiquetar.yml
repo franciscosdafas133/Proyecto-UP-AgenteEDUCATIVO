@@ -11,13 +11,20 @@ concurrency:
   group: etiquetar
   cancel-in-progress: false
 
+# Permisos mínimos del GITHUB_TOKEN para todos los jobs (T34). Un job pide más solo si lo necesita.
+# Las acciones van fijadas por SHA de commit; el comentario dice la versión. Dependabot las actualiza.
+permissions:
+  contents: read
+
 jobs:
   etiquetar:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Dependencias
