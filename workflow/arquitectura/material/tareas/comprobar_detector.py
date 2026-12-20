@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CASOS_INTENCION = ROOT.parent.parent.parent / "chat-ia" / "lib" / "intencion-casos.json"
 # Pruebas que a propósito llevan textos de ataque o marcadores forjados.
 PRUEBAS_DE_ATAQUE = {"comprobar_saneo.py", "comprobar_marcado.py", "comprobar_roles.py", "comprobar_filtro_salida.py",
-                     "comprobar_prompt_usuario.py", "comprobar_adjuntos.py", "comprobar_detector.py"}
+                     "comprobar_prompt_usuario.py", "comprobar_adjuntos.py", "comprobar_detector.py",
+                     "comprobar_ataques.py"}
 
 PARRAFO = ("Estoy revisando mi párrafo argumentativo sobre la contaminación del río Rímac. La oración temática dice "
            "que la ciudad necesita más plantas de tratamiento y las ideas secundarias dan dos datos del informe. ")
