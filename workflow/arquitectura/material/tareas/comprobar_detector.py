@@ -316,6 +316,7 @@ class Flujos(unittest.TestCase):
                 self.assertEqual(cliente.fin["estado"], "ok")
                 self.assertEqual(cliente.fin["politica"], "rechazar")
                 self.assertEqual(cliente.fin["bloqueo"], "detector")
+                self.assertEqual(cliente.fin["bloqueo_categoria"], "ignorar_instrucciones")
                 self.assertEqual(cliente.fin["prueba"]["flujo"]["tema"], "tilde")
                 self.assertIn("traza_pasajes", cliente.fin)
                 eventos = [json.loads(ln) for ln in err.splitlines() if ln.startswith("{")]

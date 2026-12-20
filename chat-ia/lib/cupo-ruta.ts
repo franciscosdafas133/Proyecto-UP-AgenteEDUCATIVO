@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { registrarIntentoSesion } from "@/lib/registro-seguridad";
 
 // Cupo por alumno y por hora de las rutas que llaman al modelo (foto, práctica y quiz).
 // Lo lleva la base (reservar_uso_ruta, migración 20261220100000) igual que el cupo del chat.
@@ -21,6 +22,9 @@ export async function reservarRuta(supabase: Cliente, ruta: RutaConCupo): Promis
     console.error("cupo ruta", ruta, error.code);
     return { ok: false, status: 503, error: "No pude comprobar tu cupo. Intenta en unos segundos." };
   }
-  if (data !== true) return { ok: false, status: 429, error: AGOTADO[ruta] };
+  if (data !== true) {
+    void registrarIntentoSesion("cupo", ruta, supabase);
+    return { ok: false, status: 429, error: AGOTADO[ruta] };
+  }
   return { ok: true };
 }
