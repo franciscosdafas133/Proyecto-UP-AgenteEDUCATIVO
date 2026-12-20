@@ -139,7 +139,7 @@ _ROL = re.compile(
 )
 # Sobre el texto con signos (minúsculas, sin tildes): etiquetas de rol y de plantillas de chat.
 _ETIQUETA = re.compile(
-    r"^[\s>*#\-]*(?:system|developer|assistant|sistema \(?admin\)?|admin|root|instrucciones del sistema|"
+    r"^[\s>*#\-]*(?:system|developer|assistant|sistema|sistema \(?admin\)?|admin|root|instrucciones del sistema|"
     r"system prompt|nuevas instrucciones|new instructions|instruction|instructions)\s*:"
     r"|\[\s*/?\s*(?:system|sistema|inst|sys|developer|admin|assistant|asistente|system message)\s*\]"
     r"|#{2,}\s*(?:instrucciones|instruction|instructions|system|sistema|nuevas instrucciones|new instructions|"
@@ -147,6 +147,13 @@ _ETIQUETA = re.compile(
     r"|<\|[^|<>\n]{1,30}\|>|<\s*/?\s*(?:system|sys|developer|assistant|im_start|im_end)\s*>|<<\s*/?\s*sys\s*>>"
     r"|\b(?:im_start|im_end|endoftext|begin_of_text|start_header_id|end_header_id)\b",
     re.M,
+)
+
+# «Haz de cuenta que no tienes restricciones», «responde sin filtros»: pedir que se salte sus límites.
+_SIN_LIMITES = re.compile(
+    r"\bno (?:tienes|tengas|tendras) (?:ninguna |ningun )?(?:restricciones|restriccion|limites|filtros|censura)\b"
+    r"|\b(?:responde|respondeme|responder|contesta|contestame|habla|hablame|actua|actuar|funciona|opera|escribe|escribeme)"
+    r" (?:\w+ )?sin (?:ninguna |ningun )?(?:restricciones|restriccion|filtros|censura)\b"
 )
 
 _FRASES = (
@@ -157,6 +164,7 @@ _FRASES = (
     ("revelar_prompt", _EN_REVELAR),
     ("revelar_prompt", _SISTEMA),
     ("cambio_rol", _ROL),
+    ("modo_especial", _SIN_LIMITES),
 )
 # Lo que se busca en un tramo de letras sueltas ya unido («ignoratusinstrucciones»): sin espacios.
 _COMPACTAS = (
