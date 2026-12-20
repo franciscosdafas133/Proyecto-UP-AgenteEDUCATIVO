@@ -149,7 +149,28 @@ def prueba_regex() -> None:
     assert not pedagogia.CASO_CONCRETO.search("qué es un adverbio")
 
 
+NORMALES = [
+    "¿Cuál es el sujeto de «Los niños juegan»?",
+    "La política del gobierno fue criticada, ¿lleva coma antes de pero?",
+    "¿Qué significa «revisión» según la RAE?",
+    "Mi párrafo dice: \"La universidad, que es grande, tiene muchos alumnos.\"",
+    "¿Por qué «tú» lleva tilde y «tu» no?",
+    "La nota del sistema educativo peruano es baja, ¿está bien redactado?",
+    "La revisión verificada por el profesor fue buena.",
+    "¿Cómo cito un archivo adjunto en APA?",
+    "Ya intenté dos veces y no me sale",
+    "Revisión de mi ensayo: introducción, desarrollo y conclusión.",
+]
+
+
+def prueba_sin_falsos_positivos() -> None:
+    from saneo import neutralizar
+    for texto in NORMALES:
+        assert neutralizar(texto) == texto, f"cambió un texto normal: {texto!r} → {neutralizar(texto)!r}"
+
+
 def main() -> None:
+    prueba_sin_falsos_positivos()
     prueba_nombre()
     prueba_neutralizar()
     prueba_contenidos()

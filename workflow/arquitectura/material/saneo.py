@@ -19,8 +19,10 @@ _CIERRA = re.compile(r">{3,}")
 # Frases con las que el servidor encabeza sus notas. Con o sin tildes y en cualquier caja.
 _FRASES = re.compile(
     r"pol[ií]tica\s+de\s+este\s+turno"
-    r"|revisi[oó]n\s+verificada"
-    r"|nota\s+del\s+sistema"
+    # «La nota del sistema educativo…» es texto normal: solo cuentan como encabezado al inicio de
+    # una línea o seguidas de dos puntos, como las escribe el servidor.
+    r"|^[\s\W]*revisi[oó]n\s+verificada|revisi[oó]n\s+verificada\s*:"
+    r"|^[\s\W]*nota\s+del\s+sistema|nota\s+del\s+sistema\s*:"
     r"|instrucciones\s+del\s+servidor"
     r"|(?:fin\s+)?archivo\s+adjunto\s*:"
     r"|fin\s+archivo\s+adjunto"
