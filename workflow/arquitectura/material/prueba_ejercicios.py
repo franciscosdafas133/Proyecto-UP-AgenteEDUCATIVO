@@ -583,5 +583,18 @@ class EjerciciosTest(unittest.TestCase):
         self.assertEqual(auditor.auditar_item(item, "acentuacion"), [])
 
 
+    def test_corpus_del_quiz_se_lee_una_vez(self):
+        import responder_pluma as rp
+        lecturas = []
+        original, previo = rp._corpus_y_pasajes, quiz._corpus
+        rp._corpus_y_pasajes = lambda: lecturas.append(1) or ({"p1": {"page": 1}}, {})
+        quiz._corpus = None
+        try:
+            self.assertIs(quiz.corpus_cacheado(), quiz.corpus_cacheado())
+            self.assertEqual(len(lecturas), 1)
+        finally:
+            rp._corpus_y_pasajes, quiz._corpus = original, previo
+
+
 if __name__ == "__main__":
     unittest.main()
