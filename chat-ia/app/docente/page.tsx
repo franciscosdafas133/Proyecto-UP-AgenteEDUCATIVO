@@ -11,6 +11,7 @@ import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
 import { Identidad } from "@/components/docente/Identidad";
 import { Resumen } from "@/components/docente/Resumen";
 import { SelectorSeccion } from "@/components/docente/SelectorSeccion";
+import FormSalir from "@/components/FormSalir";
 import { cargarAlias, correoDeCodigo, directorioDe, esCodigoAlumno, mostrar } from "@/lib/alias";
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
@@ -115,14 +116,14 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         <div className="flex items-center gap-3">
           <SelectorSeccion secciones={secciones ?? []} seleccion={seccion ?? ""} invalida={seccion === null} ocultos={ocultos} />
           {/* Misma salida que el chat del alumno: cierra la sesión y vuelve al login. */}
-          <form action="/auth/salir" method="post">
+          <FormSalir>
             <button
               type="submit"
               className="rounded-full border border-[#d4e1f7] px-4 py-1.5 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] hover:text-[#0061ff]"
             >
               Salir
             </button>
-          </form>
+          </FormSalir>
         </div>
       </header>
 

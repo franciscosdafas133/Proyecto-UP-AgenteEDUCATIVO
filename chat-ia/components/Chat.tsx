@@ -12,6 +12,7 @@ import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
+import FormSalir from "./FormSalir";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
@@ -673,10 +674,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               title={dark ? "Modo claro" : "Modo oscuro"}>
               {dark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
             </button>
-            {/* Salir ya no borra las conversaciones: al volver a entrar siguen ahí. */}
-            <form action="/auth/salir" method="post" onSubmit={() => stop()}>
+            {/* Salir borra la copia del navegador; al volver a entrar, el historial se recupera del servidor. */}
+            <FormSalir alSalir={stop}>
               <button type="submit" className="pluma-exit">Salir</button>
-            </form>
+            </FormSalir>
           </div>
         </div>
       </header>

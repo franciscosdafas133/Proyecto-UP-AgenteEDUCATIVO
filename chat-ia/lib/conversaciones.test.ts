@@ -4,6 +4,7 @@ import {
   cargarHistorial,
   claveHistorial,
   guardarConversacion,
+  limpiarDatosLocales,
   limpiarHistorial,
   leerConversaciones,
 } from "./conversaciones";
@@ -193,5 +194,20 @@ describe("historial por conversación", () => {
     expect(conv.messages[0].adjunto?.previewUrl).toBe("blob:efimero");
     const recargada = cargarHistorial(storage, base);
     expect(recargada[0].messages[0].adjunto).toEqual({ nombre: "cuaderno.jpg", tipo: "imagen", tamano: 4096 });
+  });
+});
+
+describe("limpiarDatosLocales", () => {
+  it("borra todas las claves chat-ia: de ambos almacenes y deja las demás", () => {
+    const local = new Memoria();
+    const sesion = new Memoria();
+    local.setItem("chat-ia:conversations:u1", "[]");
+    local.setItem("chat-ia:conversations:u1:c1", "{}");
+    local.setItem("theme", "dark");
+    sesion.setItem("chat-ia:borrador", "hola");
+    limpiarDatosLocales([local, sesion, null]);
+    expect(local.length).toBe(1);
+    expect(local.getItem("theme")).toBe("dark");
+    expect(sesion.length).toBe(0);
   });
 });
