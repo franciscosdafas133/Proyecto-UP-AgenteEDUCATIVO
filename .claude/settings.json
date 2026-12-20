@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./chat-ia/.env)",
+      "Read(./chat-ia/.env.local)",
+      "Read(./chat-ia/.env.produccion)",
+      "Read(**/*.pem)",
+      "Read(**/*credentials*.json)",
+      "Read(**/*service-account*.json)"
+    ]
+  }
+}

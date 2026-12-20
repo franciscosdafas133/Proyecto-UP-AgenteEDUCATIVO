@@ -48,3 +48,22 @@ workflow/arquitectura/material/examenes/
 
 # Material del curso con soluciones: solo local, nunca en el repositorio público.
 Solucionarios/
+
+# Documentos privados de seguridad: describen fallas abiertas y el repositorio es público.
+documentacion/pendientes-seguridad.md
+documentacion/plan-pruebas-seguridad.md
+documentacion/tareas-seguridad.md
+
+# Borradores locales
+/pr-*.md
+*.patch
+
+# Herramientas de IA y copias de trabajo de agentes
+.cursor/
+.claude/worktrees/
+.claude/settings.local.json
+
+# Dependencias y textos extraídos fuera de chat-ia
+/node_modules/
+**/examenes/
+**/_texto/
