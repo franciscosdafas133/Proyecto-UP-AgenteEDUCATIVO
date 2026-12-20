@@ -295,16 +295,16 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
         lineas.append("- No quedan errores verificados pendientes. No anuncies otros.")
     else:
         n, oracion = _oracion_de(actual["fragmento"], texto)
-        donde = f" Está en la oración {n}: «{oracion}»." if n else ""
+        donde = f" Está en la oración {n}: {saneo.citar(oracion)}." if n else ""
         en_oracion = [e for e in todos if e["estado"] == "pendiente" and n and _oracion_de(e["fragmento"], texto)[0] == n]
         if len(en_oracion) > 1:
             donde += (
                 f" En esa oración hay {len(en_oracion)} errores verificados "
-                f"({', '.join('«' + e['fragmento'] + '»' for e in en_oracion)}): si la citas, dilo así y trabaja primero el actual."
+                f"({', '.join(saneo.citar(e['fragmento'], 120) for e in en_oracion)}): si la citas, dilo así y trabaja primero el actual."
             )
         lineas.append(
-            f"- Error actual (trabaja solo este): {NOMBRE_TIPO[actual['tipo']]}, «{actual['fragmento']}» → «{actual['correccion']}»"
-            f" ({actual['clase']}). Regla: {actual['regla'] or 'reglas generales de acentuación'}.{donde}"
+            f"- Error actual (trabaja solo este): {NOMBRE_TIPO[actual['tipo']]}, {saneo.citar(actual['fragmento'], 120)} → {saneo.citar(actual['correccion'], 120)}"
+            f" ({actual['clase']}). Regla: {saneo.recortar(actual['regla']) or 'reglas generales de acentuación'}.{donde}"
         )
         if politica == "explicar_solucion":
             lineas.append("- Con esta política, muéstrale ese error, su corrección y la regla.")

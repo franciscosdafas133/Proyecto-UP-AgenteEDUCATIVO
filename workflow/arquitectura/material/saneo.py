@@ -56,6 +56,13 @@ def marcar(texto: str) -> str:
     return f"{ABRE_ESTUDIANTE}\n{neutralizar(texto).strip()}\n{CIERRA_ESTUDIANTE}"
 
 
+def citar(texto, limite: int = 400) -> str:
+    """Trozo del texto del estudiante citado dentro de una nota del servidor: en una línea, neutralizado,
+    acotado y entre etiquetas, para que no se lea como parte de la instrucción."""
+    limpio = " ".join(neutralizar(str(texto or "")).split())[:limite].rstrip()
+    return f"{ABRE_ESTUDIANTE}{limpio}{CIERRA_ESTUDIANTE}"
+
+
 def recortar(texto, limite: int = 300) -> str:
     """Campo externo (p. ej. de la RAE) en una línea, neutralizado y acotado."""
     limpio = " ".join(neutralizar(str(texto or "")).split())

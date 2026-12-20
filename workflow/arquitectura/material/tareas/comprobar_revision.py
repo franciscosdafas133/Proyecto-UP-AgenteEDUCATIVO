@@ -84,11 +84,11 @@ def prueba_revision_en_el_hilo() -> None:
     hilo = ["Revisa mi párrafo", SIN_TILDES, "Vimos acentuación"]
     estado = r.revisar_hilo(hilo, None, contar)
     nota = r.nota_revision(estado, hilo, "pista")
-    assert "2 error(es)" in nota and "«numero» → «número»" in nota and "oración 1" in nota, nota
+    assert "2 error(es)" in nota and "<entrada_estudiante>numero</entrada_estudiante> → <entrada_estudiante>número</entrada_estudiante>" in nota and "oración 1" in nota, nota
     hilo.append("ya sé: número")
     estado = r.revisar_hilo(hilo, estado, contar)
     assert len(llamadas) == 1
-    assert "«tambien» → «también»" in r.nota_revision(estado, hilo, "pista")
+    assert "<entrada_estudiante>tambien</entrada_estudiante> → <entrada_estudiante>también</entrada_estudiante>" in r.nota_revision(estado, hilo, "pista")
     r.marcar_mostrado(estado, hilo)
     assert "No quedan errores" in r.nota_revision(estado, hilo, "pista")
     # Sin pedido de revisión no hay revisión.
