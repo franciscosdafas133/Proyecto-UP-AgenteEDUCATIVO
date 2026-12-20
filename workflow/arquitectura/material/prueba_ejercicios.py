@@ -7,6 +7,12 @@ import auditar_banco_quiz as auditor
 import ejercicios as e
 import foto
 import quiz_practico as quiz
+import saneo
+
+
+def sin_marca(texto: str) -> str:
+    """La respuesta del alumno tal como la ve el modelo, sin las etiquetas <entrada_estudiante>."""
+    return texto.removeprefix(saneo.ABRE_ESTUDIANTE + "\n").removesuffix("\n" + saneo.CIERRA_ESTUDIANTE)
 
 
 class EjerciciosTest(unittest.TestCase):
@@ -248,7 +254,7 @@ class EjerciciosTest(unittest.TestCase):
         def generar(sistema, pedido):
             casos = json.loads(pedido)["casos"]
             llamadas.append(len(casos))
-            return json.dumps({"casos": [{"id": c["id"], "correcta": c["respuesta"].endswith("conjuntiva"),
+            return json.dumps({"casos": [{"id": c["id"], "correcta": sin_marca(c["respuesta"]).endswith("conjuntiva"),
                                           "motivo": "Es la misma clase."} for c in casos]})
         secciones = [{"titulo": "Oración", "puntos": 2, "items": [item, otro]}]
         resultados = quiz.corregir(secciones, {item["id"]: {"0": "locución conjuntiva"},
@@ -299,7 +305,7 @@ class EjerciciosTest(unittest.TestCase):
         def generar(_sistema, pedido):
             casos = json.loads(pedido)["casos"]
             return json.dumps({"casos": [
-                {"id": c["id"], "correcta": c["respuesta"] == "calificativo", "motivo": "Es un sinónimo."}
+                {"id": c["id"], "correcta": sin_marca(c["respuesta"]) == "calificativo", "motivo": "Es un sinónimo."}
                 for c in casos
             ]})
         seccion = {"titulo": "Sustantivo", "puntos": 1, "items": [item]}
