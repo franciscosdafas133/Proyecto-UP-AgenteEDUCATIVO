@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armado, desfaseServidor, enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
+import { armado, avisoArmado, desfaseServidor, enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -94,5 +94,22 @@ describe("imagen del ejercicio", () => {
   it("rechaza una imagen que no es data URI (no se cargan URLs externas)", () => {
     expect(vista({ src: "https://ejemplo.com/a.jpg", alt: "Algo" }).success).toBe(false);
     expect(vista({ src: "data:text/html;base64,AAAA", alt: "Algo" }).success).toBe(false);
+  });
+});
+
+describe("avisos del motor al armar", () => {
+  it("deja pasar solo los avisos conocidos", () => {
+    expect(avisoArmado({ ok: false, error: "Elige un tema que entre en el quiz." })).toBe("Elige un tema que entre en el quiz.");
+    expect(avisoArmado({ ok: false, error: "No encontré suficientes ejercicios distintos. Vuelve a intentar." }))
+      .toBe("No encontré suficientes ejercicios distintos. Vuelve a intentar.");
+  });
+
+  it.each([
+    { ok: false, error: "Traceback: KeyError en /srv/pluma/banco.py" },
+    { ok: false, error: 42 },
+    null,
+    "texto",
+  ])("cambia cualquier otro error por un aviso genérico (%j)", (motor) => {
+    expect(avisoArmado(motor)).toBe("No pude armar un quiz con ejercicios comprobados.");
   });
 });

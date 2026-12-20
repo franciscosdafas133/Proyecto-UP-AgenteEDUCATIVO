@@ -2,7 +2,7 @@ import { anonimizarDatos } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
-import { aceptaRespuestas, armado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
+import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
 import { guardarRespuestas, leerRespuestas } from "@/lib/quiz-respuestas";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -96,11 +96,7 @@ export async function POST(req: Request) {
         soltarCupoPractica();
       }
       const datos = armado.safeParse(motor);
-      if (!datos.success) {
-        const aviso = motor && typeof motor === "object" && "error" in motor && typeof motor.error === "string"
-          ? motor.error : "No pude armar un quiz con ejercicios comprobados.";
-        return json({ error: aviso }, 422);
-      }
+      if (!datos.success) return json({ error: avisoArmado(motor) }, 422);
       const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false };
       const titulo = entrada.modo === "temas"
         ? `Quiz de ${estado.secciones.map((s) => s.titulo).join(", ")}`

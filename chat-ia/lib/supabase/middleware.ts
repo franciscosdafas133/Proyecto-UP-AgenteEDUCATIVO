@@ -21,10 +21,12 @@ export async function updateSession(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, cabeceras) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          // Cache-Control/Expires/Pragma: que ningún proxy guarde una respuesta con la sesión renovada.
+          Object.entries(cabeceras ?? {}).forEach(([clave, valor]) => response.headers.set(clave, valor));
         },
       },
     },
