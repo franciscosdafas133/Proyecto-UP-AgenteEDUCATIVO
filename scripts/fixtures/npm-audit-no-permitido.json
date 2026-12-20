@@ -1,0 +1,22 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "postcss": {
+      "name": "postcss",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        { "source": 1124252, "name": "postcss", "title": "aviso con excepción vigente", "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q", "severity": "high", "range": "<=8.5.11" }
+      ]
+    },
+    "paquete-de-prueba": {
+      "name": "paquete-de-prueba",
+      "severity": "critical",
+      "isDirect": true,
+      "via": [
+        { "source": 1, "name": "paquete-de-prueba", "title": "aviso inventado sin excepción", "url": "https://github.com/advisories/GHSA-0000-0000-0000", "severity": "critical", "range": "<1.0.0" }
+      ]
+    }
+  },
+  "metadata": { "vulnerabilities": { "info": 0, "low": 0, "moderate": 0, "high": 1, "critical": 1, "total": 2 } }
+}

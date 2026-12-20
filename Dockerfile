@@ -1,8 +1,10 @@
 # EDÜKA. El contexto de build es la raíz del repositorio.
-# Etapas: dependencias y build de Next, y una imagen final sin herramientas de build.
+# Etapas: dependencias y build de Next, dependencias de Python en un venv, y una imagen
+# final sin herramientas de build (ni npm ci ni pip: pip solo existe en la etapa python-deps).
+# Las imágenes base van fijadas por digest; Dependabot (docker) propone el digest nuevo.
 # La imagen de etiquetado está en Dockerfile.etiquetar.
 
-FROM node:22-trixie-slim AS node-deps
+FROM node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS node-deps
 WORKDIR /src/chat-ia
 COPY chat-ia/package.json chat-ia/package-lock.json ./
 RUN npm ci
@@ -16,19 +18,37 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM node:22-trixie-slim AS runtime
+# Dependencias de Python en /opt/venv. Misma imagen base que runtime, así el python3 del
+# venv (un enlace a /usr/bin/python3) es el mismo en las dos etapas. Al final se quita pip
+# del venv: la imagen final no puede instalar paquetes.
+FROM node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS python-deps
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates \
+ && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY requirements-servidor.txt /tmp/requirements-servidor.txt
-RUN pip3 install --no-cache-dir --break-system-packages --require-hashes -r /tmp/requirements-servidor.txt \
+RUN python3 -m venv /opt/venv \
+ && /opt/venv/bin/python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-servidor.txt \
+ && /opt/venv/bin/python -m pip uninstall -y pip \
  && rm /tmp/requirements-servidor.txt
+
+FROM node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS runtime-base
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=python-deps /opt/venv /opt/venv
+# El chat lanza "python3": con el venv primero en PATH (y PLUMA_PYTHON explícito) usa el venv.
+ENV PATH=/opt/venv/bin:$PATH \
+    PLUMA_PYTHON=/opt/venv/bin/python3
 
 WORKDIR /app
 COPY --from=node-build /src/chat-ia/.next/standalone ./
 COPY --from=node-build /src/chat-ia/.next/static ./.next/static
 # El standalone no trae public/. Sin esta copia, /logo-up.png responde 404.
 COPY --from=node-build /src/chat-ia/public ./public
+
+# runtime-base tiene todo lo instalable (paquetes del sistema, venv, Next) y no necesita el
+# secreto del índice; el CI construye esta etapa para escanearla con Trivy (T33).
+FROM runtime-base AS runtime
 # INDICE_VERSION=2026-12-18-openai (text-embedding-3-large). El chat usa DPR (D1). La carpeta completa: el tutor importa
 # config.py y pedagogia.py, además del índice. embeddings.json no está en git: si falta,
 # se descarga durante este RUN y se verifica contra el manifiesto (SHA-256 y tamaño).
@@ -42,7 +62,7 @@ COPY chat-ia/lib/curso.json /opt/pluma/curso.json
 COPY chat-ia/lib/intencion.json /opt/pluma/intencion.json
 RUN --mount=type=secret,id=pluma_indice_url,required=true \
     PLUMA_INDICE_URL="$(cat /run/secrets/pluma_indice_url)" \
-    python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
+    /opt/venv/bin/python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
  && chown -R node:node /opt/pluma /app
 
 ENV NODE_ENV=production \
