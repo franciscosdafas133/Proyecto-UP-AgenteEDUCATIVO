@@ -126,5 +126,19 @@ export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
   return "temas";
 }
 
+// Avisos que el motor (quiz_practico.py) puede devolver al armar. Cualquier otro texto no llega al alumno.
+const AVISOS_MOTOR = new Set([
+  "Elige un tema que entre en el quiz.",
+  "Todavía no hay suficientes ejercicios de este tema en el banco del curso. "
+    + "Elige otro tema o practícalo en la práctica paso a paso.",
+  "No encontré suficientes ejercicios distintos. Vuelve a intentar.",
+]);
+
+export function avisoArmado(motor: unknown): string {
+  const error = motor && typeof motor === "object" && "error" in motor ? motor.error : null;
+  return typeof error === "string" && AVISOS_MOTOR.has(error)
+    ? error : "No pude armar un quiz con ejercicios comprobados.";
+}
+
 // Los clasificadores de intención viven en intencion.ts (un solo criterio con el servidor Python).
 export { PALABRA_QUIZ, pideFoto, pideQuiz } from "./intencion";
