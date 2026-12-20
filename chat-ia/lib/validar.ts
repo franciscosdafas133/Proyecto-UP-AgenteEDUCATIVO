@@ -63,7 +63,7 @@ const adjunto = z.union([
 
 const cuerpo = z.object({
   messages: z.array(mensaje).min(1).max(20),
-  sesionId: z.string().optional(),
+  sesionId: z.string().max(64).optional(),
   regenerar: z.boolean().optional(),
   turnoId: z.string().uuid().optional(),
   solicitudId: z.uuid().optional(),

@@ -12,6 +12,10 @@ describe("validarCuerpo", () => {
     expect(validarCuerpo({ messages: [{ role: "user", content: null }] }).ok).toBe(false);
   });
 
+  it("rechaza un sesionId demasiado largo", () => {
+    expect(validarCuerpo({ messages: [alumno("hola")], sesionId: "a".repeat(65) }).ok).toBe(false);
+  });
+
   it("rechaza 21 mensajes", () => {
     const messages = Array.from({ length: 21 }, () => alumno("hola"));
     expect(validarCuerpo({ messages }).ok).toBe(false);
