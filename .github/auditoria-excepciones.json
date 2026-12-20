@@ -1,0 +1,17 @@
+{
+  "nota": "Avisos de npm audit (high o critical) aceptados por un tiempo. Cada uno lleva motivo y fecha de vencimiento; vencido, el CI vuelve a fallar. Lo lee scripts/auditar_npm.mjs.",
+  "excepciones": [
+    {
+      "id": "GHSA-6g55-p6wh-862q",
+      "paquete": "postcss",
+      "motivo": "postcss va dentro de next 15.5; solo se corrige con next 16 (cambio mayor pendiente). postcss procesa CSS propio en el build, no entrada de usuarios.",
+      "vence": "2027-01-31"
+    },
+    {
+      "id": "GHSA-r28c-9q8g-f849",
+      "paquete": "postcss",
+      "motivo": "Mismo caso: postcss dentro de next 15.5, se corrige con next 16. Solo procesa CSS propio en el build.",
+      "vence": "2027-01-31"
+    }
+  ]
+}
