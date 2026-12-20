@@ -1,0 +1,49 @@
+name: Trivy (imagen Docker)
+
+# T33: en los PR que cambian la imagen o sus dependencias, construye la imagen (sin
+# publicarla) y la escanea con Trivy. Falla con vulnerabilidades CRITICAL que ya tienen
+# arreglo; las que no tienen arreglo no bloquean (ignore-unfixed).
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - Dockerfile.etiquetar
+      - .dockerignore
+      - requirements*
+      - chat-ia/package.json
+      - chat-ia/package-lock.json
+      - .github/workflows/trivy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Etapa runtime-base: todo lo instalado en la imagen final (sistema, venv de Python,
+      # Next). La etapa runtime solo agrega el índice, que necesita un secreto de Render.
+      - name: Construir (sin push)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          target: runtime-base
+          push: false
+          load: true
+          tags: pluma:ci
+      - name: Escanear con Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: pluma:ci
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table

@@ -31,7 +31,7 @@ RUN python3 -m venv /opt/venv \
  && /opt/venv/bin/python -m pip uninstall -y pip \
  && rm /tmp/requirements-servidor.txt
 
-FROM node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS runtime
+FROM node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS runtime-base
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
@@ -45,6 +45,10 @@ COPY --from=node-build /src/chat-ia/.next/standalone ./
 COPY --from=node-build /src/chat-ia/.next/static ./.next/static
 # El standalone no trae public/. Sin esta copia, /logo-up.png responde 404.
 COPY --from=node-build /src/chat-ia/public ./public
+
+# runtime-base tiene todo lo instalable (paquetes del sistema, venv, Next) y no necesita el
+# secreto del índice; el CI construye esta etapa para escanearla con Trivy (T33).
+FROM runtime-base AS runtime
 # INDICE_VERSION=2026-12-18-openai (text-embedding-3-large). El chat usa DPR (D1). La carpeta completa: el tutor importa
 # config.py y pedagogia.py, además del índice. embeddings.json no está en git: si falta,
 # se descarga durante este RUN y se verifica contra el manifiesto (SHA-256 y tamaño).
