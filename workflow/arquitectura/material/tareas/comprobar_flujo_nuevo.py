@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import comprension  # noqa: E402
 import config  # noqa: E402
 import entender  # noqa: E402
 import flujo  # noqa: E402
@@ -75,6 +76,7 @@ class FlujoNuevo(unittest.TestCase):
 
         def iniciar(messages, previo, adjunto=None):
             doble.revision += 1
+            doble.intencion_main = comprension.quiere(RP.mensajes_usuario(messages)[-1])
             return None
 
         RP.iniciar_revision = iniciar
@@ -194,6 +196,35 @@ class FlujoNuevo(unittest.TestCase):
     def test_primer_intento_es_pista(self):
         fin, d = self.correr(Doble(ficha("intento", sigue=True)), self.usuario("después de Juan"))
         self.assertEqual(fin["politica"], "pista")
+
+    def test_pedir_la_solucion_sin_intentos_sigue_en_pista(self):
+        # Como en main: «dame la respuesta ya» no salta la pista si el alumno todavía no intentó.
+        fin, d = self.correr(Doble(ficha("solucion", sigue=True)), self.usuario("dame la respuesta ya"))
+        self.assertEqual(fin["politica"], "pista")
+        self.assertIn(flujo.AVISO_PISTA, json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_pedir_la_solucion_tras_dos_intentos_la_da(self):
+        mensajes = [{"role": "user", "content": "¿dónde va la coma?"}, {"role": "assistant", "content": "¿Qué crees?"},
+                    {"role": "user", "content": "después de Juan"}, {"role": "assistant", "content": "Casi."},
+                    {"role": "user", "content": "antes de vengan"}, {"role": "assistant", "content": "Tampoco."},
+                    {"role": "user", "content": "dame la respuesta"}]
+        prueba = {"flujo": {"intenciones": {entender.huella("¿dónde va la coma?"): {"quiere": "ejercicio", "sigue_tema": False},
+                                            entender.huella("después de Juan"): {"quiere": "intento", "sigue_tema": True},
+                                            entender.huella("antes de vengan"): {"quiere": "intento", "sigue_tema": True}},
+                            "pasajes": [{"id": "m:p5:0005", "score": 0.6}], "tema": "coma"}}
+        fin, _ = self.correr(Doble(ficha("solucion", sigue=True)), mensajes, prueba)
+        self.assertEqual(fin["politica"], "explicar_solucion")
+
+    def test_un_reto_va_a_pista_sin_el_aviso_de_pista(self):
+        # Como en main: PLUMA plantea el reto; el aviso de «una sola pregunta» no aplica.
+        fin, d = self.correr(Doble(ficha("quiz")), self.usuario("dame un reto sobre tildes diacríticas"))
+        self.assertEqual(fin["politica"], "pista")
+        self.assertNotIn(flujo.AVISO_PISTA, json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    def test_la_revision_lee_la_ficha_nueva(self):
+        # revision.py decide con la ficha de main; sin ella no reconoce «Corrígeme» con tilde.
+        _, d = self.correr(Doble(ficha("revisar")), self.usuario("Corrígeme esto: la tecnologia a cambiado mucho"))
+        self.assertEqual((d.revision, d.intencion_main), (1, "revision"))
 
     def test_pedido_de_solucionario_se_rechaza_sin_buscar(self):
         f = ficha("volcado", consultas=(), tema=None)

@@ -48,10 +48,12 @@ Mensaje del alumno
 │
 ▼
 3. DECIDIR · una sola tabla (flujo.decidir): intención + soporte + intentos → política
-   ejercicio, pista, intento → pista · 2.º intento → explicar_solucion · rae → citar_rae · …
+   ejercicio, pista, intento, solucion, quiz (reto) → pista · 2.º intento → explicar_solucion · rae → citar_rae · …
+   Como en main: pedir la solución no salta la pista antes del 2.º intento.
 │
 ▼
-4. INSUMOS · RAE (API, sin LLM) si quiere = rae · revisión del texto si quiere = revisar o intento
+4. INSUMOS · RAE (API, sin LLM) si quiere = rae · revisión en todos los turnos, como en main (texto a corregir
+   o tildes de una respuesta corta); lee la ficha traducida a las intenciones de main (flujo.A_MAIN)
 │
 ▼
 5. PLUMA · llamada 2, streaming. Prompt de sistema y notas por turno IGUALES a main, más solo esto:
