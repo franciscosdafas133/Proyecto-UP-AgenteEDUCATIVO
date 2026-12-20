@@ -185,8 +185,34 @@ class FiltroSalida(unittest.TestCase):
         with contextlib.redirect_stderr(err):
             F.registrar_bloqueo("canario", camino="stream", texto=["no va"], politica="explicar")
         evento = json.loads(err.getvalue())
-        self.assertEqual((evento["evento"], evento["tipo"], evento["camino"]), ("bloqueo_salida", "canario", "stream"))
+        self.assertEqual((evento["seguridad"], evento["tipo"], evento["camino"]), ("bloqueo_salida", "canario", "stream"))
         self.assertNotIn("texto", evento)
+
+    def test_registro_unico_sin_texto_por_tipo(self):
+        """T15: un solo formato (registro_seguridad) y ningún tipo deja pasar texto del estudiante."""
+        import registro_seguridad
+
+        secreto = "mi contraseña es girasol y vivo en Lince"
+        libre = {clave: secreto for clave in registro_seguridad.CLAVES_PROHIBIDAS}
+        casos = [lambda tipo=tipo: F.registrar_bloqueo(tipo, camino="stream", politica="explicar", lista=[secreto],
+                                                       dic={"t": secreto}, **libre)
+                 for tipo in ("canario", "nombre_interno", "instrucciones", "detector")]
+        casos.append(lambda: registro_seguridad.registrar("salida_invalida", corrector="prueba", motivo="$: tipo",
+                                                          largo=12, lista=[secreto], **libre))
+        for caso in casos:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                caso()
+            linea = err.getvalue()
+            self.assertEqual(linea.count("\n"), 1)
+            evento = json.loads(linea)
+            self.assertIn(evento["seguridad"], ("bloqueo_salida", "salida_invalida"))
+            self.assertNotIn("girasol", linea)
+            self.assertFalse(set(evento) & (registro_seguridad.CLAVES_PROHIBIDAS | {"lista", "dic"}))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            F.registrar_bloqueo("detector", categoria="x" * 500)
+        self.assertEqual(len(json.loads(err.getvalue())["categoria"]), registro_seguridad.LARGO_MAXIMO)
 
     # ---------- (a) fugas ----------
 

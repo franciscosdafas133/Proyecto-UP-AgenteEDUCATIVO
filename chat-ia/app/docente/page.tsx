@@ -20,6 +20,7 @@ import { leerActivosQuiz, leerFotos, leerHilo, leerPracticas, leerPruebasDocente
 import { alumnosRecientes, anuncioLectura, DIAS_FOTO, DIAS_PANEL, mensajeModulo, notaDemo } from "@/lib/metricas-panel";
 import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
+import { resumirIntentos } from "@/lib/intentos-panel";
 import { claveSemana, focoDeClase, PERIODOS, periodoDe, saludo } from "@/lib/resumen-docente";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
@@ -238,6 +239,23 @@ const cargarSala = cache(async (seccion: string | undefined, dias: number) => {
   };
 });
 
+// T15: conteo global de la semana, sin identificar alumnos. Si la RPC falla o no hay intentos, no se muestra.
+async function IntentosBloqueados() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("intentos_seguridad_docente", { p_dias: 7 });
+  if (error) {
+    console.error("panel intentos", error.code);
+    return null;
+  }
+  const resumen = resumirIntentos(data);
+  if (!resumen) return null;
+  return (
+    <p role="status" className="rounded-2xl border border-[#d4e1f7] bg-white px-4 py-3 text-xs leading-5 text-[#44608f]">
+      {resumen}
+    </p>
+  );
+}
+
 function Avisos({ avisos }: { avisos: readonly string[] }) {
   if (avisos.length === 0) return null;
   return (
@@ -346,6 +364,7 @@ async function VistaActividad({ seccion, persistentes, dias }: { seccion?: strin
         nota={notaDemo(INCLUIR_DEMO, fotos.demoAplicado, DIAS_FOTO, "Fotos")}
       />
       <CalidadYTendencia datos={sala.datos} serie={serie.datos} />
+      <IntentosBloqueados />
     </>
   );
 }

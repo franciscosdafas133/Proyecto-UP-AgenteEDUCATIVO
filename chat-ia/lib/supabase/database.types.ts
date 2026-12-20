@@ -502,6 +502,38 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["datos_prueba"]["Insert"]>
         Relationships: []
       }
+      // Intentos bloqueados (20261220110000): sin texto del estudiante; solo el servidor inserta.
+      intentos_seguridad: {
+        Row: {
+          categoria: string | null
+          creado: string
+          id: number
+          ruta: string
+          seccion_id: string | null
+          tipo: string
+          usuario_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria?: string | null
+          creado?: string
+          id?: never
+          ruta: string
+          seccion_id?: string | null
+          tipo: string
+          usuario_hash?: string | null
+        }
+        Update: {
+          categoria?: string | null
+          creado?: string
+          id?: never
+          ruta?: string
+          seccion_id?: string | null
+          tipo?: string
+          usuario_hash?: string | null
+        }
+        Relationships: []
+      }
       alias_alumno: {
         Row: { id: number; correo: string; nombre: string; apellido: string; codigo: string; creado: string }
         Insert: { id?: never; correo: string; nombre: string; apellido: string; codigo: string; creado?: string }
@@ -629,6 +661,11 @@ export type Database = {
           sesion_id: string
         }[]
       }
+      intentos_seguridad_docente: {
+        Args: { p_dias?: number }
+        Returns: { dia: string; tipo: string; total: number }[]
+      }
+      purgar_intentos_seguridad: { Args: Record<PropertyKey, never>; Returns: number }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
       reservar_uso_ruta: { Args: { p_ruta: string }; Returns: boolean }
       turnos_docente: {

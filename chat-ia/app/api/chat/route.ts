@@ -13,6 +13,7 @@ import { NDJSON_CHAT, type EventoChat, type Persistencia, type TerminalChat } fr
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
+import { intentoDeBloqueo, registrarIntento } from "@/lib/registro-seguridad";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -29,6 +30,8 @@ type Respuesta = {
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
+  bloqueo?: string;
+  bloqueo_categoria?: string;
 };
 
 // Si la base aún no tiene la columna nueva (migración pendiente), PostgREST
@@ -146,7 +149,10 @@ export async function POST(req: Request) {
       console.error("chat cupo", errorReserva.code);
       return new Response("No se pudo abrir el chat", { status: 500 });
     }
-    if (reservado !== true) return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
+    if (reservado !== true) {
+      void registrarIntento({ tipo: "cupo", ruta: "chat", usuarioId: user.id }, servicio);
+      return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
+    }
 
     const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
     if (errorPrueba) {
@@ -183,6 +189,9 @@ export async function POST(req: Request) {
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
     const entregar = usarServidor() ? responderServidor : responder;
     return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? null : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
+      // T15: el motor bloqueó el turno (detector o filtro de salida). Sin texto y sin esperar el guardado.
+      const intento = intentoDeBloqueo(respuesta.bloqueo, respuesta.bloqueo_categoria);
+      if (intento) void registrarIntento({ ...intento, ruta: "chat", usuarioId: user.id }, servicio);
       const base = {
         sesion_id: sesionId,
         rol: "assistant" as const,

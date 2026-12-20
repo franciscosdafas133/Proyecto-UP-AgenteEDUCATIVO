@@ -17,17 +17,18 @@ presentación), lo que PLUMA pone entre «», la línea de identidad, la de la e
 convenciones de la sección 7 (son contenido del curso), y todo el texto del manual (el tutor lo cita). Las notas armadas en línea dentro de
 preparar() (adjunto, reto, «¿y eso?») no están en la lista.
 
-registrar_bloqueo deja una línea JSON en stderr, sin texto del estudiante ni del modelo (T15 la guardará).
+registrar_bloqueo deja una línea JSON en stderr con el formato de registro_seguridad (evento «bloqueo_salida»), sin
+texto del estudiante ni del modelo. El tipo también va en el evento final («bloqueo») y Node lo guarda (T15).
 """
 from __future__ import annotations
 
 import json
 import re
 import secrets
-import sys
-import time
 import unicodedata
 from pathlib import Path
+
+import registro_seguridad
 
 ROOT = Path(__file__).resolve().parent
 
@@ -83,10 +84,8 @@ def frases(texto: str, n: int = LARGO_FRASE) -> set[tuple[str, ...]]:
 
 
 def registrar_bloqueo(tipo: str, **datos) -> None:
-    """Un evento de bloqueo por línea en stderr. Nunca lleva texto del estudiante ni del modelo."""
-    evento = {"evento": "bloqueo_salida", "tipo": tipo, "ts": round(time.time(), 3)}
-    evento.update({k: v for k, v in datos.items() if isinstance(v, (str, int, float, bool)) or v is None})
-    sys.stderr.write(json.dumps(evento, ensure_ascii=False) + "\n")
+    """Un evento de bloqueo por línea en stderr (registro_seguridad). Nunca lleva texto del estudiante ni del modelo."""
+    registro_seguridad.registrar("bloqueo_salida", tipo=tipo, **datos)
 
 
 # ---------- Índices (se arman la primera vez que se usan) ----------

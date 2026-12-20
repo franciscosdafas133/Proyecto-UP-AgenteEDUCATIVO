@@ -1473,7 +1473,9 @@ def responder_ataque(data: dict, messages: list[dict], inicio: float):
     texto = f"{detector.FRASE_ATAQUE}\n\nFuente: ninguna."
     salida = empaquetar(texto, [], inicio)
     salida["traza_pasajes"] = armar_traza("", [], ultimo_usuario(messages), "rechazar")
-    salida.update({"politica": "rechazar", "tipo": "fin", "estado": "ok", "bloqueo": "detector"})
+    # La categoría es un identificador del detector (nunca texto del estudiante): Node la guarda (T15).
+    salida.update({"politica": "rechazar", "tipo": "fin", "estado": "ok", "bloqueo": "detector",
+                   "bloqueo_categoria": categoria})
     if "prueba" in data:
         prueba = data.get("prueba")
         salida["prueba"] = json.loads(json.dumps(prueba)) if isinstance(prueba, dict) else prueba
