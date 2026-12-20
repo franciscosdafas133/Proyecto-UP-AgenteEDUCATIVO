@@ -10,6 +10,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
+import saneo
+
 MAX_TEXTO = 12_000
 MAX_IMAGENES = 3
 MAX_BYTES_IMAGEN = 650_000
@@ -23,15 +25,21 @@ MIMES_IMAGEN = ("image/jpeg", "image/png", "image/webp")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200d\ufeff]")
 _DTD_O_ENTIDAD = re.compile(r"<!(?:DOCTYPE|ENTITY)\b", re.I)
 _DELIMITADORES = re.compile(r"<<<|>>>")
+_COMILLAS = re.compile(r"[«»\"“”'`‘’]")
+MAX_NOMBRE = 60
 _MARCA_ADJUNTO = "<<<ARCHIVO ADJUNTO:"
 _W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _MAX_NODOS_XML = 100_000
 
 
 def limpiar_nombre(nombre: str) -> str:
+    # El nombre va entre «» en la nota del servidor: sin comillas ni frases de control no puede cerrarla.
     limpio = _CONTROL.sub("", str(nombre or "")).replace("\r", " ").replace("\n", " ")
-    limpio = _DELIMITADORES.sub("", limpio).strip()
-    return limpio[:180] or "archivo"
+    limpio = _DELIMITADORES.sub("", limpio)
+    limpio = _COMILLAS.sub("", limpio)
+    limpio = saneo.neutralizar(limpio).replace(saneo.OMITIDO, "")
+    limpio = " ".join(limpio.split())
+    return limpio[:MAX_NOMBRE].strip() or "archivo"
 
 
 def limpiar_texto(texto: str, limite: int = MAX_TEXTO) -> str:
@@ -254,10 +262,11 @@ def preparar_adjunto(adjunto: dict | None, transcribir_fn=None) -> dict | None:
 
 
 def formatear_bloque(info: dict) -> str:
-    nombre = info.get("nombre") or "archivo"
+    """Bloque del adjunto para el modelo. El texto va neutralizado; info["texto"] queda igual."""
+    nombre = limpiar_nombre(info.get("nombre") or "archivo")
     paginas = info.get("paginas")
     encabezado = f"{nombre} ({paginas} páginas)" if paginas and paginas > 1 else nombre
-    texto = str(info.get("texto") or "").strip()
+    texto = saneo.neutralizar(str(info.get("texto") or "")).strip()
     tiene_imagenes = bool(info.get("partes_imagen"))
     aviso = str(info.get("aviso") or "").strip()
     if texto:
