@@ -175,7 +175,17 @@ def prueba_e10_fluir() -> None:
     assert "Nota ortográfica verificada" in vistos[-1] and "«ultimo» → «último»" in vistos[-1], vistos[-1][-300:]
 
 
-PRUEBAS_DOCENTE = [prueba_verificador, prueba_revision_en_el_hilo, prueba_integracion_fluir, prueba_respuesta_corta, prueba_e10_fluir]
+def prueba_regla_de_la_clase() -> None:
+    """T60: la regla de una tilde sale de la clase verificada, no de la frase del modelo."""
+    propuesto = [{"tipo": "tilde", "fragmento": "tecnologia", "correccion": "tecnología", "regla": "llana terminada en vocal"}]
+    error = r.verificar("La tecnologia avanza.", propuesto)[0]
+    assert error["clase"] == "hiato", error
+    assert error["regla"].startswith("Hiato acentual"), error["regla"]
+    assert "llana" not in error["regla"], error["regla"]
+
+
+PRUEBAS_DOCENTE = [prueba_verificador, prueba_revision_en_el_hilo, prueba_integracion_fluir, prueba_respuesta_corta, prueba_e10_fluir,
+                   prueba_regla_de_la_clase]
 
 
 def main() -> None:

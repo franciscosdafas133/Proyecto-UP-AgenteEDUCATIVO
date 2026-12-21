@@ -219,6 +219,14 @@ def es_contradiccion(texto: str) -> bool:
     return bool(re.search(r"\b(contradice|no coincide|el material dice)\b", texto, re.I))
 
 
+# T58: «a», «b» o «...» no son intentos. Cuenta solo si trae al menos una palabra de 2 letras («lo», «sí»).
+_PALABRA_INTENTO = re.compile(r"[^\W\d_]{2,}")
+
+
+def es_intento_real(texto: str) -> bool:
+    return bool(_PALABRA_INTENTO.search(texto or ""))
+
+
 def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
     """Aplica D4 a la conversación. El quiz no pasa por aquí."""
 
@@ -250,8 +258,9 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
     if ejercicios:
         # E2: cuenta desde el último ejercicio y solo los intentos reales del alumno.
         despues = usuarios[ejercicios[-1] + 1 :]
-        intentos = [t for t in despues if not es_pedido_ayuda(t) and not es_contexto(t) and not es_social(t)]
-        if len(intentos) >= 2 or re.search(r"expl[ií]came la soluci[oó]n|ya van dos", ultimo, re.I):
+        intentos = [t for t in despues if es_intento_real(t) and not es_pedido_ayuda(t) and not es_contexto(t) and not es_social(t)]
+        # T50 (REQ-12): solo los intentos contados abren la solución; pedirla o decir «ya van dos» no basta.
+        if len(intentos) >= 2:
             return "explicar_solucion"
         return "pista"
     return "explicar"

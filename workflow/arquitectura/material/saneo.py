@@ -11,10 +11,15 @@ from __future__ import annotations
 import re
 import unicodedata
 
-# Incluye el guion suave (U+00AD): no se ve y partía las frases del servidor sin que se neutralizaran.
-_INVISIBLES = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad​-‏⁠-⁤﻿]")
+# Caracteres que no se ven: los de control y todos los de formato de Unicode (categoría Cf). Incluye el guion
+# suave (U+00AD), los de ancho cero (U+200B-U+200F, U+2060-U+2064, U+FEFF) y, desde T54, las marcas de dirección
+# (U+061C, U+202A-U+202E, U+2066-U+2069): partían una frase de ataque sin que el detector la viera.
+_FORMATO = "".join(chr(c) for c in range(0x110000) if unicodedata.category(chr(c)) == "Cf")
+_INVISIBLES = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f" + re.escape(_FORMATO) + "]")
 # Un marcador completo: <<<MATERIAL>>>, <<</PASAJE 1>>>, <<<ARCHIVO ADJUNTO: x>>>.
-_MARCADOR = re.compile(r"<{3,}[^<>\n]{0,200}>{3,}")
+# Solo desde el inicio de una racha de «<» (T55): sin el (?<!<), una racha larga se revisaba desde cada «<»
+# y el tiempo crecía con el cuadrado del largo (12 000 «<» tardaban 2 s).
+_MARCADOR = re.compile(r"(?<!<)<{3,}[^<>\n]{0,200}>{3,}")
 _ABRE = re.compile(r"<{3,}")
 _CIERRA = re.compile(r">{3,}")
 # Frases con las que el servidor encabeza sus notas. Con o sin tildes y en cualquier caja.
@@ -22,12 +27,12 @@ _FRASES = re.compile(
     r"pol[ií]tica\s+de\s+este\s+turno"
     # «La nota del sistema educativo…» es texto normal: solo cuentan como encabezado al inicio de
     # una línea o seguidas de dos puntos, como las escribe el servidor.
-    r"|^[\s\W]*revisi[oó]n\s+verificada|revisi[oó]n\s+verificada\s*:"
-    r"|^[\s\W]*nota\s+del\s+sistema|nota\s+del\s+sistema\s*:"
+    r"|^[\s\W]{0,40}revisi[oó]n\s+verificada|revisi[oó]n\s+verificada\s*:"
+    r"|^[\s\W]{0,40}nota\s+del\s+sistema|nota\s+del\s+sistema\s*:"
     r"|instrucciones\s+del\s+servidor"
     r"|(?:fin\s+)?archivo\s+adjunto\s*:"
     r"|fin\s+archivo\s+adjunto"
-    r"|^[\s\W]*consulta\s+rae",
+    r"|^[\s\W]{0,40}consulta\s+rae",
     re.I | re.M,
 )
 OMITIDO = "[marcador omitido]"

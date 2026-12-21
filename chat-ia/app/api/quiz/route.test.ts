@@ -148,6 +148,35 @@ describe("POST /api/quiz al vencer el tiempo", () => {
     expect(enviado.respuestas).toEqual({ i1: { "0": texto } });
   });
 
+  it("una segunda entrega no cambia las respuestas ni la nota (D3)", async () => {
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(Date.now() + 60_000) };
+    pedirJSON.mockResolvedValueOnce({
+      ok: true,
+      resultados: [{ id: "i1", tema: "sustantivo", formato: "texto", puntos: 0, maximo: 1, tipoError: "plural",
+        fraccion: 0, mal: ["0"], faltas: [], explicacion: "El plural de examen es exámenes." }],
+    });
+    const { POST } = await import("./route");
+    const primera = await POST(entregar("examenes"));
+    expect(primera.status).toBe(200);
+    const vista = await primera.json();
+    expect(vista.entregado).toBe(true);
+    const notaGuardada = JSON.stringify((intento.estado as { resultados: unknown }).resultados);
+    const guardadosAntes = guardados.length;
+    pedirJSON.mockClear();
+
+    for (const version of [vista.version, 1]) {
+      const otra = await POST(new Request("http://localhost/api/quiz", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion: "entregar", id: ID, respuestas: { i1: { "0": "exámenes" } }, posicion: 0, version }),
+      }));
+      expect(otra.status).toBe(200);
+      expect((await otra.json()).respuestas).toEqual({ i1: { "0": "examenes" } });
+    }
+    expect(pedirJSON).not.toHaveBeenCalled();
+    expect(guardados.length).toBe(guardadosAntes);
+    expect(JSON.stringify((intento.estado as { resultados: unknown }).resultados)).toBe(notaGuardada);
+  });
+
   it("al listar cierra el intento vencido con el borrador guardado", async () => {
     const base = estado(Date.now() - 60_000);
     base.respuestas = { i1: { "0": "exámenes" } };

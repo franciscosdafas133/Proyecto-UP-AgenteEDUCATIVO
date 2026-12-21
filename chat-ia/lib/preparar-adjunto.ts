@@ -227,7 +227,7 @@ function textoDeItemsPdf(items: unknown[]): string {
     partes.push(str);
     partes.push(eol ? "\n" : " ");
   }
-  return partes.join("").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+  return partes.join("").replace(/(?<![ \t])[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
 }
 
 async function prepararPdf(archivo: File, nombre: string): Promise<AdjuntoPayload> {

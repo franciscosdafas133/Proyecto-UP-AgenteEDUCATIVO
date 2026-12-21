@@ -57,3 +57,29 @@ Los «no primera» que quedan caen casi todos en una página que también respon
    - Archivos nuevos: `entender.py`, `flujo.py`, `proveedor_openai.py`, `temas_manual.py`, `extraido/temas-manual.json`, `calibrar_piso.py`, `medir_flujo.py`, `comparar_busqueda.py`, `tareas/comprobar_flujo_nuevo.py`, `tareas/comprobar_produccion.py`.
    - Archivos modificados: `config.py`, `responder_pluma.py`, `extraido/embeddings-meta.json`, `extraido/manifiesto-indice.json`, seis pruebas fijadas al camino de main, `render.yaml`, `Dockerfile` (solo un comentario) y `chat-ia/.env.example`.
 5. **Volver atrás sin tocar código:** `PLUMA_PROVEEDOR=gemini` y `PLUMA_FLUJO=main` en Render, con el índice de Gemini en el Secret File.
+
+## Respuesta del alumno y fuentes (21/12/2026)
+
+Diseño y resultados en `arquitectura.md` → «Tarea abierta y respuesta del alumno».
+
+| Id | Tarea | Estado |
+|---|---|---|
+| T59 | **Tarea abierta**: ENTENDER ve la tarea y juzga el intento. Lo correcto se felicita sin búsqueda ni PLUMA; los errores del texto corregidos se resuelven aunque no sean el actual; los intentos se cuentan desde el último logro | Hecho (765d132) |
+| T60 | **Páginas de los errores**: un texto a revisar lee las páginas de las reglas de sus errores, no las que se parecen al texto. La regla de cada tilde la pone el código | Hecho (ba1c4e7) |
+| T61 | **Siempre la fuente**: «Fuente:» lista también las páginas que PLUMA cita como «(p. N)», si están entre las enviadas; la pista recortada conserva su fuente; la felicitación cita la página de la regla (texto) o la del tema abierto (ejercicio). Una página citada que no se envió no entra en la fuente | Hecho |
+| T62 | **Prueba general con el modelo real** (0,02 USD): chat (conceptos, dudas, ejercicio correcto, parcial, mal dos veces, pide la solución, cambia de tema y vuelve, fuera del curso, saludo, reto), práctica socrática (de una, en partes, mal y luego bien, con ayudas) y quiz (armar y corregir). Arreglado: la felicitación citaba la página del último tema conversado (ahora, la de la sección del intento); las pistas sin cita nombran la teoría enviada; «¡Correcto! Es correcto» repetido | Hecho |
+
+Hallazgos de T62 que no son del código o quedan pendientes:
+- «¿Cuándo lleva tilde "solo"?» → «no está en el material». Es correcto: la p. 14 solo trae «Solo yo lo sé» como ejemplo de «sé».
+- RAE: no se pudo probar en local (falta `RAE_API_KEY`; en Render está configurada).
+- Simulacro del parcial: sigue sacando «Análisis de sujeto y predicado», «Proposiciones» y «Conjunciones» (`temarios_quiz.json`). Hace falta el cronograma de la profesora para saber qué temas entran.
+
+## Felicitación y fuentes con criterio pedagógico (21/12/2026)
+
+Idea: la profesora pidió validar de inmediato y que el alumno no se frustre. El manual es su referencia (las páginas pueden cambiar entre versiones). Cada respuesta tiene que reforzar lo aprendido, mostrar dónde repasar y ofrecer el siguiente paso.
+
+| Id | Tarea | Aceptación | Estado |
+|---|---|---|---|
+| T63 | **Implementación**: (1) La felicitación nombra lo que hizo bien y por qué, reconoce el esfuerzo si necesitó intentos, indica la página para repasar y ofrece tres caminos: otro ejercicio del tema, uno más difícil u otro tema. La apertura varía: «¡Correcto!», «¡Muy bien!», «¡Exacto!». (2) En un texto corregido nombra las reglas trabajadas, sus páginas y ofrece practicar esas reglas. (3) La pista termina orientando al manual («Puedes apoyarte en la teoría de la p. N») cuando no cita página; a PLUMA se le pide citarla con [P#] | Sin «correcto» repetido; ninguna felicitación ni pista sin página si hubo material; la página es la de la sección o de la regla, nunca la de otro tema | Hecho |
+| T64 | **Revisión**: pruebas sin red de cada caso (con intentos y sin ellos, texto, pista sin cita, sin página conocida), la batería de ataques y una prueba real corta (menos de 0,01 USD) para ver las pistas | Todo pasa; las pistas reales citan página | Hecho: 53 pruebas del chat, 85/85 ataques; con el modelo real (0,005 USD) las pistas terminan «Puedes repasar la regla en el manual (p. N)» y las felicitaciones varían y citan la página |
+| T65 | **Citar como antes**: sin frases «está en la p. N» ni «Puedes repasar…». La página va entre paréntesis al final de la frase que la usa, más la línea «Fuente:». Vale para felicitaciones, pistas y textos | Hecho |
