@@ -191,6 +191,7 @@ export const NOMBRE_POLITICA: Record<string, string> = {
   explicar: "Explicación",
   pista: "Pista",
   explicar_solucion: "Solución explicada",
+  felicitar: "Respuesta correcta",
   quiz: "Práctica",
   no_tengo_soporte: "Sin respaldo",
   pedir_precision: "Pidió precisar",
