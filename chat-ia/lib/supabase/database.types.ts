@@ -497,8 +497,8 @@ export type Database = {
       }
       // Datos de prueba de la sala del docente (20261209100000): qué filas creó el interruptor.
       datos_prueba: {
-        Row: { tabla: string; id: string; creado: string }
-        Insert: { tabla: string; id: string; creado?: string }
+        Row: { tabla: string; id: string; creado: string; docente_id: string | null }
+        Insert: { tabla: string; id: string; creado?: string; docente_id?: string | null }
         Update: Partial<Database["public"]["Tables"]["datos_prueba"]["Insert"]>
         Relationships: []
       }
@@ -702,7 +702,7 @@ export type Database = {
         Returns: undefined
       }
       vaciar_datos_prueba: {
-        Args: Record<PropertyKey, never>
+        Args: { p_docente: string }
         Returns: undefined
       }
     }

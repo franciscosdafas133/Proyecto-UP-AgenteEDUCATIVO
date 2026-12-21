@@ -153,7 +153,7 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
                   </Link>
                 ))}
               </div>
-              <InterruptorPrueba activo={await datosPruebaActivos()} />
+              <InterruptorPrueba activo={await datosPruebaActivos(user.id)} />
             </div>
             <Suspense key={`${vista}-${seccion ?? ""}-${periodo.id}`} fallback={<Cargando />}>
               {vista === "resumen" ? <VistaResumen seccion={seccion} persistentes={persistentes} dias={periodo.dias} />

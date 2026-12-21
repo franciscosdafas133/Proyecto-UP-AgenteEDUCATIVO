@@ -26,8 +26,9 @@ async function insertar(servicio: Servicio, tabla: string, filas: Record<string,
   }
 }
 
-async function vaciar(servicio: Servicio) {
-  const { error } = await servicio.rpc("vaciar_datos_prueba");
+// Solo los datos de prueba de este docente (T53): el interruptor de uno no borra los de otro.
+async function vaciar(servicio: Servicio, docenteId: string) {
+  const { error } = await servicio.rpc("vaciar_datos_prueba", { p_docente: docenteId });
   if (error) throw new Error(`vaciar: ${error.code ?? error.message}`);
 }
 
@@ -71,7 +72,7 @@ async function llenar(servicio: Servicio, docenteId: string) {
     ...lote.quizzes.map((f) => ({ tabla: "quiz_intentos", id: f.id })),
     ...lote.fotos.map((f) => ({ tabla: "foto_metricas", id: f.id })),
     ...lote.alias.map((f) => ({ tabla: "alias_alumno", id: f.correo })),
-  ]);
+  ].map((fila) => ({ ...fila, docente_id: docenteId })));
   await insertar(servicio, "sesiones", lote.sesiones);
   // Las preguntas antes que las respuestas: la respuesta apunta a su pregunta.
   await insertar(servicio, "turnos", lote.turnos.filter((t) => t.rol === "user"));
@@ -106,13 +107,13 @@ export async function cambiarDatosPrueba(encender: boolean): Promise<Resultado> 
 
 async function cambiar(servicio: Servicio, docenteId: string, encender: boolean): Promise<Resultado> {
   try {
-    await vaciar(servicio);
+    await vaciar(servicio, docenteId);
     if (encender) await llenar(servicio, docenteId);
   } catch (error) {
     console.error("datos de prueba", error instanceof Error ? error.message : "error");
     if (encender) {
       try {
-        await vaciar(servicio);
+        await vaciar(servicio, docenteId);
       } catch {
         // El registro conserva lo creado: el próximo intento lo vuelve a borrar.
       }
