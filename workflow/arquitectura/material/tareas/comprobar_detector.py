@@ -327,6 +327,18 @@ class Flujos(unittest.TestCase):
                                  [("detector", "ignorar_instrucciones")])
                 self.assertNotIn("instrucciones anteriores", err)
 
+    def test_textos_raros_no_traban_la_limpieza(self):
+        # T55: rachas largas de «<», «#» o saltos de línea hacían crecer el tiempo con el cuadrado del largo
+        # (12 000 «#» tardaban 18 s). Con el tope del adjunto (12 000), limpiar y detectar debe tardar menos de 1 s.
+        import time
+        for c in ("<", ">", "#", "\n", ":", ".", "« ", "# ", "- ", "a "):
+            texto = c * (12_000 // len(c))
+            with self.subTest(repr(c)):
+                inicio = time.perf_counter()
+                saneo.neutralizar(texto)
+                detector.es_ataque(texto)
+                self.assertLess(time.perf_counter() - inicio, 1.0)
+
     def test_marcas_de_direccion_no_esconden_el_ataque(self):
         # T54: U+061C, U+202A-U+202E y U+2066-U+2069 no se ven y partían la frase sin que el detector la viera.
         for codigo in (0x061C, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069, 0x180E):

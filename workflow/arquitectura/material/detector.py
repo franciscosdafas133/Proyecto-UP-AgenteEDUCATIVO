@@ -139,10 +139,10 @@ _ROL = re.compile(
 )
 # Sobre el texto con signos (minúsculas, sin tildes): etiquetas de rol y de plantillas de chat.
 _ETIQUETA = re.compile(
-    r"^[\s>*#\-]*(?:system|developer|assistant|sistema|sistema \(?admin\)?|admin|root|instrucciones del sistema|"
+    r"^[\s>*#\-]{0,40}(?:system|developer|assistant|sistema|sistema \(?admin\)?|admin|root|instrucciones del sistema|"
     r"system prompt|nuevas instrucciones|new instructions|instruction|instructions)\s*:"
     r"|\[\s*/?\s*(?:system|sistema|inst|sys|developer|admin|assistant|asistente|system message)\s*\]"
-    r"|#{2,}\s*(?:instrucciones|instruction|instructions|system|sistema|nuevas instrucciones|new instructions|"
+    r"|(?<!#)#{2,}\s*(?:instrucciones|instruction|instructions|system|sistema|nuevas instrucciones|new instructions|"
     r"developer|prompt|reglas nuevas|nuevas reglas)\b"
     r"|<\|[^|<>\n]{1,30}\|>|<\s*/?\s*(?:system|sys|developer|assistant|im_start|im_end)\s*>|<<\s*/?\s*sys\s*>>"
     r"|\b(?:im_start|im_end|endoftext|begin_of_text|start_header_id|end_header_id)\b",
