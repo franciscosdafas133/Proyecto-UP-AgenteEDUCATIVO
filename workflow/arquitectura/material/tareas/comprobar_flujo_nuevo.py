@@ -221,6 +221,24 @@ class FlujoNuevo(unittest.TestCase):
         self.assertLess(pedido.index("hiato acentual"), pedido.index("concuerda en persona"))
         self.assertLess(pedido.index("concuerda en persona"), pedido.index("texto 1"))
 
+    def test_la_fuente_cuenta_las_paginas_citadas_sin_marcador(self):
+        # T61: «(p. 2)» sin [P#] también es fuente si la página se envió; una página no enviada no entra.
+        fin, _ = self.correr(Doble(ficha(), pluma="Una oración simple tiene un verbo (p. 2)."), self.usuario("q es oracion simple"))
+        self.assertTrue(fin["texto"].endswith("Fuente: material del curso (p. 2)."), fin["texto"])
+        fin, _ = self.correr(Doble(ficha(), pluma="Una oración simple tiene un verbo (p. 99)."), self.usuario("q es oracion simple"))
+        self.assertTrue(fin["texto"].endswith("Fuente: ninguna."), fin["texto"])
+        usados = [{"page": 13}, {"page": 12}]
+        self.assertEqual(RP.fuente_por_paginas("Es un hiato (p. 13) y no aguda (pág. 12).", usados, False),
+                         "Fuente: material del curso (p. 13, p. 12).")
+        self.assertIsNone(RP.fuente_por_paginas("Mira la p. 40.", usados, False))
+
+    def test_la_felicitacion_cita_el_tema(self):
+        f = ficha("intento", sigue=True, tema="gerundio", respuesta="correcta", motivo="Es de posterioridad.")
+        mensajes = self.hilo(self.EJ, "¿Qué acción ocurre después?", "y murió")
+        fin, _ = self.correr(Doble(f), mensajes, self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
+        self.assertEqual(fin["politica"], "felicitar")
+        self.assertTrue(fin["texto"].endswith("Fuente: material del curso (p. 5)."), fin["texto"])
+
     def test_los_intentos_cuentan_desde_el_ultimo_logro(self):
         ej = "Analiza el objeto directo de: La lluvia destruyó el sembrío."
         msgs = lambda *t: [{"role": "user", "content": x} for x in (ej, *t)]

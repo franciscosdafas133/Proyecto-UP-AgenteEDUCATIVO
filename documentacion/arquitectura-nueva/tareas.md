@@ -57,3 +57,14 @@ Los «no primera» que quedan caen casi todos en una página que también respon
    - Archivos nuevos: `entender.py`, `flujo.py`, `proveedor_openai.py`, `temas_manual.py`, `extraido/temas-manual.json`, `calibrar_piso.py`, `medir_flujo.py`, `comparar_busqueda.py`, `tareas/comprobar_flujo_nuevo.py`, `tareas/comprobar_produccion.py`.
    - Archivos modificados: `config.py`, `responder_pluma.py`, `extraido/embeddings-meta.json`, `extraido/manifiesto-indice.json`, seis pruebas fijadas al camino de main, `render.yaml`, `Dockerfile` (solo un comentario) y `chat-ia/.env.example`.
 5. **Volver atrás sin tocar código:** `PLUMA_PROVEEDOR=gemini` y `PLUMA_FLUJO=main` en Render, con el índice de Gemini en el Secret File.
+
+## Respuesta del alumno y fuentes (21/12/2026)
+
+Diseño y resultados en `arquitectura.md` → «Tarea abierta y respuesta del alumno».
+
+| Id | Tarea | Estado |
+|---|---|---|
+| T59 | **Tarea abierta**: ENTENDER ve la tarea y juzga el intento. Lo correcto se felicita sin búsqueda ni PLUMA; los errores del texto corregidos se resuelven aunque no sean el actual; los intentos se cuentan desde el último logro | Hecho (765d132) |
+| T60 | **Páginas de los errores**: un texto a revisar lee las páginas de las reglas de sus errores, no las que se parecen al texto. La regla de cada tilde la pone el código | Hecho (ba1c4e7) |
+| T61 | **Siempre la fuente**: «Fuente:» lista también las páginas que PLUMA cita como «(p. N)», si están entre las enviadas; la pista recortada conserva su fuente; la felicitación cita la página de la regla (texto) o la del tema abierto (ejercicio). Una página citada que no se envió no entra en la fuente | Hecho |
+

@@ -1236,6 +1236,23 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     return cuerpo, cierre
 
 
+# T61: PLUMA a veces cita «(p. 13)» sin el marcador [P#]. Esas páginas también son la fuente si se enviaron.
+_PAGINA_CITADA = re.compile(r"\bp(?:p|ág|ag)?\.\s*(\d{1,3})", re.I)
+
+
+def fuente_por_paginas(cuerpo: str, usados: list[dict], cita_rae: bool) -> str | None:
+    """«Fuente: …» con las páginas citadas en el texto que están entre las enviadas, o None si no hay."""
+    enviadas = {int(p["page"]) for p in usados if str(p.get("page", "")).isdigit()}
+    paginas = []
+    for n in (int(m) for m in _PAGINA_CITADA.findall(cuerpo or "")):
+        if n in enviadas and n not in paginas:
+            paginas.append(n)
+    if not paginas:
+        return None
+    lista = ", ".join(f"p. {n}" for n in paginas)
+    return f"Fuente: material del curso ({lista})" + (" y RAE." if cita_rae else ".")
+
+
 def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
@@ -1256,13 +1273,15 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         anteriores = usuarios[:-1] if usuarios and usuarios[-1] == ultimo else [t for t in usuarios if t != ultimo]
         guia = ocultar_solucion_prematura(cuerpo, ultimo, anteriores)
         if guia != cuerpo:
-            return guia, "Fuente: ninguna."
+            return guia, fuente_por_paginas(guia, usados, cita_rae) or "Fuente: ninguna."
         cuerpo = guia
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
     elif cita_rae and "RAE" not in cierre and politica != "no_tengo_soporte":
         cierre = fuente_de(cuerpo, usados, True)
+    if politica != "no_tengo_soporte" and cierre in ("Fuente: ninguna.", "Fuente: RAE."):
+        cierre = fuente_por_paginas(cuerpo, usados, cita_rae) or cierre
     ultimo = str(prep.get("ultimo") or "")
     equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
     # «Punto final» contiene «punto», pero no es el nombre del manual.

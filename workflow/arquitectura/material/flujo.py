@@ -494,8 +494,11 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
 
 # ---------- Turno ----------
 
-def _directo(texto: str, politica: str, data: dict, messages: list[dict], inicio: float, guardar: dict):
-    texto = f"{texto}\n\nFuente: ninguna."
+def _directo(texto: str, politica: str, data: dict, messages: list[dict], inicio: float, guardar: dict,
+             paginas: list[dict] | None = None):
+    # T61: la felicitación cita la página de la regla o del tema; las frases fijas no citan.
+    lista = ", ".join(f"p. {p['page']}" for p in paginas or [])
+    texto = f"{texto}\n\n" + (f"Fuente: material del curso ({lista})." if lista else "Fuente: ninguna.")
     yield {"tipo": "trozo", "texto": texto}
     salida = RP.empaquetar(texto, [], inicio)
     salida["traza_pasajes"] = RP.armar_traza("", [], RP.ultimo_usuario(messages), politica)
@@ -563,7 +566,7 @@ def fluir(data: dict):
     if tipo_tarea == "texto" and corregidos and not [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente"]:
         # Texto terminado: se felicita sin buscar ni llamar a PLUMA.
         yield from _directo(felicitar_texto(corregidos), "felicitar", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=True))
+                            _para_guardar(sesion, ficha, mensaje, [], logro=True), paginas_de_errores(corregidos, None))
         return
     if acierta and tipo_tarea != "texto":
         # Ejercicio resuelto: «¡Correcto!», la razón y la invitación a seguir. 1 sola llamada (ENTENDER).
@@ -571,7 +574,7 @@ def fluir(data: dict):
             sesion["cerradas"] = [*sesion.get("cerradas", []), abre][-MAX_CERRADAS:]
         tema = ficha.get("tema") or sesion.get("tema")
         yield from _directo(felicitar_ejercicio(ficha, tema), "felicitar", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=True))
+                            _para_guardar(sesion, ficha, mensaje, [], logro=True), pasajes_guardados(sesion)[:1])
         return
     tarea_revision = RP.iniciar_revision(messages, previo)
 
