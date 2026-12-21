@@ -187,7 +187,7 @@ def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
 # ---------- Estado de la revisión en el hilo ----------
 
 def huella(texto: str) -> str:
-    return hashlib.sha1(texto.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16]
 
 
 def _trae_texto(pedido: str) -> bool:
