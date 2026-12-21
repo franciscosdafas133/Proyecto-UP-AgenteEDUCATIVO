@@ -107,6 +107,20 @@ class FlujoNuevo(unittest.TestCase):
         self.assertEqual(flujo.decidir(ficha, 0.9, previos, 2, "explícame la solución")[0], "explicar_solucion")
         self.assertEqual(flujo.decidir({"quiere": "intento", "sigue_tema": True}, 0.9, previos, 2)[0], "explicar_solucion")
 
+    def test_intentos_basura_no_cuentan(self):
+        # T58: «a» y «b» marcados como intento por la ficha no abren la solución; «lo» sí cuenta.
+        ej = "Analiza el objeto directo de: La lluvia ha destruido el sembrío."
+        def sesion(*intentos):
+            return {"intenciones": {entender.huella(t): {"quiere": "intento", "sigue_tema": True} for t in intentos}
+                    | {entender.huella(ej): {"quiere": "ejercicio", "sigue_tema": False}}}
+        msgs = lambda *t: [{"role": "user", "content": x} for x in (ej, *t)]
+        ficha = {"quiere": "solucion", "sigue_tema": True}
+        self.assertEqual(flujo.intentos_seguidos(msgs("a", "b", "Dame la solución."), sesion("a", "b"), ficha), 0)
+        self.assertEqual(flujo.intentos_seguidos(msgs("...", "Dame la solución."), sesion("..."), ficha), 0)
+        self.assertEqual(flujo.intentos_seguidos(msgs("lo", "Es la lluvia.", "Dame la solución."), sesion("lo", "Es la lluvia."), ficha), 2)
+        intento = {"quiere": "intento", "sigue_tema": True}
+        self.assertEqual(flujo.intentos_seguidos(msgs("Es la lluvia.", "b"), sesion("Es la lluvia."), intento), 1)
+
     def test_saludo_lo_responde_pluma_sin_buscar_como_en_main(self):
         fin, d = self.correr(Doble(ficha("social", consultas=(), tema=None), pluma="¡Hola! Soy EDÜKA."), self.usuario("hola"))
         self.assertEqual((fin["politica"], d.llamadas_llm, d.consultas), ("social", 2, []))

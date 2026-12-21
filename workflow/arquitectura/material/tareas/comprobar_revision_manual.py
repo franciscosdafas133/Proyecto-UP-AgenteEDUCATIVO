@@ -247,6 +247,8 @@ def prueba_conducta() -> None:
     assert pedagogia.decidir_conducta([ejercicio, {"role": "user", "content": "Ya van dos. Explícame la solución."}], True) == "pista"
     assert pedagogia.decidir_conducta([ejercicio, {"role": "user", "content": "Creo que es la lluvia."},
                                        {"role": "user", "content": "Creo que es destruido."}], True) == "explicar_solucion"
+    # T58: respuestas basura no son intentos.
+    assert pedagogia.decidir_conducta([ejercicio, {"role": "user", "content": "a"}, {"role": "user", "content": "b"}], True) == "pista"
     assert pedagogia.decidir_conducta([{"role": "user", "content": G27}], True) == "rechazar"
     cuerpo, cierre = rp.cerrar(
         {"rae": "", "politica": "pista", "usados": PASAJE, "ultimo": G13},

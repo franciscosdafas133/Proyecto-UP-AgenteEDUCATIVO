@@ -24,6 +24,7 @@ from pathlib import Path
 import comprension
 import config
 import entender
+import pedagogia
 import quiz
 import responder_pluma as RP
 import temas_manual
@@ -204,12 +205,14 @@ def intentos_seguidos(messages: list[dict], sesion: dict, ficha: dict) -> int:
     """
     if ficha.get("quiere") not in ("intento", "solucion"):
         return 0
-    cuenta = int(ficha.get("quiere") == "intento")
-    for texto in reversed(RP.mensajes_usuario(messages)[:-1]):
+    usuarios = RP.mensajes_usuario(messages)
+    # T58: un intento basura («a», «b») no cuenta aunque la ficha lo marque como intento.
+    cuenta = int(ficha.get("quiere") == "intento" and pedagogia.es_intento_real(usuarios[-1] if usuarios else ""))
+    for texto in reversed(usuarios[:-1]):
         previa = sesion["intenciones"].get(entender.huella(texto))
         if not previa or previa.get("quiere") not in ("intento", "pista", "solucion", "ejercicio", "revisar"):
             break
-        cuenta += previa.get("quiere") == "intento"
+        cuenta += previa.get("quiere") == "intento" and pedagogia.es_intento_real(texto)
         if previa.get("quiere") in ("ejercicio", "revisar") or not previa.get("sigue_tema"):
             break
     return cuenta
