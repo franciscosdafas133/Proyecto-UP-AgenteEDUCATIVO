@@ -135,6 +135,18 @@ def solo_puntuacion(original: str, correccion: str) -> bool:
     return not (SIGNOS_DOBLES.search(correccion) and not SIGNOS_DOBLES.search(original))
 
 
+# T60: en las tildes, la regla sale de la clase que verifica el código (acentuacion.clase), no de la frase del
+# modelo, que a veces nombraba otra («llana terminada en vocal» para «tecnología», que es un hiato).
+REGLA_TILDE = {
+    "aguda": "Las palabras agudas llevan tilde cuando terminan en vocal, en -n o en -s.",
+    "llana": "Las palabras graves o llanas llevan tilde cuando no terminan en vocal, en -n ni en -s.",
+    "esdrújula": "Las palabras esdrújulas y sobresdrújulas llevan tilde siempre.",
+    "hiato": ("Hiato acentual: una vocal cerrada tónica (i, u) junto a una vocal abierta átona (a, e, o) lleva tilde "
+              "siempre, aunque la regla general no la pida."),
+    "diacrítica": "Tilde diacrítica: distingue palabras que se escriben igual pero cumplen funciones distintas.",
+}
+
+
 def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
     """Se queda solo con lo que el código puede comprobar. Cada uno lleva el motivo si se descarta."""
     lex = lexico() if lex is None else lex
@@ -174,7 +186,7 @@ def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
                 "tipo": tipo,
                 "fragmento": fragmento,
                 "correccion": correccion,
-                "regla": str(crudo.get("regla") or "").strip()[:240],
+                "regla": REGLA_TILDE.get(clase) or str(crudo.get("regla") or "").strip()[:240],
                 "clase": clase,
                 "estado": "pendiente",
             }

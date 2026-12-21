@@ -205,6 +205,22 @@ class FlujoNuevo(unittest.TestCase):
         self.assertEqual([e["correccion"] for e in corregidos], ["tecnología"])
         self.assertEqual(self.REVISION["errores"][0]["estado"], "pendiente")  # no toca el original
 
+    def test_las_paginas_salen_de_los_errores_no_del_parrafo(self):
+        # T60: el párrafo habla de tecnología; los embeddings traen páginas de redacción. La revisión ya sabe
+        # que hay un hiato y una concordancia: esas reglas van primero, la del error actual delante.
+        corpus = dict(CORPUS)
+        corpus["m:p13:0013"] = {"id": "m:p13:0013", "page": 13, "title": "Hiatos", "text": "vocal cerrada tónica (hiato acentual)"}
+        corpus["m:p20:0020"] = {"id": "m:p20:0020", "page": 20, "title": "Voz", "text": "El sujeto concuerda en persona y número"}
+        RP.indice = lambda: {"corpus": corpus, "version_indice": "prueba"}
+        RP.resolver_revision = lambda tarea: {"estado": json.loads(json.dumps(self.REVISION)), "nota": ""}
+        f = ficha("revisar", consultas=("Revisa mi párrafo: la tecnologia ayuda",), tema="párrafo")
+        fin, d = self.correr(Doble(f, score=0.2, pluma="¿Qué palabra lleva tilde por hiato? [P1]"),
+                             self.usuario("Revisa mi párrafo: las diferencias entre ambas es grande. La tecnologia ayuda."))
+        self.assertEqual(fin["politica"], "pista")  # con 0,2 de parecido antes era «no tengo soporte»
+        pedido = json.dumps(d.pedido_pluma, ensure_ascii=False)
+        self.assertLess(pedido.index("hiato acentual"), pedido.index("concuerda en persona"))
+        self.assertLess(pedido.index("concuerda en persona"), pedido.index("texto 1"))
+
     def test_los_intentos_cuentan_desde_el_ultimo_logro(self):
         ej = "Analiza el objeto directo de: La lluvia destruyó el sembrío."
         msgs = lambda *t: [{"role": "user", "content": x} for x in (ej, *t)]

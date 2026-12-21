@@ -192,6 +192,49 @@ def aplicar_correcciones(previo, ficha: dict, mensaje: str) -> tuple[dict | None
     return (nuevo if corregidos else previo), corregidos
 
 
+# T60: lo que está mal decide qué se lee del manual. Cada tipo de error se ubica por la frase que define su regla,
+# no por el número de página (el material se actualiza y las páginas se corren).
+REGLA_DEL_ERROR = {
+    "hiato": re.compile(r"hiato acentual", re.I),
+    "diacrítica": re.compile(r"TILDE DIACR[IÍ]TICA"),
+    "tilde": re.compile(r"REGLAS GENERALES DE ACENTUACI[OÓ]N"),
+    "puntuacion": re.compile(r"LA COMA|USOS DE LA COMA"),
+    "concordancia": re.compile(r"concuerda en persona y n[uú]mero", re.I),
+}
+
+
+def _clave_regla(error: dict) -> str:
+    if error.get("tipo") == "tilde":
+        return error.get("clase") if error.get("clase") in ("hiato", "diacrítica") else "tilde"
+    return str(error.get("tipo") or "")
+
+
+def paginas_de_errores(errores: list[dict], actual: dict | None) -> list[dict]:
+    """La página del manual con la regla de cada error pendiente; la del error actual va primero."""
+    orden = ([actual] if actual else []) + [e for e in errores if e is not actual]
+    corpus = sorted(RP.indice()["corpus"].values(), key=lambda p: p["page"])
+    salida, vistas = [], set()
+    for error in orden:
+        patron = REGLA_DEL_ERROR.get(_clave_regla(error))
+        if patron is None:
+            continue
+        src = next((p for p in corpus if patron.search(" ".join(str(p.get("text") or "").split()))), None)
+        if src and src["page"] not in vistas:
+            vistas.add(src["page"])
+            salida.append(_pasaje(src, 1.0))
+    return salida
+
+
+def _unir(primero: list[dict], resto: list[dict]) -> list[dict]:
+    salida, paginas = [], set()
+    for pasaje in [*primero, *resto]:
+        if pasaje["page"] in paginas:
+            continue
+        paginas.add(pasaje["page"])
+        salida.append(pasaje)
+    return salida[:config.K_PASAJES]
+
+
 def _motivo(ficha: dict) -> str:
     """La frase de ENTENDER para el alumno, si pasa el filtro de salida."""
     motivo = saneo.recortar(str(ficha.get("motivo") or "").strip(), entender.MAX_MOTIVO) if ficha.get("motivo") else ""
@@ -540,6 +583,14 @@ def fluir(data: dict):
         materiales, parecido = previos, max((p["score"] for p in previos), default=0.0)
     else:
         materiales, parecido, previos = buscar_ancho(ficha, sesion)
+    # T60: primero se lista lo que está mal (la revisión) y se leen las páginas de esas reglas. Buscar con el
+    # párrafo tal cual trae páginas que «se parecen» al tema del texto, no a sus errores.
+    rev = RP.resolver_revision(tarea_revision)
+    estado_rev = rev.get("estado") if isinstance(rev, dict) else None
+    pendientes = [e for e in errores_del_texto(estado_rev) if e.get("estado") == "pendiente"]
+    propias = paginas_de_errores(pendientes, revision.error_actual(estado_rev, usuarios)) if pendientes else []
+    if propias:
+        materiales, previos, parecido = _unir(propias, materiales), propias, max(parecido, 1.0)
     politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
     sys.stderr.write(f"flujo nuevo: parecido {parecido:.3f} politica {politica} soporte {soporte}\n")
     if politica == "no_tengo_soporte":
@@ -547,7 +598,6 @@ def fluir(data: dict):
         return
 
     rae = RP.consulta_rae(ficha["palabra"]) if ficha.get("quiere") == "rae" and ficha.get("palabra") else ""
-    rev = RP.resolver_revision(tarea_revision)
     prep = preparar(messages, ficha, materiales, politica, soporte, rae, rev, nota_de_tarea(ficha, corregidos))
     yield from RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                   sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro))

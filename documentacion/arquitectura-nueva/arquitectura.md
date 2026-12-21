@@ -134,7 +134,12 @@ Mensaje del alumno
 
 Pruebas sin red: `comprobar_flujo_nuevo.py` (8 nuevas), batería de ataques 85/85. ENTENDER tarda de 1,2 a 2 s con la tarea (límite: 4 s).
 
-**Pendiente observado:** en el párrafo, PLUMA a veces nombra mal la regla («aguda terminada en vocal» para «tecnología», que es un hiato), y cierra con «Fuente: ninguna» aunque cite páginas.
+**Recuperación de un texto a revisar (T60).** Al revisar «tecnología», PLUMA explicó una regla de agudas. Causa: se buscaba con el párrafo tal cual (y, si ENTENDER fallaba, con todo el texto), y los embeddings traían páginas que «se parecen» al tema del texto (correo formal, sintaxis), no a sus errores. Además, la regla de cada tilde la escribía el modelo que detecta los errores.
+- Primero se lista lo que está mal (la revisión) y se leen las páginas de esas reglas, ubicadas por la frase que las define (hiato acentual, reglas generales, tilde diacrítica, coma, concordancia), no por número de página. La del error actual va primero.
+- La regla de una tilde la pone el código según la clase verificada (`revision.REGLA_TILDE`).
+- Resultado con el modelo real: cita p. 13 (hiatos) y p. 12, explica «hiato» para «tecnología» y «aguda» para «así».
+
+**Pendiente:** el cierre dice «Fuente: ninguna» en algunos turnos aunque cite páginas.
 
 ## Decisiones tomadas con datos
 
