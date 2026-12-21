@@ -50,9 +50,9 @@ class Doble:
 
 
 def ficha(quiere="explicar", sigue=False, consultas=("definición de oración simple",), palabra=None,
-          tema="oración simple", seccion=None):
+          tema="oración simple", seccion=None, respuesta=None, motivo=None, corrige=()):
     return {"quiere": quiere, "sigue_tema": sigue, "tema": tema, "seccion": seccion, "consultas": list(consultas),
-            "palabra": palabra}
+            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige)}
 
 
 class FlujoNuevo(unittest.TestCase):
@@ -106,6 +106,116 @@ class FlujoNuevo(unittest.TestCase):
             self.assertEqual(flujo.decidir(ficha, 0.9, previos, 1, frase)[0], "pista", frase)
         self.assertEqual(flujo.decidir(ficha, 0.9, previos, 2, "explícame la solución")[0], "explicar_solucion")
         self.assertEqual(flujo.decidir({"quiere": "intento", "sigue_tema": True}, 0.9, previos, 2)[0], "explicar_solucion")
+
+    # ---------- T59: tarea abierta y respuesta del alumno ----------
+
+    EJ = "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»"
+
+    def hilo(self, *turnos):
+        """Mensajes alternados alumno/EDÜKA, empezando por el alumno."""
+        return [{"role": "user" if i % 2 == 0 else "assistant", "content": t} for i, t in enumerate(turnos)]
+
+    def memoria(self, **intenciones):
+        return {"flujo": {"intenciones": {entender.huella(t): v for t, v in intenciones.items()},
+                          "tema": "gerundio", "pasajes": [{"id": "m:p5:0005", "score": 0.6}]}}
+
+    def test_respuesta_correcta_felicita_sin_buscar_ni_pluma(self):
+        f = ficha("intento", sigue=True, tema="gerundio", respuesta="correcta",
+                  motivo="Es un gerundio de posterioridad: morir ocurre después de nacer.")
+        mensajes = self.hilo(self.EJ, "¿Qué acción ocurre después?", "Nació en Bilbao y murió en Salamanca: gerundio de posterioridad.")
+        prueba = {"flujo": {"intenciones": {entender.huella(self.EJ): {"quiere": "ejercicio", "sigue_tema": False}},
+                            "tema": "gerundio", "pasajes": []}}
+        fin, d = self.correr(Doble(f), mensajes, prueba)
+        self.assertEqual(fin["politica"], "felicitar")
+        self.assertTrue(fin["texto"].startswith("¡Correcto! Es un gerundio de posterioridad"))
+        self.assertIn("¿Quieres otro ejercicio de gerundio", fin["texto"])
+        self.assertEqual((d.llamadas_llm, d.consultas), (1, []))
+        # La tarea queda cerrada: no se vuelve a ofrecer como abierta.
+        self.assertIn(entender.huella(self.EJ), fin["prueba"]["flujo"]["cerradas"])
+
+    def test_entender_ve_la_tarea_aunque_quede_lejos(self):
+        largo = "Revisa este ejercicio: " + "palabra " * 150 + "«Encontré un cofre conteniendo fotos.»"
+        mensajes = self.hilo(largo, "p1", "a", "p2", "b", "p3", "c", "p4", "que contiene")
+        sesion = flujo._sesion({"prueba": {"flujo": {"intenciones": {entender.huella(largo): {"quiere": "ejercicio"}}}}})
+        texto, tipo, abre = flujo.tarea_abierta(mensajes, sesion, None)
+        self.assertEqual((tipo, abre), ("ejercicio", entender.huella(largo)))
+        self.assertIn("cofre conteniendo", texto)
+        self.assertIn("Lo último que preguntó EDÜKA: p4", texto)
+        cuerpo = entender.pedido(mensajes, "gerundio", texto)
+        self.assertIn("<<<TAREA ABIERTA>>>", cuerpo)
+        self.assertIn("cofre conteniendo", cuerpo)
+
+    def test_parcial_reconoce_y_pide_lo_que_falta(self):
+        f = ficha("intento", sigue=True, tema="gerundio", respuesta="parcial", motivo="Corregiste la oración; falta el porqué.")
+        mensajes = self.hilo(self.EJ, "¿Cómo se corrige?", "y murió en Salamanca")
+        fin, d = self.correr(Doble(f, pluma="¡Bien la corrección! ¿Por qué no va el gerundio? [P1]"), mensajes,
+                             self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
+        self.assertEqual(fin["politica"], "pista")
+        pedido = json.dumps(d.pedido_pluma, ensure_ascii=False)
+        self.assertIn("respondió una parte bien: Corregiste la oración; falta el porqué.", pedido)
+        # Intento sobre el tema abierto: usa las páginas guardadas, sin búsqueda nueva.
+        self.assertEqual(d.consultas, [])
+
+    def test_respuesta_incorrecta_sigue_con_pista(self):
+        f = ficha("intento", sigue=True, tema="gerundio", respuesta="incorrecta")
+        mensajes = self.hilo(self.EJ, "¿Cómo se corrige?", "Está bien así.")
+        fin, d = self.correr(Doble(f, pluma="¿Qué pasa primero, nacer o morir? [P1]"), mensajes,
+                             self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
+        self.assertEqual(fin["politica"], "pista")
+        self.assertNotIn("respondió una parte bien", json.dumps(d.pedido_pluma, ensure_ascii=False))
+
+    REVISION = {"huella": "x", "errores": [
+        {"tipo": "tilde", "fragmento": "tecnologia", "correccion": "tecnología", "regla": "hiato", "clase": "hiato",
+         "estado": "pendiente"},
+        {"tipo": "concordancia", "fragmento": "las diferencias entre ambas es grande",
+         "correccion": "las diferencias entre ambas son grandes", "regla": "", "clase": "concordancia",
+         "estado": "pendiente"},
+    ]}
+
+    def test_corrige_otro_error_del_texto_no_cuenta_como_intento(self):
+        f = ficha("intento", sigue=True, tema="concordancia", respuesta="correcta", corrige=(2,))
+        texto = "Revisa mi párrafo: las diferencias entre ambas es grande. La tecnologia ayuda."
+        mensajes = self.hilo(texto, "¿Qué palabra necesita tilde?", "Las diferencias son grandes.")
+        prueba = {**self.memoria(**{texto: {"quiere": "revisar", "sigue_tema": False}}), "revision": self.REVISION}
+        fin, d = self.correr(Doble(f, pluma="¡Bien! Ahora, ¿qué palabra lleva tilde? [P1]"), mensajes, prueba)
+        self.assertEqual(fin["politica"], "pista")  # sigue con la tilde; no la regala
+        pedido = json.dumps(d.pedido_pluma, ensure_ascii=False)
+        self.assertIn("acaba de corregir bien", pedido)
+        self.assertIn("son grandes", pedido)
+
+    def test_corregir_el_ultimo_error_felicita(self):
+        revision_casi = json.loads(json.dumps(self.REVISION))
+        revision_casi["errores"][0]["estado"] = "resuelto"
+        f = ficha("intento", sigue=True, tema="concordancia", respuesta="correcta", corrige=(2,))
+        texto = "Revisa mi párrafo: las diferencias entre ambas es grande. La tecnologia ayuda."
+        mensajes = self.hilo(texto, "¿Qué verbo concuerda?", "Las diferencias son grandes.")
+        prueba = {**self.memoria(**{texto: {"quiere": "revisar", "sigue_tema": False}}), "revision": revision_casi}
+        fin, d = self.correr(Doble(f), mensajes, prueba)
+        self.assertEqual(fin["politica"], "felicitar")
+        self.assertIn("Ya no quedan errores", fin["texto"])
+        self.assertIn("Corregiste «las diferencias entre ambas son grandes»", fin["texto"])
+        self.assertNotIn("entrada_estudiante", fin["texto"])
+        self.assertEqual(d.llamadas_llm, 1)
+
+    def test_decir_que_corrigio_no_basta(self):
+        f = ficha("intento", sigue=True, respuesta="correcta", corrige=(1, 2))
+        previo, corregidos = flujo.aplicar_correcciones(self.REVISION, f, "Ya corregí los dos errores.")
+        self.assertEqual(corregidos, [])
+        previo, corregidos = flujo.aplicar_correcciones(self.REVISION, f, "Es «tecnología», con tilde.")
+        self.assertEqual([e["correccion"] for e in corregidos], ["tecnología"])
+        self.assertEqual(self.REVISION["errores"][0]["estado"], "pendiente")  # no toca el original
+
+    def test_los_intentos_cuentan_desde_el_ultimo_logro(self):
+        ej = "Analiza el objeto directo de: La lluvia destruyó el sembrío."
+        msgs = lambda *t: [{"role": "user", "content": x} for x in (ej, *t)]
+        intento = lambda logro=False: {"quiere": "intento", "sigue_tema": True, "logro": logro}
+        sesion = {"intenciones": {entender.huella(ej): {"quiere": "ejercicio", "sigue_tema": False},
+                                  entender.huella("Es la lluvia."): intento(),
+                                  entender.huella("son grandes"): intento(True)}}
+        f = {"quiere": "intento", "sigue_tema": True}
+        self.assertEqual(flujo.intentos_seguidos(msgs("Es la lluvia.", "Es destruyó."), sesion, f), 2)
+        self.assertEqual(flujo.intentos_seguidos(msgs("Es la lluvia.", "son grandes", "Es destruyó."), sesion, f), 1)
+        self.assertEqual(flujo.intentos_seguidos(msgs("Es la lluvia.", "Es el sembrío."), sesion, f, logro=True), 1)
 
     def test_intentos_basura_no_cuentan(self):
         # T58: «a» y «b» marcados como intento por la ficha no abren la solución; «lo» sí cuenta.

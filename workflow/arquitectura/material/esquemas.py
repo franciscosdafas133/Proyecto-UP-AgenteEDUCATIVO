@@ -129,6 +129,9 @@ def ficha(quiere, secciones) -> dict:
         "seccion": _uno_de(sorted(secciones), nulo=True),
         "consultas": {"type": "array", "maxItems": 2, "items": _texto(600)},
         "palabra": {"type": ["string", "null"], "maxLength": 60},
+        "respuesta": {"type": ["string", "null"], "enum": ["correcta", "parcial", "incorrecta", None]},
+        "motivo": {"type": ["string", "null"], "maxLength": 300},
+        "corrige": {"type": "array", "maxItems": 12, "items": {"type": "integer"}},
     })
 
 

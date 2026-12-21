@@ -65,7 +65,7 @@ PASAJES_MAIN = [{"passage_id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página 
 NORMAL = ("Muy bien. La tilde diacrítica distingue palabras que se escriben igual pero cumplen funciones distintas "
           "[P1]; por ejemplo, «él» es pronombre y «el» es artículo. ¿Puedes darme otro par de ejemplo?")
 FICHA = {"quiere": "explicar", "sigue_tema": False, "tema": "tilde", "seccion": None,
-         "consultas": ["tilde diacrítica"], "palabra": None}
+         "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": []}
 QUIZ = {"tema": "tildes", "indice": 0,
         "preguntas": [{"enunciado": "¿Lleva tilde «árbol»?", "opciones": {"A": "sí", "B": "no", "C": "a veces"},
                        "correcta": "A"}] * 3}
