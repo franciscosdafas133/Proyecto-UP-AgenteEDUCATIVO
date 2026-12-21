@@ -1261,12 +1261,11 @@ def pagina_de_teoria(usados: list[dict]) -> int:
 
 
 def orientar_al_manual(cuerpo: str, cierre: str, usados: list[dict], crudo: str) -> tuple[str, str]:
-    """T63: una pista sin página termina mostrando dónde repasar la teoría, y esa página es la fuente."""
+    """T63: una pista sin página cita la teoría enviada como siempre: «(p. N)» al final y en la fuente."""
     if cierre != "Fuente: ninguna." or not usados or declara_sin_soporte(crudo) or _PAGINA_CITADA.search(cuerpo):
         return cuerpo, cierre
     pagina = pagina_de_teoria(usados)
-    return (f"{cuerpo.rstrip()}\n\nPuedes apoyarte en la teoría de la p. {pagina} del manual.",
-            f"Fuente: material del curso (p. {pagina}).")
+    return f"{cuerpo.rstrip()} (p. {pagina})", f"Fuente: material del curso (p. {pagina})."
 
 
 def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:

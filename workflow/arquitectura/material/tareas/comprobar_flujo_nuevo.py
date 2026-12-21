@@ -253,18 +253,19 @@ class FlujoNuevo(unittest.TestCase):
         fin, _ = self.correr(Doble(f), mensajes, self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
         self.assertEqual(fin["politica"], "felicitar")
         self.assertTrue(fin["texto"].endswith(f"Fuente: material del curso (p. {pagina})."), fin["texto"])
-        self.assertIn(f"Si quieres repasar la regla, está en la p. {pagina} del manual.", fin["texto"])
+        self.assertIn(f"Es de posterioridad. (p. {pagina})", fin["texto"])
+        self.assertNotIn("repasar", fin["texto"])
         sin_eco = flujo.felicitar_ejercicio({"motivo": "Es correcto: «Los niños» realiza la acción."}, None)
         self.assertNotRegex(sin_eco, r"(?i)correcto!? es correcto")
         self.assertIn("«Los niños» realiza la acción.", sin_eco)
-        # Sin página conocida no se inventa dónde repasar.
-        self.assertNotIn("repasar", sin_eco)
+        # Sin página conocida no se inventa una cita.
+        self.assertNotIn("(p.", sin_eco)
         self.assertNotIn("(p. 5)", fin["texto"])
 
     def test_la_pista_sin_cita_nombra_la_teoria(self):
         fin, _ = self.correr(Doble(ficha("ejercicio"), pluma="¿Qué palabra realiza la acción?"), self.usuario("¿cuál es el sujeto de: Ana canta?"))
         self.assertEqual(fin["politica"], "pista")
-        self.assertRegex(fin["texto"], r"Puedes apoyarte en la teoría de la p\. (\d+) del manual\.\n\nFuente: material del curso \(p\. \1\)\.$")
+        self.assertRegex(fin["texto"], r"^¿Qué palabra realiza la acción\? \(p\. (\d+)\)\n\nFuente: material del curso \(p\. \1\)\.$")
 
     def test_los_intentos_cuentan_desde_el_ultimo_logro(self):
         ej = "Analiza el objeto directo de: La lluvia destruyó el sembrío."

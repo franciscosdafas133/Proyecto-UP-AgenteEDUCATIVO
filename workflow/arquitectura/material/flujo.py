@@ -66,8 +66,7 @@ AVISO_PASAJES = (
 AVISO_PISTA = (
     "Es una pista: no escribas la palabra ni la oración ya corregida, ni pongas las tildes o las comas que faltan, "
     "ni des la respuesta del ejercicio. Guía con una sola pregunta. "
-    "Termina con esta frase, solo con el marcador y sin escribir el número de página: "
-    "«Puedes repasar la regla en el manual [P#].»"
+    "Cita con su [P#] la página en que te basas, como siempre."
 )
 
 
@@ -272,14 +271,6 @@ def _apertura(mensaje: str, con_esfuerzo: bool) -> str:
     return APERTURAS[int(entender.huella(mensaje), 16) % len(APERTURAS)]
 
 
-def _donde_repasar(paginas: list[dict]) -> str:
-    """«está en la p. 98» o «están en las págs. 13, 12 y 120»."""
-    numeros = [str(p["page"]) for p in paginas]
-    if len(numeros) == 1:
-        return f"está en la p. {numeros[0]}"
-    return f"están en las págs. {_lista(numeros)}"
-
-
 def _lista(nombres: list[str]) -> str:
     return " y ".join([", ".join(nombres[:-1]), nombres[-1]]) if len(nombres) > 1 else (nombres[0] if nombres else "")
 
@@ -289,11 +280,12 @@ def felicitar_ejercicio(ficha: dict, tema: str | None, mensaje: str = "", intent
     # «¡Correcto! Es correcto: …» repetía: se quita el «correcto» con que suele empezar el motivo.
     motivo = re.sub(r"^(?:es\s+)?(?:correcto|correcta|bien|exacto)\s*[:.,!]?\s*", "", _motivo(ficha), flags=re.I)
     motivo = motivo[:1].upper() + motivo[1:]
+    # La página va como siempre: entre paréntesis al final de la frase que la usa.
+    if motivo and paginas:
+        motivo = f"{motivo.rstrip()} (p. {paginas[0]['page']})"
     partes = [_apertura(mensaje, intentos_previos > 0), motivo]
     if intentos_previos > 0:
         partes.append(ESFUERZO)
-    if paginas:
-        partes.append(f"Si quieres repasar la regla, {_donde_repasar(paginas[:1])} del manual.")
     partes.append(f"¿Quieres otro ejercicio de {tema or 'este tema'}, uno un poco más difícil o prefieres ver otro tema?")
     return " ".join(p for p in partes if p)
 
@@ -302,14 +294,16 @@ def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None
     # Va al alumno: entre comillas y sin las etiquetas <entrada_estudiante> que usa el modelo (saneo.citar).
     hechas = ", ".join(f"«{saneo.recortar(saneo.neutralizar(e['correccion']).strip(), 80)}»" for e in corregidos[:3])
     # Las reglas que se trabajaron en el texto, sin repetir: la tilde por su clase, lo demás por su tipo.
-    nombres = (NOMBRE_REGLA.get(e.get("clase") if e.get("tipo") == "tilde" else e.get("tipo")) for e in (trabajados or corregidos))
-    reglas = list(dict.fromkeys(n for n in nombres if n))
+    reglas = []
+    for e in trabajados or corregidos:
+        nombre = NOMBRE_REGLA.get(e.get("clase") if e.get("tipo") == "tilde" else e.get("tipo"))
+        if nombre and nombre not in reglas:
+            reglas.append(nombre)
     partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en tu texto."]
     if reglas:
-        partes.append(f"Trabajaste {_lista(reglas)}.")
+        citas = f" ({', '.join(f'p. {p["page"]}' for p in paginas)})" if paginas else ""
+        partes.append(f"Trabajaste {_lista(reglas)}{citas}.")
     varias = len(reglas) > 1
-    if paginas:
-        partes.append(f"Si quieres {'repasarlas' if varias else 'repasarla'}, {_donde_repasar(paginas)} del manual.")
     practica = (f"practicar {'estas reglas' if varias else 'esta regla'} con un ejercicio" if reglas
                 else "practicar con un ejercicio")
     partes.append(f"¿Quieres revisar otro texto, {practica} o ver otro tema?")
