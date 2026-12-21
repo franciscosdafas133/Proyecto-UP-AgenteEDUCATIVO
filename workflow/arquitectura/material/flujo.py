@@ -38,8 +38,8 @@ POLITICA = {
     "revisar": "pista", "objeta": "revisar_material", "rae": "citar_rae", "quiz": "pista",
     "social": "social", "aclarar": "pedir_precision", "volcado": "rechazar", "otro": "explicar", None: "explicar",
 }
-# Pedido explícito con el que main da la solución sin esperar dos intentos (pedagogia.decidir_conducta).
-SOLUCION_EXPLICITA = re.compile(r"expl[ií]came la soluci[oó]n|ya van dos", re.I)
+# T50: pedir la solución («explícame la solución», «ya van dos») no la abre antes de tiempo. REQ-12: la solución
+# sale después de 2 intentos contados aquí, no por lo que diga el alumno.
 # Ficha nueva → intención de la ficha de main (comprension.py). La leen revision.py y pedagogia.py para saber si
 # hay un texto que revisar, un pedido de ayuda o un saludo; sin ella vuelven a listas de palabras y, por ejemplo,
 # no reconocen «Corrígeme» con tilde.
@@ -234,8 +234,6 @@ def decidir(ficha: dict, parecido: float, previos: list[dict], intentos: int, me
     if not soporte:
         return "no_tengo_soporte", False
     if quiere in ("intento", "solucion") and intentos >= 2:
-        return "explicar_solucion", True
-    if quiere == "solucion" and SOLUCION_EXPLICITA.search(mensaje):
         return "explicar_solucion", True
     return POLITICA.get(quiere, "explicar"), True
 

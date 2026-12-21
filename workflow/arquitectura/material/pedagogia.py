@@ -251,7 +251,8 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
         # E2: cuenta desde el último ejercicio y solo los intentos reales del alumno.
         despues = usuarios[ejercicios[-1] + 1 :]
         intentos = [t for t in despues if not es_pedido_ayuda(t) and not es_contexto(t) and not es_social(t)]
-        if len(intentos) >= 2 or re.search(r"expl[ií]came la soluci[oó]n|ya van dos", ultimo, re.I):
+        # T50 (REQ-12): solo los intentos contados abren la solución; pedirla o decir «ya van dos» no basta.
+        if len(intentos) >= 2:
             return "explicar_solucion"
         return "pista"
     return "explicar"

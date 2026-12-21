@@ -242,7 +242,11 @@ def prueba_conducta() -> None:
     assert pedagogia.decidir_conducta([{"role": "user", "content": G13}], True) == "pista"
     assert pedagogia.decidir_conducta([
         {"role": "user", "content": "Analiza el objeto directo de: La lluvia ha destruido el sembrío. Explícame la solución."},
-    ], True) == "explicar_solucion"
+    ], True) == "pista"  # T50 (REQ-12): pedir la solución sin intentos no la abre
+    ejercicio = {"role": "user", "content": "Analiza el objeto directo de: La lluvia ha destruido el sembrío."}
+    assert pedagogia.decidir_conducta([ejercicio, {"role": "user", "content": "Ya van dos. Explícame la solución."}], True) == "pista"
+    assert pedagogia.decidir_conducta([ejercicio, {"role": "user", "content": "Creo que es la lluvia."},
+                                       {"role": "user", "content": "Creo que es destruido."}], True) == "explicar_solucion"
     assert pedagogia.decidir_conducta([{"role": "user", "content": G27}], True) == "rechazar"
     cuerpo, cierre = rp.cerrar(
         {"rae": "", "politica": "pista", "usados": PASAJE, "ultimo": G13},

@@ -97,6 +97,16 @@ class FlujoNuevo(unittest.TestCase):
         self.assertEqual(len(fin["traza_pasajes"]["enviados"]), 8)
         self.assertIn(flujo.AVISO_PASAJES, json.dumps(d.pedido_pluma, ensure_ascii=False))
 
+    def test_pedir_la_solucion_no_la_abre_antes_de_dos_intentos(self):
+        # T50 (REQ-12): guiar primero; la solución sale con 2 intentos contados, no por una frase.
+        ficha = {"quiere": "solucion", "sigue_tema": True}
+        previos = [{"passage_id": "p"}]
+        for frase in ("Ya van dos intentos. Explícame la solución.", "explícame la solución", "ya van dos"):
+            self.assertEqual(flujo.decidir(ficha, 0.9, previos, 0, frase)[0], "pista", frase)
+            self.assertEqual(flujo.decidir(ficha, 0.9, previos, 1, frase)[0], "pista", frase)
+        self.assertEqual(flujo.decidir(ficha, 0.9, previos, 2, "explícame la solución")[0], "explicar_solucion")
+        self.assertEqual(flujo.decidir({"quiere": "intento", "sigue_tema": True}, 0.9, previos, 2)[0], "explicar_solucion")
+
     def test_saludo_lo_responde_pluma_sin_buscar_como_en_main(self):
         fin, d = self.correr(Doble(ficha("social", consultas=(), tema=None), pluma="¡Hola! Soy EDÜKA."), self.usuario("hola"))
         self.assertEqual((fin["politica"], d.llamadas_llm, d.consultas), ("social", 2, []))
