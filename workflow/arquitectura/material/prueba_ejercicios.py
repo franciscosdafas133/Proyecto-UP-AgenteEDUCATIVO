@@ -238,6 +238,44 @@ class EjerciciosTest(unittest.TestCase):
         self.assertEqual(mal["fraccion"], 0)
         self.assertEqual(mal["revisar"], [])  # lo evaluado es la forma: no se consulta al modelo
 
+    def _item_contiene(self):
+        return e.preparar({"formato": "texto", "revision": "contiene",
+                           "enunciado": "Redacte una oración con el plural de «lápiz».", "texto": "lápiz",
+                           "campos": [{"etiqueta": "Tu oración"}], "soluciones": [{"0": "lápices"}]}, "sustantivo")
+
+    def test_contiene_no_se_gana_escribiendo_varias_formas(self):
+        # T52: escribir varias formas a la vez no da el punto solo; lo decide el modelo.
+        item = self._item_contiene()
+        for trampa in ("lapizes lápices lapices", "lápices lápizes", "Los lápices, lapices o lápizes."):
+            resultado = e.comparar(item, {"0": trampa})
+            self.assertEqual(resultado["fraccion"], 0, trampa)
+            self.assertEqual(resultado["revisar"], ["0"], trampa)
+        larga = "Los lápices " + "muy " * 45 + "nuevos."
+        self.assertEqual(e.comparar(item, {"0": larga})["revisar"], ["0"])
+
+    def test_contiene_acepta_oraciones_normales_sin_modelo(self):
+        item = self._item_contiene()
+        for buena in ("Los lápices que compré ayer eran caros.", "Compré lápices y un lápiz.",
+                      "Tengo lápices, plumones y una regla."):
+            resultado = e.comparar(item, {"0": buena})
+            self.assertEqual(resultado["fraccion"], 1, buena)
+            self.assertEqual(resultado["revisar"], [], buena)
+        # Sin la forma correcta, sigue mal y sin modelo: lo evaluado es la forma.
+        self.assertEqual(e.comparar(item, {"0": "Los lapizes son nuevos."})["revisar"], [])
+
+    def test_contiene_dudosa_la_decide_el_modelo(self):
+        item = self._item_contiene()
+        secciones = [{"titulo": "Sustantivo", "puntos": 1, "items": [item]}]
+        def juez(veredicto):
+            def generar(sistema, pedido):
+                casos = json.loads(pedido)["casos"]
+                return json.dumps({"casos": [{"id": c["id"], "correcta": veredicto, "motivo": "."} for c in casos]})
+            return generar
+        normal = {item["id"]: {"0": "Los lápices de la lapicera son nuevos."}}
+        self.assertEqual(quiz.corregir(secciones, normal, juez(True), lambda: {})[0]["fraccion"], 1)
+        trampa = {item["id"]: {"0": "lapizes lápices lapices"}}
+        self.assertEqual(quiz.corregir(secciones, trampa, juez(False), lambda: {})[0]["fraccion"], 0)
+
     def test_lista_en_otro_orden_sin_modelo(self):
         item = e.preparar({"formato": "texto", "enunciado": "Escriba los sustantivos que solo se usan en plural.",
                            "texto": "Compraron víveres para las nupcias.", "campos": [{"etiqueta": "Sustantivos"}],
