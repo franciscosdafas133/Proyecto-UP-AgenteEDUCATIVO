@@ -243,8 +243,22 @@ def _motivo(ficha: dict) -> str:
     return motivo
 
 
+def pagina_de_seccion(ficha: dict) -> list[dict]:
+    """La página del manual de la sección que eligió ENTENDER para este intento (para citar la fuente).
+
+    No se usan las páginas guardadas de la sesión: si el alumno preguntó otra cosa en medio, serían de otro tema.
+    """
+    seccion = temas_manual.secciones().get(ficha.get("seccion") or "")
+    if not seccion:
+        return []
+    src = next((p for p in RP.indice()["corpus"].values() if p["page"] == seccion["pagina"]), None)
+    return [_pasaje(src, 1.0)] if src else []
+
+
 def felicitar_ejercicio(ficha: dict, tema: str | None) -> str:
-    motivo = _motivo(ficha)
+    # «¡Correcto! Es correcto: …» repetía: se quita el «correcto» con que suele empezar el motivo.
+    motivo = re.sub(r"^(?:es\s+)?(?:correcto|correcta|bien|exacto)\s*[:.,!]?\s*", "", _motivo(ficha), flags=re.I)
+    motivo = motivo[:1].upper() + motivo[1:]
     seguir = (f"¿Quieres otro ejercicio de {tema} o prefieres ver otra cosa?" if tema
               else "¿Quieres seguir practicando este tema o prefieres ver otra cosa?")
     return " ".join(p for p in ("¡Correcto!", motivo, seguir) if p)
@@ -574,7 +588,7 @@ def fluir(data: dict):
             sesion["cerradas"] = [*sesion.get("cerradas", []), abre][-MAX_CERRADAS:]
         tema = ficha.get("tema") or sesion.get("tema")
         yield from _directo(felicitar_ejercicio(ficha, tema), "felicitar", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=True), pasajes_guardados(sesion)[:1])
+                            _para_guardar(sesion, ficha, mensaje, [], logro=True), pagina_de_seccion(ficha))
         return
     tarea_revision = RP.iniciar_revision(messages, previo)
 

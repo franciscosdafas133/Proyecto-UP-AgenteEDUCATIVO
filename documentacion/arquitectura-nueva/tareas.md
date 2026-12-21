@@ -67,4 +67,10 @@ Diseño y resultados en `arquitectura.md` → «Tarea abierta y respuesta del al
 | T59 | **Tarea abierta**: ENTENDER ve la tarea y juzga el intento. Lo correcto se felicita sin búsqueda ni PLUMA; los errores del texto corregidos se resuelven aunque no sean el actual; los intentos se cuentan desde el último logro | Hecho (765d132) |
 | T60 | **Páginas de los errores**: un texto a revisar lee las páginas de las reglas de sus errores, no las que se parecen al texto. La regla de cada tilde la pone el código | Hecho (ba1c4e7) |
 | T61 | **Siempre la fuente**: «Fuente:» lista también las páginas que PLUMA cita como «(p. N)», si están entre las enviadas; la pista recortada conserva su fuente; la felicitación cita la página de la regla (texto) o la del tema abierto (ejercicio). Una página citada que no se envió no entra en la fuente | Hecho |
+| T62 | **Prueba general con el modelo real** (0,02 USD): chat (conceptos, dudas, ejercicio correcto, parcial, mal dos veces, pide la solución, cambia de tema y vuelve, fuera del curso, saludo, reto), práctica socrática (de una, en partes, mal y luego bien, con ayudas) y quiz (armar y corregir). Arreglado: la felicitación citaba la página del último tema conversado (ahora, la de la sección del intento); las pistas sin cita nombran la teoría enviada; «¡Correcto! Es correcto» repetido | Hecho |
+
+Hallazgos de T62 que no son del código o quedan pendientes:
+- «¿Cuándo lleva tilde "solo"?» → «no está en el material». Es correcto: la p. 14 solo trae «Solo yo lo sé» como ejemplo de «sé».
+- RAE: no se pudo probar en local (falta `RAE_API_KEY`; en Render está configurada).
+- Simulacro del parcial: sigue sacando «Análisis de sujeto y predicado», «Proposiciones» y «Conjunciones» (`temarios_quiz.json`). Hace falta el cronograma de la profesora para saber qué temas entran.
 

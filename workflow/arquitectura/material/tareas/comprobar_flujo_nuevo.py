@@ -233,11 +233,22 @@ class FlujoNuevo(unittest.TestCase):
         self.assertIsNone(RP.fuente_por_paginas("Mira la p. 40.", usados, False))
 
     def test_la_felicitacion_cita_el_tema(self):
-        f = ficha("intento", sigue=True, tema="gerundio", respuesta="correcta", motivo="Es de posterioridad.")
+        # La página sale de la sección del intento, no de la última página guardada (que puede ser de otro tema).
+        seccion = next(k for k, v in flujo.temas_manual.secciones().items() if 5 < v["pagina"] < 30)
+        pagina = flujo.temas_manual.secciones()[seccion]["pagina"]
+        f = ficha("intento", sigue=True, tema="gerundio", respuesta="correcta", motivo="Es de posterioridad.", seccion=seccion)
         mensajes = self.hilo(self.EJ, "¿Qué acción ocurre después?", "y murió")
         fin, _ = self.correr(Doble(f), mensajes, self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
         self.assertEqual(fin["politica"], "felicitar")
-        self.assertTrue(fin["texto"].endswith("Fuente: material del curso (p. 5)."), fin["texto"])
+        self.assertTrue(fin["texto"].endswith(f"Fuente: material del curso (p. {pagina})."), fin["texto"])
+        sin_eco = flujo.felicitar_ejercicio({"motivo": "Es correcto: «Los niños» realiza la acción."}, None)
+        self.assertTrue(sin_eco.startswith("¡Correcto! «Los niños» realiza la acción."), sin_eco)
+        self.assertNotIn("(p. 5)", fin["texto"])
+
+    def test_la_pista_sin_cita_nombra_la_teoria(self):
+        fin, _ = self.correr(Doble(ficha("ejercicio"), pluma="¿Qué palabra realiza la acción?"), self.usuario("¿cuál es el sujeto de: Ana canta?"))
+        self.assertEqual(fin["politica"], "pista")
+        self.assertRegex(fin["texto"], r"Fuente: material del curso \(p\. \d+\)\.$")
 
     def test_los_intentos_cuentan_desde_el_ultimo_logro(self):
         ej = "Analiza el objeto directo de: La lluvia destruyó el sembrío."

@@ -1253,6 +1253,13 @@ def fuente_por_paginas(cuerpo: str, usados: list[dict], cita_rae: bool) -> str |
     return f"Fuente: material del curso ({lista})" + (" y RAE." if cita_rae else ".")
 
 
+def pagina_de_teoria(usados: list[dict]) -> int:
+    """La primera página de teoría entre las enviadas; si no hay, la primera enviada."""
+    import temas_manual
+    tipos = temas_manual.paginas()
+    return next((p["page"] for p in usados if (tipos.get(p["page"]) or {}).get("tipo") == "teoria"), usados[0]["page"])
+
+
 def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
@@ -1282,6 +1289,9 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         cierre = fuente_de(cuerpo, usados, True)
     if politica != "no_tengo_soporte" and cierre in ("Fuente: ninguna.", "Fuente: RAE."):
         cierre = fuente_por_paginas(cuerpo, usados, cita_rae) or cierre
+    if politica == "pista" and cierre == "Fuente: ninguna." and usados and not declara_sin_soporte(crudo):
+        # Una pista se arma con la teoría del tema aunque PLUMA no la marque: se cita esa página (T61).
+        cierre = f"Fuente: material del curso (p. {pagina_de_teoria(usados)})."
     ultimo = str(prep.get("ultimo") or "")
     equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
     # «Punto final» contiene «punto», pero no es el nombre del manual.
