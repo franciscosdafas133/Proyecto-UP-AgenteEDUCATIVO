@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from typing import NamedTuple
+import http.client
 import json
 import os
 import random
@@ -10,10 +11,13 @@ import threading
 import time
 import urllib.request
 
+import config
 import ejercicios as e
 import error_proveedor
+import esquemas
 import revision
 import revision_manual
+import saneo
 import socratico
 
 # El banco sale de los solucionarios del curso, que no pueden ir al repositorio (es público).
@@ -33,9 +37,10 @@ def _descargar_banco() -> dict | None:
     req = urllib.request.Request(f"{url}/storage/v1/object/{objeto}",
                                  headers={"apikey": clave, "Authorization": f"Bearer {clave}"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        # T22: PLUMA_PLAZO_BANCO (20 s por defecto) por conexión y por lectura.
+        with urllib.request.urlopen(req, timeout=config.PLAZO_BANCO_S) as resp:
             datos = json.loads(resp.read().decode())
-    except (OSError, ValueError) as exc:  # sin banco, el quiz sigue con la generación en vivo
+    except (OSError, ValueError, http.client.HTTPException) as exc:  # sin banco, el quiz sigue con la generación en vivo
         sys.stderr.write(f"banco quiz: no se pudo descargar ({type(exc).__name__})\n")
         return None
     temas = datos.get("temas") if isinstance(datos, dict) else None
@@ -165,14 +170,13 @@ def corregir_redaccion(item, texto, fuentes, generar):
         "solo si están en el manual. Devuelve JSON {criterios: [{puntaje, observacion}]}."
     )
     pedido = json.dumps({"ejercicio": e.publico(item), "manual": fuentes, "rubrica": nombres,
-                         "respuesta": texto, "faltas_verificadas": faltas}, ensure_ascii=False)
-    evaluacion = e.objeto(generar(sistema, pedido))
-    criterios = evaluacion.get("criterios")
-    if not isinstance(criterios, list) or len(criterios) != 3 or not all(
-        isinstance(c, dict) and c.get("puntaje") in (0, .5, 1) and isinstance(c.get("observacion"), str)
-        for c in criterios
-    ):
+                         "respuesta": saneo.marcar(texto), "faltas_verificadas": faltas}, ensure_ascii=False)
+    evaluacion = esquemas.leer(esquemas.llamar(generar, sistema, pedido, "redaccion", esquemas.REDACCION),
+                               esquemas.REDACCION, "quiz.redaccion")
+    if evaluacion is None:
+        # Fuera del esquema: la redacción queda pendiente con 0 puntos (corregir() lo atrapa).
         raise ValueError("rúbrica incompleta")
+    criterios = evaluacion["criterios"]
     notas = [f"{nombre} · {c['puntaje']:g}/1. {c['observacion']}" for nombre, c in zip(nombres, criterios)]
     return {"fraccion": sum(c["puntaje"] for c in criterios) / 3,
             "mal": ["respuesta"] if any(c["puntaje"] < 1 for c in criterios) else [],
@@ -245,7 +249,7 @@ def revisar_pendientes(pendientes: list[_Pendiente], generar, corpus) -> None:
         for campo in p.campos:
             casos.append({"id": f"{p.item['id']}:{campo}", "consigna": p.item["enunciado"], "texto": p.item["texto"],
                           "campo": etiquetas.get(campo, campo), "referencia": p.fila["clave"][campo],
-                          "respuesta": str(p.respuesta.get(campo, "")).strip()})
+                          "respuesta": saneo.marcar(str(p.respuesta.get(campo, "")).strip())})
     temas = list(dict.fromkeys(p.item["tema"] for p in pendientes))
     fuentes = [f for tema in temas for f in socratico.pasajes_tema(
         corpus(), e.TEMAS[tema]["desde"], e.TEMAS[tema]["hasta"], 9000 // len(temas))]
@@ -277,9 +281,25 @@ def revisar_pendientes(pendientes: list[_Pendiente], generar, corpus) -> None:
             p.fila["explicacion"] = "\n\n".join([*notas, p.fila["explicacion"]]).strip()
 
 
+_corpus: dict | None = None
+_candado_corpus = threading.Lock()
+
+
+def corpus_cacheado() -> dict:
+    """El corpus se lee una vez por proceso. Antes cada ítem de redacción releía el corpus
+    y los embeddings (~12 MB). Solo se lee: pasajes_tema arma diccionarios nuevos."""
+    global _corpus
+    if _corpus is None:
+        with _candado_corpus:
+            if _corpus is None:
+                from responder_pluma import _corpus_y_pasajes
+                _corpus = _corpus_y_pasajes()[0]
+    return _corpus
+
+
 def servicio(data: dict) -> dict:
-    from responder_pluma import _corpus_y_pasajes, generar_revision
-    corpus = lambda: _corpus_y_pasajes()[0]
+    from responder_pluma import generar_revision
+    corpus = corpus_cacheado
     if data["accion"] == "armar":
         modo = data["modo"]
         temas = data.get("temas") or e.opciones_tema(data.get("pedido", ""))

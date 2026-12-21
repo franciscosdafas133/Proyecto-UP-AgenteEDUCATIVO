@@ -55,6 +55,27 @@ export function soltarCupoPractica(): void {
   enCurso = Math.max(0, enCurso - 1);
 }
 
+// Si generar el banco de un tema falla, no se vuelve a pagar (hasta 32k tokens de salida) en cada
+// «iniciar»: el tema queda en pausa unos minutos en este proceso.
+export const PAUSA_BANCO_MS = 10 * 60_000;
+const bancoFallido = new Map<string, number>();
+
+export function bancoEnPausa(tema: string, ahora = Date.now()): boolean {
+  const hasta = bancoFallido.get(tema);
+  if (hasta === undefined) return false;
+  if (hasta > ahora) return true;
+  bancoFallido.delete(tema);
+  return false;
+}
+
+export function pausarBanco(tema: string, ahora = Date.now()): void {
+  bancoFallido.set(tema, ahora + PAUSA_BANCO_MS);
+}
+
+export function olvidarPausasBanco(): void {
+  bancoFallido.clear();
+}
+
 export type Mensaje = { tipo: "ok" | "sigue" | "info" | "aviso" | "ayuda"; texto: string };
 // TASK-61/67: niveles 1 y 2 son preguntas socráticas («pista»), 3 el hueco y 4 la respuesta (pide una analogía).
 // El motor arma la vista en cada paso: una práctica guardada con la escalera anterior ya llega así.
@@ -100,14 +121,38 @@ export type RespuestaMotor = {
   };
 };
 
-// Lo que el banco tiene y el navegador nunca debe ver: la clave de cada pregunta.
-const CLAVE = ["partes", "errores", "correcta", "idea", "frase", "pasaje", "hueco", "claves", "casos", "cierre"];
+// Lista de campos permitidos (T51): al navegador solo llega lo que la página dibuja (socratico.armar_vista).
+// Un campo nuevo del motor no pasa hasta que se agregue aquí; así la clave no se filtra por olvido.
+const CAMPOS_VISTA = [
+  "fase", "tema", "caso", "total", "pregunta", "alt", "nivel", "niveles",
+  "ayuda", "mensajes", "cita", "ideas", "repasar", "acciones",
+] as const;
+const CAMPOS_AYUDA = ["nivel", "tipo", "texto", "pagina"] as const;
+const CAMPOS_TEXTO_ESTADO = ["texto", "estado"] as const;
+
+type Objeto = Record<string, unknown>;
+const esObjeto = (v: unknown): v is Objeto => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+function tomar(origen: unknown, campos: readonly string[]): Objeto | null {
+  if (!esObjeto(origen)) return null;
+  const copia: Objeto = {};
+  for (const campo of campos) if (campo in origen) copia[campo] = structuredClone(origen[campo]);
+  return copia;
+}
+
+function listaDe(valor: unknown, campos: readonly string[]): Objeto[] | undefined {
+  if (!Array.isArray(valor)) return undefined;
+  return valor.map((v) => tomar(v, campos)).filter((v): v is Objeto => v !== null);
+}
 
 export function sinClave(vista: Vista): Vista {
-  const limpia = JSON.parse(JSON.stringify(vista)) as Vista & Record<string, unknown>;
-  for (const campo of CLAVE) delete limpia[campo];
-  if (limpia.ayuda && "correcta" in limpia.ayuda) delete (limpia.ayuda as Record<string, unknown>).correcta;
-  return limpia;
+  const limpia = tomar(vista, CAMPOS_VISTA) ?? {};
+  if ("ayuda" in limpia) limpia.ayuda = tomar(limpia.ayuda, CAMPOS_AYUDA);
+  if ("cita" in limpia) limpia.cita = tomar(limpia.cita, ["texto", "pagina"]);
+  if ("mensajes" in limpia) limpia.mensajes = listaDe(limpia.mensajes, ["tipo", "texto"]) ?? [];
+  if ("ideas" in limpia) limpia.ideas = listaDe(limpia.ideas, CAMPOS_TEXTO_ESTADO) ?? [];
+  if ("repasar" in limpia) limpia.repasar = listaDe(limpia.repasar, CAMPOS_TEXTO_ESTADO);
+  return limpia as Vista;
 }
 
 export function esRespuestaMotor(valor: unknown): valor is RespuestaMotor {

@@ -1,16 +1,30 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { entornoPython } from "@/lib/entorno-python";
 
 const MAXIMO = 2;
 let enCurso = 0;
+// Pedidos en curso por alumno (en este proceso). Con uno basta: el segundo espera su turno
+// y los dos cupos globales no quedan tomados por la misma persona.
+const MAXIMO_POR_USUARIO = 1;
+const porUsuario = new Map<string, number>();
 
-export function tomarCupo(): boolean {
+export function tomarCupo(usuario?: string): boolean {
   if (enCurso >= MAXIMO) return false;
+  if (usuario !== undefined) {
+    const suyos = porUsuario.get(usuario) ?? 0;
+    if (suyos >= MAXIMO_POR_USUARIO) return false;
+    porUsuario.set(usuario, suyos + 1);
+  }
   enCurso += 1;
   return true;
 }
 
-export function soltarCupo(): void {
+export function soltarCupo(usuario?: string): void {
   enCurso = Math.max(0, enCurso - 1);
+  if (usuario === undefined) return;
+  const suyos = (porUsuario.get(usuario) ?? 0) - 1;
+  if (suyos > 0) porUsuario.set(usuario, suyos);
+  else porUsuario.delete(usuario);
 }
 
 export function plazoMs(): number {
@@ -38,7 +52,7 @@ export function ejecutarPython(script: string, entrada: string, signal: AbortSig
       // Sin esto, Python en Windows lee y escribe en cp1252 y las tildes llegan como «�».
       child = spawn(python, [script], {
         stdio: ["pipe", "pipe", "pipe"],
-        env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
+        env: entornoPython(process.env, { PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" }),
       });
     } catch (err) {
       resolve({

@@ -25,7 +25,9 @@ from pathlib import Path
 import acentuacion
 import comprension
 import error_proveedor
+import esquemas
 import revision_manual
+import saneo
 
 ROOT = Path(__file__).resolve().parent
 MIN_TEXTO = 200
@@ -79,25 +81,16 @@ def lexico():
 
 # ---------- Detección ----------
 
-def _json(crudo: str) -> dict:
-    texto = str(crudo or "").strip()
-    if texto.startswith("```"):
-        texto = re.sub(r"^```(?:json)?", "", texto).strip()
-        texto = re.sub(r"```$", "", texto).strip()
-    data = json.loads(texto)
-    if not isinstance(data, dict):
-        raise ValueError("json")
-    return data
-
-
 def detectar(texto: str, generar_json, solo_tildes: bool = False) -> list[dict]:
     sistema = SISTEMA_TILDES if solo_tildes else SISTEMA_DETECTAR
+    usuario = f"<<<TEXTO>>>\n{saneo.marcar(texto[:MAX_TEXTO])}\n<<<FIN>>>"
     try:
-        data = _json(generar_json(sistema, f"<<<TEXTO>>>\n{texto[:MAX_TEXTO]}\n<<<FIN>>>"))
+        crudo = esquemas.llamar(generar_json, sistema, usuario, "detectar", esquemas.DETECTAR)
     except (json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError, KeyError):
         return []
-    errores = data.get("errores")
-    return [e for e in errores if isinstance(e, dict)] if isinstance(errores, list) else []
+    # Fuera del esquema: no se marca ningún error (lo mismo que si el modelo fallara).
+    data = esquemas.leer(crudo, esquemas.DETECTAR, "revision.detectar", cercas=True)
+    return list(data["errores"]) if data else []
 
 
 # ---------- Verificación ----------
@@ -142,6 +135,18 @@ def solo_puntuacion(original: str, correccion: str) -> bool:
     return not (SIGNOS_DOBLES.search(correccion) and not SIGNOS_DOBLES.search(original))
 
 
+# T60: en las tildes, la regla sale de la clase que verifica el código (acentuacion.clase), no de la frase del
+# modelo, que a veces nombraba otra («llana terminada en vocal» para «tecnología», que es un hiato).
+REGLA_TILDE = {
+    "aguda": "Las palabras agudas llevan tilde cuando terminan en vocal, en -n o en -s.",
+    "llana": "Las palabras graves o llanas llevan tilde cuando no terminan en vocal, en -n ni en -s.",
+    "esdrújula": "Las palabras esdrújulas y sobresdrújulas llevan tilde siempre.",
+    "hiato": ("Hiato acentual: una vocal cerrada tónica (i, u) junto a una vocal abierta átona (a, e, o) lleva tilde "
+              "siempre, aunque la regla general no la pida."),
+    "diacrítica": "Tilde diacrítica: distingue palabras que se escriben igual pero cumplen funciones distintas.",
+}
+
+
 def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
     """Se queda solo con lo que el código puede comprobar. Cada uno lleva el motivo si se descarta."""
     lex = lexico() if lex is None else lex
@@ -181,7 +186,7 @@ def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
                 "tipo": tipo,
                 "fragmento": fragmento,
                 "correccion": correccion,
-                "regla": str(crudo.get("regla") or "").strip()[:240],
+                "regla": REGLA_TILDE.get(clase) or str(crudo.get("regla") or "").strip()[:240],
                 "clase": clase,
                 "estado": "pendiente",
             }
@@ -194,7 +199,7 @@ def verificar(texto: str, propuestos: list[dict], lex=None) -> list[dict]:
 # ---------- Estado de la revisión en el hilo ----------
 
 def huella(texto: str) -> str:
-    return hashlib.sha1(texto.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16]
 
 
 def _trae_texto(pedido: str) -> bool:
@@ -294,16 +299,16 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
         lineas.append("- No quedan errores verificados pendientes. No anuncies otros.")
     else:
         n, oracion = _oracion_de(actual["fragmento"], texto)
-        donde = f" Está en la oración {n}: «{oracion}»." if n else ""
+        donde = f" Está en la oración {n}: {saneo.citar(oracion)}." if n else ""
         en_oracion = [e for e in todos if e["estado"] == "pendiente" and n and _oracion_de(e["fragmento"], texto)[0] == n]
         if len(en_oracion) > 1:
             donde += (
                 f" En esa oración hay {len(en_oracion)} errores verificados "
-                f"({', '.join('«' + e['fragmento'] + '»' for e in en_oracion)}): si la citas, dilo así y trabaja primero el actual."
+                f"({', '.join(saneo.citar(e['fragmento'], 120) for e in en_oracion)}): si la citas, dilo así y trabaja primero el actual."
             )
         lineas.append(
-            f"- Error actual (trabaja solo este): {NOMBRE_TIPO[actual['tipo']]}, «{actual['fragmento']}» → «{actual['correccion']}»"
-            f" ({actual['clase']}). Regla: {actual['regla'] or 'reglas generales de acentuación'}.{donde}"
+            f"- Error actual (trabaja solo este): {NOMBRE_TIPO[actual['tipo']]}, {saneo.citar(actual['fragmento'], 120)} → {saneo.citar(actual['correccion'], 120)}"
+            f" ({actual['clase']}). Regla: {saneo.recortar(actual['regla']) or 'reglas generales de acentuación'}.{donde}"
         )
         if politica == "explicar_solucion":
             lineas.append("- Con esta política, muéstrale ese error, su corrección y la regla.")

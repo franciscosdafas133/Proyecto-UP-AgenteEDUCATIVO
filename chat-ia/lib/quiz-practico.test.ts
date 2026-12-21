@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armado, desfaseServidor, enlaceQuiz, modoDelPedido, PALABRA_QUIZ, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
+import { armado, avisoArmado, desfaseServidor, enlaceQuiz, MAX_ITEMS_RESPUESTAS, modoDelPedido, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -94,5 +94,39 @@ describe("imagen del ejercicio", () => {
   it("rechaza una imagen que no es data URI (no se cargan URLs externas)", () => {
     expect(vista({ src: "https://ejemplo.com/a.jpg", alt: "Algo" }).success).toBe(false);
     expect(vista({ src: "data:text/html;base64,AAAA", alt: "Algo" }).success).toBe(false);
+  });
+});
+
+describe("avisos del motor al armar", () => {
+  it("deja pasar solo los avisos conocidos", () => {
+    expect(avisoArmado({ ok: false, error: "Elige un tema que entre en el quiz." })).toBe("Elige un tema que entre en el quiz.");
+    expect(avisoArmado({ ok: false, error: "No encontré suficientes ejercicios distintos. Vuelve a intentar." }))
+      .toBe("No encontré suficientes ejercicios distintos. Vuelve a intentar.");
+  });
+
+  it.each([
+    { ok: false, error: "Traceback: KeyError en /srv/pluma/banco.py" },
+    { ok: false, error: 42 },
+    null,
+    "texto",
+  ])("cambia cualquier otro error por un aviso genérico (%j)", (motor) => {
+    expect(avisoArmado(motor)).toBe("No pude armar un quiz con ejercicios comprobados.");
+  });
+});
+
+describe("topes de las respuestas", () => {
+  const ID = "00000000-0000-4000-8000-000000000001";
+  const pedido = (respuestas: unknown) => pedidoQuiz.safeParse({ accion: "guardar", id: ID, respuestas, posicion: 0, version: 1 });
+
+  it("acepta una redacción larga", () => {
+    expect(pedido({ i1: { respuesta: "a".repeat(5000) } }).success).toBe(true);
+  });
+
+  it("rechaza demasiados ítems, demasiados campos o demasiado texto", () => {
+    const items = Object.fromEntries(Array.from({ length: MAX_ITEMS_RESPUESTAS + 1 }, (_, i) => [`i${i}`, {}]));
+    expect(pedido(items).success).toBe(false);
+    expect(pedido({ i1: Object.fromEntries(Array.from({ length: 401 }, (_, i) => [String(i), "x"])) }).success).toBe(false);
+    const largos = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`i${i}`, { respuesta: "a".repeat(5000) }]));
+    expect(pedido(largos).success).toBe(false);
   });
 });

@@ -128,8 +128,9 @@ class Modulo(unittest.TestCase):
     def test_mensaje_al_modelo(self):
         caso = next(c for c in CASOS if c["id"] == "rae-7")
         texto = comprension.mensaje_modelo(mensajes(caso))
-        self.assertIn("Estudiante: segun la rae que significa reservar", texto)
-        self.assertIn("<<<MENSAJE>>>\npuedes consultar a la rae?", texto)
+        self.assertIn("Estudiante: <entrada_estudiante>\nsegun la rae que significa reservar\n</entrada_estudiante>", texto)
+        self.assertIn("<<<MENSAJE>>>\n<entrada_estudiante>\npuedes consultar a la rae?\n</entrada_estudiante>", texto)
+        self.assertIn("EDÜKA: Ese tema", texto)  # los turnos del tutor no se marcan
         self.assertIn("(no hay)", comprension.mensaje_modelo([{"role": "user", "content": "hola"}]))
 
 

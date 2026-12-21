@@ -36,7 +36,8 @@ def responder(mensajes: list[dict]) -> tuple[dict, str]:
 
     def espiar(*a, **k):
         prep = original(*a, **k)
-        vistos.append(prep["contenidos"][-1]["parts"][0]["text"] if prep["contenidos"] else "")
+        vistos.append((prep["contenidos"][-1]["parts"][0]["text"] if prep["contenidos"] else "")
+                      + "\n\n" + (prep.get("instrucciones_turno") or ""))
         return prep
 
     rp.preparar = espiar

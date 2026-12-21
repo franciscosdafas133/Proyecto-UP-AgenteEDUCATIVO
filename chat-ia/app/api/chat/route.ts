@@ -1,16 +1,19 @@
 import path from "node:path";
-import { anonimizar, anonimizarDatos } from "@/lib/anonimizar";
+import { respuestaApagada } from "@/lib/apagado";
+import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
 import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
 import { cupoUnico } from "@/lib/cupo";
+import { leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { NDJSON_CHAT, type EventoChat, type Persistencia, type TerminalChat } from "@/lib/flujo-chat";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
+import { intentoDeBloqueo, registrarIntento } from "@/lib/registro-seguridad";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -27,6 +30,8 @@ type Respuesta = {
   latencia_ms?: number;
   prueba?: unknown;
   politica?: string;
+  bloqueo?: string;
+  bloqueo_categoria?: string;
 };
 
 // Si la base aún no tiene la columna nueva (migración pendiente), PostgREST
@@ -42,44 +47,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
 const MAX_CUERPO_CHAT = 5_000_000;
 
-async function leerJsonAcotado(req: Request): Promise<{ ok: true; body: unknown } | { ok: false; status: 400 | 413 }> {
-  const largoDeclarado = Number(req.headers.get("content-length"));
-  if (Number.isFinite(largoDeclarado) && largoDeclarado > MAX_CUERPO_CHAT) return { ok: false, status: 413 };
-  const lector = req.body?.getReader();
-  if (!lector) {
-    try {
-      return { ok: true, body: await req.json() };
-    } catch {
-      return { ok: false, status: 400 };
-    }
-  }
-  const partes: Uint8Array[] = [];
-  let largo = 0;
-  try {
-    for (;;) {
-      const { done, value } = await lector.read();
-      if (done) break;
-      largo += value.byteLength;
-      if (largo > MAX_CUERPO_CHAT) {
-        await lector.cancel();
-        return { ok: false, status: 413 };
-      }
-      partes.push(value);
-    }
-  } catch {
-    return { ok: false, status: 400 };
-  } finally {
-    lector.releaseLock();
-  }
-  try {
-    return { ok: true, body: JSON.parse(Buffer.concat(partes, largo).toString("utf8")) };
-  } catch {
-    return { ok: false, status: 400 };
-  }
-}
-
 export async function POST(req: Request) {
-  const leido = await leerJsonAcotado(req);
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("chat");
+  if (enPausa) return enPausa;
+  const leido = await leerJsonAcotado(req, MAX_CUERPO_CHAT);
   if (!leido.ok) {
     return new Response(leido.status === 413 ? "El archivo adjunto es demasiado grande." : "Cuerpo inválido", {
       status: leido.status,
@@ -103,8 +75,9 @@ export async function POST(req: Request) {
     console.error("chat perfil", errorPerfil.code);
     return new Response("No se pudo abrir el chat", { status: 500 });
   }
-  if (!tomarCupo()) return new Response(OCUPADA, { status: 429 });
-  const cupo = cupoUnico(soltarCupo);
+  // Un alumno ocupa a lo más uno de los cupos globales: no puede dejar al resto sin chat.
+  if (!tomarCupo(user.id)) return new Response(OCUPADA, { status: 429 });
+  const cupo = cupoUnico(() => soltarCupo(user.id));
 
   try {
     const servicio = crearServicio();
@@ -167,14 +140,19 @@ export async function POST(req: Request) {
       }
       return new Response("La pregunta no coincide con la guardada", { status: 409 });
     }
-    let historial: MensajeValido[] = armarHistorial(guardados, ultimo.content, reutiliza);
+    // Al motor (y a OpenAI) solo llega la versión anonimizada, igual que la que se guarda.
+    const consultaMotor = anonimizar(ultimo.content);
+    let historial: MensajeValido[] = armarHistorial(guardados, consultaMotor, reutiliza);
 
     const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
     if (errorReserva) {
       console.error("chat cupo", errorReserva.code);
       return new Response("No se pudo abrir el chat", { status: 500 });
     }
-    if (reservado !== true) return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
+    if (reservado !== true) {
+      void registrarIntento({ tipo: "cupo", ruta: "chat", usuarioId: user.id }, servicio);
+      return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
+    }
 
     const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
     if (errorPrueba) {
@@ -202,7 +180,7 @@ export async function POST(req: Request) {
         if (existente?.id !== preguntaId || existente.texto_anonimizado !== textoAnonimo) {
           return new Response("La pregunta ya pertenece a otro intento", { status: 409 });
         }
-        historial = armarHistorial(recientes ?? [], ultimo.content, true);
+        historial = armarHistorial(recientes ?? [], consultaMotor, true);
       } else if (usuario.error) {
         console.error("chat turno alumno", usuario.error.code);
         return new Response("No se pudo guardar tu pregunta", { status: 500 });
@@ -211,10 +189,13 @@ export async function POST(req: Request) {
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
     const entregar = usarServidor() ? responderServidor : responder;
     return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? null : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
+      // T15: el motor bloqueó el turno (detector o filtro de salida). Sin texto y sin esperar el guardado.
+      const intento = intentoDeBloqueo(respuesta.bloqueo, respuesta.bloqueo_categoria);
+      if (intento) void registrarIntento({ ...intento, ruta: "chat", usuarioId: user.id }, servicio);
       const base = {
         sesion_id: sesionId,
         rol: "assistant" as const,
-        texto_anonimizado: anonimizar(respuesta.texto ?? ""),
+        texto_anonimizado: anonimizar(respuesta.texto ?? "", SIN_TERCEROS),
         paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: preguntaId },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
@@ -246,7 +227,7 @@ export async function POST(req: Request) {
           ? await servicio.rpc("guardar_prueba_servidor", {
             p_sesion: sesionId,
             p_usuario: user.id,
-            p_estado: anonimizarDatos(estado) as Json,
+            p_estado: anonimizarDatos(estado, SIN_TERCEROS) as Json,
             p_version: versionDe(prueba) ?? undefined,
           })
           : null;
@@ -273,8 +254,17 @@ function textoTurnoAnonimo(consulta: string, adjunto: AdjuntoValido | null): str
   return `[Adjunto: ${nombreAnon}]\n${consultaAnon}`;
 }
 
+/** El nombre y el texto del adjunto van anonimizados. Las imágenes y el .docx van tal cual (no se leen aquí). */
+function adjuntoMotor(adjunto: AdjuntoValido): AdjuntoValido {
+  const nombre = anonimizar(adjunto.nombre);
+  if ((adjunto.tipo === "texto" || adjunto.tipo === "pdf") && adjunto.texto) {
+    return { ...adjunto, nombre, texto: anonimizar(adjunto.texto) };
+  }
+  return { ...adjunto, nombre };
+}
+
 function cuerpoMotor(messages: MensajeValido[], prueba: unknown, adjunto: AdjuntoValido | null): string {
-  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto } : { messages, prueba: prueba ?? null });
+  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto: adjuntoMotor(adjunto) } : { messages, prueba: prueba ?? null });
 }
 
 async function responder(

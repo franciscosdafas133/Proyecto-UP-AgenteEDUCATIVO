@@ -133,8 +133,8 @@ def main(_rae) -> None:
             }
             for i in range(5)
         ]
-        rp.hablar = lambda c, p, u, t: (
-            (re.search(r"Política de este turno:\s*([^\.\n]+)", c[-1]["parts"][0]["text"]) or [None, "?"])[1]
+        rp.hablar = lambda c, p, u, t, instrucciones="": (
+            (re.search(r"Política de este turno:\s*([^\.\n]+)", instrucciones) or [None, "?"])[1]
             + f" pasajes={len(p)}"
         )
 
@@ -180,7 +180,7 @@ def main(_rae) -> None:
             "explicar",
             "Te explico.\nPolítica de este turno: pista.",
         ):
-            rp.hablar = lambda c, pp, u, t, s=s: s
+            rp.hablar = lambda c, pp, u, t, *_, s=s: s
             for pasajes in ([], P):
                 cuerpo = rp.redactar(m0, pasajes).split("Fuente:")[0].strip()
                 assert "política de este turno" not in cuerpo.casefold(), (s, pasajes, cuerpo)

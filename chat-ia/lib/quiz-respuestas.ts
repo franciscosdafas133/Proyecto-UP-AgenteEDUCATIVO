@@ -1,3 +1,4 @@
+import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { anonimizarDatos } from "@/lib/anonimizar";
 import type { EstadoQuiz, RespuestasQuiz } from "@/lib/quiz-practico";

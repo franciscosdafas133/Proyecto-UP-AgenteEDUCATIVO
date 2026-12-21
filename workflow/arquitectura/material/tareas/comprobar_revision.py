@@ -84,11 +84,11 @@ def prueba_revision_en_el_hilo() -> None:
     hilo = ["Revisa mi párrafo", SIN_TILDES, "Vimos acentuación"]
     estado = r.revisar_hilo(hilo, None, contar)
     nota = r.nota_revision(estado, hilo, "pista")
-    assert "2 error(es)" in nota and "«numero» → «número»" in nota and "oración 1" in nota, nota
+    assert "2 error(es)" in nota and "<entrada_estudiante>numero</entrada_estudiante> → <entrada_estudiante>número</entrada_estudiante>" in nota and "oración 1" in nota, nota
     hilo.append("ya sé: número")
     estado = r.revisar_hilo(hilo, estado, contar)
     assert len(llamadas) == 1
-    assert "«tambien» → «también»" in r.nota_revision(estado, hilo, "pista")
+    assert "<entrada_estudiante>tambien</entrada_estudiante> → <entrada_estudiante>también</entrada_estudiante>" in r.nota_revision(estado, hilo, "pista")
     r.marcar_mostrado(estado, hilo)
     assert "No quedan errores" in r.nota_revision(estado, hilo, "pista")
     # Sin pedido de revisión no hay revisión.
@@ -104,7 +104,10 @@ def prueba_integracion_fluir() -> None:
         rp.buscar = lambda q: [{"passage_id": "p1", "page": 16, "title": "Acentuación", "text": "x", "score": 0.8}]
 
         def flujo(body):
-            vistos.append(body["contents"][-1]["parts"][0]["text"])
+            vistos.append("\n".join(p.get("text") or "" for c in body["contents"][-1:] for p in c["parts"]))
+            # La nota del servidor nunca va dentro de un mensaje del estudiante.
+            assert "Revisión verificada" not in json.dumps(
+                [c for c in body["contents"] if c["role"] == "user"], ensure_ascii=False)
             return iter([{"text": texto}, {"fin": "STOP"}])
 
         rp.pedir_flujo = flujo
@@ -133,9 +136,9 @@ def prueba_respuesta_corta() -> None:
     assert not r.es_respuesta_corta("B", "¿Cuál es la opción?")
     nota, errores = r.nota_respuesta(
         "Nosotros nos entretuvimos con el ultimo capitulo",
-        falso([{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último"},
-               {"tipo": "tilde", "fragmento": "capitulo", "correccion": "capítulo"},
-               {"tipo": "tilde", "fragmento": "entretuvimos", "correccion": "entretuvímos"}]),
+        falso([{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último", "regla": "aguda"},
+               {"tipo": "tilde", "fragmento": "capitulo", "correccion": "capítulo", "regla": "aguda"},
+               {"tipo": "tilde", "fragmento": "entretuvimos", "correccion": "entretuvímos", "regla": "aguda"}]),
     )
     assert [e["correccion"] for e in errores] == ["último", "capítulo"], errores
     assert "Nota ortográfica verificada" in nota
@@ -151,12 +154,15 @@ def prueba_e10_fluir() -> None:
         rp.buscar = lambda q: [{"passage_id": "p1", "page": 165, "title": "Verbo", "text": "x", "score": 0.8}]
 
         def flujo(body):
-            vistos.append(body["contents"][-1]["parts"][0]["text"])
+            vistos.append("\n".join(p.get("text") or "" for c in body["contents"][-1:] for p in c["parts"]))
+            # La nota del servidor nunca va dentro de un mensaje del estudiante.
+            assert "Revisión verificada" not in json.dumps(
+                [c for c in body["contents"] if c["role"] == "user"], ensure_ascii=False)
             return iter([{"text": texto}, {"fin": "STOP"}])
 
         rp.pedir_flujo = flujo
         rp.hablar = lambda *a, **k: texto
-        rp.generar = lambda *a, **k: json.dumps({"errores": [{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último"}]})
+        rp.generar = lambda *a, **k: json.dumps({"errores": [{"tipo": "tilde", "fragmento": "ultimo", "correccion": "último", "regla": "aguda"}]})
         mensajes = [
             {"role": "user", "content": "quiero practicar normativa"},
             {"role": "assistant", "content": "Reto de nivel 3: ¿cómo conjugas «entretener» en «Nosotros nos … toda la tarde»?"},
@@ -169,7 +175,17 @@ def prueba_e10_fluir() -> None:
     assert "Nota ortográfica verificada" in vistos[-1] and "«ultimo» → «último»" in vistos[-1], vistos[-1][-300:]
 
 
-PRUEBAS_DOCENTE = [prueba_verificador, prueba_revision_en_el_hilo, prueba_integracion_fluir, prueba_respuesta_corta, prueba_e10_fluir]
+def prueba_regla_de_la_clase() -> None:
+    """T60: la regla de una tilde sale de la clase verificada, no de la frase del modelo."""
+    propuesto = [{"tipo": "tilde", "fragmento": "tecnologia", "correccion": "tecnología", "regla": "llana terminada en vocal"}]
+    error = r.verificar("La tecnologia avanza.", propuesto)[0]
+    assert error["clase"] == "hiato", error
+    assert error["regla"].startswith("Hiato acentual"), error["regla"]
+    assert "llana" not in error["regla"], error["regla"]
+
+
+PRUEBAS_DOCENTE = [prueba_verificador, prueba_revision_en_el_hilo, prueba_integracion_fluir, prueba_respuesta_corta, prueba_e10_fluir,
+                   prueba_regla_de_la_clase]
 
 
 def main() -> None:

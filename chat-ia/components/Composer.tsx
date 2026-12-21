@@ -18,6 +18,8 @@ interface Props {
   preparando?: boolean;
   /** Incrementar (p. ej. al entrar desde /?foto) para enfocar y resaltar el botón adjuntar. */
   focoAdjuntar?: number;
+  /** Texto que llega de un enlace (/?pedir=…): se deja escrito y el alumno decide si lo envía. */
+  borrador?: { texto: string; id: number } | null;
 }
 
 export default function Composer({
@@ -27,6 +29,7 @@ export default function Composer({
   visible,
   preparando = false,
   focoAdjuntar = 0,
+  borrador = null,
 }: Props) {
   const [value, setValue] = useState("");
   const [adjunto, setAdjunto] = useState<File | null>(null);
@@ -73,6 +76,13 @@ export default function Composer({
     const timer = setTimeout(() => setResaltado(false), 1800);
     return () => clearTimeout(timer);
   }, [focoAdjuntar]);
+
+  useEffect(() => {
+    if (!borrador) return;
+    setValue(borrador.texto);
+    setAviso("");
+    ref.current?.focus();
+  }, [borrador]);
 
   const elegirArchivo = (candidato: File | null | undefined) => {
     if (!candidato || ocupado || isStreaming) return;

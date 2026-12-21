@@ -1,0 +1,42 @@
+# T35: Dependabot revisa cada semana las dependencias y abre PR de actualización.
+# Lo menor y los parches de cada ecosistema van juntos en un solo PR; las versiones
+# mayores llegan sueltas, para revisarlas una por una. Como mucho 5 PR abiertos por ecosistema.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /chat-ia
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      pip-menores:
+        update-types: [minor, patch]
+
+  # Mueve los SHA fijados en los workflows y actualiza el comentario # vX.Y.Z.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      acciones-menores:
+        update-types: [minor, patch]
+
+  # Dockerfile y Dockerfile.etiquetar: propone el digest nuevo de las imágenes base.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      docker-menores:
+        update-types: [minor, patch]

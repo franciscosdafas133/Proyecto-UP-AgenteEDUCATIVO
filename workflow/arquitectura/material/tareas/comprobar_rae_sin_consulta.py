@@ -43,11 +43,15 @@ def correr(crudo, ficha="", score=0.1):
     ):
         eventos = list(pluma.fluir({"messages": HILO}))
     llamada = flujo.call_args or hablar.call_args
-    contenidos = llamada.args[0]["contenidos"] if flujo.call_args else llamada.args[0]
+    # Lo que el modelo ve del servidor en este turno: las instrucciones aparte, no el mensaje del alumno.
+    if flujo.call_args:
+        instrucciones = llamada.args[0].get("instrucciones_turno") or ""
+    else:
+        instrucciones = llamada.args[4] if len(llamada.args) > 4 else llamada.kwargs.get("instrucciones", "")
     texto = "".join(e["texto"] for e in eventos if e.get("tipo") in ("trozo", "reemplazo"))
     if any(e.get("tipo") == "reemplazo" for e in eventos):
         texto = [e["texto"] for e in eventos if e.get("tipo") == "reemplazo"][-1]
-    return texto, eventos[-1], contenidos[-1]["parts"][0]["text"]
+    return texto, eventos[-1], instrucciones
 
 
 class RaeSinConsulta(unittest.TestCase):

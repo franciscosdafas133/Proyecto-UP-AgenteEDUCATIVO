@@ -8,6 +8,21 @@ El resto del código no sabe qué proveedor hay detrás (ver proveedor.py).
 """
 
 import os
+import re
+import sys
+
+# ---------- Modelos (T18) ----------
+# Qué variable de entorno fija cada modelo (valor por defecto con PLUMA_PROVEEDOR=openai):
+#   PLUMA_MODELO_LLM    → respuesta del tutor (stream), revisión de textos y tildes, foto (transcripción y
+#                         revisión), corrección del quiz práctico y banco socrático en vivo. Hoy: gpt-5.6-luna.
+#   PLUMA_MODELO_FICHA  → modelo liviano: ficha del pedido (comprension, entender) y clasificación/analogía de
+#                         la práctica socrática (socratico.generar_corto). Hoy: gpt-5.6-luna.
+#   PLUMA_MODELO_EMBED  → embeddings de la consulta; debe ser el mismo con que se construyó el índice
+#                         (flujo.py lo compara con extraido/embeddings-meta.json). Hoy: text-embedding-3-large.
+# Fuera del chat (scripts de medición): medir_flujo.py usa gpt-5.5 como juez; etiquetar.py, gemini-3.5-flash.
+# En producción LLM y FICHA deben ser instantáneas con fecha (p. ej. «<modelo>-AAAA-MM-DD»), no alias que
+# OpenAI mueve sin aviso. Si no llevan fecha, al arrancar sale un aviso en stderr (una vez por proceso).
+# Los embeddings de OpenAI no tienen instantáneas con fecha: el índice ya fija el modelo.
 
 # gemini | openai. Cambia los valores por defecto de los modelos; cada uno se puede fijar por separado.
 PROVEEDOR = os.environ.get("PLUMA_PROVEEDOR", "openai").strip().lower()
@@ -43,3 +58,74 @@ PLAZO_FICHA_S = float(os.environ.get("PLUMA_PLAZO_FICHA", "4"))
 # Piso de parecido: lo calibra calibrar_piso.py y viaja en extraido/embeddings-meta.json (clave «piso»).
 # Esta variable solo lo reemplaza a mano.
 PISO = os.environ.get("PLUMA_PISO", "").strip()
+
+# ---------- Topes de salida (T19) ----------
+# max_output_tokens por uso. Medidos sin red con tareas/medir_topes.py (allí la tabla y el método).
+# Cada uno se cambia con PLUMA_TOPE_<USO> (p. ej. PLUMA_TOPE_BANCO=16384).
+_TOPES_BASE = {
+    "chat": 8192,      # respuesta del tutor: incluye el razonamiento (E3); no baja sin medirlo en OpenAI
+    "revision": 8192,  # correctores con esquema (DETECTAR, foto, quiz): el esquema admite más
+    "banco": 11520,    # banco socrático generado en vivo (p99 7594 × 1,5); antes 32768
+    "foto": 3584,      # transcripción: hasta 10 000 unidades de texto; antes 8192
+    "corto": 256,      # clasificar / analogía de la práctica socrática; antes 512
+    "ficha": 256,      # ficha de main (comprension)
+    "entender": 500,   # ficha del flujo nuevo
+}
+
+
+def _tope(uso: str) -> int:
+    try:
+        return max(16, int(os.environ.get(f"PLUMA_TOPE_{uso.upper()}", "") or _TOPES_BASE[uso]))
+    except ValueError:
+        return _TOPES_BASE[uso]
+
+
+TOPES = {uso: _tope(uso) for uso in _TOPES_BASE}
+
+# ---------- Plazos de las llamadas externas (T22) ----------
+# Segundos. Conexión y lectura van por separado; en el stream, el plazo de lectura rige entre trozos.
+PLAZO_CONEXION_S = float(os.environ.get("PLUMA_PLAZO_CONEXION", "10"))
+# Lectura de un pedido completo (sin stream): OpenAI no manda nada hasta terminar, por eso es largo.
+PLAZO_LECTURA_S = float(os.environ.get("PLUMA_PLAZO_LECTURA", "90"))
+# Silencio máximo entre dos trozos del stream de la respuesta.
+PLAZO_STREAM_S = float(os.environ.get("PLUMA_PLAZO_STREAM", "30"))
+# Embeddings de la consulta: respuesta corta, va antes de buscar.
+PLAZO_EMBED_S = float(os.environ.get("PLUMA_PLAZO_EMBED", "60"))
+PLAZO_RAE_S = float(os.environ.get("PLUMA_PLAZO_RAE", "5"))
+PLAZO_BANCO_S = float(os.environ.get("PLUMA_PLAZO_BANCO", "20"))
+# Tope de la respuesta del chat en stream, desde que empieza. Con los pasos previos (ficha 4 s, revisión
+# hasta 30 s) queda por debajo de PLUMA_PLAZO_MS de Node (100 s): Python cierra con el error controlado
+# antes de que Node corte el proceso.
+PLAZO_TURNO_S = float(os.environ.get("PLUMA_PLAZO_TURNO", "60"))
+
+# ---------- Aviso de modelos sin fecha (T18) ----------
+_CON_FECHA = re.compile(r"-\d{4}-\d{2}-\d{2}$")
+_avisado = False
+
+
+def modelos_sin_fecha(modelos: dict[str, str] | None = None) -> list[str]:
+    """Variables cuyo modelo de OpenAI es un alias flotante (sin sufijo -AAAA-MM-DD)."""
+    if modelos is None:
+        if not _OPENAI:
+            return []
+        modelos = {"PLUMA_MODELO_LLM": MODELO_LLM, "PLUMA_MODELO_FICHA": MODELO_FICHA}
+    return [nombre for nombre, modelo in modelos.items() if not _CON_FECHA.search(modelo.strip())]
+
+
+def avisar_modelos_sin_fecha(modelos: dict[str, str] | None = None, salida=None) -> bool:
+    """Escribe el aviso una sola vez por proceso. Devuelve True si lo escribió ahora."""
+    global _avisado
+    if _avisado:
+        return False
+    faltan = modelos_sin_fecha(modelos)
+    if not faltan:
+        return False
+    _avisado = True
+    valores = modelos or {"PLUMA_MODELO_LLM": MODELO_LLM, "PLUMA_MODELO_FICHA": MODELO_FICHA}
+    detalle = ", ".join(f"{nombre}={valores[nombre]}" for nombre in faltan)
+    (salida or sys.stderr).write(f"config: modelo sin fecha (alias flotante): {detalle}. "
+                                 "En producción usa una instantánea -AAAA-MM-DD.\n")
+    return True
+
+
+avisar_modelos_sin_fecha()

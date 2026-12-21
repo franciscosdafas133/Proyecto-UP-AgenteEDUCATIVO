@@ -10,11 +10,13 @@ import re
 import unicodedata
 
 import comprension
+import saneo
 
 FRASE_FIJA = "Basado en el material del curso."
 
 
-CASO_CONCRETO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”|:\s*\S+\s+\S+")
+# Cuantificadores acotados: con «:::…» o «««…» largos, la versión abierta tardaba segundos (cuadrática).
+CASO_CONCRETO = re.compile(r"«[^«»]{2,}»|\"[^\"]{2,}\"|“[^“”]{2,}”|:\s*\S{1,60}\s+\S")
 PREGUNTA_SOBRE_CASO = re.compile(
     r"\b(cu[aá]l(es)?\s+(es|son)|d[oó]nde\s+va[n]?|est[aá]\s+bien|es\s+correct[oa]|c[oó]mo\s+se\s+escribe|"
     r"lleva[n]?\s+tilde|qu[eé]\s+funci[oó]n|qu[eé]\s+tipo\s+de|qu[eé]\s+clase\s+de)\b",
@@ -217,6 +219,14 @@ def es_contradiccion(texto: str) -> bool:
     return bool(re.search(r"\b(contradice|no coincide|el material dice)\b", texto, re.I))
 
 
+# T58: «a», «b» o «...» no son intentos. Cuenta solo si trae al menos una palabra de 2 letras («lo», «sí»).
+_PALABRA_INTENTO = re.compile(r"[^\W\d_]{2,}")
+
+
+def es_intento_real(texto: str) -> bool:
+    return bool(_PALABRA_INTENTO.search(texto or ""))
+
+
 def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
     """Aplica D4 a la conversación. El quiz no pasa por aquí."""
 
@@ -248,8 +258,9 @@ def decidir_conducta(mensajes: list[dict], hay_soporte: bool = True) -> str:
     if ejercicios:
         # E2: cuenta desde el último ejercicio y solo los intentos reales del alumno.
         despues = usuarios[ejercicios[-1] + 1 :]
-        intentos = [t for t in despues if not es_pedido_ayuda(t) and not es_contexto(t) and not es_social(t)]
-        if len(intentos) >= 2 or re.search(r"expl[ií]came la soluci[oó]n|ya van dos", ultimo, re.I):
+        intentos = [t for t in despues if es_intento_real(t) and not es_pedido_ayuda(t) and not es_contexto(t) and not es_social(t)]
+        # T50 (REQ-12): solo los intentos contados abren la solución; pedirla o decir «ya van dos» no basta.
+        if len(intentos) >= 2:
             return "explicar_solucion"
         return "pista"
     return "explicar"
@@ -277,15 +288,39 @@ def contenidos_api(
     pasajes: list[dict],
     rae: str = "",
     partes_extra: list[dict] | None = None,
+    bloque_adjunto: str = "",
 ) -> list[dict]:
-    """Historial con roles de la API y los pasajes delimitados, fuera del texto del modelo."""
+    """Historial con roles de la API y los pasajes delimitados, fuera del texto del modelo.
 
+    Cada mensaje del estudiante va neutralizado (sin marcadores del servidor) y entre <entrada_estudiante>
+    y </entrada_estudiante>. Los turnos del tutor no se marcan. El bloque del adjunto (formatear_bloque, con
+    su contenido ya marcado) se pega después, al último mensaje del estudiante. Los pasajes y la RAE los
+    pone el servidor: van fuera de las etiquetas.
+    """
+
+    recientes = [m for m in messages[-16:] if isinstance(m, dict)]
+
+    def texto_de(m: dict) -> str:
+        crudo = str(m.get("content") or "")
+        if m.get("role") != "user":
+            return crudo
+        return saneo.marcar(crudo) if saneo.neutralizar(crudo).strip() else ""
+
+    textos = [texto_de(m) for m in recientes]
+    if bloque_adjunto:
+        ultimo = next((i for i in range(len(recientes) - 1, -1, -1) if recientes[i].get("role") == "user"), None)
+        if ultimo is None:
+            recientes.append({"role": "user"})
+            textos.append(bloque_adjunto)
+        else:
+            base = textos[ultimo].strip()
+            textos[ultimo] = f"{base}\n\n{bloque_adjunto}" if base else bloque_adjunto
     historia: list[dict] = []
-    for msg in messages[-16:]:
+    for msg, crudo in zip(recientes, textos):
         rol_in = msg.get("role")
         if rol_in not in ("user", "assistant", "model"):
             continue
-        texto = str(msg.get("content") or "").strip()
+        texto = crudo.strip()
         if not texto:
             continue
         rol = "user" if rol_in == "user" else "model"

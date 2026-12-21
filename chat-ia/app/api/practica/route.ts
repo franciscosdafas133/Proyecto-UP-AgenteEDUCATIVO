@@ -1,8 +1,13 @@
+import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar, anonimizarEstado } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
+import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
+import { reservarRuta } from "@/lib/cupo-ruta";
 import curso from "@/lib/curso.json";
 import {
+  bancoEnPausa,
   esRespuestaMotor,
+  pausarBanco,
   sinClave,
   soltarCupoPractica,
   tomarCupoPractica,
@@ -20,6 +25,8 @@ export const maxDuration = 120;
 // Iniciar puede generar el banco del tema (~50 s) si no hay uno guardado; lo demás tarda 1-3 s.
 const PLAZO_INICIAR_MS = 110_000;
 const PLAZO_PASO_MS = 20_000;
+// Acciones que pueden llamar al modelo: generar el banco y clasificar o juzgar la respuesta.
+const CON_MODELO = new Set(["iniciar", "responder", "no_se"]);
 
 function json(cuerpo: unknown, status = 200) {
   return Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
@@ -31,13 +38,12 @@ function incluyeOperacion(estado: Json, operacion: string | undefined) {
 }
 
 export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return json({ error: "Cuerpo inválido" }, 400);
-  }
-  const validado = validarPractica(body);
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("practica");
+  if (enPausa) return enPausa;
+  const leido = await leerJsonAcotado(req);
+  if (!leido.ok) return json({ error: leido.status === 413 ? DEMASIADO_GRANDE : "Cuerpo inválido" }, leido.status === 413 ? 413 : 400);
+  const validado = validarPractica(leido.body);
   if (!validado.ok) return json({ error: "Cuerpo inválido" }, 400);
   const { accion, tema, practicaId, texto, opcion, version, operacion } = validado.pedido;
 
@@ -50,6 +56,10 @@ export async function POST(req: Request) {
   // El banco trae la clave: solo el servidor lo lee y lo escribe.
   const servicio = crearServicio();
   if (!servicio || !usarServidor()) return json({ error: "La práctica no está disponible en este momento." }, 503);
+  if (CON_MODELO.has(accion)) {
+    const reserva = await reservarRuta(supabase, "practica");
+    if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
+  }
   if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
 
   const inicio = Date.now();
@@ -75,15 +85,27 @@ export async function POST(req: Request) {
         .select("id", { count: "exact", head: true })
         .eq("user_id", user.id)
         .eq("tema", tema.id);
-      const motor = await llamar(
-        {
-          accion, curso: curso.id, tema: temaMotor, banco: guardado?.contenido ?? null, origen: guardado?.origen ?? null,
-          variante: (previas ?? 0) % 2,
-        },
-        req.signal,
-        PLAZO_INICIAR_MS,
-      );
+      // Sin banco guardado el motor lo genera; tras un fallo reciente no se vuelve a pagar.
+      const generaBanco = !guardado?.contenido;
+      if (generaBanco && bancoEnPausa(tema.id)) {
+        return json({ error: "No pude armar la práctica de este tema hace un momento. Prueba con otro tema o vuelve en unos minutos." }, 503);
+      }
+      let motor: RespuestaMotor;
+      try {
+        motor = await llamar(
+          {
+            accion, curso: curso.id, tema: temaMotor, banco: guardado?.contenido ?? null, origen: guardado?.origen ?? null,
+            variante: (previas ?? 0) % 2,
+          },
+          req.signal,
+          PLAZO_INICIAR_MS,
+        );
+      } catch (fallo) {
+        if (generaBanco && !req.signal.aborted) pausarBanco(tema.id);
+        throw fallo;
+      }
       if (!motor.ok) {
+        if (generaBanco) pausarBanco(tema.id);
         return json({ error: "No pude armar la práctica con el material de este tema. Prueba con otro tema." }, 422);
       }
       const { data: banco, error: errorBanco } = await servicio

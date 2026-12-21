@@ -15,4 +15,13 @@ describe("textoParaAlumno", () => {
     expect(textoParaAlumno("Pista.\n\nFue", true)).toBe("Pista.");
     expect(textoParaAlumno("Pista.\n\nFuente: mat", true)).toBe("Pista.");
   });
+
+  it("no se traba con mucho espacio en blanco (T56)", () => {
+    for (const relleno of ["\n".repeat(12_000), " ".repeat(12_000), "\t\n".repeat(6_000)]) {
+      const inicio = performance.now();
+      expect(textoParaAlumno(`Pista.${relleno}`, true)).toBe("Pista.");
+      expect(performance.now() - inicio).toBeLessThan(100);
+    }
+    expect(textoParaAlumno(`Pista.${" ".repeat(300)}\n\nFuen`, true)).toBe("Pista.");
+  });
 });

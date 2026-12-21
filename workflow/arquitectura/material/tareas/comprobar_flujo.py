@@ -74,7 +74,8 @@ def prueba_sin_soporte_a_media_frase() -> None:
     )
     corte = texto.index("en la") + len("en la")
     partes, fin = correr([{"text": texto[:corte]}, {"text": texto[corte:]}, {"fin": "STOP"}])
-    assert len(partes) == 2 and partes[0].endswith("en la"), partes
+    # El filtro de salida (T13) retiene los últimos caracteres: lo mostrado es un prefijo de lo que llegó.
+    assert len(partes) == 2 and texto.startswith(partes[0]), partes
     assert fin["texto"].startswith(r.FRASE_SIN_SOPORTE), fin["texto"]
     assert "lleva tilde" not in fin["texto"], fin["texto"]
 
@@ -89,6 +90,9 @@ def main() -> None:
         "Política de este turno: explicar.\n"
         "Una oración simple tiene un solo verbo conjugado [P1]. "
         "Por ejemplo: José llegó temprano [P2].\n"
+        # Más largo que lo que retiene el filtro de salida (T13), para que se vean trozos antes del final.
+        "Fíjate en que «llegó» es el único verbo conjugado de la oración, así que tiene un solo predicado. "
+        "Ahora prueba tú con otra oración del manual y dime cuántos verbos conjugados encuentras.\n"
         "¿Quieres un reto?"
     )
     trozos = [{"text": texto[i : i + 7]} for i in range(0, len(texto), 7)]
@@ -124,7 +128,10 @@ def main() -> None:
 
     def pedir_roto(body):
         del body
-        yield {"text": "La tilde diacrítica distingue palabras que de otro modo se escribirían igual."}
+        # Más largo que lo retenido por el filtro de salida (T13): algo ya salió cuando se corta.
+        yield {"text": "La tilde diacrítica distingue palabras que de otro modo se escribirían igual, como «él» "
+                       "y «el» o «tú» y «tu». Fíjate en la función de cada una dentro de la oración."}
+        yield {"text": " Sigue."}
         raise RuntimeError("sse")
 
     r.pedir_flujo = pedir_roto

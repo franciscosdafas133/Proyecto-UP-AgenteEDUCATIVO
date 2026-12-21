@@ -5,24 +5,38 @@ on:
   push:
     branches: [main]
 
+# Permisos mínimos del GITHUB_TOKEN para todos los jobs (T34). Un job pide más solo si lo necesita.
+# Las acciones van fijadas por SHA de commit; el comentario dice la versión. Dependabot las actualiza.
+permissions:
+  contents: read
+
 jobs:
   compilar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: gitleaks
+        # El sha256 sale de gitleaks_8.30.0_checksums.txt del release. Si el archivo cambia, no se ejecuta.
+        env:
+          GITLEAKS_VERSION: 8.30.0
+          GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz | tar -xz gitleaks
+          archivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archivo}"
+          echo "${GITLEAKS_SHA256}  ${archivo}" | sha256sum -c -
+          tar -xzf "$archivo" gitleaks
+          rm -f "$archivo"
           ./gitleaks detect --redact --exit-code 1 --config .gitleaks.toml
           rm -f gitleaks
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: chat-ia/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Node
@@ -33,6 +47,21 @@ jobs:
           npm run lint
           npm test
           npm run build
+      # T30: el build real responde con las cabeceras de seguridad. Las variables públicas son de
+      # mentira: /login y /api/health no llaman a Supabase para armar la respuesta.
+      - name: Cabeceras de seguridad
+        working-directory: chat-ia
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave-publica
+          PORT: "3000"
+        run: |
+          npm start > /tmp/next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:3000/api/health > /dev/null 2>&1 && break
+            sleep 1
+          done
+          node ../scripts/comprobar_cabeceras.mjs http://127.0.0.1:3000 || { cat /tmp/next-start.log; exit 1; }
       - name: Dependencias de Python
         run: |
           pip install --require-hashes -r requirements-servidor.txt
@@ -43,7 +72,7 @@ jobs:
       # una vez por versión del manifiesto; descargar_indice.py solo baja lo que falta
       # y verifica el hash, así que una caché vieja o rota no pasa.
       - name: Caché del índice
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: workflow/arquitectura/material/extraido/embeddings.json
           key: indice-${{ hashFiles('workflow/arquitectura/material/extraido/manifiesto-indice.json') }}
@@ -68,3 +97,68 @@ jobs:
             fi
           done
           python workflow/arquitectura/material/prueba_ejercicios.py
+
+  # T37: dependencias con avisos conocidos. No necesita secretos ni el índice.
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # npm audit sale con 1 si hay cualquier aviso; decide scripts/auditar_npm.mjs, que falla
+      # solo en high/critical sin excepción vigente en .github/auditoria-excepciones.json.
+      - name: npm audit (producción)
+        working-directory: chat-ia
+        run: |
+          npm audit --omit=dev --json > /tmp/npm-audit.json || true
+          node ../scripts/auditar_npm.mjs /tmp/npm-audit.json
+      - name: El filtro de npm audit rechaza un aviso sin excepción
+        run: |
+          if node scripts/auditar_npm.mjs scripts/fixtures/npm-audit-no-permitido.json; then
+            echo "auditar_npm.mjs dejó pasar un aviso critical sin excepción"
+            exit 1
+          fi
+      - name: pip-audit
+        run: |
+          python -m pip install "pip-audit==2.10.1"
+          pip-audit --require-hashes --disable-pip -r requirements-servidor.txt
+
+  # T36: migraciones desde cero y pruebas SQL. Sin secretos ni proyecto de Supabase: un
+  # Postgres vacío con lo mínimo de Supabase (supabase/ci/stubs_supabase.sql).
+  base-de-datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        # Postgres 17, la versión de Supabase; fijada por digest.
+        image: postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
+        env:
+          # Base desechable del job, solo escucha en el runner.
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Migraciones y pruebas SQL
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+          PGOPTIONS: -c client_min_messages=warning
+        run: supabase/ci/probar_base.sh

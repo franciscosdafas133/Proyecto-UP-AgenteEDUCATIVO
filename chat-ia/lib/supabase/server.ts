@@ -12,6 +12,8 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
+        // @supabase/ssr también pasa cabeceras anti-caché; next/headers no deja escribirlas aquí.
+        // Las pone el middleware, que renueva la sesión antes de cada página o ruta.
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));

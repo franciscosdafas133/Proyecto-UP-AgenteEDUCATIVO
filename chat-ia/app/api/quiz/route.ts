@@ -1,8 +1,11 @@
-import { anonimizarDatos } from "@/lib/anonimizar";
+import { respuestaApagada } from "@/lib/apagado";
+import { anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
+import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
+import { reservarRuta } from "@/lib/cupo-ruta";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
-import { aceptaRespuestas, armado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
+import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
 import { guardarRespuestas, leerRespuestas } from "@/lib/quiz-respuestas";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +15,9 @@ import { temaPorId } from "@/lib/temas";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 const plazo = 110_000;
+// Las respuestas suman a lo más 100 000 caracteres (ver quiz-practico.ts); con tildes,
+// escapes y nombres de campo caben de sobra en 512 KB.
+const MAX_CUERPO_QUIZ = 512 * 1024;
 
 function json(cuerpo: unknown, status = 200) {
   return Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
@@ -59,7 +65,12 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const pedido = pedidoQuiz.safeParse(await req.json().catch(() => null));
+  // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
+  const enPausa = respuestaApagada("quiz");
+  if (enPausa) return enPausa;
+  const leido = await leerJsonAcotado(req, MAX_CUERPO_QUIZ);
+  if (!leido.ok && leido.status === 413) return json({ error: DEMASIADO_GRANDE }, 413);
+  const pedido = pedidoQuiz.safeParse(leido.ok ? leido.body : null);
   if (!pedido.success) return json({ error: "No pude leer ese pedido." }, 400);
   const entrada = pedido.data;
   const supabase = await createClient();
@@ -84,6 +95,8 @@ export async function POST(req: Request) {
           .order("actualizado", { ascending: false }).limit(8),
       ]);
       if (errorCurso || errorPerfil || errorPrevios || !curso) return json({ error: "No pude abrir el quiz." }, 502);
+      const reserva = await reservarRuta(supabase, "quiz");
+      if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
       if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
       let motor: unknown;
       try {
@@ -96,12 +109,8 @@ export async function POST(req: Request) {
         soltarCupoPractica();
       }
       const datos = armado.safeParse(motor);
-      if (!datos.success) {
-        const aviso = motor && typeof motor === "object" && "error" in motor && typeof motor.error === "string"
-          ? motor.error : "No pude armar un quiz con ejercicios comprobados.";
-        return json({ error: aviso }, 422);
-      }
-      const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false };
+      if (!datos.success) return json({ error: avisoArmado(motor) }, 422);
+      const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false, pausas: 0 };
       const titulo = entrada.modo === "temas"
         ? `Quiz de ${estado.secciones.map((s) => s.titulo).join(", ")}`
         : `Simulacro de ${entrada.modo}`;
@@ -153,14 +162,15 @@ export async function POST(req: Request) {
         if (errorEntrega) return errorEntrega;
         versionBase += 1;
       }
-      if (!usarServidor() || !tomarCupoPractica()) return vista();
+      // Sin cupo (de la hora o de la instancia) la corrección queda pendiente: «Entregar» la reintenta.
+      if (!usarServidor() || !(await reservarRuta(supabase, "quiz")).ok || !tomarCupoPractica()) return vista();
       try {
         const motor = corregido.safeParse(await pedirJSON("/v1/quiz", {
           accion: "corregir", secciones: estado.secciones, respuestas: leerRespuestas(intento.id, estado),
           finalizados: estado.resultados?.filter((r) => !r.pendiente) ?? [],
         }, req.signal, plazo));
         if (!motor.success) return vista();
-        estado.resultados = anonimizarDatos(motor.data.resultados) as ResultadoQuiz[];
+        estado.resultados = anonimizarDatos(motor.data.resultados, SIN_TERCEROS) as ResultadoQuiz[];
       } catch {
         return vista();
       } finally {
@@ -184,6 +194,10 @@ export async function POST(req: Request) {
     } else {
       if (estado.finaliza === null) return json({ error: "Inicia el reloj para responder." }, 409);
       if (entrada.accion === "pausar") {
+        if (estado.pausas >= MAX_PAUSAS) {
+          return json({ error: `Ya usaste las ${MAX_PAUSAS} pausas de este quiz. El tiempo sigue corriendo.` }, 409);
+        }
+        estado.pausas += 1;
         estado.restante = estado.finaliza - ahora;
         estado.finaliza = null;
       }

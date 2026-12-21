@@ -6,5 +6,10 @@ export default defineConfig({
   tsconfig: "./tsconfig.vitest.json",
   oxc: { jsx: { runtime: "automatic" } },
   test: { environment: "node" },
-  resolve: { alias: { "@": path.resolve(__dirname, ".") } },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "."),
+      "server-only": path.resolve(__dirname, "test/server-only.ts"),
+    },
+  },
 });

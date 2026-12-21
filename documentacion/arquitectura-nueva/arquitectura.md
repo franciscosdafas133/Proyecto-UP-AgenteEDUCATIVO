@@ -81,6 +81,66 @@ Mensaje del alumno
 | Llamadas al LLM por mensaje | 2 | 1,6 |
 | Costo por 1000 mensajes | — | ~0,66 $ |
 
+## Tarea abierta y respuesta del alumno (plan del 21/12/2026)
+
+**Problema** (prueba de la profesora, repetida con OpenAI el 21/12): el tutor no reconoce cuando el alumno responde bien. Sigue preguntando, «da vueltas», insiste con un error ya corregido, pierde el párrafo y regala la solución de un error que el alumno no intentó.
+
+**Causa.** No es una capa rota; falta la tarea:
+- **ENTENDER** sabe *qué hace* el alumno («intento»), pero no *sobre qué*. Ve 4 turnos cortados a 600 letras: un párrafo se le pierde a las 2 vueltas.
+- **DECIDIR** es una tabla fija: «intento → pista». No existe «respondió bien».
+- **La revisión de párrafos** guarda los errores con su corrección, pero solo mira el error que toca, y exige la corrección exacta.
+- **Los intentos** se cuentan por ejercicio, no por error.
+- **Se busca en el manual** aunque el alumno solo esté respondiendo.
+
+**Diseño** (sin llamadas nuevas al LLM):
+
+```
+1. TAREA ABIERTA (código, sin LLM). Se arma con lo que ya guarda la sesión, sin copiar texto del alumno:
+   · Párrafo: la lista de errores verificados (fragmento → corrección, pendiente o resuelto).
+   · Ejercicio: el mensaje que lo abrió (se ubica por su huella en el historial) y la última pregunta de EDÜKA.
+2. ENTENDER (llamada 1) recibe la tarea, y la ficha suma:
+   · respuesta: correcta | parcial | incorrecta | null (solo si quiere = intento)
+   · motivo: una frase. Si es correcta, por qué; si es parcial, qué falta.
+   · corrige: los números de los errores del párrafo que el alumno corrigió en este mensaje.
+   Una razón breve cuenta («gerundio de posterioridad», «está usado como adjetivo»).
+3. DECIDIR
+   · correcta, sin errores pendientes → FELICITAR: «¡Correcto! + motivo + ¿seguimos con el tema o
+     prefieres otra cosa?». Sin búsqueda y sin PLUMA: 1 llamada.
+   · correcta o corrige, con errores pendientes → PLUMA confirma lo logrado y guía el error siguiente.
+   · parcial → PLUMA reconoce lo logrado y pregunta solo por lo que falta.
+   · incorrecta → pista. La solución sale tras 2 intentos sobre ESE error (REQ-12).
+   · intento, parcial o incorrecta en un tema abierto → reusa las páginas guardadas, sin búsqueda nueva.
+4. REVISIÓN: un error se marca resuelto si ENTENDER lo pone en «corrige» y el código confirma que el
+   mensaje trae las palabras de la corrección. Vale para cualquier error pendiente, no solo el actual.
+```
+
+**Práctica socrática** (`socratico.py`, otro motor): ya suma las partes entre mensajes y validó el cofre. Falla en «gerundio de posterioridad», porque el juez no acepta el nombre del error como justificación. Se agrega esa regla a `SISTEMA_CLASIFICAR`: misma llamada, mismo costo.
+
+**Fuera de este plan** (observaciones de la profesora para después): marcar con checks y rojo en el quiz; quitar sintaxis del simulacro del parcial; análisis sintáctico por grupos de palabras; aviso de que hay más información abajo en la pantalla.
+
+**Prueba:** los casos de la profesora (párrafo, Unamuno y cofre) con el modelo real, turno por turno, por menos de 0,50 USD. También las pruebas sin red: respuesta correcta, parcial, incorrecta, corrige un error que no era el actual y respuestas basura.
+
+**Resultado (21/12/2026, modelo real, 0,08 USD en total con las pruebas previas):**
+
+| Caso | Antes | Ahora |
+|---|---|---|
+| Párrafo: «son grandes» | Lo ignoraba y regalaba la tilde | «¡Bien!…» y sigue con la tilde, sin regalarla |
+| Párrafo: «¿hay algo más?» | Volvía a preguntar por la concordancia ya corregida | Sigue con lo pendiente |
+| Párrafo: último error corregido | — | «¡Muy bien! Ya no quedan errores…», sin búsqueda ni PLUMA |
+| Unamuno (chat): «y murió» | Otra pista | «¡Correcto!» + razón + «¿quieres otro ejercicio?» |
+| Cofre (chat) | «Exacto, ¿y…?» (daba vueltas) | «¡Correcto!» al primer intento |
+| Práctica: «gerundio de posterioridad» | No contaba como porqué | Cuenta (2 de 2 corridas) |
+| Práctica: «y murió» solo | Variaba entre corridas | Cuenta como corrección (2 de 2) |
+
+Pruebas sin red: `comprobar_flujo_nuevo.py` (8 nuevas), batería de ataques 85/85. ENTENDER tarda de 1,2 a 2 s con la tarea (límite: 4 s).
+
+**Recuperación de un texto a revisar (T60).** Al revisar «tecnología», PLUMA explicó una regla de agudas. Causa: se buscaba con el párrafo tal cual (y, si ENTENDER fallaba, con todo el texto), y los embeddings traían páginas que «se parecen» al tema del texto (correo formal, sintaxis), no a sus errores. Además, la regla de cada tilde la escribía el modelo que detecta los errores.
+- Primero se lista lo que está mal (la revisión) y se leen las páginas de esas reglas, ubicadas por la frase que las define (hiato acentual, reglas generales, tilde diacrítica, coma, concordancia), no por número de página. La del error actual va primero.
+- La regla de una tilde la pone el código según la clase verificada (`revision.REGLA_TILDE`).
+- Resultado con el modelo real: cita p. 13 (hiatos) y p. 12, explica «hiato» para «tecnología» y «aguda» para «así».
+
+**Pendiente:** el cierre dice «Fuente: ninguna» en algunos turnos aunque cite páginas.
+
 ## Decisiones tomadas con datos
 
 | Decisión | Por qué |

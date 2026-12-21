@@ -80,7 +80,7 @@ def main() -> None:
             "explicar",
             "Te explico.\nPolítica de este turno: pista.",
         ):
-            responder_pluma.hablar = lambda c, p, u, t, s=salida: s
+            responder_pluma.hablar = lambda c, p, u, t, *_, s=salida: s
             for pasajes_caso in ([], P):
                 texto = responder_pluma.redactar(
                     [{"role": "user", "content": "¿Capital de Francia?"}],
@@ -133,7 +133,7 @@ def main() -> None:
         [{"passage_id": "p1", "page": 14, "title": "Tilde", "text": "La tilde diacrítica distingue significados.", "score": 0.9}],
     )
     assert prep_tilde["politica"] == "explicar"
-    pedido = prep_tilde["contenidos"][-1]["parts"][0]["text"]
+    pedido = prep_tilde["instrucciones_turno"]
     assert "no son un texto que el estudiante haya pegado" in responder_pluma.PLUMA
     assert "acaba de enviarlo" in pedido
     assert (

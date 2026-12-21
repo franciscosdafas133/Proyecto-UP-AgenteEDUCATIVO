@@ -20,10 +20,12 @@ from __future__ import annotations
 
 import functools
 import hashlib
-import json
 import re
 import threading
 import unicodedata
+
+import esquemas
+import saneo
 
 INTENCIONES = ("revision", "texto", "ejercicio", "concepto", "intento", "ayuda", "temas", "social", "rae", "otro")
 PLAZO_S = 4.0  # con el modelo liviano tarda ~1 s; si pasa de esto, deciden las reglas
@@ -151,12 +153,13 @@ def validar(crudo) -> dict | None:
     }
 
 
+ESQUEMA = esquemas.comprension(INTENCIONES)
+
+
 def leer(crudo: str) -> dict | None:
-    texto = re.sub(r"^```(?:json)?\s*|\s*```$", "", str(crudo or "").strip())
-    try:
-        return validar(json.loads(texto))
-    except (json.JSONDecodeError, TypeError):
-        return None
+    """Solo JSON que cumple ESQUEMA (se admite un bloque ```json que lo envuelva entero)."""
+    dato = esquemas.leer(crudo, ESQUEMA, "comprension.ficha", cercas=True)
+    return validar(dato) if dato is not None else None
 
 
 def mensaje_modelo(messages: list[dict]) -> str:
@@ -167,10 +170,14 @@ def mensaje_modelo(messages: list[dict]) -> str:
     *previos, ultimo = visibles
     lineas = []
     for m in previos[-TURNOS_PREVIOS:]:
-        quien = "Estudiante" if m["role"] == "user" else "EDÜKA"
-        lineas.append(f"{quien}: {str(m['content']).strip()[:MAX_CONTEXTO]}")
+        # Lo del estudiante va neutralizado y entre etiquetas; los turnos de EDÜKA, tal cual.
+        if m["role"] == "user":
+            lineas.append(f"Estudiante: {saneo.marcar(str(m['content']).strip()[:MAX_CONTEXTO])}")
+        else:
+            lineas.append(f"EDÜKA: {str(m['content']).strip()[:MAX_CONTEXTO]}")
     anteriores = "\n".join(lineas) if lineas else "(no hay)"
-    return f"<<<ANTERIORES>>>\n{anteriores}\n<<</ANTERIORES>>>\n\n<<<MENSAJE>>>\n{str(ultimo['content']).strip()}\n<<</MENSAJE>>>"
+    ultimo_texto = saneo.marcar(ultimo["content"]) if ultimo["role"] == "user" else str(ultimo["content"]).strip()
+    return f"<<<ANTERIORES>>>\n{anteriores}\n<<</ANTERIORES>>>\n\n<<<MENSAJE>>>\n{ultimo_texto}\n<<</MENSAJE>>>"
 
 
 def pedir(messages: list[dict], generar_json) -> dict | None:
@@ -178,4 +185,4 @@ def pedir(messages: list[dict], generar_json) -> dict | None:
     usuario = mensaje_modelo(messages)
     if not usuario:
         return None
-    return leer(generar_json(SISTEMA, usuario))
+    return leer(esquemas.llamar(generar_json, SISTEMA, usuario, "ficha_main", ESQUEMA))

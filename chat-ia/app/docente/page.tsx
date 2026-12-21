@@ -11,6 +11,7 @@ import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
 import { Identidad } from "@/components/docente/Identidad";
 import { Resumen } from "@/components/docente/Resumen";
 import { SelectorSeccion } from "@/components/docente/SelectorSeccion";
+import FormSalir from "@/components/FormSalir";
 import { cargarAlias, correoDeCodigo, directorioDe, esCodigoAlumno, mostrar } from "@/lib/alias";
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
@@ -19,6 +20,7 @@ import { leerActivosQuiz, leerFotos, leerHilo, leerPracticas, leerPruebasDocente
 import { alumnosRecientes, anuncioLectura, DIAS_FOTO, DIAS_PANEL, mensajeModulo, notaDemo } from "@/lib/metricas-panel";
 import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
+import { resumirIntentos } from "@/lib/intentos-panel";
 import { claveSemana, focoDeClase, PERIODOS, periodoDe, saludo } from "@/lib/resumen-docente";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
@@ -115,14 +117,14 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         <div className="flex items-center gap-3">
           <SelectorSeccion secciones={secciones ?? []} seleccion={seccion ?? ""} invalida={seccion === null} ocultos={ocultos} />
           {/* Misma salida que el chat del alumno: cierra la sesión y vuelve al login. */}
-          <form action="/auth/salir" method="post">
+          <FormSalir>
             <button
               type="submit"
               className="rounded-full border border-[#d4e1f7] px-4 py-1.5 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] hover:text-[#0061ff]"
             >
               Salir
             </button>
-          </form>
+          </FormSalir>
         </div>
       </header>
 
@@ -151,7 +153,7 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
                   </Link>
                 ))}
               </div>
-              <InterruptorPrueba activo={await datosPruebaActivos()} />
+              <InterruptorPrueba activo={await datosPruebaActivos(user.id)} />
             </div>
             <Suspense key={`${vista}-${seccion ?? ""}-${periodo.id}`} fallback={<Cargando />}>
               {vista === "resumen" ? <VistaResumen seccion={seccion} persistentes={persistentes} dias={periodo.dias} />
@@ -236,6 +238,23 @@ const cargarSala = cache(async (seccion: string | undefined, dias: number) => {
       .map(([nombre, lectura]) => anuncioLectura(nombre, lectura.filas.length, lectura.completo, dias, lectura.falloParcial)),
   };
 });
+
+// T15: conteo global de la semana, sin identificar alumnos. Si la RPC falla o no hay intentos, no se muestra.
+async function IntentosBloqueados() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("intentos_seguridad_docente", { p_dias: 7 });
+  if (error) {
+    console.error("panel intentos", error.code);
+    return null;
+  }
+  const resumen = resumirIntentos(data);
+  if (!resumen) return null;
+  return (
+    <p role="status" className="rounded-2xl border border-[#d4e1f7] bg-white px-4 py-3 text-xs leading-5 text-[#44608f]">
+      {resumen}
+    </p>
+  );
+}
 
 function Avisos({ avisos }: { avisos: readonly string[] }) {
   if (avisos.length === 0) return null;
@@ -345,6 +364,7 @@ async function VistaActividad({ seccion, persistentes, dias }: { seccion?: strin
         nota={notaDemo(INCLUIR_DEMO, fotos.demoAplicado, DIAS_FOTO, "Fotos")}
       />
       <CalidadYTendencia datos={sala.datos} serie={serie.datos} />
+      <IntentosBloqueados />
     </>
   );
 }

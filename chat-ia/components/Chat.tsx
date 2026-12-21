@@ -12,6 +12,7 @@ import { trasReemplazo } from "@/lib/reemplazo";
 import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
+import FormSalir from "./FormSalir";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
 import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
@@ -232,6 +233,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       if (!res.ok || !res.body) {
         if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
         if (res.status === 413) throw new Error((await res.text()) || "El archivo adjunto es demasiado grande.");
+        if (res.status === 503) {
+          const detalle = (await res.text()).trim();
+          if (detalle.startsWith("Esta función está en pausa")) throw new Error(detalle);
+        }
         if (res.status === 409) {
           const detalle = (await res.text()).trim();
           if (detalle.startsWith("Vuelve a adjuntar")) throw new Error(detalle);
@@ -266,6 +271,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           || texto.startsWith("Hay muchas consultas")
           || texto.startsWith("El archivo adjunto")
           || texto.startsWith("Vuelve a adjuntar")
+          || texto.startsWith("Esta función está en pausa")
           ? texto
           : "No se pudo obtener respuesta";
         setError(aviso);
@@ -346,8 +352,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
+    const nueva = nuevaPorPedido.current;
+    nuevaPorPedido.current = false;
     if (!archivo) {
-      send(text);
+      send(text, nueva);
       return true;
     }
     const contextoInicial = contextoEnvioRef.current;
@@ -422,8 +430,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     return true;
   };
 
-  /* «Practicar» desde Tu repaso: /?pedir=... abre una conversación nueva con ese pedido. */
+  /* «Practicar» desde Tu repaso: /?pedir=... deja el pedido escrito; solo se envía si el alumno lo confirma.
+     Un enlace ajeno no puede hablar en nombre del alumno. Al enviarlo, abre una conversación nueva. */
   const pedidoHecho = useRef(false);
+  const nuevaPorPedido = useRef(false);
+  const [borrador, setBorrador] = useState<{ texto: string; id: number } | null>(null);
   useEffect(() => {
     if (!loaded || pedidoHecho.current) return;
     const url = new URL(window.location.href);
@@ -432,9 +443,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     pedidoHecho.current = true;
     url.searchParams.delete("pedir");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    send(pedido, true);
-    // send cambia en cada render; esto corre una sola vez al cargar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    nuevaPorPedido.current = true;
+    setBorrador({ texto: pedido, id: Date.now() });
   }, [loaded]);
 
   /* «Paso a paso» desde Tu repaso: /?practicar=<tema> abre la práctica guiada. */
@@ -614,6 +624,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   const cambiarConversacion = (id: string | null) => {
     contextoEnvioRef.current += 1;
+    nuevaPorPedido.current = false;
     stop();
     const cierre = alCambiarConversacion({ quiz, practica });
     if (cierre.guardarIntento) guardarQuiz.current?.();
@@ -673,10 +684,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               title={dark ? "Modo claro" : "Modo oscuro"}>
               {dark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
             </button>
-            {/* Salir ya no borra las conversaciones: al volver a entrar siguen ahí. */}
-            <form action="/auth/salir" method="post" onSubmit={() => stop()}>
+            {/* Salir borra la copia del navegador; al volver a entrar, el historial se recupera del servidor. */}
+            <FormSalir alSalir={stop}>
               <button type="submit" className="pluma-exit">Salir</button>
-            </form>
+            </FormSalir>
           </div>
         </div>
       </header>
@@ -765,6 +776,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
               visible
               preparando={preparandoAdjunto}
               focoAdjuntar={focoAdjuntar}
+              borrador={borrador}
             />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
