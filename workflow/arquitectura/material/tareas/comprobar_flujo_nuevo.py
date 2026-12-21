@@ -127,8 +127,18 @@ class FlujoNuevo(unittest.TestCase):
                             "tema": "gerundio", "pasajes": []}}
         fin, d = self.correr(Doble(f), mensajes, prueba)
         self.assertEqual(fin["politica"], "felicitar")
-        self.assertTrue(fin["texto"].startswith("¡Correcto! Es un gerundio de posterioridad"))
-        self.assertIn("¿Quieres otro ejercicio de gerundio", fin["texto"])
+        apertura, resto = fin["texto"].split(" ", 1)[0], fin["texto"]
+        self.assertIn(apertura, ("¡Correcto!", "¡Muy", "¡Exacto!"))
+        self.assertIn("Es un gerundio de posterioridad", resto)
+        self.assertIn("¿Quieres otro ejercicio de gerundio, uno un poco más difícil o prefieres ver otro tema?", resto)
+        # El alumno ya había intentado antes: se reconoce el esfuerzo.
+        f2 = ficha("intento", sigue=True, tema="gerundio", respuesta="correcta", motivo="Es de posterioridad.")
+        intento = {"quiere": "intento", "sigue_tema": True, "logro": False}
+        mensajes2 = self.hilo(self.EJ, "¿Qué ocurre primero?", "y muriendo", "Piensa en el orden.", "y murió")
+        prueba2 = {"flujo": {"intenciones": {entender.huella(self.EJ): {"quiere": "ejercicio", "sigue_tema": False},
+                                             entender.huella("y muriendo"): intento}, "tema": "gerundio", "pasajes": []}}
+        fin2, _ = self.correr(Doble(f2), mensajes2, prueba2)
+        self.assertTrue(fin2["texto"].startswith("¡Lo lograste! Es de posterioridad. " + flujo.ESFUERZO), fin2["texto"])
         self.assertEqual((d.llamadas_llm, d.consultas), (1, []))
         # La tarea queda cerrada: no se vuelve a ofrecer como abierta.
         self.assertIn(entender.huella(self.EJ), fin["prueba"]["flujo"]["cerradas"])
@@ -194,6 +204,8 @@ class FlujoNuevo(unittest.TestCase):
         self.assertEqual(fin["politica"], "felicitar")
         self.assertIn("Ya no quedan errores", fin["texto"])
         self.assertIn("Corregiste «las diferencias entre ambas son grandes»", fin["texto"])
+        self.assertIn("Trabajaste la tilde en los hiatos y la concordancia.", fin["texto"])
+        self.assertIn("practicar estas reglas con un ejercicio", fin["texto"])
         self.assertNotIn("entrada_estudiante", fin["texto"])
         self.assertEqual(d.llamadas_llm, 1)
 
@@ -241,14 +253,18 @@ class FlujoNuevo(unittest.TestCase):
         fin, _ = self.correr(Doble(f), mensajes, self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
         self.assertEqual(fin["politica"], "felicitar")
         self.assertTrue(fin["texto"].endswith(f"Fuente: material del curso (p. {pagina})."), fin["texto"])
+        self.assertIn(f"Si quieres repasar la regla, está en la p. {pagina} del manual.", fin["texto"])
         sin_eco = flujo.felicitar_ejercicio({"motivo": "Es correcto: «Los niños» realiza la acción."}, None)
-        self.assertTrue(sin_eco.startswith("¡Correcto! «Los niños» realiza la acción."), sin_eco)
+        self.assertNotRegex(sin_eco, r"(?i)correcto!? es correcto")
+        self.assertIn("«Los niños» realiza la acción.", sin_eco)
+        # Sin página conocida no se inventa dónde repasar.
+        self.assertNotIn("repasar", sin_eco)
         self.assertNotIn("(p. 5)", fin["texto"])
 
     def test_la_pista_sin_cita_nombra_la_teoria(self):
         fin, _ = self.correr(Doble(ficha("ejercicio"), pluma="¿Qué palabra realiza la acción?"), self.usuario("¿cuál es el sujeto de: Ana canta?"))
         self.assertEqual(fin["politica"], "pista")
-        self.assertRegex(fin["texto"], r"Fuente: material del curso \(p\. \d+\)\.$")
+        self.assertRegex(fin["texto"], r"Puedes apoyarte en la teoría de la p\. (\d+) del manual\.\n\nFuente: material del curso \(p\. \1\)\.$")
 
     def test_los_intentos_cuentan_desde_el_ultimo_logro(self):
         ej = "Analiza el objeto directo de: La lluvia destruyó el sembrío."

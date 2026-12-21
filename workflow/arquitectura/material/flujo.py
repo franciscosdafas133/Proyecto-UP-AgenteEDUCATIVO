@@ -65,7 +65,9 @@ AVISO_PASAJES = (
 # En una pista el alumno tiene que llegar solo a la corrección (antes, en main, solo si una lista de palabras lo detectaba).
 AVISO_PISTA = (
     "Es una pista: no escribas la palabra ni la oración ya corregida, ni pongas las tildes o las comas que faltan, "
-    "ni des la respuesta del ejercicio. Guía con una sola pregunta."
+    "ni des la respuesta del ejercicio. Guía con una sola pregunta. "
+    "Termina con esta frase, solo con el marcador y sin escribir el número de página: "
+    "«Puedes repasar la regla en el manual [P#].»"
 )
 
 
@@ -255,20 +257,63 @@ def pagina_de_seccion(ficha: dict) -> list[dict]:
     return [_pasaje(src, 1.0)] if src else []
 
 
-def felicitar_ejercicio(ficha: dict, tema: str | None) -> str:
+# T63: la felicitación refuerza lo aprendido, muestra dónde repasar y ofrece el siguiente paso.
+APERTURAS = ("¡Correcto!", "¡Muy bien!", "¡Exacto!")
+ESFUERZO = "Volver a pensarlo hasta encontrarlo es justo como se aprende."
+NOMBRE_REGLA = {"hiato": "la tilde en los hiatos", "aguda": "la tilde en las agudas", "llana": "la tilde en las graves",
+                "esdrújula": "la tilde en las esdrújulas", "diacrítica": "la tilde diacrítica",
+                "puntuacion": "la puntuación", "concordancia": "la concordancia"}
+
+
+def _apertura(mensaje: str, con_esfuerzo: bool) -> str:
+    """Varía entre mensajes (por la huella, sin azar: la misma respuesta da la misma frase)."""
+    if con_esfuerzo:
+        return "¡Lo lograste!"
+    return APERTURAS[int(entender.huella(mensaje), 16) % len(APERTURAS)]
+
+
+def _donde_repasar(paginas: list[dict]) -> str:
+    """«está en la p. 98» o «están en las págs. 13, 12 y 120»."""
+    numeros = [str(p["page"]) for p in paginas]
+    if len(numeros) == 1:
+        return f"está en la p. {numeros[0]}"
+    return f"están en las págs. {_lista(numeros)}"
+
+
+def _lista(nombres: list[str]) -> str:
+    return " y ".join([", ".join(nombres[:-1]), nombres[-1]]) if len(nombres) > 1 else (nombres[0] if nombres else "")
+
+
+def felicitar_ejercicio(ficha: dict, tema: str | None, mensaje: str = "", intentos_previos: int = 0,
+                        paginas: list[dict] | None = None) -> str:
     # «¡Correcto! Es correcto: …» repetía: se quita el «correcto» con que suele empezar el motivo.
     motivo = re.sub(r"^(?:es\s+)?(?:correcto|correcta|bien|exacto)\s*[:.,!]?\s*", "", _motivo(ficha), flags=re.I)
     motivo = motivo[:1].upper() + motivo[1:]
-    seguir = (f"¿Quieres otro ejercicio de {tema} o prefieres ver otra cosa?" if tema
-              else "¿Quieres seguir practicando este tema o prefieres ver otra cosa?")
-    return " ".join(p for p in ("¡Correcto!", motivo, seguir) if p)
+    partes = [_apertura(mensaje, intentos_previos > 0), motivo]
+    if intentos_previos > 0:
+        partes.append(ESFUERZO)
+    if paginas:
+        partes.append(f"Si quieres repasar la regla, {_donde_repasar(paginas[:1])} del manual.")
+    partes.append(f"¿Quieres otro ejercicio de {tema or 'este tema'}, uno un poco más difícil o prefieres ver otro tema?")
+    return " ".join(p for p in partes if p)
 
 
-def felicitar_texto(corregidos: list[dict]) -> str:
+def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None, paginas: list[dict] | None = None) -> str:
     # Va al alumno: entre comillas y sin las etiquetas <entrada_estudiante> que usa el modelo (saneo.citar).
     hechas = ", ".join(f"«{saneo.recortar(saneo.neutralizar(e['correccion']).strip(), 80)}»" for e in corregidos[:3])
-    return (f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en tu texto. "
-            "¿Quieres revisar otro texto o practicar algún tema?")
+    # Las reglas que se trabajaron en el texto, sin repetir: la tilde por su clase, lo demás por su tipo.
+    nombres = (NOMBRE_REGLA.get(e.get("clase") if e.get("tipo") == "tilde" else e.get("tipo")) for e in (trabajados or corregidos))
+    reglas = list(dict.fromkeys(n for n in nombres if n))
+    partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en tu texto."]
+    if reglas:
+        partes.append(f"Trabajaste {_lista(reglas)}.")
+    varias = len(reglas) > 1
+    if paginas:
+        partes.append(f"Si quieres {'repasarlas' if varias else 'repasarla'}, {_donde_repasar(paginas)} del manual.")
+    practica = (f"practicar {'estas reglas' if varias else 'esta regla'} con un ejercicio" if reglas
+                else "practicar con un ejercicio")
+    partes.append(f"¿Quieres revisar otro texto, {practica} o ver otro tema?")
+    return " ".join(partes)
 
 
 def nota_de_tarea(ficha: dict, corregidos: list[dict]) -> str:
@@ -579,16 +624,20 @@ def fluir(data: dict):
     logro = acierta or bool(corregidos)
     if tipo_tarea == "texto" and corregidos and not [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente"]:
         # Texto terminado: se felicita sin buscar ni llamar a PLUMA.
-        yield from _directo(felicitar_texto(corregidos), "felicitar", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=True), paginas_de_errores(corregidos, None))
+        trabajados = errores_del_texto(previo)
+        paginas = paginas_de_errores(trabajados, None)
+        yield from _directo(felicitar_texto(corregidos, trabajados, paginas), "felicitar", data, messages, inicio,
+                            _para_guardar(sesion, ficha, mensaje, [], logro=True), paginas)
         return
     if acierta and tipo_tarea != "texto":
         # Ejercicio resuelto: «¡Correcto!», la razón y la invitación a seguir. 1 sola llamada (ENTENDER).
         if abre:
             sesion["cerradas"] = [*sesion.get("cerradas", []), abre][-MAX_CERRADAS:]
         tema = ficha.get("tema") or sesion.get("tema")
-        yield from _directo(felicitar_ejercicio(ficha, tema), "felicitar", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=True), pagina_de_seccion(ficha))
+        paginas = pagina_de_seccion(ficha)
+        previos_intentos = intentos_seguidos(messages, sesion, {"quiere": "intento"}, logro=True)
+        yield from _directo(felicitar_ejercicio(ficha, tema, mensaje, previos_intentos, paginas), "felicitar", data,
+                            messages, inicio, _para_guardar(sesion, ficha, mensaje, [], logro=True), paginas)
         return
     tarea_revision = RP.iniciar_revision(messages, previo)
 

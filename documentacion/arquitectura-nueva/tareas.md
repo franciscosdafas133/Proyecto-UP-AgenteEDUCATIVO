@@ -74,3 +74,12 @@ Hallazgos de T62 que no son del código o quedan pendientes:
 - RAE: no se pudo probar en local (falta `RAE_API_KEY`; en Render está configurada).
 - Simulacro del parcial: sigue sacando «Análisis de sujeto y predicado», «Proposiciones» y «Conjunciones» (`temarios_quiz.json`). Hace falta el cronograma de la profesora para saber qué temas entran.
 
+## Felicitación y fuentes con criterio pedagógico (21/12/2026)
+
+Idea: la profesora pidió validar de inmediato y que el alumno no se frustre. El manual es su referencia (las páginas pueden cambiar entre versiones). Cada respuesta tiene que reforzar lo aprendido, mostrar dónde repasar y ofrecer el siguiente paso.
+
+| Id | Tarea | Aceptación | Estado |
+|---|---|---|---|
+| T63 | **Implementación**: (1) La felicitación nombra lo que hizo bien y por qué, reconoce el esfuerzo si necesitó intentos, indica la página para repasar y ofrece tres caminos: otro ejercicio del tema, uno más difícil u otro tema. La apertura varía: «¡Correcto!», «¡Muy bien!», «¡Exacto!». (2) En un texto corregido nombra las reglas trabajadas, sus páginas y ofrece practicar esas reglas. (3) La pista termina orientando al manual («Puedes apoyarte en la teoría de la p. N») cuando no cita página; a PLUMA se le pide citarla con [P#] | Sin «correcto» repetido; ninguna felicitación ni pista sin página si hubo material; la página es la de la sección o de la regla, nunca la de otro tema | Hecho |
+| T64 | **Revisión**: pruebas sin red de cada caso (con intentos y sin ellos, texto, pista sin cita, sin página conocida), la batería de ataques y una prueba real corta (menos de 0,01 USD) para ver las pistas | Todo pasa; las pistas reales citan página | Hecho: 53 pruebas del chat, 85/85 ataques; con el modelo real (0,005 USD) las pistas terminan «Puedes repasar la regla en el manual (p. N)» y las felicitaciones varían y citan la página |
+

@@ -1260,6 +1260,15 @@ def pagina_de_teoria(usados: list[dict]) -> int:
     return next((p["page"] for p in usados if (tipos.get(p["page"]) or {}).get("tipo") == "teoria"), usados[0]["page"])
 
 
+def orientar_al_manual(cuerpo: str, cierre: str, usados: list[dict], crudo: str) -> tuple[str, str]:
+    """T63: una pista sin página termina mostrando dónde repasar la teoría, y esa página es la fuente."""
+    if cierre != "Fuente: ninguna." or not usados or declara_sin_soporte(crudo) or _PAGINA_CITADA.search(cuerpo):
+        return cuerpo, cierre
+    pagina = pagina_de_teoria(usados)
+    return (f"{cuerpo.rstrip()}\n\nPuedes apoyarte en la teoría de la p. {pagina} del manual.",
+            f"Fuente: material del curso (p. {pagina}).")
+
+
 def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente, a partir de lo que devolvió el modelo."""
 
@@ -1280,7 +1289,7 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         anteriores = usuarios[:-1] if usuarios and usuarios[-1] == ultimo else [t for t in usuarios if t != ultimo]
         guia = ocultar_solucion_prematura(cuerpo, ultimo, anteriores)
         if guia != cuerpo:
-            return guia, fuente_por_paginas(guia, usados, cita_rae) or "Fuente: ninguna."
+            return orientar_al_manual(guia, fuente_por_paginas(guia, usados, cita_rae) or "Fuente: ninguna.", usados, crudo)
         cuerpo = guia
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
@@ -1289,9 +1298,9 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         cierre = fuente_de(cuerpo, usados, True)
     if politica != "no_tengo_soporte" and cierre in ("Fuente: ninguna.", "Fuente: RAE."):
         cierre = fuente_por_paginas(cuerpo, usados, cita_rae) or cierre
-    if politica == "pista" and cierre == "Fuente: ninguna." and usados and not declara_sin_soporte(crudo):
-        # Una pista se arma con la teoría del tema aunque PLUMA no la marque: se cita esa página (T61).
-        cierre = f"Fuente: material del curso (p. {pagina_de_teoria(usados)})."
+    if politica == "pista":
+        # Una pista se arma con la teoría del tema aunque PLUMA no la marque: se orienta a esa página (T61, T63).
+        cuerpo, cierre = orientar_al_manual(cuerpo, cierre, usados, crudo)
     ultimo = str(prep.get("ultimo") or "")
     equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
     # «Punto final» contiene «punto», pero no es el nombre del manual.
