@@ -6,7 +6,8 @@ alter table public.datos_prueba
   add column if not exists docente_id uuid references auth.users (id) on delete cascade;
 create index if not exists datos_prueba_docente on public.datos_prueba (docente_id);
 
-drop function if exists public.vaciar_datos_prueba();
+-- La versión sin argumentos se queda: el código ya publicado la llama hasta que se despliegue este cambio.
+-- Se borra en una migración posterior, cuando producción use vaciar_datos_prueba(uuid).
 
 create or replace function public.vaciar_datos_prueba(p_docente uuid)
 returns void

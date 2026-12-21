@@ -15,7 +15,7 @@ $$;
 select pg_temp.comprobar(not has_function_privilege('anon', 'public.vaciar_datos_prueba(uuid)', 'execute'), 'anon no vacía');
 select pg_temp.comprobar(not has_function_privilege('authenticated', 'public.vaciar_datos_prueba(uuid)', 'execute'), 'el usuario no vacía');
 select pg_temp.comprobar(has_function_privilege('service_role', 'public.vaciar_datos_prueba(uuid)', 'execute'), 'el servidor vacía');
-select pg_temp.comprobar(not exists (select 1 from pg_proc where proname = 'vaciar_datos_prueba' and pronargs = 0), 'ya no existe la versión que borraba todo');
+select pg_temp.comprobar(not has_function_privilege('authenticated', 'public.vaciar_datos_prueba()', 'execute'), 'la versión vieja sigue solo para el servidor');
 
 -- Dos docentes con datos de prueba, más una fila vieja sin docente.
 insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
