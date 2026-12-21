@@ -85,3 +85,16 @@ describe("anonimizarEstado", () => {
     expect(guardado.ideas[0].idea).toBe('El objeto indirecto es "a María".');
   });
 });
+
+describe("anonimizar con textos raros (T56)", () => {
+  it("no tarda más de lo normal y sigue tapando correos", () => {
+    for (const c of [".", "-", "a.", "0", "_", "+", "%", "a-"]) {
+      const texto = c.repeat(Math.floor(12_000 / c.length)) + " escríbeme a ana.perez@up.edu.pe";
+      const inicio = performance.now();
+      const salida = anonimizar(texto);
+      expect(performance.now() - inicio).toBeLessThan(150);
+      expect(salida).not.toContain("ana.perez@up.edu.pe");
+    }
+  });
+});
+

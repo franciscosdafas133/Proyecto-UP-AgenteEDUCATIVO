@@ -253,7 +253,7 @@ function paginasDe(valor: unknown): number[] {
 // Devuelve null si la respuesta no trae esa línea (p. ej., una práctica).
 export function paginasCitadas(texto: string | null): number[] | null {
   if (!texto) return null;
-  const lineas = texto.match(/^\s*Fuente:.*$/gim);
+  const lineas = texto.match(/^[ \t]*Fuente:.*$/gim);
   if (!lineas) return null;
   return [...lineas[lineas.length - 1].matchAll(/p\.\s*(\d+)/g)].map((m) => Number(m[1]));
 }

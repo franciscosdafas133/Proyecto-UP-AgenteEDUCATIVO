@@ -156,7 +156,8 @@ export type OpcionesAnonimizar = { terceros?: boolean };
 
 export function anonimizar(texto: string, { terceros = true }: OpcionesAnonimizar = {}): string {
   let salida = texto;
-  salida = salida.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[correo]");
+  // T56: el (?<!…) empieza a buscar solo al inicio de cada racha; sin él, 12 000 «.» tardaban 0,3 s.
+  salida = salida.replace(/(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[correo]");
   salida = salida.replace(CORREO_OCULTO, (todo, usuario: string) => {
     // «escribe a ana arroba…»: la palabra suelta de delante no es parte del correo.
     const [primera, ...resto] = usuario.split(/\s+/);
