@@ -32,9 +32,13 @@ RUN python3 -m venv /opt/venv \
  && rm /tmp/requirements-servidor.txt
 
 FROM node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS runtime-base
+# La imagen final solo corre «node server.js»: sin npm, npx ni corepack. El npm de la imagen base
+# trae cross-spawn 7.0.6 (CVE-2026-137199), que Trivy marca como crítico.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=python-deps /opt/venv /opt/venv
 # El chat lanza "python3": con el venv primero en PATH (y PLUMA_PYTHON explícito) usa el venv.
 ENV PATH=/opt/venv/bin:$PATH \
