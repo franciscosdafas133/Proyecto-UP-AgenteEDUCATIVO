@@ -141,6 +141,51 @@ Pruebas sin red: `comprobar_flujo_nuevo.py` (8 nuevas), batería de ataques 85/8
 
 **Pendiente:** el cierre dice «Fuente: ninguna» en algunos turnos aunque cite páginas.
 
+## Capa de razonamiento (propuesta del 22/12/2026, por aprobar)
+
+Pedido de Francisco: un flujo robusto que responda bien a cualquier respuesta o falla del alumno, sin atajos. Hoy el código decide en muchos lugares por separado y algunos terminan el turno antes de tiempo. Ningún paso ve todo junto.
+
+**Cómo responde hoy a las respuestas y fallas** (guiones de la docente, 22/12, modelo real):
+
+| Situación del alumno | Hoy | Lo esperado |
+|---|---|---|
+| Acierta todo | Frase fija de felicitación, sin revisar su respuesta | Felicita, dice por qué y ofrece seguir |
+| Acierta, pero le falta una tilde (E10) | Felicita y no dice nada de la tilde | Felicita y señala la tilde con su regla, sin dar la grafía corregida |
+| Pide resolver un caso dado («¿cómo debe corregirse…?») | A veces lo resuelve entero en el primer turno | Lo guía (es «hacer», no «saber») |
+| Pregunta el porqué de algo ya escrito bien («¿por qué lleva tilde «árbol»?») | Lo explica | Igual: explica conectando la idea con la regla (decisión de Francisco, 22/12). Solo se guía cuando pide la respuesta directa sin esforzarse |
+| Pista sobre una palabra sin tilde («arbol») | Una vez la escribió corregida («Árbol») | El código la deja como la escribió el alumno, en el stream y al cierre (`revision.tapar_tildes`); no toca diacríticas ni otras palabras |
+| Acierta una parte | Reconoce lo logrado y pide lo que falta | Igual |
+| Se equivoca | Pista | Igual |
+| Pide ayuda varias veces («no capto», «sigo sin verlo», «ni idea») | La misma pregunta tres veces | Cada ayuda, más concreta que la anterior y sin repetirse |
+| Pide la solución antes de 2 intentos | Pista | Igual (REQ-12) |
+| Escribe basura | No cuenta como intento | Igual |
+| Texto: error que el código no comprueba («mas difícil») | El código lo cambia por un caso general y PLUMA adivina mal la función | Se conserva lo que dijo el revisor («adverbio de cantidad»), marcado como no comprobado |
+| Texto: un tema sin errores | Lo repite en cada turno | Lo dice una vez |
+
+**Diseño (decidido por Francisco el 22/12: el razonamiento va dentro de ENTENDER; flujo simple y pocas llamadas):**
+
+```
+1. SEÑALES (código, sin LLM): la tarea abierta, cuántos intentos y ayudas lleva el alumno en ella,
+   las preguntas que EDÜKA ya hizo y los avisos ya dados (memoria de la sesión).
+2. ENTENDER + RAZONAR (llamada 1, la de siempre). Con el mensaje y esas señales devuelve la ficha
+   de hoy y además el plan:
+     logrado · falta · tildes de su respuesta (palabra → corregida) · acción (felicitar, guiar,
+     explicar la solución, pedir el tema, aclarar) · nivel de ayuda (1 pregunta orientadora,
+     2 la idea con otro ejemplo, 3 dos opciones o completar la frase) · idea de la siguiente pregunta.
+3. COMPROBAR (código). Las tildes pasan por la regla (acentuacion.py); las que no se comprueban no
+   se señalan. La solución solo tras 2 intentos; el nivel no salta escalones; la siguiente pregunta no
+   repite una anterior. Si la llamada falla o tarda, decide la tabla de hoy.
+4. BUSCAR (embeddings), como hoy, si hace falta material.
+5. RESPONDER. PLUMA (llamada 2) escribe desde el plan. Si el plan es felicitar y no falta nada, el
+   código arma la felicitación con el plan, sin PLUMA.
+```
+
+**Llamadas:** 2 por mensaje (1 si solo felicita). La revisión de tildes de una respuesta corta deja de ser una llamada aparte: la hace ENTENDER y la comprueba el código. La revisión de un texto (por tema) sigue siendo su propia llamada.
+
+**Regla del código:** el código reemplaza solo lo que puede comprobar (la clase de una tilde, los intentos, las páginas). Lo que no puede comprobar queda como lo dijo el modelo, marcado.
+
+**Costo:** ENTENDER escribe un poco más (el plan): uno o dos segundos más. Se mide en T71.
+
 ## Decisiones tomadas con datos
 
 | Decisión | Por qué |

@@ -131,9 +131,8 @@ def acierta_con_la_pista_2(a: Alumno):
 def acierta_con_la_pista_3(a: Alumno):
     a.hace("ayuda")
     a.hace("ayuda")
-    a.hace("ayuda")
-    a.espera(a.vista["nivel"] == 2, "sin un intento, la pista 3 no se abre")
-    a.hace("responder", "no estoy seguro, algo del sustantivo")
+    a.espera(a.vista["nivel"] == 2, "dos ayudas: la pista 2")
+    # «Pedir ayuda» siempre abre el escalón siguiente, también el 3 (decisión del responsable, 14/12; socratico._subir).
     a.hace("ayuda")
     a.espera(a.vista["nivel"] == 3 and ayuda(a)["tipo"] == "hueco", "pista 3: completar la frase")
     a.espera("viejos" not in ayuda(a)["texto"] and "___" in ayuda(a)["texto"], "la pista 3 no trae «viejos»")

@@ -2,7 +2,7 @@
 """Vectores atados a su texto, modelo y dimensión (ING-03), sin red.
 
 La reanudación de calcular_embeddings.py recalcula un vector si cambió el texto del pasaje, el modelo o la
-dimensión; el índice local (194 pasajes, 768 dimensiones) carga y pasa la validación de indice_meta.py.
+dimensión; el índice local (194 pasajes, config.DIMENSIONES) carga y pasa la validación de indice_meta.py.
 """
 
 import json
@@ -93,7 +93,7 @@ def probar_indice_actual() -> None:
         base = rp.indice()
     finally:
         rp._indice = previo
-    assert len(base["passage_ids"]) == 194 and base["pmatrix"].shape == (194, 768), base["pmatrix"].shape
+    assert len(base["passage_ids"]) == 194 and base["pmatrix"].shape == (194, DIM), base["pmatrix"].shape
 
 
 def main() -> None:

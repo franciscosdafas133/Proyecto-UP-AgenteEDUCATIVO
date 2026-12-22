@@ -89,6 +89,23 @@ DETECTAR = _objeto({
 })
 
 
+def detectar_tema(temas) -> dict:
+    """revision.detectar (TASK-64): todos los errores del texto, cada uno con su tema del manual."""
+    return _objeto({
+        "errores": {
+            "type": "array", "maxItems": 30,
+            "items": _objeto({
+                "tema": {"type": "string", "enum": sorted(temas)},
+                "caso": _texto(120),
+                "tipo": {"type": "string", "enum": ["tilde", "puntuacion", "concordancia", "otro"]},
+                "fragmento": _texto(300),
+                "correccion": _texto(300),
+                "regla": _texto(400),
+            }),
+        },
+    })
+
+
 def foto_temas(temas) -> dict:
     """foto.revisar: hasta tres ids de tema del curso."""
     return _objeto({"temas": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(temas)}}})
@@ -120,9 +137,11 @@ def comprension(intenciones) -> dict:
     })
 
 
-def ficha(quiere, secciones) -> dict:
+def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
     """entender.entender: la ficha del flujo nuevo."""
     return _objeto({
+        # Razonamiento (capa de razonamiento dentro de ENTENDER): va primero, el modelo lo escribe antes de decidir.
+        "analisis": _texto(600),
         "quiere": {"type": "string", "enum": list(quiere)},
         "sigue_tema": {"type": "boolean"},
         "tema": {"type": ["string", "null"], "maxLength": 300},
@@ -131,7 +150,12 @@ def ficha(quiere, secciones) -> dict:
         "palabra": {"type": ["string", "null"], "maxLength": 60},
         "respuesta": {"type": ["string", "null"], "enum": ["correcta", "parcial", "incorrecta", None]},
         "motivo": {"type": ["string", "null"], "maxLength": 300},
-        "corrige": {"type": "array", "maxItems": 12, "items": {"type": "integer"}},
+        "corrige": {"type": "array", "maxItems": 20, "items": {"type": "integer"}},
+        "revisar_temas": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(temas_revision)}},
+        "revisar_dice": {"type": ["string", "null"], "maxLength": 120},
+        "falta": {"type": ["string", "null"], "maxLength": 300},
+        "tildes": {"type": "array", "maxItems": 6,
+                   "items": _objeto({"palabra": _texto(40), "correcta": _texto(40)})},
     })
 
 

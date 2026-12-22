@@ -8,6 +8,7 @@ El índice es el real (text-embedding-3-large). La clave es falsa y la URL es lo
 """
 
 import json
+import re
 import os
 import subprocess
 import sys
@@ -24,8 +25,12 @@ PEDIDOS: list[dict] = []
 
 
 def ficha(mensaje: str) -> dict:
-    base = {"sigue_tema": False, "tema": None, "seccion": None, "consultas": [], "palabra": None}
-    if mensaje.strip() == "hola":
+    # La ficha completa: el esquema es estricto y una ficha con campos de menos cae a la mínima.
+    base = {"analisis": "", "sigue_tema": False, "tema": None, "seccion": None, "consultas": [], "palabra": None,
+            "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None,
+            "falta": None, "tildes": []}
+    # El mensaje del alumno llega entre <entrada_estudiante> (T11): se compara sin las etiquetas.
+    if re.sub(r"</?entrada_estudiante>", "", mensaje).strip() == "hola":
         return {**base, "quiere": "social"}
     return {**base, "quiere": "explicar", "tema": "oración simple", "consultas": ["definición de oración simple"]}
 

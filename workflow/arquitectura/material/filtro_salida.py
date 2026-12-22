@@ -183,8 +183,11 @@ class Guardia:
     al final. Si detecta una fuga, bloqueado queda en el tipo y no se muestra nada más.
     """
 
-    def __init__(self, retener: int = RETENER):
+    def __init__(self, retener: int = RETENER, transformar=None):
         self.retener = retener
+        # Cambio fijo sobre el texto ya armado (p. ej. revision.tapar_tildes en una pista): las palabras completas
+        # quedan atrás de lo retenido, así que lo ya mostrado no cambia.
+        self.transformar = transformar
         self.crudo = ""
         self.texto = ""  # el crudo sin etiquetas <entrada_estudiante>; una etiqueta a medias queda en lo retenido
         self.enviado = ""
@@ -209,6 +212,8 @@ class Guardia:
             return ""
         self.crudo += trozo
         self.texto = quitar_etiquetas(self.crudo)
+        if self.transformar:
+            self.texto = self.transformar(self.texto)
         if not self.texto.startswith(self.enviado):
             # Solo si una etiqueta fuera más larga que lo retenido; se espera al final para no mostrar de más.
             return ""

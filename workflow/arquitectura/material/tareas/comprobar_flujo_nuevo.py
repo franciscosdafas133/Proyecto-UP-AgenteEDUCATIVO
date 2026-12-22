@@ -52,7 +52,7 @@ class Doble:
 def ficha(quiere="explicar", sigue=False, consultas=("definición de oración simple",), palabra=None,
           tema="oración simple", seccion=None, respuesta=None, motivo=None, corrige=()):
     return {"quiere": quiere, "sigue_tema": sigue, "tema": tema, "seccion": seccion, "consultas": list(consultas),
-            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige)}
+            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige), "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "tildes": []}
 
 
 class FlujoNuevo(unittest.TestCase):
@@ -74,7 +74,7 @@ class FlujoNuevo(unittest.TestCase):
         RP.pedir, RP.pedir_flujo, RP.recuperar = doble.pedir, doble.pedir_flujo, doble.recuperar
         RP.consulta_rae = lambda palabra: doble.rae.append(palabra) or f"{palabra}: definición de la RAE"
 
-        def iniciar(messages, previo, adjunto=None):
+        def iniciar(messages, previo, adjunto=None, **_):
             doble.revision += 1
             doble.intencion_main = comprension.quiere(RP.mensajes_usuario(messages)[-1])
             return None

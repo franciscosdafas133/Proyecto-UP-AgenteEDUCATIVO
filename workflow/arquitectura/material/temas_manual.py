@@ -86,6 +86,30 @@ def secciones() -> dict[str, dict]:
     return {s["id"]: {**s, "tema": t["tema"]} for t in _temas() for s in t["secciones"]}
 
 
+# TASK-64: temas en los que se pueden buscar errores de un texto. Las lecturas y el repaso no son reglas.
+NO_REVISABLES = ("textos", "repaso")
+# La estructura del párrafo no es un error de un fragmento: la revisa la rúbrica (revision_manual.py).
+SIN_FRAGMENTO = ("estructura",)
+
+
+def tema(id_tema: str) -> dict | None:
+    """id del tema → {id, tema (nombre), paginas [desde, hasta], tipos, ...}."""
+    return next((t for t in _temas() if t["id"] == id_tema), None)
+
+
+def temas_revisables() -> list[str]:
+    return [t["id"] for t in _temas() if t["id"] not in NO_REVISABLES]
+
+
+def temas_detectables() -> list[str]:
+    """Los temas a los que se asigna un error de un fragmento del texto."""
+    return [t for t in temas_revisables() if t not in SIN_FRAGMENTO]
+
+
+def texto_temas_revision(ids=None) -> str:
+    return "; ".join(f"{t['id']} = {t['tema']}" for t in _temas() if t["id"] in (ids or temas_revisables()))
+
+
 @lru_cache(maxsize=1)
 def texto_para_modelo() -> str:
     """El índice como lo lee la llamada 1. Es fijo: va al principio del pedido y el proveedor lo cachea."""

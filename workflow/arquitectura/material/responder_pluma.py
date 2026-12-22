@@ -1068,8 +1068,12 @@ def entender_y_buscar(data: dict, messages: list[dict], adjunto: dict | None = N
     return tarea, pasajes
 
 
-def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None) -> dict | None:
-    """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo."""
+def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, por_tema: bool = False,
+                     temas=None) -> dict | None:
+    """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo.
+
+    por_tema (TASK-64, flujo nuevo): el texto se revisa en todos los temas y el alumno elige cuáles trabajar.
+    """
     usuarios = mensajes_usuario(messages)
     if not usuarios:
         return None
@@ -1081,10 +1085,22 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None) 
             return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
         return None
     texto = revision.texto_en_revision(usuarios)
+    if texto is not None and por_tema:
+        # TASK-64: solo los temas que eligió el alumno; sin temas no se llama al modelo.
+        if not revision.temas_a_detectar(temas) or (isinstance(previo, dict) and previo.get("huella") == revision.huella(texto)
+                                                   and not [t for t in revision.temas_a_detectar(temas)
+                                                            if t not in previo.get("detectados", [])]):
+            return {"tipo": "texto", "listo": revision.revisar_hilo(usuarios, previo, None, por_tema=True, temas=temas)}
+        return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, previo,
+                                                           generar_revision, por_tema=True, temas=temas)}
     if texto is not None:
         if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
             return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
-        return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None, generar_revision)}
+        return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None,
+                                                           generar_revision, por_tema=por_tema)}
+    if por_tema:
+        # Flujo nuevo: las tildes de una respuesta corta las ve ENTENDER y las comprueba el código (sin llamada aparte).
+        return None
     ultimo = usuarios[-1]
     previa = next((str(m.get("content") or "") for m in reversed(messages[:-1]) if m.get("role") != "user"), "")
     if (
@@ -1225,6 +1241,8 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
 
     cuerpo, cierre = _cerrar(prep, crudo)
     cuerpo = filtro_salida.quitar_etiquetas(cuerpo)
+    if prep.get("tapar"):
+        cuerpo = prep["tapar"](cuerpo)
     # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
     # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
     tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
@@ -1567,7 +1585,7 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     else:
         crudo = ""
         # T12/T13: el texto acumulado se revisa en cada trozo y los últimos caracteres esperan al siguiente.
-        guardia = filtro_salida.Guardia()
+        guardia = filtro_salida.Guardia(transformar=prep.get("tapar"))
         trozos = hablar_flujo(prep, 0.3)
         # T22: tope de la respuesta en stream (PLUMA_PLAZO_TURNO), contado desde que empieza; los pasos de antes
         # (ficha, revisión, RAE, embeddings) tienen su propio plazo. Se mira con cada trozo; el silencio entre
