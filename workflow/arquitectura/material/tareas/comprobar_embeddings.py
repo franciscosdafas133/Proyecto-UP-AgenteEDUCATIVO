@@ -45,4 +45,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import indice_actual
+    indice_actual.saltar_sin_grafo("comprobar_embeddings")
     main()

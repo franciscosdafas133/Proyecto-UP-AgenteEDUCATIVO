@@ -12,6 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import config as _config_flujo  # noqa: E402
+_config_flujo.FLUJO = "main"  # Prueba el camino de main; el flujo nuevo está en comprobar_flujo_nuevo.py.
+
 import responder_pluma as rp
 from correr_ppr import unit
 from evaluar import CACHE_VEC, leer_json, texto_embed
@@ -80,15 +83,16 @@ def prueba_e11_un_embedding_por_texto() -> None:
     """E11: dentro de una petición, el mismo texto se busca una sola vez. Dos turnos nuevos = 2 llamadas."""
     llamadas: list[list[str]] = []
     rng = np.random.default_rng(0)
-    guardados = {n: getattr(rp, n) for n in ("embed_query", "token", "pedir_flujo", "hablar", "generar")}
+    guardados = {n: getattr(rp, n) for n in ("embeber", "token", "pedir_flujo", "hablar", "generar")}
 
-    def embed_falso(access, textos):
+    def embeber_falso(textos):
+        # Desde el 18/12 los vectores de pregunta salen de rp.embeber (OpenAI o Google), no de embed_query.
         llamadas.append(list(textos))
-        return access, [list(rng.standard_normal(768)) for _ in textos]
+        return [list(rng.standard_normal(rp.config.DIMENSIONES)) for _ in textos]
 
     texto = "Un adverbio modifica al verbo, al adjetivo o a otro adverbio, según el material del curso. [P1]"
     try:
-        rp.embed_query = embed_falso
+        rp.embeber = embeber_falso
         rp.token = lambda: "x"
         rp.pedir_flujo = lambda body: iter([{"text": texto}, {"fin": "STOP"}])
         rp.hablar = lambda *a, **k: texto
@@ -198,6 +202,11 @@ def main(_rae) -> None:
     filas = [json.loads(ln) for ln in PREG.read_text(encoding="utf-8").splitlines() if ln.strip()]
     varios = [f for f in filas if f.get("tipo") == "varios_turnos"]
     assert len(varios) >= 5
+    if len(next(iter(cache.values()), [])) != base["pmatrix"].shape[1]:
+        # Los vectores de pregunta guardados son del índice de Gemini: con el de OpenAI no se comparan (indice_actual.py).
+        print(f"hilo: SALTA la parte de anclas — vectores guardados de otra dimensión · {len(SEGUIMIENTOS)} seg · "
+              f"{len(CAMBIOS_TEMA)} tema")
+        return
     for fila in varios:
         got = pasajes_hilo_cache(fila["mensajes"], base, cache)
         ids = {p["passage_id"] for p in got}

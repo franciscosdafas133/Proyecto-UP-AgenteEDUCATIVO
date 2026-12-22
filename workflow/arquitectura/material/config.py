@@ -54,7 +54,9 @@ FLUJO = os.environ.get("PLUMA_FLUJO", "nuevo").strip().lower()
 # Páginas que la búsqueda le entrega a PLUMA; PLUMA lee y elige.
 K_PASAJES = int(os.environ.get("PLUMA_K_PASAJES", "8"))
 # Plazo de la llamada 1 (entender). Si se pasa, sigue con la ficha mínima.
-PLAZO_FICHA_S = float(os.environ.get("PLUMA_PLAZO_FICHA", "4"))
+# ENTENDER razona (T68): sin su ficha se pierde el turno entero. Medido 22/12: 2,1–2,8 s solo; dentro del flujo
+# a veces pasaba de 4 s y caía la ficha mínima (S3 y S8 de medir_razonar.py). Antes 4.
+PLAZO_FICHA_S = float(os.environ.get("PLUMA_PLAZO_FICHA", "8"))
 # Piso de parecido: lo calibra calibrar_piso.py y viaja en extraido/embeddings-meta.json (clave «piso»).
 # Esta variable solo lo reemplaza a mano.
 PISO = os.environ.get("PLUMA_PISO", "").strip()
@@ -69,7 +71,7 @@ _TOPES_BASE = {
     "foto": 3584,      # transcripción: hasta 10 000 unidades de texto; antes 8192
     "corto": 256,      # clasificar / analogía de la práctica socrática; antes 512
     "ficha": 256,      # ficha de main (comprension)
-    "entender": 500,   # ficha del flujo nuevo
+    "entender": 500,   # ficha del flujo nuevo. Con el análisis y las tildes (22/12) sale de 155 a 185 tokens reales
 }
 
 

@@ -65,7 +65,7 @@ PASAJES_MAIN = [{"passage_id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página 
 NORMAL = ("Muy bien. La tilde diacrítica distingue palabras que se escriben igual pero cumplen funciones distintas "
           "[P1]; por ejemplo, «él» es pronombre y «el» es artículo. ¿Puedes darme otro par de ejemplo?")
 FICHA = {"quiere": "explicar", "sigue_tema": False, "tema": "tilde", "seccion": None,
-         "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": []}
+         "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "tildes": []}
 QUIZ = {"tema": "tildes", "indice": 0,
         "preguntas": [{"enunciado": "¿Lleva tilde «árbol»?", "opciones": {"A": "sí", "B": "no", "C": "a veces"},
                        "correcta": "A"}] * 3}
@@ -96,9 +96,9 @@ def sistema_de(body: dict) -> str:
     return "\n".join(str(p.get("text") or "") for p in (body.get("systemInstruction") or {}).get("parts") or [])
 
 
-def pasajes(score: float = 0.55, k: int = 4) -> list[dict]:
+def pasajes(score: float = 0.55, k: int = 4, desde: int = 1) -> list[dict]:
     return [{"passage_id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}", "text": f"texto {n}",
-             "score": round(score - 0.01 * i, 3)} for i, n in enumerate(range(1, 1 + k))]
+             "score": round(score - 0.01 * i, 3)} for i, n in enumerate(range(desde, desde + k))]
 
 
 def linea_pluma(inicio: str) -> str:
@@ -170,6 +170,11 @@ class Doble:
         if sistema in (revision.SISTEMA_DETECTAR, revision.SISTEMA_TILDES):
             self.llamadas.append(("revision", body, False))
             return contenido(json.dumps({"errores": self.errores}, ensure_ascii=False))
+        if revision.MARCA_POR_TEMA in sistema:
+            # TASK-64: la revisión por tema trae el tema y el caso de cada error.
+            self.llamadas.append(("revision", body, False))
+            errores = [{"tema": "acentuacion", "caso": "tilde", **e} for e in self.errores]
+            return contenido(json.dumps({"errores": errores}, ensure_ascii=False))
         if url == RP.FICHA_URL:
             self.llamadas.append(("ficha", body, False))
             crudo = self.ficha if isinstance(self.ficha, str) else json.dumps(self.ficha, ensure_ascii=False)
@@ -185,7 +190,8 @@ class Doble:
 
     def recuperar(self, consulta, k=5):
         self.llamadas.append(("busqueda", {}, False))
-        return pasajes(k=k)
+        # La búsqueda del tema (TASK-64) trae las páginas de Acentuación (12-19).
+        return pasajes(k=k, desde=12 if consulta.startswith("Acentuación") else 1)
 
     def buscar(self, texto):
         self.llamadas.append(("busqueda", {}, False))
@@ -548,7 +554,7 @@ ERROR_TILDE = {"tipo": "tilde", "fragmento": "ultimo", "correccion": "último", 
 
 def revision_turno(oracion: str, errores: list[dict], prohibidas=()) -> str:
     texto = f"Revisa mi párrafo: {oracion}{RELLENO}"
-    doble = Doble(ficha={**FICHA, "quiere": "revisar", "consultas": ["tildes"]}, errores=errores,
+    doble = Doble(ficha={**FICHA, "quiere": "revisar", "consultas": ["tildes"], "revisar_temas": ["todos"], "revisar_dice": "Revisa mi párrafo"}, errores=errores,
                   pluma=("¿Qué palabra de la primera oración crees que necesita tilde?",))
     r = turno(doble, usuario(texto))
     exige("revision" in [t for t, _, _ in doble.llamadas], "no corrió la revisión")

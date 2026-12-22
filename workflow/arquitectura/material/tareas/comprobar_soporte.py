@@ -55,4 +55,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import indice_actual
+    _cache = leer_json(CACHE_VEC)
+    indice_actual.saltar_si_dimension("comprobar_soporte", len(next(iter(_cache.values()), [])))
     main()

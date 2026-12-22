@@ -10,6 +10,7 @@ cual) y PLUMA entiende leyendo la conversación.
 from __future__ import annotations
 
 import hashlib
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as PlazoVencido
 
@@ -29,13 +30,21 @@ MAX_MOTIVO = 240
 RESPUESTAS = ("correcta", "parcial", "incorrecta")
 MAX_CONSULTA = 300
 
+MAX_CORRIGE = 20
+
+
+def temas_revision() -> list[str]:
+    """TASK-64: los temas del manual cuyos errores puede pedir revisar el alumno, más «todos»."""
+    return [*temas_manual.temas_revisables(), "todos"]
+
+
 # Salida estricta (T16): campos exactos, sin extras, a lo más dos consultas.
-ESQUEMA = esquemas.ficha(QUIERE, temas_manual.secciones())
+ESQUEMA = esquemas.ficha(QUIERE, temas_manual.secciones(), temas_revision())
 
 
 def esquema() -> dict:
     """El de ESQUEMA, con las secciones vigentes del índice."""
-    return esquemas.ficha(QUIERE, temas_manual.secciones())
+    return esquemas.ficha(QUIERE, temas_manual.secciones(), temas_revision())
 
 
 def sistema() -> str:
@@ -46,9 +55,10 @@ Temas del manual del curso (con sus páginas y subtítulos):
 {temas_manual.texto_para_modelo()}
 
 Campos:
+- "analisis": tu razonamiento, en dos o tres frases, ANTES de decidir: qué pide el mensaje; si hay un ejercicio o una pregunta de EDÜKA a la vista, qué se pidió exactamente y qué respondió el estudiante (qué resolvió y qué no); y si es ayuda, intento o pedido nuevo. Los demás campos salen de este análisis.
 - "quiere": UNO de estos:
-  "explicar": quiere saber un concepto, una regla, un ejemplo, una diferencia o el porqué, en general.
-  "ejercicio": pide resolver o analizar un caso concreto que no escribió él: una oración, una palabra o un texto dados («¿cuál es el sujeto de…?», «¿lleva tilde…?», «analiza…», «pasa a…», «completa…»).
+  "explicar": quiere saber un concepto, una regla, un ejemplo, una diferencia o el porqué, en general, sin un caso concreto para resolver.
+  "ejercicio": pide resolver o analizar un caso concreto que no escribió él: una oración, una palabra o un texto dados («¿cuál es el sujeto de…?», «¿lleva tilde…?», «¿cómo debe corregirse…?», «¿cómo se escribe…?», «analiza…», «pasa a…», «completa…»). Si trae el caso (entre comillas o copiado) y pide resolverlo o corregirlo, es "ejercicio" aunque también pregunte el porqué.
   "pista": no entiende, se trabó o pide ayuda o una pista en un ejercicio, sin proponer respuesta.
   "solucion": pide expresamente la respuesta o la solución completa de un ejercicio.
   "intento": responde a una pregunta o a un ejercicio que le hizo EDÜKA, aunque sea una palabra o esté mal.
@@ -68,11 +78,16 @@ Campos:
 - "palabra": solo en "rae": la palabra a buscar, en minúsculas y como entrada de diccionario («reservar»). Si no, null.
 - "respuesta": solo si "quiere" es "intento" y hay una pregunta o un ejercicio a la vista (la tarea abierta o lo último que preguntó EDÜKA); si no, null. Juzga lo que el estudiante respondió contra lo que se le pidió:
   "correcta": resuelve lo pedido. Basta una razón breve con el nombre del caso o de la regla («gerundio de posterioridad», «está usado como adjetivo», «es un hiato»); no exijas una explicación gramatical completa ni las mismas palabras del manual. Si solo se le pidió la corrección, la corrección basta.
-  "parcial": acierta una parte (por ejemplo, la corrección sin el porqué que se le pidió, o uno de dos errores).
+  "parcial": acierta una parte (por ejemplo, la corrección sin el porqué que se le pidió, o uno de dos errores). Mira el ejercicio completo, no solo la última pregunta de EDÜKA: si el ejercicio pidió también el porqué y el estudiante no da ninguna razón, es "parcial" aunque la forma esté bien.
   "incorrecta": no resuelve lo pedido o se equivoca.
+  Si EDÜKA ya le explicó la solución y le pidió explicarla con sus palabras, una analogía o un ejemplo suyo, juzga esa explicación: "correcta" si muestra que entendió la idea (aunque sea simple o con algo de su vida); "parcial" si se acerca; "incorrecta" si solo copia la respuesta, la contradice o no tiene que ver.
   Sé cuidadoso: lee la respuesta completa y compárala con la pregunta antes de decidir.
-- "motivo": una frase para el estudiante, sin repetir la pregunta. Si es "correcta", por qué está bien («Es un gerundio de posterioridad: morir ocurre después de nacer»). Si es "parcial", qué logró y qué falta. Si no, null.
+- "motivo": una frase para el estudiante, sin repetir la pregunta, solo sobre lo que pedía el ejercicio: no hables de tildes ni de ortografía (el sistema las señala aparte) ni escribas palabras corregidas. Si es "correcta", por qué está bien («Es un gerundio de posterioridad: morir ocurre después de nacer»). Si es "parcial", qué logró y qué falta. Si no, null.
+- "falta": solo si "respuesta" es "parcial": lo que le falta resolver, en una frase, sin dar la respuesta («falta explicar por qué»). Si no, null.
+- "tildes": solo si "quiere" es "intento": las palabras del mensaje del estudiante a las que les falta o les sobra una tilde, copiadas como las escribió, con su forma correcta ({{"palabra": "ultimo", "correcta": "último"}}). Revisa todas las palabras, aunque la respuesta sea correcta. Si no hay o no es un intento, [].
 - "corrige": si la tarea abierta es un texto con errores numerados, los números de los errores que el estudiante corrige en ESTE mensaje, aunque no sea el error que EDÜKA estaba trabajando. Si no corrige ninguno, [].
+- "revisar_temas": solo si el estudiante NOMBRA con sus palabras qué tipo de errores quiere que le revisen (al pedir la revisión o respondiendo a EDÜKA): esos temas, con estos códigos: {temas_manual.texto_temas_revision()}; "todos" si pide revisar todo («todo», «todos los errores»). Ejemplos: «las tildes» → ["acentuacion"]; «la puntuación» → ["coma", "punto-y-coma"]; «comas y tildes» → ["coma", "acentuacion"]; «párrafo analizante y acentuación» → ["estructura", "acentuacion"]; «los verbos» → ["verbo"]. NO adivines el tema por los errores que veas en el texto ni por el tema del texto: «corrige mi párrafo», «revisa mi texto», «dime qué está mal» no nombran ningún tema → [].
+- "revisar_dice": las palabras exactas del mensaje con que el estudiante nombró esos temas («las tildes», «la puntuación»), copiadas tal cual. null si "revisar_temas" es [].
 Responde solo el JSON."""
 
 
@@ -102,7 +117,8 @@ def pedido(messages: list[dict], tema_abierto: str | None, tarea: str = "") -> s
 def minima(mensaje: str) -> dict:
     """Ficha cuando la llamada 1 falla o tarda: se busca con el mensaje tal cual y PLUMA lee."""
     return {"quiere": None, "sigue_tema": False, "tema": None, "seccion": None, "consultas": [mensaje],
-            "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "minima": True}
+            "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "falta": None,
+            "tildes": [], "analisis": None, "minima": True}
 
 
 def validar(crudo, mensaje: str) -> dict | None:
@@ -122,8 +138,18 @@ def validar(crudo, mensaje: str) -> dict | None:
     respuesta = crudo.get("respuesta") if quiere == "intento" and crudo.get("respuesta") in RESPUESTAS else None
     motivo = " ".join(str(crudo.get("motivo") or "").split())[:MAX_MOTIVO] if respuesta in ("correcta", "parcial") else ""
     corrige = sorted({int(n) for n in (crudo.get("corrige") or []) if isinstance(n, int) and not isinstance(n, bool)
-                      and 1 <= n <= 12}) if quiere == "intento" else []
+                      and 1 <= n <= MAX_CORRIGE}) if quiere == "intento" else []
+    validos = temas_revision()
+    revisar = [t for t in dict.fromkeys(crudo.get("revisar_temas") or []) if t in validos][:3]
+    # TASK-64: el tema vale solo si el alumno lo nombró: sus palabras tienen que estar tal cual en el mensaje.
+    dice = " ".join(str(crudo.get("revisar_dice") or "").split()).casefold()
+    if not dice or dice not in " ".join(mensaje.split()).casefold():
+        revisar = []
+    falta = " ".join(str(crudo.get("falta") or "").split())[:MAX_MOTIVO] if respuesta == "parcial" else ""
+    tildes = [{"palabra": str(t.get("palabra") or "").strip(), "correcta": str(t.get("correcta") or "").strip()}
+              for t in (crudo.get("tildes") or []) if isinstance(t, dict)] if quiere == "intento" else []
     return {
+        "analisis": " ".join(str(crudo.get("analisis") or "").split())[:600] or None,
         "quiere": quiere,
         "sigue_tema": bool(crudo.get("sigue_tema")),
         "tema": str(tema).strip()[:120] if tema else None,
@@ -133,6 +159,9 @@ def validar(crudo, mensaje: str) -> dict | None:
         "respuesta": respuesta,
         "motivo": motivo or None,
         "corrige": corrige,
+        "revisar_temas": revisar,
+        "falta": falta or None,
+        "tildes": [t for t in tildes if t["palabra"] and t["correcta"]][:6],
     }
 
 
@@ -169,11 +198,16 @@ def entender(messages: list[dict], llamar, sesion: dict) -> dict:
         dato = esquemas.leer(texto, forma, "entender.ficha")
         return validar(dato, mensaje) if dato is not None else None
 
+    motivo = "invalida"
     try:
         ficha = _pool.submit(una_vez).result(timeout=config.PLAZO_FICHA_S)
-    except (PlazoVencido, Exception, SystemExit):  # noqa: BLE001 — el paso 1 nunca tumba la respuesta
-        ficha = None
+    except PlazoVencido:
+        ficha, motivo = None, "plazo"
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 — el paso 1 nunca tumba la respuesta
+        ficha, motivo = None, type(exc).__name__
     if ficha is None:
+        # Sin texto del alumno: solo por qué cayó la ficha mínima (plazo, salida inválida o error del proveedor).
+        sys.stderr.write(f"entender: ficha mínima ({motivo})\n")
         return minima(mensaje)
     fichas[clave] = ficha
     if len(fichas) > 40:
