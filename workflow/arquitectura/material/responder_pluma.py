@@ -1521,9 +1521,13 @@ def fluir(data: dict):
 
     abrir_peticion()
     emitio = False
+    import agente  # experimento (documentacion/ia-decide): la IA decide, el código vigila
     import flujo  # el flujo nuevo importa este módulo; aquí se elige cuál atiende el turno
 
-    turno = flujo.fluir if flujo.usa_flujo_nuevo(data) else _fluir
+    if agente.usa_agente(data):
+        turno = agente.fluir
+    else:
+        turno = flujo.fluir if flujo.usa_flujo_nuevo(data) else _fluir
     try:
         for evento in turno(data):
             if evento.get("tipo") in ("trozo", "reemplazo"):

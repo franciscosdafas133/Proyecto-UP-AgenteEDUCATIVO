@@ -860,6 +860,9 @@ def fluir(data: dict):
     sesion["clave"] = clave_del_reto(sesion, abre)
 
     ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
+    if data.get("agente_revisar"):
+        # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar.
+        ficha = {**ficha, "quiere": "revisar", "minima": None}
     # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
     if config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea"):
         veredicto = juez.juzgar(sesion["tarea"], respuestas_en_tarea(messages, abre),

@@ -49,8 +49,10 @@ UMBRAL_SOPORTE = float(os.environ.get("PLUMA_UMBRAL_SOPORTE", "0.67"))
 PENSAMIENTO = os.environ.get("PLUMA_PENSAMIENTO", "low").strip()
 
 # ---------- Flujo nuevo (documentacion/arquitectura-nueva/arquitectura.md) ----------
-# nuevo | main
+# nuevo | main | agente (experimento: la IA decide, el código vigila; documentacion/ia-decide)
 FLUJO = os.environ.get("PLUMA_FLUJO", "nuevo").strip().lower()
+# Razonamiento del agente (flujo agente): entiende la conversación y decide; se mide en T8 de ia-decide.
+PENSAMIENTO_AGENTE = os.environ.get("PLUMA_PENSAMIENTO_AGENTE", "low").strip()
 # Páginas que la búsqueda le entrega a PLUMA; PLUMA lee y elige.
 K_PASAJES = int(os.environ.get("PLUMA_K_PASAJES", "8"))
 # Plazo de la llamada 1 (entender). Si se pasa, sigue con la ficha mínima.

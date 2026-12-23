@@ -103,7 +103,10 @@ def _fuentes() -> list[str]:
     pluma = [ln for ln in RP.PLUMA.splitlines() if TOKEN_CANARIO not in ln]
     aviso_quiz = ("Si el estudiante contesta esa pregunta, llama a calificar_respuesta. "
                   "Si pide otra cosa, no la llames.")
-    return ["\n".join(pluma), flujo.AVISO_PASAJES, flujo.AVISO_PISTA, RP.AVISO_SIN_RAE, AVISO_PUNTO, aviso_quiz]
+    import agente  # flujo agente (documentacion/ia-decide): su instrucción también se vigila
+    propia = [ln for ln in agente.AGENTE.splitlines() if TOKEN_CANARIO not in ln]
+    return ["\n".join(pluma), flujo.AVISO_PASAJES, flujo.AVISO_PISTA, RP.AVISO_SIN_RAE, AVISO_PUNTO, aviso_quiz,
+            "\n".join(propia), agente.REVISOR]
 
 
 def _decibles() -> list[str]:
@@ -138,6 +141,9 @@ def _nombres() -> list[str]:
     ids = {v for v in flujo.POLITICA.values() if v and "_" in v}
     ids |= {"explicar_solucion", "citar_rae", "pedir_precision", "no_tengo_soporte", "revisar_material"}
     ids |= {d["name"] for d in quiz.DECLARACIONES if "_" in d.get("name", "")}
+    import agente
+    ids |= {d["name"] for grupo in agente.herramientas() for d in grupo["functionDeclarations"] if "_" in d["name"]}
+    ids |= {a for a in agente.ACCIONES if "_" in a}
     return sorted(ids) + list(NOMBRES_FIJOS)
 
 

@@ -69,12 +69,15 @@ RUN --mount=type=secret,id=pluma_indice_url,required=true \
     /opt/venv/bin/python3 /opt/pluma/descargar_indice.py --destino /opt/pluma/extraido \
  && chown -R node:node /opt/pluma /app
 
+# PLUMA_FLUJO: flujo del tutor en producción, agente (documentacion/ia-decide/migracion.md). Una variable
+# PLUMA_FLUJO en el panel de Render manda sobre esta: PLUMA_FLUJO=nuevo vuelve al flujo anterior sin tocar código.
 ENV NODE_ENV=production \
     PORT=10000 \
     HOSTNAME=0.0.0.0 \
     PYTHONUNBUFFERED=1 \
     PYTHONUTF8=1 \
     PLUMA_SERVIDOR=1 \
+    PLUMA_FLUJO=agente \
     PLUMA_SCRIPT=/opt/pluma/responder_pluma.py \
     PLUMA_SERVIDOR_SCRIPT=/opt/pluma/servidor_pluma.py
 EXPOSE 10000

@@ -304,6 +304,10 @@ def _es_texto(mensaje: str) -> bool:
         return len(mensaje) >= MIN_TEXTO
     if conocida == "texto":
         return len(mensaje) >= MIN_TEXTO_CORTO
+    if conocida == "revision" and len(mensaje) >= MIN_TEXTO_CORTO and not PIDE_REVISION.search(mensaje[:160]):
+        # Pidió revisar y el mensaje es solo el texto (sin «corrige…» delante): el párrafo de la guía (E1) tiene
+        # menos de MIN_TEXTO caracteres y no se revisaba.
+        return True
     return conocida == "revision" and _trae_texto(mensaje)
 
 
