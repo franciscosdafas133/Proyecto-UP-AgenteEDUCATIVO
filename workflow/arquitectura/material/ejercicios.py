@@ -50,7 +50,7 @@ FORMATOS = {
     "verboides": ("texto", "normativa", "redaccion"),
     "nexos": ("conjunciones", "marcar", "texto", "normativa", "redaccion"),
     "coma": ("puntuacion", "redaccion", "eleccion"),
-    "punto-y-coma": ("puntuacion", "redaccion"),
+    "punto-y-coma": ("puntuacion", "redaccion", "eleccion"),
     "oracion": ("proposiciones", "texto"),
     "sujeto": ("sintaxis", "texto", "normativa", "redaccion"),
     "objetos": ("sintaxis", "normativa", "texto", "redaccion"),
@@ -58,7 +58,7 @@ FORMATOS = {
     "predicativos": ("sintaxis", "texto", "redaccion"),
     "voz-pasiva": ("sintaxis", "normativa", "texto", "redaccion"),
     "letras": ("texto", "normativa", "eleccion"),
-    "correo": ("normativa", "redaccion"),
+    "correo": ("normativa", "redaccion", "eleccion"),
     "repaso": ("marcar", "texto", "normativa", "redaccion", "eleccion", "puntuacion", "proposiciones", "sintaxis"),
 }
 
