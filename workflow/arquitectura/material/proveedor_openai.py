@@ -98,6 +98,22 @@ def _entrada(body: dict) -> tuple[str, list[dict]]:
         for parte in turno.get("parts") or []:
             if not isinstance(parte, dict) or parte.get("thought"):
                 continue
+            # Herramientas (flujo agente): la llamada del modelo y su resultado van como ítems sueltos, sin «id»
+            # de la respuesta anterior (con store=False ese id exige su ítem de razonamiento).
+            llamada, resultado = parte.get("functionCall"), parte.get("functionResponse")
+            if isinstance(llamada, dict) or isinstance(resultado, dict):
+                if bloques:
+                    mensajes.append({"role": rol, "content": bloques})
+                    bloques = []
+                if isinstance(llamada, dict):
+                    mensajes.append({"type": "function_call", "call_id": str(llamada.get("id") or ""),
+                                     "name": str(llamada.get("name") or ""),
+                                     "arguments": json.dumps(llamada.get("args") or {}, ensure_ascii=False)})
+                else:
+                    salida = resultado.get("response")
+                    mensajes.append({"type": "function_call_output", "call_id": str(resultado.get("id") or ""),
+                                     "output": salida if isinstance(salida, str) else json.dumps(salida, ensure_ascii=False)})
+                continue
             if parte.get("text"):
                 tipo = "output_text" if rol == "assistant" else "input_text"
                 bloques.append({"type": tipo, "text": str(parte["text"])})
@@ -243,7 +259,8 @@ def _partes(respuesta: dict) -> list[dict]:
                 args = json.loads(item.get("arguments") or "{}")
             except json.JSONDecodeError:
                 args = {}
-            partes.append({"functionCall": {"name": item.get("name") or "", "args": args if isinstance(args, dict) else {}}})
+            partes.append({"functionCall": {"name": item.get("name") or "", "args": args if isinstance(args, dict) else {},
+                                            "id": item.get("call_id") or ""}})
     return partes
 
 
