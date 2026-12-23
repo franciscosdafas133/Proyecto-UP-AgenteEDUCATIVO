@@ -392,7 +392,7 @@ class TopesEnPedidos(unittest.TestCase):
 
     def test_valores_y_entorno(self):
         self.assertEqual(config.TOPES, {"chat": 8192, "revision": 8192, "banco": 11520, "foto": 3584,
-                                        "corto": 256, "ficha": 256, "entender": 500})
+                                        "corto": 256, "ficha": 256, "juez": 1500, "entender": 500})
         with mock.patch.dict(os.environ, {"PLUMA_TOPE_BANCO": "16384", "PLUMA_TOPE_FOTO": "no-numero"}):
             self.assertEqual(config._tope("banco"), 16384)
             self.assertEqual(config._tope("foto"), 3584)

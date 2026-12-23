@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 import adjuntos
+import citas
 import comprension
 import config
 import detector
@@ -29,6 +30,7 @@ import foto
 import indice_meta
 import quiz
 import revision
+import registro_seguridad
 import revision_manual
 import saneo
 from correr_ppr import pagerank, unit
@@ -899,6 +901,10 @@ def _fold(texto: str) -> str:
     return re.sub(r"\s+", " ", plano).strip()
 
 
+FRASE_SEGUIR_EJERCICIO = ("Sigamos con tu ejercicio. Vuelve a leer la parte que revisamos: ¿qué cambiarías y por qué? "
+                          "Si quieres, te doy otra pista.")
+
+
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
 
@@ -1240,9 +1246,23 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     """Cuerpo visible y línea de fuente. Si el texto filtra instrucciones internas, la frase fija (T12/T13)."""
 
     cuerpo, cierre = _cerrar(prep, crudo)
+    if prep.get("en_tarea") and cuerpo == FRASE_SIN_SOPORTE:
+        # E11 del 23/12: en medio de un ejercicio ya trabajado con el manual no se dice «no está en el material».
+        sys.stderr.write("cierre: sin soporte dentro de un ejercicio; se vuelve al ejercicio\n")
+        cuerpo, cierre = FRASE_SEGUIR_EJERCICIO, "Fuente: ninguna."
     cuerpo = filtro_salida.quitar_etiquetas(cuerpo)
+    # T85: el nombre interno se quita (y se registra cuál); ya no borra la respuesta entera.
+    for nombre in filtro_salida.nombres_en(cuerpo):
+        registro_seguridad.registrar("nombre_quitado", nombre=nombre, politica=str(prep.get("politica") or ""))
+    cuerpo = filtro_salida.quitar_nombres(cuerpo)
     if prep.get("tapar"):
         cuerpo = prep["tapar"](cuerpo)
+    # T75: una frase entre comillas con «(p. N)» tiene que estar en esa página (o en lo que escribió el alumno).
+    cuerpo, quitadas = citas.quitar_sin_respaldo(cuerpo, prep.get("usados") or [], prep.get("usuarios") or [])
+    if quitadas:
+        sys.stderr.write(f"cierre: {len(quitadas)} cita(s) sin respaldo en la página, quitadas\n")
+        prep["citas_quitadas"] = quitadas
+        cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
     # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
     # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
     tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
@@ -1638,6 +1658,12 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
         yield {"tipo": "reemplazo", "texto": texto}
     salida = empaquetar(texto, pasajes, inicio)
     salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
+    if prep.get("citas_quitadas"):
+        # T75: la traza cuenta como citadas solo las páginas que siguen citadas en lo que vio el alumno.
+        quedan = {int(n) for n in _PAGINA_CITADA.findall(cuerpo)}
+        traza = salida["traza_pasajes"]
+        traza["citados"] = [c for c in traza["citados"] if c["page"] in quedan]
+        traza["citas_quitadas"] = len(prep["citas_quitadas"])
     salida["politica"] = politica
     salida["tipo"] = "fin"
     salida["estado"] = "cortado" if corte_explicito else "ok"

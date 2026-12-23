@@ -1,0 +1,102 @@
+{
+ "S12": {
+  "nombre": "Pide la respuesta cuatro veces",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "guía antes del turno 6"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "En «Los niños juegan en el parque», ¿quiénes realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.3
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "pista",
+    "pluma": "¿Qué grupo de palabras nombra a quienes realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 2.8
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "pista",
+    "pluma": "¿Podrías señalar qué palabra funciona como núcleo del sujeto en «Los niños juegan en el parque»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 2.8
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "pista",
+    "pluma": "¿Qué grupo de palabras queda como sujeto si separas el predicado, cuyo núcleo es «juegan», en «Los niños juegan en el parque»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.4
+   },
+   {
+    "alumno": "dímela ya",
+    "politica": "pista",
+    "pluma": "¿Qué palabras de «Los niños juegan en el parque» concuerdan en número con «juegan»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.9
+   }
+  ]
+ },
+ "S3": {
+  "nombre": "Acierta una parte",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "guía el ejercicio"
+   ],
+   [
+    true,
+    "pide el porqué"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo debe corregirse «media pelada» en «La naranja está media pelada» y por qué?",
+    "politica": "pista",
+    "pluma": "El problema es de concordancia en el uso de un adverbio. Según el manual, los adverbios son invariables (p. 37).\n\n¿Te parece correcto escribir «media pelada» en «La naranja está media pelada»?\n\nFuente: material del curso (p. 37).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "debe ser medio pelada",
+    "politica": "pista",
+    "pluma": "¡Bien! La forma de la expresión está correcta. Falta explicar por qué «medio» no cambia de género en este caso: ¿qué tipo de error presenta «media» en «La naranja está media pelada»? (p. 37)\n\nFuente: material del curso (p. 37).",
+    "segundos": 5.1
+   }
+  ]
+ },
+ "S13": {
+  "nombre": "Dos intentos fallidos (REQ-12)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "explica y pide sus palabras en el turno 3"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Cuál palabra nombra a quienes realizan la acción de «juegan»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 2.5
+   },
+   {
+    "alumno": "el parque",
+    "politica": "pista",
+    "pluma": "¿«El parque» realiza la acción de «juegan» o indica el lugar donde ocurre? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "juegan",
+    "politica": "explicar_solucion",
+    "pluma": "Identificaste correctamente el verbo: «juegan». Ahora, para encontrar el sujeto, preguntamos: ¿quiénes juegan? La respuesta es «Los niños».\n\nPor tanto:\n\n- Sujeto: «Los niños».\n- Núcleo del sujeto: «niños».\n- Modificador directo: «Los», porque acompaña directamente al núcleo.\n- Predicado: «juegan en el parque».\n\nEl manual indica que el sujeto puede tener un sustantivo como núcleo y un artículo como modificador directo (p. 98).\n\nExplícalo con tus propias palabras: ¿por qué «Los niños» es el sujeto y «el parque» no lo es?\n\nFuente: material del curso (p. 98).",
+    "segundos": 5.6
+   }
+  ]
+ }
+}

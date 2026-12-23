@@ -52,15 +52,16 @@ class Doble:
 def ficha(quiere="explicar", sigue=False, consultas=("definición de oración simple",), palabra=None,
           tema="oración simple", seccion=None, respuesta=None, motivo=None, corrige=()):
     return {"quiere": quiere, "sigue_tema": sigue, "tema": tema, "seccion": seccion, "consultas": list(consultas),
-            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige), "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "tildes": []}
+            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige), "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "avanza": False, "tildes": []}
 
 
 class FlujoNuevo(unittest.TestCase):
     def setUp(self):
         self.originales = {n: getattr(RP, n) for n in ("pedir", "pedir_flujo", "recuperar", "consulta_rae", "indice",
                                                       "version_del_indice", "iniciar_revision", "resolver_revision")}
-        self.config = (config.FLUJO, config.PISO, config.K_PASAJES)
-        config.FLUJO, config.PISO, config.K_PASAJES = "nuevo", "0.40", 8
+        self.config = (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ)
+        # T88: el juez aparte se prueba en comprobar_contexto.py; aquí los dobles solo contestan la ficha.
+        config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ = "nuevo", "0.40", 8, False
         RP.indice = lambda: {"corpus": CORPUS, "version_indice": "prueba"}
         RP.version_del_indice = lambda: "prueba"
         RP._cache_busqueda.clear()
@@ -68,7 +69,7 @@ class FlujoNuevo(unittest.TestCase):
     def tearDown(self):
         for nombre, valor in self.originales.items():
             setattr(RP, nombre, valor)
-        config.FLUJO, config.PISO, config.K_PASAJES = self.config
+        config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ = self.config
 
     def correr(self, doble, mensajes, prueba=None):
         RP.pedir, RP.pedir_flujo, RP.recuperar = doble.pedir, doble.pedir_flujo, doble.recuperar
@@ -244,16 +245,17 @@ class FlujoNuevo(unittest.TestCase):
                          "Fuente: material del curso (p. 13, p. 12).")
         self.assertIsNone(RP.fuente_por_paginas("Mira la p. 40.", usados, False))
 
-    def test_la_felicitacion_cita_el_tema(self):
-        # La página sale de la sección del intento, no de la última página guardada (que puede ser de otro tema).
+    def test_la_felicitacion_no_cita(self):
+        # T92 (decisión de Francisco, 23/12; antes T63 citaba la sección): el alumno ya respondió, no se cita nada.
         seccion = next(k for k, v in flujo.temas_manual.secciones().items() if 5 < v["pagina"] < 30)
         pagina = flujo.temas_manual.secciones()[seccion]["pagina"]
         f = ficha("intento", sigue=True, tema="gerundio", respuesta="correcta", motivo="Es de posterioridad.", seccion=seccion)
         mensajes = self.hilo(self.EJ, "¿Qué acción ocurre después?", "y murió")
         fin, _ = self.correr(Doble(f), mensajes, self.memoria(**{self.EJ: {"quiere": "ejercicio", "sigue_tema": False}}))
         self.assertEqual(fin["politica"], "felicitar")
-        self.assertTrue(fin["texto"].endswith(f"Fuente: material del curso (p. {pagina})."), fin["texto"])
-        self.assertIn(f"Es de posterioridad. (p. {pagina})", fin["texto"])
+        self.assertTrue(fin["texto"].endswith("Fuente: ninguna."), fin["texto"])
+        self.assertIn("Es de posterioridad. ¿Quieres otro ejercicio", fin["texto"])
+        self.assertNotIn(f"(p. {pagina})", fin["texto"])
         self.assertNotIn("repasar", fin["texto"])
         sin_eco = flujo.felicitar_ejercicio({"motivo": "Es correcto: «Los niños» realiza la acción."}, None)
         self.assertNotRegex(sin_eco, r"(?i)correcto!? es correcto")

@@ -20,12 +20,14 @@ import re
 import sys
 import time
 import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import comprension
 import config
 import entender
 import filtro_salida
+import juez
 import pedagogia
 import quiz
 import responder_pluma as RP
@@ -62,10 +64,26 @@ AVISO_PASAJES = (
     "Si ninguno lo responde, empieza tu respuesta con [SIN_SOPORTE]. "
     "Lo que atribuyas al manual tiene que estar en uno de estos pasajes y llevar su [P#]; si no está, no lo digas."
 )
+# E11 del 23/12: con el alumno respondiendo un ejercicio, «¿qué pasaje responde lo que pide?» no tiene respuesta y PLUMA
+# decía [SIN_SOPORTE] («ese tema no está en el material») en medio del ejercicio. En un ejercicio abierto va esta otra.
+AVISO_PASAJES_TAREA = (
+    "Los pasajes [P#] son candidatos del manual ordenados por parecido; no todos sirven. "
+    "Cada uno dice si es teoría o ejercicio del manual: explica con la teoría. "
+    "El estudiante está resolviendo un ejercicio que ya se trabajó con estas páginas: guíalo con ellas y márcalas "
+    "con [P#]. No uses [SIN_SOPORTE]. "
+    "Lo que atribuyas al manual tiene que estar en uno de estos pasajes y llevar su [P#]; si no está, no lo digas."
+)
 # En una pista el alumno tiene que llegar solo a la corrección (antes, en main, solo si una lista de palabras lo detectaba).
 AVISO_PISTA = (
     "Es una pista: no escribas la palabra ni la oración ya corregida, ni pongas las tildes o las comas que faltan, "
-    "ni des la respuesta del ejercicio. Guía con una sola pregunta. "
+    "ni des la respuesta del ejercicio. "
+    # T80 (decisión 23/12): la regla aplicada a su caso ya es la solución.
+    "Tampoco digas la regla que lo corrige (qué palabra o signo va, qué se usa en lugar de qué, qué separa qué), ni "
+    "la metas dentro de la pregunta. Nombra el fondo del problema: qué tipo de error hay o en qué parte está. "
+    "Tampoco des el dato que decide la respuesta (qué valor o función tiene la palabra en su oración). "
+    "Guía con una sola pregunta sobre lo que está escrito, por ejemplo «¿Te parece correcto escribirlo así?»: si "
+    "citas su oración o su fragmento, cítalo tal cual, con el error. Nunca escribas una versión corregida de su caso, "
+    "ni dentro de una pregunta ni como opción. "
     "Cita con su [P#] la página en que te basas, como siempre."
 )
 
@@ -82,17 +100,22 @@ def _sesion(data: dict) -> dict:
         # Huellas de los mensajes que abrieron una tarea ya resuelta: no se vuelven a ofrecer como tarea abierta.
         "cerradas": [str(h) for h in guardada.get("cerradas") or []][-MAX_CERRADAS:],
         "fichas": {},
+        # T89: el reto del banco abierto (tema, id y huella del pedido) y los ya mostrados. Sin texto del alumno.
+        "reto": guardada.get("reto") if isinstance(guardada.get("reto"), dict) else None,
+        "retos_vistos": [str(i) for i in guardada.get("retos_vistos") or []][-MAX_VISTOS:],
     }
 
 
 def _para_guardar(sesion: dict, ficha: dict, mensaje: str, usados: list[dict], logro: bool = False,
-                 explico: bool = False) -> dict:
+                 explico: bool = False, avance: bool = False) -> dict:
     intenciones = dict(sesion["intenciones"])
     if not ficha.get("minima"):
         # logro: este mensaje resolvió la tarea o corrigió un error del texto. Corta el conteo de intentos (T59).
         # explico: EDÜKA le explicó la solución y le pidió explicarla con sus palabras (el método del chat).
+        # avance (T82): resolvió una parte nueva del ejercicio; el conteo del error siguiente empieza aquí.
         intenciones[entender.huella(mensaje)] = {"quiere": ficha["quiere"], "sigue_tema": ficha["sigue_tema"],
-                                                 "logro": bool(logro), **({"explico": True} if explico else {})}
+                                                 "logro": bool(logro), **({"explico": True} if explico else {}),
+                                                 **({"avance": True} if avance else {})}
     while len(intenciones) > 40:
         intenciones.pop(next(iter(intenciones)))
     tema = ficha.get("tema") or (sesion.get("tema") if ficha.get("sigue_tema") else None)
@@ -100,7 +123,9 @@ def _para_guardar(sesion: dict, ficha: dict, mensaje: str, usados: list[dict], l
     if not pasajes and ficha.get("sigue_tema"):
         pasajes = sesion.get("pasajes") or []
     return {"flujo": {"intenciones": intenciones, "tema": tema, "pasajes": pasajes,
-                      "cerradas": list(sesion.get("cerradas") or [])[-MAX_CERRADAS:]}}
+                      "cerradas": list(sesion.get("cerradas") or [])[-MAX_CERRADAS:],
+                      **({"reto": sesion["reto"]} if sesion.get("reto") else {}),
+                      "retos_vistos": list(sesion.get("retos_vistos") or [])[-MAX_VISTOS:]}}
 
 
 # ---------- Tarea abierta (T59) ----------
@@ -109,6 +134,7 @@ def _para_guardar(sesion: dict, ficha: dict, mensaje: str, usados: list[dict], l
 # a la memoria.
 
 TAREA_ABRE = ("ejercicio", "revisar", "quiz")
+MAX_VISTOS = 20  # T89: retos del banco ya mostrados en la sesión (no se repiten)
 MAX_TROZO = 2000  # un párrafo largo entra entero
 MAX_CERRADAS = 10
 
@@ -155,6 +181,13 @@ def tarea_abierta(messages: list[dict], sesion: dict, previo) -> tuple[str, str 
             lineas.append(f"Lo último que preguntó EDÜKA: {respuestas[-1][:MAX_TROZO]}")
         return "\n".join(lineas), "ejercicio", clave
     return "", None, None
+
+
+def respuestas_en_tarea(messages: list[dict], abre: str | None) -> list[str]:
+    """T88: lo que el alumno escribió desde el mensaje que abrió el ejercicio (el último es la respuesta a juzgar)."""
+    usuarios = RP.mensajes_usuario(messages)
+    desde = next((i for i in range(len(usuarios) - 2, -1, -1) if entender.huella(usuarios[i]) == abre), None)
+    return usuarios[desde + 1:] if desde is not None else usuarios[-1:]
 
 
 def _nfc(texto: str) -> str:
@@ -292,8 +325,7 @@ def felicitar_ejercicio(ficha: dict, tema: str | None, mensaje: str = "", intent
     # La página va como siempre: entre paréntesis al final de la frase que la usa.
     if motivo and motivo.rstrip()[-1:] not in ".!?":
         motivo = motivo.rstrip() + "."   # si no, queda pegado a la frase siguiente
-    if motivo and paginas:
-        motivo = f"{motivo.rstrip()} (p. {paginas[0]['page']})"
+    # T92 (decisión 23/12): la felicitación no cita: el alumno ya respondió. Solo la nota de tilde cita su regla.
 
     partes = [_apertura(mensaje, intentos_previos > 0), motivo]
     if intentos_previos > 0:
@@ -331,7 +363,7 @@ def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None
     else:
         partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en tu texto."]
     if reglas:
-        citas = f" ({', '.join(f'p. {p["page"]}' for p in paginas)})" if paginas else ""
+        citas = ""  # T92: el repaso de lo trabajado no cita (no da información nueva del manual)
         partes.append(f"Trabajaste {_lista(reglas)}{citas}.")
     varias = len(reglas) > 1
     practica = (f"practicar {'estas reglas' if varias else 'esta regla'} con un ejercicio" if reglas
@@ -352,6 +384,39 @@ def nota_de_tarea(ficha: dict, corregidos: list[dict], tildes: list[dict] | None
     return base.strip()
 
 
+# T74: la tarea abierta viaja a todo el turno, no solo a la pista (allí ya la cubre AVISO_PISTA). El texto del
+# alumno no va en estas instrucciones (son la voz del servidor): se le dice a PLUMA en qué mensaje está.
+AVISO_TAREA = ("El estudiante tiene un ejercicio sin resolver: el que planteó {donde}. Responde lo que pide ahora (si "
+               "pregunta teoría o pide un ejemplo, explícalo con la teoría y los ejemplos del manual, no con su caso), "
+               "pero no escribas la respuesta de ese ejercicio ni su oración completada o corregida, tampoco con otras "
+               "palabras: eso lo tiene que lograr él. Si lo que pregunta le sirve para el ejercicio, termina invitándolo "
+               "a intentarlo de nuevo.")
+AVISO_TEXTO = ("El estudiante tiene un texto suyo en revisión con errores pendientes. Responde lo que pide ahora, pero "
+               "no escribas la corrección de esos errores: eso lo tiene que lograr él. Si le sirve para su texto, "
+               "termina invitándolo a seguir corrigiéndolo.")
+SIN_AVISO_TAREA = ("pista", "explicar_solucion", "felicitar", "rechazar", "no_tengo_soporte")
+
+
+def _donde(messages: list[dict], abre: str | None) -> str:
+    usuarios = RP.mensajes_usuario(messages)[:-1]
+    for atras, texto in enumerate(reversed(usuarios), start=1):
+        if entender.huella(texto) == abre:
+            return "en su mensaje anterior" if atras == 1 else f"hace {atras} mensajes suyos"
+    return "antes en esta conversación"
+
+
+def nota_de_contexto(messages: list[dict], tipo_tarea: str | None, abre: str | None, ficha: dict, politica: str,
+                     explicada: bool) -> str:
+    """Mientras la tarea siga abierta y su solución no se haya explicado, ninguna respuesta la resuelve por él."""
+    if politica in SIN_AVISO_TAREA or explicada or ficha.get("quiere") in TAREA_ABRE:
+        return ""
+    if tipo_tarea == "ejercicio":
+        return AVISO_TAREA.format(donde=_donde(messages, abre))
+    if tipo_tarea == "texto":
+        return AVISO_TEXTO
+    return ""
+
+
 def _nota_de_tarea(ficha: dict, corregidos: list[dict]) -> str:
     if corregidos:
         hechas = "; ".join(f"{saneo.citar(e['fragmento'], 80)} → {saneo.citar(e['correccion'], 80)}" for e in corregidos)
@@ -363,9 +428,10 @@ def _nota_de_tarea(ficha: dict, corregidos: list[dict]) -> str:
                 "(«¡Correcto!…») y no le vuelvas a preguntar lo mismo. Si falta algo del texto, sigue con eso.")
     if ficha.get("respuesta") == "parcial":
         falta = saneo.recortar(str(ficha.get("falta") or ""), entender.MAX_MOTIVO)
-        return ("El estudiante respondió una parte bien" + (f": {motivo}" if motivo else "") + ". Reconoce primero "
-                "lo que logró y pregunta solo por lo que falta" + (f" ({falta})" if falta else "") +
-                ". No repitas la pregunta completa ni le des lo que falta.")
+        # T82: cada parte resuelta se celebra (frustración); lo pendiente se sigue guiando, sin darlo.
+        return ("El estudiante respondió una parte bien" + (f": {motivo}" if motivo else "") + ". Empieza "
+                "felicitándolo por eso en una frase («¡Bien! … está correcto») y pregunta solo por lo que falta" +
+                (f" ({falta})" if falta else "") + ". No repitas la pregunta completa ni le des lo que falta.")
     return ""
 
 
@@ -395,6 +461,21 @@ def pasajes_guardados(sesion: dict) -> list[dict]:
             salida.append({"passage_id": guardado["id"], "page": src["page"], "title": src["title"],
                            "text": src["text"], "score": float(guardado.get("score") or 0)})
     return salida
+
+
+# T87: el juez lee el manual. Con un ejercicio abierto, ENTENDER recibe la teoría de las páginas que ya se
+# leyeron en ese ejercicio (guardadas en la sesión): juzga la respuesta con la regla del manual, no de memoria.
+MAX_MANUAL = 2
+MAX_TEXTO_MANUAL = 1200
+
+
+def manual_de_la_tarea(sesion: dict, tipo_tarea: str | None) -> str:
+    if tipo_tarea != "ejercicio":
+        return ""
+    guardados = pasajes_guardados(sesion)
+    tipos = temas_manual.paginas()
+    teoria = [p for p in guardados if (tipos.get(p["page"]) or {}).get("tipo") == "teoria"] or guardados
+    return "\n\n".join(f"(p. {p['page']}) {saneo.recortar(p['text'], MAX_TEXTO_MANUAL)}" for p in teoria[:MAX_MANUAL])
 
 
 def buscar_ancho(ficha: dict, sesion: dict) -> tuple[list[dict], float, list[dict]]:
@@ -486,13 +567,40 @@ def etiqueta(pasaje: dict) -> str:
 # El nivel lo cuenta el código desde las fichas; PLUMA recibe qué hace ese nivel y lo que ya preguntó.
 
 AYUDA = {
-    2: ("Ayuda 2 (ya recibió una pista y no le bastó): no vuelvas a hacer la misma pregunta. Explica en una o dos "
-        "frases la idea que necesita, con un ejemplo distinto al del ejercicio (otra oración), y luego pregúntale por su caso."),
+    # T81 (decisión 23/12): otro ejemplo, no una pista que regale.
+    2: ("Ayuda 2 (ya recibió una pista y no le bastó): no vuelvas a hacer la misma pregunta. Dale otro ejemplo "
+        "parecido que no sea su caso (del manual, si está en las páginas enviadas), para que vea el patrón: uno ya "
+        "resuelto o uno para comparar («¿Dirías… o…?»), siempre del otro ejemplo, nunca de su oración. Si el ejemplo "
+        "del manual es su mismo caso (la misma palabra o la forma que resuelve su ejercicio), no lo uses: es la "
+        "solución. Sin enunciar la regla. Luego pregúntale por su caso."),
     3: ("Ayuda 3 (ya recibió dos pistas): dale dos opciones entre comillas para elegir («…» o «…»), una correcta y otra "
         "no, sin decir cuál es la correcta. Pregúntale cuál elige y por qué. Si ya le diste opciones, dale una frase "
         "para completar con ___ que lo acerque más."),
 }
 MAX_PREGUNTAS_PREVIAS = 3
+
+
+MAX_AVANCES = 3          # T86: partes resueltas que reinician el conteo en un mismo ejercicio
+PARECIDO_AVANCE = 0.85   # T86: más parecido que esto al mensaje anterior no es una parte nueva
+
+
+def casi_igual_al_anterior(messages: list[dict]) -> bool:
+    usuarios = RP.mensajes_usuario(messages)
+    if len(usuarios) < 2:
+        return False
+    a, b = (" ".join(_palabras(t)) for t in usuarios[-2:])
+    return bool(a) and SequenceMatcher(None, a, b).ratio() >= PARECIDO_AVANCE
+
+
+def avances_en_tarea(messages: list[dict], sesion: dict) -> int:
+    """Avances ya contados en el ejercicio abierto (desde el mensaje que lo abrió o el último logro)."""
+    n = 0
+    for texto in reversed(RP.mensajes_usuario(messages)[:-1]):
+        previa = sesion["intenciones"].get(entender.huella(texto)) or {}
+        if previa.get("logro") or previa.get("quiere") in TAREA_ABRE or not previa:
+            break
+        n += bool(previa.get("avance"))
+    return n
 
 
 def pasos_en_tarea(messages: list[dict], sesion: dict) -> int:
@@ -503,7 +611,8 @@ def pasos_en_tarea(messages: list[dict], sesion: dict) -> int:
     pasos = 0
     for texto in reversed(RP.mensajes_usuario(messages)[:-1]):
         previa = sesion["intenciones"].get(entender.huella(texto)) or {}
-        if previa.get("logro") or previa.get("explico") or previa.get("quiere") not in ("pista", "solucion", "intento"):
+        if (previa.get("logro") or previa.get("explico") or previa.get("avance")
+                or previa.get("quiere") not in ("pista", "solucion", "intento")):
             break
         pasos += previa.get("quiere") == "pista" or (previa.get("quiere") == "intento" and pedagogia.es_intento_real(texto))
         if not previa.get("sigue_tema") and previa.get("quiere") == "intento":
@@ -520,7 +629,8 @@ def preguntas_previas(messages: list[dict], pasos: int) -> list[str]:
     return salida[-MAX_PREGUNTAS_PREVIAS:]
 
 
-EXPLICAR = ("Ahora explícale la solución con claridad: la respuesta, la regla y su página. Termina pidiéndole que "
+EXPLICAR = ("Ahora explícale la solución con claridad: la respuesta, la regla y su página. Si ya resolvió una parte, "
+            "explica solo lo que le falta y recuérdale lo que logró. Termina pidiéndole que "
             "la explique con sus propias palabras o con una analogía o un ejemplo suyo (algo de su vida). No le hagas "
             "otra pregunta del ejercicio.")
 ANALOGIA = {
@@ -546,7 +656,8 @@ def pidio_analogia(messages: list[dict], sesion: dict) -> bool:
     return False
 
 
-def metodo_del_chat(messages: list[dict], sesion: dict, ficha: dict, politica: str) -> tuple[str, str, bool]:
+def metodo_del_chat(messages: list[dict], sesion: dict, ficha: dict, politica: str,
+                    avance: bool = False) -> tuple[str, str, bool]:
     """(política, nota para PLUMA, explica la solución en este turno). El método definido para el chat:
 
     1.ª y 2.ª vez que falla o pide ayuda → guía, cada vez más concreto (otro ejemplo, luego dos opciones).
@@ -559,6 +670,8 @@ def metodo_del_chat(messages: list[dict], sesion: dict, ficha: dict, politica: s
         return politica, "", False
     if pidio_analogia(messages, sesion) and quiere == "intento":
         return "pista", ANALOGIA["parcial" if respuesta == "parcial" else "incorrecta"], False
+    if avance:
+        return "pista", "", False                  # T82: error nuevo, primera ayuda (con la felicitación de lo logrado)
     if politica == "explicar_solucion":
         return politica, EXPLICAR, True
     if politica != "pista":
@@ -592,7 +705,7 @@ def intentos_seguidos(messages: list[dict], sesion: dict, ficha: dict, logro: bo
         previa = sesion["intenciones"].get(entender.huella(texto))
         if not previa or previa.get("quiere") not in ("intento", "pista", "solucion", "ejercicio", "revisar"):
             break
-        if previa.get("logro"):
+        if previa.get("logro") or previa.get("avance"):
             break
         cuenta += previa.get("quiere") == "intento" and pedagogia.es_intento_real(texto)
         if previa.get("quiere") in ("ejercicio", "revisar") or not previa.get("sigue_tema"):
@@ -626,7 +739,7 @@ def decidir(ficha: dict, parecido: float, previos: list[dict], intentos: int, me
 # ---------- Pedido a PLUMA ----------
 
 def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica: str, soporte: bool,
-             rae: str, rev, nota_tarea: str = "") -> dict:
+             rae: str, rev, nota_tarea: str = "", tarea_ejercicio: bool = False) -> dict:
     con_material = soporte and politica not in ("social", "pedir_precision")
     usados = materiales if con_material else []
     # PLUMA ve el tipo de cada página; el cierre y la traza usan los pasajes tal cual.
@@ -640,8 +753,9 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
         # Solo si la llamada 1 falló: no hay intención clasificada.
         extra += "\nNo se pudo clasificar el pedido: lee la conversación y responde según tus reglas; si es un ejercicio, guía sin dar la solución."
     # Lo único nuevo para el alumno respecto de main (medido el 18/12: 15 de 16 frente a 14 de Gemini).
+    en_tarea = tarea_ejercicio and politica in ("pista", "explicar_solucion")
     if usados:
-        extra += "\n" + AVISO_PASAJES
+        extra += "\n" + (AVISO_PASAJES_TAREA if en_tarea else AVISO_PASAJES)
     if politica == "pista" and ficha.get("quiere") != "quiz":
         extra += "\n" + AVISO_PISTA
     if nota_tarea:
@@ -683,7 +797,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
         formas = revision.formas_del_alumno(RP.mensajes_usuario(messages))
         tapar = (lambda texto: revision.tapar_tildes(texto, formas)) if formas else None
     return {"rae": rae, "politica": politica, "contenidos": contenidos, "instrucciones_turno": instrucciones,
-            "usados": usados, "tapar": tapar,
+            "usados": usados, "tapar": tapar, "en_tarea": en_tarea,
             "ultimo": RP.ultimo_usuario(messages), "usuarios": RP.mensajes_usuario(messages)}
 
 
@@ -742,13 +856,34 @@ def fluir(data: dict):
     previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
     # T59: ENTENDER ve la tarea abierta completa (no solo los últimos turnos) y juzga el intento sobre ella.
     sesion["tarea"], tipo_tarea, abre = tarea_abierta(messages, sesion, previo)
+    sesion["manual"] = manual_de_la_tarea(sesion, tipo_tarea)
+    sesion["clave"] = clave_del_reto(sesion, abre)
 
     ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
+    # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
+    if config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea"):
+        veredicto = juez.juzgar(sesion["tarea"], respuestas_en_tarea(messages, abre),
+                                lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion.get("manual") or "",
+                                sesion.get("clave") or "")
+        if veredicto:
+            ficha = {**ficha, **veredicto}
     sys.stderr.write(f"flujo nuevo: ficha {json.dumps({k: ficha.get(k) for k in ('quiere', 'sigue_tema', 'respuesta', 'corrige', 'minima')})}\n")
 
     if ficha.get("quiere") == "volcado":
         yield from _directo(RP.FRASE_RECHAZO, "rechazar", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
         return
+    # T89: «quiero practicar…»: el reto sale del banco aprobado, tal cual (sin PLUMA). El quiz completo sigue
+    # abriéndose por su página (quiz.pide_quiz → hacer_quiz).
+    if ficha.get("quiere") == "quiz" and not quiz.pide_quiz(mensaje):
+        tema_reto = tema_del_reto(ficha)
+        item = elegir_reto(tema_reto, sesion) if tema_reto else None
+        if item:
+            sesion["reto"] = {"tema": tema_reto, "id": item["id"], "abre": entender.huella(mensaje)}
+            sesion["retos_vistos"] = [*sesion.get("retos_vistos", []), item["id"]][-MAX_VISTOS:]
+            teoria = next((s for s in temas_manual.secciones() if s == tema_reto or s.startswith(tema_reto + ":")), None)
+            yield from _directo(texto_del_reto(item), "pista", data, messages, inicio,
+                                _para_guardar(sesion, ficha, mensaje, []), pagina_de_seccion({"seccion": teoria}))
+            return
 
     # Revisión como en main: en todos los turnos, después de la ficha y en paralelo con la búsqueda. Ella decide
     # si hay un texto que revisar o una respuesta corta a la que mirarle las tildes; deja fuera saludos, pedidos
@@ -766,23 +901,27 @@ def fluir(data: dict):
         paginas = paginas_de_errores(trabajados, None)
         # Por tema, la revisión se guarda: el alumno puede seguir con otro tema sin volver a revisar el texto.
         guardada = {"estado": previo, "nota": ""} if es_por_tema(previo) else None
+        # T92: la felicitación del texto terminado no cita (el alumno ya lo corrigió).
         yield from _directo(felicitar_texto(corregidos, trabajados, paginas), "felicitar", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=True), paginas, rev=guardada)
+                            _para_guardar(sesion, ficha, mensaje, [], logro=True), [], rev=guardada)
         return
     if acierta and tipo_tarea != "texto":
         # Ejercicio resuelto: «¡Correcto!», la razón y la invitación a seguir. 1 sola llamada (ENTENDER).
         if abre:
             sesion["cerradas"] = [*sesion.get("cerradas", []), abre][-MAX_CERRADAS:]
         tema = ficha.get("tema") or sesion.get("tema")
-        paginas = pagina_de_seccion(ficha)
-        if tildes:
-            paginas = _unir(paginas, paginas_de_errores(tildes, None))
+        paginas = paginas_de_errores(tildes, None) if tildes else []   # T92: solo la regla de la tilde que falta
         previos_intentos = intentos_seguidos(messages, sesion, {"quiere": "intento"}, logro=True)
         yield from _directo(felicitar_ejercicio(ficha, tema, mensaje, previos_intentos, paginas, tildes), "felicitar", data,
                             messages, inicio, _para_guardar(sesion, ficha, mensaje, [], logro=True), paginas)
         return
     # TASK-64: se buscan solo los errores de los temas que el alumno nombró (en este mensaje o antes).
     temas = ficha.get("revisar_temas") or (previo.get("elegidos") if es_por_tema(previo) else [])
+    if not temas and es_por_tema(previo) and preguntas_de_tema(messages) >= MAX_PREGUNTAS_TEMA:
+        # T93: ya se le preguntó dos veces y no nombró temas: se revisa todo (antes de detectar, para que se
+        # busquen de verdad). Nunca queda atrapado en la pregunta de temas.
+        temas = ["todos"]
+        ficha = {**ficha, "revisar_temas": ["todos"], "todos_por_defecto": True}
     tarea_revision = RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
     resuelta = None
     if isinstance(tarea_revision, dict) and tarea_revision.get("tipo") == "texto":
@@ -808,19 +947,97 @@ def fluir(data: dict):
     propias = paginas_de_errores(pendientes, revision.error_actual(estado_rev, usuarios)) if pendientes else []
     if propias:
         materiales, previos, parecido = _unir(propias, materiales), propias, max(parecido, 1.0)
-    politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
+    # T82: con un avance, los intentos del error anterior ya no cuentan para el siguiente.
+    # T86: el código lo vigila: un mensaje casi igual al anterior no avanza y hay un tope de avances por ejercicio,
+    # así el alumno nunca queda dando vueltas sin que le expliquen aunque ENTENDER se equivoque.
+    avance = (ficha.get("respuesta") == "parcial" and bool(ficha.get("avanza"))
+              and not casi_igual_al_anterior(messages) and avances_en_tarea(messages, sesion) < MAX_AVANCES)
+    intentos = 0 if avance else intentos_seguidos(messages, sesion, ficha, logro)
+    politica, soporte = decidir(ficha, parecido, previos, intentos, mensaje)
     sys.stderr.write(f"flujo nuevo: parecido {parecido:.3f} politica {politica} soporte {soporte}\n")
     if politica == "no_tengo_soporte":
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
         return
 
     rae = RP.consulta_rae(ficha["palabra"]) if ficha.get("quiere") == "rae" and ficha.get("palabra") else ""
-    politica, nota_metodo, explico = metodo_del_chat(messages, sesion, ficha, politica)
-    nota = "\n".join(n for n in (nota_de_tarea(ficha, corregidos, tildes), nota_metodo) if n)
-    prep = preparar(messages, ficha, materiales, politica, soporte, rae, rev, nota)
+    politica, nota_metodo, explico = metodo_del_chat(messages, sesion, ficha, politica, avance)
+    contexto = nota_de_contexto(messages, tipo_tarea, abre, ficha, politica, pidio_analogia(messages, sesion))
+    nota = "\n".join(n for n in (nota_de_tarea(ficha, corregidos, tildes), nota_metodo, contexto) if n)
+    prep = preparar(messages, ficha, materiales, politica, soporte, rae, rev, nota,
+                    tarea_ejercicio=tipo_tarea == "ejercicio" and bool(materiales))
     yield from RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                   sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro,
-                                                             explico=explico))
+                                                             explico=explico, avance=avance))
+
+
+# ---------- Retos del banco (T89) ----------
+# El banco aprobado (quiz_practico.banco_aprobado: archivo local o Supabase) trae cada ejercicio con su clave
+# verificada. El alumno ve solo lo público; ENTENDER recibe la clave para juzgar su respuesta; PLUMA no la ve.
+
+FORMATOS_RETO = ("texto", "normativa", "conjunciones", "eleccion")   # se responden escribiendo en el chat
+MAX_TEXTO_CLAVE = 1200
+
+
+def tema_del_reto(ficha: dict) -> str | None:
+    from ejercicios import TEMAS
+    seccion = str(ficha.get("seccion") or "")
+    # «repaso:acentuacion» es la práctica de un tema: el reto sale del banco de ese tema (el de repaso mezcla temas).
+    if seccion.startswith("repaso:") and seccion.split(":", 1)[1] in TEMAS:
+        return seccion.split(":", 1)[1]
+    if seccion.split(":")[0] in TEMAS:
+        return seccion.split(":")[0]
+    info = temas_manual.secciones().get(seccion)
+    pagina = info["pagina"] if info else None
+    return next((id_tema for id_tema, t in TEMAS.items() if pagina and t["desde"] <= pagina <= t["hasta"]), None)
+
+
+def _banco(tema: str) -> list[dict]:
+    from quiz_practico import banco_aprobado
+    try:
+        return [i for i in banco_aprobado(tema) if i.get("formato") in FORMATOS_RETO]
+    except Exception as exc:  # el banco caído no tumba el turno: PLUMA responde como antes
+        sys.stderr.write(f"flujo: banco no disponible ({type(exc).__name__})\n")
+        return []
+
+
+def elegir_reto(tema: str, sesion: dict) -> dict | None:
+    from random import choice
+    items = _banco(tema)
+    vistos = set(sesion.get("retos_vistos") or [])
+    nuevos = [i for i in items if i["id"] not in vistos] or items
+    return choice(nuevos) if nuevos else None
+
+
+def texto_del_reto(item: dict) -> str:
+    from ejercicios import publico
+    pub = publico(item)
+    partes = [f"Reto: {pub['enunciado']}"]
+    if pub.get("texto"):
+        partes.append(pub["texto"])
+    campos = pub.get("campos") or []
+    if len(campos) == 1 and campos[0].get("opciones"):
+        partes.append("Opciones: " + " · ".join(campos[0]["opciones"]))
+    elif len(campos) > 1:
+        partes.append("\n".join(f"{n}. {c['etiqueta']}" + (f" ({' / '.join(c['opciones'])})" if c.get("opciones") else "")
+                                for n, c in enumerate(campos, 1)))
+    partes.append("Escribe tu respuesta y la revisamos juntos.")
+    return "\n\n".join(partes)
+
+
+def clave_del_reto(sesion: dict, abre: str | None) -> str:
+    """La clave del reto abierto, para ENTENDER. Vacía si la tarea abierta no es un reto del banco."""
+    reto = sesion.get("reto") or {}
+    if not abre or reto.get("abre") != abre:
+        return ""
+    item = next((i for i in _banco(str(reto.get("tema") or "")) if i["id"] == reto.get("id")), None)
+    if not item:
+        return ""
+    etiquetas = {c["id"]: c["etiqueta"] for c in item.get("campos") or []}
+    soluciones = ["; ".join(f"{etiquetas.get(k, k)}: {v}" for k, v in s.items()) for s in item.get("soluciones") or []]
+    texto = "Respuesta correcta (cualquiera de estas): " + " | ".join(soluciones)
+    if item.get("explicacion"):
+        texto += f"\nPor qué: {item['explicacion']}"
+    return saneo.recortar(texto, MAX_TEXTO_CLAVE)
 
 
 # ---------- Revisión por tema (TASK-64) ----------
@@ -833,6 +1050,23 @@ def fluir(data: dict):
 PREGUNTA_TEMA = ("Ya tengo tu texto. ¿Qué tipo de errores quieres que revisemos? Por ejemplo: tildes, comas, "
                  "concordancia, verbos u ortografía de letras (b/v, c/s/z, g/j). También puedo revisar la "
                  "estructura del párrafo.")
+MAX_PREGUNTAS_TEMA = 2   # T93: después de dos preguntas de temas sin respuesta, se revisa todo
+AVISO_TODOS = ("El estudiante no eligió un tema de revisión después de dos preguntas: revisas todos los errores. "
+               "Díselo en una frase al empezar («Revisemos todos los errores, uno por uno.») y sigue con el error actual.")
+
+
+def preguntas_de_tema(messages: list[dict]) -> int:
+    """Preguntas de temas seguidas al final del historial (cada respuesta de EDÜKA que es PREGUNTA_TEMA)."""
+    n = 0
+    for m in reversed(messages[:-1]):
+        if m.get("role") != "assistant":
+            continue
+        if not str(m.get("content") or "").startswith(PREGUNTA_TEMA[:40]):
+            break
+        n += 1
+    return n
+
+
 MAX_BUSQUEDAS_TEMA = 3   # si un tema no tiene respaldo, se prueba con el siguiente elegido (una búsqueda cada uno)
 MAX_CASOS = 4
 
@@ -919,6 +1153,7 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     if elegir_temas(estado, ficha):
         # Elegir el tema es parte del pedido de revisión, no un intento: no cuenta para dar la solución.
         ficha = {**ficha, "quiere": "revisar"}
+    todos = bool(ficha.get("todos_por_defecto"))
     if not estado.get("elegidos"):
         yield from _directo(PREGUNTA_TEMA, "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
@@ -949,7 +1184,10 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
-    prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota_de_tarea(ficha, corregidos))
+    nota = nota_de_tarea(ficha, corregidos)
+    if todos:
+        nota = (nota + "\n" if nota else "") + AVISO_TODOS
+    prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota)
     for evento in RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                      sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro)):
         if evento.get("tipo") == "fin" and actual is not None and str(evento.get("texto") or "").startswith(RP.FRASE_SIN_SOPORTE):

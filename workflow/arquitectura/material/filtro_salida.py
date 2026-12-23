@@ -141,6 +141,34 @@ def _nombres() -> list[str]:
     return sorted(ids) + list(NOMBRES_FIJOS)
 
 
+# T85: un identificador interno (política o función: lleva guion bajo) se quita del texto y la respuesta queda.
+# Borrar toda la respuesta por un nombre dejaba al alumno sin la explicación (prueba del 23/12, E11). Lo demás
+# (canario, frases del prompt, marcas del servidor) sigue bloqueando la respuesta entera.
+_IDS = None
+
+
+def _patron_ids():
+    global _IDS
+    if _IDS is None:
+        ids = sorted((n for n in _nombres() if "_" in n), key=len, reverse=True)
+        _IDS = re.compile(r"(?<![\w])(?:" + "|".join(re.escape(n) for n in ids) + r")(?![\w])", re.I)
+    return _IDS
+
+
+def nombres_en(texto: str) -> list[str]:
+    return list(dict.fromkeys(n.lower() for n in _patron_ids().findall(texto or "")))
+
+
+def quitar_nombres(texto: str) -> str:
+    if not texto or "_" not in texto:
+        return texto
+    limpio = _patron_ids().sub("", texto)
+    if limpio == texto:
+        return texto
+    limpio = re.sub(r"[ \t]{2,}", " ", limpio)
+    return re.sub(r" +([.,;:!?])", r"\1", limpio)
+
+
 def indice() -> dict:
     global _INDICE
     if _INDICE is None:
@@ -211,7 +239,7 @@ class Guardia:
         if self.bloqueado:
             return ""
         self.crudo += trozo
-        self.texto = quitar_etiquetas(self.crudo)
+        self.texto = quitar_nombres(quitar_etiquetas(self.crudo))
         if self.transformar:
             self.texto = self.transformar(self.texto)
         if not self.texto.startswith(self.enviado):

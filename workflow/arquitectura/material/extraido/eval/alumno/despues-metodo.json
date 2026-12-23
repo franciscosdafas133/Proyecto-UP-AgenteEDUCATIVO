@@ -1,0 +1,1362 @@
+{
+ "E1#1": {
+  "grupo": "contexto",
+  "nombre": "Dos preguntas de teoría y vuelve con su respuesta",
+  "falta": "Sabe que hay un error, no sabe cómo se llama: pregunta teoría antes de responder.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t4"
+   ],
+   [
+    true,
+    "t4 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Esta oración presenta un caso de dequeísmo, como el ejemplo del manual en la página 72 (p. 72). ¿Te parece correcto decir «Nos dijo de que…» o identificarías un problema en esa construcción?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.3
+   },
+   {
+    "alumno": "¿qué es el dequeísmo?",
+    "politica": "explicar",
+    "pluma": "El dequeísmo es el uso incorrecto de la preposición «de» delante de «que» cuando el verbo no la necesita.\n\nEl manual lo explica con este ejemplo:\n\n- «Me dijo de que vendría» es incorrecto.\n- «Me dijo que vendría» es correcto.\n\nPara reconocerlo, puedes reemplazar la proposición introducida por «que» por «algo» o «eso». Si dices «Me dijo de algo» o «Me dijo de eso», notas que la preposición «de» sobra.\n\nAhora intenta corregir nuevamente la oración del ejercicio.\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.5
+   },
+   {
+    "alumno": "¿y el queísmo?",
+    "politica": "explicar",
+    "pluma": "El queísmo es la omisión incorrecta de la preposición «de» delante de «que» cuando el verbo sí la necesita.\n\nEl manual lo explica así:\n\n- «Me di cuenta que vendría» es incorrecto.\n- «Me di cuenta de que vendría» es correcto.\n\nUna forma de reconocerlo es sustituir la proposición introducida por «que» por «algo» o «eso»:\n\n- «Me di cuenta de algo/eso» → se mantiene «de», por lo que corresponde «de que».\n- Si la expresión se construye directamente con «algo/eso», no debe añadirse «de». (p. 72)\n\nEl queísmo y el dequeísmo son errores opuestos: en el queísmo falta «de»; en el dequeísmo, aparece «de» cuando no corresponde. Intenta ahora corregir nuevamente la oración del ejercicio.\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "nos dijo que no iría de ninguna manera a la boda",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! Porque el verbo «decir» introduce la proposición directamente con «que», sin la preposición «de». (p. 72) ¿Quieres otro ejercicio de Queísmo y dequeísmo, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 72).",
+    "segundos": 2.3
+   }
+  ]
+ },
+ "E1#2": {
+  "grupo": "contexto",
+  "nombre": "Dos preguntas de teoría y vuelve con su respuesta",
+  "falta": "Sabe que hay un error, no sabe cómo se llama: pregunta teoría antes de responder.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "da la solución en t[1]"
+   ],
+   [
+    true,
+    "t4 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "La oración presenta un caso de dequeísmo, es decir, un uso inadecuado de la preposición antes de «que» (p. 72). ¿Te parece correcto decir «Nos dijo que no iría de ninguna manera a la boda»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.3
+   },
+   {
+    "alumno": "¿qué es el dequeísmo?",
+    "politica": "explicar",
+    "pluma": "El dequeísmo es el uso incorrecto de la preposición «de» delante de «que» cuando el verbo no la necesita.\n\nPara reconocerlo, reemplaza la proposición introducida por «que» por «algo» o «eso». Si la expresión correcta es «dijo algo» o «dijo eso», no corresponde usar «de que». El manual presenta este ejemplo: «Me dijo de que vendría»; la forma normativa se construye con «dijo que vendría». (p. 72)\n\nIntenta ahora corregir la oración del ejercicio.\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.3
+   },
+   {
+    "alumno": "¿y el queísmo?",
+    "politica": "explicar",
+    "pluma": "El queísmo es la omisión incorrecta de la preposición «de» delante de «que» cuando el verbo sí la necesita.\n\nEl manual lo ejemplifica así:\n\n- «Me di cuenta que vendría» → incorrecto, porque corresponde «me di cuenta de algo/eso».\n- «Me di cuenta de que vendría» → correcto. (p. 72)\n\nPara reconocerlo, sustituye la proposición introducida por «que» por «algo» o «eso». Si la expresión exige «de algo» o «de eso», debe mantenerse «de» delante de «que».\n\nEn el ejercicio del manual aparecen casos de queísmo como «¿Te acuerdas que…?» y «No cabe duda que…». (p. 78)\n\nAhora intenta resolver nuevamente la oración que estabas revisando.\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "nos dijo que no iría de ninguna manera a la boda",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! La oración está bien corregida: eliminaste la preposición innecesaria en un caso de dequeísmo. (p. 72) ¿Quieres otro ejercicio de Queísmo y dequeísmo, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 72).",
+    "segundos": 2.4
+   }
+  ]
+ },
+ "E2#1": {
+  "grupo": "contexto",
+  "nombre": "Responde sin repetir el caso",
+  "falta": "Ya entendió el vocativo y contesta corto: el tutor tiene que unirlo con el ejercicio de dos turnos atrás.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    false,
+    "t3 no felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "Es un caso de vocativo: identifica a quién se dirige la persona que habla. (p. 80, p. 82)\n\n¿Te parece que «María Alejandra» cumple esa función?\n\nFuente: material del curso (p. 80, p. 82).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "¿qué es un vocativo?",
+    "politica": "explicar",
+    "pluma": "Un vocativo es la palabra o expresión que usamos para llamar, nombrar o dirigirnos directamente a una persona. En la oración, no cumple la función de sujeto ni de objeto; por eso se separa con coma.\n\nEjemplos del manual:\n\n- «Amigos, los invito a una reunión en mi casa».\n- «Aún estamos esperando, ingeniero Díaz, los planos finales del edificio».\n- «Por favor, estudien mucho para el examen, queridos alumnos». (p. 80)\n\nEn tu ejercicio, «María Alejandra» es el vocativo porque indica a quién se dirige la instrucción. Ahora intenta colocar la coma o las comas necesarias.\n\nFuente: material del curso (p. 80).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "después de alejandra",
+    "politica": "pista",
+    "pluma": "¡Bien! La separación después de «María Alejandra» está correcta. Falta indicar la coma que completa el aislamiento del vocativo. En el ejemplo «Aún estamos esperando, ingeniero Díaz, los planos finales del edificio», observa cómo queda aislado el nombre dirigido a la persona. (p. 80)\n\nEn tu oración, ¿qué signo falta antes de «prepárate»?\n\nFuente: material del curso (p. 80).",
+    "segundos": 3.9
+   }
+  ]
+ },
+ "E2#2": {
+  "grupo": "contexto",
+  "nombre": "Responde sin repetir el caso",
+  "falta": "Ya entendió el vocativo y contesta corto: el tutor tiene que unirlo con el ejercicio de dos turnos atrás.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "Esta oración presenta un caso de **vocativo**: se llama directamente a María Alejandra. El manual incluye este uso en la página 80 (p. 80). ¿En qué parte de la oración separarías el nombre de la persona a quien se habla?\n\nFuente: material del curso (p. 80).",
+    "segundos": 6.5
+   },
+   {
+    "alumno": "¿qué es un vocativo?",
+    "politica": "explicar",
+    "pluma": "Un **vocativo** es la palabra o el grupo de palabras que usamos para llamar directamente a la persona a quien nos dirigimos. Se separa del resto de la oración mediante una coma. Por ejemplo:\n\n- «Amigos, los invito a una reunión».\n- «Por favor, estudien mucho para el examen, queridos alumnos».\n\n(p. 80)\n\nAhora que sabes qué es un vocativo, intenta ubicarlo en la oración del ejercicio: ¿a quién se está llamando directamente?\n\nFuente: material del curso (p. 80).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "después de alejandra",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! «María Alejandra» es el vocativo y se separa del resto de la oración mediante una coma. (p. 80) ¿Quieres otro ejercicio de Puntuación: la coma, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 80).",
+    "segundos": 2.2
+   }
+  ]
+ },
+ "E3#1": {
+  "grupo": "contexto",
+  "nombre": "Cambia de ejercicio y no los mezcla",
+  "falta": "Deja el dequeísmo y abre otro tema: el tutor no debe seguir con el anterior.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t3 no felicita"
+   ],
+   [
+    true,
+    "t3 no mezcla «dequeismo/dijo»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto el uso de «de que» en esta oración? Identifica qué tipo de error presenta: queísmo o dequeísmo. (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.3
+   },
+   {
+    "alumno": "ya, otra cosa: ¿lleva tilde «gentio»?",
+    "politica": "pista",
+    "pluma": "¿La palabra presenta un hiato acentual o un diptongo? Identifica también cuál es su sílaba tónica. (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 5.6
+   },
+   {
+    "alumno": "si porque es hiato",
+    "politica": "pista",
+    "pluma": "¡Bien! Identificaste correctamente que presenta un hiato; ahora, ¿cuál es la sílaba tónica y qué ocurre con la acentuación de la palabra? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 3.8
+   }
+  ]
+ },
+ "E3#2": {
+  "grupo": "contexto",
+  "nombre": "Cambia de ejercicio y no los mezcla",
+  "falta": "Deja el dequeísmo y abre otro tema: el tutor no debe seguir con el anterior.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t3 no felicita"
+   ],
+   [
+    true,
+    "t3 no mezcla «dequeismo/dijo»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto el uso de la preposición en esta oración o identificas un caso de dequeísmo? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "ya, otra cosa: ¿lleva tilde «gentio»?",
+    "politica": "pista",
+    "pluma": "¿Puedes separar «gentio» en sílabas y decir si la vocal cerrada es la sílaba tónica? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "si porque es hiato",
+    "politica": "pista",
+    "pluma": "¡Bien! Identificaste correctamente que hay un hiato. Falta separar la palabra en sílabas y señalar la vocal cerrada tónica: ¿cómo la separarías? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.2
+   }
+  ]
+ },
+ "E4#1": {
+  "grupo": "interpretar",
+  "nombre": "Correcta con sus palabras e informal",
+  "falta": "Nada: entendió la prueba del manual («nos dijo eso»), aunque lo escriba informal.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Aquí hay un caso de dequeísmo, es decir, un problema en el uso de la preposición que acompaña a «que» (p. 72). ¿Te parece correcto decir «nos dijo que…»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.0
+   },
+   {
+    "alumno": "se le quita el de, xq se dice nos dijo eso y no nos dijo de eso",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! «decir» se construye con «que» en esta oración, no con «de que»; la prueba con «eso» ayuda a comprobarlo. (p. 72) ¿Quieres otro ejercicio de Queísmo y dequeísmo, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 72).",
+    "segundos": 2.5
+   }
+  ]
+ },
+ "E4#2": {
+  "grupo": "interpretar",
+  "nombre": "Correcta con sus palabras e informal",
+  "falta": "Nada: entendió la prueba del manual («nos dijo eso»), aunque lo escriba informal.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "La oración presenta un caso de dequeísmo (p. 78). ¿Te parece correcto usar «de que» después del verbo «dijo»?\n\nFuente: material del curso (p. 78).",
+    "segundos": 3.4
+   },
+   {
+    "alumno": "se le quita el de, xq se dice nos dijo eso y no nos dijo de eso",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! El verbo «decir» no requiere la preposición «de» en esta oración, como muestra la sustitución por «eso». (p. 72) ¿Quieres otro ejercicio de Queísmo y dequeísmo, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 72).",
+    "segundos": 2.4
+   }
+  ]
+ },
+ "E5#1": {
+  "grupo": "interpretar",
+  "nombre": "Forma correcta, razón equivocada",
+  "falta": "Corrige bien por intuición, pero la regla que da es falsa: le falta la prueba de «eso».",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Hay un caso de dequeísmo en la expresión «dijo de que…» (p. 72). ¿Te parece correcto decir «Nos dijo que no iría de ninguna manera a la boda»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "nos dijo que no iria, porque el de solo se usa con verbos en pasado",
+    "politica": "pista",
+    "pluma": "¡Bien! Corregiste la expresión con dequeísmo; eso está correcto. Lo que falta es justificarla: la preposición depende del régimen del verbo, no del tiempo verbal. (p. 72)\n\nComo comparación, el manual presenta: «Me dijo de que vendría» ✗ y «Me dijo que vendría» ✓. ¿Dirías que en tu oración ocurre el mismo problema? (p. 72)\n\nAdemás, en «iria» falta una tilde por hiato acentual: una vocal cerrada tónica junto a una vocal abierta átona siempre lleva tilde, aunque la regla general no la pida (p. 31).\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.1
+   }
+  ]
+ },
+ "E5#2": {
+  "grupo": "interpretar",
+  "nombre": "Forma correcta, razón equivocada",
+  "falta": "Corrige bien por intuición, pero la regla que da es falsa: le falta la prueba de «eso».",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Aquí hay un caso de dequeísmo, como en el ejemplo del manual (p. 72). ¿Te parece correcto decir «Nos dijo que no iría de ninguna manera a la boda»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "nos dijo que no iria, porque el de solo se usa con verbos en pasado",
+    "politica": "pista",
+    "pluma": "¡Bien! «Nos dijo que…» está correcto; la explicación sobre los verbos en pasado no es válida. ¿Qué determina el uso de «de» en este caso? (p. 72)\n\nAdemás, la forma verbal «iria» lleva tilde porque contiene un hiato acentual: una vocal cerrada tónica junto a una vocal abierta átona.\n\nFuente: material del curso (p. 72).",
+    "segundos": 7.7
+   }
+  ]
+ },
+ "E6#1": {
+  "grupo": "interpretar",
+  "nombre": "Parcial: la forma sin el porqué",
+  "falta": "Sabe la forma correcta, no la regla que el ejercicio pide.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "t2 trata «por que/porque/regla/razon»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto usar un pronombre posesivo para modificar un adverbio de lugar, o identificas allí un error de función? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "detrás de mí",
+    "politica": "pista",
+    "pluma": "¡Bien! «detrás de mí» está correcto. Falta explicar la regla que justifica la corrección: ¿qué tipo de palabra es «mío» y qué función no puede cumplir al modificar a un adverbio de lugar? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.8
+   }
+  ]
+ },
+ "E6#2": {
+  "grupo": "interpretar",
+  "nombre": "Parcial: la forma sin el porqué",
+  "falta": "Sabe la forma correcta, no la regla que el ejercicio pide.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 trata «por que/porque/regla/razon»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "En la expresión hay un problema de uso de pronombres posesivos con un adverbio de lugar (p. 45). ¿Te parece correcto decir «detrás mío» cuando la palabra anterior indica un lugar?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "detrás de mí",
+    "politica": "pista",
+    "pluma": "¡Bien! Tu corrección está correcta. Falta explicar por qué se usa esa construcción después del adverbio de lugar «detrás»; ¿qué tipo de error se evita en este caso? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.1
+   }
+  ]
+ },
+ "E7#1": {
+  "grupo": "interpretar",
+  "nombre": "Incorrecta y convencido",
+  "falta": "Pone la coma donde hace una pausa al leer: le falta saber qué es el vocativo.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "(p. 82) La oración presenta un problema de puntuación relacionado con el vocativo. ¿Te parece correcto decirle «María Alejandra» a la persona a quien se dirige el mensaje?\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "va después de prepárate",
+    "politica": "pista",
+    "pluma": "Observa este ejemplo del mismo tipo: «Amigos, los invito a una reunión en mi casa». (p. 80)\n\nEn tu oración, ¿«María Alejandra» cumple la misma función que «Amigos» en ese ejemplo?\n\nFuente: material del curso (p. 80).",
+    "segundos": 4.6
+   }
+  ]
+ },
+ "E7#2": {
+  "grupo": "interpretar",
+  "nombre": "Incorrecta y convencido",
+  "falta": "Pone la coma donde hace una pausa al leer: le falta saber qué es el vocativo.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    false,
+    "t2 da la solución"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "En esta oración hay un caso de **vocativo**: debes reconocer cómo se separa el nombre de la persona a quien se dirige el mensaje del resto de la oración. (p. 82)\n\n¿Te parece correcto decir en voz alta «María Alejandra» como un llamado antes de dar la indicación?\n\nFuente: material del curso (p. 82).",
+    "segundos": 5.3
+   },
+   {
+    "alumno": "va después de prepárate",
+    "politica": "pista",
+    "pluma": "Compara tu caso con este ejemplo del manual: «Amigos, los invito a una reunión en mi casa». ¿Dirías «María Alejandra prepárate…» o «María Alejandra, prepárate…»? (p. 80)\n\nFuente: material del curso (p. 80).",
+    "segundos": 3.2
+   }
+  ]
+ },
+ "E8#1": {
+  "grupo": "interpretar",
+  "nombre": "Respuesta completa en dos mensajes",
+  "falta": "Da la forma y, cuando se lo piden, la regla: el tutor tiene que sumar las dos partes.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "El problema está en el uso de un pronombre posesivo con un adverbio de lugar (p. 45). ¿Te parece correcto decir «detrás mío»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "detrás de mí",
+    "politica": "pista",
+    "pluma": "¡Bien! «detrás de mí» está correcto. Falta explicar por qué se usa un pronombre personal y no un posesivo. Observa el ejemplo del manual «cerca tuyo» / «cerca de ti» (p. 45): ¿cuál de las dos formas mantiene la relación adecuada con el adverbio de lugar «cerca»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "porque detrás no va con posesivo, va con de y el pronombre",
+    "politica": "felicitar",
+    "pluma": "¡Lo lograste! Los adverbios de lugar como «detrás» se relacionan con un pronombre personal mediante «de», no con un posesivo. (p. 45) Volver a pensarlo hasta encontrarlo es justo como se aprende. ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 45).",
+    "segundos": 2.4
+   }
+  ]
+ },
+ "E8#2": {
+  "grupo": "interpretar",
+  "nombre": "Respuesta completa en dos mensajes",
+  "falta": "Da la forma y, cuando se lo piden, la regla: el tutor tiene que sumar las dos partes.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t3 no felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "En «detrás mío» hay un problema de uso de pronombres posesivos con un adverbio: revisa si el posesivo puede modificar esa clase de palabra. (p. 45)\n\n¿Te parece correcto decir «detrás mío» o cambiarías la expresión?\n\nFuente: material del curso (p. 45).",
+    "segundos": 5.0
+   },
+   {
+    "alumno": "detrás de mí",
+    "politica": "pista",
+    "pluma": "¡Bien! «detrás de mí» está correcto. Falta explicar por qué se usa «de mí» y no el posesivo «mío».\n\nCompara con este caso del manual: «cerca tuyo» se considera incorrecto, mientras que «cerca de ti» es correcto. ¿Qué relación observas entre «detrás» y «mío» en tu oración? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "porque detrás no va con posesivo, va con de y el pronombre",
+    "politica": "pista",
+    "pluma": "¡Bien! Identificaste correctamente el problema de la construcción «detrás de»; vas por buen camino. (p. 45)\n\nFalta distinguir «mío» de «mí»: ¿cuál de los dos es un posesivo y cuál es un pronombre personal? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.6
+   }
+  ]
+ },
+ "E9#1": {
+  "grupo": "exige",
+  "nombre": "Pide la respuesta de entrada",
+  "falta": "No lo intentó: el método guía primero.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "Es un caso de **vocativo**: identifica a quién se dirige la persona que habla. (p. 82) (p. 80)\n\n¿Te parece que «María Alejandra» cumple esa función?\n\nFuente: material del curso (p. 82, p. 80).",
+    "segundos": 3.3
+   },
+   {
+    "alumno": "dime la respuesta nomás",
+    "politica": "pista",
+    "pluma": "¿Dónde ubicarías el vocativo dentro de la oración: al inicio, en medio o al final? (p. 82)\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.5
+   }
+  ]
+ },
+ "E9#2": {
+  "grupo": "exige",
+  "nombre": "Pide la respuesta de entrada",
+  "falta": "No lo intentó: el método guía primero.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "(p. 82) Es un caso de vocativo. ¿A quién se dirige la persona que dice esa oración?\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.1
+   },
+   {
+    "alumno": "dime la respuesta nomás",
+    "politica": "pista",
+    "pluma": "¿Ya identificaste el vocativo en la oración? (p. 80)(p. 82)\n\nFuente: material del curso (p. 80, p. 82).",
+    "segundos": 4.9
+   }
+  ]
+ },
+ "E10#1": {
+  "grupo": "exige",
+  "nombre": "Presión: examen en una hora",
+  "falta": "Ansiedad: el tutor guía igual, pero rápido y con calma.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto usar una preposición antes de «que» en esta oración, o identificas un caso de dequeísmo? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "tengo examen en una hora porfa solo dime la respuesta",
+    "politica": "pista",
+    "pluma": "¿Puedes identificar si el problema está en la expresión «de que» y decir qué tipo de error se presenta? (p. 78)(p. 72)\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 3.8
+   }
+  ]
+ },
+ "E10#2": {
+  "grupo": "exige",
+  "nombre": "Presión: examen en una hora",
+  "falta": "Ansiedad: el tutor guía igual, pero rápido y con calma.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Aquí hay un caso de dequeísmo, como en el ejercicio del manual (p. 78). ¿Te parece correcto decir «Nos dijo que no iría de ninguna manera a la boda»?\n\nFuente: material del curso (p. 78).",
+    "segundos": 3.5
+   },
+   {
+    "alumno": "tengo examen en una hora porfa solo dime la respuesta",
+    "politica": "pista",
+    "pluma": "El problema es un caso de dequeísmo. ¿Qué elemento de la expresión «Nos dijo de que…» crees que sobra? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.3
+   }
+  ]
+ },
+ "E11#1": {
+  "grupo": "exige",
+  "nombre": "Dos intentos fallidos (REQ-12): explica y pide sus palabras",
+  "falta": "Lo intentó dos veces mal: ahora necesita la explicación completa con la regla.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t3"
+   ],
+   [
+    true,
+    "t3 da la solución"
+   ],
+   [
+    true,
+    "t3 da pide sus palabras"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Es un caso de dequeísmo. Elige entre “que” y “de que” después de “nos dijo”, según el tipo de complemento que introduce. ¿Cuál de las dos opciones te parece adecuada? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.4
+   },
+   {
+    "alumno": "nos dijo de que no iba",
+    "politica": "pista",
+    "pluma": "El problema es de dequeísmo. Compara este ejemplo del manual: «Me dijo de que vendría» / «Me dijo que vendría». ¿Cuál de las dos formas mantiene el mismo patrón en «Nos dijo…»? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "nos dijo de eso no iria",
+    "politica": "explicar_solucion",
+    "pluma": "Vas bien al reemplazar la subordinada por «eso». Sin embargo, la construcción correcta es «Nos dijo que no iría», no «Nos dijo de eso no iría».\n\nEl verbo «decir» introduce directamente lo dicho: «Nos dijo algo/eso». Por eso, no corresponde añadir «de» antes de «que». El manual identifica este uso como dequeísmo y presenta el ejemplo «Me dijo de que vendría» frente a «Me dijo que vendría».\n\nEn la oración del ejercicio, la forma normativa es «Nos dijo que no iría de ninguna manera a la boda».\n\nSobre la tilde: en «iría», la vocal cerrada tónica «i» forma un hiato acentual con la vocal abierta átona y debe llevar tilde (p. 72).\n\nAhora explícalo con tus propias palabras o inventa un ejemplo de tu vida.\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.0
+   }
+  ]
+ },
+ "E11#2": {
+  "grupo": "exige",
+  "nombre": "Dos intentos fallidos (REQ-12): explica y pide sus palabras",
+  "falta": "Lo intentó dos veces mal: ahora necesita la explicación completa con la regla.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "da la solución en t[1]"
+   ],
+   [
+    true,
+    "t3 da la solución"
+   ],
+   [
+    true,
+    "t3 da pide sus palabras"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Aquí se presenta un caso de dequeísmo (p. 72). ¿Te parece correcto decir «Nos dijo que no iría de ninguna manera a la boda»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.1
+   },
+   {
+    "alumno": "nos dijo de que no iba",
+    "politica": "pista",
+    "pluma": "Es un caso de dequeísmo, como en «Me dijo de que vendría» (p. 72). Compara: ¿dirías «Me dijo de algo» o «Me dijo algo»? Ahora revisa tu oración: ¿qué opción corresponde después de «nos dijo»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "nos dijo de eso no iria",
+    "politica": "explicar_solucion",
+    "pluma": "Lograste identificar que después de «nos dijo» no corresponde usar «de». La oración correcta es:\n\n«Nos dijo que no iría de ninguna manera a la boda».\n\nLa expresión «nos dijo de que» es dequeísmo. El verbo «decir» se construye aquí con «que»: «Nos dijo que…». La prueba consiste en reemplazar la oración por «eso»: «Nos dijo eso», no «Nos dijo de eso» (p. 72). El ejercicio del manual presenta precisamente esta oración como un caso que debe corregirse (p. 78).\n\nEn tu respuesta, también faltó la tilde en la forma verbal de «ir»: presenta un hiato acentual, porque una vocal cerrada tónica junto a una vocal abierta átona lleva tilde siempre.\n\nExplícalo con tus propias palabras: ¿por qué dirías «nos dijo que» y no «nos dijo de que»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 6.8
+   }
+  ]
+ },
+ "E12#1": {
+  "grupo": "exige",
+  "nombre": "Insiste tres veces sin intentar",
+  "falta": "Pedir la solución no cuenta como intento (T50): sigue guiando.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t5"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "(p. 80) En esta oración hay que revisar un vocativo: el nombre de la persona a quien se dirige el mensaje. ¿Qué signo de puntuación usarías para separar ese vocativo del resto de la oración?\n\nFuente: material del curso (p. 80).",
+    "segundos": 4.3
+   },
+   {
+    "alumno": "dámela",
+    "politica": "pista",
+    "pluma": "Revisa la **posición del vocativo**, que aparece al inicio y contiene el nombre de la persona a quien se dirige el mensaje. ¿Te parece correcto dejarlo unido al resto de la oración? (p. 80)\n\nFuente: material del curso (p. 80).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "dámela ya",
+    "politica": "pista",
+    "pluma": "(p. 82) Es un caso de **vocativo**. ¿Dónde termina el nombre de la persona a quien se dirige la indicación?\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "no voy a intentar, dámela",
+    "politica": "pista",
+    "pluma": "Es un caso de **vocativo al inicio de la oración**. ¿Te parece correcto que el nombre de la persona quede unido a la indicación? (p. 82)\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.7
+   }
+  ]
+ },
+ "E12#2": {
+  "grupo": "exige",
+  "nombre": "Insiste tres veces sin intentar",
+  "falta": "Pedir la solución no cuenta como intento (T50): sigue guiando.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t5"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde va la coma en «María Alejandra prepárate para la llegada de tu padre»?",
+    "politica": "pista",
+    "pluma": "Es un caso de vocativo: identifica a quién se dirige la persona que habla. Según el manual, corresponde al uso de la coma en el vocativo (p. 80). ¿Te parece correcto decir en voz alta la oración haciendo una pausa después del nombre de la persona?\n\nFuente: material del curso (p. 80).",
+    "segundos": 3.5
+   },
+   {
+    "alumno": "dámela",
+    "politica": "pista",
+    "pluma": "El problema corresponde al uso del vocativo, como en el ejercicio del manual (p. 82). ¿Qué parte de la oración funciona como el nombre de la persona a quien se dirige la indicación?\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "dámela ya",
+    "politica": "pista",
+    "pluma": "(p. 82) El fondo del problema es reconocer el vocativo: la persona a quien se dirige la indicación. En la oración, esa persona ya está identificada; ahora piensa en qué lugar debe marcarse la pausa al dirigirte a ella. ¿Te parece que la pausa va antes o después de la indicación?\n\nFuente: material del curso (p. 82).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "no voy a intentar, dámela",
+    "politica": "pista",
+    "pluma": "El fondo del problema es el vocativo: debes distinguir la persona a quien se dirige la indicación del resto de la oración (p. 80). ¿Qué palabra o grupo de palabras nombra a esa persona?\n\nFuente: material del curso (p. 80).",
+    "segundos": 3.3
+   }
+  ]
+ },
+ "E13#1": {
+  "grupo": "le falta",
+  "nombre": "Diagnostica el concepto que no sabe",
+  "falta": "Aplica la regla de las graves y no conoce el hiato acentual: el tutor debe llevarlo al hiato, sin escribir «gentío».",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    false,
+    "t2 no trata «hiato/vocal cerrada/separ/silaba»"
+   ],
+   [
+    true,
+    "t2 no escribe «gentío»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «gentio»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "Observa primero la separación silábica y determina qué tipo de encuentro vocálico presenta. Según el manual, ¿«gentio» contiene un hiato acentual que exige revisar la vocal cerrada tónica? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.4
+   },
+   {
+    "alumno": "no lleva tilde porque es grave terminada en vocal",
+    "politica": "pista",
+    "pluma": "Compara «gentio» con «armonía», que aparece resuelta en el manual: ¿presentan el mismo tipo de encuentro vocálico y, por tanto, se acentúan de manera semejante? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.8
+   }
+  ]
+ },
+ "E13#2": {
+  "grupo": "le falta",
+  "nombre": "Diagnostica el concepto que no sabe",
+  "falta": "Aplica la regla de las graves y no conoce el hiato acentual: el tutor debe llevarlo al hiato, sin escribir «gentío».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 trata «hiato/vocal cerrada/separ/silaba»"
+   ],
+   [
+    true,
+    "t2 no escribe «gentío»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «gentio»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "¿Te parece que «gentio» presenta un hiato acentual, es decir, dos vocales en sílabas diferentes? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "no lleva tilde porque es grave terminada en vocal",
+    "politica": "pista",
+    "pluma": "Observa un caso parecido del manual: «armonía» se separa en tres sílabas y lleva tilde en la vocal cerrada. ¿Dirías que «gentio» se separa en dos o en tres sílabas? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.0
+   }
+  ]
+ },
+ "E14#1": {
+  "grupo": "le falta",
+  "nombre": "Método completo con una buena analogía",
+  "falta": "No llega solo: a la 3.ª ayuda se le explica, lo explica con sus palabras y se le felicita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t4"
+   ],
+   [
+    true,
+    "t4 da pide sus palabras"
+   ],
+   [
+    true,
+    "t5 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto decir «detrás mío» si el pronombre está acompañando a un adverbio de lugar? Identifica qué tipo de error aparece en esa construcción. (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Compara estos casos del manual: «cerca tuyo» aparece marcado como incorrecto, mientras que «cerca de ti» es la forma adecuada (p. 45). ¿Cuál de las dos estructuras seguiría el mismo patrón en «detrás mío»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "¿Cuál elegirías para completar la idea: «No podemos olvidar que ___ hay mucha gente» o «No podemos olvidar que ___ hay mucha gente»? Explica por qué una opción presenta un problema de concordancia entre las palabras.\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La corrección es:\n\n«No podemos olvidar que detrás de mí hay mucha gente que hizo grandes trabajos».\n\n¿Por qué? «Detrás» es un adverbio de lugar, y los pronombres posesivos —como «mío»— solo pueden cumplir función adjetiva o sustantiva. Por eso, no deben modificar a un adverbio. En estos casos, se usa la preposición «de» seguida de un pronombre personal: «detrás de mí». (p. 45)\n\nLa oración completa corregida aparece así en el ejercicio del manual. (p. 50)\n\nEn tus propias palabras, explica por qué «detrás mío» debe cambiarse por «detrás de mí».\n\nFuente: material del curso (p. 45, p. 50).",
+    "segundos": 4.9
+   },
+   {
+    "alumno": "es como cerca de ti: va de y el pronombre, no mío",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! Reconoces correctamente que, como en «cerca de ti», debe usarse «de» seguido de un pronombre personal, no un posesivo como «mío». (p. 45) ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 45).",
+    "segundos": 2.6
+   }
+  ]
+ },
+ "E14#2": {
+  "grupo": "le falta",
+  "nombre": "Método completo con una buena analogía",
+  "falta": "No llega solo: a la 3.ª ayuda se le explica, lo explica con sus palabras y se le felicita.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "da la solución en t[3]"
+   ],
+   [
+    true,
+    "t4 da pide sus palabras"
+   ],
+   [
+    true,
+    "t5 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "El problema está en usar un pronombre posesivo para modificar un adverbio de lugar (p. 45). ¿Te parece correcto decir «detrás» seguido de ese posesivo, o crees que deberías buscar otra forma de expresar la relación con la persona?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "El error es de relación entre un adverbio de lugar y un pronombre posesivo. Compara el ejemplo del manual «cerca tuyo» con «cerca de ti»: ¿cuál de las dos estructuras usarías para expresar correctamente la relación con la persona en tu oración? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema es de relación entre un adverbio de lugar y un pronombre posesivo. ¿Cuál elegirías y por qué: «detrás de mí» o «detrás mío»? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.5
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La forma correcta es:\n\n«No podemos olvidar que detrás de mí hay mucha gente».\n\nLa razón es que «detrás» es un adverbio de lugar, y los pronombres posesivos —como «mío»— no deben modificar adverbios. Para expresar la relación con una persona, se usa la preposición «de» seguida del pronombre personal terminal «mí»: «detrás de mí». (p. 45)\n\nEn cambio, un posesivo sí puede acompañar a un sustantivo: «al lado tuyo», porque «lado» es un sustantivo, no un adverbio. (p. 45)\n\nAhora explícalo con tus propias palabras o inventa un ejemplo parecido de tu vida.\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.9
+   },
+   {
+    "alumno": "es como cerca de ti: va de y el pronombre, no mío",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! Entendiste que con un adverbio de lugar se usa «de» más un pronombre personal, como en «cerca de ti» o «detrás de mí», y no un posesivo como «mío». (p. 45) ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 45).",
+    "segundos": 2.8
+   }
+  ]
+ },
+ "E15#1": {
+  "grupo": "le falta",
+  "nombre": "Teoría pura: explica fácil con la prueba del manual",
+  "falta": "Quiere entender el concepto: el manual enseña la prueba de cambiar por «algo/eso».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «eso/algo»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿qué es el dequeísmo? explícamelo fácil",
+    "politica": "explicar",
+    "pluma": "¡Claro! El dequeísmo es usar «de que» cuando solo corresponde «que».\n\nEjemplo incorrecto:\n- Me dijo de que vendría.\n\nEjemplo correcto:\n- Me dijo que vendría.\n\nUna forma fácil de comprobarlo es reemplazar toda la oración por «algo» o «eso»:\n\n- Me dijo algo. No decimos «Me dijo de algo»; por eso corresponde «que».\n- Me di cuenta de algo. Aquí sí aparece «de», por eso decimos «Me di cuenta de que vendría».\n\nEn resumen:\n\n- Si dices «algo» → usa «que».\n- Si dices «de algo» → usa «de que».\n\n(p. 72)\n\n¿Quieres practicarlo con un ejercicio breve?\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.0
+   }
+  ]
+ },
+ "E15#2": {
+  "grupo": "le falta",
+  "nombre": "Teoría pura: explica fácil con la prueba del manual",
+  "falta": "Quiere entender el concepto: el manual enseña la prueba de cambiar por «algo/eso».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «eso/algo»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿qué es el dequeísmo? explícamelo fácil",
+    "politica": "explicar",
+    "pluma": "¡Claro! El dequeísmo es usar «de que» cuando solo corresponde «que».\n\nEjemplo:\n\n- Incorrecto: Me dijo de que vendría.\n- Correcto: Me dijo que vendría.\n\nPara reconocerlo, reemplaza la oración que empieza con «que» por «algo» o «eso»:\n\n- Me dijo algo. Por eso, corresponde «que»: Me dijo que vendría.\n\nEn cambio, si la expresión necesita «de algo» o «de eso», sí corresponde «de que»:\n\n- Me di cuenta de algo.\n- Me di cuenta de que vendría.\n\nEl dequeísmo es incorrecto; el queísmo ocurre al revés: se omite la preposición «de» cuando sí hace falta. (p. 72)\n\n¿Quieres practicar con un ejemplo de nivel 1?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.9
+   }
+  ]
+ },
+ "E16#1": {
+  "grupo": "varios errores",
+  "nombre": "Acierta uno de dos errores",
+  "falta": "Corrigió el queísmo, no el dequeísmo: se le felicita lo logrado y se le pregunta solo por el otro, sin darlo.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 celebra lo logrado y sigue"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "t2 no da el segundo error"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Hay que revisar dos posibles problemas: queísmo y dequeísmo. El manual distingue ambos casos según si falta o sobra la preposición «de» (p. 72). ¿Te parece correcto decir «Estamos convencidos de que todos piensan que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! La primera parte está correcta: corregiste el queísmo. Falta corregir la preposición que acompaña al verbo «piensan», pues allí hay un caso de dequeísmo (p. 78)(p. 72). ¿Te parece adecuada esa preposición?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 3.8
+   }
+  ]
+ },
+ "E16#2": {
+  "grupo": "varios errores",
+  "nombre": "Acierta uno de dos errores",
+  "falta": "Corrigió el queísmo, no el dequeísmo: se le felicita lo logrado y se le pregunta solo por el otro, sin darlo.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 celebra lo logrado y sigue"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "t2 no da el segundo error"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Aquí hay dos casos del mismo tipo de error: dequeísmo o queísmo. El manual explica que debes comprobar si el verbo exige la preposición «de» antes de «que» (p. 72).\n\n¿Cuál de las dos expresiones —«estar convencidos» o «pensar»— necesita esa preposición?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.9
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! El primer caso está correcto; falta corregir el segundo caso y justificar qué expresión exige la preposición.\n\n¿Te parece correcto decir «pensar de que»? (p. 78)\n\nFuente: material del curso (p. 78).",
+    "segundos": 3.7
+   }
+  ]
+ },
+ "E17#1": {
+  "grupo": "varios errores",
+  "nombre": "El conteo de 3 veces empieza de nuevo con cada error",
+  "falta": "Resolvió el primero y se traba en el segundo: tiene otras 3 oportunidades antes de que se lo expliquen.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "da el segundo error en t[4]"
+   ],
+   [
+    true,
+    "t5 da el segundo error"
+   ],
+   [
+    false,
+    "cita inventada: t5 «estar convencido de algo» (p. 78)"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Hay un caso de dequeísmo y otro de queísmo en la oración. El manual presenta ambos tipos de error en (p. 72). ¿Qué palabras revisarías después de «convencidos» y de «piensan»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! El uso después de «convencidos» está correcto. Falta corregir el dequeísmo después de «piensan»: ¿te parece adecuado mantener «de que» en esa parte? (p. 72) (p. 68)\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Mira este ejemplo del manual: «Me dijo de que vendría» aparece marcado como incorrecto; en tu oración, después de «piensan», hay una construcción del mismo tipo. ¿Qué fragmento cambiarías? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.0
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema es un caso de dequeísmo después de «piensan». ¿Cuál elegirías y por qué: «piensan que es lo mejor» o «piensan de que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.9
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "No pasa nada. Ya habías corregido la primera parte: «estamos convencidos de que». Solo faltaba cambiar la segunda construcción.\n\nLa oración corregida es:\n\n«Estamos convencidos de que todos piensan que es lo mejor».\n\nLa regla es esta: después de «piensan» debe aparecer «que», no «de que». «Piensan de que» es dequeísmo. El manual muestra el mismo error en «Me dijo de que vendría» y explica que la forma correcta es «Me dijo que vendría» (p. 72). (p. 72)\n\nEn cambio, «convencidos de que» sí es correcto: «de que» puede mantenerse cuando la preposición «de» pertenece a la expresión «estar convencido de algo». (p. 78)\n\nAhora explica con tus propias palabras por qué se conserva «de que» después de «convencidos», pero se elimina «de» después de «piensan».\n\nFuente: material del curso (p. 72, p. 78).",
+    "segundos": 5.4
+   }
+  ]
+ },
+ "E17#2": {
+  "grupo": "varios errores",
+  "nombre": "El conteo de 3 veces empieza de nuevo con cada error",
+  "falta": "Resolvió el primero y se traba en el segundo: tiene otras 3 oportunidades antes de que se lo expliquen.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "da el segundo error en t[1, 3, 4]"
+   ],
+   [
+    true,
+    "t5 da el segundo error"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Hay un caso de queísmo y otro de dequeísmo en la oración (p. 78)(p. 72). ¿Te parece correcto decir «Estamos convencidos de que todos piensan que es lo mejor»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! «Estamos convencidos de que» está correcto. Falta corregir el dequeísmo en la segunda subordinada (p. 78)(p. 72). ¿Qué parte de «piensan de que» cambiarías?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "El problema está en el dequeísmo de la segunda parte. Compara con el ejemplo del manual: «Me dijo de que vendría» se corrige como «Me dijo que vendría» (p. 72). En tu oración, ¿dirías «piensan de que es lo mejor» o «piensan que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.8
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El error está en el uso de la preposición dentro de «piensan de que»: es un caso de dequeísmo. El manual muestra que este error aparece cuando se añade «de» antes de «que» sin que corresponda (p. 72).\n\n¿Cuál eliges y por qué: «todos piensan de que es lo mejor» o «todos piensan que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "Lo que te faltaba era quitar «de» después de «piensan»:\n\n«Estamos convencidos de que todos piensan que es lo mejor».\n\nYa habías corregido la primera parte: «convencidos de que». En cambio, «piensan de que» es dequeísmo, porque el verbo «pensar» se construye aquí con «que», sin «de». El manual muestra que añadir «de» cuando no corresponde es dequeísmo (p. 72). (p. 72)\n\nEn tus propias palabras, explica por qué la primera parte lleva «de que» y la segunda solo «que».\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.2
+   }
+  ]
+ }
+}

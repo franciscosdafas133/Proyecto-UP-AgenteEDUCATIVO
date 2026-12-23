@@ -267,7 +267,7 @@ class Correctores(unittest.TestCase):
             return not ficha.get("minima") and ficha["quiere"] == "explicar"
 
         valido = {"quiere": "explicar", "sigue_tema": False, "tema": "tilde", "seccion": None,
-                  "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "tildes": []}
+                  "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "avanza": False, "tildes": []}
         self.revisar("entender", valido, False, {
             "quiere inventado": {**valido, "quiere": "solucion_completa"},
             "tres consultas": {**valido, "consultas": ["a", "b", "c"]},

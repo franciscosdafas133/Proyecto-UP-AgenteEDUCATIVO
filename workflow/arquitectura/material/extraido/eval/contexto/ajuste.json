@@ -1,0 +1,82 @@
+{
+ "C4#1": {
+  "nombre": "Vuelve al ejercicio tras un desvío",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»",
+    "politica": "pista",
+    "pluma": "Hay un problema de normativa del gerundio: expresa una acción posterior a la del verbo principal. (p. 65) (p. 68)\n\nEn «Miguel de Unamuno nació en Bilbao muriendo en Salamanca», ¿la acción de morir ocurre al mismo tiempo que la de nacer o después?\n\nFuente: material del curso (p. 65, p. 68).",
+    "segundos": 6.2
+   },
+   {
+    "alumno": "¿qué es un gerundio?",
+    "politica": "explicar",
+    "pluma": "El gerundio es un verboide, es decir, una palabra formada a partir de un verbo que no funciona por sí sola como verbo. Sus terminaciones son -ando y -iendo: bajando, saliendo. Generalmente cumple una función adverbial y puede formar un sintagma gerundio o una perífrasis verbal. (p. 64)\n\nEl gerundio puede expresar:\n\n- Una acción simultánea: «Manejaba escuchando música a todo volumen». (p. 65)\n- Una acción anterior: «Habiendo evaluado mi currículo, la empresa me contrató». (p. 65)\n- No debe expresar una acción posterior a la del verbo principal. (p. 65)\n\nAhora que conoces la regla, intenta revisar nuevamente la oración de Miguel de Unamuno: ¿la acción expresada por el gerundio ocurre antes, al mismo tiempo o después de «nació»?\n\nFuente: material del curso (p. 65, p. 64).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "y murió",
+    "politica": "felicitar",
+    "pluma": "¡Exacto! La sustitución por «y murió» evita el uso del gerundio para expresar una acción posterior. (p. 65) ¿Quieres otro ejercicio de Normativa del gerundio, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 65).",
+    "segundos": 2.6
+   }
+  ]
+ },
+ "C5#1": {
+  "nombre": "Ejercicio lejano (fuera de los 6 turnos de ENTENDER)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 5 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto el uso del gerundio en «Miguel de Unamuno nació en Bilbao muriendo en Salamanca»? Revisa si expresa una acción posterior a la del verbo principal; ese es el problema señalado en este caso. (p. 68) (p. 65)\n\nFuente: material del curso (p. 68, p. 65).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "¿qué es un gerundio?",
+    "politica": "explicar",
+    "pluma": "¡Claro! Un gerundio es un verboide, es decir, una palabra formada a partir de un verbo que no funciona por sí sola como verbo conjugado. Generalmente termina en «-ando» o «-iendo»: «bajando», «saliendo». Cumple una función adverbial y puede formar un sintagma gerundio o una perífrasis verbal. (p. 68)\n\nEl gerundio puede expresar:\n\n- Una acción simultánea: «Manejaba escuchando música a todo volumen». (p. 65)\n- Una acción anterior: «Habiendo evaluado mi currículo, la empresa me contrató». (p. 65)\n- No debe expresar una acción posterior a la del verbo principal. (p. 65)\n\nEn tu oración anterior, «muriendo» es un gerundio. Ahora intenta revisarla: ¿la muerte ocurre al mismo tiempo que el nacimiento o después?\n\nFuente: material del curso (p. 68, p. 65).",
+    "segundos": 5.8
+   },
+   {
+    "alumno": "¿qué es un verboide?",
+    "politica": "explicar",
+    "pluma": "Un verboide es una palabra formada a partir de un verbo que no funciona por sí sola como verbo conjugado. Por eso tiene una doble naturaleza: conserva rasgos relacionados con el verbo, pero cumple otras funciones gramaticales. (p. 68)\n\nEl manual reconoce tres tipos:\n\n- Infinitivo: termina en «-ar», «-er» o «-ir». Ejemplos: «amar», «temer», «partir».\n- Participio: suele terminar en «-ado» o «-ido»; también puede presentar terminaciones irregulares como «-cho», «-to» o «-so». Ejemplos: «buscado», «pedido», «hecho».\n- Gerundio: termina en «-ando» o «-iendo». Ejemplos: «bajando» y «saliendo». (p. 68)\n\nEn tu ejercicio, «muriendo» es un verboide de tipo gerundio. Intenta revisar nuevamente la oración preguntándote si la acción expresada por el gerundio ocurre al mismo tiempo, antes o después del verbo principal. (p. 65)\n\nFuente: material del curso (p. 68, p. 65).",
+    "segundos": 5.2
+   },
+   {
+    "alumno": "¿y el infinitivo?",
+    "politica": "explicar",
+    "pluma": "El infinitivo es un verboide: se forma a partir de un verbo, pero por sí solo no funciona como verbo conjugado. Sus terminaciones son «-ar», «-er» e «-ir»: «amar», «temer» y «partir». (p. 64)\n\nPuede cumplir distintas funciones:\n\n- Sustantivo: «El lento caminar de la gente».\n- Parte de un sintagma infinitivo: «Impedir esa alianza será difícil».\n- Término de preposición: «Estudia para ingresar a la universidad».\n- Parte de una perífrasis verbal: «No puedes escondernos la verdad». (p. 64)\n\nEn cambio, el gerundio termina en «-ando» o «-iendo» y cumple una función adverbial. (p. 64)\n\nAhora que distingues infinitivo y gerundio, intenta revisar nuevamente tu oración: ¿«muriendo» termina en «-ar», «-er» o «-ir»?\n\nFuente: material del curso (p. 64).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "Miguel de Unamuno nació en Bilbao y murió en Salamanca",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! La oración queda corregida porque presenta «murió» como un verbo conjugado y expresa la acción posterior de forma adecuada. (p. 65) ¿Quieres otro ejercicio de Normativa del gerundio, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 65).",
+    "segundos": 2.2
+   }
+  ]
+ }
+}

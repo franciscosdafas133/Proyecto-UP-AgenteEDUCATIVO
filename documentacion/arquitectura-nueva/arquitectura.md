@@ -186,6 +186,57 @@ Pedido de Francisco: un flujo robusto que responda bien a cualquier respuesta o 
 
 **Costo:** ENTENDER escribe un poco más (el plan): uno o dos segundos más. Se mide en T71.
 
+## Capa de contexto (propuesta del 23/12/2026)
+
+**Problema** (prueba local, 23/12): con un ejercicio abierto, el alumno preguntó teoría y EDÜKA resolvió el ejercicio y citó una página que no trae lo citado.
+
+**Causa.** El contexto no se pierde: ENTENDER ve la tarea abierta y PLUMA ve los últimos 16 mensajes. Falla lo que se hace con él:
+- La tarea abierta solo la recibe ENTENDER. A PLUMA solo le llega «no des la respuesta» en una pista; al explicar teoría no sabe que hay un ejercicio que proteger.
+- El código convierte [P#] en «(p. N)» sin mirar si lo citado está en esa página.
+
+**Diseño** (sin llamadas nuevas):
+```
+1. CONTEXTO (código). La tarea abierta (ejercicio sin resolver o texto con errores pendientes) viaja a PLUMA
+   en cualquier política, con la regla del método: responde lo que pide, sin escribir la solución de su tarea,
+   y si le sirve para la tarea, lo devuelve a intentarla. Deja de aplicar cuando la tarea se cierra o cuando
+   EDÜKA ya explicó la solución (3.ª vez o 2 intentos).
+2. TRAZABILIDAD (código). Antes de mostrar, cada frase entre comillas con «(p. N)» se busca en los pasajes
+   enviados de esa página y en los mensajes del alumno. Si no está, se quita la cita: el manual no la respalda.
+```
+
+## Método del ejercicio en el chat (decidido por Francisco, 23/12/2026)
+
+1. **Teoría:** no hay acierto ni error; se explica con el manual.
+2. **Ejercicio:** no se resuelve. La primera ayuda nombra el fondo del problema (qué tipo de error es) sin decir la regla que lo corrige ni cómo queda; puede preguntar «¿te parece correcto decir…?».
+3. **Si se traba:** no se regala la pista; se da otro ejemplo parecido (no su caso) para que vea el patrón y vuelva a su caso.
+4. **Validar:** con el contexto (a qué ejercicio responde). Si se acerca bastante, es correcta aunque no sea exacta; si no tanto, se le explica lo que falta; si está lejos, no.
+5. **Varios errores:** cada error resuelto se felicita («¡Correcto el primero!») y se sigue preguntando por el siguiente. Hasta 3 veces por error antes de explicarlo; el conteo empieza de nuevo con cada error resuelto. Se felicita siempre lo logrado: evita la frustración.
+6. **Retos y quiz:** salen del banco de Supabase, no se inventan (pendiente).
+
+## Flujo robusto: la IA piensa, el manual manda, el código vigila (aprobado por Francisco, 23/12/2026)
+
+La recuperación se queda como está (búsqueda ancha, 8 pasajes): es robusta. Cambia quién decide cada cosa.
+
+```
+1. ENTENDER (IA)    qué quiere y a qué tarea responde
+2. BUSCAR (código)  páginas del manual (como hoy) + clave del banco si la tarea es del banco
+3. JUZGAR           solo si respondió una tarea: con clave, el código; sin clave, la IA leyendo la página
+4. DECIDIR (código) el método (contrato de abajo), conteo por error y tope para que nunca quede atrapado
+5. EXPLICAR (IA)    PLUMA escribe desde esa decisión, solo con las páginas enviadas
+6. REVISAR (código) citas reales, sin solución regalada, sin nombres internos
+7. TRAZA (código)   páginas usadas, veredicto y su página, clave usada, citas quitadas → sala docente
+```
+
+**Contrato del método** (todas las tareas se aceptan contra esto; las pruebas lo comprueban):
+1. Teoría: se explica con el manual y cita la página real.
+2. Ejercicio: no se resuelve. Ayuda 1: el fondo del problema, sin la regla, con una pregunta sobre lo que escribió (con su error). Ayuda 2: otro ejemplo, no su caso. Ayuda 3: dos opciones. A la 3.ª vez, o con 2 intentos fallidos (REQ-12), explica la solución y le pide explicarla con sus palabras; su explicación se juzga.
+3. Pedir la solución no cuenta como intento.
+4. Se valida por aproximación. Lo logrado se celebra y se sigue con lo que falta; con varios errores, hasta 3 veces por error.
+5. La felicitación dice por qué y ofrece otro ejercicio, uno más difícil u otro tema. **No cita página** (decisión de Francisco, 23/12): el alumno ya respondió; solo se cita cuando se da información del manual (por ejemplo, la regla de una tilde que le falta).
+6. La tarea abierta se protege en cualquier pregunta: nadie la resuelve por él.
+7. Ninguna cita sin respaldo; ninguna solución en una pista; las tildes del alumno no se corrigen en una pista.
+8. Los retos y el quiz salen del banco, no se inventan.
+
 ## Decisiones tomadas con datos
 
 | Decisión | Por qué |
