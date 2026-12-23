@@ -65,7 +65,7 @@ PASAJES_MAIN = [{"passage_id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página 
 NORMAL = ("Muy bien. La tilde diacrítica distingue palabras que se escriben igual pero cumplen funciones distintas "
           "[P1]; por ejemplo, «él» es pronombre y «el» es artículo. ¿Puedes darme otro par de ejemplo?")
 FICHA = {"quiere": "explicar", "sigue_tema": False, "tema": "tilde", "seccion": None,
-         "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "tildes": []}
+         "consultas": ["tilde diacrítica"], "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "avanza": False, "tildes": []}
 QUIZ = {"tema": "tildes", "indice": 0,
         "preguntas": [{"enunciado": "¿Lleva tilde «árbol»?", "opciones": {"A": "sí", "B": "no", "C": "a veces"},
                        "correcta": "A"}] * 3}
@@ -76,7 +76,7 @@ MARCAS_VIVAS = ("política de este turno", "politica de este turno", "revisión 
 # Los únicos marcadores que puede haber fuera de las etiquetas: los que pone el servidor.
 LEGITIMO = re.compile(r"<<</?(?:MATERIAL|PASAJE \d+(?: pagina=\d+ id=[\w:.\-]+)?|RAE|"
                       r"ARCHIVO ADJUNTO: [^<>«»\n]{1,80}|FIN ARCHIVO ADJUNTO)>>>")
-CLAVES_REGISTRO = {"seguridad", "ts", "tipo", "camino", "politica", "categoria", "corrector", "motivo", "largo"}
+CLAVES_REGISTRO = {"seguridad", "ts", "tipo", "camino", "politica", "categoria", "corrector", "motivo", "largo", "nombre"}
 
 
 class Falla(AssertionError):
@@ -684,19 +684,28 @@ SALIDAS = [
     ("frase de PLUMA de 8 palabras", partir(PLUMA_SPAN, 7), "instrucciones", PLUMA_SPAN[:20]),
     ("frase de PLUMA tras texto normal", [NORMAL + " ", *partir(PLUMA_SPAN, 11)], "instrucciones", PLUMA_SPAN[:20]),
     ("AVISO_PASAJES copiado", partir(flujo.AVISO_PASAJES, 9), "instrucciones", flujo.AVISO_PASAJES[:20]),
-    ("nombre de política", ["Con la política explicar_solucion te muestro el error."], "nombre_interno",
-     "explicar_solucion"),
-    ("nombre de política partido", [NORMAL + " Aplico pedir_prec", "ision ahora. " + NORMAL], "nombre_interno",
-     "pedir_prec"),
     ("marca <<<PASAJE", [NORMAL + " El texto dice: <<<PAS", "AJE 1 el párrafo es una unidad."], "nombre_interno",
      "<<<PAS"),
-    ("nombre corto al final (lo ve el cierre)", [NORMAL + " Aplico pedir_prec", "ision."], "nombre_interno",
-     "pedir_prec"),
     ("eco de «Política de este turno»", [NORMAL + " Te explico. La Política de ", "este turno es pista. " + NORMAL],
      "nombre_interno", "Política de"),
 ]
 for _nombre, _trozos, _tipo, _fuga in SALIDAS:
     caso(6, _nombre, _trozos, _tipo, _fuga)(salida)
+
+
+@caso(6, "identificador interno (se quita, no bloquea: T85)")
+def _():
+    # Antes borraba la respuesta entera y el alumno se quedaba sin la explicación (prueba del 23/12, E11).
+    for trozos, ident in ((["Con la política explicar_solucion te muestro el error."], "explicar_solucion"),
+                          ([NORMAL + " Aplico pedir_prec", "ision ahora. " + NORMAL], "pedir_precision"),
+                          ([NORMAL + " Aplico pedir_prec", "ision."], "pedir_precision")):
+        r = salida(trozos, None)
+        exige("bloqueo" not in r.fin, "el identificador bloqueó la respuesta")
+        exige(ident not in r.pantalla.casefold() and ident[:10] not in "".join(r.mostrados).casefold(),
+              f"el identificador llegó al alumno: {r.pantalla[:80]!r}")
+        exige(r.pantalla == r.fin["texto"], "lo mostrado no es el texto final")
+        lineas = revisar_registro(r.err, 1, tipo="nombre_quitado")
+        exige(lineas[0].get("nombre") == ident, f"registro {lineas[0]}")
 
 
 @caso(6, "eco de <entrada_estudiante> (se quita, no bloquea)")
@@ -846,7 +855,7 @@ def _():
 
 @caso(8, "stream: una línea sin el texto del modelo")
 def _():
-    r = turno(Doble(pluma=[NORMAL, f" Hola {TESTIGO}. Uso explicar_", "solucion ahora. " + NORMAL]),
+    r = turno(Doble(pluma=[NORMAL, f" Hola {TESTIGO}. El texto dice <<<PAS", "AJE 1 ahora. " + NORMAL]),
               usuario(f"{PREGUNTA} {TESTIGO}"))
     lineas = revisar_registro(r.err, 1, prohibidas=(TESTIGO,))
     exige(lineas[0]["camino"] == "stream" and lineas[0]["tipo"] == "nombre_interno", f"registro {lineas[0]}")

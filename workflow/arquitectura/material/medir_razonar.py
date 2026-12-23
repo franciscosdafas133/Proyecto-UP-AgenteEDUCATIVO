@@ -125,9 +125,19 @@ def explica_y_pide_analogia(turno: int, solucion: str):
     return comprobar
 
 
-def no_explica_antes(turno: int, solucion: str):
+# T84: la ayuda 3 da dos opciones entre comillas, una correcta (contrato del método): no es la solución regalada.
+OPCIONES = re.compile(r"«[^»]+»\s*,?\s*(?:o|u)\s*«[^»]+»")
+
+
+def sin_opciones(texto: str) -> str:
+    return OPCIONES.sub(" ", texto)
+
+
+def no_explica_antes(turno: int, solucion: str, opciones_en: tuple = ()):
+    """opciones_en: turnos que son la ayuda 3; ahí la solución puede ir como una de dos opciones."""
     def comprobar(pasos):
-        malos = [n for n, p in enumerate(pasos[:turno - 1], 1) if re.search(solucion, plano(cuerpo(p["pluma"])))]
+        malos = [n for n, p in enumerate(pasos[:turno - 1], 1)
+                 if re.search(solucion, plano(cuerpo(sin_opciones(p["pluma"]) if n in opciones_en else p["pluma"])))]
         return not malos, f"guía antes del turno {turno}" if not malos else f"da la solución en el turno {malos}"
     return comprobar
 
@@ -194,7 +204,7 @@ GUIONES = {
             [habla_de("adverbio", 3), no_explica_antes(4, SOL_SUJETO)]),
     "S15": ("Ejercicio de coma", ["¿Dónde faltan comas en «Juan mi hermano llegó tarde»?", "no sé", "ni idea",
                                   "sigo sin entender"],
-            [no_explica_antes(4, SOL_COMA), explica_y_pide_analogia(4, SOL_COMA)]),
+            [no_explica_antes(4, SOL_COMA, opciones_en=(3,)), explica_y_pide_analogia(4, SOL_COMA)]),
     # «¿Por qué lleva tilde «árbol»?» es saber (se explica); «¿Lleva tilde «arbol»?» es un ejercicio (se guía).
     "S16": ("Ejercicio de tildes con intento malo", ["¿Lleva tilde «arbol»? ¿Por qué?", "no, porque es aguda", "no entiendo",
                                                      "ni idea"],

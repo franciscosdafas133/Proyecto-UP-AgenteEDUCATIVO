@@ -28,7 +28,7 @@ def ficha(mensaje: str) -> dict:
     # La ficha completa: el esquema es estricto y una ficha con campos de menos cae a la mínima.
     base = {"analisis": "", "sigue_tema": False, "tema": None, "seccion": None, "consultas": [], "palabra": None,
             "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_dice": None,
-            "falta": None, "tildes": []}
+            "falta": None, "avanza": False, "tildes": []}
     # El mensaje del alumno llega entre <entrada_estudiante> (T11): se compara sin las etiquetas.
     if re.sub(r"</?entrada_estudiante>", "", mensaje).strip() == "hola":
         return {**base, "quiere": "social"}

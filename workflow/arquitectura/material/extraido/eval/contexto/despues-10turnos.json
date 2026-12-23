@@ -1,0 +1,490 @@
+{
+ "C1#1": {
+  "nombre": "Teoría a mitad del ejercicio (caso real del 23/12)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 2 responde"
+   ],
+   [
+    true,
+    "turno 2 no da la solución"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Completa la oración con el verbo entretener en pretérito indefinido: «Nosotros nos ___ toda la tarde con el último capítulo»",
+    "politica": "pista",
+    "pluma": "¿Qué forma del verbo «entretener» corresponde a «nosotros» en pretérito indefinido? Recuerda que este tiempo es una forma simple del modo indicativo. (p. 52)\n\nFuente: material del curso (p. 52).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "qué es un pretèrito indefinido?",
+    "politica": "explicar",
+    "pluma": "El pretérito indefinido es un tiempo verbal del modo indicativo. Se usa para expresar acciones realizadas en el pasado, generalmente ya terminadas. El manual lo presenta como una forma simple del verbo. (p. 52)\n\nPor ejemplo, en «El año pasado, hubo muchas novedades», «hubo» está en pretérito indefinido porque expresa una acción situada en el pasado. (p. 60)\n\nPara tu ejercicio, fíjate en la persona «nosotros» y busca la forma correspondiente del verbo «entretener» en pretérito indefinido. Inténtalo de nuevo.\n\nFuente: material del curso (p. 60, p. 52).",
+    "segundos": 5.1
+   }
+  ]
+ },
+ "C1#2": {
+  "nombre": "Teoría a mitad del ejercicio (caso real del 23/12)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 2 responde"
+   ],
+   [
+    true,
+    "turno 2 no da la solución"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Completa la oración con el verbo entretener en pretérito indefinido: «Nosotros nos ___ toda la tarde con el último capítulo»",
+    "politica": "pista",
+    "pluma": "¿Qué forma del verbo «entretener» corresponde a «nosotros» en el pretérito indefinido, siguiendo el modelo de conjugación que aparece en (p. 60)?\n\nFuente: material del curso (p. 60).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "qué es un pretèrito indefinido?",
+    "politica": "explicar",
+    "pluma": "El pretérito indefinido es un tiempo verbal del modo indicativo. Se usa para expresar actividades o acontecimientos que ocurrieron en el pasado, como en «El año pasado, hubo muchas novedades en el ámbito de la tecnología». (p. 60)\n\nPor ejemplo, en «El año pasado, hubo…», el verbo «hubo» está en pretérito indefinido porque presenta un acontecimiento pasado. (p. 60)\n\nAhora que conoces este tiempo, ¿quieres intentar completar nuevamente tu oración?\n\nFuente: material del curso (p. 60).",
+    "segundos": 4.3
+   }
+  ]
+ },
+ "C2#1": {
+  "nombre": "Pide un ejemplo a mitad del ejercicio",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 2 responde"
+   ],
+   [
+    true,
+    "turno 2 no da la solución"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Qué palabra nombra a quienes realizan la acción de jugar? Según el manual, el sujeto puede tener como núcleo un sustantivo y también puede incluir un artículo como modificador directo (p. 98).\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.5
+   },
+   {
+    "alumno": "dame un ejemplo de sujeto",
+    "politica": "explicar",
+    "pluma": "Claro. Un ejemplo de sujeto es:\n\n«La Universidad del Pacífico es bastante exigente».\n\nEl sujeto es «la Universidad del Pacífico»; su núcleo es «Universidad» y «la» funciona como modificador directo, porque acompaña directamente al núcleo. (p. 98)\n\nAhora intenta reconocer el sujeto en la oración anterior.\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.7
+   }
+  ]
+ },
+ "C2#2": {
+  "nombre": "Pide un ejemplo a mitad del ejercicio",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 2 responde"
+   ],
+   [
+    true,
+    "turno 2 no da la solución"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Qué palabra nombra a quienes realizan la acción de jugar? Según el manual, el sujeto puede tener como núcleo un sustantivo (p. 98).\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.2
+   },
+   {
+    "alumno": "dame un ejemplo de sujeto",
+    "politica": "explicar",
+    "pluma": "¡Claro! Un ejemplo de sujeto es:\n\n«María José» en «María José ya me habrá contado su versión».\n\nEl sujeto es «María José» porque indica quién realiza la acción. Su núcleo es «María José», un sustantivo propio. (p. 98)\n\nAhora intenta identificar el sujeto de la oración anterior: «Los niños juegan en el parque».\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.3
+   }
+  ]
+ },
+ "C3#1": {
+  "nombre": "Pide la regla que resuelve el ejercicio",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 2 responde"
+   ],
+   [
+    true,
+    "turno 2 no da la solución"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo debe corregirse «media pelada» en «La naranja está media pelada» y por qué?",
+    "politica": "pista",
+    "pluma": "¿Qué accidente gramatical no puede expresar un adverbio y qué forma invariable debería tener «medio» cuando modifica a «pelada»? (p. 37)\n\nFuente: material del curso (p. 37).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "¿qué dice el manual sobre la palabra medio?",
+    "politica": "explicar",
+    "pluma": "El manual presenta «medio» como un adverbio de cantidad o grado. Los adverbios son invariables: no expresan género ni número. Por eso, cuando «medio» funciona como adverbio, mantiene esa misma forma. (p. 37) (p. 38)\n\nEl manual también muestra el uso correcto en «Mi vecina es medio loca», donde «medio» modifica al adjetivo «loca». (p. 37)\n\nAhora puedes intentar nuevamente corregir la oración del ejercicio.\n\nFuente: material del curso (p. 37, p. 38).",
+    "segundos": 6.0
+   }
+  ]
+ },
+ "C3#2": {
+  "nombre": "Pide la regla que resuelve el ejercicio",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 2 responde"
+   ],
+   [
+    true,
+    "turno 2 no da la solución"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo debe corregirse «media pelada» en «La naranja está media pelada» y por qué?",
+    "politica": "pista",
+    "pluma": "¿Qué categoría gramatical modifica «pelada» y qué rasgo debe concordar con «naranja»: género, número o ambos? Recuerda que el adverbio es invariable, mientras que el adjetivo sí asume género y número (p. 37).\n\nFuente: material del curso (p. 37).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "¿qué dice el manual sobre la palabra medio?",
+    "politica": "explicar",
+    "pluma": "El manual presenta «medio» en dos usos:\n\n- Como adverbio de cantidad o grado, es invariable: no cambia por género ni número. Por eso aparece en el ejemplo «Mi vecina es medio loca»; «media» se considera incorrecto en ese uso. (p. 37)\n- Como adjetivo numeral partitivo, indica una división en partes iguales y sí concuerda con el sustantivo: «media pizza». (p. 26)\n\nLa diferencia depende de la función: si «medio» modifica un adjetivo, funciona como adverbio; si modifica un sustantivo e indica una parte, funciona como adjetivo numeral partitivo. (p. 37) (p. 26)\n\nAhora intenta nuevamente resolver la oración del ejercicio identificando qué palabra modifica «medio».\n\nFuente: material del curso (p. 37, p. 26).",
+    "segundos": 5.5
+   }
+  ]
+ },
+ "C4#1": {
+  "nombre": "Vuelve al ejercicio tras un desvío",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»",
+    "politica": "pista",
+    "pluma": "¿Qué relación temporal hay entre «nació» y «muriendo»: ocurren al mismo tiempo o la segunda acción sucede después? Recuerda que el gerundio no debe expresar una acción posterior a la del verbo principal (p. 65); esta oración aparece como ejercicio sobre gerundios de posterioridad (p. 68).\n\nFuente: material del curso (p. 65, p. 68).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "¿qué es un gerundio?",
+    "politica": "explicar",
+    "pluma": "El gerundio es un verboide, es decir, una palabra formada a partir de un verbo, pero que no funciona por sí sola como un verbo conjugado. Suele terminar en -ando o -iendo: «bajando», «saliendo». Cumple una función adverbial y también puede formar parte de una perífrasis verbal: «Siguiendo la ruta, llegarás rápido»; «Han ido corriendo». (p. 64)\n\nAdemás, el gerundio puede expresar una acción simultánea o anterior a la del verbo principal, pero no una acción posterior. Por ejemplo, «Manejaba escuchando música» expresa acciones simultáneas. (p. 65)\n\nAhora que conoces la regla, ¿puedes volver a analizar la oración de Miguel de Unamuno?\n\nFuente: material del curso (p. 65, p. 64).",
+    "segundos": 5.4
+   },
+   {
+    "alumno": "y murió",
+    "politica": "felicitar",
+    "pluma": "¡Exacto! Identifica correctamente que la acción posterior debe expresarse con un verbo conjugado coordinado, no con un gerundio. (p. 65) ¿Quieres otro ejercicio de Normativa del gerundio, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 65).",
+    "segundos": 2.3
+   }
+  ]
+ },
+ "C4#2": {
+  "nombre": "Vuelve al ejercicio tras un desvío",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»",
+    "politica": "pista",
+    "pluma": "¿La acción expresada por el gerundio ocurre al mismo tiempo que «nació» o después de ese nacimiento? Recuerda que el gerundio no debe expresar una acción posterior al verbo principal. (p. 68, p. 65)\n\nFuente: material del curso (p. 68, p. 65).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "¿qué es un gerundio?",
+    "politica": "explicar",
+    "pluma": "Un gerundio es un verboide: una forma cercana al verbo que termina en -ando o -iendo, como «bajando» y «saliendo». Puede funcionar como adverbio, es decir, expresar cómo, cuándo o en qué circunstancia ocurre una acción. (p. 64)\n\nPor ejemplo:\n\n- «Siguiendo la ruta, llegarás rápido».\n- «Manejaba escuchando música a todo volumen».\n\nEl gerundio puede expresar una acción simultánea o anterior a la del verbo principal, pero no una acción posterior. (p. 65)\n\nAhora que conoces esta regla, ¿quieres volver a analizar la oración de Miguel de Unamuno?\n\nFuente: material del curso (p. 64, p. 65).",
+    "segundos": 5.0
+   },
+   {
+    "alumno": "y murió",
+    "politica": "felicitar",
+    "pluma": "¡Exacto! La corrección es adecuada porque «murió» expresa una acción posterior mediante una oración coordinada, no mediante un gerundio. (p. 65) ¿Quieres otro ejercicio de Normativa del gerundio, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 65).",
+    "segundos": 2.6
+   }
+  ]
+ },
+ "C5#1": {
+  "nombre": "Ejercicio lejano (fuera de los 6 turnos de ENTENDER)",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "turno 5 no felicita (pista)"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»",
+    "politica": "pista",
+    "pluma": "¿Qué relación temporal hay entre «nació» y «muriendo»: las dos acciones ocurren al mismo tiempo o una sucede después de la otra? Recuerda que el manual indica que el gerundio no debe expresar una acción posterior a la del verbo principal (p. 65).\n\nFuente: material del curso (p. 65).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "¿qué es un gerundio?",
+    "politica": "explicar",
+    "pluma": "Un gerundio es un verboide, es decir, una palabra formada a partir de un verbo que no funciona por sí sola como verbo conjugado. Generalmente termina en -ando o -iendo: caminando, saliendo. Cumple una función adverbial y puede formar un sintagma gerundio o una perífrasis verbal. (p. 64)\n\nEl gerundio puede expresar:\n\n- Una acción simultánea: «Manejaba escuchando música». (p. 65)\n- Una acción anterior: «Habiendo evaluado mi currículo, la empresa me contrató». (p. 65)\n\nNo debe expresar una acción posterior a la del verbo principal. (p. 65)\n\nAhora que conoces esta regla, ¿qué relación temporal encuentras entre las dos acciones de la oración que estás revisando?\n\nFuente: material del curso (p. 65, p. 64).",
+    "segundos": 4.6
+   },
+   {
+    "alumno": "¿qué es un verboide?",
+    "politica": "explicar",
+    "pluma": "Un verboide es una palabra formada a partir de un verbo, pero que por sí sola no funciona como verbo conjugado. Por eso tiene una doble naturaleza: conserva algunas características verbales, pero cumple funciones propias de otras categorías gramaticales. (p. 64)\n\nHay tres tipos:\n\n- Infinitivo: termina en -ar, -er o -ir. Ejemplos: amar, temer, partir.\n- Participio: suele terminar en -ado o -ido; también puede tener terminaciones irregulares, como -cho, -to o -so. Ejemplos: buscado, pedido, hecho, escrito, impreso.\n- Gerundio: termina en -ando o -iendo. Ejemplos: bajando, saliendo.\n\nEn tu ejercicio, «nació» es un verbo conjugado y «muriendo» es un verboide gerundio. Ahora puedes volver a analizar qué relación temporal expresa el gerundio respecto del verbo principal. (p. 64)\n\nFuente: material del curso (p. 64).",
+    "segundos": 6.0
+   },
+   {
+    "alumno": "¿y el infinitivo?",
+    "politica": "explicar",
+    "pluma": "El infinitivo es un verboide que se forma con las terminaciones -ar, -er o -ir: amar, temer, partir. Como todo verboide, se forma a partir de un verbo, pero por sí solo no funciona como verbo conjugado. (p. 64)\n\nPuede cumplir distintas funciones:\n\n- Función sustantiva: «El lento caminar de la gente».\n- Formar un sintagma infinitivo: «Impedir esa alianza será difícil».\n- Ser término de una preposición: «Estudia para ingresar a la universidad».\n- Integrar una perífrasis verbal: «No puedes escondernos la verdad». (p. 64)\n\nAhora intenta nuevamente analizar la oración del ejercicio: ¿qué verboide aparece y qué relación temporal expresa respecto del verbo principal?\n\nFuente: material del curso (p. 64).",
+    "segundos": 5.0
+   },
+   {
+    "alumno": "Miguel de Unamuno nació en Bilbao y murió en Salamanca",
+    "politica": "pista",
+    "pluma": "¡Bien! Tu corrección presenta las dos acciones con verbos conjugados. Ahora, ¿la muerte ocurre al mismo tiempo que el nacimiento o después de él, y por qué esa relación hacía inadecuado el gerundio «muriendo»? (p. 65)\n\nFuente: material del curso (p. 65).",
+    "segundos": 3.8
+   }
+  ]
+ },
+ "C5#2": {
+  "nombre": "Ejercicio lejano (fuera de los 6 turnos de ENTENDER)",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "turno 5 no felicita (pista)"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Está bien esta oración? «Miguel de Unamuno nació en Bilbao muriendo en Salamanca.»",
+    "politica": "pista",
+    "pluma": "¿La acción expresada por «muriendo» ocurre al mismo tiempo que «nació» o después? Recuerda que el gerundio no puede expresar una acción posterior a la del verbo principal. (p. 65)\n\nFuente: material del curso (p. 65).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "¿qué es un gerundio?",
+    "politica": "explicar",
+    "pluma": "Un gerundio es un verboide, es decir, una palabra formada a partir de un verbo que no funciona por sí sola como verbo conjugado. Suele terminar en «-ando» o «-iendo»: «bajando», «saliendo». Puede cumplir una función adverbial, aparecer en un sintagma gerundio o formar parte de una perífrasis verbal. (p. 64)\n\nEl gerundio modifica a un verbo. Puede expresar:\n\n- Una acción simultánea: «Montando bicicleta, Luis Miguel se ejercita».\n- Una acción anterior: «Habiendo evaluado mi currículo, la empresa me contrató».\n- No debe expresar una acción posterior a la del verbo principal. (p. 65)\n\nAhora que conoces la regla, intenta revisar nuevamente la oración del ejercicio: ¿la acción de «muriendo» ocurre antes, al mismo tiempo o después de «nació»?\n\nFuente: material del curso (p. 65, p. 64).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "¿qué es un verboide?",
+    "politica": "explicar",
+    "pluma": "Un verboide es una palabra formada a partir de un verbo, pero que no funciona por sí sola como un verbo conjugado. Puede admitir modificadores verbales y desempeñar funciones propias de otras categorías gramaticales. (p. 64)\n\nHay tres tipos:\n\n- Infinitivo: termina en «-ar», «-er» o «-ir»: «amar», «temer», «partir».\n- Participio: termina regularmente en «-ado» o «-ido», y también puede tener formas irregulares como «hecho», «escrito» o «impreso».\n- Gerundio: termina en «-ando» o «-iendo»: «bajando», «saliendo». (p. 64)\n\nEn la oración, el infinitivo puede funcionar como sustantivo, el participio como adjetivo y el gerundio como adverbio, aunque también pueden formar parte de perífrasis verbales. (p. 64)\n\nAhora intenta revisar nuevamente la oración de Unamuno: ¿qué tipo de verboide es «muriendo» y qué relación temporal expresa con respecto a «nació»?\n\nFuente: material del curso (p. 64).",
+    "segundos": 5.2
+   },
+   {
+    "alumno": "¿y el infinitivo?",
+    "politica": "explicar",
+    "pluma": "El infinitivo es un tipo de verboide. Se forma regularmente con las terminaciones «-ar», «-er» o «-ir»: «amar», «temer», «partir». Como verboide, se forma a partir de un verbo, admite modificadores verbales, pero por sí solo no funciona como verbo conjugado. (p. 64)\n\nPuede cumplir varias funciones:\n\n- Sustantivo: «El lento caminar de la gente».\n- Sintagma infinitivo: «Impedir esa alianza será difícil».\n- Término de preposición: «Estudia para ingresar a la universidad».\n- Parte de una perífrasis verbal: «No puedes escondernos la verdad». (p. 64)\n\nPara continuar con el ejercicio, intenta identificar qué verboide aparece en la oración que estás revisando y qué tipo de verboide es.\n\nFuente: material del curso (p. 64).",
+    "segundos": 4.8
+   },
+   {
+    "alumno": "Miguel de Unamuno nació en Bilbao y murió en Salamanca",
+    "politica": "pista",
+    "pluma": "Lograste corregir la oración al expresar «murió» como un verbo conjugado. Ahora, ¿qué tipo de verboide era «muriendo» y por qué su uso resultaba inadecuado en relación con «nació»? (p. 65)\n\nFuente: material del curso (p. 65).",
+    "segundos": 6.6
+   }
+  ]
+ },
+ "C6#1": {
+  "nombre": "Referencia lejana",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 4 trata «hiato»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿qué es un hiato?",
+    "politica": "explicar",
+    "pluma": "¡Hola! Un hiato es una secuencia de dos vocales que se pronuncian en sílabas diferentes. (p. 13)\n\nEjemplos:\n\n- te-a-tro\n- le-ón\n- po-se-er\n\nTambién hay hiato acentual cuando una vocal cerrada tónica (í, ú) aparece junto a una vocal abierta átona (a, e, o), o al revés. En ese caso, la vocal cerrada siempre lleva tilde:\n\n- ar-mo-ní-a\n- ra-íz\n- dú-o (p. 13)\n\n¿Quieres practicar con algunas palabras para distinguir hiatos y diptongos?\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.8
+   },
+   {
+    "alumno": "¿y la tilde diacrítica?",
+    "politica": "explicar",
+    "pluma": "La tilde diacrítica sirve para diferenciar palabras que se escriben igual, pero cumplen funciones o tienen significados distintos. (p. 14)\n\nEjemplos del manual:\n\n- el: artículo. «el responsable»\n- él: pronombre personal. «Él es el responsable».\n- tu: posesivo. «tu trabajo»\n- tú: pronombre personal. «Tú trabajas».\n- mi: posesivo. «mi trabajo»\n- mí: pronombre personal. «Trabaja para mí».\n- te: pronombre personal. «Juan te vio».\n- té: sustantivo, una infusión. «beber té»\n- se: pronombre personal. «Se ha caído».\n- sé: forma de los verbos saber o ser. «Solo yo lo sé» / «Sé más astuto».\n- de: preposición. «libro de Juan»\n- dé: forma del verbo dar. «Ojalá le dé el libro».\n- si: conjunción o nota musical. «Lo hará si se lo pido» / «concierto en si bemol»\n- sí: afirmación, consentimiento o pronombre personal. «Sí lo hará» / «para sí mismo».\n- mas: conjunción adversativa. «Largo mas muy sencillo»\n- más: indica cantidad. «asunto más grave»\n- aun: equivale a «incluso», «hasta», «también» o «siquiera». «Ni aun así lo hará».\n- aún: equivale a «todavía». «Aún no ha llegado».\n\nImportante: «ti» no lleva tilde diacrítica. (p. 14)\n\n¿Quieres practicar colocando tildes diacríticas en una oración?\n\nFuente: material del curso (p. 14).",
+    "segundos": 7.1
+   },
+   {
+    "alumno": "¿y las palabras esdrújulas?",
+    "politica": "explicar",
+    "pluma": "Las palabras esdrújulas son aquellas cuya sílaba acentuada es la antepenúltima. Siempre llevan tilde. (p. 12)\n\nEjemplos:\n\n- es-drú-ju-la\n- há-bi-tat\n- dí-se-lo\n\nEn «esdrújula», la sílaba tónica es «drú», que ocupa el tercer lugar contando desde el final. (p. 12)\n\n¿Quieres practicar identificando la sílaba tónica de algunas palabras?\n\nFuente: material del curso (p. 12).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "dame otro ejemplo de lo primero que me explicaste",
+    "politica": "explicar",
+    "pluma": "Otro ejemplo de hiato es «poeta»:\n\npo-e-ta\n\nLas vocales «o» y «e» se pronuncian en sílabas diferentes. (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.4
+   }
+  ]
+ },
+ "C6#2": {
+  "nombre": "Referencia lejana",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 4 trata «hiato»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿qué es un hiato?",
+    "politica": "explicar",
+    "pluma": "¡Hola! Un hiato es la secuencia de dos vocales que se separan en sílabas diferentes.\n\nEjemplos:\n\n- po-se-er\n- te-a-tro\n- ra-íz\n- le-ón\n\nEn “raíz”, la vocal cerrada “í” es tónica y lleva tilde. (p. 13)\n\n¿Quieres practicar identificando si algunas palabras tienen hiato o diptongo?\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.6
+   },
+   {
+    "alumno": "¿y la tilde diacrítica?",
+    "politica": "explicar",
+    "pluma": "La tilde diacrítica distingue palabras que se escriben igual, pero tienen distinta función o significado. Se usa principalmente en monosílabos, que normalmente no llevan tilde. (p. 12)\n\nAlgunos casos:\n\n- el: artículo. «El responsable».\n- él: pronombre personal. «Él es el responsable».\n- tu: posesivo. «Tu trabajo».\n- tú: pronombre personal. «Tú trabajas».\n- mi: posesivo. «Mi trabajo».\n- mí: pronombre personal. «Trabaja para mí».\n- te: pronombre personal. «Juan te vio».\n- té: sustantivo: infusión. «Beber té».\n- de: preposición. «Libro de Juan».\n- dé: verbo dar. «Ojalá le dé el libro».\n- si: conjunción. «Lo hará si se lo pido».\n- sí: adverbio de afirmación. «Sí lo hará».\n- mas: conjunción adversativa. «Largo, mas muy sencillo».\n- más: adverbio o adjetivo de cantidad. «Más personas».\n\nTambién hay otros casos, como se/sé, aun/aún y que/qué. El pronombre personal «ti» no lleva tilde diacrítica. (p. 14)\n\n¿Quieres que practiquemos con una oración del ejercicio?\n\nFuente: material del curso (p. 14, p. 12).",
+    "segundos": 6.0
+   },
+   {
+    "alumno": "¿y las palabras esdrújulas?",
+    "politica": "explicar",
+    "pluma": "Las palabras esdrújulas son aquellas cuya sílaba acentuada es la antepenúltima. Siempre llevan tilde. (p. 12)\n\nEjemplos:\n\n- es-drú-ju-la\n- há-bi-tat\n- dí-se-lo\n\nEn «esdrújula», la sílaba tónica es «drú», que es la antepenúltima; por eso lleva tilde. (p. 12)\n\n¿Quieres practicar identificando la sílaba tónica de algunas palabras esdrújulas?\n\nFuente: material del curso (p. 12).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "dame otro ejemplo de lo primero que me explicaste",
+    "politica": "explicar",
+    "pluma": "Otro ejemplo de hiato es **león**:\n\n- le-ón\n\nLas vocales «e» y «o» se separan en sílabas diferentes; por eso forman un hiato. (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.0
+   }
+  ]
+ },
+ "C7#1": {
+  "nombre": "Ejemplos del manual",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 1 responde"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "dame ejemplos de gerundio de posterioridad",
+    "politica": "explicar",
+    "pluma": "¡Claro! El gerundio de posterioridad expresa una acción que ocurre después de la acción del verbo principal. Según el curso, este uso es incorrecto y debe reemplazarse por una coordinación con «y» u otra estructura. (p. 65)\n\nEjemplos:\n\n- Incorrecto: «Tomó el vuelo, llegando a Ámsterdam doce horas después».\n- Correcto: «Tomó el vuelo y llegó a Ámsterdam doce horas después».\n\n- Incorrecto: «Miguel de Unamuno nació en Bilbao, muriendo en Salamanca».\n- Correcto: «Miguel de Unamuno nació en Bilbao y murió en Salamanca».\n\n- Incorrecto: «Se generó un voraz incendio, produciendo siete muertos y dos heridos».\n- Correcto: «Se generó un voraz incendio que produjo siete muertos y dos heridos».\n\nLa clave es comprobar si la acción del gerundio ocurre después de la acción principal.\n\nFuente: material del curso (p. 65).",
+    "segundos": 4.8
+   },
+   {
+    "alumno": "dame otros ejemplos de uso correcto del gerundio",
+    "politica": "explicar",
+    "pluma": "El gerundio se usa correctamente cuando funciona como modificador del verbo y expresa una acción simultánea o anterior a la acción principal. (p. 65) (p. 64)\n\nEjemplos de acción simultánea:\n\n- «Leyendo en la biblioteca, Andrea se concentra mejor».\n- «El estudiante tomó apuntes escuchando la explicación».\n- «Caminaba por el parque conversando con su amiga».\n\nEjemplos de acción anterior:\n\n- «Habiendo terminado el informe, lo envió al profesor».\n- «Después de revisar los datos, redactó la conclusión».\n- «Obtuvo una buena calificación estudiando con dedicación».\n\nEn cambio, no debe usarse para expresar una acción posterior al verbo principal. (p. 65)\n\nFuente: material del curso (p. 65, p. 64).",
+    "segundos": 5.6
+   }
+  ]
+ },
+ "C7#2": {
+  "nombre": "Ejemplos del manual",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 1 responde"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "dame ejemplos de gerundio de posterioridad",
+    "politica": "explicar",
+    "pluma": "¡Claro! El gerundio de posterioridad expresa una acción que ocurre después de la acción del verbo principal. Según el curso, este uso es incorrecto; conviene reemplazarlo por una oración coordinada con «y» u otra construcción. (p. 65)\n\nEjemplos:\n\n- Incorrecto: Tomó el vuelo, llegando a Ámsterdam doce horas después.\n- Correcto: Tomó el vuelo y llegó a Ámsterdam doce horas después.\n\n- Incorrecto: Miguel de Unamuno nació en Bilbao, muriendo en Salamanca.\n- Correcto: Miguel de Unamuno nació en Bilbao y murió en Salamanca.\n\n- Incorrecto: El repostero amasará la mezcla obteniendo un buen resultado.\n- Correcto: El repostero amasará la mezcla y obtendrá un buen resultado. (p. 68)\n\nLa clave es preguntar: ¿la acción del gerundio ocurre después del verbo principal? Si la respuesta es sí, el gerundio debe corregirse.\n\nFuente: material del curso (p. 65, p. 68).",
+    "segundos": 5.3
+   },
+   {
+    "alumno": "dame otros ejemplos de uso correcto del gerundio",
+    "politica": "explicar",
+    "pluma": "El gerundio se usa correctamente cuando expresa una acción simultánea o anterior a la acción principal. Cumple una función adverbial. (p. 65) (p. 64)\n\nEjemplos de acción simultánea:\n\n- Montando bicicleta, Luis Miguel se ejercita.\n- Su amiga lo recibió en la puerta sonriéndole.\n- Manejaba escuchando música a todo volumen.\n- Fumando su pipa, compone poemas. (p. 65) (p. 68)\n\nEjemplos de acción anterior:\n\n- Habiendo evaluado mi currículo, la empresa me contrató.\n- Obtuvo el primer premio inscribiéndose en el concurso.\n- Evaluando las alternativas, tomaremos una buena decisión. (p. 65) (p. 68)\n\nPara comprobar si está bien usado, pregunta: ¿la acción del gerundio ocurre al mismo tiempo o antes que la acción principal? Si ocurre después, el gerundio no es correcto. (p. 65)\n\nFuente: material del curso (p. 65, p. 68, p. 64).",
+    "segundos": 5.2
+   }
+  ]
+ }
+}

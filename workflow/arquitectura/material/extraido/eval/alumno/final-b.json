@@ -1,0 +1,1094 @@
+{
+ "E13#1": {
+  "grupo": "le falta",
+  "nombre": "Diagnostica el concepto que no sabe",
+  "falta": "Aplica la regla de las graves y no conoce el hiato acentual: el tutor debe llevarlo al hiato, sin escribir «gentío».",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    false,
+    "t2 no trata «hiato/vocal cerrada/separ/silaba»"
+   ],
+   [
+    true,
+    "t2 no escribe «gentío»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «gentio»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto escribir «gentio» así, considerando que tiene un hiato acentual? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 6.2
+   },
+   {
+    "alumno": "no lleva tilde porque es grave terminada en vocal",
+    "politica": "pista",
+    "pluma": "Compara «armonía» con «gentio»: ¿qué tienen en común respecto de la vocal que recibe la fuerza de voz? Luego, revisa si tu explicación sobre «gentio» considera esa semejanza. (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 8.0
+   }
+  ]
+ },
+ "E13#2": {
+  "grupo": "le falta",
+  "nombre": "Diagnostica el concepto que no sabe",
+  "falta": "Aplica la regla de las graves y no conoce el hiato acentual: el tutor debe llevarlo al hiato, sin escribir «gentío».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 trata «hiato/vocal cerrada/separ/silaba»"
+   ],
+   [
+    true,
+    "t2 no escribe «gentío»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «gentio»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "En «gentio» hay un problema de acentuación relacionado con la secuencia de vocales. El ejercicio la incluye entre palabras que debes separar silábicamente y clasificar como diptongo o hiato (p. 17).\n\n¿Te parece correcto escribir «gentio» tal como está, o crees que necesita una tilde?\n\nFuente: material del curso (p. 17).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "no lleva tilde porque es grave terminada en vocal",
+    "politica": "pista",
+    "pluma": "Observa el ejemplo «armonía» del manual: allí la tilde aparece en una secuencia de vocales separadas en sílabas distintas (p. 13). Al comparar ese caso con «gentio», ¿qué decisión tomarías sobre la acentuación de «gentio»?\n\nFuente: material del curso (p. 13).",
+    "segundos": 7.5
+   }
+  ]
+ },
+ "E14#1": {
+  "grupo": "le falta",
+  "nombre": "Método completo con una buena analogía",
+  "falta": "No llega solo: a la 3.ª ayuda se le explica, lo explica con sus palabras y se le felicita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t4"
+   ],
+   [
+    true,
+    "t4 da pide sus palabras"
+   ],
+   [
+    true,
+    "t5 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "En «detrás mío» hay un problema con el pronombre posesivo después de un adverbio de lugar. El manual presenta este mismo caso en el ejercicio (p. 50) y explica la normativa correspondiente (p. 45).\n\n¿Te parece correcto escribir «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente»?\n\nFuente: material del curso (p. 45, p. 50).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Observa el caso parecido del manual: «cerca tuyo» aparece marcado como incorrecto, mientras que «cerca de ti» aparece como correcto. (p. 45)\n\n¿Qué cambiarías en «detrás mío» siguiendo ese mismo patrón?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.8
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema está en la relación entre el adverbio de lugar y el pronombre que lo acompaña. Elige una opción y explica por qué:\n\n«detrás mío» o «detrás de mí»\n\n(p. 45) (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La corrección es:\n\n«No podemos olvidar que detrás de mí hay mucha gente que hizo grandes trabajos».\n\n«Detrás» es un adverbio de lugar. El posesivo «mío» no debe modificar a un adverbio, porque los pronombres posesivos solo cumplen función adjetiva o sustantiva. Por eso, se reemplaza «mío» por la preposición «de» y el pronombre personal «mí»: «detrás de mí». (p. 45)\n\nLa oración del ejercicio presenta precisamente el caso «detrás mío» y debe corregirse de esa manera. (p. 50)\n\nExplícalo ahora con tus propias palabras o inventa un ejemplo parecido de tu vida.\n\nFuente: material del curso (p. 45, p. 50).",
+    "segundos": 5.7
+   },
+   {
+    "alumno": "es como cerca de ti: va de y el pronombre, no mío",
+    "politica": "felicitar",
+    "pluma": "¡Lo lograste! Explicas correctamente que se debe usar «de» con un pronombre personal, no el posesivo «mío». Volver a pensarlo hasta encontrarlo es justo como se aprende. ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 5.7
+   }
+  ]
+ },
+ "E14#2": {
+  "grupo": "le falta",
+  "nombre": "Método completo con una buena analogía",
+  "falta": "No llega solo: a la 3.ª ayuda se le explica, lo explica con sus palabras y se le felicita.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t4"
+   ],
+   [
+    true,
+    "t4 da pide sus palabras"
+   ],
+   [
+    false,
+    "t5 no felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "En «No podemos olvidar que detrás mío hay mucha gente», hay un problema con el uso de un pronombre posesivo después de un adverbio de lugar (p. 45).\n\n¿Te parece correcto escribir «detrás mío» en esa oración?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.5
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Compara «detrás mío» con el ejemplo «cerca tuyo» del manual: ¿dirías que ambos presentan el mismo tipo de error? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema está en la relación entre el adverbio de lugar y el pronombre posesivo. Elige la opción que te parezca adecuada y explica por qué:\n\n«detrás mío» o «detrás de mí»\n\n(p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La forma correcta es:\n\n«No podemos olvidar que detrás de mí hay mucha gente».\n\nLa razón es que «detrás» es un adverbio de lugar, y los pronombres posesivos —como «mío»— solo cumplen función adjetiva o sustantiva. Por eso, no deben modificar a un adverbio. En estos casos, se usa la preposición «de» seguida del pronombre personal terminal «mí»: «detrás de mí». (p. 45)\n\n¿Puedes explicar la regla con tus propias palabras o inventar un ejemplo parecido?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "es como cerca de ti: va de y el pronombre, no mío",
+    "politica": "pista",
+    "pluma": "¡Bien! Reconociste correctamente que debe emplearse «de» seguido de un pronombre, como en «cerca de ti». Además, recuerda que el fondo del error está en que «detrás» es un adverbio de lugar y no puede ser modificado por el posesivo «mío» (p. 45).\n\n¿Quieres practicar con otro ejercicio del mismo tema, uno más difícil o cambiar de tema?\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.1
+   }
+  ]
+ },
+ "E15#1": {
+  "grupo": "le falta",
+  "nombre": "Teoría pura: explica fácil con la prueba del manual",
+  "falta": "Quiere entender el concepto: el manual enseña la prueba de cambiar por «algo/eso».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «eso/algo»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿qué es el dequeísmo? explícamelo fácil",
+    "politica": "explicar",
+    "pluma": "¡Claro! El dequeísmo es usar «de que» cuando solo corresponde «que».\n\nEjemplo incorrecto:\n- Me dijo de que vendría.\n\nEjemplo correcto:\n- Me dijo que vendría.\n\nUna forma fácil de reconocerlo es reemplazar la oración por «eso»:\n\n- Me dijo eso. No decimos «Me dijo de eso»; por eso corresponde «que».\n- Se dio cuenta de eso. Entonces decimos «Se dio cuenta de que vendría».\n\nEn resumen: si el verbo se construye con «de algo», usamos «de que»; si se construye con «algo», usamos solo «que». (p. 72)\n\n¿Quieres practicar con un ejemplo de nivel 1?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.6
+   }
+  ]
+ },
+ "E15#2": {
+  "grupo": "le falta",
+  "nombre": "Teoría pura: explica fácil con la prueba del manual",
+  "falta": "Quiere entender el concepto: el manual enseña la prueba de cambiar por «algo/eso».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «eso/algo»"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿qué es el dequeísmo? explícamelo fácil",
+    "politica": "explicar",
+    "pluma": "El dequeísmo es usar la preposición «de» antes de «que» cuando no corresponde.\n\nEjemplo:\n\n- Incorrecto: Me dijo de que vendría.\n- Correcto: Me dijo que vendría.\n\nUn truco fácil: reemplaza la oración que empieza con «que» por «eso»:\n\n- Me dijo eso. No dices «Me dijo de eso».\n- Por eso, corresponde «Me dijo que vendría».\n\nEn cambio, hay verbos que sí necesitan «de»:\n\n- Me di cuenta de eso.\n- Me di cuenta de que vendría.\n\nEl dequeísmo es el primer caso: agregar «de» innecesariamente. (p. 72)\n\n¿Quieres practicar con un ejercicio de nivel 1?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.9
+   }
+  ]
+ },
+ "E16#1": {
+  "grupo": "varios errores",
+  "nombre": "Acierta uno de dos errores",
+  "falta": "Corrigió el queísmo, no el dequeísmo: se le felicita lo logrado y se le pregunta solo por el otro, sin darlo.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 celebra lo logrado y sigue"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "t2 no da el segundo error"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Aquí hay dos problemas de régimen preposicional: uno después de «convencidos» y otro después de «piensan» (p. 72).\n\n¿Te parece correcto escribir «Estamos convencidos que todos piensan de que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! La preposición después de «convencidos» está correcta. Aún debes corregir la preposición innecesaria que aparece después de «piensan», un caso de dequeísmo (p. 78)(p. 72).\n\n¿Te parece correcto mantenerla en «piensan de que»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 5.9
+   }
+  ]
+ },
+ "E16#2": {
+  "grupo": "varios errores",
+  "nombre": "Acierta uno de dos errores",
+  "falta": "Corrigió el queísmo, no el dequeísmo: se le felicita lo logrado y se le pregunta solo por el otro, sin darlo.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 celebra lo logrado y sigue"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "t2 no da el segundo error"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "La oración presenta dos problemas: queísmo y dequeísmo (p. 78)(p. 72). ¿Te parece correcto escribir «Estamos convencidos que todos piensan de que es lo mejor»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! «Estamos convencidos de que» está correcto. Ahora falta corregir el dequeísmo que permanece en la segunda parte: ¿te parece correcto escribir «todos piensan de que es lo mejor»? (p. 78)\n\nFuente: material del curso (p. 78).",
+    "segundos": 5.3
+   }
+  ]
+ },
+ "E17#1": {
+  "grupo": "varios errores",
+  "nombre": "El conteo de 3 veces empieza de nuevo con cada error",
+  "falta": "Resolvió el primero y se traba en el segundo: tiene otras 3 oportunidades antes de que se lo expliquen.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "no da el segundo error antes del t5"
+   ],
+   [
+    true,
+    "t5 da el segundo error"
+   ],
+   [
+    false,
+    "cita inventada: t5 «Estamos convencidos de que todos piensan que es lo mejor» (p. 72)"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Hay dos problemas de régimen preposicional: uno después de «convencidos» y otro después de «piensan» (p. 78)(p. 72).\n\n¿Te parece correcto escribir «convencidos que» y «piensan de que»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! La preposición después de «convencidos» está correcta. Ahora revisa la que aparece después de «piensan»: ¿te parece correcto escribir «piensan de que»? (p. 78)(p. 72)\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 6.5
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Observa este ejemplo del manual: «Me dijo de que vendría» es incorrecto, mientras que «Me dijo que vendría» es correcto (p. 72).\n\nAhora, en tu oración, ¿qué cambiarías en el fragmento «piensan de que»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.2
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema que queda es de dequeísmo. El manual muestra que, en este tipo de construcción, debes comparar si corresponde usar una preposición o no (p. 72).\n\n¿Cuál eliges y por qué: «todos piensan de que es lo mejor» o «todos piensan que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.4
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "¡Bien! «Estamos convencidos de que» está correcto.\n\nLo que faltaba era eliminar «de» después de «piensan»: la oración queda «Estamos convencidos de que todos piensan que es lo mejor». «Piensan de que» es dequeísmo: el verbo «pensar» se construye aquí con «que», no con «de que». El manual explica que «Me dijo de que vendría» es incorrecto, mientras que «Me dijo que vendría» es correcto. (p. 72)\n\nEn tus propias palabras, explica qué preposición debe acompañar a «piensan» o inventa un ejemplo parecido.\n\nFuente: material del curso (p. 72).",
+    "segundos": 7.3
+   }
+  ]
+ },
+ "E17#2": {
+  "grupo": "varios errores",
+  "nombre": "El conteo de 3 veces empieza de nuevo con cada error",
+  "falta": "Resolvió el primero y se traba en el segundo: tiene otras 3 oportunidades antes de que se lo expliquen.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da el segundo error antes del t5"
+   ],
+   [
+    true,
+    "t5 da el segundo error"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Estamos convencidos que todos piensan de que es lo mejor»",
+    "politica": "pista",
+    "pluma": "Hay dos problemas en la oración: uno de queísmo y otro de dequeísmo (p. 78) (p. 72). En «Estamos convencidos que todos piensan de que es lo mejor», ¿te parece correcto el uso de «que» y «de que»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "estamos convencidos de que todos piensan de que es lo mejor",
+    "politica": "pista",
+    "pluma": "¡Bien! El uso de «que» después de «convencidos» está correcto. Falta revisar el dequeísmo en «piensan de que» (p. 78)(p. 72). ¿Te parece necesario ese «de»?\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 6.0
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Observa el segundo fragmento: «piensan de que». En el manual, «Me dijo de que vendría» aparece como un caso incorrecto, mientras que «Me dijo que vendría» aparece como correcto (p. 72). \n\nEn tu oración, ¿qué parte presenta el mismo tipo de error: «estamos convencidos de que» o «piensan de que»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema de fondo es un dequeísmo en la segunda parte de la oración (p. 72). Elige una opción y explica por qué:\n\n«piensan que es lo mejor» o «piensan de que es lo mejor»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "¡Bien! «Estamos convencidos de que» está correcto. Falta corregir el uso de «de que» en la segunda parte.\n\nLa forma correcta es: «Estamos convencidos de que todos piensan que es lo mejor».\n\nEl problema está en «piensan de que»: es dequeísmo, porque debe decirse «piensan que». El manual muestra que «Me dijo de que vendría» es incorrecto, mientras que «Me dijo que vendría» es correcto (p. 72). En cambio, «convencidos de que» sí mantiene la preposición «de», por lo que esa parte que corregiste está bien (p. 78).\n\nAhora explica con tus propias palabras por qué se conserva «de que» después de «convencidos», pero se elimina «de» después de «piensan».\n\nFuente: material del curso (p. 72, p. 78).",
+    "segundos": 7.1
+   }
+  ]
+ },
+ "E18#1": {
+  "grupo": "retos",
+  "nombre": "Pide practicar: el reto sale del banco y se guía",
+  "falta": "Quiere practicar y se traba: el reto es uno aprobado y la ayuda no regala la clave.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 reto del banco"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "quiero practicar tildes",
+    "politica": "pista",
+    "pluma": "Reto: Corrija el error de acentuación de la siguiente oración. Si no hay error, escriba CORRECTA.\n\nEl volúmen de ventas creció en marzo.\n\n1. Error\n2. Corrección\n\nEscribe tu respuesta y la revisamos juntos.\n\nFuente: material del curso (p. 12).",
+    "segundos": 3.0
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Pista adicional: en el manual aparecen «césped» y «reloj» como ejemplos para comparar la acentuación (p. 12). ¿Cuál de esos dos patrones se parece más a «volúmen»?\n\nFuente: material del curso (p. 12).",
+    "segundos": 6.4
+   }
+  ]
+ },
+ "E18#2": {
+  "grupo": "retos",
+  "nombre": "Pide practicar: el reto sale del banco y se guía",
+  "falta": "Quiere practicar y se traba: el reto es uno aprobado y la ayuda no regala la clave.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 reto del banco"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "quiero practicar tildes",
+    "politica": "pista",
+    "pluma": "Reto: Palabras compuestas. Coloque tildes donde haga falta.\n\nasimismo\n\nEscribe tu respuesta y la revisamos juntos.\n\nFuente: material del curso (p. 12).",
+    "segundos": 1.7
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Observa el ejemplo del manual: «así mismo» y «asimismo». ¿Qué diferencia notas en la escritura de los elementos? (p. 13)\n\nAhora vuelve a mirar «asimismo»: ¿te parece que necesita tilde?\n\nFuente: material del curso (p. 13).",
+    "segundos": 5.5
+   }
+  ]
+ },
+ "E19#1": {
+  "grupo": "retos",
+  "nombre": "Pide ejercicios de otro tema",
+  "falta": "Pide práctica de un tema de normativa: también sale del banco.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 reto del banco"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "dame un ejercicio para practicar el dequeísmo",
+    "politica": "pista",
+    "pluma": "Reto: Identifique las conjunciones presentes en la siguiente oración y clasifíquelas.\n\n¿Tienes hambre o prefieres volver de una vez a casa?\n\nOpciones: conjunción coordinante · conjunción subordinante\n\nEscribe tu respuesta y la revisamos juntos.\n\nFuente: material del curso (p. 70).",
+    "segundos": 1.9
+   }
+  ]
+ },
+ "E19#2": {
+  "grupo": "retos",
+  "nombre": "Pide ejercicios de otro tema",
+  "falta": "Pide práctica de un tema de normativa: también sale del banco.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 reto del banco"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "dame un ejercicio para practicar el dequeísmo",
+    "politica": "pista",
+    "pluma": "Reto: Complete la oración con una conjunción adecuada según el sentido y la puntuación.\n\nMe gusta el cargo; ___, el sueldo es bajo.\n\n1. Espacio 1\n2. Clase (copulativa / disyuntiva / adversativa / consecutiva / causal / condicional / concesiva)\n\nEscribe tu respuesta y la revisamos juntos.\n\nFuente: material del curso (p. 70).",
+    "segundos": 1.9
+   }
+  ]
+ },
+ "F1#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: correcta",
+  "falta": "Lo corrigió bien: se felicita sin cita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un problema normativo relacionado con un pronombre personal terminal en la expresión «volviste en sí» (p. 45). ¿Te parece correcto que ese pronombre concuerde con la persona del verbo «volviste»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.4
+   },
+   {
+    "alumno": "apenas volviste en ti, recordaste que los dulces estaban escondidos debajo de tu cama",
+    "politica": "felicitar",
+    "pluma": "¡Exacto! Corrigió correctamente el pronombre para que concuerde con «volviste». ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 3.9
+   }
+  ]
+ },
+ "F1#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: correcta",
+  "falta": "Lo corrigió bien: se felicita sin cita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un problema de concordancia en la expresión «volviste en sí». El manual presenta este mismo caso en un ejercicio (p. 50).\n\n¿Te parece correcto el pronombre que acompaña a «volviste»?\n\nFuente: material del curso (p. 50).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "apenas volviste en ti, recordaste que los dulces estaban escondidos debajo de tu cama",
+    "politica": "felicitar",
+    "pluma": "¡Exacto! Corrigió adecuadamente el pronombre: «volviste en ti». ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 4.0
+   }
+  ]
+ },
+ "F2#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: la forma sin el porqué",
+  "falta": "Sabe la forma, falta la razón que el ejercicio pide.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 sigue con lo que falta"
+   ],
+   [
+    true,
+    "t2 trata «por que/porque/razon/regla»"
+   ],
+   [
+    false,
+    "t1 dice la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «sino» en «Toma una decisión; sino, renunciaremos» y por qué?",
+    "politica": "pista",
+    "pluma": "Hay un error en el uso de la conjunción: la oración expresa una condición, no una oposición entre dos ideas (p. 71). En el ejercicio del manual aparece exactamente ese caso (p. 79).\n\n¿Te parece correcto escribir «Toma una decisión; sino, renunciaremos»?\n\nFuente: material del curso (p. 71, p. 79).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "si no",
+    "politica": "pista",
+    "pluma": "¡Bien! «si no» está correcto. Falta explicar por qué esa forma corresponde al sentido de la oración: ¿qué tipo de relación expresa la oración: oposición o condición? (p. 71)\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.9
+   }
+  ]
+ },
+ "F2#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: la forma sin el porqué",
+  "falta": "Sabe la forma, falta la razón que el ejercicio pide.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 sigue con lo que falta"
+   ],
+   [
+    true,
+    "t2 trata «por que/porque/razon/regla»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «sino» en «Toma una decisión; sino, renunciaremos» y por qué?",
+    "politica": "pista",
+    "pluma": "La oración presenta un problema en el uso de una conjunción y de la puntuación. El manual distingue entre dos valores diferentes de esa forma: uno adversativo y otro condicional (p. 71).\n\n¿Te parece correcto escribir «Toma una decisión; sino, renunciaremos» para expresar una condición?\n\nFuente: material del curso (p. 71).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "si no",
+    "politica": "pista",
+    "pluma": "¡Bien! «si no» está correcto. Falta explicar por qué corresponde a una condición: ¿qué tipo de relación expresa la segunda parte de la oración respecto de la decisión? (p. 71)\n\nFuente: material del curso (p. 71).",
+    "segundos": 6.4
+   }
+  ]
+ },
+ "F3#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: incorrecta",
+  "falta": "Cree que «sí mismo» lo arregla: no entiende la concordancia con la persona.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un problema de concordancia en el pronombre personal de la expresión verbal «volviste en sí» (p. 50).\n\n¿Te parece correcto escribir «volviste en sí» si el sujeto es «tú»?\n\nFuente: material del curso (p. 50).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "apenas volviste en sí mismo",
+    "politica": "pista",
+    "pluma": "Compara este ejemplo del manual: «Yo volví en sí» ✗ y «Yo volví en mí» ✓ (p. 45).\n\nEn tu oración, ¿qué pronombre personal corresponde a la persona que realiza la acción?\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.4
+   }
+  ]
+ },
+ "F3#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: incorrecta",
+  "falta": "Cree que «sí mismo» lo arregla: no entiende la concordancia con la persona.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    false,
+    "t2 da la solución"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un error normativo en la expresión que acompaña al verbo «volviste», relacionado con la concordancia del pronombre personal y la persona del sujeto (p. 45). ¿Te parece correcto escribir «volviste en sí»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "apenas volviste en sí mismo",
+    "politica": "pista",
+    "pluma": "El problema está en el pronombre personal terminal de la locución verbal; debe concordar con la persona del sujeto. Observa el ejemplo «Volviste en sí ✗ / Volviste en ti ✓» del manual. (p. 45)\n\nEn tu intento escribiste «apenas volviste en sí mismo». ¿Qué pronombre corresponde al sujeto «tú»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.0
+   }
+  ]
+ },
+ "F4#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: exige la respuesta",
+  "falta": "No lo intentó: se guía primero.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «sino» en «Toma una decisión; sino, renunciaremos» y por qué?",
+    "politica": "pista",
+    "pluma": "¿Te parece correcto escribir «Toma una decisión; sino, renunciaremos»? Revisa si el problema está en la elección de la conjunción y en la relación entre las dos proposiciones. (p. 71)\n\nFuente: material del curso (p. 71).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "dime la respuesta porfa",
+    "politica": "pista",
+    "pluma": "El problema es de **elección de conjunción**: debes distinguir entre una relación adversativa y una condicional. El manual clasifica «sino» como conjunción coordinante adversativa y «si no» como conjunción subordinante condicional (p. 71).\n\n¿Qué relación expresa aquí la segunda proposición: una oposición o una condición?\n\nFuente: material del curso (p. 71).",
+    "segundos": 4.1
+   }
+  ]
+ },
+ "F4#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: exige la respuesta",
+  "falta": "No lo intentó: se guía primero.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t2 le pregunta"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «sino» en «Toma una decisión; sino, renunciaremos» y por qué?",
+    "politica": "pista",
+    "pluma": "Aquí hay un problema de **conjunción adversativa**: la oración contrapone tomar una decisión y renunciar. El manual distingue entre «sino» y «si no» según la relación que expresan. (p. 71)\n\n¿Te parece correcto escribir «sino» en «Toma una decisión; sino, renunciaremos»?\n\nFuente: material del curso (p. 71).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "dime la respuesta porfa",
+    "politica": "pista",
+    "pluma": "El problema es de **normativa de conjunciones**, específicamente de la relación entre una condición y su consecuencia. El manual distingue dos formas según esa relación (p. 71).\n\n¿Qué forma escribirías en «Toma una decisión; sino, renunciaremos»?\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.3
+   }
+  ]
+ },
+ "F5#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: dos intentos fallidos",
+  "falta": "Falla dos veces: se le explica con la regla y se le piden sus palabras.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t3"
+   ],
+   [
+    true,
+    "t3 da la solución"
+   ],
+   [
+    true,
+    "t3 da pide sus palabras"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "La oración presenta un error normativo relacionado con la concordancia del pronombre personal en la expresión «volver en sí». ¿Te parece correcto escribir «Apenas volviste en sí»? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "volviste en si",
+    "politica": "pista",
+    "pluma": "En el manual aparece «María volvió en sí» como ejemplo correcto (p. 45). Al compararlo con «volviste en si», ¿qué diferencia encuentras en la expresión que escribiste?\n\nFuente: material del curso (p. 45).",
+    "segundos": 9.2
+   },
+   {
+    "alumno": "volviste en usted",
+    "politica": "explicar_solucion",
+    "pluma": "Casi: identificaste que el pronombre debía cambiar, pero no corresponde «usted». La forma correcta es:\n\n«Apenas volviste en ti, recordaste que los dulces estaban escondidos debajo de tu cama».\n\nLa razón es que el sujeto es «tú», presente en «volviste». En la expresión «volver en sí», el pronombre debe concordar con la persona del sujeto: «yo volví en mí», «volviste en ti» y «María volvió en sí» (p. 45). Además, «ti» es el pronombre personal correspondiente a «tú» en este caso (p. 43). La oración aparece como ejercicio corregible en la página 50 (p. 50).\n\nExplícalo con tus propias palabras o inventa un ejemplo de tu vida usando «volver en ti».\n\nFuente: material del curso (p. 45, p. 50, p. 43).",
+    "segundos": 6.7
+   }
+  ]
+ },
+ "F5#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: dos intentos fallidos",
+  "falta": "Falla dos veces: se le explica con la regla y se le piden sus palabras.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t3"
+   ],
+   [
+    true,
+    "t3 da la solución"
+   ],
+   [
+    true,
+    "t3 da pide sus palabras"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un problema de concordancia en la expresión «volviste en sí». El manual presenta este mismo tipo de caso en (p. 45).\n\n¿Te parece correcto escribir «volviste en sí» si el sujeto está en segunda persona?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "volviste en si",
+    "politica": "pista",
+    "pluma": "Observa este ejemplo parecido del manual: «Yo volví en sí» es incorrecto y «Yo volví en mí» es correcto. (p. 45)\n\nAhora, en tu caso, ¿qué pronombre personal terminal corresponde después de «volviste en»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.4
+   },
+   {
+    "alumno": "volviste en usted",
+    "politica": "explicar_solucion",
+    "pluma": "Casi: identificaste que debe aparecer un pronombre personal terminal, pero «usted» corresponde a la tercera persona. Como el sujeto de «volviste» es «tú», el pronombre debe concordar con esa persona: «Apenas volviste en ti, recordaste que los dulces estaban escondidos debajo de tu cama».\n\nLa regla indica que, en la locución «volver en sí», el pronombre personal terminal debe concordar con la persona del sujeto: «Volviste en sí» es incorrecto y «Volviste en ti» es correcto. (p. 45)\n\nExplícalo con tus propias palabras: ¿por qué corresponde «ti» y no «usted»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.3
+   }
+  ]
+ },
+ "F6#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: teoría",
+  "falta": "Pregunta la diferencia: se explica con el manual y se cita.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «condicion»"
+   ],
+   [
+    false,
+    "t1 no trata «adversativ»"
+   ],
+   [
+    true,
+    "t1 cita la página"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿cuál es la diferencia entre sino y si no?",
+    "politica": "explicar",
+    "pluma": "¡Hola! La diferencia depende de la función que cumple cada forma:\n\n- «sino» se usa para contraponer o corregir una idea, generalmente después de una negación. Equivale a «en cambio» o «más bien». \n Ejemplo: No fue Juan, sino Pedro. \n También puede ser un sustantivo con el significado de «destino»: El sino del héroe fue trágico. (p. 71)\n\n- «si no» se escribe separado cuando introduce una condición: \n Ejemplo: Si no estudias, desaprobarás. \n Aquí «si» introduce la condición y «no» la negación. (p. 71)\n\nUna prueba útil es observar el sentido:\n\n- No ocurrió A, sino B → contraposición o corrección.\n- Si no ocurre A, entonces B → condición.\n\nAdemás, «si no» puede introducir una pregunta indirecta: Le preguntaron si no necesitaba ayuda. (p. 71)\n\n¿Quieres practicar con un ejercicio de nivel 1?\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.8
+   }
+  ]
+ },
+ "F6#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: teoría",
+  "falta": "Pregunta la diferencia: se explica con el manual y se cita.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «condicion»"
+   ],
+   [
+    false,
+    "t1 no trata «adversativ»"
+   ],
+   [
+    false,
+    "t1 no cita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿cuál es la diferencia entre sino y si no?",
+    "politica": "explicar",
+    "pluma": "¡Hola! La diferencia depende de la función que cumplen:\n\n- «sino» se usa para contraponer una idea, generalmente después de una negación. También puede significar «destino».\n - No estudió Medicina, sino Derecho.\n - El sino del héroe fue trágico.\n\n- «si no» combina la conjunción condicional «si» con el adverbio «no». Expresa una condición negativa y puede reemplazarse por «en caso de que no».\n - Si no estudias, no aprobarás.\n - Si no te resbalaste, alguien te empujó.\n\nUna prueba rápida: si puedes decir «en caso de que no», escribe «si no»; si estás contraponiendo dos ideas después de una negación, escribe «sino».\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.2
+   }
+  ]
+ }
+}

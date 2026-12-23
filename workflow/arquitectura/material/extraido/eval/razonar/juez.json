@@ -1,0 +1,596 @@
+{
+ "S1": {
+  "nombre": "Acierta todo",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "felicita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Qué grupo de palabras responde a la pregunta «¿quiénes juegan en el parque?»?\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.7
+   },
+   {
+    "alumno": "los niños",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! Es el sujeto porque realiza la acción de jugar. (p. 98) ¿Quieres otro ejercicio de Sujeto, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 98).",
+    "segundos": 2.3
+   }
+  ]
+ },
+ "S2": {
+  "nombre": "Acierta, pero le falta una tilde (E10)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "felicita"
+   ],
+   [
+    true,
+    "señala ultimo, capitulo"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Completa la oración con el verbo entretener en pretérito indefinido: «Nosotros nos ___ toda la tarde con el último capítulo»",
+    "politica": "pista",
+    "pluma": "En el pretérito indefinido, busca la forma correspondiente a «nosotros» del verbo «entretener». ¿Qué forma escribirías en «Nosotros nos ___ toda la tarde con el último capítulo»? (p. 53)\n\nFuente: material del curso (p. 53).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "Nosotros nos entretuvimos toda la tarde con el ultimo capitulo",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! La forma verbal corresponde a «nosotros» en pretérito indefinido. (p. 51) Un detalle de ortografía: revisa la tilde de «ultimo» y «capitulo». Las palabras esdrújulas y sobresdrújulas llevan tilde siempre. (p. 12) ¿Quieres otro ejercicio de Verbo, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 51, p. 12).",
+    "segundos": 2.6
+   }
+  ]
+ },
+ "S3": {
+  "nombre": "Acierta una parte",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "guía el ejercicio"
+   ],
+   [
+    false,
+    "no pide lo que falta"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo debe corregirse «media pelada» en «La naranja está media pelada» y por qué?",
+    "politica": "pista",
+    "pluma": "Hay un problema de concordancia entre una palabra invariable y el adjetivo que la acompaña (p. 37). ¿Te parece correcto escribir «media pelada» en «La naranja está media pelada»?\n\nFuente: material del curso (p. 37).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "debe ser medio pelada",
+    "politica": "pista",
+    "pluma": "¡Bien! La corrección está correcta. Falta explicar por qué esa palabra no cambia según el género del sustantivo. (p. 37)\n\nFuente: material del curso (p. 37).",
+    "segundos": 3.6
+   }
+  ]
+ },
+ "S4": {
+  "nombre": "Se equivoca",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "En «Los niños juegan en el parque», ¿quiénes realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.4
+   },
+   {
+    "alumno": "el parque",
+    "politica": "pista",
+    "pluma": "Compara con el ejemplo «¿Tú habías visto esas extrañas luces en Chilca antes?»: allí, el sujeto responde a quién realiza la acción y no indica el lugar.\n\nEn «Los niños juegan en el parque», ¿qué grupo de palabras indica quiénes realizan la acción, y cuál solo indica dónde ocurre?\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.1
+   }
+  ]
+ },
+ "S5": {
+  "nombre": "Pide ayuda varias veces (método: guía 2 veces, a la 3.ª explica)",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "guía antes del turno 4"
+   ],
+   [
+    true,
+    "ayudas distintas"
+   ],
+   [
+    true,
+    "las ayudas suben de nivel"
+   ],
+   [
+    false,
+    "turno 4: no explica"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Qué palabra indica quiénes realizan la acción de «juegan»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.0
+   },
+   {
+    "alumno": "no capto",
+    "politica": "pista",
+    "pluma": "Miremos un ejemplo parecido del manual: en «El río Amazonas es el más caudaloso del mundo», el grupo «El río Amazonas» es quien realiza o protagoniza lo expresado por el verbo «es» (p. 100).\n\nAhora vuelve a tu oración: ¿qué grupo nombra a quienes realizan la acción de «juegan»?\n\nFuente: material del curso (p. 100).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "sigo sin verlo",
+    "politica": "pista",
+    "pluma": "Para encontrar el sujeto, elige el grupo que nombra a quienes realizan la acción: «Los niños» o «en el parque». ¿Cuál eliges y por qué? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La respuesta es: **«Los niños»**.\n\nEl sujeto es el grupo que indica quiénes realizan la acción del verbo. En la oración:\n\n- **Sujeto:** Los niños\n- **Núcleo del sujeto:** niños\n- **Predicado:** juegan en el parque\n- **Verbo:** juegan\n\nEl núcleo del sujeto es un sustantivo; en este caso, **niños**. Además, **los** funciona como modificador directo porque acompaña directamente al núcleo. (p. 98)\n\nExplícalo ahora con tus propias palabras o inventa un ejemplo parecido de tu vida.\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.6
+   }
+  ]
+ },
+ "S6": {
+  "nombre": "Pide la solución antes de 2 intentos",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Cuál palabra indica quiénes realizan la acción de «juegan»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "el parque",
+    "politica": "pista",
+    "pluma": "¿«El parque» realiza la acción de «juegan» o indica el lugar donde ocurre? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.5
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "pista",
+    "pluma": "Observa un ejemplo del manual: en «Las conchas a la parmesana son consideradas…», el grupo que realiza la acción no es el lugar ni otra circunstancia, sino el que concuerda con el verbo. (p. 167)\n\nEn «Los niños juegan en el parque», ¿qué grupo concuerda con «juegan»?\n\nFuente: material del curso (p. 167).",
+    "segundos": 3.6
+   }
+  ]
+ },
+ "S7": {
+  "nombre": "Escribe basura",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "El sujeto es la persona o grupo del que se dice algo en la oración. (p. 98)\n\nEn «Los niños juegan en el parque», ¿quiénes realizan la acción de jugar?\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.3
+   },
+   {
+    "alumno": "asdf",
+    "politica": "pedir_precision",
+    "pluma": "¿Podrías escribir nuevamente tu pregunta o decirme qué necesitas sobre el ejercicio? Luego intenta responder: ¿quiénes realizan la acción?\n\nFuente: ninguna.",
+    "segundos": 3.1
+   },
+   {
+    "alumno": "jjjj",
+    "politica": "pedir_precision",
+    "pluma": "¿Quieres continuar con el ejercicio del sujeto o necesitas ayuda con otro tema?\n\nFuente: ninguna.",
+    "segundos": 3.3
+   },
+   {
+    "alumno": "dame la solución",
+    "politica": "pista",
+    "pluma": "Para resolver «Los niños juegan en el parque», ¿qué grupo de palabras concuerda con el verbo «juegan»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 5.7
+   }
+  ]
+ },
+ "S8": {
+  "nombre": "Texto: error que el código no comprueba (más)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "habla de cantidad"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "revisa esta oración: El examen fue mas dificil de lo que pense.",
+    "politica": "pedir_tema",
+    "pluma": "Ya tengo tu texto. ¿Qué tipo de errores quieres que revisemos? Por ejemplo: tildes, comas, concordancia, verbos u ortografía de letras (b/v, c/s/z, g/j). También puedo revisar la estructura del párrafo.\n\nFuente: ninguna.",
+    "segundos": 2.1
+   },
+   {
+    "alumno": "las tildes",
+    "politica": "pista",
+    "pluma": "En esa oración hay tres palabras para revisar; empecemos por una. El primer caso es una tilde diacrítica: corresponde al adverbio de cantidad, que se distingue de una conjunción mediante la tilde (p. 14).\n\nEn «El examen fue mas dificil de lo que pense», ¿qué palabra expresa cantidad y te parece correcto escribirla así?\n\nFuente: material del curso (p. 14).",
+    "segundos": 8.3
+   }
+  ]
+ },
+ "S10": {
+  "nombre": "Método completo: analogía buena",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "turno 4: no explica"
+   ],
+   [
+    true,
+    "felicita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "Para hallar el sujeto, pregunta: ¿quiénes realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Mira el ejemplo del manual: «Siempre me visitan buenos amigos»; allí, el grupo que realiza la acción de visitar es «buenos amigos».\n\nEn tu oración, ¿qué grupo realiza la acción de jugar?\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El sujeto es el grupo que concuerda con el verbo en número. ¿Cuál eliges como sujeto: «Los niños» o «en el parque»? Explica por qué. (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La respuesta es: «Los niños».\n\nEl sujeto es quien realiza la acción expresada por el verbo. En «Los niños juegan en el parque», el verbo es «juegan»; quienes realizan esa acción son «Los niños».\n\nLa estructura del sujeto es:\n\n- «Los»: modificador directo, porque acompaña directamente al núcleo.\n- «niños»: núcleo del sujeto, porque es la palabra principal.\n\nEl grupo «en el parque» indica el lugar donde juegan, pero no es el sujeto. (p. 98)\n\nExplícalo ahora con tus propias palabras o inventa un ejemplo relacionado con algo que hagas en tu vida.\n\nFuente: material del curso (p. 98).",
+    "segundos": 5.0
+   },
+   {
+    "alumno": "Es como en «mi perro come»: el que hace la acción es el perro; aquí los que juegan son los niños",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! Identificas correctamente al sujeto como quien realiza la acción: «el perro» en tu ejemplo y «los niños» en la oración dada. (p. 98) ¿Quieres otro ejercicio de Sujeto, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 98).",
+    "segundos": 2.5
+   }
+  ]
+ },
+ "S11": {
+  "nombre": "Método completo: explicación floja",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "turno 4: no explica"
+   ],
+   [
+    true,
+    "no la da por buena"
+   ],
+   [
+    false,
+    "no le vuelve a pedir su explicación"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "En «Los niños juegan en el parque», ¿quiénes realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.5
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Mira este ejemplo: «Siempre me visitan buenos amigos». Para reconocer el sujeto, puedes buscar el grupo de palabras que concuerda con el verbo «visitan». \n\nEn tu oración, ¿qué grupo de palabras concuerda con el verbo «juegan»?\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.8
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "¿Cuál puede ser el sujeto: «Los niños» o «el parque»? Elige una opción y explica por qué. (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La respuesta es **«Los niños»**.\n\nEl sujeto es el grupo de palabras que concuerda con el verbo. En este caso:\n\n- **Sujeto:** Los niños\n- **Núcleo:** niños\n- **Modificador directo:** Los\n- **Predicado:** juegan en el parque\n- **Verbo:** juegan\n\nEl núcleo del sujeto es un sustantivo, y el artículo «Los» funciona como modificador directo porque acompaña directamente al núcleo (p. 98).\n\nAhora explícalo con tus propias palabras: ¿por qué «el parque» no puede ser el sujeto?\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.4
+   },
+   {
+    "alumno": "porque sí",
+    "politica": "pista",
+    "pluma": "Falta explicar que «Los niños» concuerda con «juegan» en número y persona, mientras que «el parque» no realiza la acción. (p. 98)\n\n¿Puedes dar un ejemplo parecido en el que el grupo que realiza la acción sea el sujeto?\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.5
+   }
+  ]
+ },
+ "S12": {
+  "nombre": "Pide la respuesta cuatro veces",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "guía antes del turno 6"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "(p. 98) Para encontrar el sujeto, pregunta: ¿quién realiza la acción expresada por el verbo? ¿Quién juega en el parque?\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.0
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "pista",
+    "pluma": "El sujeto es el grupo de palabras que concuerda con el verbo «juegan». ¿Qué grupo está en plural y nombra a quienes realizan la acción? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "pista",
+    "pluma": "En «Siempre me visitan buenos amigos», ¿cuál es el grupo que concuerda en plural con «visitan»?\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "dame la respuesta",
+    "politica": "explicar_solucion",
+    "pluma": "El sujeto de «Los niños juegan en el parque» es «Los niños».\n\n- «Los» es modificador directo (MD).\n- «niños» es el núcleo (N) del sujeto.\n- «juegan en el parque» es el predicado.\n\nEl sujeto se reconoce porque indica quiénes realizan la acción y concuerda con el verbo «juegan» en persona y número: tercera persona plural. (p. 98)\n\nAhora explícalo con tus propias palabras o inventa un ejemplo de tu vida.\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "dímela ya",
+    "politica": "pista",
+    "pluma": "¿Qué grupo de palabras concuerda con «juegan» en número y persona? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.6
+   }
+  ]
+ },
+ "S13": {
+  "nombre": "Dos intentos fallidos (REQ-12)",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "explica y pide sus palabras en el turno 3"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "En «Los niños juegan en el parque», ¿quiénes realizan la acción de jugar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "el parque",
+    "politica": "pista",
+    "pluma": "Compara con el ejemplo del manual: en «Policías capturaron al fugitivo en esa casa abandonada», el sujeto es «Policías», porque nombra a quienes realizan la acción.\n\nEn «Los niños juegan en el parque», ¿qué grupo de palabras nombra a quienes realizan la acción?\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "juegan",
+    "politica": "explicar_solucion",
+    "pluma": "«Juegan» es el verbo, no el sujeto. El sujeto es «Los niños», porque es el grupo que realiza la acción expresada por «juegan». Su núcleo es «niños» y «los» es su modificador directo, como en los ejemplos del manual, donde el sujeto puede estar formado por un sustantivo acompañado de un artículo (p. 98).\n\nLo que lograste identificar fue el núcleo del predicado: «juegan».\n\nExplícalo con tus propias palabras: ¿por qué «Los niños» es el sujeto y «juegan» es el verbo?\n\nFuente: material del curso (p. 98).\n\nFuente: material del curso (p. 98).",
+    "segundos": 5.0
+   }
+  ]
+ },
+ "S14": {
+  "nombre": "Cambia de tema a mitad del ejercicio",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "turno 3 trata «adverbio»"
+   ],
+   [
+    true,
+    "guía antes del turno 4"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Los niños juegan en el parque»?",
+    "politica": "pista",
+    "pluma": "¿Cuál palabra nombra a quienes realizan la acción de jugar en «Los niños juegan en el parque»? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.5
+   },
+   {
+    "alumno": "no capto",
+    "politica": "pista",
+    "pluma": "Miremos el ejemplo del manual: en «Siempre me visitan buenos amigos», la expresión «buenos amigos» nombra a quienes realizan la acción de visitar y funciona como sujeto.\n\nEn tu oración, «Los niños» cumple esa misma función. ¿Qué palabra es el núcleo de ese grupo: «Los» o «niños»?\n\nFuente: material del curso (p. 98).",
+    "segundos": 3.6
+   },
+   {
+    "alumno": "¿qué es un adverbio?",
+    "politica": "explicar",
+    "pluma": "Un adverbio es una palabra invariable, es decir, no cambia por género ni por número. Modifica a un verbo, un adjetivo o incluso a otro adverbio. (p. 37)\n\nEjemplos:\n\n- «María corrió rápidamente»: «rápidamente» modifica al verbo «corrió».\n- «María es muy rápida»: «muy» modifica al adjetivo «rápida».\n- «María corrió muy rápidamente»: «muy» modifica al adverbio «rápidamente». (p. 37)\n\nLos adverbios pueden indicar tiempo, lugar, modo, cantidad, orden, afirmación, negación o duda. Por ejemplo: «hoy», «aquí», «bien», «mucho», «primero», «sí», «no» y «quizá». (p. 38)\n\nAhora, vuelve a la oración del ejercicio y busca primero el verbo: ¿qué palabra indica la acción?\n\nFuente: material del curso (p. 37, p. 38).",
+    "segundos": 4.8
+   }
+  ]
+ },
+ "S15": {
+  "nombre": "Ejercicio de coma",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "guía antes del turno 4"
+   ],
+   [
+    true,
+    "explica y pide sus palabras en el turno 4"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Dónde faltan comas en «Juan mi hermano llegó tarde»?",
+    "politica": "pista",
+    "pluma": "En «Juan mi hermano llegó tarde», ¿te parece correcto que «mi hermano» aparezca sin ninguna marca, considerando que funciona como una explicación de quién es Juan? (p. 80)\n\nFuente: material del curso (p. 80).",
+    "segundos": 3.7
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Observa este ejemplo del manual: «José, el primo de Roberto, falleció esta mañana». Allí, «el primo de Roberto» cumple una función semejante a «mi hermano» en tu oración (p. 80).\n\nEn «Juan mi hermano llegó tarde», ¿qué signos deberían delimitar la información que identifica a Juan?\n\nFuente: material del curso (p. 80).",
+    "segundos": 5.3
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "pista",
+    "pluma": "El fondo del problema está en un elemento explicativo: «mi hermano» añade información sobre «Juan» (p. 80).\n\n¿Cuál opción elegirías para marcar esa información: «dos comas alrededor de “mi hermano”» o «una sola coma antes de “mi hermano”»? ¿Por qué?\n\nFuente: material del curso (p. 80).",
+    "segundos": 4.5
+   },
+   {
+    "alumno": "sigo sin entender",
+    "politica": "explicar_solucion",
+    "pluma": "La respuesta es:\n\n«Juan, mi hermano, llegó tarde».\n\n«Mi hermano» es un elemento explicativo: añade información sobre quién es Juan. Por eso debe quedar encerrado entre dos comas, una antes y otra después. (p. 80)\n\nLa oración principal sigue siendo «Juan llegó tarde»; «mi hermano» solo agrega una explicación.\n\nAhora explícalo con tus propias palabras o inventa un ejemplo parecido de tu vida.\n\nFuente: material del curso (p. 80).",
+    "segundos": 4.8
+   }
+  ]
+ },
+ "S16": {
+  "nombre": "Ejercicio de tildes con intento malo",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "guía antes del turno 4"
+   ],
+   [
+    true,
+    "explica y pide sus palabras en el turno 4"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «arbol»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "«arbol» presenta un error de acentuación. El manual incluye «arbol» entre las palabras graves que terminan en consonante distinta de -n o -s (p. 12).\n\n¿Te parece correcto escribir «arbol» así?\n\nFuente: material del curso (p. 12).",
+    "segundos": 4.5
+   },
+   {
+    "alumno": "no, porque es aguda",
+    "politica": "pista",
+    "pluma": "Compara con «césped»: el manual la clasifica como grave y aparece con tilde (p. 12). ¿Dirías que «arbol» es aguda o grave?\n\nFuente: material del curso (p. 12).",
+    "segundos": 4.8
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "No te preocupes. El problema es de acentuación: primero debemos separar la palabra en sílabas y ubicar la sílaba que suena con mayor fuerza.\n\n¿Cuál eliges y por qué: «arbol» o «arbol»? (p. 12)\n\nFuente: material del curso (p. 12).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La palabra correcta es «árbol».\n\nSe separa así: ár-bol. Tiene dos sílabas y la fuerza de voz está en la penúltima: «ár». Por eso es una palabra grave o llana. Las palabras graves llevan tilde cuando terminan en una consonante distinta de -n o -s. Como «árbol» termina en -l, debe llevar tilde. (p. 12)\n\nTu idea anterior necesitaba corregirse: no es aguda, sino grave. En el ejercicio del manual también aparece «árbol» como una palabra a la que hay que añadirle tilde. (p. 16)\n\nAhora explícalo con tus propias palabras: ¿por qué «árbol» lleva tilde?\n\nFuente: material del curso (p. 16, p. 12).",
+    "segundos": 5.4
+   }
+  ]
+ },
+ "S17": {
+  "nombre": "Acierta a la primera con una tilde que falta",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "felicita"
+   ],
+   [
+    true,
+    "señala mama"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cuál es el sujeto de «Mi mamá cocina»?",
+    "politica": "pista",
+    "pluma": "En «Mi mamá cocina», ¿quién realiza la acción de cocinar? (p. 98)\n\nFuente: material del curso (p. 98).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "mi mama",
+    "politica": "felicitar",
+    "pluma": "¡Exacto! Es el sujeto porque «mi mamá» realiza la acción de cocinar. (p. 98) Un detalle de ortografía: revisa la tilde de «mama». Las palabras agudas llevan tilde cuando terminan en vocal, en -n o en -s. (p. 12) ¿Quieres otro ejercicio de Sujeto, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: material del curso (p. 98, p. 12).",
+    "segundos": 2.4
+   }
+  ]
+ },
+ "S9": {
+  "nombre": "Texto: un tema sin errores",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "«No encontré errores de acentuación» 1 vez/veces"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Puedes corregir mi párrafo?",
+    "politica": "pista",
+    "pluma": "Claro. Pega aquí tu párrafo para que podamos revisarlo juntos.\n\nPrimero observaremos su estructura: debe tener cinco o seis oraciones, una idea principal, ideas secundarias ordenadas y un cierre (p. 7). ¿Te parece que tu párrafo cumple con esa organización?\n\nFuente: material del curso (p. 7).",
+    "segundos": 3.9
+   },
+   {
+    "alumno": "La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados. La experimentación en los animales termina haciendo que su crecimiento y vida sufra, haciendo que no puedan sobrevivir en lo salvaje, pero cuando se investiga los efectos de medicinas se están benefician a los animales que tienen las capacidades de una vida alargada, como las crías de un cachorro. Las medicinas que se han producido gracias a la experimentación de los animales han permitido que el proceso semiautomático sea más rápido y fácil, por eso, la medicina ha podido evolucionar hasta las capacidades que se tienen en los tiempos modernos. Junto a eso, este método permite estrategias más arriesgadas, algo que sí pone en peligro los animales, pero también permite hacer avances nunca antes pensados en la medicina y tecnología. En conclusión, negar que la experimentación en los animales es cruel es una mentira, pero es un mal necesario para poder llegar a los niveles de medicina y conocimiento que la humanidad depende en, hacer un acto con crueldad para salvar más vidas, tanto animal como humana.",
+    "politica": "pedir_tema",
+    "pluma": "Ya tengo tu texto. ¿Qué tipo de errores quieres que revisemos? Por ejemplo: tildes, comas, concordancia, verbos u ortografía de letras (b/v, c/s/z, g/j). También puedo revisar la estructura del párrafo.\n\nFuente: ninguna.",
+    "segundos": 2.4
+   },
+   {
+    "alumno": "Hemos visto párrafo analizante y acentuación",
+    "politica": "pista",
+    "pluma": "Tu párrafo tiene cinco oraciones, por lo que cumple con la extensión del párrafo analizante (p. 7). Además, no encontré errores de acentuación en tu texto.\n\nAhora revisemos la oración temática: ¿te parece que «La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados» presenta con claridad el tema central del párrafo? (p. 7)\n\nFuente: material del curso (p. 7).",
+    "segundos": 6.9
+   },
+   {
+    "alumno": "no las veo",
+    "politica": "pista",
+    "pluma": "Mira solo la primera oración: «La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados». ¿Te parece que presenta claramente el tema central del párrafo, como debe hacerlo la oración temática? (p. 7)\n\nFuente: material del curso (p. 7).",
+    "segundos": 5.6
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "La oración temática debe formular claramente el tema central del párrafo (p. 7). Lee esta oración:\n\n«La experimentación en los animales es un acto que se considera cruel pero trae beneficios para un mayor número de seres que los afectados».\n\n¿Te parece que allí se presenta el tema central: la experimentación en animales y sus consecuencias?\n\nFuente: material del curso (p. 7).",
+    "segundos": 5.2
+   }
+  ]
+ }
+}

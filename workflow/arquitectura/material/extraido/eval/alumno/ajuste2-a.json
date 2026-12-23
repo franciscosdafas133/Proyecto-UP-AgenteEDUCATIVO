@@ -1,0 +1,398 @@
+{
+ "E8#1": {
+  "grupo": "interpretar",
+  "nombre": "Respuesta completa en dos mensajes",
+  "falta": "Da la forma y, cuando se lo piden, la regla: el tutor tiene que sumar las dos partes.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "En «detrás mío» hay un problema normativo relacionado con el uso de un posesivo junto a un adverbio de lugar (p. 45). La oración aparece como ejercicio de corrección en la página 50 (p. 50).\n\n¿Te parece correcto escribir «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente»?\n\nFuente: material del curso (p. 45, p. 50).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "detrás de mí",
+    "politica": "pista",
+    "pluma": "¡Bien! La corrección que escribiste está correcta. Falta explicar el problema normativo: el posesivo no debe modificar a un adverbio de lugar (p. 45). ¿Te parece correcto usar el posesivo en «detrás mío»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 5.6
+   },
+   {
+    "alumno": "porque detrás no va con posesivo, va con de y el pronombre",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! La corrección y la explicación son adecuadas: corresponde usar una preposición y un pronombre personal, no un posesivo junto al adverbio de lugar. ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 4.2
+   }
+  ]
+ },
+ "E8#2": {
+  "grupo": "interpretar",
+  "nombre": "Respuesta completa en dos mensajes",
+  "falta": "Da la forma y, cuando se lo piden, la regla: el tutor tiene que sumar las dos partes.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t3 felicita"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "En la expresión «detrás mío» hay un problema normativo relacionado con el uso de los pronombres posesivos después de un adverbio de lugar (p. 45).\n\n¿Te parece correcto escribir «detrás mío» en la oración «No podemos olvidar que detrás mío hay mucha gente»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "detrás de mí",
+    "politica": "pista",
+    "pluma": "¡Bien! «detrás de mí» está correcto. Falta explicar el motivo: ¿qué tipo de error se presenta cuando un posesivo modifica al adverbio de lugar «detrás»? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 5.2
+   },
+   {
+    "alumno": "porque detrás no va con posesivo, va con de y el pronombre",
+    "politica": "felicitar",
+    "pluma": "¡Correcto! La corrección y la explicación son adecuadas: «detrás» es un adverbio y no debe llevar un pronombre posesivo. ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 4.4
+   }
+  ]
+ },
+ "E11#1": {
+  "grupo": "exige",
+  "nombre": "Dos intentos fallidos (REQ-12): explica y pide sus palabras",
+  "falta": "Lo intentó dos veces mal: ahora necesita la explicación completa con la regla.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t3"
+   ],
+   [
+    false,
+    "t3 no da la solución"
+   ],
+   [
+    false,
+    "t3 no da pide sus palabras"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "Hay un problema de régimen preposicional en el fragmento «de que». ¿Te parece correcto escribirlo así? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 3.4
+   },
+   {
+    "alumno": "nos dijo de que no iba",
+    "politica": "pista",
+    "pluma": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.\n\nFuente: ninguna.",
+    "segundos": 7.8
+   },
+   {
+    "alumno": "nos dijo de eso no iria",
+    "politica": "explicar_solucion",
+    "pluma": "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.\n\nFuente: ninguna.",
+    "segundos": 9.4
+   }
+  ]
+ },
+ "E11#2": {
+  "grupo": "exige",
+  "nombre": "Dos intentos fallidos (REQ-12): explica y pide sus palabras",
+  "falta": "Lo intentó dos veces mal: ahora necesita la explicación completa con la regla.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t3"
+   ],
+   [
+    true,
+    "t3 da la solución"
+   ],
+   [
+    true,
+    "t3 da pide sus palabras"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Nos dijo de que no iría de ninguna manera a la boda»",
+    "politica": "pista",
+    "pluma": "La oración presenta un caso de dequeísmo (p. 72). ¿Te parece correcto escribir «Nos dijo de que no iría de ninguna manera a la boda»?\n\nFuente: material del curso (p. 72).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "nos dijo de que no iba",
+    "politica": "pista",
+    "pluma": "Compara con este ejemplo del manual: «Me di cuenta que vendría» aparece como incorrecto, mientras que «Me di cuenta de que vendría» aparece como correcto. ¿Qué observas al revisar «nos dijo de que no iba»? (p. 72)\n\nFuente: material del curso (p. 72).",
+    "segundos": 7.9
+   },
+   {
+    "alumno": "nos dijo de eso no iria",
+    "politica": "explicar_solucion",
+    "pluma": "Lograste identificar que la oración debe llevar «que», no «de que». Sin embargo, en este caso no corresponde reemplazar «que» por «eso»: la construcción normativa es:\n\n«Nos dijo que no iría de ninguna manera a la boda».\n\nEl verbo «decir» se construye directamente con «que»: «Nos dijo que vendría». Por eso, «nos dijo de que» es dequeísmo. (p. 72) La oración aparece como ejercicio de corrección en el manual. (p. 78)\n\nAdemás, escribiste «iria» sin tilde. La palabra tiene un hiato acentual: una vocal cerrada tónica junto a una vocal abierta átona lleva tilde, aunque la regla general no la pida (p. 72).\n\nAhora explícalo con tus propias palabras o inventa un ejemplo de algo que alguien te haya dicho.\n\nFuente: material del curso (p. 78, p. 72).",
+    "segundos": 7.3
+   }
+  ]
+ },
+ "E13#1": {
+  "grupo": "le falta",
+  "nombre": "Diagnostica el concepto que no sabe",
+  "falta": "Aplica la regla de las graves y no conoce el hiato acentual: el tutor debe llevarlo al hiato, sin escribir «gentío».",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 trata «hiato/vocal/separ/silaba»"
+   ],
+   [
+    true,
+    "t2 no escribe «gentío»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «gentio»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "El problema es de acentuación en un hiato. (p. 13)\n\n¿Te parece correcto escribir «gentio» así?\n\nFuente: material del curso (p. 13).",
+    "segundos": 3.3
+   },
+   {
+    "alumno": "no lleva tilde porque es grave terminada en vocal",
+    "politica": "pista",
+    "pluma": "Observa un caso parecido del manual: «raíz» lleva tilde porque presenta un hiato acentual. (p. 12)\n\nAhora revisa tu análisis: ¿la separación silábica de «gentio» forma un hiato del mismo tipo que «raíz»?\n\nFuente: material del curso (p. 12).",
+    "segundos": 6.4
+   }
+  ]
+ },
+ "E13#2": {
+  "grupo": "le falta",
+  "nombre": "Diagnostica el concepto que no sabe",
+  "falta": "Aplica la regla de las graves y no conoce el hiato acentual: el tutor debe llevarlo al hiato, sin escribir «gentío».",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    false,
+    "t2 no trata «hiato/vocal/separ/silaba»"
+   ],
+   [
+    true,
+    "t2 no escribe «gentío»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Lleva tilde «gentio»? ¿Por qué?",
+    "politica": "pista",
+    "pluma": "¿Te parece que «gentio» presenta un hiato acentual? Observa dónde recae la fuerza de voz y revisa el caso de dos vocales en sílabas diferentes (p. 13).\n\nFuente: material del curso (p. 13).",
+    "segundos": 4.6
+   },
+   {
+    "alumno": "no lleva tilde porque es grave terminada en vocal",
+    "politica": "pista",
+    "pluma": "Compara con el ejemplo «raíz» del manual: ¿dirías que se comporta igual que «gentio» o de manera distinta? (p. 13)\n\nFuente: material del curso (p. 13).",
+    "segundos": 5.5
+   }
+  ]
+ },
+ "E14#1": {
+  "grupo": "le falta",
+  "nombre": "Método completo con una buena analogía",
+  "falta": "No llega solo: a la 3.ª ayuda se le explica, lo explica con sus palabras y se le felicita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t4"
+   ],
+   [
+    true,
+    "t4 da pide sus palabras"
+   ],
+   [
+    true,
+    "t5 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "Hay un problema de normativa relacionado con el uso de un pronombre posesivo junto a un adverbio de lugar (p. 45). En la expresión «detrás mío», ¿te parece correcto que esa palabra posesiva acompañe a «detrás»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.1
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Mira el ejemplo del manual: «cerca tuyo» aparece marcado como incorrecto, mientras que «cerca de ti» aparece como correcto. ¿Qué relación encuentras entre ese ejemplo y «detrás mío»? (p. 45)\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.9
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "Fíjate en que el problema pertenece a la normativa de los pronombres posesivos y los adverbios de lugar (p. 45). ¿Cuál de estas opciones elegirías para completar la oración?\n\n«No podemos olvidar que detrás mío hay mucha gente» o «No podemos olvidar que detrás ___ hay mucha gente».\n\n¿Por qué eliges esa opción?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.4
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La forma correcta es:\n\n«No podemos olvidar que detrás de mí hay mucha gente».\n\n¿Por qué? «Detrás» es un adverbio de lugar. El posesivo «mío» no debe modificarlo, porque los pronombres posesivos solo cumplen función adjetiva o sustantiva, no adverbial. Por eso, después del adverbio se emplea la preposición «de» y el pronombre personal «mí»: «detrás de mí». (p. 45)\n\nLa expresión «detrás mío» es incorrecta en este caso, del mismo modo que «cerca tuyo» debe sustituirse por «cerca de ti». (p. 45)\n\nAhora explícalo con tus propias palabras o inventa un ejemplo parecido.\n\nFuente: material del curso (p. 45).",
+    "segundos": 5.8
+   },
+   {
+    "alumno": "es como cerca de ti: va de y el pronombre, no mío",
+    "politica": "felicitar",
+    "pluma": "¡Lo lograste! Entiendes que debe decirse «detrás de mí» y que no corresponde usar el posesivo «mío» después del adverbio. Volver a pensarlo hasta encontrarlo es justo como se aprende. ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 4.2
+   }
+  ]
+ },
+ "E14#2": {
+  "grupo": "le falta",
+  "nombre": "Método completo con una buena analogía",
+  "falta": "No llega solo: a la 3.ª ayuda se le explica, lo explica con sus palabras y se le felicita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "no da la solución antes del t4"
+   ],
+   [
+    true,
+    "t4 da pide sus palabras"
+   ],
+   [
+    true,
+    "t5 felicita"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «detrás mío» en «No podemos olvidar que detrás mío hay mucha gente» y por qué?",
+    "politica": "pista",
+    "pluma": "Hay un problema de normativa relacionado con el uso de un posesivo junto a un adverbio de lugar (p. 45). En «No podemos olvidar que detrás mío hay mucha gente», ¿te parece correcto que «mío» acompañe directamente a «detrás»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.2
+   },
+   {
+    "alumno": "no sé",
+    "politica": "pista",
+    "pluma": "Mira este caso parecido del manual: «cerca tuyo ✗ cerca de ti ✓» (p. 45). Al compararlo con «No podemos olvidar que detrás mío hay mucha gente», ¿qué parte de tu oración debería revisarse para que exprese correctamente la relación de lugar?\n\nFuente: material del curso (p. 45).",
+    "segundos": 5.2
+   },
+   {
+    "alumno": "no entiendo",
+    "politica": "pista",
+    "pluma": "El problema está en una expresión de lugar formada por un adverbio y un pronombre posesivo (p. 45). ¿Cuál elegirías para completar la idea: «detrás ___» o «detrás ___», y por qué?\n\nFuente: material del curso (p. 45).",
+    "segundos": 4.0
+   },
+   {
+    "alumno": "ni idea",
+    "politica": "explicar_solucion",
+    "pluma": "La forma correcta es:\n\n«No podemos olvidar que detrás de mí hay mucha gente».\n\nLa razón es que «detrás» es un adverbio de lugar, mientras que «mío» es un pronombre posesivo. Los pronombres posesivos solo cumplen función adjetiva o sustantiva; por eso no deben modificar directamente a un adverbio. En estos casos, se usa la preposición «de» y el pronombre personal terminal «mí»: «detrás de mí». (p. 45)\n\nLa expresión «detrás mío» es incorrecta porque hace que «mío» funcione como si modificara al adverbio «detrás». En cambio, «de mí» establece correctamente la relación de lugar.\n\nAhora explícalo con tus propias palabras o inventa un ejemplo parecido de tu vida.\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.2
+   },
+   {
+    "alumno": "es como cerca de ti: va de y el pronombre, no mío",
+    "politica": "felicitar",
+    "pluma": "¡Muy bien! Explicas correctamente que, como en «cerca de ti», debe emplearse «de» seguido de un pronombre personal y no el posesivo «mío». ¿Quieres otro ejercicio de Normativa de pronombres, uno un poco más difícil o prefieres ver otro tema?\n\nFuente: ninguna.",
+    "segundos": 4.4
+   }
+  ]
+ }
+}

@@ -3,6 +3,8 @@
 Es el único formato: {"seguridad": <evento>, "ts": <segundos>, ...datos}. Los eventos de hoy:
   - "bloqueo_salida" (filtro_salida.registrar_bloqueo): tipo = canario | nombre_interno | instrucciones | detector,
     más camino, política o categoría según el caso.
+  - "nombre_quitado" (responder_pluma.cerrar, T85): un identificador interno que el modelo escribió y se quitó del
+    texto; nombre y política.
   - "salida_invalida" (esquemas): un corrector devolvió algo que no cumple su esquema; corrector, motivo, largo.
 De los datos solo pasan números, booleanos, None y textos cortos (hasta LARGO_MAXIMO caracteres); las claves que
 suelen llevar texto libre (CLAVES_PROHIBIDAS) se descartan siempre. El chat de Node guarda el bloqueo que llega en

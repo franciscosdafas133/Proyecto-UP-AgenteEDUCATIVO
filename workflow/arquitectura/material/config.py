@@ -57,6 +57,11 @@ K_PASAJES = int(os.environ.get("PLUMA_K_PASAJES", "8"))
 # ENTENDER razona (T68): sin su ficha se pierde el turno entero. Medido 22/12: 2,1–2,8 s solo; dentro del flujo
 # a veces pasaba de 4 s y caía la ficha mínima (S3 y S8 de medir_razonar.py). Antes 4.
 PLAZO_FICHA_S = float(os.environ.get("PLUMA_PLAZO_FICHA", "8"))
+# T88: juez aparte de la respuesta del alumno (solo en los turnos en que responde un ejercicio). Razona (ENTENDER
+# corre sin razonamiento y juzgaba mal: E2, E7, E11 del 23/12). Si falla o se pasa del plazo, queda el juicio de ENTENDER.
+JUEZ = os.environ.get("PLUMA_JUEZ", "1").strip() != "0"
+PENSAMIENTO_JUEZ = os.environ.get("PLUMA_PENSAMIENTO_JUEZ", "low").strip()
+PLAZO_JUEZ_S = float(os.environ.get("PLUMA_PLAZO_JUEZ", "12"))
 # Piso de parecido: lo calibra calibrar_piso.py y viaja en extraido/embeddings-meta.json (clave «piso»).
 # Esta variable solo lo reemplaza a mano.
 PISO = os.environ.get("PLUMA_PISO", "").strip()
@@ -71,6 +76,7 @@ _TOPES_BASE = {
     "foto": 3584,      # transcripción: hasta 10 000 unidades de texto; antes 8192
     "corto": 256,      # clasificar / analogía de la práctica socrática; antes 512
     "ficha": 256,      # ficha de main (comprension)
+    "juez": 1500,      # T88: veredicto corto, pero el razonamiento cuenta dentro del tope
     "entender": 500,   # ficha del flujo nuevo. Con el análisis y las tildes (22/12) sale de 155 a 185 tokens reales
 }
 

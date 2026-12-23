@@ -83,6 +83,9 @@ jobs:
       - name: Adaptación de HippoRAG declarada
         run: python workflow/arquitectura/adaptacion-espanol/comprobar_adaptacion.py
       - name: Python sin red
+        # comprobar_tiempos.py se niega a correr sin esta variable (T18–T22): sin ella el paso fallaba.
+        env:
+          PLUMA_SIN_RED: "1"
         run: |
           set -e
           for f in workflow/arquitectura/material/tareas/comprobar_*.py; do

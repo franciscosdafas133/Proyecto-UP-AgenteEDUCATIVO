@@ -51,7 +51,7 @@ def pasajes(desde: int, k: int = 8, score: float = 0.6) -> list[dict]:
 def ficha(quiere="revisar", temas=(), sigue=False, corrige=(), dice=None):
     return {"quiere": quiere, "sigue_tema": sigue, "tema": None, "seccion": None, "consultas": ["revisión de un texto"],
             "palabra": None, "respuesta": None, "motivo": None, "corrige": list(corrige), "revisar_temas": list(temas),
-            "revisar_dice": dice, "analisis": "", "falta": None, "tildes": []}
+            "revisar_dice": dice, "analisis": "", "falta": None, "avanza": False, "tildes": []}
 
 
 class Doble:
@@ -84,8 +84,9 @@ class RevisionPorTema(unittest.TestCase):
     def setUp(self):
         self.originales = {n: getattr(RP, n) for n in ("pedir", "pedir_flujo", "recuperar", "indice", "version_del_indice",
                                                       "generar_revision", "consulta_rae")}
-        self.config = (config.FLUJO, config.PISO, config.K_PASAJES)
-        config.FLUJO, config.PISO, config.K_PASAJES = "nuevo", "0.40", 8
+        self.config = (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ)
+        # T88: el juez aparte se prueba en comprobar_contexto.py; aquí los dobles solo contestan la ficha.
+        config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ = "nuevo", "0.40", 8, False
         RP.indice = lambda: {"corpus": CORPUS, "version_indice": "prueba"}
         RP.version_del_indice = lambda: "prueba"
         RP.consulta_rae = lambda palabra: ""
@@ -94,7 +95,7 @@ class RevisionPorTema(unittest.TestCase):
     def tearDown(self):
         for nombre, valor in self.originales.items():
             setattr(RP, nombre, valor)
-        config.FLUJO, config.PISO, config.K_PASAJES = self.config
+        config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ = self.config
 
     def conversar(self, doble, mensajes_alumno):
         """Varios turnos como la app: el estado de la sesión pasa de un turno al siguiente."""
@@ -144,6 +145,16 @@ class RevisionPorTema(unittest.TestCase):
         estado = fin["prueba"]["revision"]
         self.assertTrue(estado["por_tema"])
         self.assertEqual((estado["elegidos"], estado["errores"], estado["detectados"]), ([], [], []))
+
+    def test_tras_dos_preguntas_de_tema_se_revisa_todo(self):
+        # T93: S9 del 23/12: sin temas nombrados, EDÜKA repetía la pregunta sin salida.
+        doble = Doble([ficha(), ficha("aclarar", sigue=True), ficha("pista", sigue=True)])
+        fines = self.conversar(doble, [TEXTO, "no sé", "ni idea"])
+        self.assertEqual([f["politica"] for f in fines[:2]], ["pedir_tema", "pedir_tema"])
+        self.assertNotEqual(fines[2]["politica"], "pedir_tema")
+        self.assertEqual(doble.detecciones, 1)              # se buscan los errores de verdad, una vez
+        self.assertEqual(fines[2]["prueba"]["revision"]["elegidos"], ["todos"])
+        self.assertIn("revisas todos los errores", json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False))
 
     def test_con_el_tema_una_sola_busqueda_y_pluma_guia_el_error(self):
         doble = Doble([ficha(), ficha("intento", ["acentuacion"], sigue=True, dice="las tildes")])

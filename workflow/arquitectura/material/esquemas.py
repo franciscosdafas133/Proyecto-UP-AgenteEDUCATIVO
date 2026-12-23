@@ -154,6 +154,7 @@ def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
         "revisar_temas": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(temas_revision)}},
         "revisar_dice": {"type": ["string", "null"], "maxLength": 120},
         "falta": {"type": ["string", "null"], "maxLength": 300},
+        "avanza": {"type": "boolean"},
         "tildes": {"type": "array", "maxItems": 6,
                    "items": _objeto({"palabra": _texto(40), "correcta": _texto(40)})},
     })

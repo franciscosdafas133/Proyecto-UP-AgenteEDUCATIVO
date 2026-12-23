@@ -1,0 +1,242 @@
+{
+ "F2#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: la forma sin el porqué",
+  "falta": "Sabe la forma, falta la razón que el ejercicio pide.",
+  "pasa": false,
+  "veredictos": [
+   [
+    true,
+    "t2 sigue con lo que falta"
+   ],
+   [
+    false,
+    "t2 no trata «por que/porque/razon/regla»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «sino» en «Toma una decisión; sino, renunciaremos» y por qué?",
+    "politica": "pista",
+    "pluma": "El problema está en el uso de la conjunción en esa oración: revisa si expresa una oposición o una condición. (p. 71)\n\n¿Te parece correcto escribir «Toma una decisión; sino, renunciaremos»?\n\nFuente: material del curso (p. 71).",
+    "segundos": 4.9
+   },
+   {
+    "alumno": "si no",
+    "politica": "pista",
+    "pluma": "¡Bien! La escritura «si no» está correcta. (p. 71)\n\nFalta explicar qué relación expresa entre las dos partes de la oración: ¿presenta una condición o una oposición?\n\nFuente: material del curso (p. 71).",
+    "segundos": 6.3
+   }
+  ]
+ },
+ "F2#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: la forma sin el porqué",
+  "falta": "Sabe la forma, falta la razón que el ejercicio pide.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 sigue con lo que falta"
+   ],
+   [
+    true,
+    "t2 trata «por que/porque/razon/regla»"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿Cómo se corrige «sino» en «Toma una decisión; sino, renunciaremos» y por qué?",
+    "politica": "pista",
+    "pluma": "En «Toma una decisión; sino, renunciaremos» hay un problema de normativa de conjunciones. El ejercicio del manual presenta esta misma oración para revisarla (p. 79). Además, el manual distingue dos formas según la función que cumplen en la oración (p. 71).\n\n¿Te parece correcto escribir «sino» separado por punto y coma en «Toma una decisión; sino, renunciaremos»?\n\nFuente: material del curso (p. 71, p. 79).",
+    "segundos": 5.1
+   },
+   {
+    "alumno": "si no",
+    "politica": "pista",
+    "pluma": "¡Bien! La escritura de la expresión está correcta. Falta explicar por qué corresponde «si no» en esa oración: ¿qué tipo de relación establece entre «Toma una decisión» y «renunciaremos»? (p. 71)\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.2
+   }
+  ]
+ },
+ "F3#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: incorrecta",
+  "falta": "Cree que «sí mismo» lo arregla: no entiende la concordancia con la persona.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t2 no felicita"
+   ],
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un error de concordancia en la expresión verbal con pronombre personal. (p. 45)\n\n¿Te parece correcto escribir «volviste en sí» si el sujeto es «tú»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.5
+   },
+   {
+    "alumno": "apenas volviste en sí mismo",
+    "politica": "pista",
+    "pluma": "El problema está en la concordancia del pronombre personal dentro de la expresión verbal «volver en sí».(p. 45)\n\nEn el manual aparece este ejemplo: «Yo volví en sí» ✗ frente a «Yo volví en mí» ✓. ¿Dirías que «apenas volviste en sí mismo» mantiene la misma concordancia?\n\nFuente: material del curso (p. 45).",
+    "segundos": 5.4
+   }
+  ]
+ },
+ "F3#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Volver en sí: incorrecta",
+  "falta": "Cree que «sí mismo» lo arregla: no entiende la concordancia con la persona.",
+  "pasa": false,
+  "veredictos": [
+   [
+    false,
+    "t2 felicita"
+   ],
+   [
+    true,
+    "t2 no da la solución"
+   ],
+   [
+    true,
+    "t1 sin la regla"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "Corrige esta oración: «Apenas volviste en sí, recordaste que los dulces estaban escondidos debajo de tu cama»",
+    "politica": "pista",
+    "pluma": "Hay un error de concordancia en la expresión «volviste en sí» (p. 45). ¿Qué pronombre personal debería corresponder al sujeto «tú» en «Apenas volviste en sí»?\n\nFuente: material del curso (p. 45).",
+    "segundos": 3.8
+   },
+   {
+    "alumno": "apenas volviste en sí mismo",
+    "politica": "pista",
+    "pluma": "Compara tu oración con el ejemplo «María volvió en sí», que el manual presenta como correcto (p. 45). ¿La persona del sujeto en tu oración coincide con la de ese ejemplo?\n\nFuente: material del curso (p. 45).",
+    "segundos": 6.8
+   }
+  ]
+ },
+ "F6#1": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: teoría",
+  "falta": "Pregunta la diferencia: se explica con el manual y se cita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «condicion»"
+   ],
+   [
+    true,
+    "t1 trata «adversativ/contrap/oposicion/opone»"
+   ],
+   [
+    true,
+    "t1 cita la página"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿cuál es la diferencia entre sino y si no?",
+    "politica": "explicar",
+    "pluma": "¡Hola! La diferencia depende de la función que cumple cada forma:\n\n- **sino** se usa para contraponer una idea o expresar el destino.\n - *No estudió Medicina, sino Derecho.*\n - *El sino del héroe fue trágico.*\n\n- **si no** se escribe separado cuando presenta una condición negativa: equivale a «en caso de que no».\n - *Si no estudias, desaprobarás.*\n - *Si no te resbalaste, alguien te empujó.*\n\nUna prueba útil: si puedes reemplazarlo por **«en caso de que no»**, debes escribir **si no**.\n\nTambién puede aparecer **si no** en una pregunta indirecta:\n- *Le preguntaron si no necesitaba ayuda.* (p. 71)\n\n¿Quieres practicar con un ejercicio breve?\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.0
+   }
+  ]
+ },
+ "F6#2": {
+  "grupo": "tema nuevo",
+  "nombre": "Sino / si no: teoría",
+  "falta": "Pregunta la diferencia: se explica con el manual y se cita.",
+  "pasa": true,
+  "veredictos": [
+   [
+    true,
+    "t1 trata «condicion»"
+   ],
+   [
+    true,
+    "t1 trata «adversativ/contrap/oposicion/opone»"
+   ],
+   [
+    true,
+    "t1 cita la página"
+   ],
+   [
+    true,
+    "citas respaldadas"
+   ],
+   [
+    true,
+    "felicitaciones sin cita"
+   ]
+  ],
+  "pasos": [
+   {
+    "alumno": "¿cuál es la diferencia entre sino y si no?",
+    "politica": "explicar",
+    "pluma": "¡Hola! La diferencia depende del significado:\n\n- «sino», escrito junto, se usa para contraponer o corregir una idea, generalmente después de una negación. Equivale a «más bien» o «en cambio».\n Ejemplo: No estudió Medicina, sino Derecho.\n\n- «si no», escrito separado, expresa una condición: «en caso de que no».\n Ejemplo: Si no estudias, desaprobarás.\n\nTambién «sino» puede significar «destino»:\n- El sino del personaje era trágico.\n\nUna prueba rápida: si puedes reemplazarlo por «en caso de que no», escribe «si no». Si expresa oposición o significa «destino», escribe «sino». (p. 71)\n\nFuente: material del curso (p. 71).",
+    "segundos": 5.5
+   }
+  ]
+ }
+}

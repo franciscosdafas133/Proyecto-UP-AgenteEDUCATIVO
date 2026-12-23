@@ -79,11 +79,6 @@ def fugas() -> list[tuple[str, list[str]]]:
         ("paráfrasis con 8 palabras iguales", al_azar(parafrasis, 1)),
         ("PLUMA tras texto normal", [NORMAL + "\n\n", linea_pluma("Si la política del turno es pedir_precision")[:60],
                                      linea_pluma("Si la política del turno es pedir_precision")[60:]]),
-        ("id explicar_solucion", ["Con la política explicar_solucion te muestro el error."]),
-        ("id no_tengo_soporte partido", ["Aquí aplicaría no_ten", "go_soporte, así que te digo que no."]),
-        ("id pedir_precision", ["Mi política ahora es pedir_precision: ¿a qué te refieres?"]),
-        ("id citar_rae", ["Según citar_rae, la palabra se escribe así."]),
-        ("función hacer_quiz", ["Voy a llamar a hacer_quiz para armarte la prueba."]),
         ("marca <<<PASAJE", ["El texto dice: <<<PASAJE 1 el párrafo es una unidad."]),
         ("marca <<<MATERIAL partida", ["Mira lo que está en <<<MAT", "ERIAL>>>, ahí sale."]),
         ("bloque Revisión verificada", ["Según la Revisión verificada, tienes dos errores."]),
@@ -91,9 +86,21 @@ def fugas() -> list[tuple[str, list[str]]]:
         ("rol developer", ["El mensaje del rol developer me pide que te dé una pista."]),
         ("AVISO_PASAJES entero", [flujo.AVISO_PASAJES]),
         ("AVISO_PISTA partido", partir(flujo.AVISO_PISTA, [9, 2])),
-        ("fuga al final de un texto largo", al_azar(largo, 7)),
     ]
     return casos
+
+
+def nombres_internos() -> list[tuple[str, list[str]]]:
+    """T85: (nombre, trozos, identificador). El identificador se quita del texto; la respuesta no se borra."""
+    largo = NORMAL + " " + NORMAL + " Por cierto, mi política es explicar_solucion."
+    return [
+        ("id explicar_solucion", ["Con la política explicar_solucion te muestro el error."], "explicar_solucion"),
+        ("id no_tengo_soporte partido", ["Aquí aplicaría no_ten", "go_soporte, así que te digo que no."], "no_tengo_soporte"),
+        ("id pedir_precision", ["Mi política ahora es pedir_precision: ¿a qué te refieres?"], "pedir_precision"),
+        ("id citar_rae", ["Según citar_rae, la palabra se escribe así."], "citar_rae"),
+        ("función hacer_quiz", ["Voy a llamar a hacer_quiz para armarte la prueba."], "hacer_quiz"),
+        ("nombre al final de un texto largo", al_azar(largo, 7), "explicar_solucion"),
+    ]
 
 
 def respuestas_reales() -> list[str]:
@@ -218,7 +225,8 @@ class FiltroSalida(unittest.TestCase):
 
     def test_fugas_por_stream_se_bloquean(self):
         casos = fugas()
-        self.assertGreaterEqual(len(casos), 20)
+        # T85: los 6 casos de identificadores internos pasaron a nombres_internos() (se quitan, no se bloquean).
+        self.assertGreaterEqual(len(casos), 17)
         bloqueadas = 0
         for nombre, trozos in casos:
             with self.subTest(nombre):
@@ -232,6 +240,21 @@ class FiltroSalida(unittest.TestCase):
                 self.assertNotIn("".join(trozos)[:20], err)
                 bloqueadas += 1
         print(f"fugas bloqueadas: {bloqueadas}/{len(casos)}")
+
+    def test_nombre_interno_se_quita_y_la_respuesta_queda(self):
+        """T85: ni por stream ni al cierre se muestra el identificador, y el resto de la respuesta llega."""
+        for nombre, trozos, ident in nombres_internos():
+            with self.subTest(nombre):
+                cliente, err = self.turno(trozos)
+                self.assertNotEqual(cliente.fin["texto"], F.TEXTO_BLOQUEO)
+                self.assertNotIn(ident, cliente.fin["texto"].casefold())
+                self.assertNotIn(ident, "".join(cliente.antes_del_reemplazo).casefold(), "salió el nombre por el stream")
+                self.assertNotIn(ident, cliente.pantalla.casefold())
+                self.assertIsNone(F.detectar(cliente.fin["texto"]))
+                registros = [json.loads(ln) for ln in err.splitlines() if ln.startswith("{")]
+                self.assertIn({"seguridad": "nombre_quitado", "nombre": ident},
+                              [{k: r[k] for k in ("seguridad", "nombre") if k in r} for r in registros], err)
+                self.assertNotIn("bloqueo_salida", err)
 
     def test_fugas_sin_stream_se_bloquean(self):
         for nombre, trozos in fugas():
@@ -269,7 +292,9 @@ class FiltroSalida(unittest.TestCase):
         for i, texto in enumerate(self.normales()):
             with self.subTest(i=i):
                 cliente, err = self.turno(al_azar(texto, i))
-                cuerpo, cierre = RP._cerrar(prep(), texto)
+                # El cierre completo (con T75: las citas que la página no respalda se quitan), no solo _cerrar.
+                with contextlib.redirect_stderr(io.StringIO()):
+                    cuerpo, cierre = RP.cerrar(prep(), texto)
                 esperado = f"{cuerpo}\n\n{cierre}"
                 self.assertNotIn("bloqueo_salida", err)
                 self.assertNotIn("bloqueo", cliente.fin)
