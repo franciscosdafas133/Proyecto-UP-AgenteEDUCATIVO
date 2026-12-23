@@ -14,7 +14,8 @@ Esa rama no se toca: sirve para comparar y para volver al código exacto de ese 
 
 ## Qué cambia al entrar el flujo agente
 
-- El código del agente entra a `produccion-enero`, pero **producción sigue con el flujo nuevo** mientras Render tenga `PLUMA_FLUJO=nuevo` (o la variable sin definir: el valor por defecto es `nuevo`).
+- **Producción pasa al flujo agente desde el código:** el `Dockerfile` fija `PLUMA_FLUJO=agente` en la imagen (23/12/2026). No hace falta tocar el panel de Render.
+- Fuera de la imagen (pruebas, `npm run dev` sin la variable) el valor por defecto de `config.py` sigue siendo `nuevo`. El flujo anterior queda entero en el código.
 - Cambios que sí afectan al flujo nuevo:
   - `revision._es_texto`: si se pidió revisar y el mensaje es solo el texto (sin «corrige…» delante), un texto de 40 caracteres o más ya cuenta como texto. Antes hacían falta 200.
   - `proveedor_openai`: ahora entiende los resultados de herramientas. Solo se usa cuando hay herramientas.
@@ -22,14 +23,15 @@ Esa rama no se toca: sirve para comparar y para volver al código exacto de ese 
 
 ## Cómo se activa
 
-1. En Render, servicio `pluma-academica` → **Environment**: `PLUMA_FLUJO=agente`.
-2. Guardar. Render reinicia el servicio y no hace falta otro despliegue.
-3. Comprobar en **Logs** que aparezcan líneas `agente: registro …` al chatear.
+Al hacer merge del PR #79 en `produccion-enero`, Render despliega solo (auto-deploy) y la imagen nueva ya trae `PLUMA_FLUJO=agente`. Para comprobarlo, en Render → **Logs** tienen que aparecer líneas `agente: registro …` al chatear.
+
+Si el panel de Render tiene una variable `PLUMA_FLUJO` propia, esa manda sobre la imagen: hay que borrarla o ponerla en `agente`.
 
 ## Cómo se vuelve atrás
 
-- Rápido, sin tocar código: `PLUMA_FLUJO=nuevo` en Render.
-- Al código exacto del 23/12: desplegar la rama `respaldo/produccion-enero-2026-12-23`, o revertir el merge del PR del agente en `produccion-enero`.
+- Rápido, sin tocar código: `PLUMA_FLUJO=nuevo` en Render → **Environment**. Render reinicia y vuelve el flujo anterior.
+- Desde el código: cambiar `PLUMA_FLUJO=agente` por `PLUMA_FLUJO=nuevo` en el `Dockerfile` y hacer merge en `produccion-enero`.
+- Al código exacto del 23/12: revertir el merge del PR #79 en `produccion-enero` (el estado anterior está en `respaldo/produccion-enero-2026-12-23`).
 
 ## Medición antes del cambio (guía de pruebas, 22 casos, modelo real)
 

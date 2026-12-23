@@ -1053,7 +1053,7 @@ def fluir(data: dict):
     if politica == "felicitar":
         # T92: la felicitación no cita página, salvo la de la regla de una tilde de su respuesta.
         pagina_tilde = pagina_de_tildes(tildes)
-        cuerpo = re.sub(r"\s*\((?:p|pp)\.\s*[\d,\sy]+\)", lambda m: m.group(0) if pagina_tilde and str(pagina_tilde) in m.group(0) else "", cuerpo).strip()
+        cuerpo = re.sub(r" ?\(pp?\. ?\d{1,3}(?:(?:, ?| y )\d{1,3}){0,6}\)", lambda m: m.group(0) if pagina_tilde and str(pagina_tilde) in m.group(0) else "", cuerpo).strip()
         cierre = f"Fuente: material del curso (p. {pagina_tilde})." if pagina_tilde and f"p. {pagina_tilde}" in cuerpo else "Fuente: ninguna."
     if cuerpo.startswith(enviado):
         texto = enviado + cuerpo[len(enviado):] + f"\n\n{cierre}"
@@ -1102,7 +1102,7 @@ def citar_teoria(cuerpo: str, usados: list[dict]) -> tuple[str, bool]:
 
     nuevo = _CITA.sub(cambiar, cuerpo)
     # «(p. 65) (p. 65)» repetida tras el cambio queda una sola vez.
-    nuevo = re.sub(r"(\(p\. \d+\))(\s*\1)+", r"\1", nuevo)
+    nuevo = re.sub(r"(\(p\. \d{1,3}\))(?: ?\1)+", r"\1", nuevo)
     return nuevo, cambio
 
 
