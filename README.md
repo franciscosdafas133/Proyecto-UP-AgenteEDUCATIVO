@@ -11,6 +11,7 @@ Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno preg
 | Índice del curso | fuera de git; manifiesto en `workflow/arquitectura/material/extraido/manifiesto-indice.json` |
 | Despliegue | Render, servicio `pluma-academica`, imagen Docker, rama `main` |
 | Decisiones vigentes | `workflow/ejecucion/decisiones.md` |
+| Historial de cambios en producción | `documentacion/historial-cambios.md` |
 | Estado de las fases de corrección | `workflow/ejecucion/estado-fases.md` |
 | Privacidad | `workflow/privacidad.md` |
 
