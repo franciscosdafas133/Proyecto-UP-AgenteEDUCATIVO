@@ -200,3 +200,9 @@ Con D1 en opción (c) no hay «variante de índice promovida» al chat. Se propo
 - D4 sigue rigiendo el chat. En la práctica rige la escalera de 4 niveles: los niveles 3 y 4 exigen un intento, y una idea resuelta con el nivel 4 queda «con material», no «comprobada».
 - Los bancos de preguntas se pregeneran por tema (`generar_practicas.py`) y viajan con el código como borrador hasta que el docente los revise. Si falta el de un tema, se genera en vivo y se guarda en `practica_bancos`.
 - El mapa de conceptos queda fuera del piloto (ver `workflow/aprendizaje/practica-socratica.md`).
+
+## DEC-26 — El tutor de producción pasa al flujo agente · `DECIDIDA` · 2026-12-23
+- Decisión de Francisco: producción usa el flujo «agente» (una IA lee la conversación y decide; el código vigila el método, los errores del caso, la solución anticipada y las fuentes). Diseño y medición en `documentacion/ia-decide/`.
+- El flujo anterior («nuevo») no se pierde: queda en el código y en la rama `respaldo/produccion-enero-2026-12-23` (`3902c7b`). `PLUMA_FLUJO=nuevo` en Render vuelve a él sin tocar código.
+- Se activa desde el `Dockerfile` (`PLUMA_FLUJO=agente`), sin tocar el panel de Render. PR #79, merge `0b9f7de`.
+- Cada cambio de producción se anota en `documentacion/historial-cambios.md`.
