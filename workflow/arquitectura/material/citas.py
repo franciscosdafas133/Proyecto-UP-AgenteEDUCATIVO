@@ -11,7 +11,8 @@ import re
 import unicodedata
 
 MIN_PALABRAS = 4   # las comillas cortas nombran conceptos («gerundio», «nosotros»), no citan el manual
-_CITA = re.compile(r"[ \t]*\((p\.\s*\d+(?:\s*(?:,|y)\s*p\.\s*\d+)*)\)")
+# Sin «[ \t]*» al comienzo (CodeQL, ReDoS polinómico): los espacios antes de una cita quitada se borran en el código.
+_CITA = re.compile(r"\((p\.\s*\d{1,4}(?:\s*(?:,|y)\s*p\.\s*\d{1,4})*)\)")
 _COMILLAS = re.compile(r"«([^«»]+)»|“([^”]+)”|\"([^\"]+)\"")
 
 
@@ -72,6 +73,7 @@ def _una_pasada(cuerpo: str, usados: list[dict], del_alumno: list[str]) -> tuple
         malas = [f for f in malas if not _respaldada(f, fuentes)]
         if malas:
             quitadas += malas
+            partes[-1] = partes[-1].rstrip(" \t")
         else:
             partes.append(m.group(0))
         desde = m.end()
