@@ -343,8 +343,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
               <span>{opcion.nombre}{opcion.modo === proxima && <strong> · Próxima</strong>}</span>
             </label>)}
           </div>
-          {modo !== "temas" && <p className="practica-sub">Trae todo lo que entra en esa evaluación y vale 20 puntos.
-            Por ahora no incluye redacción ni análisis sintáctico: esos puntos van en preguntas cerradas.</p>}
+          {modo !== "temas" && <p className="practica-sub">Trae preguntas de lo que entra en esa evaluación, sobre 20 puntos.
+            Si falta algún tema o hay menos puntos, te lo diremos antes de empezar. Por ahora no incluye redacción ni análisis sintáctico: esos puntos van en preguntas cerradas.</p>}
           {modo === "temas" && <fieldset className="quiz-temas">
             <legend>{pedido ? "Elige los temas o usa tu pedido del chat." : "Elige uno o más temas."}</legend>
             {TEMAS.filter((tema) => tema.id !== "lecturas").map((tema) => <label key={tema.id}>

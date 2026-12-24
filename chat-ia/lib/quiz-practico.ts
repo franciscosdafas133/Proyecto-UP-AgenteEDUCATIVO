@@ -71,8 +71,8 @@ const resultado = z.object({
 export const armado = z.object({
   ok: z.literal(true), secciones, tiempos: z.array(z.number().int().positive()).length(3),
   vistas: z.array(item.extend({ campos: z.array(campo) })),
-  // El quiz salió con menos preguntas de las pedidas (generación en vivo incompleta).
-  aviso: z.string().max(300).optional(),
+  // El quiz salió con menos preguntas o puntos, o sin algún tema que entra en la evaluación (los nombra).
+  aviso: z.string().max(1000).optional(),
 });
 export const corregido = z.object({ ok: z.literal(true), resultados: z.array(resultado) });
 export const estadoQuiz = armado.omit({ ok: true }).extend({
@@ -152,13 +152,21 @@ export function enlaceQuiz(href: string, origen: string): AperturaQuiz | null {
   return { pedido: (url.searchParams.get("pedir") ?? "").slice(0, 300), ...(id ? { id } : {}) };
 }
 
+// «Práctica 3» y «final» también son palabras corrientes («práctica 3 preguntas», «final de la oración»):
+// sin un «mi», «PC» o «calificada» delante, cuentan solo si ahí termina la frase. Ante la duda, «temas».
+const NUMERO = String.raw`(?: numero| nro\.?| n\.? ?[°º]?)?[ -]*([1-3])\b`;
+const FIN = String.raw`(?= por favor|\W*$|[,.;:?!)])`;
+const PRACTICA = [new RegExp(String.raw`\b(?:pc|practica calificada|(?:la|mi) practica)${NUMERO}`), new RegExp(String.raw`\bpractica${NUMERO}${FIN}`)];
+const EXAMEN = [/\bmi (parcial|final)\b/, /\b(?:el|del) (parcial)\b/,
+  new RegExp(String.raw`(?:^|\b(?:para|sobre|simulacro|quiz|examen|evaluacion|un) (?:de |del |el )?)(parcial|final)${FIN}`)];
+
+/** Qué simulacro pide el mensaje del chat. Es la única regla: el motor recibe el modo ya resuelto. */
 export function modoDelPedido(pedido: string): Modo {
   const limpio = normalizar(pedido);
-  // La misma regla que practica_pedida (ejercicios.py).
-  const practica = limpio.match(/\b(?:pc|practica(?: calificada)?(?: numero)?)\s*([1-3])\b/);
-  if (practica) return `practica-${practica[1] as "1" | "2" | "3"}`;
-  const evaluacion = limpio.match(/(?:^|\b(?:para (?:mi |el )?|(?:simulacro|quiz|examen|evaluacion|un) (?:de |del )?))(parcial|final)\b/);
-  return (evaluacion?.[1] as "parcial" | "final" | undefined) ?? "temas";
+  const primero = (reglas: RegExp[]) => reglas.map((regla) => limpio.match(regla)?.[1]).find(Boolean);
+  const practica = primero(PRACTICA);
+  if (practica) return `practica-${practica as "1" | "2" | "3"}`;
+  return (primero(EXAMEN) as "parcial" | "final" | undefined) ?? "temas";
 }
 
 // Avisos que el motor (quiz_practico.py) puede devolver al armar. Cualquier otro texto no llega al alumno.

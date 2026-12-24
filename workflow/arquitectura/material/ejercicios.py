@@ -395,20 +395,10 @@ def entra(item: dict, vistos: set[tuple[str, str]]) -> bool:
     return True
 
 
-def practica_pedida(pedido: str) -> str | None:
-    """«PC1» o «mi práctica calificada 1» → «practica-1». La página usa la misma regla (modoDelPedido)."""
-    practica = re.search(r"\b(?:pc|practica(?: calificada)?(?: numero)?)\s*([1-3])\b", socratico.normalizar(pedido))
-    return f"practica-{practica[1]}" if practica else None
-
-
 def opciones_tema(pedido: str) -> list[str]:
     limpio = socratico.normalizar(pedido)
     if pedido.strip() in TEMAS:
         return [pedido.strip()]
-    practica = practica_pedida(pedido)
-    if practica:
-        entran = {tema for tema, _ in EVALUACIONES[practica]}
-        return [tema for tema in TEMAS if tema in entran]
     encontrados: list[tuple[int, int, str]] = []
     for id, tema in TEMAS.items():
         for clave in (id, *tema["claves"]):

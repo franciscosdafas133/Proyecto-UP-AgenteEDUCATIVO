@@ -21,6 +21,8 @@ NUEVOS = {
     "practica-3": {"sujeto", "objetos", "circunstancial", "predicativos"},
     "final": {"voz-pasiva"},
 }
+FALTA_PREDICATIVO = ("Entra en tu evaluación, pero todavía no sale en este simulacro: predicativo subjetivo. "
+                     "Repásalo aparte.")
 SUBJETIVO, OBJETIVO = "predicativos:predicativo subjetivo", "predicativos:predicativo objetivo"
 
 
@@ -68,10 +70,11 @@ def prueba_armar() -> None:
     for evaluacion in NUEVOS:
         # Sin la marca del banco, un tema visto a medias no sale: el predicativo en la Práctica 3.
         espera = temas_de(evaluacion) - ({"predicativos"} if evaluacion == "practica-3" else set())
+        aviso = FALTA_PREDICATIVO if evaluacion == "practica-3" else None
         anteriores: list[str] = []
         for _ in range(VECES):
             armado = q.armar(evaluacion, [], anteriores, banco=BANCO.get)
-            assert armado["ok"] and "aviso" not in armado, (evaluacion, armado)
+            assert armado["ok"] and armado.get("aviso") == aviso, (evaluacion, armado)
             salen = items(armado)
             assert sum(s["puntos"] for s in armado["secciones"]) == 20
             assert len({i["id"] for i in salen}) == 20
@@ -80,6 +83,25 @@ def prueba_armar() -> None:
             assert not {i["formato"] for i in salen} & {"redaccion", "sintaxis"}, evaluacion
             assert not {i["id"] for i in salen} & set(anteriores), f"{evaluacion}: repite el intento anterior"
             anteriores = [i["id"] for i in salen]
+
+
+def prueba_avisa_lo_que_falta() -> None:
+    def armar(evaluacion: str, **cambios: list[dict]) -> dict:
+        return q.armar(evaluacion, [], [], banco=(BANCO | cambios).get)
+
+    # Sección vacía: menos preguntas y menos puntos.
+    armado = armar("parcial", pronombres=[])
+    assert sum(s["puntos"] for s in armado["secciones"]) == 16
+    assert armado["aviso"] == ("Este simulacro tiene 16 de 20 preguntas y vale 16 de 20 puntos. Entra en tu evaluación, "
+                               "pero todavía no sale en este simulacro: Pronombres. Repásalo aparte.")
+    # Sección corta: menos preguntas y los mismos puntos.
+    armado = armar("parcial", pronombres=BANCO["pronombres"][:1])
+    assert sum(s["puntos"] for s in armado["secciones"]) == 20
+    assert armado["aviso"] == "Este simulacro tiene 17 de 20 preguntas y vale 20 de 20 puntos."
+    # Falta un tema y otro de su sección ocupa el lugar.
+    armado = armar("practica-1", letras=[])
+    assert len(items(armado)) == 20
+    assert "simulacro: Ortografía de letras" in armado["aviso"] and "preguntas" not in armado["aviso"]
 
 
 def prueba_solo_lo_que_no_entra() -> None:
@@ -98,6 +120,8 @@ def prueba_marca_del_banco() -> None:
     usan = {ev: {u for _ in range(VECES) for i in items(q.armar(ev, [], [], banco=marcado.get)) for u in i.get("usa", [])}
             for ev in NUEVOS}
     assert usan["practica-2"] == set()
+    # Con las preguntas ya marcadas, el aviso del predicativo se quita solo.
+    assert "aviso" not in q.armar("practica-3", [], [], banco=marcado.get)
     assert usan["practica-3"] == {SUBJETIVO, "sujeto", "objetos"}
     assert usan["final"] == {SUBJETIVO, OBJETIVO, "sujeto", "objetos", "voz-pasiva", "adjetivo"}
     crudo = {"formato": "texto", "enunciado": "Escribe.", "campos": [{"etiqueta": "R"}], "soluciones": [{"0": "a"}]}
@@ -107,10 +131,8 @@ def prueba_marca_del_banco() -> None:
 def prueba_pedido_en_el_chat() -> None:
     original, q.armar = q.armar, lambda modo, temas, *_: (modo, temas)
     try:
-        for n in "123":
-            for pedido in (f"PC{n}", f"Para mi práctica calificada número {n}", f"Simulacro de la Práctica {n}"):
-                assert q.servicio({"accion": "armar", "modo": "temas", "temas": [], "pedido": pedido})[0] == f"practica-{n}"
-                assert set(e.opciones_tema(pedido)) == temas_de(f"practica-{n}"), pedido
+        # Qué evaluación pide el mensaje lo decide la página (modoDelPedido); aquí llega ya resuelto.
+        assert q.servicio({"accion": "armar", "modo": "practica-1", "temas": [], "pedido": "PC1"}) == ("practica-1", [])
         assert q.servicio({"accion": "armar", "modo": "temas", "temas": ["coma"], "pedido": "PC1"}) == ("temas", ["coma"])
         assert q.servicio({"accion": "armar", "modo": "temas", "pedido": "quiz de la coma"}) == ("temas", ["coma"])
     finally:
@@ -121,6 +143,7 @@ def main() -> None:
     random.seed(20270104)
     prueba_calendario_y_secciones()
     prueba_armar()
+    prueba_avisa_lo_que_falta()
     prueba_solo_lo_que_no_entra()
     prueba_marca_del_banco()
     prueba_pedido_en_el_chat()

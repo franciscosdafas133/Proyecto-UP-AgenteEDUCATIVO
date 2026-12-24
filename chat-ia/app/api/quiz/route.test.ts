@@ -281,6 +281,17 @@ describe("POST /api/quiz al armar", () => {
     expect((await res.json()).titulo).toBe(titulo);
   });
 
+  it("rechaza un simulacro que no existe sin llamar al motor", async () => {
+    pedirJSON.mockReset();
+    const { POST } = await import("./route");
+    const res = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: "armar", modo: "practica-4", temas: [] }),
+    }));
+    expect(res.status).toBe(400);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
   it("si no le toca turno responde 429 sin gastar el tope por hora", async () => {
     cupoInstancia = false;
     reservas.length = 0;

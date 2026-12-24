@@ -92,6 +92,17 @@ def planificar(modo: str, temas: list[str]) -> list[dict]:
              "formatos": formatos_para(tema), "temas": [tema]} for tema, cantidad in zip(temas, cantidades)]
 
 
+def temas_que_faltan(modo: str, plan: list[dict], items: list[dict]) -> list[str]:
+    """Lo que entra en la evaluación y no salió. De un tema visto a medias se nombra solo la parte vista."""
+    salen = {uso.partition(":")[0] for item in items for uso in e.usos(item)}
+    faltan = []
+    for tema in (tema for regla in plan for tema in regla["temas"] if tema not in salen):
+        subtemas = [c["subtema"] for c in e.calendario_curso.CALENDARIO["contenidos"] if c["tema"] == tema]
+        vistos = [s for s in subtemas if (tema, s) in e.EVALUACIONES[modo]]
+        faltan.append(e.TEMAS[tema]["nombre"] if vistos == subtemas else ", ".join(vistos))
+    return faltan
+
+
 def tiempos(modo: str, cantidad: int, redacciones: int) -> list[int]:
     if modo in e.EVALUACIONES:
         base = [60, 100, 150]
@@ -158,7 +169,17 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar=None, corp
     redacciones = sum(i["formato"] == "redaccion" for s in secciones for i in s["items"])
     armado = {"ok": True, "secciones": secciones, "tiempos": tiempos(modo, len(ids), redacciones),
               "vistas": [e.publico(i, con_imagen=True) for s in secciones for i in s["items"]]}
-    if obtenidas < pedidas:
+    if modo in e.EVALUACIONES:
+        avisos = []
+        if obtenidas < pedidas:
+            avisos.append(f"Este simulacro tiene {obtenidas} de {pedidas} preguntas y vale "
+                          f"{sum(s['puntos'] for s in secciones)} de {sum(r['puntos'] for r in plan)} puntos.")
+        if faltan := temas_que_faltan(modo, plan, [i for s in secciones for i in s["items"]]):
+            avisos.append(f"Entra en tu evaluación, pero todavía no sale en este simulacro: {'; '.join(faltan)}. "
+                          "Repásalo aparte.")
+        if avisos:
+            armado["aviso"] = " ".join(avisos)
+    elif obtenidas < pedidas:
         armado["aviso"] = (f"Este quiz tiene {obtenidas} de {pedidas} preguntas: el banco del curso todavía no tiene "
                            "más ejercicios de estos temas.")
     return armado
@@ -319,7 +340,7 @@ def servicio(data: dict) -> dict:
     if data["accion"] == "armar":
         modo, temas, pedido = data["modo"], data.get("temas"), data.get("pedido", "")
         if modo == "temas" and not temas:
-            modo, temas = e.practica_pedida(pedido) or modo, e.opciones_tema(pedido)
+            temas = e.opciones_tema(pedido)
         return armar(modo, temas, data.get("anteriores", []), generar_revision, corpus)
     if data["accion"] == "corregir":
         return {"ok": True, "resultados": corregir(
