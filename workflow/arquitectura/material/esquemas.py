@@ -137,6 +137,9 @@ def comprension(intenciones) -> dict:
     })
 
 
+MAX_REVISAR_TEMAS = 10
+
+
 def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
     """entender.entender: la ficha del flujo nuevo."""
     return _objeto({
@@ -151,7 +154,7 @@ def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
         "respuesta": {"type": ["string", "null"], "enum": ["correcta", "parcial", "incorrecta", None]},
         "motivo": {"type": ["string", "null"], "maxLength": 300},
         "corrige": {"type": "array", "maxItems": 20, "items": {"type": "integer"}},
-        "revisar_temas": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(temas_revision)}},
+        "revisar_temas": {"type": "array", "maxItems": MAX_REVISAR_TEMAS, "items": {"type": "string", "enum": sorted(temas_revision)}},
         "revisar_dice": {"type": ["string", "null"], "maxLength": 120},
         "falta": {"type": ["string", "null"], "maxLength": 300},
         "avanza": {"type": "boolean"},

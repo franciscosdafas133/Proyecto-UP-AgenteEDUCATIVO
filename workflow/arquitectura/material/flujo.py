@@ -204,6 +204,74 @@ def _palabras(texto: str) -> list[str]:
 
 MAX_RESPUESTA_SUELTA = 3   # «son», «debe decir son»: el mensaje es la respuesta, sin nada más
 MIN_PALABRA_PROPIA = 5     # «grandes» no sale por casualidad en otra frase; «son», «el» o «de» sí
+_COMILLAS = re.compile(r"[«\"“'']([^»\"”'']+)[»\"”'']")
+# Diacríticas que también son respuestas sueltas de conversación («sí», «qué», «cómo»): solas sin señalamiento son ambiguas.
+_DIACRITICA_CONVERSACION = {"sí", "qué", "cómo"}
+
+
+def _prefijo_comun(a: str, b: str) -> int:
+    n = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        n += 1
+    return n
+
+
+def _es_concordancia(vieja: str, nueva: str) -> bool:
+    """Dos formas de la misma palabra que solo cambian en concordancia (grande/grandes, cansado/cansados)."""
+    a, b = acentuacion.sin_tildes(vieja), acentuacion.sin_tildes(nueva)
+    return min(len(a), len(b)) >= 4 and abs(len(a) - len(b)) <= 2 and _prefijo_comun(a, b) >= min(len(a), len(b)) - 1
+
+
+def _es_diacritica_sola(error: dict) -> bool:
+    correccion = _palabras(error.get("correccion", ""))
+    return error.get("tipo") == "tilde" and len(correccion) == 1 and (
+        error.get("clase") == "diacrítica" or acentuacion.es_diacritica(correccion[0]))
+
+
+def _vecinos(fragmento: str, texto: str) -> tuple[set[str], set[str]]:
+    """Palabras inmediatamente antes y después del fragmento en la misma oración del alumno."""
+    if not texto or not fragmento:
+        return set(), set()
+    objetivo = _palabras(fragmento)
+    if not objetivo:
+        return set(), set()
+    antes, despues = set(), set()
+    for oracion in re.split(r"(?<=[.!?])\s+|\n+|:\s+", texto):
+        palabras = _palabras(oracion)
+        for i in range(len(palabras) - len(objetivo) + 1):
+            if palabras[i : i + len(objetivo)] == objetivo:
+                if i > 0:
+                    antes.add(palabras[i - 1])
+                if i + len(objetivo) < len(palabras):
+                    despues.add(palabras[i + len(objetivo)])
+    return antes, despues
+
+
+def _con_vecino(correccion: list[str], dichas: list[str], fragmento: str, texto: str) -> bool:
+    """La corrección aparece pegada a una palabra vecina del fragmento en la oración del alumno."""
+    antes, despues = _vecinos(fragmento, texto)
+    if not antes and not despues:
+        return False
+    n = len(correccion)
+    for i in range(len(dichas) - n + 1):
+        if dichas[i : i + n] == correccion:
+            if (i > 0 and dichas[i - 1] in antes) or (i + n < len(dichas) and dichas[i + n] in despues):
+                return True
+    return False
+
+
+def _citada(correccion: list[str], mensaje: str) -> bool:
+    return any(_palabras(m.group(1)) == correccion for m in _COMILLAS.finditer(mensaje or ""))
+
+
+def _contiene_frase(frase: str, texto: str) -> bool:
+    if not frase:
+        return False
+    izq = r"(?<![\wáéíóúüñÁÉÍÓÚÜÑ])" if frase[0].isalnum() else ""
+    der = r"(?![\wáéíóúüñÁÉÍÓÚÜÑ])" if frase[-1].isalnum() else ""
+    return bool(re.search(izq + re.escape(frase) + der, texto))
 
 
 def _cambios(error: dict) -> list[tuple[str, str]]:
@@ -215,7 +283,7 @@ def _cambios(error: dict) -> list[tuple[str, str]]:
     return [par for op, a, b, c, d in pasos if op != "equal" for par in zip_longest(antes[a:b], despues[c:d], fillvalue="")]
 
 
-def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False) -> bool:
+def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False, texto: str = "") -> bool:
     """El mensaje trae lo que cambia en este error: a «¿es o son?», «son» basta para «es grande → son grandes».
 
     senalado: ENTENDER dijo que el mensaje corrige este error. Sin eso, una palabra corta tiene que venir sola o junto a
@@ -223,33 +291,61 @@ def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False) -> bool
     """
     cambios = _cambios(error)
     nuevas = [nueva for _, nueva in cambios if nueva]
+    fragmento = error.get("fragmento", "")
     correccion = _palabras(error.get("correccion", ""))
-    if not nuevas:
-        plano = " ".join(_nfc(mensaje).casefold().split())
-        return " ".join(_nfc(error.get("correccion", "")).casefold().split()) in plano
     # «No, son grandes» afirma; «no son grandes» niega. Si la corrección lleva «no», la negación es parte de ella.
     niega = "no" not in correccion
     dichas = _palabras(re.sub(r"\bno\s*[,:;.]", " ", mensaje, flags=re.I) if niega else mensaje)
+
+    if not nuevas:
+        plano = " ".join(_nfc(mensaje).casefold().split())
+        corr_plano = " ".join(_nfc(error.get("correccion", "")).casefold().split())
+        frag_plano = " ".join(_nfc(fragmento).casefold().split())
+        if not corr_plano or not _contiene_frase(corr_plano, plano):
+            return False
+        if niega and re.search(rf"(?<![\wáéíóúüñÁÉÍÓÚÜÑ])no\s+{re.escape(corr_plano)}", plano):
+            return False
+        if frag_plano and frag_plano != corr_plano and _contiene_frase(frag_plano, plano):
+            return False
+        if error.get("tipo") == "puntuacion":
+            return True
+        if dichas == correccion or _citada(correccion, mensaje) or _con_vecino(correccion, dichas, fragmento, texto):
+            return True
+        return bool(not texto and len(correccion) > 1 and len(dichas) <= MAX_RESPUESTA_SUELTA)
 
     def lugar(palabra: str) -> int:
         """El último lugar donde el mensaje da esa palabra sin negarla, o -1."""
         return max((i for i, d in enumerate(dichas) if d == palabra and not (niega and i and dichas[i - 1] == "no")), default=-1)
 
     for vieja, nueva in cambios:
-        # Deja lo que estaba mal («son grande») o no se decide («¿es o son?»).
-        if vieja and lugar(vieja) >= 0 and vieja not in nuevas and (
-                lugar(vieja) > lugar(nueva) or f" {vieja} o {nueva} " in f" {' '.join(dichas)} "):
+        # Deja lo que estaba mal («son grande») o no se decide («¿es o son?», «¿es grande o son grandes?»).
+        pos_v, pos_n = lugar(vieja), lugar(nueva)
+        if vieja and pos_v >= 0 and vieja not in nuevas and (
+                pos_v > pos_n or "o" in dichas[pos_v + 1 : pos_n]):
             return False
-    if lugar(nuevas[0]) < 0:
+
+    if _es_diacritica_sola(error):
+        if lugar(nuevas[0]) < 0:
+            return False
+        if _con_vecino(correccion, dichas, fragmento, texto) or _citada(correccion, mensaje):
+            return True
+        if dichas == correccion and "?" not in mensaje:
+            return senalado or correccion[0] not in _DIACRITICA_CONVERSACION
+        return False
+
+    # Todas las palabras nuevas, salvo cuando solo falta la concordancia de una palabra que ya estaba («son» para «son grandes»).
+    obligatorias = [n for i, (v, n) in enumerate(cambios)
+                    if n and not (i > 0 and dichas == [nuevas[0]] and _es_concordancia(v, n))]
+    if any(lugar(n) < 0 for n in obligatorias):
         return False
     if senalado or len(dichas) <= MAX_RESPUESTA_SUELTA or len(correccion) == 1:
         return True
-    texto = f" {' '.join(dichas)} "
-    return any(lugar(n) >= 0 and len(n) >= MIN_PALABRA_PROPIA for n in nuevas) or any(
-        {a, b} & set(nuevas) and f" {a} {b} " in texto for a, b in zip(correccion, correccion[1:]))
+    plano_d = f" {' '.join(dichas)} "
+    return any(lugar(n) >= 0 and len(n) >= MIN_PALABRA_PROPIA for n in obligatorias) or any(
+        {a, b} & set(obligatorias) and f" {a} {b} " in plano_d for a, b in zip(correccion, correccion[1:]))
 
 
-def aplicar_correcciones(previo, ficha: dict, mensaje: str) -> tuple[dict | None, list[dict]]:
+def aplicar_correcciones(previo, ficha: dict, mensaje: str, texto: str = "") -> tuple[dict | None, list[dict]]:
     """Marca resueltos los errores del texto que el alumno corrigió en este mensaje, sean o no el actual.
 
     Cuenta lo que ENTENDER puso en «corrige» y, en un mensaje corto, también lo que el código encuentra solo.
@@ -264,10 +360,11 @@ def aplicar_correcciones(previo, ficha: dict, mensaje: str) -> tuple[dict | None
     actual = revision.error_actual(nuevo, [])
     corregidos = []
     for n, error in enumerate(lista, start=1):
-        if error.get("estado") != "pendiente" or not corrige_de_verdad(error, mensaje, n in elegidos):
+        if error.get("estado") != "pendiente" or not corrige_de_verdad(error, mensaje, n in elegidos, texto):
             continue
-        # Si ENTENDER no vio el intento, vale igual la corrección entera del error que se trabaja.
-        entera = error is actual and "?" not in mensaje and revision._palabra_entera(error["correccion"], mensaje)
+        # Si ENTENDER no vio el intento, vale igual la corrección entera del error que se trabaja (salvo diacríticas).
+        entera = (not _es_diacritica_sola(error) and error is actual and "?" not in mensaje
+                  and revision._palabra_entera(error["correccion"], mensaje))
         if n in elegidos or ficha.get("quiere") == "intento" or entera:
             error["estado"] = "resuelto"
             corregidos.append(error)
@@ -394,7 +491,7 @@ def _cita_corta(error: dict) -> str:
 
 
 def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None, paginas: list[dict] | None = None,
-                    todos: bool = False, estructura: bool = False) -> str:
+                    todos: bool = False, estructura: bool = False, duda: bool = False) -> str:
     # Va al alumno: entre comillas y sin las etiquetas <entrada_estudiante> que usa el modelo (saneo.citar).
     hechas = ", ".join(_cita_corta(e) for e in corregidos[:3])
     # Las reglas que se trabajaron en el texto, sin repetir: la tilde por su clase, lo demás por su tipo.
@@ -408,10 +505,14 @@ def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None
     temas = list(dict.fromkeys(e["tema"] for e in trabajados or corregidos if e.get("tema")))
     if todos:
         # Puede haber errores de lo que aún no ven: no se dice que el texto está libre de errores.
-        partes = [f"¡Muy bien! Corregiste {hechas}. Con eso terminamos los errores de lo que ya vieron en clase."]
+        cierre = "los errores seguros" if duda else "los errores"
+        partes = [f"¡Muy bien! Corregiste {hechas}. Con eso terminamos {cierre} de lo que ya vieron en clase."]
     elif temas:
         nombres = _lista(["punto y seguido" if t in temas_manual.SIN_FRAGMENTO else _nombres([t]) for t in temas])
-        partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de {nombres} en tu texto."]
+        if duda:
+            partes = [f"¡Muy bien! Corregiste {hechas}. Con eso terminamos los errores seguros de {nombres} en tu texto."]
+        else:
+            partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de {nombres} en tu texto."]
     else:
         partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en tu texto."]
     if reglas:
@@ -950,7 +1051,7 @@ def fluir(data: dict):
     # de ayuda y respuestas del quiz. Si no aplica, no llama al modelo.
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
-    previo, corregidos = aplicar_correcciones(previo, ficha, mensaje)
+    previo, corregidos = aplicar_correcciones(previo, ficha, mensaje, revision.texto_en_revision(usuarios) or "")
     acierta = ficha.get("respuesta") == "correcta"
     logro = acierta or bool(corregidos)
     # T68/T69: las tildes de su respuesta las vio ENTENDER; quedan solo las que el código comprueba por regla.
@@ -966,7 +1067,8 @@ def fluir(data: dict):
         guardada = {"estado": previo, "nota": ""} if es_por_tema(previo) else None
         # T92: la felicitación del texto terminado no cita (el alumno ya lo corrigió).
         todos = "todos" in (previo.get("elegidos") or [])
-        yield from _directo(felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo)),
+        yield from _directo(felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo),
+                                            duda=revision.duda_diacritica_activa(previo)),
                             "felicitar", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=True), [], rev=guardada)
         return
@@ -1225,14 +1327,21 @@ def respaldar(estado: dict) -> list[dict]:
 
 
 def frase_sin_pendientes(estado: dict) -> str:
+    duda = revision.duda_diacritica_activa(estado)
     if "todos" in (estado.get("elegidos") or []):
         # Lo no visto se quitó: se dice qué se revisó, no que el texto está libre de errores.
         ya = _lista(revision.nombres_vistos(revision.fecha_de(estado)))
         if not ya:
             return "Todavía no han visto temas en clase. Si quieres que revise uno en tu texto, dime cuál."
+        if duda:
+            return (f"Revisé lo que ya vieron en clase ({ya}) y no tengo errores seguros por señalar, aunque no puedo "
+                    "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
         quedan = "ya no quedan errores" if errores_del_texto(estado) else "no encontré errores"
         return f"Revisé lo que ya vieron en clase ({ya}) y {quedan} de eso. ¿Quieres que revise otro tema?"
     elegidos = [t for t in estado.get("elegidos") or [] if t not in temas_manual.SIN_FRAGMENTO]
+    if duda:
+        return (f"Revisé {_nombres(elegidos)} en tu texto y no tengo errores seguros por señalar, aunque no puedo "
+                "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
     if errores_del_texto(estado):
         return f"Ya no quedan errores de {_nombres(elegidos)} en tu texto. ¿Quieres que revise otro tema?"
     return f"No encontré errores de {_nombres(elegidos)} en tu texto. ¿Quieres que revise otro tema?"

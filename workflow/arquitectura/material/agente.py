@@ -345,6 +345,11 @@ def errores_vistos(ejercicio: dict | None) -> list[dict] | None:
     return [e for e in errores if e.get("tema") in pedidos or revision.visto(e, revision.fecha_de(ejercicio))]
 
 
+def hay_ocultos(ejercicio: dict | None) -> bool:
+    errores = (ejercicio or {}).get("errores")
+    return bool(errores) and len(errores_vistos(ejercicio) or []) < len(errores)
+
+
 def todo_oculto(ejercicio: dict | None) -> bool:
     return bool((ejercicio or {}).get("errores")) and not errores_vistos(ejercicio)
 
@@ -353,7 +358,11 @@ def nota_del_caso(ejercicio: dict, solucion: bool = False) -> str:
     if todo_oculto(ejercicio):
         ya = "; ".join(revision.nombres_vistos(revision.fecha_de(ejercicio))) or "ningún tema todavía"
         return OCULTO.format(ya=ya)
-    return texto_de_errores(errores_vistos(ejercicio), solucion)
+    base = texto_de_errores(errores_vistos(ejercicio), solucion)
+    if hay_ocultos(ejercicio) and base:
+        base += ("\nAdemás, se ocultó un error de un tema que todavía no ven en clase: no lo menciones ni lo insinúes, "
+                 "y no digas que la oración está bien o completa.")
+    return base
 
 
 def _solo_cierre(error: dict, caso: str) -> bool:
@@ -697,8 +706,14 @@ def _cerrar_ejercicio(estado: dict) -> None:
 def _nota_felicitar(veredicto: dict | None, ejercicio: dict, estado: dict) -> str:
     motivo = " ".join(str((veredicto or {}).get("motivo") or "").split())[:240]
     esfuerzo = ejercicio["pasos"] > 0 or ejercicio.get("explico")
+    if hay_ocultos(ejercicio):
+        cierre = (". Confirma lo que corrigió de los temas ya vistos" + (f" ({motivo})" if motivo else "")
+                  + ", pero se ocultó un error de un tema que todavía no ven: no lo menciones ni lo insinúes, "
+                  "y no digas que la oración está bien o completa.")
+    else:
+        cierre = ". Di por qué está bien" + (f" ({motivo})" if motivo else "") + "."
     nota = ("Paso del método: lo resolvió. Felicítalo" + (" y valora que lo siguió intentando" if esfuerzo else "")
-            + ". Di por qué está bien" + (f" ({motivo})" if motivo else "") + ". No cites página ni escribas [P#]. "
+            + cierre + " No cites página ni escribas [P#]. "
             "Ofrécele seguir: otro ejercicio del tema, uno un poco más difícil u otro tema.")
     if estado["pendientes"]:
         nota += " Tiene otro ejercicio que dejó sin terminar: ofrécele volver a él."

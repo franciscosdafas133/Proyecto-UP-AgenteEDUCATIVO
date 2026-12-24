@@ -20,7 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import agente  # noqa: E402
 import calendario_curso  # noqa: E402
 import config  # noqa: E402
+import entender  # noqa: E402
 import error_proveedor  # noqa: E402
+import esquemas  # noqa: E402
 import flujo  # noqa: E402
 import responder_pluma as RP  # noqa: E402
 import revision  # noqa: E402
@@ -103,7 +105,7 @@ class Base(unittest.TestCase):
         RP._revisor = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
         RP._cache_busqueda.clear()
         self.propuestas, self.solo_tildes = [propuesta(*e) for e in ERRORES], [propuesta(*ERRORES[1]), propuesta(*ERRORES[2])]
-        self.caido, self.detecciones, self.fichas, self.guion, self.notas, self.claves = False, 0, [], [], [], []
+        self.caido, self.cae_segunda, self.detecciones, self.fichas, self.guion, self.notas, self.claves = False, False, 0, [], [], [], []
         self.veredicto = "incorrecta"
         self.fijar("2027-02-13")
 
@@ -128,10 +130,13 @@ class Base(unittest.TestCase):
 
     def detector(self, sistema, usuario, esquema=None):
         self.detecciones += 1
-        if self.caido:
+        if self.caido or (self.cae_segunda and sistema == revision.SISTEMA_TILDES):
             raise error_proveedor.ErrorProveedor("HTTP 503")
         if sistema == revision.SISTEMA_TILDES:
             return json.dumps({"errores": [{k: e[k] for k in ("tipo", "fragmento", "correccion", "regla")} for e in self.solo_tildes]})
+        if sistema == revision.SISTEMA_DETECTAR:
+            return json.dumps({"errores": [{k: e[k] for k in ("tipo", "fragmento", "correccion", "regla")}
+                                           for e in self.propuestas if e["tipo"] in ("tilde", "puntuacion", "concordancia")]})
         return json.dumps({"errores": [e for e in self.propuestas if f"{e['tema']} = " in sistema]})
 
     def pedir(self, body, reintentos=None, url=None):
@@ -382,10 +387,67 @@ class SinInventar(Base):
         self.pegar(GIULIANA)
         self.pedir_tema("las tildes", "acentuacion")
         self.assertEqual([e["correccion"] for e in self.prueba["revision"]["errores"]], ["tecnología"])
-        self.solo_tildes = [falsa]                       # dos revisiones coinciden: se señala
+        # Al resolver la única confirmada, no afirma que ya no quedan errores de acentuación.
+        fin = self.decir("tecnología", ficha("intento"))
+        self.assertEqual(fin["politica"], "felicitar")
+        self.assertNotIn("Ya no quedan errores de acentuación", fin["texto"])
+        # Si la única propuesta era la diacrítica en duda, no se señala ni dice que no hay errores.
+        self.propuestas, self.solo_tildes = [falsa], []
+        self.pegar(GIULIANA)
+        fin = self.pedir_tema("las tildes", "acentuacion")
+        self.assertEqual(self.prueba["revision"]["errores"], [])
+        self.assertNotIn("No encontré errores", fin["texto"])
+        self.assertNotIn("más", fin["texto"])
+        # En adjunto tampoco afirma que no hay errores de tildes cuando quedó una diacrítica en duda.
+        adj = revision.revisar_texto(GIULIANA, self.detector)
+        self.assertEqual(adj["errores"], [])
+        nota = revision.nota_revision(adj, [], "pista", texto_explicito=GIULIANA)
+        self.assertNotIn("No encontré errores de tildes", nota)
+        self.assertIn("no se pudo confirmar", nota)
+        # Con dos revisiones que coinciden sí se señala.
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), falsa], [falsa]
         self.pegar(GIULIANA)
         self.pedir_tema("las tildes", "acentuacion")
         self.assertEqual([e["correccion"] for e in self.prueba["revision"]["errores"]], ["tecnología", "mas"])
+
+    def test_segunda_deteccion_caida_no_dice_sin_errores_y_reintenta(self):
+        solo_mas = propuesta(*ERRORES[2])
+        self.propuestas, self.solo_tildes = [solo_mas], [solo_mas]
+        self.cae_segunda = True
+        self.pegar("Revisa mi párrafo: Hoy leemos mas que antes y queremos mejorar nuestro estilo.")
+        fin = self.pedir_tema("las tildes", "acentuacion")
+        self.assertTrue(fin["texto"].startswith("No pude revisar ahora"), fin["texto"])
+        self.assertNotIn("No encontré errores", fin["texto"])
+        self.assertEqual(self.prueba["revision"]["detectados"], [])
+        # Al recuperarse en el siguiente mensaje, vuelve a intentar y encuentra «más».
+        self.cae_segunda = False
+        fin = self.decir("intenta otra vez", ficha("revisar"))
+        self.assertEqual([e["correccion"] for e in revision.visibles(self.prueba["revision"])], ["más"])
+        self.assertEqual(fin["politica"], "pista")
+        # Lo mismo en adjunto: falla en la segunda llamada → revisión caída, no «sin errores».
+        self.cae_segunda = True
+        adjunto = {"texto": "Hoy leemos mas que antes y queremos mejorar nuestro estilo."}
+        rev = RP.resolver_revision(RP.iniciar_revision([{"role": "user", "content": "revisa mi párrafo"}], None, adjunto=adjunto))
+        self.assertIsNone(rev["estado"])
+        self.assertIn("No pude revisar ahora", RP.nota_de_revision(rev, [], "pista"))
+
+    def test_trece_tildes_y_mas_al_final_no_pierde_la_diacritica(self):
+        palabras = [
+            ("tecnologia", "tecnología"), ("ademas", "además"), ("segun", "según"), ("metodo", "método"),
+            ("analisis", "análisis"), ("publico", "público"), ("musica", "música"), ("telefono", "teléfono"),
+            ("numero", "número"), ("tambien", "también"), ("pagina", "página"), ("titulo", "título"),
+            ("ultimo", "último"),
+        ]
+        texto = "Revisa mi párrafo: " + " ".join(p for p, _ in palabras) + " y hoy leemos mas que antes."
+        tildes = [propuesta("acentuacion", "tilde", "tilde", orig, corr) for orig, corr in palabras]
+        mas = propuesta("acentuacion", "más, adverbio de cantidad", "tilde", "mas", "más")
+        self.propuestas = [*tildes, mas]
+        self.solo_tildes = [*tildes, mas]
+        self.pegar(texto)
+        self.pedir_tema("las tildes", "acentuacion")
+        correcciones = [e["correccion"] for e in self.prueba["revision"]["errores"]]
+        self.assertEqual(len(correcciones), 14)
+        self.assertIn("más", correcciones)
 
     def test_mas_en_un_caso_entre_comillas(self):
         falsa = propuesta("acentuacion", "mas, conjunción", "tilde", "más", "mas")
@@ -419,15 +481,135 @@ class ReconocerYCerrar(Base):
 
     def test_una_respuesta_equivocada_no_cierra(self):
         for respuesta in ("es", "es grandes", "son grande", "grandes", "¿es o son?", "son o es", "no son grandes", "está bien así",
-                          "las comas son el problema en esa parte", "serán grande", "métodos"):
+                          "las comas son el problema en esa parte", "serán grande", "métodos",
+                          "son chicos", "¿es grande o son grandes?", "son pequeños", "no sé si es grande o son grandes"):
             with self.subTest(respuesta=respuesta):
                 self.concordancia()
                 fin = self.decir(respuesta, ficha("intento"))
                 self.assertNotEqual(fin["politica"], "felicitar")
                 self.assertIsNotNone(self.actual())
         # Aunque ENTENDER se equivoque y diga que la corrigió.
-        for respuesta in ("es grandes", "son grande", "no son grandes"):
+        for respuesta in ("es grandes", "son grande", "no son grandes", "son chicos", "¿es grande o son grandes?"):
             self.assertFalse(flujo.corrige_de_verdad(self.ES, respuesta, senalado=True), respuesta)
+
+    def test_en_la_duda_no_cierra_errores_de_varias_palabras_o_sin_palabras_nuevas(self):
+        casos = [
+            ("verboides", "gerundio", "otro", "cayó, rompiéndose", "cayó y se rompió",
+             "El vaso cayó, rompiéndose luego y dejando agua en el piso.",
+             ["cayó y se rompió", "El vaso cayó y se rompió luego."],
+             ["cayó y rompe", "y no sé", "cayó y rompió", "se rompió", "y la otra parte"]),
+            ("pronombres", "posesivo", "otro", "detrás mío", "detrás de mí",
+             "Se sentó detrás mío durante toda la reunión de la tarde.",
+             ["detrás de mí", "Se sentó detrás de mí."],
+             ["detrás de yo", "detrás de ti", "de", "¿detrás mío o detrás de mí?"]),
+            ("nexos", "dequeísmo", "otro", "Pienso de que", "Pienso que",
+             "Pienso de que vendrá mañana con todos los apuntes del curso.",
+             ["Pienso que", "Pienso que vendrá"],
+             ["yo pienso que está bien", "pienso que no tiene error", "¿Pienso de que o Pienso que?"]),
+            ("oracion", "locución", "otro", "a grosso modo", "grosso modo",
+             "Lo explicó a grosso modo antes de empezar el ejercicio.",
+             ["grosso modo", "Lo explicó grosso modo"],
+             ["Lo explicó a grosso modo", "no sé si a grosso modo o grosso modo"]),
+        ]
+        for tema, caso, tipo, frag, corr, parrafo, buenas, malas in casos:
+            for respuesta in malas:
+                with self.subTest(corr=corr, mala=respuesta):
+                    self.propuestas = [propuesta(tema, caso, tipo, frag, corr)]
+                    self.pegar("Revisa mi párrafo: " + parrafo)
+                    self.pedir_tema("revisa esto", tema)
+                    fin = self.decir(respuesta, ficha("intento"))
+                    self.assertNotEqual(fin["politica"], "felicitar", respuesta)
+                    self.assertIsNotNone(self.actual(), respuesta)
+            for respuesta in buenas:
+                with self.subTest(corr=corr, buena=respuesta):
+                    self.propuestas = [propuesta(tema, caso, tipo, frag, corr)]
+                    self.pegar("Revisa mi párrafo: " + parrafo)
+                    self.pedir_tema("revisa esto", tema)
+                    fin = self.decir(respuesta, ficha("intento"))
+                    self.assertEqual(fin["politica"], "felicitar", respuesta)
+                    self.assertIsNone(self.actual(), respuesta)
+        # También directo en aplicar_correcciones, sin texto adjunto.
+        rev_pienso = {"huella": "x", "errores": [
+            {"tipo": "otro", "fragmento": "Pienso de que", "correccion": "Pienso que", "estado": "pendiente"}]}
+        _, hechos = flujo.aplicar_correcciones(rev_pienso, ficha("intento"), "yo pienso que está bien")
+        self.assertEqual(hechos, [])
+
+    def test_diacritica_no_se_cierra_con_ayuda_ni_con_otra_frase(self):
+        # «mas → más»
+        mas = propuesta("acentuacion", "más, adverbio de cantidad", "tilde", "mas", "más")
+        parrafo_mas = "Revisa mi párrafo: Hoy leemos mas que antes para preparar la clase."
+        malas_mas = [
+            ("no entiendo, explícame más", "pista"),
+            ("no entiendo, explícame más", "aclarar"),
+            ("dame una pista más", "pista"),
+            ("creo que está en la oración más larga", "intento"),
+            ("necesito más ayuda con esto", "pista"),
+            ("¿me das un ejemplo más?", "pista"),
+            ("creo que es la palabra más difícil", "intento"),
+        ]
+        for respuesta, quiere in malas_mas:
+            with self.subTest(caso="mas", respuesta=respuesta, quiere=quiere):
+                self.propuestas, self.solo_tildes = [mas], [mas]
+                self.pegar(parrafo_mas)
+                self.pedir_tema("las tildes", "acentuacion")
+                fin = self.decir(respuesta, ficha(quiere))
+                self.assertNotEqual(fin["politica"], "felicitar")
+                self.assertIsNotNone(self.actual())
+        for buena in ("más", "leemos más", "Hoy leemos más que antes."):
+            with self.subTest(caso="mas", buena=buena):
+                self.propuestas, self.solo_tildes = [mas], [mas]
+                self.pegar(parrafo_mas)
+                self.pedir_tema("las tildes", "acentuacion")
+                fin = self.decir(buena, ficha("intento"))
+                self.assertEqual(fin["politica"], "felicitar")
+                self.assertIsNone(self.actual())
+        # «si → sí»
+        si = propuesta("acentuacion", "sí, adverbio de afirmación", "tilde", "si", "sí")
+        parrafo_si = "Revisa mi párrafo: Dijo que si vendría mañana a la reunión del grupo."
+        malas_si = [
+            ("sí", "pista"),
+            ("sí", "aclarar"),
+            ("sí", "intento"),
+            ("sí, dame una pista", "pista"),
+            ("sí, dame una pista", "intento"),
+            ("sí, está bien así", "intento"),
+            ("sí, por favor explícame", "pista"),
+            ("sí, creo que no falta nada", "intento"),
+        ]
+        for respuesta, quiere in malas_si:
+            with self.subTest(caso="si", respuesta=respuesta, quiere=quiere):
+                self.propuestas, self.solo_tildes = [si], [si]
+                self.pegar(parrafo_si)
+                self.pedir_tema("las tildes", "acentuacion")
+                fin = self.decir(respuesta, ficha(quiere))
+                self.assertNotEqual(fin["politica"], "felicitar")
+                self.assertIsNotNone(self.actual())
+        for buena in ("que sí", "Dijo que sí vendría."):
+            with self.subTest(caso="si", buena=buena):
+                self.propuestas, self.solo_tildes = [si], [si]
+                self.pegar(parrafo_si)
+                self.pedir_tema("las tildes", "acentuacion")
+                fin = self.decir(buena, ficha("intento"))
+                self.assertEqual(fin["politica"], "felicitar")
+                self.assertIsNone(self.actual())
+
+    def test_caben_cuatro_temas_pedidos_con_tope(self):
+        cuatro = ["acentuacion", "sujeto", "verbo", "adjetivo"]
+        crudo = ficha("revisar", cuatro, "tildes y concordancia")
+        # El esquema admite los cuatro temas y mantiene un tope.
+        forma = entender.esquema()
+        tope = forma["properties"]["revisar_temas"]["maxItems"]
+        self.assertGreaterEqual(tope, 4)
+        self.assertIsNotNone(esquemas.leer(json.dumps(crudo), forma, "prueba"))
+        validada = entender.validar(crudo, "revisa las tildes y concordancia")
+        self.assertEqual(validada["revisar_temas"], cuatro)
+        exceso = ficha("revisar", temas_manual.temas_revisables()[:tope + 1], "todo")
+        self.assertIsNone(esquemas.leer(json.dumps(exceso), forma, "prueba"))
+        # En la conversación llegan los errores de los cuatro temas, incluido el cuarto (adjetivo).
+        self.pegar(PARRAFO)
+        self.pedir_tema("tildes y concordancia", *cuatro)
+        temas_visibles = {e["tema"] for e in revision.visibles(self.prueba["revision"])}
+        self.assertEqual(temas_visibles, set(cuatro))
 
     def test_se_reconoce_aunque_entender_no_vea_el_intento(self):
         self.concordancia()
@@ -476,12 +658,26 @@ class EjercicioSuelto(Base):
         self.fijar("2027-01-08")
         self.abre()
         self.assertIn("son 1 y son todos", self.notas[-1])
+        self.assertIn("no digas que la oración está bien o completa", self.notas[-1])
         self.assertNotIn("dequeísmo", self.notas[-1])
         self.assertNotIn("dijo que", "".join(self.claves))
+        # Al resolver lo visto con otro error aún oculto, la felicitación no pide decir que la oración está bien.
+        self.veredicto = "correcta"
+        fin = self.decir("tecnología", guion=[registro("responde_ejercicio", juicio="correcta"),
+                                              {"text": "¡Bien! Corregiste la tilde de «tecnología»."}])
+        self.assertEqual(fin["politica"], "felicitar")
+        self.assertNotIn("Di por qué está bien", self.notas[-1])
+        self.assertIn("no digas que la oración está bien o completa", self.notas[-1])
+        # Con todos los temas ya vistos, no hay error oculto y la felicitación sí pide decir por qué está bien.
         self.fijar("2027-01-28")
         self.abrir()
         self.abre()
         self.assertIn("son 2 y son todos", self.notas[-1])
+        self.assertNotIn("se ocultó un error", self.notas[-1])
+        fin = self.decir("Nos dijo que la tecnología avanza", guion=[registro("responde_ejercicio", juicio="correcta"),
+                                                                     {"text": "¡Bien! Corregiste todo."}])
+        self.assertEqual(fin["politica"], "felicitar")
+        self.assertIn("Di por qué está bien", self.notas[-1])
 
     def test_el_tema_que_nombra_si_se_corrige(self):
         self.fijar("2027-01-08")

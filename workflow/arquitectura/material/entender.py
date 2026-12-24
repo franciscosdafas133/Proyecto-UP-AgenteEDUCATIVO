@@ -145,7 +145,7 @@ def validar(crudo, mensaje: str) -> dict | None:
     corrige = sorted({int(n) for n in (crudo.get("corrige") or []) if isinstance(n, int) and not isinstance(n, bool)
                       and 1 <= n <= MAX_CORRIGE}) if quiere == "intento" else []
     validos = temas_revision()
-    revisar = [t for t in dict.fromkeys(crudo.get("revisar_temas") or []) if t in validos][:3]
+    revisar = [t for t in dict.fromkeys(crudo.get("revisar_temas") or []) if t in validos][:esquemas.MAX_REVISAR_TEMAS]
     # TASK-64: el tema vale solo si el alumno lo nombró: sus palabras tienen que estar tal cual en el mensaje.
     dice = " ".join(str(crudo.get("revisar_dice") or "").split()).casefold()
     if not dice or dice not in " ".join(mensaje.split()).casefold():

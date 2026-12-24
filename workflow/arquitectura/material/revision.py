@@ -142,34 +142,48 @@ def detectar(texto: str, generar_json, solo_tildes: bool = False, por_tema: bool
     return list(data["errores"]) if data else None
 
 
-def confirmar_diacriticas(texto: str, errores: list[dict], generar_json) -> list[dict]:
+def confirmar_diacriticas(texto: str, errores: list[dict], generar_json) -> list[dict] | None:
     """El código no puede comprobar una tilde diacrítica («más/mas»): queda solo si otra revisión propone lo mismo.
 
     La segunda usa el pedido de solo tildes: con el mismo pedido, el modelo repetiría la misma equivocación.
+    Devuelve None si la segunda detección falló (no es lo mismo que no coincidir).
     """
     if not any(e["clase"] == "diacrítica" for e in errores):
         return errores
+    segunda = detectar(texto, generar_json, solo_tildes=True)
+    if segunda is None:
+        return None
     otra = {(e["fragmento"].casefold(), e["correccion"].casefold())
-            for e in verificar(texto, detectar(texto, generar_json, solo_tildes=True))}
+            for e in verificar(texto, segunda, tope=0)}
     return [e for e in errores
             if e["clase"] != "diacrítica" or (e["fragmento"].casefold(), e["correccion"].casefold()) in otra]
 
 
-def _revisar(texto: str, generar_json, temas=None) -> list[dict] | None:
-    """Detecta, verifica y confirma. None si el detector falló."""
+def _revisar_con_duda(texto: str, generar_json, temas=None) -> tuple[list[dict], bool] | None:
+    """(errores confirmados, quedó alguna diacrítica en duda). None si alguna detección falló."""
     por_tema = temas is not None
     propuestos = detectar(texto, generar_json, por_tema=por_tema, temas=temas)
     if propuestos is None:
         return None
-    return confirmar_diacriticas(texto, verificar(texto, propuestos, por_tema=por_tema, temas=temas), generar_json)
+    verificados = verificar(texto, propuestos, por_tema=por_tema, temas=temas)
+    confirmados = confirmar_diacriticas(texto, verificados, generar_json)
+    if confirmados is None:
+        return None
+    return confirmados, len(confirmados) < len(verificados)
 
 
-def _revisar_o_fallar(texto: str, generar_json) -> list[dict]:
+def _revisar(texto: str, generar_json, temas=None) -> list[dict] | None:
+    """Detecta, verifica y confirma. None si el detector falló."""
+    res = _revisar_con_duda(texto, generar_json, temas=temas)
+    return None if res is None else res[0]
+
+
+def _revisar_o_fallar(texto: str, generar_json) -> tuple[list[dict], bool]:
     """Sin temas: si el detector falla, el turno sale con el aviso de revisión caída y no se guarda como revisado."""
-    errores = _revisar(texto, generar_json)
-    if errores is None:
+    res = _revisar_con_duda(texto, generar_json)
+    if res is None:
         raise error_proveedor.ErrorProveedor("revision: el detector no respondió")
-    return errores
+    return res
 
 
 # ---------- Verificación ----------
@@ -254,7 +268,8 @@ def dato_tilde(clase: str, correccion: str, regla_revisor: str = "") -> str:
     }.get(clase, "")
 
 
-def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: bool = False, temas=None) -> list[dict]:
+def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: bool = False, temas=None,
+              tope: int | None = None) -> list[dict]:
     """Se queda solo con lo que el código puede comprobar. Cada uno lleva el motivo si se descarta.
 
     por_tema (TASK-64): también entran los errores de otros temas del manual («otro»): su fragmento tiene que
@@ -264,7 +279,7 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
     salida: list[dict] = []
     vistos: set[tuple[str, str]] = set()
     detectables = set(temas_a_detectar(temas) if temas else temas_manual.temas_detectables()) if por_tema else set()
-    tope = MAX_ERRORES_TEMA if por_tema else MAX_ERRORES
+    limite = (MAX_ERRORES_TEMA if por_tema else MAX_ERRORES) if tope is None else tope
     for crudo in propuestos or []:
         tipo = _tipo(crudo.get("tipo"))
         fragmento = _literal(str(crudo.get("fragmento") or "").strip(), texto)
@@ -322,7 +337,7 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
             if tipo == "tilde":
                 error["dato"] = dato_tilde(clase, correccion, error["regla"])
         salida.append(error)
-        if len(salida) >= tope:
+        if limite and len(salida) >= limite:
             break
     return salida
 
@@ -502,6 +517,18 @@ def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
     return 0, ""
 
 
+def duda_diacritica_activa(estado: dict) -> bool:
+    """Quedó una diacrítica en duda (la segunda revisión no coincidió) y el tema entra en lo que se revisa."""
+    if not isinstance(estado, dict) or not estado.get("duda_diacritica"):
+        return False
+    fecha = fecha_de(estado)
+    if not estado.get("por_tema"):
+        return ("fecha" not in estado or "tilde" in (estado.get("pedidos") or [])
+                or visto({"tema": "acentuacion", "clase": "diacrítica"}, fecha))
+    elegidos = estado.get("elegidos") or []
+    return "acentuacion" in elegidos or ("todos" in elegidos and visto({"tema": "acentuacion", "clase": "diacrítica"}, fecha))
+
+
 def nota_vistos(estado: dict) -> str:
     """Para PLUMA: con qué temas se revisó, para que no dé por limpio lo que no se miró."""
     ya = "; ".join(nombres_vistos(fecha_de(estado))) or "ninguno todavía"
@@ -521,7 +548,10 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
         del_tipo = [e for e in todos if e["tipo"] == tipo]
         pendientes = [e for e in del_tipo if e["estado"] == "pendiente"]
         if not del_tipo:
-            if tipo == "tilde" and ("fecha" not in estado or "tilde" in (estado.get("pedidos") or []) or visto({"tema": "acentuacion"}, fecha_de(estado))):
+            if tipo == "tilde" and duda_diacritica_activa(estado):
+                lineas.append("- Tildes: hubo un caso de tilde diacrítica que no se pudo confirmar; no lo señales, "
+                              "pero tampoco digas que no hay errores de tildes.")
+            elif tipo == "tilde" and ("fecha" not in estado or "tilde" in (estado.get("pedidos") or []) or visto({"tema": "acentuacion"}, fecha_de(estado))):
                 lineas.append("- Tildes: no hay errores de tildes verificados. Dile: «No encontré errores de tildes en tu texto».")
             continue
         lineas.append(
@@ -571,7 +601,9 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
     if fallidos:
         lineas.append("- No se pudo revisar ahora: " + "; ".join(nombre_error({"tema": t}) for t in fallidos)
                       + ". No digas que no hay errores de eso; se intenta en el siguiente mensaje.")
-    for id_tema in [t for t in elegidos if t not in ("todos", *fallidos)] or sorted({e["tema"] for e in todos}):
+    duda_tildes = duda_diacritica_activa(estado)
+    temas_nota = [t for t in elegidos if t not in ("todos", *fallidos)] or sorted({e["tema"] for e in todos})
+    for id_tema in temas_nota:
         info = temas_manual.tema(id_tema)
         nombre = info["tema"] if info else id_tema
         if id_tema in temas_manual.SIN_FRAGMENTO:
@@ -579,7 +611,10 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
             continue
         del_tema = [e for e in todos if e.get("tema") == id_tema]
         if not del_tema:
-            if id_tema in (estado.get("avisados") or []):
+            if id_tema == "acentuacion" and duda_tildes:
+                lineas.append(f"- {nombre}: quedó un caso de tilde diacrítica sin confirmar; no lo señales, "
+                              f"pero tampoco digas que no hay errores de {nombre.lower()}.")
+            elif id_tema in (estado.get("avisados") or []):
                 lineas.append(f"- {nombre}: sin errores; ya se lo dijiste, no lo repitas.")
             elif hay_errores:
                 lineas.append(f"- {nombre}: sin errores; no lo menciones.")
@@ -590,6 +625,9 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
             continue
         pendientes = [e for e in del_tema if e["estado"] == "pendiente"]
         lineas.append(f"- {nombre}: {len(del_tema)} error(es) verificado(s); {len(del_tema) - len(pendientes)} ya resuelto(s) o mostrado(s).")
+    if duda_tildes and "acentuacion" not in temas_nota:
+        lineas.append("- Acentuación: quedó un caso de tilde diacrítica sin confirmar; no lo señales, "
+                      "pero tampoco digas que no hay errores de acentuación.")
     actual = error_actual(estado, usuarios)
     if actual is None:
         lineas.append("- No quedan errores verificados pendientes en esos temas. No anuncies otros.")
@@ -632,7 +670,8 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
 
 def revisar_texto(texto: str, generar_json) -> dict:
     """Revisa un texto explícito (p. ej. extraído de un archivo adjunto) sin exigir palabras clave dentro del texto."""
-    return {"huella": huella(texto), "errores": _revisar_o_fallar(texto, generar_json)}
+    errores, duda = _revisar_o_fallar(texto, generar_json)
+    return {"huella": huella(texto), "errores": errores, **({"duda_diacritica": True} if duda else {})}
 
 
 def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tema: bool = False,
@@ -649,16 +688,20 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     if not por_tema:
         if mismo:
             return actualizar(previo, usuarios)
-        return {"huella": huella(texto), "errores": _revisar_o_fallar(texto, generar_json)}
+        errores, duda = _revisar_o_fallar(texto, generar_json)
+        return {"huella": huella(texto), "errores": errores, **({"duda_diacritica": True} if duda else {})}
     # Lo que el alumno corrigió ya lo marcó flujo.aplicar_correcciones, que también se lo reconoce.
     estado = json.loads(json.dumps(previo)) if mismo and previo.get("por_tema") else {
         "huella": huella(texto), "errores": [], "por_tema": True, "elegidos": [], "detectados": []}
     faltan = [t for t in temas_a_detectar(temas) if t not in estado.get("detectados", [])]
-    nuevos = _revisar(texto, generar_json, temas=faltan) if faltan else None
-    if nuevos is not None:  # si falló, los temas quedan sin buscar y se intentan en el siguiente mensaje
+    res = _revisar_con_duda(texto, generar_json, temas=faltan) if faltan else None
+    if res is not None:  # si falló, los temas quedan sin buscar y se intentan en el siguiente mensaje
+        nuevos, duda = res
         vistos = {(e.get("tema"), e["fragmento"].casefold()) for e in estado["errores"]}
         estado["errores"] += [e for e in nuevos if (e["tema"], e["fragmento"].casefold()) not in vistos][:MAX_ERRORES_TEMA]
         estado["detectados"] = [*estado.get("detectados", []), *faltan]
+        if duda:
+            estado["duda_diacritica"] = True
     return estado
 
 
