@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "El sujeto es \"buenos amigos\".",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "buenos",
@@ -23,6 +24,7 @@
           },
           {
             "texto": "El núcleo es \"amigos\".",
+            "tipo": "respuesta",
             "claves": [
               "nucleo",
               "amigos"
@@ -65,6 +67,7 @@
         "partes": [
           {
             "texto": "El sujeto es \"algunos\".",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "algunos"
@@ -73,6 +76,7 @@
           },
           {
             "texto": "El núcleo es un pronombre en función sustantiva.",
+            "tipo": "respuesta",
             "claves": [
               "nucleo",
               "pronomb",
@@ -119,6 +123,7 @@
         "partes": [
           {
             "texto": "El sujeto es \"Negocios sin licencia\".",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "negocio",
@@ -128,6 +133,7 @@
           },
           {
             "texto": "\"sin licencia\" es un modificador indirecto.",
+            "tipo": "respuesta",
             "claves": [
               "licenci",
               "modific",
@@ -137,6 +143,7 @@
           },
           {
             "texto": "Modifica al núcleo indirectamente con una preposición.",
+            "tipo": "porque",
             "claves": [
               "modific",
               "nucleo",
@@ -183,6 +190,7 @@
         "partes": [
           {
             "texto": "El sujeto es \"Casas y edificios como estos\".",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "casas",
@@ -192,6 +200,7 @@
           },
           {
             "texto": "\"como estos\" es un modificador indirecto.",
+            "tipo": "respuesta",
             "claves": [
               "modific",
               "indirec"
@@ -200,6 +209,7 @@
           },
           {
             "texto": "Es una construcción comparativa.",
+            "tipo": "porque",
             "claves": [
               "constru",
               "compara"
@@ -244,6 +254,7 @@
         "partes": [
           {
             "texto": "El sujeto es \"partir tan temprano hacia la playa\".",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "partir",
@@ -255,6 +266,7 @@
           },
           {
             "texto": "Su núcleo es un sintagma infinitivo.",
+            "tipo": "respuesta",
             "claves": [
               "nucleo",
               "sintagm",
@@ -299,6 +311,7 @@
         "partes": [
           {
             "texto": "El sujeto es \"que faltáramos a la clase de ayer\".",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "faltara",
@@ -309,6 +322,7 @@
           },
           {
             "texto": "Es una proposición subordinada sustantiva.",
+            "tipo": "respuesta",
             "claves": [
               "proposi",
               "subordi",
@@ -355,6 +369,7 @@
     "partes": [
       {
         "texto": "El modificador directo modifica al núcleo directamente, sin preposición.",
+        "tipo": "respuesta",
         "claves": [
           "modific",
           "directo",
@@ -367,6 +382,7 @@
       },
       {
         "texto": "El modificador indirecto modifica al núcleo indirectamente, con preposición.",
+        "tipo": "respuesta",
         "claves": [
           "modific",
           "indirec",
@@ -379,6 +395,7 @@
       },
       {
         "texto": "Un ejemplo original con ambos es \"La casa de madera se cayó\".",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "origina",

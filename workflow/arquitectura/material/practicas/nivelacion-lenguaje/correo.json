@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"Estimado profesor Jiménez:\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "estimad",
@@ -24,6 +25,7 @@
           },
           {
             "texto": "La fórmula de saludo requiere dos puntos de vocativo de encabezamiento.",
+            "tipo": "porque",
             "claves": [
               "formula",
               "saludo",
@@ -71,6 +73,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"Estimada profesora López:\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "estimad",
@@ -81,6 +84,7 @@
           },
           {
             "texto": "La fórmula de saludo debe cerrarse con dos puntos de vocativo de encabezamiento.",
+            "tipo": "porque",
             "claves": [
               "formula",
               "saludo",
@@ -130,6 +134,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"Saludos cordiales,\" seguido de un renglón en blanco y luego la firma.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "saludos",
@@ -142,6 +147,7 @@
           },
           {
             "texto": "Debe haber un renglón en blanco entre cada una de las partes del texto y la despedida lleva coma.",
+            "tipo": "porque",
             "claves": [
               "haber",
               "renglon",
@@ -191,6 +197,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"Atentamente,\" seguido de un renglón en blanco y luego \"Raúl Portillo\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "atentam",
@@ -203,6 +210,7 @@
           },
           {
             "texto": "La despedida requiere una coma y las partes deben estar separadas por un renglón en blanco.",
+            "tipo": "porque",
             "claves": [
               "despedi",
               "requier",
@@ -253,6 +261,7 @@
         "partes": [
           {
             "texto": "Debe reemplazarse por \"Estimada profesora:\".",
+            "tipo": "respuesta",
             "claves": [
               "reempla",
               "estimad",
@@ -262,6 +271,7 @@
           },
           {
             "texto": "El uso de \"Hola miss\" no cumple con emplear un léxico adecuado al contexto formal.",
+            "tipo": "porque",
             "claves": [
               "hola",
               "miss",
@@ -311,6 +321,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"Estimado profesor:\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "estimad",
@@ -320,6 +331,7 @@
           },
           {
             "texto": "Se debe evitar el lenguaje coloquial como \"Profe\" para mantener un léxico adecuado al contexto formal.",
+            "tipo": "porque",
             "claves": [
               "evitar",
               "lenguaj",
@@ -371,6 +383,7 @@
     "partes": [
       {
         "texto": "Debe incluir saludo con dos puntos, despedida con coma, firma, renglones en blanco entre partes y léxico formal.",
+        "tipo": "respuesta",
         "claves": [
           "incluir",
           "saludo",
@@ -383,6 +396,7 @@
       },
       {
         "texto": "Ejemplo correcto: \"Estimado profesor Jiménez:\" y \"Atentamente,\".",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "correct",

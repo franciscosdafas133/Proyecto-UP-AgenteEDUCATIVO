@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «detrás de mí».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "detras"
@@ -22,6 +23,7 @@
           },
           {
             "texto": "Los pronombres posesivos no pueden modificar a un adverbio.",
+            "tipo": "porque",
             "claves": [
               "pronomb",
               "posesiv",
@@ -32,6 +34,7 @@
           },
           {
             "texto": "Se debe emplear una preposición y un pronombre personal terminal.",
+            "tipo": "porque",
             "claves": [
               "emplear",
               "preposi",
@@ -75,6 +78,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «encima de sí».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "encima"
@@ -120,6 +124,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «volviste en ti».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "volvist"
@@ -128,6 +133,7 @@
           },
           {
             "texto": "El pronombre personal terminal debe concordar con la persona del sujeto.",
+            "tipo": "porque",
             "claves": [
               "pronomb",
               "persona",
@@ -176,6 +182,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «vuelva en sí».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "vuelva"
@@ -223,6 +230,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «cuyos padres».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "cuyos",
@@ -232,6 +240,7 @@
           },
           {
             "texto": "Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo.",
+            "tipo": "porque",
             "claves": [
               "relativ",
               "cuyo",
@@ -244,6 +253,7 @@
           },
           {
             "texto": "Emplear el relativo que y el posesivo su(s) es un error común llamado quesuismo.",
+            "tipo": "porque",
             "claves": [
               "emplear",
               "relativ",
@@ -291,6 +301,7 @@
         "partes": [
           {
             "texto": "La oración es correcta y no requiere cambios.",
+            "tipo": "respuesta",
             "claves": [
               "correct",
               "requier",
@@ -334,6 +345,7 @@
     "partes": [
       {
         "texto": "Los posesivos no pueden modificar adverbios.",
+        "tipo": "respuesta",
         "claves": [
           "posesiv",
           "modific",
@@ -343,6 +355,7 @@
       },
       {
         "texto": "Se deben usar personales terminales con preposición.",
+        "tipo": "respuesta",
         "claves": [
           "usar",
           "persona",

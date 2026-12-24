@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «medio lenta» y «undécimo».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "medio",
@@ -24,6 +25,7 @@
           },
           {
             "texto": "«medio» es un adverbio invariable cuando modifica a un adjetivo.",
+            "tipo": "porque",
             "claves": [
               "medio",
               "adverbi",
@@ -35,6 +37,7 @@
           },
           {
             "texto": "«undécimo» es el ordinal correcto para indicar orden, mientras que «onceavo» es un partitivo.",
+            "tipo": "porque",
             "claves": [
               "undecim",
               "ordinal",
@@ -97,6 +100,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «medio loca» y «vigésimo».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "medio",
@@ -146,6 +150,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «cupo».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "cupo"
@@ -154,6 +159,7 @@
           },
           {
             "texto": "El verbo «caber» es irregular.",
+            "tipo": "porque",
             "claves": [
               "verbo",
               "caber",
@@ -163,6 +169,7 @@
           },
           {
             "texto": "La conjugación correcta en pretérito perfecto simple es «cupo».",
+            "tipo": "porque",
             "claves": [
               "conjuga",
               "correct",
@@ -212,6 +219,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «entretuvimos».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "entretu"
@@ -259,6 +267,7 @@
     "partes": [
       {
         "texto": "El adverbio «medio» es invariable.",
+        "tipo": "respuesta",
         "claves": [
           "adverbi",
           "medio",
@@ -268,6 +277,7 @@
       },
       {
         "texto": "No cambia de género ni número.",
+        "tipo": "respuesta",
         "claves": [
           "cambia",
           "genero",
@@ -277,6 +287,7 @@
       },
       {
         "texto": "Un ejemplo correcto es «ellas están medio cansadas».",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "correct",

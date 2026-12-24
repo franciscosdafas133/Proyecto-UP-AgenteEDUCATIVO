@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe elegirse «rebeló» y «vate».",
+            "tipo": "respuesta",
             "claves": [
               "elegirs",
               "rebelo",
@@ -23,6 +24,7 @@
           },
           {
             "texto": "«Rebeló» con b alude a la acción de rebelarse o sublevarse, mientras que «vate» con v significa poeta.",
+            "tipo": "porque",
             "claves": [
               "rebelo",
               "alude",
@@ -72,6 +74,7 @@
         "partes": [
           {
             "texto": "Debe elegirse «bate» y «reveló».",
+            "tipo": "respuesta",
             "claves": [
               "elegirs",
               "bate",
@@ -81,6 +84,7 @@
           },
           {
             "texto": "«Bate» con b es el instrumento de juego y «reveló» con v significa dar a conocer o descubrir el asesino.",
+            "tipo": "porque",
             "claves": [
               "bate",
               "instrum",
@@ -132,6 +136,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «quiso» y «analizado».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "quiso",
@@ -141,6 +146,7 @@
           },
           {
             "texto": "«Quiso» se escribe con s por ser una forma del verbo querer, y «analizado» se escribe con z por derivar de analizar.",
+            "tipo": "porque",
             "claves": [
               "quiso",
               "escribe",
@@ -190,6 +196,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «rechazó» y «retención».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "rechazo",
@@ -199,6 +206,7 @@
           },
           {
             "texto": "«Rechazó» lleva z por el verbo rechazar, y «retención» lleva c en su terminación.",
+            "tipo": "porque",
             "claves": [
               "rechazo",
               "lleva",
@@ -249,6 +257,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «tejida», «homogénea» y «crujía».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "tejida",
@@ -259,6 +268,7 @@
           },
           {
             "texto": "«Tejida» y «crujía» llevan j por derivar de tejer y crujir, mientras que «homogénea» lleva g.",
+            "tipo": "porque",
             "claves": [
               "tejida",
               "crujia",
@@ -308,6 +318,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «oleaje», «región», «agito» y «elijo».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "oleaje",
@@ -319,6 +330,7 @@
           },
           {
             "texto": "«Oleaje» lleva j por la terminación -aje, «elijo» lleva j por la conjugación de elegir, mientras que «región» y «agito» llevan g.",
+            "tipo": "porque",
             "claves": [
               "oleaje",
               "lleva",
@@ -370,6 +382,7 @@
     "partes": [
       {
         "texto": "Explicar que b/v y g/j dependen de la categoría, significado o terminación verbal.",
+        "tipo": "respuesta",
         "claves": [
           "explica",
           "depende",
@@ -382,6 +395,7 @@
       },
       {
         "texto": "Proponer ejemplos originales como escribir con b o tejer con j.",
+        "tipo": "respuesta",
         "claves": [
           "propone",
           "ejemplo",

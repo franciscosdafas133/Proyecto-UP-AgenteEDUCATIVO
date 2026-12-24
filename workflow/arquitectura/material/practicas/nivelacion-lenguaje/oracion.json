@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Es una oración compuesta.",
+            "tipo": "respuesta",
             "claves": [
               "compues"
             ],
@@ -21,6 +22,7 @@
           },
           {
             "texto": "Presenta más de un verbo.",
+            "tipo": "porque",
             "claves": [
               "present",
               "verbo"
@@ -64,6 +66,7 @@
         "partes": [
           {
             "texto": "Es una oración compuesta.",
+            "tipo": "respuesta",
             "claves": [
               "compues"
             ],
@@ -71,6 +74,7 @@
           },
           {
             "texto": "Presenta más de un verbo.",
+            "tipo": "porque",
             "claves": [
               "present",
               "verbo"
@@ -115,6 +119,7 @@
         "partes": [
           {
             "texto": "La locución es «ají de gallina».",
+            "tipo": "respuesta",
             "claves": [
               "locucio",
               "gallina"
@@ -123,6 +128,7 @@
           },
           {
             "texto": "Es una locución sustantiva.",
+            "tipo": "respuesta",
             "claves": [
               "locucio",
               "sustant"
@@ -167,6 +173,7 @@
         "partes": [
           {
             "texto": "La locución es «De vez en cuando».",
+            "tipo": "respuesta",
             "claves": [
               "locucio"
             ],
@@ -174,6 +181,7 @@
           },
           {
             "texto": "Es una locución adverbial.",
+            "tipo": "respuesta",
             "claves": [
               "locucio",
               "adverbi"
@@ -218,6 +226,7 @@
     "partes": [
       {
         "texto": "Es una unidad de sentido sin autonomía sintáctica.",
+        "tipo": "respuesta",
         "claves": [
           "unidad",
           "sentido",
@@ -228,6 +237,7 @@
       },
       {
         "texto": "Forma parte de una oración compuesta.",
+        "tipo": "respuesta",
         "claves": [
           "forma",
           "parte",

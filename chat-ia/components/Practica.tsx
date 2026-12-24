@@ -55,6 +55,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   const pendiente = useRef<{ gesto: string; operacion: string } | null>(null);
   const bloqueo = useRef(false);
   const [texto, setTexto] = useState("");
+  // La respuesta que EDÜKA acaba de evaluar: se lee junto al comentario.
+  const [evaluada, setEvaluada] = useState<string | null>(null);
+  const anterior = useRef<Vista | null>(null);
   const [cargando, setCargando] = useState<Accion | null>("iniciar");
   const [error, setError] = useState<string | null>(null);
   // Puesto en la cola cuando el servidor está lleno (null: no espera).
@@ -105,17 +108,20 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       intento.current = { practicaId: data.practicaId, version: data.version };
       pendiente.current = null;
       setConflicto(false);
-      setVista((previa) => {
-        if (previa?.pregunta !== data.vista.pregunta) setTimeout(() => pregunta.current?.focus(), 0);
-        // E5: la ayuda recién abierta se muestra donde el alumno está mirando.
-        else if ((data.vista.nivel ?? 0) > (previa?.nivel ?? 0)) setTimeout(() => {
-          const destino = ayudaRef.current ?? mensajesRef.current;
-          destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          destino?.focus({ preventScroll: true });
-        }, 0);
-        return data.vista;
-      });
-      if (accion === "responder" || accion === "siguiente" || accion === "parecido" || accion === "repasar" || accion === "saltar") setTexto("");
+      const previa = anterior.current;
+      anterior.current = data.vista;
+      setVista(data.vista);
+      setEvaluada(accion === "responder" ? extra.texto ?? null : null);
+      if (previa?.pregunta !== data.vista.pregunta) {
+        // Lo escrito se conserva para corregirlo; la caja se vacía solo al cambiar de pregunta.
+        setTexto("");
+        setTimeout(() => pregunta.current?.focus(), 0);
+      } else if (accion !== "abrir") setTimeout(() => {
+        // E5: el comentario o la ayuda recién abierta se muestra donde el alumno está mirando.
+        const destino = (accion === "ayuda" ? ayudaRef.current : null) ?? mensajesRef.current;
+        destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        destino?.focus({ preventScroll: true });
+      }, 0);
     } catch (e) {
       setError(e instanceof Error ? e.message : "EDÜKA no pudo responder.");
     } finally {
@@ -207,6 +213,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         )}
 
         <div aria-live="polite" className="practica-mensajes" ref={mensajesRef} tabIndex={-1}>
+          {evaluada && <p className="practica-evaluada"><strong>Tu respuesta:</strong> {evaluada}</p>}
           {vista.mensajes.map((m, i) => (
             <p key={i} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
           ))}

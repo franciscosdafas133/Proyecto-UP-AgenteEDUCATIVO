@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Mi tutor ha llegado hoy; el director vendrá mañana».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "tutor",
@@ -26,6 +27,7 @@
           },
           {
             "texto": "Se usa el punto y coma para la coordinación de proposiciones por yuxtaposición.",
+            "tipo": "porque",
             "claves": [
               "punto",
               "coma",
@@ -72,6 +74,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "pude",
@@ -84,6 +87,7 @@
           },
           {
             "texto": "Se emplea el punto y coma para coordinar proposiciones por yuxtaposición.",
+            "tipo": "porque",
             "claves": [
               "emplea",
               "punto",
@@ -131,6 +135,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Está lloviendo a cántaros: debemos ponernos los impermeables y sacar los paraguas».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "llovien",
@@ -143,6 +148,7 @@
           },
           {
             "texto": "Se usan los dos puntos para conectar proposiciones con relación de causa o consecuencia.",
+            "tipo": "porque",
             "claves": [
               "usan",
               "puntos",
@@ -189,6 +195,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Los ganadores son Carlos y Helena».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "ganador",
@@ -199,6 +206,7 @@
           },
           {
             "texto": "Es un error común colocar dos puntos entre el núcleo del predicado y el objeto o predicativo.",
+            "tipo": "porque",
             "claves": [
               "error",
               "comun",
@@ -248,6 +256,7 @@
     "partes": [
       {
         "texto": "El punto y coma coordina proposiciones yuxtapuestas o separa elementos en enumeraciones complejas.",
+        "tipo": "respuesta",
         "claves": [
           "punto",
           "coma",
@@ -260,6 +269,7 @@
       },
       {
         "texto": "Los dos puntos introducen citas, encabezamientos, ejemplificaciones o indican causa y consecuencia.",
+        "tipo": "respuesta",
         "claves": [
           "puntos",
           "introdu",
