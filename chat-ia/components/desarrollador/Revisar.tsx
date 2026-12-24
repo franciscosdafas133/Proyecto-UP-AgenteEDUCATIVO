@@ -2,11 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { validarEtiqueta } from "@/app/docente/acciones";
-import { controlesRevision } from "@/lib/panel";
+import { validarEtiqueta } from "@/app/desarrollador/acciones";
 
-// Confirmar o descartar un error de la IA. Cambia al instante y luego refresca el panel,
-// para que los conteos y las acciones sugeridas se actualicen sin recargar la página.
+// Confirmar o descartar un error de la IA. Cambia al instante y luego refresca la página.
+// Lo confirmado llega a «Mi repaso» del alumno.
 export function Revisar({ turnoId, validado }: { turnoId: string; validado: boolean | null | undefined }) {
   const router = useRouter();
   const [estado, setEstado] = useState<boolean | null>(validado ?? null);
@@ -32,10 +31,9 @@ export function Revisar({ turnoId, validado }: { turnoId: string; validado: bool
   };
 
   const boton = "rounded-full border px-3 py-1 text-xs font-semibold transition disabled:opacity-60";
-  const controles = controlesRevision(estado);
   return (
     <div className="flex flex-wrap items-center gap-2" aria-live="polite">
-      {!controles.deshacer ? (
+      {estado === null ? (
         <>
           <button type="button" disabled={pendiente} onClick={() => marcar(true)}
             className={`${boton} border-[#0061ff] text-[#0061ff] hover:bg-[#0061ff] hover:text-white`}>
@@ -48,7 +46,7 @@ export function Revisar({ turnoId, validado }: { turnoId: string; validado: bool
         </>
       ) : (
         <>
-          <span className="text-xs text-[#44608f]">{estado ? "✓" : "✗"} {controles.etiqueta}</span>
+          <span className="text-xs text-[#44608f]">{estado ? "✓ Error confirmado" : "✗ Descartado"}</span>
           <button type="button" disabled={pendiente} onClick={() => marcar(null)} className="text-xs text-[#0061ff] hover:underline disabled:opacity-60">
             Deshacer
           </button>

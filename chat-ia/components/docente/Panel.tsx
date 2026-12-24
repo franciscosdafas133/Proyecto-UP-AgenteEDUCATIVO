@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { presentar, type Directorio } from "@/lib/alias";
 import { Desplegable } from "@/components/docente/Desplegable";
 import { Identidad } from "@/components/docente/Identidad";
-import { Revisar as RevisarCliente } from "@/components/docente/Revisar";
-import { historialRevisado, rotuloRevisionIA, type Consulta, type Panel as Datos, type PuntoTema } from "@/lib/panel";
+import type { Panel as Datos, PuntoTema } from "@/lib/panel";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
 // Secciones de las pestañas Temas y errores, Alumnos y Actividad de la sala del docente.
@@ -18,10 +16,6 @@ const fechaHora = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeSt
 
 function pct(valor: number | null) {
   return valor === null ? "—" : `${Math.round(valor * 100)} %`;
-}
-
-function enlaceSesion(sesionId: string) {
-  return `/docente?vista=conversaciones&sesion=${sesionId}`;
 }
 
 function Seccion({ id, titulo, ayuda, children }: { id: string; titulo: string; ayuda: string; children: React.ReactNode }) {
@@ -48,10 +42,6 @@ function Acierto({ tasa, respuestas }: { tasa: number | null; respuestas: number
       {bajo && <span className="sr-only">acierto bajo</span>}
     </span>
   );
-}
-
-function recorte(texto: string, largo = 200) {
-  return texto.length > largo ? `${texto.slice(0, largo - 1)}…` : texto;
 }
 
 function Tendencia({
@@ -157,12 +147,6 @@ function Barra({ etiqueta, valor, maximo, detalle }: { etiqueta: string; valor: 
   );
 }
 
-function Revisar({ consulta }: { consulta: Consulta }) {
-  if (!consulta.turnoId) return null;
-  // La key con el estado reinicia el botón cuando el refresco trae el valor nuevo.
-  return <RevisarCliente key={`${consulta.turnoId}-${String(consulta.validado)}`} turnoId={consulta.turnoId} validado={consulta.validado} />;
-}
-
 function serieDeTemas(semanas: Datos["semanas"]) {
   const totales = new Map<string, { nombre: string; n: number }>();
   for (const semana of semanas) {
@@ -229,8 +213,7 @@ function Reparto({ semanas }: { semanas: Datos["semanas"] }) {
 }
 
 export function TemasYErrores({ datos }: { datos: Datos }) {
-  const { resumen, temas, frecuentes, vacios, erroresIA, historico, incompatibles } = datos;
-  const historial = historialRevisado(erroresIA);
+  const { resumen, temas, vacios, erroresIA, historico, incompatibles } = datos;
   const maxPreguntas = Math.max(1, ...temas.map((t) => t.preguntas));
   const conErrores = temas.filter((t) => t.fallos.length > 0).sort((a, b) => b.fallos.length - a.fallos.length);
   const conPracticas = temas.some((t) => t.respuestas > 0);
@@ -263,7 +246,6 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
                 <th className="w-[38%] pb-2 font-semibold">Preguntas</th>
                 <th className="pb-2 text-right font-semibold">Alumnos</th>
                 <th className="pb-2 pl-6 font-semibold">Acierto</th>
-                <th className="pb-2" />
               </tr>
             </thead>
             <tbody>
@@ -273,7 +255,7 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
                     <span className="font-semibold">{fila.tema.nombre}</span>
                     <span className="block text-xs text-[#44608f]">
                       {fila.tema.id === SIN_TEMA.id
-                        ? fila.pedidos.length > 0 ? `Prácticas pedidas: ${fila.pedidos.slice(0, 3).join(", ")}` : "Saludos, dudas generales o fuera del curso"
+                        ? "Saludos, dudas generales o fuera del curso"
                         : `${fila.tema.bloque} · ${paginasDeTema(fila.tema)}`}
                     </span>
                   </td>
@@ -290,13 +272,6 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
                   </td>
                   <td className="py-2.5 text-right tabular-nums">{fila.alumnos}</td>
                   <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
-                  <td className="py-2.5 pl-4 text-right">
-                    {fila.preguntas > 0 && (
-                      <Link href={`/docente?vista=conversaciones&tema=${fila.tema.id}`} className="text-xs font-semibold text-[#0061ff] hover:underline">
-                        Conversaciones
-                      </Link>
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -341,16 +316,16 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
       <Seccion
         id="errores-ia"
         titulo="Errores en las conversaciones (detectados por IA)"
-        ayuda="La IA revisa lo que escriben los alumnos y marca errores de lengua. Revísalos: solo los que confirmes llegan a las acciones sugeridas y al repaso del alumno."
+        ayuda="La IA revisa lo que escriben los alumnos y marca errores de lengua. El equipo de EDÜKA confirma cada caso; solo lo confirmado llega al repaso del alumno."
       >
         {erroresIA.etiquetados === 0 ? (
           <Vacio texto="Todavía no hay conversaciones etiquetadas. El etiquetado corre cada 3 horas." />
         ) : (
           <div className="space-y-6">
-            <p className="text-sm text-[#44608f]">{rotuloRevisionIA(erroresIA.confirmados, erroresIA.revisados)}</p>
+            <p className="text-sm text-[#44608f]">El equipo revisó {erroresIA.revisados} {erroresIA.revisados === 1 ? "caso" : "casos"} y confirmó {erroresIA.confirmados}.</p>
             {erroresIA.grupos.length === 0 ? (
               <Vacio texto={erroresIA.descartes.length > 0
-                ? "No quedan errores vigentes. Los descartes siguen en el historial."
+                ? "No quedan errores vigentes: el equipo descartó los que marcó la IA."
                 : "La IA no encontró errores en lo que escribieron los alumnos."} />
             ) : (
               <ul className="space-y-3">
@@ -362,79 +337,18 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
                         · {grupo.casos.length} {grupo.casos.length === 1 ? "caso" : "casos"}, {grupo.alumnos} {grupo.alumnos === 1 ? "alumno" : "alumnos"}, {grupo.confirmados} confirmados
                       </span>
                     </p>
-                    <p className="mt-1 text-sm text-[#44608f]">
-                      {[...new Set(grupo.casos.map((c) => c.detalle).filter(Boolean))].slice(0, 4).join(" · ")}
-                    </p>
                   </li>
                 ))}
               </ul>
-            )}
-            {erroresIA.pendientes.length > 0 && (
-              <div>
-                <p className="font-semibold">Por revisar ({erroresIA.pendientes.length})</p>
-                <ul className="mt-3 space-y-3">
-                  {erroresIA.pendientes.slice(0, 8).map((consulta) => (
-                    <li key={consulta.turnoId} className="rounded-2xl border border-[#d4e1f7] p-4 text-sm leading-6">
-                      <Link href={enlaceSesion(consulta.sesionId)} className="hover:text-[#0061ff] hover:underline">{recorte(consulta.texto)}</Link>
-                      <p className="mt-1">
-                        <span className="font-semibold">{consulta.tipoError}</span>
-                        {consulta.detalle ? <span className="text-[#44608f]"> · {consulta.detalle}</span> : null}
-                      </p>
-                      <div className="mt-2"><Revisar consulta={consulta} /></div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {historial.length > 0 && (
-              <details className="text-sm">
-                <summary className="cursor-pointer text-[#0061ff]">Ver los casos que ya revisaste</summary>
-                <ul className="mt-3 space-y-3">
-                  {historial.slice(0, 20).map((consulta) => (
-                    <li key={consulta.turnoId} className="rounded-2xl border border-[#eef3fc] p-3 leading-6">
-                      <p>{recorte(consulta.texto, 160)}</p>
-                      <p className="text-[#44608f]">{consulta.tipoError}{consulta.detalle ? ` · ${consulta.detalle}` : ""}</p>
-                      <Revisar consulta={consulta} />
-                    </li>
-                  ))}
-                </ul>
-              </details>
             )}
           </div>
         )}
       </Seccion>
 
         <Seccion
-          id="frecuentes"
-          titulo="Preguntas frecuentes"
-          ayuda="Preguntas parecidas agrupadas por significado (o por palabras en común si aún no se etiquetaron), ordenadas por cuántos alumnos las hicieron. Si un grupo junta temas, se listan; el principal es el más frecuente."
-        >
-          {frecuentes.length === 0 ? (
-            <Vacio texto="Sin preguntas todavía." />
-          ) : (
-            <ol className="space-y-3">
-              {frecuentes.slice(0, 10).map((grupo, i) => (
-                <li key={`${grupo.sesionId}-${i}`} className="flex gap-3 text-sm leading-6">
-                  <span className="w-5 shrink-0 text-right tabular-nums text-[#44608f]">{i + 1}.</span>
-                  <div className="min-w-0">
-                    <Link href={enlaceSesion(grupo.sesionId)} className="hover:text-[#0061ff] hover:underline">{grupo.texto}</Link>
-                    <p className="text-xs text-[#44608f]">
-                      {grupo.tema.nombre}
-                      {grupo.temas.length > 1 ? ` · abarca ${grupo.temas.map((tema) => tema.nombre).join(", ")}` : ""}
-                      {" "}· {grupo.alumnos} {grupo.alumnos === 1 ? "alumno" : "alumnos"}
-                      {grupo.veces > grupo.alumnos ? ` · ${grupo.veces} veces` : ""}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Seccion>
-
-        <Seccion
           id="vacios"
           titulo="Vacíos del material"
-          ayuda="Preguntas que el manual no cubre. Pueden pedir material nuevo o estar fuera del curso."
+          ayuda="Preguntas que el manual no cubre, por tema y fecha. Pueden pedir material nuevo o estar fuera del curso."
         >
           {vacios.length === 0 ? (
             <Vacio texto="Ninguna pregunta quedó sin respaldo." />
@@ -442,9 +356,7 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
             <ul className="space-y-3">
               {vacios.slice(0, 10).map((consulta, i) => (
                 <li key={`${consulta.sesionId}-${i}`} className="text-sm leading-6">
-                  <Link href={enlaceSesion(consulta.sesionId)} className="hover:text-[#0061ff] hover:underline">
-                    {consulta.texto.length > 200 ? `${consulta.texto.slice(0, 199)}…` : consulta.texto}
-                  </Link>
+                  {consulta.tema.nombre}
                   <p className="text-xs text-[#44608f]">{fechaHora.format(new Date(consulta.creado))}</p>
                 </li>
               ))}
@@ -521,7 +433,7 @@ export function CalidadYTendencia({ datos, serie }: { datos: Datos; serie: Datos
         <Seccion
           id="valoraciones"
           titulo="Valoración de las respuestas"
-          ayuda="Lo que marcan los alumnos con 👍 y 👎. Las respuestas con 👎 conviene leerlas: pueden ser confusas o incorrectas."
+          ayuda="Lo que marcan los alumnos con 👍 y 👎."
         >
           {valoraciones.utiles + valoraciones.noUtiles === 0 ? (
             <Vacio texto="Ningún alumno ha valorado respuestas todavía." />
@@ -540,18 +452,6 @@ export function CalidadYTendencia({ datos, serie }: { datos: Datos; serie: Datos
                   </li>
                 ))}
               </ul>
-              {valoraciones.malas.length > 0 && (
-                <div>
-                  <p className="text-sm font-semibold">Preguntas cuya respuesta no sirvió</p>
-                  <ul className="mt-2 space-y-2 text-sm leading-6">
-                    {valoraciones.malas.slice(0, 6).map((consulta, i) => (
-                      <li key={`${consulta.sesionId}-${i}`}>
-                        <Link href={enlaceSesion(consulta.sesionId)} className="hover:text-[#0061ff] hover:underline">{recorte(consulta.texto, 160)}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           )}
         </Seccion>
@@ -606,9 +506,6 @@ export function TablaAlumnos({ datos, directorio, enlaceAlumno }: {
                 <tr key={identidad.codigo || fila.sesionReciente} className="border-t border-[#eef3fc]">
                   <td className="py-2.5 pr-4">
                     <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
-                    {fila.sesionReciente ? (
-                      <Link href={enlaceSesion(fila.sesionReciente)} className="mt-0.5 inline-block text-xs font-semibold text-[#0061ff] hover:underline">Conversación</Link>
-                    ) : null}
                   </td>
                   <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
                   <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
