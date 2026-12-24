@@ -13,15 +13,20 @@ El modelo, la búsqueda y PLUMA son dobles.
 import json
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import calendario_curso  # noqa: E402
 import config  # noqa: E402
 import flujo  # noqa: E402
 import responder_pluma as RP  # noqa: E402
 import revision  # noqa: E402
 import temas_manual  # noqa: E402
+
+# Lo visto depende del calendario: la prueba no puede cambiar según el día en que se corre.
+calendario_curso.hoy = lambda: date(2027, 2, 13)
 
 CORPUS = {f"m:p{n}:{n:04d}": {"id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}", "text": f"texto de la página {n}"}
           for n in range(1, 170)}
@@ -154,7 +159,7 @@ class RevisionPorTema(unittest.TestCase):
         self.assertNotEqual(fines[2]["politica"], "pedir_tema")
         self.assertEqual(doble.detecciones, 1)              # se buscan los errores de verdad, una vez
         self.assertEqual(fines[2]["prueba"]["revision"]["elegidos"], ["todos"])
-        self.assertIn("revisas todos los errores", json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False))
+        self.assertIn("revisas todo lo que ya vieron en clase", json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False))
 
     def test_con_el_tema_una_sola_busqueda_y_pluma_guia_el_error(self):
         doble = Doble([ficha(), ficha("intento", ["acentuacion"], sigue=True, dice="las tildes")])
@@ -218,7 +223,7 @@ class RevisionPorTema(unittest.TestCase):
         self.assertEqual(fin["politica"], "pedir_tema")
 
     def test_no_habla_de_un_tema_sin_errores_si_otro_si_tiene(self):
-        estado = {"por_tema": True, "elegidos": ["coma", "punto-y-coma"], "errores": [
+        estado = {"por_tema": True, "elegidos": ["coma", "punto-y-coma"], "detectados": ["coma", "punto-y-coma"], "errores": [
             {"tema": "coma", "tipo": "puntuacion", "fragmento": "estudiantes, deben", "correccion": "estudiantes deben",
              "estado": "pendiente", "caso": "coma entre sujeto y verbo", "regla": "x", "clase": "puntuacion"}]}
         nota = revision.nota_revision(estado, ["Los estudiantes, deben estudiar."], "pista", texto_explicito="Los estudiantes, deben estudiar.")

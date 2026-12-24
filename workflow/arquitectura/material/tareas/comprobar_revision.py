@@ -4,14 +4,19 @@
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import config as _config_flujo  # noqa: E402
 _config_flujo.FLUJO = "main"  # Prueba el camino de main; el flujo nuevo está en comprobar_flujo_nuevo.py.
 
+import calendario_curso
 import responder_pluma as rp
 import revision as r
+
+# Lo visto depende del calendario: la prueba no puede cambiar según el día en que se corre.
+calendario_curso.hoy = lambda: date(2027, 2, 13)
 
 EVAL = Path(__file__).resolve().parent.parent / "extraido" / "eval"
 PARRAFO = (EVAL / "parrafo-real-01.txt").read_text(encoding="utf-8").strip()
@@ -31,6 +36,8 @@ ALUCINACIONES = [
     {"tipo": "tilde", "fragmento": "La experimentación en", "correccion": "La experimentación en", "regla": "?"},
     {"tipo": "ortografia", "fragmento": "cachorro", "correccion": "cachorros", "regla": "?"},
 ]
+# Con un tipo fuera del esquema la respuesta entera es inválida: eso es «no se pudo revisar», no «sin errores».
+VALIDAS = [e for e in ALUCINACIONES if e["tipo"] != "ortografia"]
 MENSAJES = [
     "¿Puedes corregir mi párrafo?",
     PARRAFO,
@@ -69,7 +76,7 @@ def prueba_revision_en_el_hilo() -> None:
     estado = None
     for n in range(2, len(MENSAJES) + 1):
         usuarios = MENSAJES[:n]
-        estado = r.revisar_hilo(usuarios, estado, falso(ALUCINACIONES))
+        estado = r.revisar_hilo(usuarios, estado, falso(VALIDAS))
     assert estado and estado["errores"] == []
     nota = r.nota_revision(estado, MENSAJES, "pista")
     assert "No encontré errores de tildes en tu texto" in nota and "Error actual" not in nota, nota
@@ -112,7 +119,7 @@ def prueba_integracion_fluir() -> None:
 
         rp.pedir_flujo = flujo
         rp.hablar = lambda *a, **k: texto
-        rp.generar = lambda *a, **k: json.dumps({"errores": ALUCINACIONES})
+        rp.generar = lambda *a, **k: json.dumps({"errores": VALIDAS})
         prueba = {"tema": "x", "preguntas": [], "anteriores": [{"tema": "viejo"}]}
         mensajes = []
         for m in MENSAJES:

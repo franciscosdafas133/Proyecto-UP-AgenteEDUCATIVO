@@ -20,9 +20,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 import acentuacion
+import calendario_curso
 import comprension
 import error_proveedor
 import esquemas
@@ -40,6 +42,9 @@ MIN_TEXTO_CORTO = 40
 # Signos repetidos que una corrección de puntuación no puede introducir («..», «,,», «,.»).
 SIGNOS_DOBLES = re.compile(r"(?<!\.)\.\.(?!\.)|,,|;;|::|[,;:]\s*[.,;:]|\.\s*[,;:]")
 
+# El tipo de error por el que pregunta al adjuntar un archivo: ese se corrige aunque no lo hayan visto en clase.
+PIDE_TIPO = {"tilde": re.compile(r"tilde|acentu|acento", re.I), "puntuacion": re.compile(r"\bcomas?\b|puntuaci", re.I),
+             "concordancia": re.compile(r"concordan|concuerd", re.I)}
 PIDE_REVISION = re.compile(
     r"\b(revis\w*|corrig\w*|corrij\w*|correg\w*|errores?|faltas?|mi\s+(p[aá]rrafo|texto|ensayo|redacci[oó]n))\b",
     re.I,
@@ -60,7 +65,7 @@ Responde solo JSON: {"errores":[{"tipo":"tilde","fragmento":"...","correccion":"
 
 # TASK-64: el modelo busca todos los errores con lo que sabe y pone cada uno en un tema del manual (lista cerrada).
 # Un error que no es de ningún tema del manual no entra: lo que se le dice al alumno queda dentro del curso.
-MAX_ERRORES_TEMA = 20
+MAX_ERRORES_TEMA = 30  # los mismos que admite el esquema: uno no visto no puede dejar fuera a uno visto
 
 
 # Marca del prompt por tema (la usan los dobles de prueba para reconocer la llamada).
@@ -120,7 +125,8 @@ def lexico():
 
 # ---------- Detección ----------
 
-def detectar(texto: str, generar_json, solo_tildes: bool = False, por_tema: bool = False, temas=None) -> list[dict]:
+def detectar(texto: str, generar_json, solo_tildes: bool = False, por_tema: bool = False, temas=None) -> list[dict] | None:
+    """Los errores que propone el modelo. None si no se pudo revisar: no es lo mismo que no hallar errores."""
     if por_tema:
         lista = temas_a_detectar(temas) if temas else temas_manual.temas_detectables()
         sistema, forma = sistema_por_tema(lista), esquemas.detectar_tema(lista)
@@ -130,10 +136,40 @@ def detectar(texto: str, generar_json, solo_tildes: bool = False, por_tema: bool
     try:
         crudo = esquemas.llamar(generar_json, sistema, usuario, "detectar", forma)
     except (json.JSONDecodeError, error_proveedor.ErrorProveedor, SystemExit, TypeError, ValueError, KeyError):
-        return []
-    # Fuera del esquema: no se marca ningún error (lo mismo que si el modelo fallara).
+        return None
+    # Fuera del esquema: lo mismo que si el modelo fallara.
     data = esquemas.leer(crudo, forma, "revision.detectar", cercas=True)
-    return list(data["errores"]) if data else []
+    return list(data["errores"]) if data else None
+
+
+def confirmar_diacriticas(texto: str, errores: list[dict], generar_json) -> list[dict]:
+    """El código no puede comprobar una tilde diacrítica («más/mas»): queda solo si otra revisión propone lo mismo.
+
+    La segunda usa el pedido de solo tildes: con el mismo pedido, el modelo repetiría la misma equivocación.
+    """
+    if not any(e["clase"] == "diacrítica" for e in errores):
+        return errores
+    otra = {(e["fragmento"].casefold(), e["correccion"].casefold())
+            for e in verificar(texto, detectar(texto, generar_json, solo_tildes=True))}
+    return [e for e in errores
+            if e["clase"] != "diacrítica" or (e["fragmento"].casefold(), e["correccion"].casefold()) in otra]
+
+
+def _revisar(texto: str, generar_json, temas=None) -> list[dict] | None:
+    """Detecta, verifica y confirma. None si el detector falló."""
+    por_tema = temas is not None
+    propuestos = detectar(texto, generar_json, por_tema=por_tema, temas=temas)
+    if propuestos is None:
+        return None
+    return confirmar_diacriticas(texto, verificar(texto, propuestos, por_tema=por_tema, temas=temas), generar_json)
+
+
+def _revisar_o_fallar(texto: str, generar_json) -> list[dict]:
+    """Sin temas: si el detector falla, el turno sale con el aviso de revisión caída y no se guarda como revisado."""
+    errores = _revisar(texto, generar_json)
+    if errores is None:
+        raise error_proveedor.ErrorProveedor("revision: el detector no respondió")
+    return errores
 
 
 # ---------- Verificación ----------
@@ -165,6 +201,11 @@ def _palabra_entera(palabra: str, texto: str) -> bool:
 
 def _signos(texto: str) -> str:
     return re.sub(r"[\w\s]+", "", texto)
+
+
+def _punto_seguido(original: str, correccion: str) -> bool:
+    """La corrección separa dos oraciones con un punto. El manual lo enseña en «Párrafo y oración», no en la coma."""
+    return len(re.findall(r"\.\s+\w", correccion)) > len(re.findall(r"\.\s+\w", original))
 
 
 def solo_puntuacion(original: str, correccion: str) -> bool:
@@ -213,7 +254,7 @@ def dato_tilde(clase: str, correccion: str, regla_revisor: str = "") -> str:
     }.get(clase, "")
 
 
-def verificar(texto: str, propuestos: list[dict], lex=None, por_tema: bool = False, temas=None) -> list[dict]:
+def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: bool = False, temas=None) -> list[dict]:
     """Se queda solo con lo que el código puede comprobar. Cada uno lleva el motivo si se descarta.
 
     por_tema (TASK-64): también entran los errores de otros temas del manual («otro»): su fragmento tiene que
@@ -224,7 +265,7 @@ def verificar(texto: str, propuestos: list[dict], lex=None, por_tema: bool = Fal
     vistos: set[tuple[str, str]] = set()
     detectables = set(temas_a_detectar(temas) if temas else temas_manual.temas_detectables()) if por_tema else set()
     tope = MAX_ERRORES_TEMA if por_tema else MAX_ERRORES
-    for crudo in propuestos:
+    for crudo in propuestos or []:
         tipo = _tipo(crudo.get("tipo"))
         fragmento = _literal(str(crudo.get("fragmento") or "").strip(), texto)
         correccion = str(crudo.get("correccion") or "").strip()
@@ -268,6 +309,8 @@ def verificar(texto: str, propuestos: list[dict], lex=None, por_tema: bool = Fal
         if por_tema:
             # Una tilde es siempre de Acentuación, diga lo que diga el modelo.
             error["tema"] = "acentuacion" if tipo == "tilde" else crudo["tema"]
+            if tipo == "puntuacion" and _punto_seguido(fragmento, correccion):
+                error["tema"] = "estructura"
             # T69: el código reemplaza solo lo que comprueba (la clase de una tilde por regla). La diacrítica no se
             # comprueba por regla: su caso y su regla quedan como los dijo el revisor (p. ej. «más, adverbio de cantidad»).
             comprobada = tipo == "tilde" and clase != "diacrítica"
@@ -346,18 +389,88 @@ def actualizar(estado: dict | None, usuarios: list[str]) -> dict | None:
     return estado
 
 
-def visibles(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
-    """Los errores que se trabajan con el alumno.
+# ---------- Solo lo visto en clase ----------
+# El calendario parte algunos temas en subtemas y el detector solo da el tema. Estas marcas, en la clase, el caso o la
+# regla del error, dicen a qué subtema toca. Sin marca hace falta el tema entero: ante la duda, no se menciona.
+MARCAS_SUBTEMA = {
+    ("acentuacion", "reglas generales, diptongos, hiatos y triptongos"): r"\b(aguda|llana|grave|esdrújula|hiato)",
+    ("acentuacion", "tilde diacrítica y palabras compuestas"): r"diacrític|compuesta",
+    ("adjetivo", "clases"): r"concord|concuerd|género|apócop|gentilicio|numeral|calificativ",
+    ("adjetivo", "grados"): r"\bgrados?\b|comparativ|superlativ",
+    ("nexos", "conjunciones"): r"conjunci",
+    ("nexos", "preposiciones"): r"preposici|que[ií]smo",
+    ("predicativos", "predicativo subjetivo"): r"subjetivo",
+    ("predicativos", "predicativo objetivo"): r"objetivo",
+}
 
-    Revisión de siempre: tildes, puntuación y concordancia verificadas, sin importar lo que diga haber visto.
-    Revisión por tema (TASK-64): solo los de los temas que eligió el alumno y que el manual respalda.
+
+def fecha_de(estado: dict) -> date:
+    """La fecha del turno, que ponen flujo.py y responder_pluma.py en cada mensaje."""
+    return date.fromisoformat(estado["fecha"]) if estado.get("fecha") else calendario_curso.hoy()
+
+
+def _subtemas(id_tema: str, texto: str = "") -> set[tuple[str, str]]:
+    pares = {(c["tema"], c["subtema"]) for c in calendario_curso.CALENDARIO["contenidos"] if c["tema"] == id_tema}
+    return {p for p in pares if p in MARCAS_SUBTEMA and re.search(MARCAS_SUBTEMA[p], texto, re.I)} or pares
+
+
+def visto(error: dict, fecha: date) -> bool:
+    """¿El error es de algo que ese día ya se corrige? Lo que no está en el calendario (correo) nunca lo es."""
+    id_tema = error.get("tema")
+    if not id_tema:
+        # Revisión de un adjunto: solo hay tipo. La concordancia no tiene capítulo propio; espera al sujeto.
+        id_tema = {"tilde": "acentuacion", "puntuacion": "coma", "concordancia": "sujeto"}.get(error.get("tipo"), "")
+        if id_tema == "coma" and _punto_seguido(error.get("fragmento", ""), error.get("correccion", "")):
+            id_tema = "estructura"
+    texto = " ".join(str(error.get(k) or "") for k in ("clase", "caso", "regla"))
+    if error.get("tipo") == "tilde" and str(error.get("correccion") or "").casefold().endswith("mente"):
+        texto += " compuesta"
+    pares = _subtemas(id_tema, texto)
+    return bool(pares) and pares <= calendario_curso.corregibles(fecha)
+
+
+def nombres_vistos(fecha: date) -> list[str]:
+    """Lo que ese día se corrige, en el orden del curso. De un tema a medias, solo el subtema que se distingue."""
+    ya = calendario_curso.corregibles(fecha)
+    nombres = []
+    for c in calendario_curso.CALENDARIO["contenidos"]:
+        if _subtemas(c["tema"]) <= ya:
+            nombres.append(temas_manual.tema(c["tema"])["tema"].lower())
+        elif (c["tema"], c["subtema"]) in ya and (c["tema"], c["subtema"]) in MARCAS_SUBTEMA:
+            nombres.append(f"{temas_manual.tema(c['tema'])['tema'].lower()} ({c['subtema']})")
+    return list(dict.fromkeys(nombres))
+
+
+def pide_estructura(estado: dict) -> bool:
+    """El alumno eligió la estructura del párrafo, o pidió todo y ya la vieron."""
+    elegidos = estado.get("elegidos") or []
+    return "estructura" in elegidos or ("todos" in elegidos and visto({"tema": "estructura"}, fecha_de(estado)))
+
+
+def sin_buscar(estado: dict) -> list[str]:
+    """Los temas elegidos que no se pudieron revisar (el detector falló): se intentan en el siguiente mensaje."""
+    return [t for t in temas_a_detectar(estado.get("elegidos")) if t not in (estado.get("detectados") or [])]
+
+
+def visibles(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
+    """Los errores que se trabajan con el alumno. La lista guardada los tiene todos: lo no visto se quita aquí.
+
+    Revisión de siempre (adjuntos): los de lo visto en clase y los del tipo por el que preguntó («pedidos»); sin la
+    fecha del turno (fuera del chat) no se filtra.
+    Revisión por tema (TASK-64): los de los temas que nombró el alumno; con «todos», los de lo visto en clase.
+    Y solo los que el manual respalda.
     """
     del usuarios
+    fecha = fecha_de(estado)
     errores = [e for e in estado.get("errores") or [] if isinstance(e, dict)]
     if not estado.get("por_tema"):
-        return [e for e in errores if e.get("tipo") in NOMBRE_TIPO]
-    elegidos = estado.get("elegidos") or []
-    return [e for e in errores if ("todos" in elegidos or e.get("tema") in elegidos) and e.get("respaldo") != "no"]
+        return [e for e in errores if e.get("tipo") in NOMBRE_TIPO
+                and ("fecha" not in estado or e["tipo"] in (estado.get("pedidos") or []) or visto(e, fecha))]
+    elegidos = set(estado.get("elegidos") or [])
+    if "coma" in elegidos:
+        elegidos.add("estructura")  # quien pide la puntuación también espera el punto y seguido
+    return [e for e in errores if e.get("respaldo") != "no"
+            and (e.get("tema") in elegidos or ("todos" in elegidos and visto(e, fecha)))]
 
 
 def nombre_error(error: dict) -> str:
@@ -389,6 +502,13 @@ def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
     return 0, ""
 
 
+def nota_vistos(estado: dict) -> str:
+    """Para PLUMA: con qué temas se revisó, para que no dé por limpio lo que no se miró."""
+    ya = "; ".join(nombres_vistos(fecha_de(estado))) or "ninguno todavía"
+    return (f"- Se corrige solo lo que ya vieron en clase ({ya}) y lo que él pidió. Si no hay errores de eso, dile qué temas "
+            "revisaste; no digas que el texto está libre de errores ni menciones errores de otros temas.")
+
+
 def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explicito: str | None = None) -> str:
     """Lo que el modelo recibe para redactar. Las cantidades salen solo de aquí."""
     texto = texto_explicito if texto_explicito is not None else (texto_en_revision(usuarios) or "")
@@ -401,7 +521,7 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
         del_tipo = [e for e in todos if e["tipo"] == tipo]
         pendientes = [e for e in del_tipo if e["estado"] == "pendiente"]
         if not del_tipo:
-            if tipo == "tilde":
+            if tipo == "tilde" and ("fecha" not in estado or "tilde" in (estado.get("pedidos") or []) or visto({"tema": "acentuacion"}, fecha_de(estado))):
                 lineas.append("- Tildes: no hay errores de tildes verificados. Dile: «No encontré errores de tildes en tu texto».")
             continue
         lineas.append(
@@ -432,6 +552,8 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
                 "Si citas la oración, no resaltes (ni en negrita) la palabra del error: eso le da la respuesta."
             )
     lineas.append("- No anuncies cantidades ni errores que no estén en esta lista.")
+    if "fecha" in estado:
+        lineas.append(nota_vistos(estado))
     lineas.append(revision_manual.nota_criterios(texto, usuarios))
     return "\n".join(lineas)
 
@@ -445,7 +567,11 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
     # «No encontré errores de X» solo si en lo que pidió no queda ningún error (si pidió «la puntuación» y hay
     # errores de coma, no se le habla del punto y coma).
     hay_errores = bool(todos)
-    for id_tema in [t for t in elegidos if t != "todos"] or sorted({e["tema"] for e in todos}):
+    fallidos = sin_buscar(estado)
+    if fallidos:
+        lineas.append("- No se pudo revisar ahora: " + "; ".join(nombre_error({"tema": t}) for t in fallidos)
+                      + ". No digas que no hay errores de eso; se intenta en el siguiente mensaje.")
+    for id_tema in [t for t in elegidos if t not in ("todos", *fallidos)] or sorted({e["tema"] for e in todos}):
         info = temas_manual.tema(id_tema)
         nombre = info["tema"] if info else id_tema
         if id_tema in temas_manual.SIN_FRAGMENTO:
@@ -496,14 +622,17 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
                 "que él la encuentre. Si citas la oración, no resaltes (ni en negrita) el fragmento del error."
             )
     lineas.append("- No anuncies cantidades ni errores que no estén en esta lista.")
-    if "estructura" in elegidos:
+    if "todos" in elegidos:
+        lineas.append(nota_vistos(estado))
+    # Pidió todo: la estructura va al final, cuando ya no quedan errores de fragmento (uno a la vez).
+    if "estructura" in elegidos or (actual is None and pide_estructura(estado)):
         lineas.append(revision_manual.nota_criterios(texto, usuarios))
     return "\n".join(lineas)
 
 
 def revisar_texto(texto: str, generar_json) -> dict:
     """Revisa un texto explícito (p. ej. extraído de un archivo adjunto) sin exigir palabras clave dentro del texto."""
-    return {"huella": huella(texto), "errores": verificar(texto, detectar(texto, generar_json))}
+    return {"huella": huella(texto), "errores": _revisar_o_fallar(texto, generar_json)}
 
 
 def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tema: bool = False,
@@ -520,12 +649,13 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     if not por_tema:
         if mismo:
             return actualizar(previo, usuarios)
-        return {"huella": huella(texto), "errores": verificar(texto, detectar(texto, generar_json))}
-    estado = actualizar(previo, usuarios) if mismo and previo.get("por_tema") else {
+        return {"huella": huella(texto), "errores": _revisar_o_fallar(texto, generar_json)}
+    # Lo que el alumno corrigió ya lo marcó flujo.aplicar_correcciones, que también se lo reconoce.
+    estado = json.loads(json.dumps(previo)) if mismo and previo.get("por_tema") else {
         "huella": huella(texto), "errores": [], "por_tema": True, "elegidos": [], "detectados": []}
     faltan = [t for t in temas_a_detectar(temas) if t not in estado.get("detectados", [])]
-    if faltan:
-        nuevos = verificar(texto, detectar(texto, generar_json, por_tema=True, temas=faltan), por_tema=True, temas=faltan)
+    nuevos = _revisar(texto, generar_json, temas=faltan) if faltan else None
+    if nuevos is not None:  # si falló, los temas quedan sin buscar y se intentan en el siguiente mensaje
         vistos = {(e.get("tema"), e["fragmento"].casefold()) for e in estado["errores"]}
         estado["errores"] += [e for e in nuevos if (e["tema"], e["fragmento"].casefold()) not in vistos][:MAX_ERRORES_TEMA]
         estado["detectados"] = [*estado.get("detectados", []), *faltan]

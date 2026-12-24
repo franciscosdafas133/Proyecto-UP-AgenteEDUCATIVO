@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timezone
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -36,3 +38,24 @@ def proxima_evaluacion(fecha: date) -> dict | None:
     proxima = min(quedan, key=lambda e: e["fecha"])
     dia = date.fromisoformat(proxima["fecha"])
     return {"id": proxima["id"], "fecha": dia, "entra": vistos(dia)}
+
+
+def corregibles(fecha: date) -> set[tuple[str, str]]:
+    """Lo que el tutor corrige ese día: lo visto y, la víspera de una evaluación, también lo que entra en ella."""
+    manana = fecha + timedelta(days=1)
+    proxima = proxima_evaluacion(manana)
+    return vistos(fecha) | (proxima["entra"] if proxima and proxima["fecha"] == manana else set())
+
+
+def fecha_del_turno(data: dict) -> date:
+    """Hoy en Lima. Solo una cuenta de prueba usa PLUMA_FECHA_PRUEBA (AAAA-MM-DD), que fija el servidor.
+
+    «cuenta_prueba» la pone la página desde la base, nunca desde lo que manda el navegador. Si no llega, es hoy.
+    """
+    fijada = os.environ.get("PLUMA_FECHA_PRUEBA", "").strip()
+    if fijada and data.get("cuenta_prueba") is True:
+        try:
+            return date.fromisoformat(fijada)
+        except ValueError:
+            sys.stderr.write("calendario: PLUMA_FECHA_PRUEBA no es una fecha AAAA-MM-DD\n")
+    return hoy()

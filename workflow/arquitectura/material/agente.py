@@ -22,7 +22,9 @@ import json
 import re
 import sys
 import time
+from collections import Counter
 
+import calendario_curso
 import config
 import entender
 import error_proveedor
@@ -33,6 +35,7 @@ import quiz
 import responder_pluma as RP
 import revision
 import saneo
+import temas_manual
 
 MAX_RONDAS = 5           # llamadas al modelo en un turno (herramientas incluidas)
 MAX_BUSQUEDAS = 3
@@ -75,6 +78,7 @@ El sistema cuenta intentos y ayudas y te dice en cada turno qué toca. Para que 
 - La felicitación dice por qué está bien y ofrece seguir (otro ejercicio del tema, uno más difícil u otro tema). No cita página.
 - No repitas una pregunta que ya hiciste en el ejercicio, ni con otras palabras.
 Antes de decir qué está mal en un caso, usa la lista de errores comprobados que te da el sistema (o comprobar_caso): guía solo sobre esos errores, con su regla y su página. Si la lista dice que no hay errores, no inventes uno. Nunca anuncies un error, un tema o una cantidad de errores que no estén en la lista.
+Solo se corrige lo que ya vieron en clase; el sistema te dice qué. Si pregunta por un tema que todavía no ven, explícaselo como cualquier otro.
 Una pista nunca trae la palabra u oración corregida, las tildes o comas que faltan, la respuesta, la regla aplicada a su caso ni el dato que decide la respuesta. Si citas su oración, cítala tal cual, con el error.
 
 # 5. Mientras hay un ejercicio sin resolver
@@ -153,13 +157,20 @@ def herramientas() -> list[dict]:
                    "A qué ejercicio se refiere: el abierto, uno anterior que dejó pendiente al abrir otro, o ninguno.")},
                "juicio": {"type": "STRING", "enum": list(JUICIOS), "description": (
                    "Si responde o explica: tu juicio de su respuesta. Si no, no_aplica.")},
+               "temas": {"type": "ARRAY", "description": (
+                   "Los temas del curso que el estudiante NOMBRA en este mensaje («las comas», «el dequeísmo», «¿lleva "
+                   "tilde…?»), cada uno con las palabras exactas con que lo nombró. No adivines el tema por el error que "
+                   "veas: «corrige esta oración» no nombra ninguno → []."),
+                   "items": {"type": "OBJECT", "properties": {
+                       "tema": {"type": "STRING", "enum": temas_manual.temas_revisables()},
+                       "palabras": {"type": "STRING"}}, "required": ["tema", "palabras"]}},
                "tildes": {"type": "ARRAY", "description": (
                    "Si responde o explica: las palabras de SU mensaje a las que les falta o les sobra una tilde, "
                    "copiadas como las escribió, con su forma correcta. Revisa todas, aunque la respuesta sea correcta "
                    "y aunque el ejercicio no sea de tildes. Si no hay, [] ."),
                    "items": {"type": "OBJECT", "properties": {"palabra": {"type": "STRING"}, "correcta": {"type": "STRING"}},
                              "required": ["palabra", "correcta"]}}},
-              ["lectura", "accion", "ejercicio", "juicio", "tildes"]),
+              ["lectura", "accion", "ejercicio", "juicio", "temas", "tildes"]),
         _decl("comprobar_caso", ("Comprueba con el sistema qué errores tiene de verdad un caso concreto (una oración o "
                                  "palabras dadas para corregir o revisar), cada uno con su regla y su página del manual. "
                                  "Úsala antes de decir qué está mal en un caso."),
@@ -270,15 +281,22 @@ def errores_del_caso(caso: str) -> list[dict] | None:
         # Dos detecciones en paralelo y su unión: el detector a veces no ve un error que sí está (prueba real: el
         # gerundio de C1 salió en una corrida y no en otra). Lo inventado igual lo filtran verificar y el respaldo.
         futuros = [RP._detector.submit(revision.detectar, caso, RP.generar_revision, por_tema=True) for _ in range(DETECCIONES)]
+        listas = [lista for lista in (f.result(timeout=RP.PLAZO_REVISION_S) for f in futuros) if lista is not None]
+        if not listas:
+            return None
         propuestos, vistos = [], set()
-        for futuro in futuros:
-            for error in futuro.result(timeout=RP.PLAZO_REVISION_S):
+        for lista in listas:
+            for error in lista:
                 clave = (str(error.get("fragmento") or "").casefold(), str(error.get("tema") or ""))
                 if clave not in vistos:
                     vistos.add(clave)
                     propuestos.append(error)
+        # Una diacrítica («más/mas») no se comprueba por regla: queda solo si las dos detecciones la proponen.
+        veces = Counter(clave for lista in listas for clave in
+                        {(e["fragmento"], e["correccion"]) for e in revision.verificar(caso, lista, por_tema=True)})
         errores = _sin_repetidos([dict(e, estado="pendiente") for e in revision.verificar(caso, propuestos, por_tema=True)
-                                  if not _solo_cierre(e, caso)])
+                                  if not _solo_cierre(e, caso)
+                                  and (not e.get("no_comprobado") or veces[(e["fragmento"], e["correccion"])] == DETECCIONES)])
     except (Exception, SystemExit) as exc:  # noqa: BLE001 — sin lista, vale la guardia de siempre
         sys.stderr.write(f"agente: errores del caso sin detectar ({type(exc).__name__})\n")
         return None
@@ -296,6 +314,46 @@ def errores_del_caso(caso: str) -> list[dict] | None:
                 if teoria:
                     error["pagina"] = pagina_de_la_regla(error, desde, hasta) or teoria[0]["page"]
     return [{k: e[k] for k in CLAVES_ERROR if e.get(k) is not None} for e in errores if e.get("respaldo") == "si"]
+
+
+# Solo lo visto en clase: el ejercicio guarda todos sus errores y se muestran los de lo visto y los del tema que el
+# alumno eligió (el reto) o nombró.
+OCULTO = ("Se revisó el caso con lo que ya vieron en clase ({ya}) y no hay nada que corregir de eso, pero el caso tiene algo "
+          "de un tema que todavía no ven. No lo menciones, no lo insinúes, no digas que hay algo más ni que el caso está bien "
+          "escrito. Si pidió corregirlo o revisarlo, dile qué temas revisaste y que ahí no encontraste errores, y pregúntale "
+          "si quiere mirarlo por un tema en particular. Si pidió otra cosa, ayúdale con eso.")
+CLAVE_OCULTA = "Errores comprobados del caso de lo visto en clase: ninguno. No se puede decir ni insinuar que el caso tiene un error."
+
+
+def temas_nombrados(args: dict, mensaje: str) -> list[str]:
+    """Los temas que nombró el alumno: sus palabras tienen que estar en el mensaje, fuera del caso que copió."""
+    propio = " ".join(CASO_CITADO.sub(" ", mensaje or "").split()).casefold()
+    salida = []
+    for t in args.get("temas") or []:
+        dice = " ".join(str(t.get("palabras") or "").split()).casefold() if isinstance(t, dict) else ""
+        if dice and dice in propio and temas_manual.tema(t.get("tema")):
+            salida.append(t["tema"])
+    return salida
+
+
+def errores_vistos(ejercicio: dict | None) -> list[dict] | None:
+    """Los errores del ejercicio que se le pueden señalar. None si no se pudo comprobar."""
+    errores = (ejercicio or {}).get("errores")
+    if errores is None:
+        return None
+    pedidos = {*(ejercicio.get("temas") or []), (ejercicio.get("reto") or {}).get("tema")}
+    return [e for e in errores if e.get("tema") in pedidos or revision.visto(e, revision.fecha_de(ejercicio))]
+
+
+def todo_oculto(ejercicio: dict | None) -> bool:
+    return bool((ejercicio or {}).get("errores")) and not errores_vistos(ejercicio)
+
+
+def nota_del_caso(ejercicio: dict, solucion: bool = False) -> str:
+    if todo_oculto(ejercicio):
+        ya = "; ".join(revision.nombres_vistos(revision.fecha_de(ejercicio))) or "ningún tema todavía"
+        return OCULTO.format(ya=ya)
+    return texto_de_errores(errores_vistos(ejercicio), solucion)
 
 
 def _solo_cierre(error: dict, caso: str) -> bool:
@@ -414,7 +472,7 @@ def clave_del_ejercicio(ejercicio: dict) -> str:
     if clave:
         return clave
     # Sin errores comprobados no hay lista contra la cual frenar «errores inventados».
-    return texto_de_errores(ejercicio.get("errores"), solucion=True) if ejercicio.get("errores") else ""
+    return texto_de_errores(errores_vistos(ejercicio), solucion=True) if errores_vistos(ejercicio) else ""
 
 
 def _donde(messages: list[dict], abre: str) -> str:
@@ -554,7 +612,15 @@ def tildes_propuestas(mensaje: str) -> list[dict]:
     if not mensaje or len(mensaje) > 600:
         return []
     errores = revision.detectar(mensaje, RP.generar_revision, solo_tildes=True)
-    return [{"palabra": str(e.get("fragmento") or ""), "correcta": str(e.get("correccion") or "")} for e in errores]
+    return [{"palabra": str(e.get("fragmento") or ""), "correcta": str(e.get("correccion") or "")} for e in errores or []]
+
+
+def tildes_vistas(tildes: list[dict], ejercicio: dict | None) -> list[dict]:
+    """Las tildes de su respuesta que ya vieron en clase; todas, si el ejercicio es de tildes."""
+    ejercicio = ejercicio or {}
+    de_tildes = "acentuacion" in {*(ejercicio.get("temas") or []), (ejercicio.get("reto") or {}).get("tema"),
+                                  *(e.get("tema") for e in errores_vistos(ejercicio) or [])}
+    return [t for t in tildes if de_tildes or revision.visto(t, revision.fecha_de(ejercicio))]
 
 
 _CLASIFICA = re.compile(r"«?([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})»?,?\s+(no\s+)?(?:es|sea|era)\s+(?:una\s+)?(?:palabra\s+)?"
@@ -708,6 +774,9 @@ def _texto_pendiente(data: dict) -> bool:
     previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
     if flujo.es_por_tema(previo) and not previo.get("elegidos"):
         return True                      # le preguntó de qué tema revisar y espera la respuesta
+    if flujo.es_por_tema(previo) and revision.sin_buscar(previo):
+        return True                      # el detector falló: se intenta otra vez con este mensaje
+    # Con la fecha del último turno: si hoy ya vieron otro tema, un texto terminado no se reabre solo.
     return any(e.get("estado") == "pendiente" for e in flujo.errores_del_texto(previo))
 
 
@@ -823,6 +892,9 @@ def fluir(data: dict):
         yield from _delegar(data, estado)
         return
 
+    fecha = calendario_curso.fecha_del_turno(data).isoformat()
+    for ejercicio in filter(None, [estado["ejercicio"], *estado["pendientes"]]):
+        ejercicio["fecha"] = fecha       # lo visto se decide con la fecha de este mensaje
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
     contenidos = RP.contenidos_api(messages, [], "")
@@ -845,7 +917,7 @@ def fluir(data: dict):
     futuro_juez = RP._revisor.submit(juzgar, messages, abierto) if abierto else None
     # Las tildes de su respuesta (T68/T69): el detector de tildes de siempre corre en paralelo sobre su mensaje.
     futuro_tildes = RP._revisor.submit(tildes_propuestas, RP.ultimo_usuario(messages)) if abierto else None
-    tildes = []
+    tildes, nombrados = [], []
 
     def veredicto_listo(ejercicio: dict) -> dict | None:
         if futuro_juez is not None and ejercicio is abierto:
@@ -925,7 +997,10 @@ def fluir(data: dict):
                 responde = registrado.get("accion") in ("responde_ejercicio", "explica_con_sus_palabras")
                 if ejercicio and responde:
                     veredicto = veredicto_listo(ejercicio)
+                nombrados = temas_nombrados(args, RP.ultimo_usuario(messages))
                 politica, salida = paso_del_metodo(registrado, estado, veredicto, messages)
+                if estado["ejercicio"]:
+                    estado["ejercicio"].update(fecha=fecha, temas=sorted({*(estado["ejercicio"].get("temas") or []), *nombrados}))
                 if responde:
                     # T68/T69: la IA propone las tildes de su respuesta; quedan solo las que el código comprueba por
                     # regla (sin diacríticas). La IA decide cómo decirlo; la nota trae la regla y la página.
@@ -935,7 +1010,8 @@ def fluir(data: dict):
                         propuestas += futuro_tildes.result(timeout=RP.PLAZO_NOTA_S) if futuro_tildes else []
                     except Exception:  # noqa: BLE001 — sin detector, quedan las de la IA
                         pass
-                    tildes = _sin_repetidos(revision.tildes_de_respuesta(RP.ultimo_usuario(messages), propuestas))
+                    tildes = tildes_vistas(_sin_repetidos(revision.tildes_de_respuesta(RP.ultimo_usuario(messages), propuestas)),
+                                           ejercicio or {"fecha": fecha})
                     if tildes:
                         salida += "\n\n" + nota_de_tildes(tildes)
                     sys.stderr.write(f"agente: tildes propuestas {len(args.get('tildes') or [])} comprobadas {len(tildes)}\n")
@@ -943,10 +1019,14 @@ def fluir(data: dict):
                 if ejercicio and registrado.get("accion") == "abre_ejercicio" and "errores" not in ejercicio:
                     # Red de seguridad: un ejercicio nuevo siempre tiene sus errores comprobados.
                     ejercicio["errores"] = errores_listos()
-                if ejercicio and ejercicio.get("errores") is not None and politica != "felicitar":
-                    salida += "\n\n" + texto_de_errores(ejercicio["errores"], solucion=politica in ("explicar_solucion", "revisar_material")
+                if todo_oculto(ejercicio) and politica in ("pista", "explicar_solucion", "revisar_material"):
+                    # No hay nada que guiar todavía: el conteo de ayudas empieza si pide ese tema.
+                    ejercicio.update(pasos=0, fallidos=0, explico=False)
+                    politica, salida = "pista", nota_del_caso(ejercicio)
+                elif ejercicio and ejercicio.get("errores") is not None and politica != "felicitar":
+                    salida += "\n\n" + nota_del_caso(ejercicio, solucion=politica in ("explicar_solucion", "revisar_material")
                                                         or bool(ejercicio.get("explico")))
-                if registrado.get("accion") == "abre_ejercicio" and busquedas < MAX_BUSQUEDAS:
+                if registrado.get("accion") == "abre_ejercicio" and busquedas < MAX_BUSQUEDAS and not todo_oculto(ejercicio):
                     # El caso tal como lo escribió: si el manual tiene ese ejercicio, la búsqueda trae su teoría
                     # (emparejar). La IA puede equivocarse de regla; el caso no (prueba real del caso B2).
                     busquedas += 1
@@ -973,7 +1053,7 @@ def fluir(data: dict):
                     errores = errores_listos() if not args.get("caso") else errores_del_caso(caso)
                     if ejercicio:
                         ejercicio["errores"] = errores
-                salida = texto_de_errores(errores) or "No se pudo comprobar el caso: no afirmes un error concreto que no veas en el manual."
+                salida = nota_del_caso(ejercicio or {"errores": errores, "temas": nombrados, "fecha": fecha}) or "No se pudo comprobar el caso: no afirmes un error concreto que no veas en el manual."
             elif nombre == "consultar_rae":
                 rae = RP.consulta_rae(str(args.get("palabra") or "").strip().lower()) or ""
                 salida = rae or "La RAE no devolvió nada para esa palabra. No le atribuyas nada a la RAE."
@@ -1000,16 +1080,17 @@ def fluir(data: dict):
         if revela:
             sys.stderr.write("agente: resolvía un caso que el estudiante trajo; se abre como ejercicio\n")
             estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)))
-            estado["ejercicio"]["errores"] = errores_listos()
+            estado["ejercicio"].update(errores=errores_listos(), temas=nombrados, fecha=fecha)
             politica, guardar = "pista", True
             crudo = _rehacer(contenidos, crudo, (
                 "El estudiante trajo un caso concreto para resolver: es un ejercicio y tu mensaje le da la solución"
                 + (f" ({que})" if que else "") + ". Escríbelo de nuevo como la 1.ª ayuda del método, sin la solución. "
                 "No menciones esta nota.\n" + __import__("flujo").AVISO_PISTA + "\n"
-                + texto_de_errores(estado["ejercicio"]["errores"])))
+                + nota_del_caso(estado["ejercicio"])))
     if guardar and crudo:
         ejercicio = estado["ejercicio"]
-        tarea, clave = texto_de_tarea(messages, ejercicio), clave_del_ejercicio(ejercicio)
+        tarea = texto_de_tarea(messages, ejercicio)
+        clave = CLAVE_OCULTA if todo_oculto(ejercicio) else clave_del_ejercicio(ejercicio)
         if not tarea:
             tarea = f"Ejercicio o pedido del estudiante: {saneo.citar(RP.ultimo_usuario(messages), 2000)}"
         revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))
@@ -1112,7 +1193,12 @@ CASO_CITADO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”")
 def pista_de_respaldo(ejercicio: dict | None) -> str:
     """Si la IA no logra una pista sin la solución: el tema y la página de la regla de los errores comprobados."""
     import temas_manual
-    errores = (ejercicio or {}).get("errores") or []
+    if todo_oculto(ejercicio):
+        import flujo
+        ya = flujo._lista(revision.nombres_vistos(revision.fecha_de(ejercicio))) or "todavía ninguno"
+        return (f"Revisé tu caso con lo que ya vieron en clase ({ya}) y no encontré errores de eso. ¿Quieres que lo miremos "
+                "por un tema en particular? Dime cuál.")
+    errores = errores_vistos(ejercicio) or []
     if not errores:
         return PISTA_FIJA
     temas, paginas = [], []

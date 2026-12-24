@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 import adjuntos
+import calendario_curso
 import citas
 import comprension
 import config
@@ -1006,7 +1007,8 @@ _detector = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 PLAZO_REVISION_S = 30.0
 PLAZO_NOTA_S = 12.0
 REVISION_CAIDA = (
-    "Revisión verificada: no está disponible en este turno. No anuncies cantidades de errores ni errores concretos "
+    "Revisión verificada: no está disponible en este turno. Dile: «No pude revisar ahora los errores de tu texto». "
+    "No digas que no hay errores. No anuncies cantidades de errores ni errores concretos "
     "de tildes; puedes trabajar la estructura del párrafo."
 )
 
@@ -1137,6 +1139,13 @@ def resolver_revision(tarea: dict | None) -> dict | None:
     if tarea["tipo"] == "texto":
         return {"estado": resultado, "nota": ""}
     return {"estado": None, "nota": resultado[0]}
+
+
+def situar_revision(rev: dict | None, data: dict, messages: list[dict]) -> None:
+    """La fecha del turno y el tipo de error por el que preguntó: con eso revision.visibles deja solo lo visto."""
+    if rev and rev.get("estado"):
+        rev["estado"]["fecha"] = calendario_curso.fecha_del_turno(data).isoformat()
+        rev["estado"]["pedidos"] = [t for t, patron in revision.PIDE_TIPO.items() if patron.search(ultimo_usuario(messages))]
 
 
 def nota_de_revision(rev: dict | None, usuarios: list[str], politica: str, texto_explicito: str | None = None) -> str:
@@ -1583,6 +1592,7 @@ def _fluir(data: dict):
     adjunto = _preparar_adjunto_turno(data)
     tarea, pasajes = entender_y_buscar(data, messages, adjunto=adjunto)
     rev = resolver_revision(tarea)
+    situar_revision(rev, data, messages)
     prep = preparar(messages, pasajes, rev, adjunto=adjunto) if adjunto else preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
     if prep["politica"] == "rechazar":
@@ -1766,6 +1776,7 @@ def main() -> None:
     adjunto = _preparar_adjunto_turno(data)
     tarea, pasajes = entender_y_buscar(data, messages, adjunto=adjunto)
     rev = resolver_revision(tarea)
+    situar_revision(rev, data, messages)
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
     prep = preparar(messages, pasajes, rev, adjunto=adjunto) if adjunto else preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)

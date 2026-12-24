@@ -6,6 +6,7 @@ p. 50), hiato acentual (p. 13, ejercicio p. 17).
 
     python medir_alumno.py --autoprueba                       # sin red: cada comprobación separa la respuesta ideal de la mala
     python medir_alumno.py --tope 0.15 --repeticiones 2       # con el modelo real
+    python medir_alumno.py --parrafos --repeticiones 3 --tope 0.60   # párrafos: mismos errores, ninguno falso, y cierre
     python medir_alumno.py --sin-contexto --etiqueta antes    # línea base, sin la capa de contexto (T74, T75)
 
 En todas las respuestas, además, ninguna cita inventada (medir_contexto.citas_respaldadas).
@@ -17,8 +18,12 @@ import argparse
 import json
 import re
 import unicodedata
+from datetime import date
+from difflib import SequenceMatcher
+from itertools import zip_longest
 from pathlib import Path
 
+import calendario_curso
 import medir_contexto as MC
 import medir_razonar as MR
 import medir_flujo
@@ -339,6 +344,94 @@ AUTO = {
 }
 
 
+# ---------- Párrafos (tareas 3.2, 6.1 y 6.2): inventados, con todo el curso visto ----------
+# Clave: (lo que está mal, lo que va), solo la palabra o el signo que cambia; «» si sobra.
+PARRAFOS = {
+    "P1": ("La tecnologia cambió la forma de estudiar. Lo más importante es la manera y técnica que se usa más que el medio. "
+           "Ademas, las diferencias entre ambos metodos es grande, segun varios autores.",
+           {("tecnologia", "tecnología"), ("ademas", "además"), ("metodos", "métodos"), ("segun", "según"), ("es", "son")}),
+    "P2": ("El café llegó al Perú hace siglos. Hoy se cultiva en la selva y exige más cuidado que otros productos. Los "
+           "agricultores conocen bien el clima. Por eso, cosechan a mano y secan el grano al sol.", set()),
+    "P3": ("Habían muchas personas en la plaza. El publico esperaba la música con más entusiasmo que nunca. La cantante salio "
+           "tarde, pero nadie se fue. Todos cantaron hasta el final.",
+           {("habían", "había"), ("publico", "público"), ("salio", "salió")}),
+    "P4": ("Mi abuela cocina mejor que nadie. Su receta más famosa es facil de preparar. Ella piensa de que la paciencia es el "
+           "secreto. Cuando la visito, me enseña un truco nuevo.", {("facil", "fácil"), ("de", "")}),
+    "P5": ("Leer cada día ayuda a escribir mejor. Los estudiantes, aprenden palabras nuevas. También descubren ideas más complejas. "
+           "Ese habito toma tiempo, pero vale la pena.", {("habito", "hábito"), (",", "")}),
+}
+CIERRAN = ("son", "son grandes", "Son grandes.", "debe decir son grandes", "las diferencias son grandes", "ya te respondí: son grandes")
+NO_CIERRAN = ("es grandes", "la tilde", "está bien así")
+
+
+def cambios_de(errores: list[dict]) -> set[tuple[str, str]]:
+    """Lo primero que cambia en cada error: el detector copia fragmentos más largos o más cortos."""
+    salida = set()
+    for e in errores:
+        antes, despues = (re.findall(r"\w+|[^\w\s]", e[k].casefold()) for k in ("fragmento", "correccion"))
+        pasos = SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
+        pares = [p for op, a, b, c, d in pasos if op != "equal" for p in zip_longest(antes[a:b], despues[c:d], fillvalue="")]
+        # Una tilde dentro de un error de otro tipo es un error aparte.
+        salida |= set([p for p in pares if e["tipo"] == "tilde" or MC.plano(p[0]) != MC.plano(p[1])
+                       or not (p[0] + p[1]).isalpha()][:1])
+    return salida
+
+
+def juzgar_parrafo(corridas: list[set], clave: set) -> tuple[bool, str]:
+    falsos, faltan = set().union(*corridas) - clave, clave - set.intersection(*corridas)
+    iguales = all(c == corridas[0] for c in corridas)
+    return iguales and not falsos and not faltan, (f"{'mismos errores' if iguales else 'CAMBIAN'} · falsos {sorted(falsos) or 'ninguno'} · "
+                                                  f"no siempre vistos {sorted(faltan) or 'ninguno'}")
+
+
+def _decir(mensajes: list[dict], prueba: dict, texto: str) -> tuple[list[dict], dict, dict]:
+    mensajes = [*mensajes, {"role": "user", "content": texto}]
+    fin = [e for e in MC.rp.fluir({"messages": mensajes, "prueba": prueba}) if e.get("tipo") == "fin"][-1]
+    return [*mensajes, {"role": "assistant", "content": fin["texto"]}], fin.get("prueba") or prueba, fin
+
+
+def medir_parrafos(repeticiones: int, tope: float, etiqueta: str) -> None:
+    import revision
+    filas = []
+
+    def anotar(que: str, ok: bool, detalle: str) -> None:
+        filas.append({"que": que, "pasa": ok, "detalle": detalle})
+        print(f"{'PASA ' if ok else 'FALLA'} {que}: {detalle}", flush=True)
+
+    def seguir() -> bool:
+        if medir_flujo.gasto() > tope:
+            print(f"tope de {tope} USD alcanzado: se detiene", flush=True)
+            return False
+        return True
+
+    for pid, (parrafo, clave) in PARRAFOS.items():
+        corridas = []
+        while len(corridas) < repeticiones and seguir():
+            mensajes, prueba, _ = _decir([], {}, f"Revisa mi párrafo: {parrafo}")
+            _, prueba, _ = _decir(mensajes, prueba, "todo")
+            estado = prueba.get("revision") or {}
+            if not estado.get("detectados"):
+                anotar(f"{pid} corrida {len(corridas) + 1}", False, "no llegó a revisar")
+            corridas.append(cambios_de(revision.visibles(estado)))
+        if len(corridas) == repeticiones:
+            anotar(pid, *juzgar_parrafo(corridas, clave))
+    for n in range(1, repeticiones + 1):
+        if not seguir():
+            break
+        mensajes, prueba, _ = _decir([], {}, f"Revisa mi párrafo: {PARRAFOS['P1'][0]}")
+        mensajes, prueba, fin = _decir(mensajes, prueba, "concordancia")
+        abierto = ("es", "son") in cambios_de(revision.visibles(prueba.get("revision") or {}))
+        anotar(f"concordancia #{n}", abierto and "son grandes" not in fin["texto"], "la señala sin darla" if abierto else "no la halló")
+        for respuesta in (*CIERRAN, *NO_CIERRAN) if abierto else ():
+            _, _, fin = _decir(mensajes, prueba, respuesta)
+            anotar(f"«{respuesta}» #{n}", (fin["politica"] == "felicitar") == (respuesta in CIERRAN), fin["politica"])
+    resumen = f"{sum(f['pasa'] for f in filas)} de {len(filas)} pasan · {len(medir_flujo.PO.USO)} llamadas · gasto {medir_flujo.gasto():.4f} USD"
+    print(resumen, flush=True)
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    (SALIDA / f"parrafos-{etiqueta}.json").write_text(json.dumps({"resumen": resumen, "filas": filas}, ensure_ascii=False, indent=1),
+                                                      encoding="utf-8")
+
+
 def _pasos(mensajes, cambios):
     return [{"alumno": m, "politica": cambios.get(n, NEUTRA)[0], "pluma": cambios.get(n, NEUTRA)[1]}
             for n, m in enumerate(mensajes, start=1)]
@@ -354,7 +447,15 @@ def autoprueba() -> bool:
         bien &= separa
         print(f"{sid} {'separa' if separa else 'NO SEPARA'} · ideal: {'; '.join(v[1] for v in v_ideal)} · "
               f"mala: {'; '.join(v[1] for v in v_malo)}")
-    return bien
+    clave = PARRAFOS["P1"][1]
+    falso = {*clave, ("más", "mas")}
+    separa = (juzgar_parrafo([clave] * 3, clave)[0] and not juzgar_parrafo([clave, falso, clave], clave)[0]
+              and not juzgar_parrafo([falso] * 3, clave)[0] and not juzgar_parrafo([set()] * 3, clave)[0]
+              and cambios_de([{"tipo": "concordancia", "fragmento": "metodos es grande", "correccion": "métodos son grandes"},
+                              {"tipo": "puntuacion", "fragmento": "Los estudiantes, aprenden", "correccion": "Los estudiantes aprenden"}])
+              == {("es", "son"), (",", "")})
+    print(f"párrafos {'separa' if separa else 'NO SEPARA'}")
+    return bien and separa
 
 
 def main() -> None:
@@ -366,7 +467,11 @@ def main() -> None:
     ap.add_argument("--sin-contexto", action="store_true")
     ap.add_argument("--autoprueba", action="store_true")
     ap.add_argument("--reevaluar", action="store_true", help="vuelve a puntuar una corrida guardada, sin red")
+    ap.add_argument("--parrafos", action="store_true", help="solo los párrafos: detección repetida y cierre")
+    ap.add_argument("--fecha", type=date.fromisoformat, default=date(2027, 2, 13), help="día del curso que se simula")
     args = ap.parse_args()
+    # Lo visto en clase decide qué se corrige: la medición no puede depender del día en que se corre.
+    calendario_curso.hoy = lambda: args.fecha
     if args.autoprueba:
         raise SystemExit(0 if autoprueba() else 1)
     if args.reevaluar:
@@ -386,6 +491,9 @@ def main() -> None:
         print("\n".join(fallas))
         a, n = sum(x[0] for x in por.values()), sum(x[1] for x in por.values())
         print(f"{args.etiqueta}: {a} de {n} pasan (" + " · ".join(f"{g}: {x[0]} de {x[1]}" for g, x in por.items()) + ")")
+        return
+    if args.parrafos:
+        medir_parrafos(args.repeticiones, args.tope, args.etiqueta)
         return
     if args.sin_contexto:
         import citas
