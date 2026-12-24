@@ -712,6 +712,24 @@ describe("Tecla Enter al escribir", () => {
     await clic("Enviar");
     expect(onSend).toHaveBeenCalledExactlyOnceWith("Mi párrafo");
   });
+
+  it("usa textos cortos en la caja de escribir sin y con adjunto, conservando la etiqueta de adjuntar", async () => {
+    await act(async () => raiz.render(h(Composer, { onSend: vi.fn(), onStop: vi.fn(), isStreaming: false, visible: true })));
+    const caja = contenedor.querySelector("textarea")!;
+    expect(caja.placeholder).toBe("Escribe tu mensaje…");
+    expect(boton("Adjuntar archivo").getAttribute("aria-label")).toBe("Adjuntar archivo");
+
+    const input = contenedor.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const archivo = new File(["hola"], "nota.txt", { type: "text/plain" });
+    await act(async () => {
+      Object.defineProperty(input, "files", { value: [archivo], configurable: true });
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(caja.placeholder).toBe("Tu pregunta (opcional)");
+
+    const practicaCss = readFileSync(resolve(__dirname, "practica.css"), "utf8");
+    expect(practicaCss).toMatch(/\.practica-tarjeta textarea\s*\{[^}]*min-height:\s*6rem;/);
+  });
 });
 
 describe("Ingreso con Google", () => {

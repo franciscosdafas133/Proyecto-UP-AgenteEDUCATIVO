@@ -305,8 +305,8 @@ export default function Composer({
             aria-invalid={aviso ? true : undefined}
             placeholder={
               adjunto
-                ? "¿Qué quieres revisar o preguntar sobre este archivo? (opcional)"
-                : "Escribe un mensaje o adjunta un archivo…"
+                ? "Tu pregunta (opcional)"
+                : "Escribe tu mensaje…"
             }
             className="scroll-thin pluma-composer-input"
           />
