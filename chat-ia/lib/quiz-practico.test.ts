@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armado, avisoArmado, desfaseServidor, enlaceQuiz, MAX_ITEMS_RESPUESTAS, modoDelPedido, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
+import { armado, avisoArmado, desfaseServidor, enlaceQuiz, MAX_ITEMS_RESPUESTAS, modoDelPedido, modoQuiz, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz, simulacros } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -32,6 +32,23 @@ describe("entrada desde el chat", () => {
     expect(modoDelPedido("Quiero un quiz sobre los signos al final de una oración")).toBe("temas");
     expect(pideQuiz("¿Cuándo termina el párrafo?")).toBe(false);
     expect(pideFoto("¿Qué categoría gramatical tiene la palabra foto?")).toBe(false);
+  });
+});
+
+describe("simulacros", () => {
+  it.each([
+    ["PC1", "practica-1"], ["pc 3", "practica-3"], ["Quiero practicar para mi práctica calificada número 2", "practica-2"],
+    ["Simulacro de la Práctica 1", "practica-1"], ["parcial", "parcial"], ["Hazme un quiz del parcial", "parcial"],
+    ["Quiero dar un final", "final"], ["Simulacro del final", "final"],
+    ["Quiero practicar 3 ejercicios de coma", "temas"], ["PC4", "temas"], ["Quiz de tildes", "temas"],
+  ])("«%s» arma %s", (pedido, modo) => expect(modoDelPedido(pedido)).toBe(modo));
+
+  it("ofrece las cinco evaluaciones del calendario, con la próxima primero", () => {
+    const modos = (proxima: string | null) => simulacros(proxima).map((s) => s.modo);
+    expect(modos(null)).toEqual(["practica-1", "parcial", "practica-2", "practica-3", "final"]);
+    expect(modos("practica-2")).toEqual(["practica-2", "practica-3", "final", "practica-1", "parcial"]);
+    expect([...modos(null), "temas"].sort()).toEqual([...modoQuiz.options].sort());
+    expect(simulacros(null)[0].nombre).toBe("Simulacro de la Práctica 1 · 13 de enero");
   });
 });
 

@@ -70,10 +70,12 @@ def formatos_para(tema: str) -> tuple[str, ...]:
 
 
 def planificar(modo: str, temas: list[str]) -> list[dict]:
-    if modo in e.TEMARIOS:
-        return [{"titulo": titulo, "puntos": puntos, "cantidad": cantidad,
-                 "formatos": e.EQUIVALENTES.get(formato, (formato,)), "temas": e.TEMARIOS[modo][formato]}
-                for formato, titulo, puntos, cantidad in e.SECCIONES]
+    if modo in e.EVALUACIONES:
+        entran = {tema for tema, _ in e.EVALUACIONES[modo]}
+        return [{"titulo": s["titulo"], "puntos": s["puntos"][modo], "cantidad": s["puntos"][modo],
+                 "formatos": {f for formatos in e.FORMATOS.values() for f in formatos} - e.FUERA_DEL_SIMULACRO,
+                 "temas": [tema for tema in s["temas"] if tema in entran]}
+                for s in e.SECCIONES if modo in s["puntos"]]
     if not temas or any(tema not in e.TEMAS for tema in temas):
         return []
     temas = list(dict.fromkeys(temas))
@@ -91,7 +93,7 @@ def planificar(modo: str, temas: list[str]) -> list[dict]:
 
 
 def tiempos(modo: str, cantidad: int, redacciones: int) -> list[int]:
-    if modo in e.TEMARIOS:
+    if modo in e.EVALUACIONES:
         base = [60, 100, 150]
     else:
         base = [max(15, 5 * ((cantidad * factor + 2) // 5)) for factor in (2, 3, 5)]
@@ -110,19 +112,33 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar=None, corp
     excluir = set(anteriores)
     reservados = set()
     secciones = []
+    por_tema: dict[str, list[dict]] = {}
+    if modo in e.EVALUACIONES:
+        # Los ejercicios de repaso mezclan temas: salen cuando el banco dice cuáles usan.
+        for tema in [*(tema for regla in plan for tema in regla["temas"]), "repaso"]:
+            for item in banco(tema):
+                if e.entra(item, e.EVALUACIONES[modo]):
+                    for usado in {uso.partition(":")[0] for uso in e.usos(item)}:
+                        por_tema.setdefault(usado, []).append(item)
+    else:
+        por_tema = {tema: banco(tema) for regla in plan for tema in regla["temas"]}
     for regla in plan:
-        disponibles = [i for tema in regla["temas"] for i in banco(tema)
-                       if i["formato"] in regla["formatos"] and i["id"] not in reservados]
-        random.shuffle(disponibles)
-        disponibles.sort(key=lambda item: item["id"] in excluir)
+        turnos = []
+        for tema in regla["temas"]:
+            disponibles = [i for i in por_tema.get(tema, []) if i["formato"] in regla["formatos"]]
+            random.shuffle(disponibles)
+            disponibles.sort(key=lambda item: item["id"] in excluir)
+            turnos.append(disponibles)
+        random.shuffle(turnos)
         items = []
-        for item in disponibles:
-            if item["id"] in reservados:
-                continue
-            items.append(item)
-            reservados.add(item["id"])
-            if len(items) == regla["cantidad"]:
-                break
+        # Una pregunta de cada tema por turno: así salen todos los temas de la sección.
+        while turnos and len(items) < regla["cantidad"]:
+            disponibles = turnos.pop(0)
+            item = next((i for i in disponibles if i["id"] not in reservados), None)
+            if item:
+                items.append(item)
+                reservados.add(item["id"])
+                turnos.append(disponibles)
         secciones.append({"titulo": regla["titulo"], "puntos": regla["puntos"], "items": items})
 
     pedidas = sum(regla["cantidad"] for regla in plan)
@@ -133,7 +149,7 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar=None, corp
     if obtenidas * 2 < pedidas:
         return {"ok": False, "error": "Todavía no hay suficientes ejercicios de este tema en el banco del curso. "
                                       "Elige otro tema o practícalo en la práctica paso a paso."}
-    if incompleto and modo not in e.TEMARIOS:
+    if incompleto and modo not in e.EVALUACIONES:
         for seccion in secciones:
             seccion["puntos"] = len(seccion["items"])
     ids = [i["id"] for s in secciones for i in s["items"]]
@@ -301,8 +317,9 @@ def servicio(data: dict) -> dict:
     from responder_pluma import generar_revision
     corpus = corpus_cacheado
     if data["accion"] == "armar":
-        modo = data["modo"]
-        temas = data.get("temas") or e.opciones_tema(data.get("pedido", ""))
+        modo, temas, pedido = data["modo"], data.get("temas"), data.get("pedido", "")
+        if modo == "temas" and not temas:
+            modo, temas = e.practica_pedida(pedido) or modo, e.opciones_tema(pedido)
         return armar(modo, temas, data.get("anteriores", []), generar_revision, corpus)
     if data["accion"] == "corregir":
         return {"ok": True, "resultados": corregir(

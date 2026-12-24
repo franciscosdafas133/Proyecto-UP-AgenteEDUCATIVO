@@ -1,4 +1,6 @@
 import { z } from "zod";
+import calendario from "./calendario-2027-0.json";
+import { normalizar } from "./temas";
 
 const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones", "adjetivos",
   "adverbios", "normativa", "redaccion", "texto", "eleccion", "marcar", "sopa"]);
@@ -15,7 +17,23 @@ const respuestas = z.record(z.string().max(30), respuesta)
   .refine((valor) => Object.values(valor).reduce((total, campos) =>
     total + Object.values(campos).reduce((suma, texto) => suma + texto.length, 0), 0) <= MAX_TEXTO_RESPUESTAS,
   "Respuestas demasiado largas.");
-export const modoQuiz = z.enum(["parcial", "final", "temas"]);
+export const modoQuiz = z.enum(["practica-1", "parcial", "practica-2", "practica-3", "final", "temas"]);
+type Modo = z.infer<typeof modoQuiz>;
+export const TITULO_SIMULACRO: Record<Exclude<Modo, "temas">, string> = {
+  "practica-1": "Simulacro de la Práctica 1", parcial: "Simulacro del parcial",
+  "practica-2": "Simulacro de la Práctica 2", "practica-3": "Simulacro de la Práctica 3", final: "Simulacro del final",
+};
+const DIA = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** Las evaluaciones del calendario con su fecha. Va primero la próxima, que calcula el servidor con la hora de Lima. */
+export function simulacros(proxima: string | null) {
+  const lista = calendario.evaluaciones.map(({ id, fecha }) => {
+    const modo = id as Exclude<Modo, "temas">;
+    return { modo, nombre: `${TITULO_SIMULACRO[modo]} · ${DIA.format(new Date(fecha))}` };
+  });
+  const primera = Math.max(0, lista.findIndex(({ modo }) => modo === proxima));
+  return [...lista.slice(primera), ...lista.slice(0, primera)];
+}
 
 export const pedidoQuiz = z.discriminatedUnion("accion", [
   z.object({ accion: z.literal("armar"), modo: modoQuiz, temas: z.array(z.string().max(30)).max(21),
@@ -134,11 +152,13 @@ export function enlaceQuiz(href: string, origen: string): AperturaQuiz | null {
   return { pedido: (url.searchParams.get("pedir") ?? "").slice(0, 300), ...(id ? { id } : {}) };
 }
 
-export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
-  if (/^(parcial|final)$/i.test(pedido.trim())) return pedido.trim().toLowerCase() as "parcial" | "final";
-  const evaluacion = pedido.match(/\b(?:para (?:mi |el )?|(?:simulacro|examen|evaluaci[oó]n) (?:de |del )?)(parcial|final)\b/i);
-  if (evaluacion?.[1]) return evaluacion[1].toLowerCase() as "parcial" | "final";
-  return "temas";
+export function modoDelPedido(pedido: string): Modo {
+  const limpio = normalizar(pedido);
+  // La misma regla que practica_pedida (ejercicios.py).
+  const practica = limpio.match(/\b(?:pc|practica(?: calificada)?(?: numero)?)\s*([1-3])\b/);
+  if (practica) return `practica-${practica[1] as "1" | "2" | "3"}`;
+  const evaluacion = limpio.match(/(?:^|\b(?:para (?:mi |el )?|(?:simulacro|quiz|examen|evaluacion|un) (?:de |del )?))(parcial|final)\b/);
+  return (evaluacion?.[1] as "parcial" | "final" | undefined) ?? "temas";
 }
 
 // Avisos que el motor (quiz_practico.py) puede devolver al armar. Cualquier otro texto no llega al alumno.
