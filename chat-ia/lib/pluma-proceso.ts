@@ -1,31 +1,15 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { entornoPython } from "@/lib/entorno-python";
+import { crearSemaforo, cupoDe } from "@/lib/semaforo";
 
-const MAXIMO = 2;
-let enCurso = 0;
-// Pedidos en curso por alumno (en este proceso). Con uno basta: el segundo espera su turno
-// y los dos cupos globales no quedan tomados por la misma persona.
-const MAXIMO_POR_USUARIO = 1;
-const porUsuario = new Map<string, number>();
-
-export function tomarCupo(usuario?: string): boolean {
-  if (enCurso >= MAXIMO) return false;
-  if (usuario !== undefined) {
-    const suyos = porUsuario.get(usuario) ?? 0;
-    if (suyos >= MAXIMO_POR_USUARIO) return false;
-    porUsuario.set(usuario, suyos + 1);
-  }
-  enCurso += 1;
-  return true;
-}
-
-export function soltarCupo(usuario?: string): void {
-  enCurso = Math.max(0, enCurso - 1);
-  if (usuario === undefined) return;
-  const suyos = (porUsuario.get(usuario) ?? 0) - 1;
-  if (suyos > 0) porUsuario.set(usuario, suyos);
-  else porUsuario.delete(usuario);
-}
+// Sin el proceso persistente cada pregunta lanza un Python que carga el índice: más de dos no caben en memoria.
+const SIN_SERVIDOR = 2;
+// Un chat por alumno: nadie ocupa el lugar de los demás.
+export const cupoChat = crearSemaforo(
+  "chat",
+  () => (process.env.PLUMA_SERVIDOR === "1" ? cupoDe("PLUMA_CUPO_CHAT") : SIN_SERVIDOR),
+  1,
+);
 
 export function plazoMs(): number {
   const pedido = Number(process.env.PLUMA_PLAZO_MS ?? 100_000);

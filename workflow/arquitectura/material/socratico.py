@@ -37,7 +37,7 @@ NIVEL_MAX = 4
 # completar la frase y, al final, la respuesta con el pedido de explicarla con un ejemplo propio.
 ESCALERA = ("Una pregunta", "Más directa", "Completa la frase", "La respuesta")
 FELICIDADES = "¡Felicidades, terminaste este ejercicio!"
-_hilos = ThreadPoolExecutor(max_workers=8)
+_hilos = ThreadPoolExecutor(max_workers=config.HILOS_PRACTICA)
 
 NO_SE = re.compile(
     r"^\s*(no\s*s[eé](\s+nada)?|ni\s+(la\s+)?(m[aá]s\s+)?(remota|menor|m[ií]nima\s+)?\s*idea|"

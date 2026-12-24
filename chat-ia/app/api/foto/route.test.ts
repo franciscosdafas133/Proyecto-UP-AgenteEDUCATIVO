@@ -16,8 +16,8 @@ const reservas: unknown[] = [];
 vi.mock("@/lib/pluma-servicio", () => ({
   pedirJSON: (...args: unknown[]) => pedirJSON(...args), usarServidor: () => true,
 }));
-vi.mock("@/lib/practica", () => ({
-  tomarCupoPractica: () => cupoInstancia, soltarCupoPractica: () => undefined,
+vi.mock("@/lib/practica", async () => ({
+  cupoPractica: (await import("@/lib/pruebas/cupo")).cupoFalso(() => cupoInstancia),
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -139,6 +139,15 @@ describe("POST /api/foto", () => {
     expect((await res.json()).error).toMatch(/máximo de fotos/);
     expect(pedirJSON).not.toHaveBeenCalled();
     expect(reservas).toEqual([["reservar_uso_ruta", { p_ruta: "foto" }]]);
+  });
+
+  it("si no le toca turno responde 429 sin gastar el tope por hora", async () => {
+    cupoInstancia = false;
+    const res = await cargar();
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/muchas consultas/);
+    expect(reservas).toHaveLength(0);
+    expect(pedirJSON).not.toHaveBeenCalled();
   });
 
   it("responde 413 a una imagen que pasa del tope sin leerla", async () => {

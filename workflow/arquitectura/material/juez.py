@@ -51,7 +51,7 @@ ESQUEMA = esquemas._objeto({
     "avanza": {"type": "boolean"},
 })
 
-_pool = ThreadPoolExecutor(max_workers=4)
+_pool = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 
 
 def pedido(tarea: str, respuestas: list[str], manual: str = "", clave: str = "") -> str:

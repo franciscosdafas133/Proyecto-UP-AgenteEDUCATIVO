@@ -9,6 +9,7 @@ import { fusionarHistorial } from "@/lib/historial-servidor";
 import { NDJSON_CHAT, leerRespuestaChat, puedeValorarRespuesta } from "@/lib/flujo-chat";
 import { CONSULTA_ADJUNTO_DEFECTO, prepararAdjunto, type AdjuntoPayload } from "@/lib/preparar-adjunto";
 import { trasReemplazo } from "@/lib/reemplazo";
+import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
@@ -69,6 +70,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const timersValoracionRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Puesto en la cola cuando el servidor está lleno (null: no espera).
+  const [puesto, setPuesto] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -216,7 +219,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     abortRef.current = controller;
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await pedirConEspera("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: NDJSON_CHAT },
         signal: controller.signal,
@@ -228,7 +231,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           solicitudId: pregunta?.solicitudId,
           ...(adjuntoAEnviar ? { adjunto: adjuntoAEnviar } : {}),
         }),
-      });
+      }, setPuesto);
       if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
       if (!res.ok || !res.body) {
         if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
@@ -269,6 +272,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         const texto = e instanceof Error ? e.message : "";
         const aviso = texto.startsWith("Llegaste")
           || texto.startsWith("Hay muchas consultas")
+          || texto.startsWith("Todavía estoy respondiendo")
+          || texto.startsWith("La conexión se cortó")
           || texto.startsWith("El archivo adjunto")
           || texto.startsWith("Vuelve a adjuntar")
           || texto.startsWith("Esta función está en pausa")
@@ -758,6 +763,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                       />
                     );
                   })}
+                  {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
                   {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">

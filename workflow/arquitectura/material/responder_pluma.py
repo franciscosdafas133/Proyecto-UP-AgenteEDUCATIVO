@@ -999,7 +999,10 @@ def soporte_para_politica(messages: list[dict], pasajes: list[dict], con_adjunto
     return ok, materiales
 
 
-_revisor = ThreadPoolExecutor(max_workers=4)
+_revisor = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
+# Grupo propio: agente.errores_del_caso corre dentro de _revisor y espera estas detecciones. En el mismo grupo, con
+# todos los hilos ocupados, se esperan entre ellas hasta vencer el plazo.
+_detector = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 PLAZO_REVISION_S = 30.0
 PLAZO_NOTA_S = 12.0
 REVISION_CAIDA = (
@@ -1018,7 +1021,7 @@ def generar_ficha(sistema: str, usuario: str, esquema: tuple[str, dict] | None =
     return generar("", sistema, usuario, json_mode=True, max_tokens=config.TOPES["ficha"], url=FICHA_URL, esquema=esquema)
 
 
-_comprensor = ThreadPoolExecutor(max_workers=4)
+_comprensor = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 
 
 def lanzar_ficha(data: dict, messages: list[dict]):

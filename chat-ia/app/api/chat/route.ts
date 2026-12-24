@@ -4,9 +4,9 @@ import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
-import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
+import { cupoChat, ejecutarPython, mensajeAlumno } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
-import { cupoUnico } from "@/lib/cupo";
+import { conTurno, type Cupo } from "@/lib/cupo";
 import { leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { NDJSON_CHAT, type EventoChat, type Persistencia, type TerminalChat } from "@/lib/flujo-chat";
@@ -44,7 +44,7 @@ const textHeaders = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
+const EN_CURSO = "Todavía estoy respondiendo tu mensaje anterior. Espera a que termine y vuelve a enviar este.";
 const MAX_CUERPO_CHAT = 5_000_000;
 
 export async function POST(req: Request) {
@@ -75,11 +75,10 @@ export async function POST(req: Request) {
     console.error("chat perfil", errorPerfil.code);
     return new Response("No se pudo abrir el chat", { status: 500 });
   }
-  // Un alumno ocupa a lo más uno de los cupos globales: no puede dejar al resto sin chat.
-  if (!tomarCupo(user.id)) return new Response(OCUPADA, { status: 429 });
-  const cupo = cupoUnico(() => soltarCupo(user.id));
-
-  try {
+  // Un alumno ocupa a lo más un lugar (en curso o en la cola): no puede dejar al resto sin chat.
+  const turno = cupoChat.pedir(user.id, req.signal);
+  if (!turno) return new Response(EN_CURSO, { status: 429 });
+  return conTurno(req, turno, async (cupo: Cupo) => {
     const servicio = crearServicio();
     const escritura = servicio ?? supabase;
     const { data: curso, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
@@ -240,9 +239,7 @@ export async function POST(req: Request) {
       }
       return "guardada";
     }));
-  } finally {
-    cupo.soltarSiLibre();
-  }
+  });
 }
 
 type GuardarRespuesta = (respuesta: Respuesta) => Promise<Persistencia>;

@@ -269,7 +269,7 @@ def errores_del_caso(caso: str) -> list[dict] | None:
     try:
         # Dos detecciones en paralelo y su unión: el detector a veces no ve un error que sí está (prueba real: el
         # gerundio de C1 salió en una corrida y no en otra). Lo inventado igual lo filtran verificar y el respaldo.
-        futuros = [RP._revisor.submit(revision.detectar, caso, RP.generar_revision, por_tema=True) for _ in range(DETECCIONES)]
+        futuros = [RP._detector.submit(revision.detectar, caso, RP.generar_revision, por_tema=True) for _ in range(DETECCIONES)]
         propuestos, vistos = [], set()
         for futuro in futuros:
             for error in futuro.result(timeout=RP.PLAZO_REVISION_S):

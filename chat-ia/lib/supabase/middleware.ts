@@ -1,10 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { correoUp } from "@/lib/correo";
+import { GALLETA_DESTINO } from "@/lib/ingreso";
 import type { Database } from "@/lib/supabase/database.types";
 
+const PUBLICAS = new Set(["/login", "/login/demo", "/privacidad"]);
+
 function esPublica(ruta: string): boolean {
-  return ruta === "/login" || ruta.startsWith("/auth/");
+  return PUBLICAS.has(ruta) || ruta.startsWith("/auth/");
 }
 
 export async function updateSession(request: NextRequest) {
@@ -36,7 +39,7 @@ export async function updateSession(request: NextRequest) {
   // la corta antes, se pierde el código de OAuth.
   if (user && !correoUp(user.email ?? "") && !ruta.startsWith("/auth/")) {
     await supabase.auth.signOut();
-    if (ruta !== "/login") {
+    if (!esPublica(ruta)) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = "error=dominio";
@@ -50,7 +53,14 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
-    return NextResponse.redirect(url);
+    const redir = NextResponse.redirect(url);
+    // Solo las páginas que abre el alumno: los pedidos de datos y las precargas no piden text/html.
+    if (!ruta.startsWith("/api/") && request.headers.get("accept")?.includes("text/html")) {
+      redir.cookies.set(GALLETA_DESTINO, `${ruta}${request.nextUrl.search}`, { httpOnly: true, sameSite: "lax", maxAge: 15 * 60 });
+    }
+    return redir;
   }
+  // Ya entró: el destino no debe servir para otro ingreso.
+  if (user && !esPublica(ruta) && request.cookies.has(GALLETA_DESTINO)) response.cookies.delete(GALLETA_DESTINO);
   return response;
 }

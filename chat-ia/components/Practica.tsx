@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { TEMAS, type Tema } from "@/lib/temas";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
+import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import "./practica.css";
 
 const ESCALERA = ["Una pregunta", "Más directa", "Completa la frase", "La respuesta"];
@@ -56,6 +57,8 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   const [texto, setTexto] = useState("");
   const [cargando, setCargando] = useState<Accion | null>("iniciar");
   const [error, setError] = useState<string | null>(null);
+  // Puesto en la cola cuando el servidor está lleno (null: no espera).
+  const [puesto, setPuesto] = useState<number | null>(null);
   const [conflicto, setConflicto] = useState(false);
   const pregunta = useRef<HTMLHeadingElement>(null);
   const caja = useRef<HTMLTextAreaElement>(null);
@@ -72,11 +75,11 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
     setError(null);
     try {
       async function pedir(cuerpo: Record<string, unknown>) {
-        const res = await fetch("/api/practica", {
+        const res = await pedirConEspera("/api/practica", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ temaId: tema.id, ...cuerpo }),
-        });
+        }, setPuesto);
         if (await faltaAviso(res)) return null;
         const data = await res.json().catch(() => ({}));
         if (res.status === 409) setConflicto(true);
@@ -142,7 +145,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             <p className="practica-kicker">Paso a paso · {tema.nombre}</p>
             <h2 id="practica-pregunta" tabIndex={-1}>{error ? "No se pudo empezar" : "Preparando tu práctica…"}</h2>
             <p className="practica-sub" role={error ? "alert" : "status"}>
-              {error ?? "EDÜKA arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto."}
+              {error ?? (puesto !== null ? textoEspera(puesto) : "EDÜKA arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto.")}
             </p>
           </div>
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
@@ -165,6 +168,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
           </div>
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
         </header>
+        {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
         <div className="practica-acciones">
           <button type="button" className="practica-btn principal" disabled={ocupado} onClick={() => setAMedias(false)}>Continuar</button>
           <button type="button" className="practica-btn" disabled={ocupado} aria-busy={cargando === "iniciar"}
@@ -290,6 +294,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         )}
 
         {error && <p role="alert" className="practica-msg aviso">{error}</p>}
+        {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
         {conflicto && <button type="button" className="practica-btn" disabled={ocupado}
           onClick={() => void enviar("abrir")}>Volver a abrir</button>}
 

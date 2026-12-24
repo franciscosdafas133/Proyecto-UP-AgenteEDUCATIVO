@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { desfaseServidor, modoDelPedido, restanteQuiz, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
+import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
 import FotoManuscrita from "./FotoManuscrita";
@@ -103,6 +104,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const [armando, setArmando] = useState(false);
   const [boton, setBoton] = useState("");
   const [error, setError] = useState("");
+  // Puesto en la cola cuando el servidor está lleno (null: no espera).
+  const [puesto, setPuesto] = useState<number | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [avisoSalida, setAvisoSalida] = useState(false);
   const bloqueo = useRef(false);
@@ -150,9 +153,9 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     try {
       await encolar(async () => {
         const pedido = "version" in cuerpo ? { ...cuerpo, version: versionRef.current || cuerpo.version } : cuerpo;
-        const res = await fetch("/api/quiz", {
+        const res = await pedirConEspera("/api/quiz", {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
-        });
+        }, setPuesto);
         if (await faltaAviso(res)) return;
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "No pude abrir el quiz.");
@@ -324,6 +327,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
         </div>
       </div>}
       {error && <p className="practica-msg aviso" role="alert">{error}</p>}
+      {puesto !== null && <p className="practica-msg info" role="status">{textoEspera(puesto)}</p>}
       {!vista ? <>
         <form className="practica-tarjeta" onSubmit={(evento) => {
           evento.preventDefault();
@@ -349,7 +353,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
             disabled={ocupado || (modo === "temas" && !temas.length && !pedido)}>
             {ocupado ? "Preparando ejercicios…" : "Preparar quiz"}
           </button></div>
-          {armando && <PreparandoQuiz />}
+          {armando && puesto === null && <PreparandoQuiz />}
         </form>
         {!!historial.length && <article className="practica-tarjeta"><h2>Mis quizzes</h2>
           {historial.map((intento) => <button className="quiz-intento" key={intento.id} disabled={ocupado}

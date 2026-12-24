@@ -3,22 +3,27 @@
 import { createElement as h, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import FormularioDemo from "@/app/login/demo/formulario";
 import FormularioIngreso from "@/app/login/formulario";
 import Chat from "./Chat";
+import Consentimiento from "./Consentimiento";
 import { LogoUpHorizontal } from "./Marca";
 import MessageBubble from "./MessageBubble";
 import RespuestaQuiz from "./RespuestaQuiz";
 
+const push = vi.fn();
+const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push, refresh }),
 }));
 
 const signInWithOAuth = vi.fn();
+const signInWithPassword = vi.fn();
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
     auth: {
       signInWithOAuth,
-      signInWithPassword: vi.fn(),
+      signInWithPassword,
     },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
   }),
@@ -56,6 +61,21 @@ function clic(etiqueta: string) {
     elemento.focus();
     elemento.click();
   });
+}
+
+// Utilidades que esconden algo, también con prefijo («max-md:hidden»).
+const ESCONDE = /^!?-?(hidden|invisible|collapse|sr-only|absolute|fixed|(opacity|scale|text)-(\[?0\D*|transparent)|(max-)?(h|w|size)-(0|px|\[0\D*)|clip-.*|-?translate-.*|(left|right|top|bottom|inset)-.*)$/;
+
+/** Lo que esconde al elemento, a algo de adentro o a lo que lo contiene. Los dibujos (svg) no cuentan. */
+function escondido(elemento: Element) {
+  const nodos = [elemento, ...elemento.querySelectorAll("*")].filter((nodo) => !nodo.closest("svg"));
+  for (let padre = elemento.parentElement; padre && padre !== contenedor; padre = padre.parentElement) nodos.push(padre);
+  return nodos.flatMap((nodo) => [
+    ...["style", "hidden", "aria-hidden", "inert"].filter((atributo) => nodo.hasAttribute(atributo)),
+    // La flecha propia del navegador en <summary> sí se quita.
+    ...[...nodo.classList].filter((clase) => clase !== "[&::-webkit-details-marker]:hidden"
+      && ESCONDE.test(clase.replace(/^(?:(?:[^:[\]]|\[[^\]]*\])+:)+/, ""))),
+  ]);
 }
 
 function tituloRegion(texto: string) {
@@ -130,10 +150,83 @@ describe("Ingreso con Google", () => {
   });
 });
 
+it("el enlace de /login a los términos se ve", async () => {
+  await act(async () => raiz.render(h(FormularioIngreso)));
+  expect(escondido(contenedor.querySelector('a[href="/privacidad"]')!)).toEqual([]);
+});
+
+it("la cuenta de demostración vuelve a la página que pidió", async () => {
+  signInWithPassword.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  await act(async () => raiz.render(h(FormularioDemo, { destino: "/prueba" })));
+  for (const [id, valor] of [["correo", "prueba@alum.up.edu.pe"], ["clave", "12345678"]]) {
+    const campo = contenedor.querySelector<HTMLInputElement>(`#${id}`)!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(campo, valor);
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  await clic("Entrar");
+  expect(push).toHaveBeenCalledExactlyOnceWith("/prueba");
+});
+
+describe("Aviso antes de empezar", () => {
+  it("el desplegable, los términos y «Aceptar» se ven: nada los esconde", async () => {
+    await act(async () => raiz.render(h(Consentimiento)));
+    expect(escondido(contenedor.querySelector("details")!)).toEqual([]);
+    expect(escondido(boton("Aceptar"))).toEqual([]);
+  });
+
+  it("si la cuenta no tiene perfil, muestra el motivo y «Salir» borra la copia del navegador", async () => {
+    const motivo = "Tu cuenta no tiene perfil en EDÜKA.";
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: motivo }, { status: 409 })));
+    localStorage.setItem("chat-ia:u1:c1", "{}");
+    localStorage.setItem("tema", "oscuro");
+    await act(async () => raiz.render(h(Consentimiento)));
+    const salidasALaVista = () => [...contenedor.querySelectorAll("button")]
+      .filter((b) => b.textContent === "Salir" && !b.closest("details"));
+    expect(salidasALaVista()).toHaveLength(0);
+    await clic("Aceptar");
+    expect(contenedor.querySelector('[role="alert"]')?.textContent).toBe(motivo);
+
+    // jsdom no navega: basta con ver a dónde iría el formulario.
+    const enviado = vi.fn((evento: Event) => evento.preventDefault());
+    contenedor.addEventListener("submit", enviado);
+    const [salir] = salidasALaVista();
+    await act(async () => salir.click());
+    expect(enviado).toHaveBeenCalledOnce();
+    expect((enviado.mock.calls[0][0].target as HTMLFormElement).getAttribute("action")).toBe("/auth/salir");
+    expect(Object.keys(localStorage)).toEqual(["tema"]);
+  });
+
+  it("«Salir», al final del desplegable, también borra la copia del navegador", async () => {
+    localStorage.setItem("chat-ia:u1:c1", "{}");
+    await act(async () => raiz.render(h(Consentimiento)));
+    contenedor.addEventListener("submit", (evento) => evento.preventDefault());
+    expect(boton("Salir").closest("details")).not.toBeNull();
+    await clic("Salir");
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it("mientras guarda, el botón lo dice y no se puede pulsar otra vez", async () => {
+    let responder!: (respuesta: Response) => void;
+    const enviar = vi.fn(() => new Promise<Response>((resolver) => { responder = resolver; }));
+    vi.stubGlobal("fetch", enviar);
+    refresh.mockClear();
+    await act(async () => raiz.render(h(Consentimiento)));
+    await clic("Aceptar");
+    expect(refresh).not.toHaveBeenCalled();
+    expect(boton("Guardando…").disabled).toBe(true);
+    await act(async () => responder(Response.json({ ok: true })));
+    expect(enviar).toHaveBeenCalledExactlyOnceWith("/api/consentimiento", { method: "POST" });
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(contenedor.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
 describe("Reenvío de la confirmación", () => {
   beforeEach(async () => {
     vi.stubEnv("NEXT_PUBLIC_CONFIRMAR_CORREO", "1");
-    await act(async () => raiz.render(h(FormularioIngreso)));
+    await act(async () => raiz.render(h(FormularioDemo, { destino: "/" })));
     const correo = contenedor.querySelector<HTMLInputElement>("#correo")!;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(correo, "prueba@alum.up.edu.pe");

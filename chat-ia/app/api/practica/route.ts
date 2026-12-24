@@ -2,16 +2,17 @@ import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar, anonimizarEstado } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
+import { conTurno, OCUPADA } from "@/lib/cupo";
 import { reservarRuta } from "@/lib/cupo-ruta";
 import curso from "@/lib/curso.json";
 import {
   bancoEnPausa,
+  cupoPractica,
   esRespuestaMotor,
   pausarBanco,
   sinClave,
-  soltarCupoPractica,
-  tomarCupoPractica,
   validarPractica,
+  type PedidoPractica,
   type RespuestaMotor,
 } from "@/lib/practica";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
@@ -45,7 +46,6 @@ export async function POST(req: Request) {
   if (!leido.ok) return json({ error: leido.status === 413 ? DEMASIADO_GRANDE : "Cuerpo inválido" }, leido.status === 413 ? 413 : 400);
   const validado = validarPractica(leido.body);
   if (!validado.ok) return json({ error: "Cuerpo inválido" }, 400);
-  const { accion, tema, practicaId, texto, opcion, version, operacion } = validado.pedido;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -56,11 +56,22 @@ export async function POST(req: Request) {
   // El banco trae la clave: solo el servidor lo lee y lo escribe.
   const servicio = crearServicio();
   if (!servicio || !usarServidor()) return json({ error: "La práctica no está disponible en este momento." }, 503);
+  return conTurno(req, cupoPractica.pedir(user.id, req.signal)!,
+    () => atender(req, supabase, servicio, user, validado.pedido), { ocupada: () => json({ error: OCUPADA }, 429) });
+}
+
+async function atender(
+  req: Request,
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  servicio: NonNullable<ReturnType<typeof crearServicio>>,
+  user: { id: string },
+  { accion, tema, practicaId, texto, opcion, version, operacion }: PedidoPractica,
+): Promise<Response> {
+  // El tope por hora se descuenta al entrar: esperar en la cola no gasta un paso.
   if (CON_MODELO.has(accion)) {
     const reserva = await reservarRuta(supabase, "practica");
     if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
   }
-  if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
 
   const inicio = Date.now();
   try {
@@ -187,8 +198,6 @@ export async function POST(req: Request) {
     if (req.signal.aborted) return json({ error: "Cancelado" }, 499);
     console.error("practica", err instanceof Error ? err.message : "error");
     return json({ error: "EDÜKA no pudo responder. Inténtalo otra vez." }, 502);
-  } finally {
-    soltarCupoPractica();
   }
 }
 

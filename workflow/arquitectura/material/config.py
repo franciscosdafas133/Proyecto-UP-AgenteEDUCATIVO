@@ -108,6 +108,26 @@ PLAZO_BANCO_S = float(os.environ.get("PLUMA_PLAZO_BANCO", "20"))
 # antes de que Node corte el proceso.
 PLAZO_TURNO_S = float(os.environ.get("PLUMA_PLAZO_TURNO", "60"))
 
+# ---------- Cupos y grupos de hilos ----------
+# Pedidos que se atienden a la vez. Los usa también la página (chat-ia/lib/semaforo.ts lee las mismas variables,
+# con los mismos valores por defecto): quien no tiene lugar espera allí, en una cola que el alumno ve.
+
+
+def _cupo(nombre: str, defecto: int) -> int:
+    crudo = os.environ.get(nombre, "").strip()
+    return int(crudo) if re.fullmatch(r"[1-9][0-9]{0,3}", crudo) else defecto
+
+
+CUPO_CHAT = _cupo("PLUMA_CUPO_CHAT", 40)
+CUPO_PRACTICA = _cupo("PLUMA_CUPO_PRACTICA", 40)  # práctica, quiz y foto juntos
+# Los hilos pasan el tiempo esperando al modelo. Con menos hilos que pedidos, la tarea vence su plazo en la cola y el
+# turno sigue sin juez, sin detector o con la regla de palabras, sin que nadie vea un error. Un chat pide a lo más
+# cuatro tareas a la vez a un mismo grupo (agente.errores_del_caso: dos detecciones, y puede correr dos veces); la
+# práctica pide una, y el doble cubre las que siguen ocupando su hilo después de vencer el plazo. Python crea cada
+# hilo cuando hace falta: un número alto no gasta memoria sin uso.
+HILOS_CHAT = 4 * CUPO_CHAT
+HILOS_PRACTICA = 2 * CUPO_PRACTICA
+
 # ---------- Aviso de modelos sin fecha (T18) ----------
 _CON_FECHA = re.compile(r"-\d{4}-\d{2}-\d{2}$")
 _avisado = False

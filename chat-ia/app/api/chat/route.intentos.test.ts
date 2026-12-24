@@ -9,9 +9,8 @@ const createClient = vi.fn();
 const crearServicio = vi.fn();
 const abrirFlujo = vi.fn();
 
-vi.mock("@/lib/pluma-proceso", () => ({
-  tomarCupo: () => true,
-  soltarCupo: () => {},
+vi.mock("@/lib/pluma-proceso", async () => ({
+  cupoChat: (await import("@/lib/pruebas/cupo")).cupoFalso(),
   ejecutarPython: vi.fn(),
   mensajeAlumno: () => "EDÜKA no pudo responder. Inténtalo otra vez.",
 }));

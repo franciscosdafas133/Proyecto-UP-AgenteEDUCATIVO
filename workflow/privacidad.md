@@ -1,31 +1,53 @@
-# Privacidad de EDÜKA
+# Términos y condiciones
 
-Estado: APROBADO — ver decisiones.md D2 (2026-12-02) y DEC-16.
+Versión del aviso: 2026-12-24. El alumno lee este mismo texto en `/privacidad` (`chat-ia/app/privacidad/politica.ts`).
 
-## Qué se guarda
+EDÜKA es un tutor con inteligencia artificial para el curso Propedéutico en Lenguaje de la Universidad del Pacífico. Estos términos explican qué ofrece y cómo usarlo.
 
-- El correo de la universidad y el rol, en Supabase.
-- El texto de las conversaciones, ya anonimizado, y las páginas del material que se usaron.
-- Etiquetas de tema y de error, sin el nombre del alumno.
-- El avance de una prueba, ligado a la sesión de quien la rinde.
-- La práctica paso a paso: cada práctica y sus eventos (fase, acción, nivel de ayuda, resultado y el texto de la respuesta ya anonimizado), ligados a la cuenta.
-- El quiz: cada intento con sus preguntas, respuestas anonimizadas y resultados, ligado a la cuenta.
-- La foto de un texto a mano: la imagen y su transcripción no se guardan. Solo queda el estado de la carga (leída, ilegible, corregida) y la clasificación de los errores (tema y tipo), con un comprobante que no guarda la cuenta.
+## Qué es EDÜKA
 
-## Para qué
+EDÜKA te ayuda a estudiar: responde tus preguntas con el material del curso, te guía paso a paso en los ejercicios, te da quizzes para practicar y revisa tus textos. Es un apoyo para tus clases y no reemplaza a tu docente. Está en una etapa de prueba, así que algunas funciones pueden cambiar.
 
-Para responder, para que el docente revise las conversaciones guardadas (DEC-16) y para las métricas del curso. Uso solo académico, aprobado por el área de privacidad y el comité de ética de la universidad.
+## Quién puede usarlo
 
-## Por cuánto tiempo
+Lo usan los alumnos del curso, su docente y el equipo que lo desarrolla. Entras con tu cuenta de la universidad, que es personal: no la prestes ni uses la de otra persona. Lo que se haga con ella queda asociado a ti.
 
-No hay borrado automático al cerrar el semestre (DEC-13). El texto anonimizado se conserva, también el de la práctica y el quiz. El alumno no puede borrarlo (DEC-14). Las ventanas de días del panel docente limitan lo que se consulta, no son plazos de borrado.
+## Cómo usarlo
 
-## Quién accede
+Úsalo para aprender. No presentes como tuyo un texto que escribió EDÜKA ni lo uses durante una evaluación, salvo que tu docente lo permita. No subas contenido ofensivo, ni textos, fotos o datos de otras personas sin su permiso. Tampoco intentes entrar a cuentas ajenas, saltarte los límites de uso, sacar las claves de las preguntas ni hacer que EDÜKA deje de funcionar. Si alguien incumple estas reglas, el equipo puede quitarle el acceso y avisar a su docente.
 
-- El alumno, a lo suyo.
-- El docente, a la sala de conversaciones guardadas (DEC-16), a los eventos de práctica con el correo del alumno y a las métricas del curso (incluidas las del quiz y las fotos). Un alumno no lee los turnos de otro.
-- Google Vertex recibe el texto necesario para responder, las respuestas de práctica y quiz cuando hace falta el modelo para corregirlas y, en la revisión a mano, primero la imagen para transcribirla y después el texto confirmado para revisarlo. Lo que se guarda en Supabase es lo anonimizado.
+## Las respuestas pueden tener errores
 
-## Revocar y borrar
+La inteligencia artificial se equivoca. Compara las respuestas, las correcciones y los puntajes con el material del curso y, si tienes dudas, pregúntale a tu docente. Los puntajes de las prácticas y de los quizzes son para que practiques. La nota del curso la pone tu docente.
 
-Al entrar, el alumno ve un aviso breve («Usamos tus datos para mejorar el servicio.») con un solo botón, «Aceptar». La aceptación queda registrada con la versión del aviso y no vuelve a salir salvo que la versión cambie. Este documento es el detalle de ese aviso. Sin la aceptación vigente, el servidor no responde en el chat, la práctica, el quiz ni la foto. Salir limpia el historial de esa cuenta en el navegador; no borra lo que ya está en la base.
+## Tu contenido y el material del curso
+
+Lo que escribes sigue siendo tuyo. Al usar EDÜKA permites que lo guardemos y lo usemos para lo que explican estos términos. El material, las preguntas y las correcciones son para tu estudio: no los publiques ni los vendas.
+
+## Disponibilidad
+
+Hay un límite de uso por hora. EDÜKA puede fallar, cambiar o dejar de funcionar por un tiempo. Guarda aparte lo que no quieras perder.
+
+## Cambios en estos términos
+
+Si los términos cambian, te pediremos que los aceptes otra vez. Si prefieres no aceptarlos, no podrás usar EDÜKA y puedes salir de tu cuenta desde el aviso que ves al entrar.
+
+## Tus datos personales
+
+EDÜKA guarda tu correo, tu nombre y tu sección; tus conversaciones con el tutor; tus respuestas y resultados en las prácticas, los quizzes, las pruebas y las encuestas; los errores que encuentra en tus textos, y registros de cuándo lo usas. Las fotos y los archivos que subes no se guardan, pero sí la respuesta del tutor, que puede citar partes de tu texto, y lo que uses como respuesta. La encuesta incluye preguntas sobre tu descanso y tus nervios en los exámenes; en cada una puedes elegir «Prefiero no responder». Evita escribir datos personales, tuyos o de otras personas: un programa intenta quitarlos de tus conversaciones, pero puede fallar. Tu navegador también guarda una copia de tus conversaciones, que se borra al salir de tu cuenta.
+
+## Para qué los usamos
+
+Para responderte, guardar tu avance, ayudar a tu docente a ver qué reforzar, medir cuánto avanzas durante el curso y mejorar EDÜKA. No vendemos tus datos ni los usamos para mostrarte publicidad.
+
+## Quién puede verlos
+
+Otros alumnos no ven tus datos. Tu docente puede ver tus conversaciones, tus respuestas y tus resultados, y saber quién eres. El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones. Tus respuestas a la encuesta solo las lee el equipo; tu docente recibe totales del grupo.
+
+## Cuánto tiempo los guardamos y tus derechos
+
+Guardamos tus datos hasta seis meses después de que termine el curso, es decir, hasta el 17 de agosto de 2027. Luego los borramos. Los totales del grupo, sin nombres ni correos, pueden conservarse. Según la Ley 29733, Ley de Protección de Datos Personales, puedes pedir que te digamos qué datos tuyos tenemos, que los corrijamos o que los borremos antes, y oponerte a que los usemos. Escribe a jr.mendozaf@up.edu.pe. El responsable de tus datos es la Universidad del Pacífico, Jirón Sánchez Cerro 2141, Jesús María, Lima 15072. Si no quedas conforme con la respuesta, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.
+
+## Servicios de otras empresas
+
+Para funcionar, EDÜKA usa servicios de otras empresas de tecnología, que pueden procesar tus datos fuera del Perú.

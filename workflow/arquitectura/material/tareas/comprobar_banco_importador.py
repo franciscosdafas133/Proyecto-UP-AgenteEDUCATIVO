@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import ediciones_banco as ed
 import importar_solucionarios as imp
+import preguntas_nuevas as nuevas
 import subir_banco_quiz as subir
 
 MATERIAL = Path(__file__).resolve().parent.parent
@@ -533,6 +534,63 @@ def probar_revision(raiz: Path) -> None:
         (quiz / "_revision.json").unlink(missing_ok=True)
 
 
+def probar_claves_por_color() -> None:
+    """Alternativas emparejadas, selectores en conjunciones y resaltado que no se ve en la página."""
+    base = {"tema": "nexos", "formato": "conjunciones", "fuente": "92, ejercicio I.1", "enunciado": "Complete la oración.",
+            "texto": "Viajará, ___ en globo, ___ en velero.", "respuestas": ["ya/ora", "ya/ora"]}
+    selector = {"pregunta": "Clase", "correcta": "conjunción coordinante",
+                "opciones": ["conjunción coordinante", "conjunción subordinante"]}
+    assert len(imp.convertir(base)[0]["soluciones"]) == 4, "sin «emparejadas» se cruzan"
+    convertido = imp.convertir({**base, "emparejadas": True, "selectores": [selector]})[0]
+    assert convertido["soluciones"] == [{"0": "ya", "1": "ya", "2": "conjunción coordinante"},
+                                        {"0": "ora", "1": "ora", "2": "conjunción coordinante"}], convertido
+    assert convertido["campos"][2]["opciones"] == selector["opciones"]
+    try:
+        import extraer_solucionarios as ex
+    except ModuleNotFoundError:  # lxml solo hace falta para leer los .docx
+        print("aviso: sin lxml no se prueba el resaltado invisible")
+        return
+    assert not ex.sombra_visible("FDFDFD") and not ex.sombra_visible("FFFFFF") and not ex.sombra_visible("auto")
+    assert ex.sombra_visible("FFFF00") and ex.sombra_visible("D9D9D9")
+    w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    for color, esperado in (("white", ""), ("magenta", "h"), ("none", "")):
+        run = ex.etree.fromstring(f'<w:r xmlns:w="{w}"><w:rPr><w:highlight w:val="{color}"/></w:rPr></w:r>')
+        assert ex.marcas(run) == esperado, color
+
+
+def probar_preguntas_nuevas() -> None:
+    """Las preguntas propias se convierten con su clave, y se rechazan las copiadas, repetidas o mal escritas."""
+    bien = """@ marcar | 20 | Marque los sustantivos de la oración.
+> El sustantivo nombra.
+El *perro* mira la *luna*.
+@ normativa | 38 | Corrija el error. Si no hay error, escriba CORRECTA.
+> El adverbio es invariable.
+Está media dormida. => media > medio
+Llegó temprano. => CORRECTA
+@ sintaxis | 98 | Analice la oración.
+> El verbo concuerda con el sujeto.
+{La}MD {casa}N |S/P| {es}N {grande}PS.
+ST/P {Vimos}N {el mar}OD.
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        carpeta = Path(tmp)
+        (carpeta / "repaso.txt").write_text(bien, encoding="utf-8")
+        temas, problemas = nuevas.cargar(carpeta)
+        assert not problemas, problemas
+        marcar, error, correcta, sujeto, tacito = temas["repaso"]
+        assert set(marcar["soluciones"][0]) == {"1", "4"}
+        assert list(error["soluciones"][0].values()) == ["media", "medio"]
+        assert set(correcta["soluciones"][0].values()) == {"CORRECTA"}
+        assert sujeto["soluciones"][0]["limite"] == "2 S/P" and tacito["soluciones"][0]["limite"] == "ST/P"
+        assert all(i["origen"] == "nuevo" and "(manual, p. " in i["explicacion"] for i in temas["repaso"])
+        assert nuevas.cargar(carpeta, ["El perro mira la luna."])[1], "una oración del solucionario no puede entrar"
+        for mala in ("El perro mira la luna.", "El *perro mira la luna."):
+            (carpeta / "repaso.txt").write_text(f"@ marcar | 20 | Marque los sustantivos.\n{mala}\n", encoding="utf-8")
+            assert nuevas.cargar(carpeta)[1], mala
+        (carpeta / "repaso.txt").write_text("@ sintaxis | 98 | Analice.\n{La}MD casa |S/P| {es}N grande.\n", encoding="utf-8")
+        assert nuevas.cargar(carpeta)[1], "un sujeto sin núcleo no puede entrar"
+
+
 def main() -> None:
     probar_tramos()
     probar_clave_cerca()
@@ -547,6 +605,8 @@ def main() -> None:
     probar_consignas_ajustadas()
     probar_recuperacion_automatica()
     probar_formatos_de_revision()
+    probar_claves_por_color()
+    probar_preguntas_nuevas()
     print("importador: tramo por ejercicio, claves completas, ediciones con manifiesto y caída de cobertura")
     print("otro ítem: su respuesta no entra al banco")
 

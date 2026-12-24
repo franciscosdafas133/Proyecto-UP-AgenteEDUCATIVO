@@ -6,6 +6,12 @@ describe("avisoDeIngreso", () => {
     expect(avisoDeIngreso("dominio")).toContain("@alum.up.edu.pe");
   });
 
+  it("no culpa a la cuenta cuando falla el alta", () => {
+    const aviso = avisoDeIngreso("alta");
+    expect(aviso).toContain("No pudimos crear tu cuenta");
+    expect(aviso).not.toMatch(/usa tu cuenta/i);
+  });
+
   it("no detalla el fallo interno del callback", () => {
     expect(avisoDeIngreso("acceso")).toBe("No se pudo completar el ingreso. Intenta de nuevo.");
     expect(avisoDeIngreso("codigo")).toBe("No se pudo completar el ingreso. Intenta de nuevo.");
