@@ -30,7 +30,7 @@ revoke all on privado.equipo_correo, privado.equipo_alumnos, privado.equipo_marc
 -- Con qué versión de EDÜKA se dio la respuesta: commit publicado y flujo. Null: anterior a este cambio.
 alter table public.turnos add column if not exists version text;
 
--- El correo de su identidad de Google está en la lista Y esta sesión entró con Google (no auth.users.email, que la
+-- Todas sus identidades de Google están en la lista Y esta sesión entró con Google (no auth.users.email, que la
 -- cuenta puede cambiar). «amr» y «app_metadata» vienen firmados en el token y la cuenta no los puede editar
 -- (user_metadata sí). «amr» dice cómo entró esta sesión: con contraseña es «password».
 create function privado.es_equipo()
@@ -42,8 +42,9 @@ as $$
     and t.claims -> 'app_metadata' -> 'providers' @> '["google"]'
     and t.claims -> 'app_metadata' -> 'providers' <@ '["google", "email"]'
     and exists (
-      select 1 from auth.identities i join privado.equipo_correo e on e.correo = lower(btrim(i.identity_data ->> 'email'))
+      select 1 from auth.identities i left join privado.equipo_correo e on e.correo = lower(btrim(i.identity_data ->> 'email'))
       where i.user_id = (select auth.uid()) and i.provider = 'google'
+      having bool_and(e.correo is not null)
     ), false)
   from (select nullif(current_setting('request.jwt.claims', true), '')::jsonb as claims) t;
 $$;
@@ -71,8 +72,7 @@ begin
     insert into privado.equipo_alumnos (user_id)
     select p.user_id from public.perfiles p
     where not exists (select 1 from privado.equipo_alumnos a where a.user_id = p.user_id)
-    order by random()
-    on conflict do nothing;
+    order by random();
   end if;
 end;
 $$;

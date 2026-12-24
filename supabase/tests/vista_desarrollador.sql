@@ -39,7 +39,7 @@ end;
 $$;
 
 insert into auth.users (id, email)
-select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['vd-ana', 'vd-beto', 'vd-ajeno', 'vd-demo', 'vd-1', 'vd-2', 'vd-3', 'vd-4', 'vd-suplanta', 'vd-sin-google', 'vd-solo-email', 'vd-equipo-otro']) n
+select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['vd-ana', 'vd-beto', 'vd-ajeno', 'vd-demo', 'vd-1', 'vd-2', 'vd-3', 'vd-4', 'vd-suplanta', 'vd-sin-google', 'vd-solo-email', 'vd-equipo-otro', 'vd-mixta', 'vd-nulo', 'vd-dos-equipo']) n
 union all select md5(n)::uuid, n || '@up.edu.pe' from unnest(array['vd-equipo', 'vd-docente', 'vd-otra']) n;
 -- Cuentas que cambiaron su auth.users.email por uno de la lista sin tener esa identidad de Google.
 update auth.users set email = 'vd-equipo-libre@up.edu.pe' where id = md5('vd-suplanta')::uuid;
@@ -51,7 +51,13 @@ from auth.users where id in (md5('vd-ana')::uuid, md5('vd-beto')::uuid, md5('vd-
 union all values
   (md5('vd-suplanta')::uuid, 'google', '{"email": "vd-suplanta@alum.up.edu.pe"}'::jsonb),
   (md5('vd-solo-email')::uuid, 'email', '{"email": "vd-equipo-email@up.edu.pe"}'::jsonb),
-  (md5('vd-equipo-otro')::uuid, 'google', '{"email": " VD-Equipo-Otro@up.edu.pe "}'::jsonb);
+  (md5('vd-equipo-otro')::uuid, 'google', '{"email": " VD-Equipo-Otro@up.edu.pe "}'::jsonb),
+  (md5('vd-mixta')::uuid, 'google', '{"email": "vd-equipo@up.edu.pe"}'::jsonb),
+  (md5('vd-mixta')::uuid, 'google', '{"email": "vd-mixta@alum.up.edu.pe"}'::jsonb),
+  (md5('vd-nulo')::uuid, 'google', '{"email": "vd-equipo@up.edu.pe"}'::jsonb),
+  (md5('vd-nulo')::uuid, 'google', '{}'::jsonb),
+  (md5('vd-dos-equipo')::uuid, 'google', '{"email": "vd-equipo@up.edu.pe"}'::jsonb),
+  (md5('vd-dos-equipo')::uuid, 'google', '{"email": "vd-equipo-otro@up.edu.pe"}'::jsonb);
 update public.perfiles set es_demo = true where user_id = md5('vd-demo')::uuid;
 update public.perfiles set rol = 'docente' where user_id in (md5('vd-docente')::uuid, md5('vd-otra')::uuid);
 insert into privado.equipo_correo (correo) values
@@ -143,7 +149,9 @@ begin
     ('vd-equipo', 'oauth', '["google", "github"]', 'el equipo con otro proveedor'),
     ('vd-suplanta', 'oauth', '["google"]', 'correo cambiado al de la lista con otra identidad de Google'),
     ('vd-sin-google', 'oauth', '["google"]', 'correo de la lista sin identidad de Google'),
-    ('vd-solo-email', 'oauth', '["google"]', 'correo de la lista solo con identidad de correo')) v(cuenta, metodo, proveedores, nombre) loop
+    ('vd-solo-email', 'oauth', '["google"]', 'correo de la lista solo con identidad de correo'),
+    ('vd-mixta', 'oauth', '["google"]', 'dos identidades de Google, una ajena'),
+    ('vd-nulo', 'oauth', '["google"]', 'una identidad de Google sin correo')) v(cuenta, metodo, proveedores, nombre) loop
     perform pg_temp.entra(quien.cuenta, quien.metodo, quien.proveedores);
     perform pg_temp.comprobar(not public.es_equipo(), quien.nombre || ' no es del equipo');
     for l in select orden from lecturas loop
@@ -230,6 +238,8 @@ reset role;
 set local role authenticated;
 select pg_temp.entra('vd-equipo-otro', 'oauth', '["google"]');
 select pg_temp.comprobar(public.es_equipo(), 'entra si su identidad de Google está en la lista aunque auth.users.email sea otro');
+select pg_temp.entra('vd-dos-equipo', 'oauth', '["google"]');
+select pg_temp.comprobar(public.es_equipo(), 'entra con dos identidades de Google si ambas están en la lista');
 select pg_temp.entra('vd-equipo', 'oauth', '["email", "google"]');
 select pg_temp.comprobar(public.es_equipo(), 'el equipo con Google entra');
 create temp table vistos as select * from public.equipo_turnos();
