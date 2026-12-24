@@ -116,7 +116,7 @@ Hasta la 133, cada página conserva su número. Solo unas líneas pasaron a la p
 | `M/extraer_paginas.py:10`, `M/segmentar_pasajes.py:15` | PDF y nombre de 2026 | quedan para rehacer el índice viejo; el nuevo usa `construir_indice.py` |
 | `M/practicas/nivelacion-lenguaje/lecturas.json` | páginas 134, 145, 155 y 156, también en las pistas (líneas 51, 93, 106, 149, 238, 251 y 349) | se escribe de nuevo: esas lecturas ya no están |
 | `M/practicas/nivelacion-lenguaje/repaso.json:87, 134, 316` | 160 | 148 |
-| `M/practicas/nivelacion-lenguaje/repaso.json:202, 247` | 165 | 153 |
+| `M/practicas/nivelacion-lenguaje/repaso.json:202, 247` | 165; el pasaje de las líneas 203 y 248 incluye el pie «161» | 153 y «149» |
 | `M/practicas/nivelacion-lenguaje/estructura.json:288-358` | «tres partes» y «cierre» | se escribe de nuevo con la página PDF 7 nueva |
 | `M/revision_manual.py:32-34, 73, 173-180` | pide un cierre | sin cierre, según lo que diga la coordinadora |
 | `M/responder_pluma.py:90` y `128`, `M/agente.py:109` | nombran el cierre | igual |
