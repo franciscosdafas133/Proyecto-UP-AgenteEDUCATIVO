@@ -22,20 +22,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import cargar_prueba_entrada as cargar
 
 GUION = Path(cargar.__file__)
-SECRETO = "NoDebeSalir"
+MARCA = "NoDebeSalir"  # va en todo lo que solo ve el equipo: si aparece en el SQL, se filtró
 SECCION, EQUIPO = uuid.UUID(int=7), ["Ana@Equipo.example", "luis@equipo.example"]
 
 
 def forma(letra: str) -> dict:
     preguntas = [{
-        "id": f"e{i:02}", "unidad": 1 + i % 2, "contenido": f"{SECRETO}-tema-{i % 3}", "tipo": "opcion" if i % 2 else "texto",
+        "id": f"e{i:02}", "unidad": 1 + i % 2, "contenido": f"{MARCA}-tema-{i % 3}", "tipo": "opcion" if i % 2 else "texto",
         "consigna": f"Pregunta {i} de {letra}, con $prueba$ y 'comillas'", "texto": None if i % 3 else "Una oración\ncon ñ.",
         "opciones": [{"id": "a", "texto": "uno"}, {"id": "b", "texto": "dos"}] if i % 2 else None,
-        "puntos": 1, "clave": ["b"] if i % 2 else [f"{SECRETO}-respuesta"], "porque": f"{SECRETO}-porque",
+        "puntos": 1, "clave": ["b"] if i % 2 else [f"{MARCA}-respuesta"], "porque": f"{MARCA}-porque",
     } for i in range(1, 13)]
     return {"forma": letra, "version": "ensayo", "instrucciones": "Lee con calma.", "preguntas": preguntas,
             "parrafo": {"id": "p1", "consigna": "Corrige.", "texto": "Un parrafo inventado.", "puntos": 8, "errores": [
-                {"id": "x1", "contenido": f"{SECRETO}-tema", "fragmento": "parrafo", "correccion": [f"{SECRETO}-párrafo"]}]}}
+                {"id": "x1", "contenido": f"{MARCA}-tema", "fragmento": "parrafo", "correccion": [f"{MARCA}-párrafo"]}]}}
 
 
 GRADOS = [{"id": "abcdef"[i], "texto": t} for i, t in enumerate(["1 · Nunca", "2", "3", "4", "5 · Siempre", "Prefiero no responder"])]
@@ -73,7 +73,7 @@ def cambiada(ruta: list, valor=None, quitar=False, base=None) -> dict:
 def comprobar_sql() -> None:
     sql, avisos = armar()
     assert not avisos, avisos
-    assert SECRETO not in sql, "una clave, un tema o una explicación llegó al SQL"
+    assert MARCA not in sql, "una clave, un tema o una explicación llegó al SQL"
     for campo in cargar.PRIVADO:
         assert f'"{campo}"' not in sql, f"el SQL lleva «{campo}»"
     # Lo demás llega entero, también con comillas, saltos y las marcas de dólar dentro del texto.
@@ -168,7 +168,7 @@ def comprobar_archivos() -> None:
         assert sql.stat().st_mode & 0o077 == 0, "otros usuarios pueden leer el archivo"
         assert "p_momento => 'entrada'" in sql.read_text(encoding="utf-8")
         codigo = re.search(r"Código del aula: ([A-Z]{4}-\d{3})\.", r.stdout)[1]
-        assert codigo not in sql.read_text(encoding="utf-8") and SECRETO not in r.stdout + r.stderr
+        assert codigo not in sql.read_text(encoding="utf-8") and MARCA not in r.stdout + r.stderr
         assert correr(carpeta).returncode == 1, "reemplazó un archivo que ya existía"
 
         sql.unlink()
