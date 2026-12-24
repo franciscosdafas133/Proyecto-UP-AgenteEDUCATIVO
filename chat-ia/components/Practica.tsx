@@ -57,8 +57,8 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
   const [texto, setTexto] = useState("");
   // La respuesta que EDÜKA acaba de evaluar: se lee junto al comentario.
   const [evaluada, setEvaluada] = useState<string | null>(null);
-  // Cambia con cada vista: un comentario igual al anterior también se anuncia.
-  const [vuelta, setVuelta] = useState(0);
+  // Cambia con cada vista: un comentario igual al anterior también se anuncia y corre su foco/desplazamiento.
+  const [vuelta, setVuelta] = useState<{ n: number; paso: "pregunta" | Accion | null }>({ n: 0, paso: null });
   const anterior = useRef<Vista | null>(null);
   const [cargando, setCargando] = useState<Accion | null>("iniciar");
   const [error, setError] = useState<string | null>(null);
@@ -112,22 +112,14 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       setConflicto(false);
       const previa = anterior.current;
       anterior.current = data.vista;
-      setVista(data.vista);
-      setVuelta((v) => v + 1);
-      setEvaluada(accion === "responder" ? extra.texto ?? null : null);
-      if (previa?.pregunta !== data.vista.pregunta) {
+      const cambioPregunta = previa?.pregunta !== data.vista.pregunta;
+      if (cambioPregunta) {
         // Lo escrito se conserva para corregirlo; la caja se vacía solo al cambiar de pregunta.
         setTexto("");
-        setTimeout(() => pregunta.current?.focus(), 0);
-      } else if (accion !== "abrir") setTimeout(() => {
-        // E5: el comentario o la ayuda recién abierta se muestra donde el alumno está mirando.
-        const destino = (accion === "ayuda" ? ayudaRef.current : null) ?? mensajesRef.current;
-        destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        // Al responder no se enfoca: aria-live ya lo anuncia y el foco sigue en la caja para corregir. Si la caja
-        // se fue porque el ejercicio terminó, el foco va a la pregunta y no se pierde.
-        const foco = accion !== "responder" ? destino : caja.current ? null : pregunta.current;
-        foco?.focus({ preventScroll: true });
-      }, 0);
+      }
+      setVista(data.vista);
+      setVuelta((v) => ({ n: v.n + 1, paso: cambioPregunta ? "pregunta" : accion !== "abrir" ? accion : null }));
+      setEvaluada(accion === "responder" ? extra.texto ?? null : null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "EDÜKA no pudo responder.");
     } finally {
@@ -135,6 +127,22 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       setCargando(null);
     }
   }, [tema.id]);
+
+  useEffect(() => {
+    const paso = vuelta.paso;
+    if (!paso) return;
+    if (paso === "pregunta") {
+      pregunta.current?.focus();
+      return;
+    }
+    // E5: el comentario o la ayuda recién abierta se muestra donde el alumno está mirando.
+    const destino = (paso === "ayuda" ? ayudaRef.current : null) ?? mensajesRef.current;
+    destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Al responder no se enfoca: aria-live ya lo anuncia y el foco sigue en la caja para corregir. Si la caja
+    // se fue porque el ejercicio terminó, el foco va a la pregunta y no se pierde.
+    const foco = paso !== "responder" ? destino : caja.current ? null : pregunta.current;
+    foco?.focus({ preventScroll: true });
+  }, [vuelta]);
 
   useEffect(() => {
     if (iniciado.current) return;
@@ -221,7 +229,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         <div aria-live="polite" className="practica-mensajes" ref={mensajesRef} tabIndex={-1}>
           {evaluada && <p className="practica-evaluada"><strong>Tu respuesta:</strong> {evaluada}</p>}
           {vista.mensajes.map((m, i) => (
-            <p key={`${vuelta}-${i}`} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
+            <p key={`${vuelta.n}-${i}`} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
           ))}
           {vista.cita && (
             <blockquote className="practica-cita">

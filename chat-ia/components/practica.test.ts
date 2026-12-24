@@ -128,7 +128,6 @@ it("lo escrito sigue en la caja, junto al comentario se ve la respuesta evaluada
     await escribir("los fines de semana");
     fetch.mockResolvedValueOnce(responde(vista({ mensajes: [{ tipo: "sigue", texto: comentario }] })));
     await act(async () => { caja.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); });
-    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(cajaDeTexto()).toBe("los fines de semana");
     const mensajes = contenedor.querySelector(".practica-mensajes")!;
     expect(mensajes.textContent).toBe(`Tu respuesta: los fines de semana${comentario}`);
@@ -153,9 +152,9 @@ it("al terminar el ejercicio la caja desaparece y el foco pasa a la pregunta", a
   const { fetch } = await abrir(vista(), false);
   await escribir("buenos amigos");
   contenedor.querySelector("textarea")!.focus();
+  vistos.length = 0;
   fetch.mockResolvedValueOnce(responde(vista({ acciones: ["siguiente"], mensajes: [{ tipo: "ok", texto: "Correcto." }] })));
   await clic("Responder");
-  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   expect(contenedor.querySelector("textarea")).toBeNull();
   expect(vistos.at(-1)).toBe(contenedor.querySelector(".practica-mensajes"));
   expect(document.activeElement).toBe(contenedor.querySelector("#practica-pregunta"));
