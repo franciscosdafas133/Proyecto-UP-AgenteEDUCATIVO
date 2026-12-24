@@ -29,6 +29,7 @@ import "./pluma.css";
 
 const SIN_MENSAJES: Message[] = [];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PLAZO_HISTORIAL_MS = 5000;
 
 function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
@@ -86,6 +87,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   // Si el alumno ya escribió, preguntó o eligió vista antes de que llegue /api/historial, no se cambia su conversación.
   const usuarioInteractuoRef = useRef(false);
   const marcarActividad = useCallback(() => { usuarioInteractuoRef.current = true; }, []);
+  const borradorPendienteRef = useRef(false);
+  const marcarPendiente = useCallback((hay: boolean) => { borradorPendienteRef.current = hay; }, []);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -115,15 +118,40 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? SIN_MENSAJES;
 
-  /* Si la pestaña queda abierta de un día para otro en Lima, pide el inicio nuevo sin perder estado local. */
+  const diaInicialRef = useRef<string | null>(null);
+  if (diaInicialRef.current === null) diaInicialRef.current = hoy();
+  const fechaInicioRef = useRef(inicio?.fecha ?? diaInicialRef.current);
+  fechaInicioRef.current = inicio?.fecha ?? diaInicialRef.current;
+  const vistaRef = useRef(vista);
+  vistaRef.current = vista;
+  const ocupadoRef = useRef(false);
+  ocupadoRef.current = streamingId !== null || preparandoAdjunto;
+  const activeRef = useRef<Conversation | null>(null);
+  activeRef.current = active;
+
+  /* Al volver a la pestaña otro día en Lima, muestra el inicio y refresca solo si no hay nada abierto ni sin enviar:
+     si router.refresh() falla, Next recarga la página entera y borraría borradores o vistas abiertas. */
   useEffect(() => {
-    let dia = hoy();
     const alVolver = () => {
       if (document.visibilityState !== "visible") return;
       const actual = hoy();
-      if (actual === dia) return;
-      dia = actual;
-      routerRef.current.refresh();
+      if (actual <= fechaInicioRef.current) return;
+      if (vistaRef.current || borradorPendienteRef.current || ocupadoRef.current) return;
+      const activa = activeRef.current;
+      let enInicio = !activa || activa.messages.length === 0;
+      if (!enInicio && activa && Number.isFinite(activa.updatedAt) && hoy(new Date(activa.updatedAt)) < actual) {
+        for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
+        timersValoracionRef.current.clear();
+        setEstadosValoracion((prev) => {
+          const enVuelo = Object.entries(prev).filter(([, estado]) => estado.tipo === "guardando");
+          return enVuelo.length ? Object.fromEntries(enVuelo) : {};
+        });
+        setActiveId(null);
+        setError(null);
+        stickToBottom.current = true;
+        enInicio = true;
+      }
+      if (enInicio && navigator.onLine !== false) routerRef.current.refresh();
     };
     document.addEventListener("visibilitychange", alVolver);
     window.addEventListener("pageshow", alVolver);
@@ -160,11 +188,16 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
     /* El servidor guarda cada conversación: al volver a entrar o desde otro equipo se recupera. */
     let vigente = true;
+    const control = new AbortController();
+    const plazo = setTimeout(() => {
+      control.abort();
+      if (vigente) setHistorialListo(true);
+    }, PLAZO_HISTORIAL_MS);
     void (async () => {
       try {
-        const res = await fetch("/api/historial", { cache: "no-store" });
+        const res = await fetch("/api/historial", { cache: "no-store", signal: control.signal });
         const cuerpo: { conversaciones?: unknown } | null = res.ok ? await res.json() : null;
-        if (!vigente || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
+        if (!vigente || control.signal.aborted || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
         const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones));
         // Una conversación que está respondiendo nunca tiene menos mensajes que el servidor: no se reemplaza.
         const { lista: unida, cambiadas } = fusionarHistorial(historialRef.current, remotas, valoradosLocalRef.current);
@@ -179,11 +212,14 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
         }
       } catch {
       } finally {
+        clearTimeout(plazo);
         if (vigente) setHistorialListo(true);
       }
     })();
     return () => {
       vigente = false;
+      clearTimeout(plazo);
+      control.abort();
       window.removeEventListener("storage", sincronizar);
     };
   }, [mostrarHistorial, storageKey]);
@@ -838,6 +874,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
               focoAdjuntar={focoAdjuntar}
               borrador={borrador}
               onActividad={marcarActividad}
+              onPendiente={marcarPendiente}
             />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>

@@ -3,6 +3,8 @@ import calendario from "./calendario-2027-0.json";
 import { proximaEvaluacion } from "./calendario";
 
 export type Inicio = {
+  /** Fecha en Lima (AAAA-MM-DD) con la que el servidor calculó este inicio. */
+  fecha: string;
   titulo: string;
   /** Vacío fuera del curso. */
   hoy: string[];
@@ -91,6 +93,7 @@ export function inicioDe(fecha: string): Inicio {
     contenidos.every((c) => c.tema !== tema || c.clases.every((clase) => clase <= fecha)));
 
   return {
+    fecha,
     titulo: semana
       ? `Semana ${semana.semana} · del ${Number(semana.desde.slice(-2))} al ${enPalabras(semana.hasta).replace(/^\S+ /, "")}`
       : fecha < semanas[0].desde

@@ -9,6 +9,7 @@ const DIAS = Array.from({ length: 70 }, (_, i) => new Date(Date.UTC(2026, 11, 20
 describe("inicioDe", () => {
   it("el 4/1 muestra estructura del texto", () => {
     expect(inicioDe("2027-01-04")).toEqual({
+      fecha: "2027-01-04",
       titulo: "Semana 1 · del 4 al 10 de enero",
       hoy: ["Estructura del texto"],
       semana: ["Estructura del texto", "Reglas de tildes, diptongos, hiatos y triptongos", "Ortografía 1 (tarea)",
@@ -21,6 +22,7 @@ describe("inicioDe", () => {
 
   it("el 11/1 muestra la semana 2", () => {
     expect(inicioDe("2027-01-11")).toEqual({
+      fecha: "2027-01-11",
       titulo: "Semana 2 · del 11 al 17 de enero",
       hoy: ["Grados del adjetivo", "Artículo"],
       semana: ["Grados del adjetivo", "Artículo", "Adverbio", "Pronombre"],
@@ -32,6 +34,7 @@ describe("inicioDe", () => {
 
   it("el 21/1, víspera del parcial, muestra verbos irregulares", () => {
     expect(inicioDe("2027-01-21")).toEqual({
+      fecha: "2027-01-21",
       titulo: "Semana 3 · del 18 al 24 de enero",
       hoy: ["Verbos irregulares", "Análisis de texto"],
       semana: ["Pronombre", "Accidentes del verbo", "Verbos irregulares", "Análisis de texto"],
@@ -43,6 +46,7 @@ describe("inicioDe", () => {
 
   it("el 16/2, sin temas nuevos, sugiere los últimos dictados", () => {
     expect(inicioDe("2027-02-16")).toEqual({
+      fecha: "2027-02-16",
       titulo: "Semana 7 · del 15 al 17 de febrero",
       hoy: ["Sin tema nuevo"],
       semana: ["Repaso general"],
@@ -54,6 +58,7 @@ describe("inicioDe", () => {
 
   it("antes del curso no sugiere temas y después invita a repasar", () => {
     expect(inicioDe("2027-01-03")).toEqual({
+      fecha: "2027-01-03",
       titulo: "Las clases empiezan el lunes 4 de enero", hoy: [], semana: [],
       evaluacion: "Práctica calificada 1 · miércoles 13 de enero", preguntas: [], tema: null,
     });

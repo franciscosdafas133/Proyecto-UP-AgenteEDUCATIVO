@@ -138,6 +138,14 @@ describe("Foco del chat", () => {
 describe("Inicio de la semana", () => {
   const abrir = (fecha: string) => act(async () => raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe(fecha) })));
   const guia = () => contenedor.querySelector<HTMLDetailsElement>("details.pluma-guia")!;
+  const escribir = async (texto: string) => {
+    const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, texto);
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+  const volverAPestana = () => act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
 
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ conversaciones: [], intentos: [] })));
@@ -383,7 +391,76 @@ describe("Inicio de la semana", () => {
     expect(contenedor.textContent).toContain("Otra charla de hoy");
   });
 
-  it("actualiza el inicio al volver a la pestaña en un nuevo día en Lima sin borrar lo escrito ni cortar una respuesta", async () => {
+  it("si /api/historial se queda colgado, vence el plazo y la guía se abre", async () => {
+    vi.useFakeTimers();
+    let senal: AbortSignal | undefined;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url) === "/api/historial") {
+        senal = init?.signal ?? undefined;
+        return new Promise<Response>(() => {});
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    await abrir("2027-01-11");
+    expect(guia().open).toBe(false);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect(senal?.aborted).toBe(true);
+    expect(guia().open).toBe(true);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBe("1");
+  });
+
+  it.each([
+    "quiz",
+    "práctica",
+    "foto",
+    "adjunto",
+    "Nueva conversación",
+  ] as const)("no cambia de conversación cuando llega el historial tras abrir %s", async (accion) => {
+    const ahora = Date.now();
+    let resolverHistorial!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    if (accion === "foto") window.history.replaceState(null, "", "/?foto");
+    try {
+      await abrir("2027-01-11");
+      if (accion === "quiz") await clic("Quiz");
+      else if (accion === "práctica") await clic("Practicar");
+      else if (accion === "adjunto") await clic("Adjuntar archivo");
+      else if (accion === "Nueva conversación") await clic("Nueva conversación");
+
+      await act(async () => resolverHistorial(Response.json({
+        conversaciones: [{
+          id: "remota-hoy", title: "Charla remota de hoy", updatedAt: ahora,
+          sesionId: "11111111-1111-4111-8111-111111111111",
+          messages: [{ id: "u1", role: "user", content: "Mensaje remoto de hoy", createdAt: ahora }],
+        }],
+      })));
+
+      if (accion === "quiz" || accion === "práctica") {
+        expect(contenedor.textContent).not.toContain("Mensaje remoto de hoy");
+        await clic("Volver al chat");
+      }
+      expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+      expect(contenedor.textContent).not.toContain("Mensaje remoto de hoy");
+      expect(contenedor.textContent).toContain("Charla remota de hoy");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
+  it.each([
+    "texto",
+    "adjunto",
+    "respuesta en curso",
+    "práctica",
+    "quiz",
+    "sin red",
+  ] as const)("al cambiar de día en Lima no refresca con %s y lo intenta después al quedar el inicio limpio", async (bloqueo) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2027-01-22T15:00:00Z"));
     refresh.mockClear();
@@ -408,34 +485,132 @@ describe("Inicio de la semana", () => {
     }));
 
     await abrir("2027-01-22");
-    const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "Borrador sin enviar");
-      caja.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    let online = true;
+    vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
 
-    // Todavía es 22/1 en Lima (23:55), aunque ya sea 23/1 en UTC: no refresca.
-    vi.setSystemTime(new Date("2027-01-23T04:55:00Z"));
-    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    if (bloqueo === "texto") {
+      await escribir("Borrador sin enviar");
+    } else if (bloqueo === "adjunto") {
+      const input = contenedor.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const archivo = new File(["hola"], "texto.txt", { type: "text/plain" });
+      await act(async () => {
+        Object.defineProperty(input, "files", { value: [archivo], configurable: true });
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    } else if (bloqueo === "respuesta en curso") {
+      await escribir("Pregunta en curso");
+      await clic("Enviar");
+    } else if (bloqueo === "práctica") {
+      await clic("Practicar");
+    } else if (bloqueo === "quiz") {
+      await clic("Quiz");
+    } else if (bloqueo === "sin red") {
+      online = false;
+    }
+
+    // Ya es 23/1 en Lima (00:05): con el bloqueo activo no debe refrescar.
+    vi.setSystemTime(new Date("2027-01-23T05:05:00Z"));
+    await volverAPestana();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(abortado).toBe(false);
+
+    // Al liberar el bloqueo y volver con el inicio limpio, sí refresca (el día no quedó dado por actualizado).
+    if (bloqueo === "texto") {
+      await escribir("");
+    } else if (bloqueo === "adjunto") {
+      await clic("Quitar adjunto");
+    } else if (bloqueo === "respuesta en curso") {
+      await act(async () => {
+        emitir('{"tipo":"trozo","texto":"Respuesta completa"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n');
+        cerrarStream();
+      });
+      // En una conversación de hoy tampoco refresca hasta volver al inicio.
+      await volverAPestana();
+      expect(refresh).not.toHaveBeenCalled();
+      await clic("Nueva conversación");
+    } else if (bloqueo === "práctica" || bloqueo === "quiz") {
+      await clic("Volver al chat");
+    } else if (bloqueo === "sin red") {
+      online = true;
+    }
+
+    await volverAPestana();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("compara con la fecha del servidor: no refresca antes de medianoche en Lima y reintenta con reloj adelantado", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-23T04:55:00Z")); // 23:55 del 22/1 en Lima
+    refresh.mockClear();
+
+    await abrir("2027-01-22");
+    await volverAPestana();
     expect(refresh).not.toHaveBeenCalled();
 
-    // Ya es 23/1 en Lima (00:05): refresca y conserva lo escrito.
+    // Reloj del equipo adelantado al 23/1 en Lima mientras el servidor sigue devolviendo 22/1.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
     vi.setSystemTime(new Date("2027-01-23T05:05:00Z"));
-    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    await abrir("2027-01-22");
+    await volverAPestana();
     expect(refresh).toHaveBeenCalledTimes(1);
-    expect(caja.value).toBe("Borrador sin enviar");
 
-    // Envía y vuelve a cambiar de día en Lima mientras responde: refresca sin cortar la respuesta.
-    await clic("Enviar");
-    vi.setSystemTime(new Date("2027-01-25T15:00:00Z"));
-    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    // El servidor siguió devolviendo 22/1: al volver otra vez, reintenta.
+    await abrir("2027-01-22");
+    await volverAPestana();
     expect(refresh).toHaveBeenCalledTimes(2);
-    expect(abortado).toBe(false);
-    await act(async () => {
-      emitir('{"tipo":"trozo","texto":"Respuesta completa"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n');
-      cerrarStream();
-    });
-    expect(contenedor.textContent).toContain("Respuesta completa");
+
+    // Cuando el servidor ya devuelve 23/1, deja de refrescar.
+    await abrir("2027-01-23");
+    await volverAPestana();
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("si la pestaña quedó en una conversación de ayer, al volver otro día muestra el inicio y conserva la conversación", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-22T15:00:00Z"));
+    refresh.mockClear();
+    const ayer = Date.parse("2027-01-22T14:00:00Z");
+    localStorage.setItem("chat-ia:conversations:prueba:c-ayer", JSON.stringify({
+      id: "c-ayer", title: "Charla de ayer", updatedAt: ayer,
+      messages: [{ id: "m1", role: "user", content: "Duda del 22", createdAt: ayer }],
+    }));
+
+    await abrir("2027-01-22");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Duda del 22");
+
+    // Al cambiar de día con borrador sin enviar, no abandona la conversación ni refresca.
+    await escribir("Sigo escribiendo");
+    vi.setSystemTime(new Date("2027-01-23T15:00:00Z"));
+    await volverAPestana();
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Duda del 22");
+    expect(refresh).not.toHaveBeenCalled();
+
+    // Al vaciar el borrador y volver a la pestaña, muestra el inicio y refresca; la charla sigue en el historial.
+    await escribir("");
+    await volverAPestana();
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(document.getElementById("chat-title")?.textContent).toBe("Nueva conversación");
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    // Si el alumno abre manualmente la charla de ayer en el mismo día (23/1), volver a la pestaña no lo saca.
+    await abrir("2027-01-23");
+    await clic("Charla de ayer");
+    expect(contenedor.textContent).toContain("Duda del 22");
+    await volverAPestana();
+    expect(contenedor.textContent).toContain("Duda del 22");
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("actualiza el inicio al llegar datos nuevos sin borrar el borrador", async () => {
+    await abrir("2027-01-11");
+    expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+    await escribir("Borrador sin enviar");
+    await abrir("2027-01-18");
+    expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+    expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Borrador sin enviar");
   });
 
   it("funciona aunque el navegador no deje guardar", async () => {
