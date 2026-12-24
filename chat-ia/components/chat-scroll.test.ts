@@ -68,10 +68,14 @@ describe("Scroll y contención del viewport en Chat", () => {
     Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: 1200 });
     Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 500 });
 
-    const sugerencia = [...contenedor.querySelectorAll<HTMLButtonElement>("button")]
-      .find((b) => b.textContent?.includes("¿Qué es una oración simple?"))!;
+    const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
     await act(async () => {
-      sugerencia.click();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "¿Qué es una oración simple?");
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const enviar = contenedor.querySelector<HTMLButtonElement>('button[aria-label="Enviar"]')!;
+    await act(async () => {
+      enviar.click();
     });
 
     expect(scrollIntoView).not.toHaveBeenCalled();
