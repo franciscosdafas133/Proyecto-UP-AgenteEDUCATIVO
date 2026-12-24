@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Índice del manual 2027-0, sin red: páginas, fragmentos, preguntas de control y los dos programas.
+
+El PDF y embeddings.json no están en git. Si faltan, dice qué no pudo comprobar y no falla.
+
+    python3 tareas/comprobar_indice_2027.py [manual.pdf]   # con el PDF y pypdf, vuelve a extraer y compara
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.environ["PLUMA_SIN_RED"] = "1"
+
+import config
+import construir_indice as CI
+import error_proveedor
+import indice_meta as im
+import medir_indice as MI
+import proveedor_openai as PO
+import segmentar_pasajes as SP
+
+EXTRAIDO = ROOT / "extraido"
+TESTIGO = {"I. PÁRRAFO": 1, "III. ESTRUCTURA DE PÁRRAFO ANALIZANTE": 3, "IV. TILDE DIACRÍTICA": 10, "EJERCICIOS DE REPASO": 141}
+
+
+def huellas() -> dict[str, str]:
+    return {str(r.relative_to(EXTRAIDO)): im.sha256_archivo(r) for r in sorted(EXTRAIDO.rglob("*")) if r.is_file()}
+
+
+def callado(funcion, *args):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return funcion(*args)
+
+
+def falla(tipo, funcion, *args) -> str:
+    try:
+        callado(funcion, *args)
+    except tipo as exc:
+        return str(exc)
+    raise AssertionError(f"{funcion.__name__} tenía que fallar")
+
+
+# ---------- lo versionado ----------
+
+def probar_paginas() -> None:
+    paginas = CI.leer_filas(CI.CARPETA / "paginas.jsonl")
+    assert [p["page"] for p in paginas] == list(range(1, 157)), "tienen que ser 156 páginas en orden"
+    for p in paginas[4:]:
+        assert CI.impresa(p) == p["page"] - 4
+
+    corpus = CI.leer_filas(CI.CARPETA / "corpus-grafo.jsonl")
+    esperado, fuera = CI.fragmentos(paginas)
+    assert corpus == esperado, "corpus-grafo.jsonl no sale de paginas.jsonl: corre construir_indice.py partir"
+    descartes = json.loads((CI.CARPETA / "paginas-descartadas.json").read_text(encoding="utf-8"))["paginas"]
+    assert descartes == fuera
+    assert {d["page"]: d["motivo"] for d in descartes} == {1: "sin_numero_impreso", 2: "sin_numero_impreso",
+                                                          3: "sin_numero_impreso", 4: "vacia"}
+    assert len({f["id"] for f in corpus}) == len(corpus)
+    for p in paginas[4:]:
+        suyos = [f for f in corpus if f["page"] == p["page"]]
+        assert suyos and all(f["page_impresa"] == p["page"] - 4 and f["id"].split(":")[1] == f"p{p['page']}" for f in suyos)
+        # Todas las palabras de la página, en su orden: no se pierde ni se repite ninguna.
+        assert [w for f in suyos for w in SP.words(f["text"])] == SP.words(p["text"]), f"página {p['page']}"
+        assert len(suyos) == 1 or min(f["words"] for f in suyos) >= SP.MIN_WORDS, f"trozo corto en la página {p['page']}"
+    # embedir corta en 8000 caracteres: un fragmento más largo perdería texto.
+    assert max(len(im.texto_pasaje(f)) for f in corpus) <= 8000
+
+    for titulo, impresa in TESTIGO.items():
+        assert {f["page_impresa"] for f in corpus if titulo in f["text"].split("\n")} == {impresa}, titulo
+    print(f"156 páginas; {len(corpus)} fragmentos con {sum(f['words'] for f in corpus)} palabras; testigos 3, 10 y 141")
+
+
+def probar_preguntas() -> None:
+    corpus = im.leer_corpus(CI.CARPETA / "corpus-grafo.jsonl")
+    filas = [f for nombre, _ in MI.PREGUNTAS for f in CI.leer_filas(CI.CARPETA / nombre)]
+    dentro, _ = MI.preguntas(CI.CARPETA)
+    assert len(dentro) == 41 and sum(f["sin_soporte"] for f in filas) == 7
+    assert len({f["id"] for f in filas}) == len(filas) and "E17" not in {f["id"] for f in filas}
+    for f in filas:
+        assert bool(f["soporte"]) != f["sin_soporte"] and set(f["soporte"]) == set(f["anclas"]), f["id"]
+        for pid, ancla in f["anclas"].items():
+            assert ancla and ancla in corpus[pid]["text"], f"{f['id']}: «{ancla}» no está en {pid}"
+        texto = json.dumps(f, ensure_ascii=False).casefold()
+        assert "tres partes" not in texto and "cierre" not in texto, f["id"]
+    print("41 preguntas de control con su texto en el fragmento; 7 sin soporte")
+
+
+def probar_pdf(pdf: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        callado(CI.extraer, pdf, Path(tmp))
+        for nombre in ("paginas.jsonl", "fuente.json"):
+            assert (Path(tmp) / nombre).read_bytes() == (CI.CARPETA / nombre).read_bytes(), nombre
+    print("el PDF da el mismo texto")
+
+
+# ---------- los programas, en una carpeta temporal y con embeddings simulados ----------
+
+def vector(texto: str) -> list[float]:
+    """Vector fijo por texto. Las primeras posiciones cuentan letras, para que dos textos se parezcan más o menos."""
+    v = [0.0] * config.DIMENSIONES
+    v[int(hashlib.sha256(texto.encode()).hexdigest(), 16) % (config.DIMENSIONES - 200) + 200] = 5.0
+    for letra in texto:
+        v[ord(letra) % 200] += 1.0
+    return v
+
+
+def probar_programas() -> None:
+    antes, embedir, pypdf = huellas(), PO.embedir, sys.modules.get("pypdf")
+    pedidos: list[list[str]] = []
+    cortar_en = 0
+
+    def simulado(textos, modelo, dimensiones):
+        assert (modelo, dimensiones) == ("text-embedding-3-large", 3072)
+        if cortar_en and len(pedidos) == cortar_en:
+            raise error_proveedor.ErrorProveedor("corte de prueba")
+        pedidos.append(list(textos))
+        return [vector(t) for t in textos]
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            carpeta = Path(tmp) / "2027-0"
+            paginas = CI.leer_filas(CI.CARPETA / "paginas.jsonl")[:40]
+            pdf = Path(tmp) / "manual.pdf"
+            pdf.write_bytes(b"pdf de prueba")
+            lector = types.SimpleNamespace(pages=[types.SimpleNamespace(extract_text=lambda p=p: p["text"]) for p in paginas])
+            sys.modules["pypdf"] = types.SimpleNamespace(PdfReader=lambda _: lector, __version__="prueba")
+            callado(CI.extraer, pdf, carpeta)
+            assert CI.leer_filas(carpeta / "paginas.jsonl") == paginas
+            callado(CI.partir, carpeta)
+            corpus = CI.leer_filas(carpeta / "corpus-grafo.jsonl")
+            total = len(corpus)
+            assert total > 33
+
+            # Sin red se niega y no deja nada a medias.
+            previos = {r.name for r in carpeta.iterdir()}
+            falla(error_proveedor.ErrorProveedor, CI.calcular, carpeta)
+            assert {r.name for r in carpeta.iterdir()} == previos
+
+            # Con otro modelo se niega antes de llamar.
+            PO.embedir = simulado
+            for nombre, valor in (("MODELO_EMBED", "otro"), ("DIMENSIONES", 768), ("PROVEEDOR", "gemini"), ("PREFIJO_EMBED", True)):
+                bueno = getattr(config, nombre)
+                setattr(config, nombre, valor)
+                try:
+                    assert "config.py" in falla(SystemExit, CI.calcular, carpeta)
+                finally:
+                    setattr(config, nombre, bueno)
+            assert not pedidos
+
+            # Corte en la tercera llamada, con la última línea a medias: sigue con lo que falta.
+            cortar_en = 2
+            falla(error_proveedor.ErrorProveedor, CI.calcular, carpeta)
+            parcial = carpeta / "embeddings-parcial.jsonl"
+            hechos = len(parcial.read_text(encoding="utf-8").splitlines())
+            assert not (carpeta / "embeddings.json").exists() and not (carpeta / "manifiesto-indice.json").exists()
+            parcial.write_bytes(parcial.read_bytes()[:-500])
+            cortar_en, pedidos[:] = 0, []
+            callado(CI.calcular, carpeta)
+            assert sum(map(len, pedidos)) == total - hechos + 1
+            validar(carpeta)
+
+            # Repetir no llama. Un fragmento que cambió se recalcula, solo ese, y se pierde el piso viejo.
+            assert falla(SystemExit, MI.medir, Path(tmp)).startswith("Falta ")
+            for nombre, campo in MI.PREGUNTAS:
+                (carpeta / nombre).parent.mkdir(exist_ok=True)
+                CI.escribir_filas(carpeta / nombre, [{"id": nombre, campo: corpus[5]["text"], "sin_soporte": False,
+                                                      "soporte": [corpus[5]["id"]]}])
+            pedidos.clear()
+            callado(MI.medir, carpeta)
+            assert len(pedidos) == 1 and len(set(pedidos[0])) == len(pedidos[0]), "una sola llamada, sin repetir"
+            medicion = validar(carpeta, piso=True)
+            assert medicion["curso"] == {"n": 3, "entre_5": 3, "primera": 3}
+            pedidos.clear()
+            callado(CI.calcular, carpeta)
+            assert not pedidos
+            validar(carpeta, piso=True)
+            corpus[0]["text"] += " texto nuevo"
+            CI.escribir_filas(carpeta / "corpus-grafo.jsonl", corpus)
+            callado(CI.calcular, carpeta)
+            assert pedidos == [[im.texto_pasaje(corpus[0])]]
+            validar(carpeta)
+            assert "piso" not in json.loads((carpeta / im.META).read_text(encoding="utf-8"))
+            assert not list(carpeta.rglob("*.tmp"))
+    finally:
+        PO.embedir = embedir
+        sys.modules.pop("pypdf", None)
+        if pypdf:
+            sys.modules["pypdf"] = pypdf
+    assert huellas() == antes, "los programas escribieron en extraido/"
+    print("programas: siguen tras un corte, recalculan solo lo que cambió y no escriben fuera de su carpeta")
+
+
+# ---------- el índice, si ya se calculó ----------
+
+def validar(carpeta: Path, piso: bool = False) -> dict | None:
+    """Corpus, vectores, metadatos y manifiesto hablan del mismo índice. Devuelve la medición, si se pide."""
+    corpus = im.leer_corpus(carpeta / "corpus-grafo.jsonl")
+    meta = json.loads((carpeta / im.META).read_text(encoding="utf-8"))
+    manifiesto = json.loads((carpeta / "manifiesto-indice.json").read_text(encoding="utf-8"))
+    actual = json.loads((EXTRAIDO / "manifiesto-indice.json").read_text(encoding="utf-8"))
+    assert set(manifiesto) == set(actual) and all(set(a) == {"ruta", "sha256", "bytes", "obligatorio"} for a in manifiesto["archivos"])
+    assert manifiesto["version"] == CI.VERSION != "2026-12-18-openai"
+    entrada = next(a for a in manifiesto["archivos"] if a["ruta"] == "embeddings.json")
+    assert entrada["obligatorio"] and entrada["sha256"] == meta["embeddings_sha256"]
+    assert (meta["modelo"], meta["dimensiones"]) == ("text-embedding-3-large", 3072)
+    assert meta["pasajes"] == {pid: im.huella(im.texto_pasaje(f)) for pid, f in corpus.items()}
+    ruta = carpeta / "embeddings.json"
+    if ruta.is_file():
+        assert ruta.stat().st_size == entrada["bytes"]
+        im.comprobar(corpus, json.loads(ruta.read_text(encoding="utf-8")), ruta)
+    if not piso:
+        return None
+    medicion = json.loads((carpeta / "eval" / "medicion.json").read_text(encoding="utf-8"))
+    assert medicion["embeddings_sha256"] == meta["embeddings_sha256"], "la medición es de otro índice"
+    assert medicion["piso"] == meta["piso"]
+    assert abs(medicion["piso"] - (min(f["parecido"] for f in medicion["filas"]) - 0.05)) < 0.001
+    dentro, _ = MI.preguntas(carpeta)
+    assert [{k: f[k] for k in ("id", "pregunta", "soporte")} for f in medicion["filas"]] == dentro, "la medición es de otras preguntas"
+    return medicion
+
+
+def main() -> None:
+    probar_paginas()
+    probar_preguntas()
+    probar_programas()
+    if len(sys.argv) > 1:
+        probar_pdf(Path(sys.argv[1]))
+    else:
+        print("SIN COMPROBAR: la extracción desde el PDF, que no está en git")
+
+    if not (CI.CARPETA / "manifiesto-indice.json").is_file():
+        print("SIN COMPROBAR: los embeddings todavía no se calculan (construir_indice.py calcular)")
+        return
+    medido = (CI.CARPETA / "eval" / "medicion.json").is_file()
+    medicion = validar(CI.CARPETA, piso=medido)
+    if not (CI.CARPETA / "embeddings.json").is_file():
+        print("SIN COMPROBAR: embeddings.json no está aquí; solo se vieron sus metadatos")
+    if medicion:
+        print(f"medición: {medicion['curso']} · fuera {medicion['fuera']} · piso {medicion['piso']} · "
+              + ("CUMPLE" if medicion["cumple"] else "NO CUMPLE"))
+    else:
+        print("SIN COMPROBAR: falta medir (medir_indice.py)")
+
+
+if __name__ == "__main__":
+    main()
