@@ -39,11 +39,24 @@ end;
 $$;
 
 insert into auth.users (id, email)
-select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['vd-ana', 'vd-beto', 'vd-ajeno', 'vd-demo', 'vd-1', 'vd-2', 'vd-3', 'vd-4']) n
+select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['vd-ana', 'vd-beto', 'vd-ajeno', 'vd-demo', 'vd-1', 'vd-2', 'vd-3', 'vd-4', 'vd-suplanta', 'vd-sin-google', 'vd-solo-email', 'vd-equipo-otro']) n
 union all select md5(n)::uuid, n || '@up.edu.pe' from unnest(array['vd-equipo', 'vd-docente', 'vd-otra']) n;
+-- Cuentas que cambiaron su auth.users.email por uno de la lista sin tener esa identidad de Google.
+update auth.users set email = 'vd-equipo-libre@up.edu.pe' where id = md5('vd-suplanta')::uuid;
+update auth.users set email = 'vd-equipo-sin-google@up.edu.pe' where id = md5('vd-sin-google')::uuid;
+update auth.users set email = 'vd-equipo-email@up.edu.pe' where id = md5('vd-solo-email')::uuid;
+insert into auth.identities (user_id, provider, identity_data)
+select id, 'google', jsonb_build_object('email', email)
+from auth.users where id in (md5('vd-ana')::uuid, md5('vd-beto')::uuid, md5('vd-equipo')::uuid, md5('vd-docente')::uuid, md5('vd-otra')::uuid)
+union all values
+  (md5('vd-suplanta')::uuid, 'google', '{"email": "vd-suplanta@alum.up.edu.pe"}'::jsonb),
+  (md5('vd-solo-email')::uuid, 'email', '{"email": "vd-equipo-email@up.edu.pe"}'::jsonb),
+  (md5('vd-equipo-otro')::uuid, 'google', '{"email": " VD-Equipo-Otro@up.edu.pe "}'::jsonb);
 update public.perfiles set es_demo = true where user_id = md5('vd-demo')::uuid;
 update public.perfiles set rol = 'docente' where user_id in (md5('vd-docente')::uuid, md5('vd-otra')::uuid);
-insert into privado.equipo_correo (correo) values ('vd-equipo@up.edu.pe');
+insert into privado.equipo_correo (correo) values
+  ('vd-equipo@up.edu.pe'), ('vd-equipo-libre@up.edu.pe'), ('vd-equipo-sin-google@up.edu.pe'),
+  ('vd-equipo-email@up.edu.pe'), ('vd-equipo-otro@up.edu.pe');
 select pg_temp.rechaza($q$ insert into privado.equipo_correo values (' VD-Equipo@up.edu.pe ') $q$, '%equipo_correo_correo_check%', 'la lista exige el correo en minúsculas y sin espacios');
 
 insert into public.cursos (id, nombre, version_material, fin_semestre) values (md5('vd-curso')::uuid, 'Curso inventado', 'x', current_date);
@@ -127,7 +140,10 @@ begin
     ('vd-equipo', 'password', '["email", "google"]', 'el equipo con contraseña'),
     ('vd-equipo', 'magiclink', '["google"]', 'el equipo con un enlace por correo'),
     ('vd-equipo', 'oauth', '["email"]', 'el equipo sin Google en su cuenta'),
-    ('vd-equipo', 'oauth', '["google", "github"]', 'el equipo con otro proveedor')) v(cuenta, metodo, proveedores, nombre) loop
+    ('vd-equipo', 'oauth', '["google", "github"]', 'el equipo con otro proveedor'),
+    ('vd-suplanta', 'oauth', '["google"]', 'correo cambiado al de la lista con otra identidad de Google'),
+    ('vd-sin-google', 'oauth', '["google"]', 'correo de la lista sin identidad de Google'),
+    ('vd-solo-email', 'oauth', '["google"]', 'correo de la lista solo con identidad de correo')) v(cuenta, metodo, proveedores, nombre) loop
     perform pg_temp.entra(quien.cuenta, quien.metodo, quien.proveedores);
     perform pg_temp.comprobar(not public.es_equipo(), quien.nombre || ' no es del equipo');
     for l in select orden from lecturas loop
@@ -212,6 +228,8 @@ reset role;
 
 -- ---------- El equipo, con Google ----------
 set local role authenticated;
+select pg_temp.entra('vd-equipo-otro', 'oauth', '["google"]');
+select pg_temp.comprobar(public.es_equipo(), 'entra si su identidad de Google está en la lista aunque auth.users.email sea otro');
 select pg_temp.entra('vd-equipo', 'oauth', '["email", "google"]');
 select pg_temp.comprobar(public.es_equipo(), 'el equipo con Google entra');
 create temp table vistos as select * from public.equipo_turnos();
@@ -279,6 +297,13 @@ select pg_temp.entra('vd-ana', 'oauth');
 select pg_temp.comprobar((select count(*) = 0 from public.mis_errores()), 'deshacer lo quita');
 
 reset role;
+-- Coherencia en equipo_cuentas: se decide por identidad de Google, no por auth.users.email.
+select pg_temp.comprobar((select not ensayo from privado.equipo_cuentas where user_id = md5('vd-suplanta')::uuid),
+  'cambiar auth.users.email no marca la cuenta como ensayo del equipo');
+select pg_temp.comprobar((select not ensayo from privado.equipo_cuentas where user_id = md5('vd-sin-google')::uuid),
+  'sin identidad de Google no es ensayo del equipo');
+select pg_temp.comprobar((select ensayo from privado.equipo_cuentas where user_id = md5('vd-equipo-otro')::uuid),
+  'con identidad de Google en la lista sí es ensayo del equipo');
 rollback;
 
 -- ---------- Deshacer y volver a aplicar ----------
@@ -337,11 +362,14 @@ $$;
 delete from privado.equipo_correo where correo = 'vd-equipo@up.edu.pe';
 
 -- ---------- Varias lecturas a la vez con perfiles sin número ----------
--- Usa conexiones reales para comprobar que numerar en orden fijo no se bloquea entre sí.
+-- Usa conexiones reales para comprobar que numerar al azar con candado no se bloquea, no deja saltos
+-- y no sigue el orden de md5 ni el de registro.
 create extension dblink schema extensions;
 insert into auth.users (id, email)
 select md5('vd-c-' || n)::uuid, 'vd-c-' || n || '@alum.up.edu.pe' from generate_series(1, 50) n
 union all select md5('vd-c-equipo')::uuid, 'vd-c-equipo@up.edu.pe';
+insert into auth.identities (user_id, provider, identity_data)
+values (md5('vd-c-equipo')::uuid, 'google', '{"email": "vd-c-equipo@up.edu.pe"}'::jsonb);
 insert into privado.equipo_correo (correo) values ('vd-c-equipo@up.edu.pe');
 
 do $$
@@ -366,6 +394,12 @@ declare
   c integer;
   nombre text;
   dato text;
+  conteo integer;
+  minimo integer;
+  maximo integer;
+  por_numero uuid[];
+  por_md5 uuid[];
+  por_registro uuid[];
 begin
   perform pg_advisory_lock(20270105);
   for i in 1..array_length(consultas, 1) loop
@@ -395,11 +429,63 @@ begin
       perform extensions.dblink_disconnect(nombre);
     end loop;
   end loop;
-  if (select count(*) from privado.equipo_alumnos where user_id in (select id from auth.users where email like 'vd-c-%')) <> 51 then
-    raise exception 'Fallo: no quedaron todos los perfiles numerados tras lecturas simultáneas';
+  select count(*), min(numero), max(numero) into conteo, minimo, maximo
+  from privado.equipo_alumnos where user_id in (select id from auth.users where email like 'vd-c-%');
+  if conteo <> 51 or maximo - minimo + 1 <> 51 then
+    raise exception 'Fallo: quedaron % perfiles numerados entre % y % (esperaba 51 sin saltos)', conteo, minimo, maximo;
+  end if;
+  select
+    array_agg(a.user_id order by a.numero),
+    array_agg(a.user_id order by md5(a.user_id::text)),
+    array_agg(a.user_id order by u.orden)
+  into por_numero, por_md5, por_registro
+  from privado.equipo_alumnos a
+  join (select md5('vd-c-' || n)::uuid as id, n as orden from generate_series(1, 50) n) u on u.id = a.user_id;
+  if por_numero = por_md5 then
+    raise exception 'Fallo: los números siguieron el orden de md5';
+  end if;
+  if por_numero = por_registro then
+    raise exception 'Fallo: los números siguieron el orden de registro';
+  end if;
+  -- Sin cuentas por numerar, la lectura no pide el candado.
+  perform pg_advisory_lock(4, 0);
+  begin
+    perform extensions.dblink_connect('vd_sin_pendientes', conexion);
+    perform extensions.dblink_exec('vd_sin_pendientes', sesion || '; set statement_timeout = ''2s''');
+    select r.x into dato from extensions.dblink('vd_sin_pendientes', 'select count(*)::text from public.equipo_turnos()') as r (x text);
+    perform extensions.dblink_disconnect('vd_sin_pendientes');
+  exception when others then
+    perform pg_advisory_unlock(4, 0);
+    raise exception 'Fallo: tomó el candado sin cuentas por numerar (%)', sqlerrm;
+  end;
+  perform pg_advisory_unlock(4, 0);
+end;
+$$;
+
+-- Una cuenta nueva tras las lecturas a la vez recibe el número siguiente sin salto (las transacciones que esperaron no gastaron números).
+insert into auth.users (id, email) values (md5('vd-c-despues')::uuid, 'vd-c-despues@alum.up.edu.pe');
+begin;
+select set_config('request.jwt.claim.sub', md5('vd-c-equipo')::uuid::text, true);
+select set_config('request.jwt.claims', format(
+  '{"sub": "%s", "role": "authenticated", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google", "providers": ["google"]}}',
+  md5('vd-c-equipo')::uuid), true);
+set local role authenticated;
+select count(*) from public.equipo_turnos();
+reset role;
+do $$
+declare
+  conteo integer;
+  minimo integer;
+  maximo integer;
+begin
+  select count(*), min(numero), max(numero) into conteo, minimo, maximo
+  from privado.equipo_alumnos where user_id in (select id from auth.users where email like 'vd-c-%');
+  if conteo <> 52 or maximo - minimo + 1 <> 52 then
+    raise exception 'Fallo: tras una cuenta nueva quedaron % perfiles entre % y % (se gastaron números de más)', conteo, minimo, maximo;
   end if;
 end;
 $$;
+commit;
 
 delete from privado.equipo_correo where correo = 'vd-c-equipo@up.edu.pe';
 delete from auth.users where email like 'vd-c-%';

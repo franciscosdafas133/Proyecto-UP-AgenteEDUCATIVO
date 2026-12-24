@@ -30,8 +30,9 @@ revoke all on privado.equipo_correo, privado.equipo_alumnos, privado.equipo_marc
 -- Con qué versión de EDÜKA se dio la respuesta: commit publicado y flujo. Null: anterior a este cambio.
 alter table public.turnos add column if not exists version text;
 
--- El correo está en la lista Y esta sesión entró con Google. «amr» y «app_metadata» vienen firmados en el token y la
--- cuenta no los puede editar (user_metadata sí). «amr» dice cómo entró esta sesión: con contraseña es «password».
+-- El correo de su identidad de Google está en la lista Y esta sesión entró con Google (no auth.users.email, que la
+-- cuenta puede cambiar). «amr» y «app_metadata» vienen firmados en el token y la cuenta no los puede editar
+-- (user_metadata sí). «amr» dice cómo entró esta sesión: con contraseña es «password».
 create function privado.es_equipo()
 returns boolean
 language sql stable security definer set search_path to ''
@@ -41,8 +42,8 @@ as $$
     and t.claims -> 'app_metadata' -> 'providers' @> '["google"]'
     and t.claims -> 'app_metadata' -> 'providers' <@ '["google", "email"]'
     and exists (
-      select 1 from auth.users u join privado.equipo_correo e on e.correo = lower(btrim(u.email))
-      where u.id = (select auth.uid())
+      select 1 from auth.identities i join privado.equipo_correo e on e.correo = lower(btrim(i.identity_data ->> 'email'))
+      where i.user_id = (select auth.uid()) and i.provider = 'google'
     ), false)
   from (select nullif(current_setting('request.jwt.claims', true), '')::jsonb as claims) t;
 $$;
@@ -52,8 +53,8 @@ returns boolean
 language sql stable security definer set search_path to ''
 as $$ select privado.es_equipo(); $$;
 
--- Todas las lecturas del equipo pasan por aquí: comprueba el permiso y numera a los alumnos nuevos en un orden fijo
--- que no dice quién se registró primero (así varias lecturas a la vez no se bloquean entre sí).
+-- Todas las lecturas del equipo pasan por aquí: comprueba el permiso y numera a los alumnos nuevos al azar.
+-- Solo toma el candado si falta alguien; tras obtenerlo, el insert toma una lectura nueva y no gasta números de más.
 create function privado.equipo_entrar()
 returns void
 language plpgsql security definer set search_path to ''
@@ -62,11 +63,17 @@ begin
   if not privado.es_equipo() then
     raise exception 'no equipo' using errcode = '42501';
   end if;
-  insert into privado.equipo_alumnos (user_id)
-  select p.user_id from public.perfiles p
-  where not exists (select 1 from privado.equipo_alumnos a where a.user_id = p.user_id)
-  order by md5(p.user_id::text)
-  on conflict do nothing;
+  if exists (
+    select 1 from public.perfiles p
+    where not exists (select 1 from privado.equipo_alumnos a where a.user_id = p.user_id)
+  ) then
+    perform pg_advisory_xact_lock(4, 0);
+    insert into privado.equipo_alumnos (user_id)
+    select p.user_id from public.perfiles p
+    where not exists (select 1 from privado.equipo_alumnos a where a.user_id = p.user_id)
+    order by random()
+    on conflict do nothing;
+  end if;
 end;
 $$;
 
@@ -74,7 +81,8 @@ $$;
 create view privado.equipo_cuentas as
 select a.user_id, a.numero,
   p.es_demo or p.rol = 'docente' or exists (
-    select 1 from auth.users u join privado.equipo_correo e on e.correo = lower(btrim(u.email)) where u.id = a.user_id
+    select 1 from auth.identities i join privado.equipo_correo e on e.correo = lower(btrim(i.identity_data ->> 'email'))
+    where i.user_id = a.user_id and i.provider = 'google'
   ) as ensayo
 from privado.equipo_alumnos a join public.perfiles p on p.user_id = a.user_id;
 revoke all on privado.equipo_cuentas from public, anon, authenticated, service_role;
