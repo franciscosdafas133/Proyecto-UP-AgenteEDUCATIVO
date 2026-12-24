@@ -52,8 +52,8 @@ returns boolean
 language sql stable security definer set search_path to ''
 as $$ select privado.es_equipo(); $$;
 
--- Todas las lecturas del equipo pasan por aquí: comprueba el permiso y numera a los alumnos nuevos, en desorden para
--- que el número no diga quién se registró primero.
+-- Todas las lecturas del equipo pasan por aquí: comprueba el permiso y numera a los alumnos nuevos en un orden fijo
+-- que no dice quién se registró primero (así varias lecturas a la vez no se bloquean entre sí).
 create function privado.equipo_entrar()
 returns void
 language plpgsql security definer set search_path to ''
@@ -65,7 +65,7 @@ begin
   insert into privado.equipo_alumnos (user_id)
   select p.user_id from public.perfiles p
   where not exists (select 1 from privado.equipo_alumnos a where a.user_id = p.user_id)
-  order by random()
+  order by md5(p.user_id::text)
   on conflict do nothing;
 end;
 $$;

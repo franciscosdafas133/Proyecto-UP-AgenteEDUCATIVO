@@ -335,4 +335,73 @@ begin
 end;
 $$;
 delete from privado.equipo_correo where correo = 'vd-equipo@up.edu.pe';
+
+-- ---------- Varias lecturas a la vez con perfiles sin número ----------
+-- Usa conexiones reales para comprobar que numerar en orden fijo no se bloquea entre sí.
+create extension dblink schema extensions;
+insert into auth.users (id, email)
+select md5('vd-c-' || n)::uuid, 'vd-c-' || n || '@alum.up.edu.pe' from generate_series(1, 50) n
+union all select md5('vd-c-equipo')::uuid, 'vd-c-equipo@up.edu.pe';
+insert into privado.equipo_correo (correo) values ('vd-c-equipo@up.edu.pe');
+
+do $$
+declare
+  conexion text := format('host=%L port=%s dbname=%L user=%L', split_part(current_setting('unix_socket_directories'), ',', 1),
+    current_setting('port'), current_database(), current_user);
+  consultas text[] := array[
+    'select count(*)::text from public.equipo_turnos()',
+    'select count(*)::text from public.equipo_marcadas()',
+    'select count(*)::text from public.equipo_entregas()',
+    'select count(*)::text from public.equipo_practica()',
+    'select count(*)::text from public.equipo_quiz()'
+  ];
+  sesion text := format(
+    'set "request.jwt.claim.sub" = %1$L; set "request.jwt.claims" = %2$L; set role authenticated',
+    md5('vd-c-equipo')::uuid,
+    format('{"sub": "%s", "role": "authenticated", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google", "providers": ["google"]}}',
+      md5('vd-c-equipo')::uuid));
+  copias constant integer := 3;
+  total constant integer := array_length(consultas, 1) * copias;
+  i integer;
+  c integer;
+  nombre text;
+  dato text;
+begin
+  perform pg_advisory_lock(20270105);
+  for i in 1..array_length(consultas, 1) loop
+    for c in 1..copias loop
+      nombre := format('vd_%s_%s', i, c);
+      perform extensions.dblink_connect(nombre, conexion);
+      perform extensions.dblink_exec(nombre, sesion);
+      perform extensions.dblink_send_query(nombre, 'select pg_advisory_lock_shared(20270105)::text; ' || consultas[i]);
+    end loop;
+  end loop;
+  for espera in 1..200 loop
+    exit when (select count(*) from pg_locks where locktype = 'advisory' and objid = 20270105 and not granted) = total;
+    perform pg_sleep(0.05);
+  end loop;
+  if (select count(*) from pg_locks where locktype = 'advisory' and objid = 20270105 and not granted) <> total then
+    raise exception 'Fallo: no llegaron las % conexiones a la vez', total;
+  end if;
+  perform pg_advisory_unlock(20270105);
+  for i in 1..array_length(consultas, 1) loop
+    for c in 1..copias loop
+      nombre := format('vd_%s_%s', i, c);
+      perform * from extensions.dblink_get_result(nombre) as r (x text);
+      select r.x into dato from extensions.dblink_get_result(nombre) as r (x text);
+      if dato is null then
+        raise exception 'Fallo: lectura concurrente % sin respuesta', nombre;
+      end if;
+      perform extensions.dblink_disconnect(nombre);
+    end loop;
+  end loop;
+  if (select count(*) from privado.equipo_alumnos where user_id in (select id from auth.users where email like 'vd-c-%')) <> 51 then
+    raise exception 'Fallo: no quedaron todos los perfiles numerados tras lecturas simultáneas';
+  end if;
+end;
+$$;
+
+delete from privado.equipo_correo where correo = 'vd-c-equipo@up.edu.pe';
+delete from auth.users where email like 'vd-c-%';
+drop extension dblink;
 select 'Vista del desarrollador: OK' as resultado;
