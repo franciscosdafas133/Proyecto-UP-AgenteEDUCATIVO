@@ -20,17 +20,30 @@ export default function Inicio({ usuarioId, datos, listo, onPick, onPracticar, o
   const claveGuia = `${GUIA_VISTA}:${usuarioId}`;
   const guia = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (!listo || !guia.current) return;
+    const el = guia.current;
+    if (!listo || !el) return;
     let vista = false;
     try {
       vista = localStorage.getItem(claveGuia) !== null;
     } catch {}
-    if (!vista) {
-      guia.current.open = true;
+    if (vista) return;
+    el.open = true;
+    const marcar = () => {
       try {
         localStorage.setItem(claveGuia, "1");
       } catch {}
+    };
+    if (typeof IntersectionObserver !== "function") {
+      marcar();
+      return;
     }
+    const observador = new IntersectionObserver((entradas) => {
+      if (!entradas.some((e) => e.isIntersecting && e.intersectionRatio >= 0.5)) return;
+      marcar();
+      observador.disconnect();
+    }, { threshold: 0.5 });
+    observador.observe(el);
+    return () => observador.disconnect();
   }, [listo, claveGuia]);
 
   const tema = temaPorId(datos?.tema);
@@ -42,8 +55,8 @@ export default function Inicio({ usuarioId, datos, listo, onPick, onPracticar, o
     : [["Practicar un tema paso a paso, con preguntas guiadas", () => onPracticar("elegir")]];
   const filas: [string, string[]][] = datos ? [
     ["Hoy", datos.hoy],
-    ["Esta semana", datos.semana],
     ["Próxima evaluación", datos.evaluacion ? [datos.evaluacion] : []],
+    ["Esta semana", datos.semana],
   ] : [];
 
   return (

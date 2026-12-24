@@ -353,3 +353,10 @@
   .practica-paso::after { top: 50%; bottom: 0; }
   .practica-cab { flex-direction: column; }
 }
+
+/* Crece con lo escrito en navegadores compatibles (Chromium, Safari 18.2+); en otros se desplaza dentro. */
+.practica-tarjeta > textarea { field-sizing: content; }
+
+@media (max-width: 640px), (pointer: coarse) {
+  .practica-btn, .practica-temas button { min-height: 44px; }
+}

@@ -273,6 +273,7 @@ body:has(.pluma-shell) {
 }
 
 .pluma-chat-toolbar h1 {
+  min-width: 0;
   font-family: var(--pluma-font-display);
   font-size: 1rem;
   font-weight: 700;
@@ -699,8 +700,13 @@ body:has(.pluma-shell) {
   .pluma-sidebar-label button { font-size: 1.45rem; }
 
   .pluma-chat-toolbar { padding-inline: 0.55rem 1rem; }
-  .pluma-history-toggle { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 10px; }
+  .pluma-history-toggle { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 10px; }
   .pluma-history-toggle:hover { background: var(--pluma-soft); }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .pluma-brand { min-width: 44px; min-height: 44px; justify-content: center; }
+  .pluma-composer-chip-remove { width: 44px; height: 44px; }
 }
 
 @media (max-width: 510px) {
@@ -723,11 +729,13 @@ body:has(.pluma-shell) {
   .pluma-valoracion { border-radius: 14px; padding: 0.4rem 0.6rem; }
   .pluma-valoracion-btn { min-height: 44px; }
   .pluma-accion-icon { min-width: 44px; min-height: 44px; }
+  .pluma-composer-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pluma-composer-hint { display: none; }
 }
 
 /* En los teléfonos más angostos el menú no cabe junto al wordmark: queda el avatar. */
 @media (max-width: 380px) {
+  .pluma-header-content { gap: 0.25rem; }
   .pluma-brand > span:last-child { display: none; }
   .pluma-welcome-up-sep { display: none; }
 }

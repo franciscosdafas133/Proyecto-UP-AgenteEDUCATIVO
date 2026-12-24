@@ -151,14 +151,14 @@ describe("Inicio de la semana", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ conversaciones: [], intentos: [] })));
   });
 
-  it("muestra la clase de hoy, la semana y la próxima evaluación antes que la guía", async () => {
+  it("muestra la clase de hoy, la próxima evaluación y la semana antes que la guía", async () => {
     await abrir("2027-01-11");
     const semana = contenedor.querySelector(".pluma-semana")!;
     expect(semana.querySelector("h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
     expect([...semana.querySelectorAll("dl > div")].map((fila) => [...fila.children].map((c) => c.textContent))).toEqual([
       ["Hoy", "Grados del adjetivo", "Artículo"],
-      ["Esta semana", "Grados del adjetivo", "Artículo", "Adverbio", "Pronombre"],
       ["Próxima evaluación", "Práctica calificada 1 · miércoles 13 de enero"],
+      ["Esta semana", "Grados del adjetivo", "Artículo", "Adverbio", "Pronombre"],
     ]);
     expect(escondido(semana)).toEqual([]);
     expect(semana.compareDocumentPosition(guia()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -208,6 +208,63 @@ describe("Inicio de la semana", () => {
     expect(escondido(guia())).toEqual([]);
     await act(async () => guia().querySelector("summary")!.click());
     expect(guia().open).toBe(true);
+  });
+
+  it("no marca la guía como vista hasta que aparece en pantalla", async () => {
+    const instancias: {
+      cb: IntersectionObserverCallback;
+      observado: Element | null;
+      desconectado: boolean;
+    }[] = [];
+    class ObservadorFalso {
+      cb: IntersectionObserverCallback;
+      observado: Element | null = null;
+      desconectado = false;
+      constructor(cb: IntersectionObserverCallback) {
+        this.cb = cb;
+        instancias.push(this);
+      }
+      observe(el: Element) { this.observado = el; }
+      disconnect() { this.desconectado = true; }
+      unobserve() {}
+      takeRecords() { return []; }
+    }
+    vi.stubGlobal("IntersectionObserver", ObservadorFalso);
+
+    await abrir("2027-01-04");
+    expect(guia().open).toBe(true);
+    expect(instancias).toHaveLength(1);
+    expect(instancias[0].observado).toBe(guia());
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+
+    // Fuera de pantalla o apenas asomando el borde: sigue sin marcarse.
+    const avisar = (inst: (typeof instancias)[number], isIntersecting: boolean, intersectionRatio: number) =>
+      act(async () => inst.cb([{ isIntersecting, intersectionRatio } as IntersectionObserverEntry], inst as unknown as IntersectionObserver));
+    await avisar(instancias[0], false, 0);
+    await avisar(instancias[0], true, 0.1);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+    expect(instancias[0].desconectado).toBe(false);
+
+    // Si el alumno sale sin bajar a verla, al volver sigue abierta.
+    await act(async () => raiz.unmount());
+    expect(instancias[0].desconectado).toBe(true);
+    raiz = createRoot(contenedor);
+    await abrir("2027-01-05");
+    expect(guia().open).toBe(true);
+    expect(instancias).toHaveLength(2);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+
+    // Cuando aparece en pantalla, se marca como vista y deja de observar.
+    await avisar(instancias[1], true, 0.6);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBe("1");
+    expect(instancias[1].desconectado).toBe(true);
+
+    // En la siguiente visita ya aparece cerrada.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await abrir("2027-01-06");
+    expect(guia().open).toBe(false);
+    expect(instancias).toHaveLength(2);
   });
 
   it("no gasta la primera vez si el alumno vuelve a una conversación guardada de hoy", async () => {
