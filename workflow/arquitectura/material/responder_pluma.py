@@ -1090,9 +1090,12 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
         return None
     if isinstance(adjunto, dict):
         texto_adjunto = str(adjunto.get("texto") or "").strip()
-        if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and revision._pide_revision(usuarios[-1]):
-            if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto):
-                return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
+        mismo = isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto)
+        if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and (mismo or revision._pide_revision(usuarios[-1])):
+            if mismo:
+                if previo.get("diacriticas_pendientes"):
+                    return {"tipo": "texto", "futuro": _revisor.submit(revision.reintentar_tildes, previo, texto_adjunto, usuarios, generar_revision)}
+                return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios, texto=texto_adjunto)}
             return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
         return None
     texto = revision.texto_en_revision(usuarios)
@@ -1106,7 +1109,9 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
                                                            generar_revision, por_tema=True, temas=temas)}
     if texto is not None:
         if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
-            return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
+            if previo.get("diacriticas_pendientes"):
+                return {"tipo": "texto", "futuro": _revisor.submit(revision.reintentar_tildes, previo, texto, usuarios, generar_revision)}
+            return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios, texto=texto)}
         return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None,
                                                            generar_revision, por_tema=por_tema)}
     if por_tema:

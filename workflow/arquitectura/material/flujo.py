@@ -202,147 +202,130 @@ def _palabras(texto: str) -> list[str]:
     return re.findall(r"\w+", _nfc(texto).casefold())
 
 
-MAX_RESPUESTA_SUELTA = 3   # «son», «debe decir son»: el mensaje es la respuesta, sin nada más
-MIN_PALABRA_PROPIA = 5     # «grandes» no sale por casualidad en otra frase; «son», «el» o «de» sí
 _COMILLAS = re.compile(r"[«\"“'']([^»\"”'']+)[»\"”'']")
-# Diacríticas que también son respuestas sueltas de conversación («sí», «qué», «cómo»): solas sin señalamiento son ambiguas.
-_DIACRITICA_CONVERSACION = {"sí", "qué", "cómo"}
+# Palabras que también son respuestas de conversación: solas o tras relleno son ambiguas.
+_CONVERSACION = {"sí", "sé", "qué", "cómo"}
+_RELLENO = ("creo que", "debe decir", "con tilde", "sería", "solo", "es", "va")
 
 
-def _prefijo_comun(a: str, b: str) -> int:
-    n = 0
-    for x, y in zip(a, b):
-        if x != y:
-            break
-        n += 1
-    return n
-
-
-def _es_concordancia(vieja: str, nueva: str) -> bool:
-    """Dos formas de la misma palabra que solo cambian en concordancia (grande/grandes, cansado/cansados)."""
-    a, b = acentuacion.sin_tildes(vieja), acentuacion.sin_tildes(nueva)
-    return min(len(a), len(b)) >= 4 and abs(len(a) - len(b)) <= 2 and _prefijo_comun(a, b) >= min(len(a), len(b)) - 1
-
-
-def _es_diacritica_sola(error: dict) -> bool:
-    correccion = _palabras(error.get("correccion", ""))
-    return error.get("tipo") == "tilde" and len(correccion) == 1 and (
-        error.get("clase") == "diacrítica" or acentuacion.es_diacritica(correccion[0]))
-
-
-def _vecinos(fragmento: str, texto: str) -> tuple[set[str], set[str]]:
-    """Palabras inmediatamente antes y después del fragmento en la misma oración del alumno."""
-    if not texto or not fragmento:
-        return set(), set()
-    objetivo = _palabras(fragmento)
-    if not objetivo:
-        return set(), set()
-    antes, despues = set(), set()
-    for oracion in re.split(r"(?<=[.!?])\s+|\n+|:\s+", texto):
-        palabras = _palabras(oracion)
-        for i in range(len(palabras) - len(objetivo) + 1):
-            if palabras[i : i + len(objetivo)] == objetivo:
-                if i > 0:
-                    antes.add(palabras[i - 1])
-                if i + len(objetivo) < len(palabras):
-                    despues.add(palabras[i + len(objetivo)])
-    return antes, despues
-
-
-def _con_vecino(correccion: list[str], dichas: list[str], fragmento: str, texto: str) -> bool:
-    """La corrección aparece pegada a una palabra vecina del fragmento en la oración del alumno."""
-    antes, despues = _vecinos(fragmento, texto)
-    if not antes and not despues:
-        return False
-    n = len(correccion)
-    for i in range(len(dichas) - n + 1):
-        if dichas[i : i + n] == correccion:
-            if (i > 0 and dichas[i - 1] in antes) or (i + n < len(dichas) and dichas[i + n] in despues):
-                return True
-    return False
-
-
-def _citada(correccion: list[str], mensaje: str) -> bool:
-    return any(_palabras(m.group(1)) == correccion for m in _COMILLAS.finditer(mensaje or ""))
-
-
-def _contiene_frase(frase: str, texto: str) -> bool:
-    if not frase:
-        return False
+def _patron_frase(frase: str) -> str:
     izq = r"(?<![\wáéíóúüñÁÉÍÓÚÜÑ])" if frase[0].isalnum() else ""
     der = r"(?![\wáéíóúüñÁÉÍÓÚÜÑ])" if frase[-1].isalnum() else ""
-    return bool(re.search(izq + re.escape(frase) + der, texto))
+    return izq + re.escape(frase) + der
+
+
+def _oracion_corregida(error: dict, texto: str) -> str:
+    """La oración del alumno con este error corregido; sin texto, la corrección sola."""
+    frag, corr = _nfc(error.get("fragmento", "")).strip(), _nfc(error.get("correccion", "")).strip()
+    if not texto or not frag:
+        return corr
+    patron = re.compile(_patron_frase(frag), re.I)
+    oraciones = [patron.sub(lambda _: corr, o) for o in re.split(r"(?<=[.!?])\s+|\n+|:\s+", _nfc(texto)) if patron.search(o)]
+    return " ".join(oraciones) or corr
 
 
 def _cambios(error: dict) -> list[tuple[str, str]]:
     """Las palabras que cambian en este error: (la del alumno, la nueva); «» si solo sobra o solo falta."""
     antes, despues = _palabras(error.get("fragmento", "")), _palabras(error.get("correccion", ""))
-    # Una tilde que falta en otra palabra del fragmento es otro error: no se le exige aquí.
     forma = (lambda p: p) if error.get("tipo") == "tilde" else acentuacion.sin_tildes
     pasos = SequenceMatcher(None, [forma(p) for p in antes], [forma(p) for p in despues], autojunk=False).get_opcodes()
     return [par for op, a, b, c, d in pasos if op != "equal" for par in zip_longest(antes[a:b], despues[c:d], fillvalue="")]
 
 
-def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False, texto: str = "") -> bool:
-    """El mensaje trae lo que cambia en este error: a «¿es o son?», «son» basta para «es grande → son grandes».
-
-    senalado: ENTENDER dijo que el mensaje corrige este error. Sin eso, una palabra corta tiene que venir sola o junto a
-    la palabra que la acompaña en la corrección: «las comas son el problema» no corrige nada.
-    """
+def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False, texto: str = "",
+                      otras: list[dict] | None = None) -> bool:
+    """Una sola regla de cierre: quita el relleno y las otras correcciones; cierra si lo que queda trae lo que
+    cambia y cabe entero en la oración corregida del alumno."""
+    msg = _nfc(mensaje)
+    frag, corr = _nfc(error.get("fragmento", "")).strip(), _nfc(error.get("correccion", "")).strip()
+    if not corr or "?" in msg or "¿" in msg:
+        return False
+    es_tilde = error.get("tipo") == "tilde"
+    norm = (lambda p: p) if es_tilde else acentuacion.sin_tildes
+    pal_corr = _palabras(corr)
     cambios = _cambios(error)
-    nuevas = [nueva for _, nueva in cambios if nueva]
-    fragmento = error.get("fragmento", "")
-    correccion = _palabras(error.get("correccion", ""))
-    # «No, son grandes» afirma; «no son grandes» niega. Si la corrección lleva «no», la negación es parte de ella.
-    niega = "no" not in correccion
-    dichas = _palabras(re.sub(r"\bno\s*[,:;.]", " ", mensaje, flags=re.I) if niega else mensaje)
+    viejas = [v for v, _ in cambios if v]
+    nuevas = [n for _, n in cambios if n]
+
+    con_tilde = bool(re.search(r"\bcon\s+tilde\b", msg, re.I))
+    citada = any(_palabras(m.group(1)) == pal_corr for m in _COMILLAS.finditer(msg))
+
+    limpio = msg.casefold()
+    # Quita «en vez de <forma vieja>» y «no <forma vieja>,» antes de comprobar negaciones o la forma vieja.
+    formas_viejas = sorted({f for f in (frag.casefold(), " ".join(viejas), *viejas[:1]) if f}, key=len, reverse=True)
+    for vieja in formas_viejas:
+        limpio = re.sub(rf"\ben\s+vez\s+de\s+{_patron_frase(vieja)}", " ", limpio)
+        limpio = re.sub(rf"\bno\s+{_patron_frase(vieja)}\s*[,:;]", " ", limpio)
+    if "no" not in [acentuacion.sin_tildes(p) for p in pal_corr]:
+        limpio = re.sub(r"\bno\s*[,:;.]", " ", limpio)
+
+    # Quita las otras correcciones de la lista (y la «y» que las une), salvo si chocan con este error o siguen sin corregir.
+    error_plano = f" {acentuacion.sin_tildes(frag.casefold())} | {acentuacion.sin_tildes(corr.casefold())} "
+    for otro in otras or ():
+        o_frag = _nfc(otro.get("fragmento", "")).strip().casefold()
+        o_corr = _nfc(otro.get("correccion", "")).strip().casefold()
+        if otro is error or not o_corr or o_corr == corr.casefold():
+            continue
+        if re.search(_patron_frase(acentuacion.sin_tildes(o_corr)), error_plano):
+            continue
+        o_norm = (lambda p: p) if otro.get("tipo") == "tilde" else acentuacion.sin_tildes
+        if o_frag and o_frag != o_corr and re.search(_patron_frase(o_norm(o_frag)), o_norm(limpio)):
+            continue
+        p = _patron_frase(o_corr)
+        limpio = re.sub(rf"(?:\by\s+)?{p}(?:\s+y\b)?", " ", limpio)
+
+    # Quita el relleno, salvo si es justo lo que se corrige («es → son»).
+    for r in _RELLENO:
+        if not re.search(_patron_frase(acentuacion.sin_tildes(r)), error_plano):
+            limpio = re.sub(_patron_frase(r), " ", limpio)
+
+    oracion = _oracion_corregida(error, texto).casefold()
+    oracion_pal = [acentuacion.sin_tildes(p) for p in _palabras(oracion)]
+    pal_oracion, oracion_plana = set(oracion_pal), f" {' '.join(oracion_pal)} "
+
+    # Negación («no son», «no es grosso modo», «no sé») antes de recortar un prefijo con «:».
+    antes_col = [acentuacion.sin_tildes(p) for p in _palabras(limpio)]
+    for i, p in enumerate(antes_col):
+        if p == "no" and (i + 1 == len(antes_col) or f" no {antes_col[i + 1]} " not in oracion_plana):
+            return False
+    if ":" in limpio and ":" not in frag + corr:
+        limpio = limpio.rsplit(":", 1)[1]
+
+    plano = " ".join(limpio.split())
+    frag_p, corr_p = " ".join(frag.casefold().split()), " ".join(corr.casefold().split())
+    if frag_p and frag_p != corr_p and re.search(_patron_frase(norm(frag_p)), norm(plano)):
+        if not re.search(_patron_frase(norm(frag_p)), norm(" ".join(oracion.split()))):
+            return False
+    if error.get("tipo") == "puntuacion" and not re.search(_patron_frase(norm(corr_p)), norm(plano)):
+        return False
+
+    quedan = _palabras(limpio)
+    if not quedan:
+        return False
+    norm_quedan = [acentuacion.sin_tildes(p) for p in quedan]
+    if any(p not in pal_oracion for p in norm_quedan):
+        return False
+    # «X o Y» (indecisión): «o» solo vale si aparece igual en la oración corregida.
+    for i, p in enumerate(norm_quedan):
+        if p == "o" and (i == 0 or i + 1 == len(norm_quedan) or f" {norm_quedan[i - 1]} o {norm_quedan[i + 1]} " not in oracion_plana):
+            return False
+
+    if es_tilde:
+        if pal_corr[0] not in quedan:
+            return False
+        if len(pal_corr) == 1 and pal_corr[0] in _CONVERSACION:
+            base = acentuacion.sin_tildes(pal_corr[0])
+            if not (senalado or con_tilde or citada or any(p not in (base, "que") for p in norm_quedan)):
+                return False
+        return True
 
     if not nuevas:
-        plano = " ".join(_nfc(mensaje).casefold().split())
-        corr_plano = " ".join(_nfc(error.get("correccion", "")).casefold().split())
-        frag_plano = " ".join(_nfc(fragmento).casefold().split())
-        if not corr_plano or not _contiene_frase(corr_plano, plano):
-            return False
-        if niega and re.search(rf"(?<![\wáéíóúüñÁÉÍÓÚÜÑ])no\s+{re.escape(corr_plano)}", plano):
-            return False
-        if frag_plano and frag_plano != corr_plano and _contiene_frase(frag_plano, plano):
-            return False
-        if error.get("tipo") == "puntuacion":
-            return True
-        if dichas == correccion or _citada(correccion, mensaje) or _con_vecino(correccion, dichas, fragmento, texto):
-            return True
-        return bool(not texto and len(correccion) > 1 and len(dichas) <= MAX_RESPUESTA_SUELTA)
+        objetivo = [acentuacion.sin_tildes(p) for p in pal_corr]
+        return any(norm_quedan[i : i + len(objetivo)] == objetivo for i in range(len(norm_quedan) - len(objetivo) + 1))
 
-    def lugar(palabra: str) -> int:
-        """El último lugar donde el mensaje da esa palabra sin negarla, o -1."""
-        return max((i for i, d in enumerate(dichas) if d == palabra and not (niega and i and dichas[i - 1] == "no")), default=-1)
-
-    for vieja, nueva in cambios:
-        # Deja lo que estaba mal («son grande») o no se decide («¿es o son?», «¿es grande o son grandes?»).
-        pos_v, pos_n = lugar(vieja), lugar(nueva)
-        if vieja and pos_v >= 0 and vieja not in nuevas and (
-                pos_v > pos_n or "o" in dichas[pos_v + 1 : pos_n]):
-            return False
-
-    if _es_diacritica_sola(error):
-        if lugar(nuevas[0]) < 0:
-            return False
-        if _con_vecino(correccion, dichas, fragmento, texto) or _citada(correccion, mensaje):
-            return True
-        if dichas == correccion and "?" not in mensaje:
-            return senalado or correccion[0] not in _DIACRITICA_CONVERSACION
-        return False
-
-    # Todas las palabras nuevas, salvo cuando solo falta la concordancia de una palabra que ya estaba («son» para «son grandes»).
-    obligatorias = [n for i, (v, n) in enumerate(cambios)
-                    if n and not (i > 0 and dichas == [nuevas[0]] and _es_concordancia(v, n))]
-    if any(lugar(n) < 0 for n in obligatorias):
-        return False
-    if senalado or len(dichas) <= MAX_RESPUESTA_SUELTA or len(correccion) == 1:
-        return True
-    plano_d = f" {' '.join(dichas)} "
-    return any(lugar(n) >= 0 and len(n) >= MIN_PALABRA_PROPIA for n in obligatorias) or any(
-        {a, b} & set(obligatorias) and f" {a} {b} " in plano_d for a, b in zip(correccion, correccion[1:]))
+    # Concordancia: basta con la primera palabra que cambia («son» para «son grandes» y «son las causas»).
+    obligatorias = [acentuacion.sin_tildes(p) for p in (nuevas[:1] if error.get("tipo") == "concordancia" else nuevas)]
+    return all(p in norm_quedan for p in obligatorias)
 
 
 def aplicar_correcciones(previo, ficha: dict, mensaje: str, texto: str = "") -> tuple[dict | None, list[dict]]:
@@ -356,16 +339,14 @@ def aplicar_correcciones(previo, ficha: dict, mensaje: str, texto: str = "") -> 
         return previo, []
     nuevo = json.loads(json.dumps(previo))
     lista = errores_del_texto(nuevo)
+    pendientes = [e for e in lista if e.get("estado") == "pendiente"]
     elegidos = set(ficha.get("corrige") or [])
     actual = revision.error_actual(nuevo, [])
     corregidos = []
     for n, error in enumerate(lista, start=1):
-        if error.get("estado") != "pendiente" or not corrige_de_verdad(error, mensaje, n in elegidos, texto):
+        if error.get("estado") != "pendiente" or not corrige_de_verdad(error, mensaje, n in elegidos, texto, pendientes):
             continue
-        # Si ENTENDER no vio el intento, vale igual la corrección entera del error que se trabaja (salvo diacríticas).
-        entera = (not _es_diacritica_sola(error) and error is actual and "?" not in mensaje
-                  and revision._palabra_entera(error["correccion"], mensaje))
-        if n in elegidos or ficha.get("quiere") == "intento" or entera:
+        if n in elegidos or ficha.get("quiere") == "intento" or error is actual:
             error["estado"] = "resuelto"
             corregidos.append(error)
     return (nuevo if corregidos else previo), corregidos
@@ -1256,6 +1237,7 @@ MAX_CASOS = 4
 
 
 NO_PUDE_REVISAR = "No pude revisar ahora los errores de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
+NO_PUDE_TILDES = "No pude revisar ahora las tildes de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
 
 
 def es_por_tema(estado) -> bool:
@@ -1368,7 +1350,8 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     actual = revision.error_actual(estado, usuarios)
     sys.stderr.write(f"flujo nuevo: revision por tema {json.dumps({'elegidos': estado.get('elegidos'), 'errores': len(estado.get('errores') or []), 'visibles': len(errores_del_texto(estado)), 'actual': bool(actual)})}\n")
     if actual is None and revision.sin_buscar(estado):
-        yield from _directo(bien + NO_PUDE_REVISAR, "pedir_tema", data, messages, inicio,
+        aviso = NO_PUDE_TILDES if revision.sin_buscar(estado) == ["acentuacion"] else NO_PUDE_REVISAR
+        yield from _directo(bien + aviso, "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
     if actual is None and not revision.pide_estructura(estado):
