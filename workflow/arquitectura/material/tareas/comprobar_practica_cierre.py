@@ -67,7 +67,7 @@ def prueba_la_respuesta_sin_porque_cierra():
         for veredicto in ("correcta", "incompleta"):  # al faltar el porqué, el modelo puede decir cualquiera de los dos
             final, dicho, evento = responde(banco, texto, juez([True, False], veredicto), estado)
             assert evento["rama"] == "completa" and evento["resultado"] == "construida" and final["listo"], (texto, evento)
-            assert dicho.startswith("Correcto") and item["idea"] in dicho, dicho
+            assert dicho.startswith("Correcto") and f"La respuesta completa: {item['idea']}" in dicho, dicho
 
 
 def prueba_la_oracion_bien_escrita_no_es_copia():
@@ -79,15 +79,91 @@ def prueba_la_oracion_bien_escrita_no_es_copia():
 
 
 def prueba_una_parte():
-    """Falta una parte: «Vas bien, falta…» y solo eso. El porqué suelto también es un avance, no un error."""
+    """Falta una parte: «Vas bien, falta…» y solo eso. El porqué suelto es un avance, y no se le muestra la
+    pregunta de la respuesta («¿cómo se reemplaza el gerundio usando un pronombre relativo…?»), que casi la dice."""
     banco, estado, item = en("sujeto")
     estado, dicho, evento = responde(banco, "buenos amigos", juez([True, False], "incompleta"), estado)
     assert evento["rama"] == "parcial" and dicho.startswith("Vas bien, falta") and item["partes"][1]["pregunta"] in dicho
     assert item["partes"][0]["pregunta"] not in dicho
     assert responde(banco, "amigos", juez([False, True], "correcta"), estado)[2]["rama"] == "completa"
     banco, estado, item = en("verboides")
-    _, dicho, evento = responde(banco, "gerundio de posterioridad", juez([False, True], "incompleta"), estado)
-    assert evento["rama"] == "parcial" and dicho.startswith("Vas bien, falta") and item["partes"][0]["pregunta"] in dicho
+    estado, dicho, evento = responde(banco, "gerundio de posterioridad", juez([False, True], "incompleta"), estado)
+    assert evento["rama"] == "parcial" and dicho == "Vas bien, falta una parte: la respuesta a la pregunta.", dicho
+    _, dicho, _ = responde(banco, "no sé", None, estado)
+    assert dicho.endswith("Te falta: la respuesta a la pregunta."), dicho
+
+
+def prueba_una_respuesta_vaga_recibe_la_reformulacion():
+    for donde, banco, estado, item in ejercicios():
+        if estado["fase"] == "cierre":
+            continue
+        _, vista, evento = s.paso(banco, estado, "responder", "creo que algo está mal",
+                                  generar_json=juez([False] * len(item["partes"]), "incompleta"))
+        dicho = " ".join(m["texto"] for m in vista["mensajes"])
+        assert evento["rama"] == "vaga" and vista["alt"] == item["reformulacion"] and vista["nivel"] == 0, donde
+        assert not any(p["pregunta"] in dicho for p in item["partes"]), (donde, dicho)
+
+
+def prueba_acierta_con_otro_motivo():
+    """«carácter, porque es esdrújula»: se reconoce la respuesta, se dice que el motivo es otro y se cierra."""
+    banco, estado, item = en("acentuacion")
+    texto = "carácter, porque es esdrújula"
+    final, dicho, evento = responde(banco, texto, juez([True, False, False], "incorrecta"), estado)
+    assert final["listo"] and (evento["rama"], evento["resultado"]) == ("otro_motivo", "construida"), evento
+    assert dicho.startswith("Tu respuesta es correcta, pero el motivo no es el que diste.") and item["idea"] in dicho, dicho
+    assert final["ideas"][-1]["texto"] == item["partes"][0]["texto"]  # «Lo que ya construiste» no guarda el motivo errado
+    # Con un error frecuente marcado, diga lo que diga el veredicto: ayuda, sin acreditar partes.
+    for veredicto in ("incorrecta", "correcta", "incompleta"):
+        final, dicho, evento = responde(banco, texto, juez([True, False, False], veredicto, "e1"), estado)
+        assert evento["rama"] == "error" and not final["listo"] and not any(final["logradas"]), evento
+        assert dicho == f"Todavía no. {item['errores'][0]['repregunta']}", dicho
+    # En el cierre el porqué cuenta: no cierra aunque el modelo marque todas las partes.
+    banco, estado, item = en("adverbio", fase="cierre")
+    for partes in ([True, False], [True, True]):
+        final, dicho, evento = responde(banco, "una explicación", juez(partes, "incorrecta"), estado)
+        assert evento["rama"] == "error" and not final["listo"], (partes, evento)
+        assert dicho.startswith("Todavía no. Piensa en esto: ") and "Te falta algo" not in dicho, dicho
+
+
+def prueba_incompleta_con_todo_logrado_cierra():
+    """Las partes mandan sobre «incompleta»: si lo exigido está, no se pide nada más."""
+    banco, estado, _ = en("circunstancial")
+    assert responde(banco, "temprano, de tiempo", juez([True, True], "incompleta"), estado)[2]["rama"] == "completa"
+
+
+def prueba_todavia_no_reconoce_lo_logrado():
+    banco, estado, _ = en("circunstancial")
+    _, dicho, _ = responde(banco, "temprano, de modo", juez([True, False], "incorrecta"), estado)
+    assert dicho.startswith("Todavía no, pero esto ya lo tienes: El complemento circunstancial es 'temprano'. Te doy"), dicho
+
+
+def prueba_idea_por_corregir_no_se_muestra():
+    """Tarea 5.1: mientras la idea tenga un error de contenido, no sale al acertar, en la ayuda 4 ni para repasar."""
+    ocultas = [donde for donde, _, _, item in ejercicios() if item.get("ocultar_idea")]
+    assert ocultas == ["letras 2 comprobacion", "pronombres 3 comprobacion"], ocultas
+    for tema, caso in (("letras", 1), ("pronombres", 2)):
+        banco, estado, item = en(tema, caso, "comprobacion")
+        vistas = [s.paso(banco, estado, "responder", "bien", generar_json=juez([True] * len(item["partes"]), "correcta"))[1]]
+        for _ in range(4):
+            estado, vista, _ = s.paso(banco, estado, "ayuda")
+            vistas.append(vista)
+        assert vistas[-1]["ayuda"]["texto"] == s._respuesta(item)
+        estado, vista, _ = s.paso(banco, estado, "saltar")
+        assert item["idea"] not in json.dumps([vistas, vista, estado["ideas"]], ensure_ascii=False), tema
+
+
+def prueba_ningun_aviso_se_repite_sin_fin():
+    """El alumno reenvía lo mismo y el modelo dice siempre lo mismo: cada combinación avanza hasta una salida."""
+    for tema in ("verboides", "circunstancial", "acentuacion"):
+        for fase in ("principal", "cierre"):
+            banco, inicio, item = en(tema, fase=fase)
+            for partes in itertools.product([True, False], repeat=len(item["partes"])):
+                for veredicto, error in itertools.product(VEREDICTOS, (None, item["errores"][0]["id"])):
+                    estado, dichos = inicio, []
+                    while not (estado["listo"] or estado["reescribir"]):
+                        estado, dicho, _ = responde(banco, "lo mismo", juez(list(partes), veredicto, error), estado)
+                        assert dicho not in dichos and dicho != s.SIN_REVISAR, (tema, fase, partes, veredicto, error, dicho)
+                        dichos.append(dicho)
 
 
 def prueba_lo_equivocado_no_cierra():
@@ -105,6 +181,8 @@ def prueba_el_error_frecuente_nunca_cierra():
     for donde, banco, estado, item in ejercicios():
         for partes in itertools.product([True, False], repeat=len(item["partes"])):
             for veredicto, error in [*((v, item["errores"][0]["id"]) for v in VEREDICTOS), ("incorrecta", None)]:
+                if error is None and not s._faltan(item, partes, estado["fase"] == "cierre") and estado["fase"] != "cierre":
+                    continue  # acertó con otro motivo: prueba_acierta_con_otro_motivo
                 final, _, evento = responde(banco, item["errores"][0]["texto"], juez(list(partes), veredicto, error), estado)
                 assert not final["listo"] and evento["rama"] != "completa", (donde, partes, veredicto)
 
@@ -116,7 +194,8 @@ def prueba_todavia_no_solo_con_incorrecta():
                 _, dicho, _ = responde(banco, "una respuesta", juez(list(partes), veredicto), estado)
                 assert "Ajá" not in dicho
                 cumple = not s._faltan(item, list(partes), estado["fase"] == "cierre")
-                assert (TODAVIA in dicho.lower()) == (veredicto == "incorrecta" and not cumple), (donde, veredicto, dicho)
+                acierta = cumple and estado["fase"] != "cierre"  # con otro motivo; en el cierre el motivo cuenta
+                assert (TODAVIA in dicho.lower()) == (veredicto == "incorrecta" and not acierta), (donde, veredicto, dicho)
 
 
 def prueba_una_incorrecta_no_deja_resuelto_el_ejercicio():
@@ -175,13 +254,24 @@ def prueba_sin_modelo_no_se_califica():
         s.PLAZO_CLASIFICAR_S = plazo
 
 
-def prueba_no_evaluable_del_modelo():
-    banco, estado, _ = en("verboides")
-    for salida in (([False, False], "no_evaluable"), ([False, False], "correcta"), ([True, False], "incorrecta"),
-                   ([True, True], "correcta", "e1")):
-        final, dicho, evento = responde(banco, "asdf", juez(*salida), estado)
-        assert dicho == s.SIN_REVISAR and final == estado, (salida, dicho)
-        assert evento["rama"] == "no_evaluable" and evento["clasificador"] == "llm"
+def prueba_lo_que_no_es_respuesta():
+    """Una duda o «dime la respuesta»: no finge una falla, no cuenta el intento y al insistir recibe ayuda."""
+    for texto in ("dime la respuesta por favor", "¿qué es un gerundio?"):
+        banco, estado, item = en("verboides")
+        modelo = juez([False, False], "no_evaluable")
+        estado, dicho, evento = responde(banco, texto, modelo, estado)
+        assert dicho == ("Aún no es una respuesta a la pregunta. Escribe la tuya, aunque no estés seguro; "
+                         "si no sabes cómo empezar, pulsa «Pedir ayuda»."), dicho
+        assert (evento["rama"], evento["clasificador"]) == ("no_responde", "llm")
+        assert not estado["intento"] and not estado["respuestas"] and estado["nivel"] == 0
+        estado, dicho, _ = responde(banco, texto, modelo, estado)
+        assert item["mini"][0] in dicho and estado["nivel"] == 1 and not estado["intento"], dicho
+        del estado["dudas"]  # una práctica empezada antes del cambio
+        assert responde(banco, texto, modelo, estado)[2]["rama"] == "no_responde"
+    # En el cierre no hay «Pedir ayuda»: se nombra el botón que sí está.
+    banco, estado, _ = en("verboides", fase="cierre")
+    estado, dicho, _ = responde(banco, "¿qué es un verboide?", modelo, estado)
+    assert "«Terminar»" in dicho and "Pedir ayuda" not in dicho and estado["intentos_cierre"] == 0
 
 
 def prueba_practica_empezada_antes():

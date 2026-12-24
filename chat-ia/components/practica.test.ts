@@ -119,18 +119,25 @@ const responde = (vistaNueva: Vista) => respuesta({ practicaId: "p1", version: 4
 
 it("lo escrito sigue en la caja, junto al comentario se ve la respuesta evaluada y el comentario queda a la vista", async () => {
   const { fetch } = await abrir(vista(), false);
-  // Mismo ejercicio y mismo nivel de ayuda: antes no se movía la pantalla.
-  for (const comentario of ["Todavía no. ¿Con qué concuerda el verbo?", "No pude revisar tu respuesta. Envíala otra vez."]) {
+  const caja = contenedor.querySelector("textarea")!;
+  caja.focus();
+  let anterior: Element | null = null;
+  // Mismo ejercicio y mismo nivel de ayuda: antes no se movía la pantalla. El último comentario se repite.
+  for (const comentario of ["Todavía no. ¿Con qué concuerda el verbo?", ...Array(2).fill("No pude revisar tu respuesta. Envíala otra vez.")]) {
     vistos.length = 0;
     await escribir("los fines de semana");
     fetch.mockResolvedValueOnce(responde(vista({ mensajes: [{ tipo: "sigue", texto: comentario }] })));
-    await clic("Responder");
+    await act(async () => { caja.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); });
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(cajaDeTexto()).toBe("los fines de semana");
     const mensajes = contenedor.querySelector(".practica-mensajes")!;
     expect(mensajes.textContent).toBe(`Tu respuesta: los fines de semana${comentario}`);
     expect(vistos).toEqual([mensajes]);
-    expect(document.activeElement).toBe(mensajes);
+    // El foco sigue en la caja y el comentario es un nodo nuevo: aria-live lo anuncia, una vez, aunque se repita.
+    expect(document.activeElement).toBe(caja);
+    const nodo = mensajes.querySelector(".practica-msg");
+    expect(nodo).not.toBe(anterior);
+    anterior = nodo;
   }
   // Corregir sin reescribir: lo evaluado no cambia mientras edita.
   await escribir("buenos amigos");
@@ -140,6 +147,18 @@ it("lo escrito sigue en la caja, junto al comentario se ve la respuesta evaluada
   await clic("Pedir ayuda");
   expect(cajaDeTexto()).toBe("buenos amigos");
   expect(contenedor.querySelector(".practica-evaluada")).toBeNull();
+});
+
+it("al terminar el ejercicio la caja desaparece y el foco pasa a la pregunta", async () => {
+  const { fetch } = await abrir(vista(), false);
+  await escribir("buenos amigos");
+  contenedor.querySelector("textarea")!.focus();
+  fetch.mockResolvedValueOnce(responde(vista({ acciones: ["siguiente"], mensajes: [{ tipo: "ok", texto: "Correcto." }] })));
+  await clic("Responder");
+  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  expect(contenedor.querySelector("textarea")).toBeNull();
+  expect(vistos.at(-1)).toBe(contenedor.querySelector(".practica-mensajes"));
+  expect(document.activeElement).toBe(contenedor.querySelector("#practica-pregunta"));
 });
 
 it("si el envío falla no se pierde lo escrito, y la caja se vacía solo al pasar a otra pregunta", async () => {

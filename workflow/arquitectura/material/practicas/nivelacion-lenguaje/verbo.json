@@ -24,7 +24,7 @@
           },
           {
             "texto": "Se obtiene tras eliminar la terminación '-ar' al infinitivo 'trabajar'.",
-            "tipo": "respuesta",
+            "tipo": "porque",
             "claves": [
               "obtiene",
               "elimina",
@@ -81,7 +81,7 @@
           },
           {
             "texto": "Se obtiene al quitar la terminación '-ir' al infinitivo 'partir'.",
-            "tipo": "respuesta",
+            "tipo": "porque",
             "claves": [
               "obtiene",
               "quitar",

@@ -328,6 +328,7 @@
           "Debe cambiarse «donde» por «que» para evitar la repetición de adverbios."
         ],
         "correcta": 1,
+        "ocultar_idea": true,
         "idea": "La oración es correcta y no requiere cambios porque el relativo «donde» indica lugar de manera congruente con «pueblo huaracino».",
         "frase": "Los relativos cuando, donde y como indican tiempo, lugar y modo, respectivamente. Se debe evitar su uso incongruente, o emplear que en lugar de ellos:",
         "pagina": 45,

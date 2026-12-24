@@ -287,7 +287,9 @@ def main() -> None:
     est, v, e = s.paso(b, est, "responder", "las novelas", generar_json=falso([True, False]))
     assert v["nivel"] == 1 and "Te doy una pista" in v["mensajes"][0]["texto"] and "___" not in v["mensajes"][0]["texto"]
     _, v, e = s.paso(b, estado, "responder", "algo", generar_json=falso([False, False]))
-    assert e["rama"] == "vaga" and v["mensajes"][0]["texto"].startswith("Te falta precisar")
+    # Vaga: la reformulación, no la pregunta de la parte, que casi dice la respuesta.
+    assert e["rama"] == "vaga" and v["alt"] == item["reformulacion"]
+    assert v["mensajes"][0]["texto"] == "Todavía falta la respuesta. Te lo pregunto de otra forma."
     # Escalera (TASK-61): dos mini explicaciones, completar la frase y la respuesta con analogía.
     # «Pedir ayuda» abre los niveles 3 y 4 sin exigir un intento. Ya no hay opciones ni material completo.
     con_mini = json.loads(json.dumps(b))

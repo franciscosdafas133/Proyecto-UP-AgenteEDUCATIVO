@@ -240,6 +240,7 @@
           "Se escribe 'rechazó' con z y 'retensión' con s porque proviene de retener."
         ],
         "correcta": 0,
+        "ocultar_idea": true,
         "idea": "Rechazó debe escribirse con z porque proviene de rechazar, y retención con c porque los sustantivos derivados de verbos terminados en -ter suelen llevar -ción.",
         "frase": "2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender.",
         "pagina": 128,

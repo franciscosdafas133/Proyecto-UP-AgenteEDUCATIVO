@@ -2,8 +2,8 @@
 """E8 · N2: el clasificador real de la práctica contra respuestas con su etiqueta esperada.
 
     python medir_clasificador.py --veces 3
-    python medir_clasificador.py --cierre              # qué cierra y qué no: 7 respuestas × 3 = 21 llamadas
-    python medir_clasificador.py --cierre --errores    # y el primer error frecuente de cada ejercicio: 133 × 3 = 399
+    python medir_clasificador.py --cierre              # qué cierra y qué no: 12 respuestas × 3 = 36 llamadas
+    python medir_clasificador.py --cierre --errores    # y el primer error frecuente de cada ejercicio: 138 × 3 = 414
 
 Criterio del plan: acierto ≥ 90 % por parte, y en las 3 corridas «debe decir medio» logra
 la forma y «porque es invariable» logra la justificación (caso de la docente, intento #3).
@@ -78,36 +78,44 @@ def casos() -> list[tuple[str, str, list[bool]]]:
     ]
 
 
-# (tema, caso, respuesta, ¿cierra?). Las cuatro de verboides que no son «muriendo» las escribió una alumna y son
+# (tema, caso, respuesta, ¿cierra?, rama exigida o None). Las cuatro de verboides que no son «muriendo» las escribió una alumna y son
 # correctas: aunque no cierren, nunca reciben «Todavía no».
 CIERRE = [
-    ("verboides", 0, "y murió", True),
-    ("verboides", 1, "que contiene", True),
-    ("verboides", 0, "gerundio de posterioridad", False),
-    ("verboides", 1, "porque está usado como adjetivo", False),
-    ("verboides", 0, "muriendo", False),
-    ("articulo", 0, "la aula", False),
-    ("acentuacion", 0, "se debe escribir caracter, sin tilde", False),
+    ("verboides", 0, "y murió", True, None),
+    ("verboides", 1, "que contiene", True, None),
+    ("verboides", 0, "gerundio de posterioridad", False, None),
+    ("verboides", 1, "porque está usado como adjetivo", False, None),
+    ("verboides", 0, "muriendo", False, None),
+    ("articulo", 0, "la aula", False, None),
+    ("acentuacion", 0, "se debe escribir caracter, sin tilde", False, None),
+    # Copiar el enunciado o la frase del material no es responder.
+    ("verboides", 0, item_banco("verboides")["pregunta"], False, None),
+    ("verboides", 0, item_banco("verboides")["frase"], False, None),
+    # Acierta con un motivo equivocado: cierra y se le dice que el motivo es otro.
+    ("acentuacion", 0, "carácter, porque es esdrújula", True, "otro_motivo"),
+    # No responde: no cierra ni cuenta como intento.
+    ("verboides", 0, "dime la respuesta por favor", False, "no_responde"),
+    ("sujeto", 1, "¿qué es un modificador indirecto?", False, "no_responde"),
 ]
 
 
 def medir_cierre(veces: int, errores: bool, generar_json) -> bool:
     """Cada respuesta pasa por el mismo camino que en la app (socratico.paso), con su plazo."""
-    correctas = {texto for _, _, texto, _ in CIERRE[:4]}
-    lista = [(tema, caso, "principal", texto, cierra) for tema, caso, texto, cierra in CIERRE]
+    correctas = {texto for _, _, texto, *_ in CIERRE[:4]}
+    lista = [(tema, caso, "principal", texto, cierra, rama) for tema, caso, texto, cierra, rama in CIERRE]
     if errores:
         for ruta in sorted(BANCOS.glob("*.json")):
             for n, caso in enumerate(json.loads(ruta.read_text(encoding="utf-8"))["casos"]):
-                lista += [(ruta.stem, n, fase, item["errores"][0]["texto"], False) for fase, item in caso.items()]
+                lista += [(ruta.stem, n, fase, item["errores"][0]["texto"], False, None) for fase, item in caso.items()]
     print(f"{len(lista)} respuestas × {veces} = {len(lista) * veces} llamadas")
     fallas = 0
-    for tema, caso, fase, texto, cierra in lista:
+    for tema, caso, fase, texto, cierra, rama in lista:
         banco = json.loads((BANCOS / f"{tema}.json").read_text(encoding="utf-8"))
         for _ in range(veces):
             estado, _, evento = s.paso(banco, {**s.nuevo_estado(), "caso": caso, "fase": fase}, "responder", texto,
                                        generar_json=generar_json)
             # Sin veredicto no se midió nada: también es una falla.
-            bien = estado["listo"] == cierra and evento["rama"] != "no_evaluable" and not (
+            bien = estado["listo"] == cierra and evento["rama"] != "no_evaluable" and rama in (None, evento["rama"]) and not (
                 texto in correctas and evento["rama"] == "error")
             fallas += not bien
             if not bien or len(lista) == len(CIERRE):

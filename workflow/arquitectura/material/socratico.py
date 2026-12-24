@@ -37,8 +37,9 @@ NIVEL_MAX = 4
 ESCALERA = ("Una pregunta", "Más directa", "Completa la frase", "La respuesta")
 FELICIDADES = "¡Felicidades, terminaste este ejercicio!"
 SIN_REVISAR = "No pude revisar tu respuesta. Envíala otra vez."
-# Ramas que no cuentan como intento.
-SIN_INTENTO = ("vacia", "no_se", "copia", "no_evaluable")
+NO_RESPONDE = "Aún no es una respuesta a la pregunta."
+# Ramas que no cuentan como intento. «no_evaluable»: no llegó un veredicto; «no_responde»: el modelo leyó otra cosa.
+SIN_INTENTO = ("vacia", "no_se", "copia", "no_evaluable", "no_responde")
 _hilos = ThreadPoolExecutor(max_workers=config.HILOS_PRACTICA)
 
 NO_SE = re.compile(
@@ -481,10 +482,10 @@ Una parte cuenta como lograda si la respuesta la expresa, aunque sea con otras p
 Si la parte es una justificación, acepta cualquier justificación equivalente aunque no use el término técnico: «es invariable», «no cambia de número» o «no tiene plural» dicen lo mismo. También cuenta nombrar el caso o el error con el término del curso, sin explicarlo: «gerundio de posterioridad» justifica que el gerundio no puede expresar una acción posterior; «está usado como adjetivo», que no puede modificar a un sustantivo. No exijas una explicación gramatical completa. Si la parte es la forma correcta, basta con que la respuesta escriba esa forma, aunque escriba solo lo que cambia y no la oración entera («y murió», «que contiene»).
 La respuesta puede ser la continuación de una anterior: evalúa solo lo que dice este mensaje.
 "veredicto":
-- "correcta": logra todas las partes de tipo «respuesta». No importa si falta el porqué.
+- "correcta": logra todas las partes de tipo «respuesta». No importa si falta el porqué, pero si da uno equivocado es "incorrecta".
 - "incompleta": lo que dice va bien, pero falta alguna parte de tipo «respuesta»; también si solo da el porqué o si es vaga.
-- "incorrecta": lo que propone como respuesta está mal o contradice la respuesta correcta. Que falte algo no la hace incorrecta.
-- "no_evaluable": no intenta responder (otra cosa, una duda, letras sueltas) o no se entiende.
+- "incorrecta": lo que propone como respuesta está mal o contradice la respuesta correcta. Que falte algo no la hace incorrecta. También si acierta lo que se pide pero lo justifica con un motivo equivocado: ahí marca como logradas las partes de tipo «respuesta», no las de «porqué», y deja "error" en null.
+- "no_evaluable": no intenta responder (una duda, pide la respuesta, otra cosa, letras sueltas) o no se entiende.
 "error": el id del error frecuente que contiene la respuesta, solo si el veredicto es "incorrecta"; si no, null.
 Responde solo JSON: {"partes":[true o false, una por parte, en orden],"veredicto":"correcta, incompleta, incorrecta o no_evaluable","error":"id del error o null"}"""
 
@@ -504,6 +505,15 @@ def _exigidas(item: dict, cierre: bool) -> list[bool]:
 
 def _faltan(item: dict, partes: list[bool], cierre: bool) -> list[dict]:
     return [p for p, ok, exige in zip(item["partes"], partes, _exigidas(item, cierre)) if exige and not ok]
+
+
+def _respuesta(item: dict) -> str:
+    return " ".join(p["texto"] for p in item["partes"] if p.get("tipo") != "porque")
+
+
+def _idea(item: dict) -> str:
+    """La idea que ve el alumno. «ocultar_idea» marca la que tiene un error de contenido por corregir (tarea 5.1)."""
+    return _respuesta(item) if item.get("ocultar_idea") else item["idea"]
 
 
 def clasificar_llm(item: dict, texto: str, generar_json, cierre: bool = False) -> dict | None:
@@ -544,13 +554,17 @@ def clasificar(item: dict, texto: str, generar_json=None, cierre: bool = False) 
         return "no_evaluable", nada, None, None
     partes, veredicto, error = data["partes"], data["veredicto"], data["error"]
     cumple = not _faltan(item, partes, cierre)
-    # Un veredicto que se contradice con sus partes o con el error no sirve para calificar.
-    if (veredicto == "no_evaluable" or (error and veredicto != "incorrecta") or (veredicto == "incorrecta" and cumple)
-            or (veredicto == "correcta" and not any(partes))):
-        return "no_evaluable", nada, None, "llm"
-    if veredicto == "incorrecta":
-        rama = "error"
-    elif cumple:
+    if veredicto == "no_evaluable":
+        return "no_responde", nada, None, "llm"
+    # Un error frecuente marcado pesa más que el veredicto.
+    if error or veredicto == "incorrecta":
+        if not cumple:
+            rama = "error"
+        elif error or cierre:  # en el cierre el porqué cuenta: equivocado, no cierra
+            rama, partes = "error", nada
+        else:
+            rama = "otro_motivo"  # acertó lo que se pide y lo justificó mal
+    elif cumple:  # también con «incompleta»: lo exigido está, y lo que falte lo explica EDÜKA
         rama = "completa"
     else:
         rama = "parcial" if any(partes) else "vaga"
@@ -577,7 +591,7 @@ def _reinicio_item() -> dict:
         "nivel": 0,
         "intento": False,
         "nose": 0,
-        "vaga": 0,
+        "dudas": 0,
         "parcial": 0,
         "errores": {},
         "mejor": 0,
@@ -702,7 +716,7 @@ def _frase(texto: str) -> str:
 def _juzgar_analogia(item: dict, texto: str, generar_json) -> tuple[str, str] | None:
     if generar_json is None:
         return None
-    usuario = f"Pregunta: {item['pregunta']}\nRespuesta correcta: {item['idea']}\n\n<<<EXPLICACION>>>\n{_dato(texto)}\n<<<FIN>>>"
+    usuario = f"Pregunta: {item['pregunta']}\nRespuesta correcta: {_idea(item)}\n\n<<<EXPLICACION>>>\n{_dato(texto)}\n<<<FIN>>>"
     # Mismo plazo que la clasificación: si el modelo se cuelga, el alumno no se queda esperando.
     crudo = _con_plazo(esquemas.llamar, generar_json, SISTEMA_ANALOGIA, usuario, "analogia", esquemas.ANALOGIA)
     data = None if crudo is None else esquemas.leer(crudo, esquemas.ANALOGIA, "socratico.analogia", cercas=True)
@@ -758,7 +772,7 @@ def _avanzar(banco: dict, estado: dict, parecido: bool = False) -> None:
 
 def _guardar_idea(estado: dict, item: dict, texto: str, resultado: str) -> None:
     estado["ideas"].append(
-        {"caso": estado["caso"], "fase": estado["fase"], "texto": texto[:400], "estado": resultado, "idea": item["idea"]}
+        {"caso": estado["caso"], "fase": estado["fase"], "texto": texto[:400], "estado": resultado, "idea": _idea(item)}
     )
 
 
@@ -841,7 +855,7 @@ def _acumular(estado: dict, item: dict, rama: str, partes: list[bool], texto: st
     if rama == "error":
         return "error", acumuladas
     if completa:
-        return "completa", acumuladas
+        return (rama if rama == "otro_motivo" else "completa"), acumuladas
     return ("parcial" if any(acumuladas) else "vaga"), acumuladas
 
 
@@ -857,6 +871,18 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
     if rama == "no_evaluable":
         msgs.append({"tipo": "aviso", "texto": SIN_REVISAR})
         return None, None
+    if rama == "no_responde":
+        estado["dudas"] = estado.get("dudas", 0) + 1  # una práctica empezada antes no trae el contador
+        if estado["dudas"] == 1:
+            sigue = ("Escribe lo que recuerdes, aunque sea incompleto; si prefieres, pulsa «Terminar»." if cierre else
+                     "Escribe la tuya, aunque no estés seguro; si no sabes cómo empezar, pulsa «Pedir ayuda».")
+            msgs.append({"tipo": "info", "texto": f"{NO_RESPONDE} {sigue}"})
+            return None, None
+        if not cierre:
+            # El mismo aviso no se repite: se abre la ayuda siguiente. En el cierre sigue abajo, como un «no sé».
+            msgs.append({"tipo": "info", "texto": f"{NO_RESPONDE} Te doy una ayuda."})
+            _subir(estado, msgs, item)
+            return None, None
     if rama == "vacia":
         msgs.append({"tipo": "info", "texto": "Escribe algo, aunque sea una idea suelta. Con eso empezamos."})
         return None, None
@@ -864,28 +890,35 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
         msgs.append({"tipo": "info", "texto": "Eso repite el material. Dilo con tus palabras: así compruebas que lo entendiste."})
         return None, None
 
-    if rama == "completa":
+    if rama in ("completa", "otro_motivo"):
         estado["listo"] = True
         if cierre:
             msgs.append({"tipo": "ok", "texto": "Correcto: tu explicación cubre lo esencial."})
             _guardar_idea(estado, item, texto, "comprobada")
             return {"texto": item["frase"], "pagina": item["pagina"]}, "comprobada"
+        acierto = "Correcto."
+        if rama == "otro_motivo":
+            acierto = "Tu respuesta es correcta, pero el motivo no es el que diste."
+            texto = _respuesta(item)  # en «Lo que ya construiste» no queda un motivo equivocado
         ayuda = "sin ayuda" if estado["nivel"] == 0 else f"con la ayuda {estado['nivel']}"
         if estado["reescribir"] or estado["nivel"] >= 4:
             resultado = "con_material"
-            msgs.append({"tipo": "ok", "texto": f"Correcto. {FELICIDADES} La resolviste con la respuesta a la vista: la marcamos para repasar más adelante."})
+            msgs.append({"tipo": "ok", "texto": f"{acierto} {FELICIDADES} La resolviste con la respuesta a la vista: la marcamos para repasar más adelante."})
         elif estado["fase"] == "comprobacion":
             resultado = "comprobada"
-            msgs.append({"tipo": "ok", "texto": f"Correcto. {FELICIDADES} Lo resolviste también en un caso nuevo, {ayuda}: idea comprobada."})
+            msgs.append({"tipo": "ok", "texto": f"{acierto} {FELICIDADES} Lo resolviste también en un caso nuevo, {ayuda}: idea comprobada."})
         else:
             resultado = "construida"
-            msgs.append({"tipo": "ok", "texto": f"Correcto. {FELICIDADES} Lo resolviste {ayuda}."})
-        msgs.append({"tipo": "info", "texto": f"Por qué: {item['idea']}"})
+            msgs.append({"tipo": "ok", "texto": f"{acierto} {FELICIDADES} Lo resolviste {ayuda}."})
+        if not item.get("ocultar_idea"):
+            msgs.append({"tipo": "info", "texto": f"La respuesta completa: {item['idea']}"})
         _guardar_idea(estado, item, texto, resultado)
         return {"texto": item["frase"], "pagina": item["pagina"]}, resultado
 
     faltan = _faltan(item, partes, cierre)
-    todavia_no = "Todavía no. " if rama == "error" else ""
+    # Si solo dio el porqué, la pregunta de la parte que falta casi diría la respuesta: no se muestra.
+    dio_respuesta = any(ok and p.get("tipo") != "porque" for p, ok in zip(item["partes"], partes))
+    falta = faltan[0]["pregunta"] if faltan and (dio_respuesta or cierre) else "la respuesta a la pregunta."
     if cierre:
         estado["intentos_cierre"] += 1
         if estado["intentos_cierre"] >= 2 or not faltan:
@@ -893,7 +926,8 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
             msgs.append({"tipo": "info", "texto": "Gracias. Compara tu explicación con la del material:"})
             _guardar_idea(estado, item, texto, "para_repasar")
             return {"texto": item["idea"], "pagina": item["pagina"]}, "para_repasar"
-        msgs.append({"tipo": "sigue", "texto": f"{todavia_no or ('Vas bien. ' if any(partes) else '')}Te falta algo: {faltan[0]['pregunta']}"})
+        inicio = "Todavía no. Piensa en esto" if rama == "error" else "Vas bien. Te falta algo" if any(partes) else "Te falta algo"
+        msgs.append({"tipo": "sigue", "texto": f"{inicio}: {falta}"})
         return None, None
 
     if estado["reescribir"]:
@@ -905,7 +939,7 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
         if estado["nose"] == 1 and any(partes) and faltan:
             # E9: con avance no se repite la pregunta entera; se pide solo lo que falta.
             tiene = "; ".join(p["texto"].rstrip(".") for p, ok in zip(item["partes"], partes) if ok)
-            msgs.append({"tipo": "sigue", "texto": f"Ya tienes: {tiene}. Te falta: {faltan[0]['pregunta']}"})
+            msgs.append({"tipo": "sigue", "texto": f"Ya tienes: {tiene}. Te falta: {falta}"})
         elif estado["nose"] == 1 and item["reformulacion"]:
             estado["alt"] = True
             msgs.append({"tipo": "info", "texto": "Te lo pregunto de otra forma."})
@@ -922,10 +956,10 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
     if logradas > estado["mejor"]:
         # Wood (p. 96): la ayuda baja cuando el estudiante progresa.
         estado["mejor"] = logradas
-        estado["parcial"] = estado["vaga"] = 0
+        estado["parcial"] = 0
         estado["errores"] = {}
     bien = [p["texto"] for p, ok in zip(item["partes"], partes) if ok]
-    reconoce = f"Vas bien en esto: {bien[0].rstrip('.')}. " if bien else ""
+    todavia_no = f"Todavía no, pero esto ya lo tienes: {bien[0].rstrip('.')}. " if bien else "Todavía no. "
 
     if rama == "error":
         veces = 0
@@ -935,32 +969,29 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
         if veces != 1:
             # Un error que no está en la lista no tiene repregunta: va la pista de una vez.
             # TASK-67: la misma pregunta no se repite; se pasa a la pista siguiente.
-            msgs.append({"tipo": "sigue", "texto": todavia_no + reconoce + "Te doy una pista."})
+            msgs.append({"tipo": "sigue", "texto": todavia_no + "Te doy una pista."})
             _subir(estado, msgs, item)
         else:
             repregunta = next(e["repregunta"] for e in item["errores"] if e["id"] == error)
-            msgs.append({"tipo": "sigue", "texto": todavia_no + reconoce + repregunta})
+            msgs.append({"tipo": "sigue", "texto": todavia_no + repregunta})
         return None, None
 
     if rama == "parcial":
         estado["parcial"] += 1
         if estado["parcial"] == 1:
-            msgs.append({"tipo": "sigue", "texto": f"Vas bien, falta una parte: {faltan[0]['pregunta']}"})
+            msgs.append({"tipo": "sigue", "texto": f"Vas bien, falta una parte: {falta}"})
         else:
             # TASK-67: las pistas van en orden; ninguna se adelanta.
             msgs.append({"tipo": "sigue", "texto": "Vas bien, falta una parte. Te doy una pista."})
             _subir(estado, msgs, item)
         return None, None
 
-    # vaga: nada logrado, pero tampoco está mal. Se pide lo que falta, sin decir «todavía no».
-    estado["vaga"] += 1
-    if estado["vaga"] == 1:
-        msgs.append({"tipo": "sigue", "texto": f"Te falta precisar la respuesta: {faltan[0]['pregunta']}"})
-    elif estado["vaga"] == 2 and item["reformulacion"] and not estado["alt"]:
+    # vaga: nada logrado, pero tampoco está mal. Se pregunta de otra forma, sin decir «todavía no».
+    if item["reformulacion"] and not estado["alt"]:
         estado["alt"] = True
-        msgs.append({"tipo": "sigue", "texto": "Te lo pregunto de otra forma."})
+        msgs.append({"tipo": "sigue", "texto": "Todavía falta la respuesta. Te lo pregunto de otra forma."})
     else:
-        msgs.append({"tipo": "sigue", "texto": "Te doy una ayuda."})
+        msgs.append({"tipo": "sigue", "texto": "Todavía falta la respuesta. Te doy una ayuda."})
         _subir(estado, msgs, item)
     return None, None
 
@@ -1005,7 +1036,7 @@ def armar_vista(banco: dict, estado: dict, msgs: list[dict], cita: dict | None) 
 
 def _ayuda(item: dict, estado: dict) -> dict | None:
     if estado["reescribir"]:
-        return {"nivel": 4, "tipo": "respuesta", "texto": item["idea"], "pagina": item["pagina"]}
+        return {"nivel": 4, "tipo": "respuesta", "texto": _idea(item), "pagina": item["pagina"]}
     nivel = estado["nivel"]
     if nivel in (1, 2):
         return {"nivel": nivel, "tipo": "pista", "texto": _mini(item, nivel)}
