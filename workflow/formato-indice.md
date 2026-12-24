@@ -37,6 +37,8 @@ Desde `M`, con Python 3.12 y numpy:
 
 **Reglas para partir.** Parte con `segmentar_pasajes.py`, pero ningún fragmento supera 280 palabras. Si sobra un trozo de menos de 80 palabras o uno supera 280, reparte la página en trozos parejos por límites de párrafo, línea u oración; si no hay forma de llegar a 80 sin pasar de 280, se acepta el trozo corto. Una página corta es un fragmento propio, un fragmento nunca mezcla páginas y no se pierde ninguna palabra de las páginas 5 a 156. El título es un encabezado real al inicio del trozo o «Página N» (impresa).
 
+**Medición.** Piso `0,372` (mínimo del curso `0,422`): las 41 preguntas de control hallan su página entre las 5 primeras (38 en la primera). De las 15 de fuera, solo pasa el piso «¿cómo se conjuga to be en inglés?» (`0,458`), igual que con el manual anterior; el 24/12 se aceptó como excepción conocida (`FUERA_CONOCIDAS` en `medir_indice.py`). Se sigue midiendo y mostrando, pero no hace fallar; cualquier otra de fuera sobre el piso sí.
+
 ## Páginas: 2026 → 2027
 
 La página impresa es la del PDF menos 4, en los dos manuales. **Hoy el alumno ve la página del PDF**, no la impresa.

@@ -120,6 +120,23 @@ def probar_preguntas() -> None:
     print("41 preguntas de control con su texto en el fragmento; 7 sin soporte")
 
 
+def probar_cumple() -> None:
+    ok = [{"entre_5": True}, {"entre_5": True}]
+    un_fallo = [{"entre_5": False}, {"entre_5": True}]
+    dos_fallos = [{"entre_5": False}, {"entre_5": False}]
+    conocida = next(iter(MI.FUERA_CONOCIDAS))
+    fuera_ok = [{"pregunta": "otra", "pasa": False}]
+    solo_conocida = [{"pregunta": conocida, "pasa": True}, *fuera_ok]
+    otra_pasa = [{"pregunta": "otra pregunta", "pasa": True}]
+
+    assert MI.cumple_medicion(ok, fuera_ok)
+    assert MI.cumple_medicion(ok, solo_conocida)
+    assert MI.cumple_medicion(un_fallo, solo_conocida)
+    assert not MI.cumple_medicion(ok, otra_pasa)
+    assert not MI.cumple_medicion(ok, solo_conocida + otra_pasa)
+    assert not MI.cumple_medicion(dos_fallos, fuera_ok)
+
+
 def probar_pdf(pdf: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         callado(CI.extraer, pdf, Path(tmp))
@@ -205,6 +222,9 @@ def probar_programas() -> None:
             assert len(pedidos) == 1 and len(set(pedidos[0])) == len(pedidos[0]), "una sola llamada, sin repetir"
             medicion = validar(carpeta, piso=True)
             assert medicion["curso"] == {"n": 3, "entre_5": 3, "primera": 3}
+            (carpeta / "embeddings.json").rename(carpeta / "embeddings.json.bak")
+            validar(carpeta, piso=True)
+            (carpeta / "embeddings.json.bak").rename(carpeta / "embeddings.json")
             pedidos.clear()
             callado(CI.calcular, carpeta)
             assert not pedidos
@@ -246,35 +266,31 @@ def validar(carpeta: Path, piso: bool = False) -> dict | None:
     if not piso:
         return None
     medicion = json.loads((carpeta / "eval" / "medicion.json").read_text(encoding="utf-8"))
-    assert medicion["embeddings_sha256"] == meta["embeddings_sha256"], "la medición es de otro índice"
+    assert medicion["embeddings_sha256"] == meta["embeddings_sha256"] == entrada["sha256"], "la medición es de otro índice"
     assert medicion["piso"] == meta["piso"]
     assert abs(medicion["piso"] - (min(f["parecido"] for f in medicion["filas"]) - 0.05)) < 0.001
-    dentro, _ = MI.preguntas(carpeta)
+    dentro, fuera = MI.preguntas(carpeta)
     assert [{k: f[k] for k in ("id", "pregunta", "soporte")} for f in medicion["filas"]] == dentro, "la medición es de otras preguntas"
+    assert [f["pregunta"] for f in medicion["filas_fuera"]] == fuera + MI.FUERA_MEDIR, "la medición es de otras preguntas de fuera"
+    assert medicion["cumple"] is MI.cumple_medicion(medicion["filas"], medicion["filas_fuera"])
     return medicion
 
 
 def main() -> None:
     probar_paginas()
     probar_preguntas()
+    probar_cumple()
     probar_programas()
     if len(sys.argv) > 1:
         probar_pdf(Path(sys.argv[1]))
     else:
         print("SIN COMPROBAR: la extracción desde el PDF, que no está en git")
 
-    if not (CI.CARPETA / "manifiesto-indice.json").is_file():
-        print("SIN COMPROBAR: los embeddings todavía no se calculan (construir_indice.py calcular)")
-        return
-    medido = (CI.CARPETA / "eval" / "medicion.json").is_file()
-    medicion = validar(CI.CARPETA, piso=medido)
+    medicion = validar(CI.CARPETA, piso=True)
+    assert medicion and medicion["cumple"], "la medición no cumple"
     if not (CI.CARPETA / "embeddings.json").is_file():
         print("SIN COMPROBAR: embeddings.json no está aquí; solo se vieron sus metadatos")
-    if medicion:
-        print(f"medición: {medicion['curso']} · fuera {medicion['fuera']} · piso {medicion['piso']} · "
-              + ("CUMPLE" if medicion["cumple"] else "NO CUMPLE"))
-    else:
-        print("SIN COMPROBAR: falta medir (medir_indice.py)")
+    print(f"medición: {medicion['curso']} · fuera {medicion['fuera']} · piso {medicion['piso']} · CUMPLE")
 
 
 if __name__ == "__main__":

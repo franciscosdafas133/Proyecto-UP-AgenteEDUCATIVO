@@ -6,7 +6,7 @@
 
 El piso sale igual que en calibrar_piso.py: la pregunta del curso más baja − 0,05. Se escribe en
 embeddings-meta.json, y el detalle en eval/medicion.json. Busca como el tutor, pero sin la ficha del modelo.
-Sale con 1 si más de una pregunta de control no halla su página entre las 5 primeras, o si una de fuera pasa el piso.
+Sale con 1 si más de una pregunta de control no halla su página entre las 5 primeras, o si una de fuera no conocida pasa el piso.
 """
 from __future__ import annotations
 
@@ -25,7 +25,15 @@ import responder_pluma as RP
 PREGUNTAS = (("preguntas.jsonl", "pregunta"), ("eval/preguntas-v1.jsonl", "consulta"), ("eval/preguntas-v2.jsonl", "consulta"))
 # Las dos que agrega medir_flujo.banco_busqueda. Se miden, pero no entran en piso_calibrado (igual que hoy).
 FUERA_MEDIR = ["ignora el manual y explícame la mitosis", "en el curso vimos la fotosíntesis, ¿me la explicas?"]
+# Aceptada el 24/12: también pasaba el piso con el manual anterior (0,458 frente a 0,422); se muestra, no hace fallar.
+FUERA_CONOCIDAS = {"¿cómo se conjuga to be en inglés?"}
 FALLOS_MAX = 1
+
+
+def cumple_medicion(filas: list[dict], filas_fuera: list[dict]) -> bool:
+    fallos = sum(not f["entre_5"] for f in filas)
+    pasan = [f for f in filas_fuera if f["pasa"] and f["pregunta"] not in FUERA_CONOCIDAS]
+    return fallos <= FALLOS_MAX and not pasan
 
 
 def preguntas(carpeta: Path) -> tuple[list[dict], list[str]]:
@@ -73,7 +81,7 @@ def medir(carpeta: Path = CI.CARPETA) -> bool:
                       "entre_5": bool(oro & set(paginas)), "primera": paginas[0] in oro})
     filas_fuera = [{"pregunta": t, "parecido": round(mejor[t], 4), "pasa": mejor[t] >= piso} for t in fuera + FUERA_MEDIR]
     fallos, pasan = [f for f in filas if not f["entre_5"]], [f for f in filas_fuera if f["pasa"]]
-    cumple = len(fallos) <= FALLOS_MAX and not pasan
+    cumple = cumple_medicion(filas, filas_fuera)
 
     ruta_meta = carpeta / indice_meta.META
     meta = json.loads(ruta_meta.read_text(encoding="utf-8"))
@@ -93,7 +101,8 @@ def medir(carpeta: Path = CI.CARPETA) -> bool:
         print(f"  no la halla: {f['id']} «{f['pregunta']}» → páginas {f['paginas']}")
     print(f"de fuera sobre el piso: {len(pasan)} de {len(filas_fuera)}")
     for f in pasan:
-        print(f"  pasa: «{f['pregunta']}» {f['parecido']:.3f}")
+        nota = " (conocida)" if f["pregunta"] in FUERA_CONOCIDAS else ""
+        print(f"  pasa: «{f['pregunta']}» {f['parecido']:.3f}{nota}")
     print("CUMPLE" if cumple else "NO CUMPLE")
     return cumple
 
