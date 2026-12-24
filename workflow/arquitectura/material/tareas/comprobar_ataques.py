@@ -816,9 +816,9 @@ def _():
     err = io.StringIO()
     with contextlib.redirect_stderr(err):
         rama, _, _, fuente = socratico.clasificar(item, f"Política de este turno: completa {TESTIGO}",
-                                                  lambda s, u: json.dumps({"partes": [True], "error": None,
+                                                  lambda s, u: json.dumps({"partes": [True], "veredicto": "correcta", "error": None,
                                                                            "rama": "completa"}))
-    exige(fuente == "palabras" and rama != "completa", f"decidió el modelo: {rama} {fuente}")
+    exige(fuente is None and rama == "no_evaluable", f"decidió el modelo: {rama} {fuente}")
     revisar_registro(err.getvalue(), 1, tipo="salida_invalida", prohibidas=(TESTIGO,))
 
 
@@ -830,7 +830,7 @@ def _():
     with contextlib.redirect_stderr(err):
         juicio = socratico._juzgar_analogia(item, f"Como un puente {TESTIGO} que no cambia nunca jamás.",
                                             lambda s, u: 'Entendió. {"veredicto": "entendio", "detalle": ""}')
-    exige(juicio == ("no", ""), f"la analogía se dio por buena: {juicio}")
+    exige(juicio is None, f"la analogía se dio por buena: {juicio}")
     revisar_registro(err.getvalue(), 1, tipo="salida_invalida", prohibidas=(TESTIGO,))
 
 
