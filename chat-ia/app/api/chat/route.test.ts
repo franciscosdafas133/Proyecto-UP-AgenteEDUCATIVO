@@ -10,9 +10,8 @@ const crearServicio = vi.fn();
 const usarServidor = vi.fn(() => false);
 const abrirFlujo = vi.fn();
 
-vi.mock("@/lib/pluma-proceso", () => ({
-  tomarCupo: (usuario?: string) => tomarCupo(usuario),
-  soltarCupo: (usuario?: string) => soltarCupo(usuario),
+vi.mock("@/lib/pluma-proceso", async () => ({
+  cupoChat: (await import("@/lib/pruebas/cupo")).cupoFalso((usuario) => tomarCupo(usuario), (usuario) => soltarCupo(usuario)),
   ejecutarPython: (...args: unknown[]) => ejecutarPython(...args),
   mensajeAlumno: () => "EDÜKA no pudo responder. Inténtalo otra vez.",
 }));
@@ -268,7 +267,7 @@ describe("POST /api/chat", () => {
     expect(servicio.rpc).not.toHaveBeenCalled();
   });
 
-  it("responde 429 si la instancia ya tiene dos procesos", async () => {
+  it("responde 429 si venció la espera en la cola", async () => {
     tomarCupo.mockReturnValue(false);
     createClient.mockResolvedValue(cliente({ user: { id: "u1" }, perfil: aviso }));
     const { POST } = await import("./route");

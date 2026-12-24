@@ -3,11 +3,12 @@ import { z } from "zod";
 import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
+import { conTurno, OCUPADA } from "@/lib/cupo";
 import { DEMASIADO_GRANDE, leerAcotado, leerJsonAcotado, MAX_CUERPO_JSON } from "@/lib/cuerpo-acotado";
 import { reservarRuta } from "@/lib/cupo-ruta";
 import { MAX_CONSULTA_FOTO, PEDIR_CONSULTA_FOTO } from "@/lib/consulta-foto";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
-import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
+import { cupoPractica } from "@/lib/practica";
 import { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
 
@@ -16,7 +17,6 @@ export const maxDuration = 120;
 const MAX_JPEG = 620_000;
 // Una foto lenta no debe retener la ruta: la carga tiene que llegar en este plazo.
 const PLAZO_CUERPO_MS = 30_000;
-const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
 
 const lectura = z.object({ ok: z.literal(true), legible: z.boolean(), incompleta: z.boolean(), texto: z.string().max(5000) });
 const revision = z.object({
@@ -77,6 +77,11 @@ export async function POST(req: Request) {
   if (sinAviso) return sinAviso;
   const servicio = crearServicio();
   if (!servicio || !usarServidor()) return json({ error: "La revisión de fotos no está disponible." }, 503);
+  const salidas = {
+    ocupada: () => json({ error: OCUPADA }, 429),
+    fallo: () => (req.signal.aborted ? json({ error: "Solicitud cancelada." }, 499)
+      : json({ error: "No pude completar la revisión. Puedes reintentar." }, 502)),
+  };
   try {
     // El cuerpo se lee (con tope y plazo) antes de tomar el cupo compartido con la práctica.
     if (req.headers.get("content-type") === "image/jpeg") {
@@ -87,33 +92,33 @@ export async function POST(req: Request) {
         supabase.from("cursos").select("id").limit(1).maybeSingle(),
       ]);
       if (errorPerfil || errorCurso || !curso) return json({ error: "No pude abrir la revisión de fotos." }, 502);
-      const reserva = await reservarRuta(supabase, "foto");
-      if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
       const registro = { user_id: user.id, curso_id: curso.id, de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true };
-      if (!tomarCupoPractica()) return json({ error: OCUPADA }, 429);
-      let motor: z.infer<typeof lectura>;
-      try {
-        motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.bytes.toString("base64") }, req.signal, 90_000));
-      } catch (fallo) {
-        // El panel cuenta las lecturas fallidas. No hay transcripción que confirmar: el comprobante es solo azar.
-        if (!req.signal.aborted) {
-          await servicio.from("foto_metricas").insert({
-            ...registro, comprobante: comprobante(user.id, randomBytes(24).toString("hex")), estado: "fallo_lectura",
-          });
+      return await conTurno(req, cupoPractica.pedir(user.id, req.signal)!, async () => {
+        // El tope por hora se descuenta al entrar: esperar en la cola no gasta una foto.
+        const reserva = await reservarRuta(supabase, "foto");
+        if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
+        let motor: z.infer<typeof lectura>;
+        try {
+          motor = lectura.parse(await pedirJSON("/v1/foto", { accion: "leer", imagen: imagen.bytes.toString("base64") }, req.signal, 90_000));
+        } catch (fallo) {
+          // El panel cuenta las lecturas fallidas. No hay transcripción que confirmar: el comprobante es solo azar.
+          if (!req.signal.aborted) {
+            await servicio.from("foto_metricas").insert({
+              ...registro, comprobante: comprobante(user.id, randomBytes(24).toString("hex")), estado: "fallo_lectura",
+            });
+          }
+          throw fallo;
         }
-        throw fallo;
-      } finally {
-        soltarCupoPractica();
-      }
-      if (motor.incompleta) return json({ incompleta: true });
-      const azar = randomBytes(24).toString("hex");
-      const token = [azar, huellaLectura(azar, motor.texto)].join(".");
-      const { data: foto, error } = await servicio.from("foto_metricas").insert({
-        ...registro, comprobante: comprobante(user.id, token), estado: motor.legible ? "pendiente" : "ilegible",
-      }).select("id").single();
-      if (error || !foto) return json({ error: "No pude registrar la carga." }, 502);
-      if (!motor.legible) return json({ legible: false });
-      return json({ legible: true, texto: motor.texto, id: foto.id, token });
+        if (motor.incompleta) return json({ incompleta: true });
+        const azar = randomBytes(24).toString("hex");
+        const token = [azar, huellaLectura(azar, motor.texto)].join(".");
+        const { data: foto, error } = await servicio.from("foto_metricas").insert({
+          ...registro, comprobante: comprobante(user.id, token), estado: motor.legible ? "pendiente" : "ilegible",
+        }).select("id").single();
+        if (error || !foto) return json({ error: "No pude registrar la carga." }, 502);
+        if (!motor.legible) return json({ legible: false });
+        return json({ legible: true, texto: motor.texto, id: foto.id, token });
+      }, salidas);
     }
 
     const leido = await leerJsonAcotado(req, MAX_CUERPO_JSON, PLAZO_CUERPO_MS);
@@ -142,10 +147,10 @@ export async function POST(req: Request) {
       return json({ ok: true });
     }
 
-    const reserva = await reservarRuta(supabase, "foto");
-    if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
-    if (!tomarCupoPractica()) return json({ error: OCUPADA }, 429);
-    try {
+    const { consulta } = entrada.data;
+    return await conTurno(req, cupoPractica.pedir(user.id, req.signal)!, async () => {
+      const reserva = await reservarRuta(supabase, "foto");
+      if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
       // Reclamo atómico: solo el pedido que pasa la fila de 'pendiente' a 'revisando' paga la revisión.
       const { data: reclamada, error: errorReclamo } = await servicio.from("foto_metricas").update({ estado: "revisando" })
         .eq("id", id).eq("comprobante", sello).eq("estado", "pendiente").select("id").maybeSingle();
@@ -155,7 +160,7 @@ export async function POST(req: Request) {
       try {
         // La revisión no compara con la foto: el motor recibe la transcripción sin datos personales.
         resultado = revision.parse(await pedirJSON("/v1/foto", {
-          accion: "revisar", texto: anonimizar(texto), tema, consulta: anonimizar(entrada.data.consulta),
+          accion: "revisar", texto: anonimizar(texto), tema, consulta: anonimizar(consulta),
         }, req.signal, 110_000));
       } catch (fallo) {
         // Sin revisión, la transcripción vuelve a quedar pendiente para que el alumno pueda reintentar.
@@ -169,11 +174,8 @@ export async function POST(req: Request) {
       if (errorGuardar) return json({ error: "No pude registrar la confirmación." }, 502);
       if (!guardada) return json({ error: YA_CONFIRMADA }, 409);
       return json(resultado);
-    } finally {
-      soltarCupoPractica();
-    }
+    }, salidas);
   } catch {
-    if (req.signal.aborted) return json({ error: "Solicitud cancelada." }, 499);
-    return json({ error: "No pude completar la revisión. Puedes reintentar." }, 502);
+    return salidas.fallo();
   }
 }

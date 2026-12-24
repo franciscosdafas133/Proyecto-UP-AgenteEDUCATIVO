@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 
-export const VERSION_AVISO = "2026-12-06";
+export const VERSION_AVISO = "2026-12-24";
 
 export async function obtenerPerfil() {
   const supabase = await createClient();

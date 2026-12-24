@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Consentimiento from "@/components/Consentimiento";
+import { avisoVigente } from "@/lib/aviso";
 import { armarVistaRepaso, cargarRepaso, ESCALAS } from "@/lib/repaso";
 import { obtenerPerfil } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
 import { paginasDeTema, temaPorId } from "@/lib/temas";
 
-// «Tu repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
+// «Mi repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
 // (Wise 2014: la analítica le sirve al alumno cuando se integra en su actividad).
 
 function pct(valor: number) {
@@ -25,6 +27,7 @@ export default async function Repaso() {
   const { user, perfil } = await obtenerPerfil();
   if (!user) redirect("/login");
   if (perfil?.rol === "docente") redirect("/docente");
+  if (!avisoVigente(perfil)) return <Consentimiento />;
 
   const vista = armarVistaRepaso(await cargarRepaso(await createClient(), user.id));
   const { temas, conPractica, porReforzar, sinPracticar, confirmados, practicas, quizzes } = vista;
@@ -38,7 +41,7 @@ export default async function Repaso() {
             <AvatarEduka className="h-14 w-14 shrink-0" />
             <div>
               <NombreEduka className="h-4" />
-              <h1 className="text-2xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Tu repaso</h1>
+              <h1 className="text-2xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Mi repaso</h1>
               <p className="mt-1 text-sm text-[#44608f] dark:text-zinc-400">Lo que consultaste y practicaste, y qué conviene repasar.</p>
             </div>
           </div>

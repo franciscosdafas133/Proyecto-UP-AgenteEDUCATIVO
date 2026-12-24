@@ -172,7 +172,7 @@ def validar(crudo, mensaje: str) -> dict | None:
     }
 
 
-_pool = ThreadPoolExecutor(max_workers=8)
+_pool = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 
 
 def entender(messages: list[dict], llamar, sesion: dict) -> dict:

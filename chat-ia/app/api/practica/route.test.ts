@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { olvidarPausasBanco } from "@/lib/practica";
+import { cupoPractica, olvidarPausasBanco } from "@/lib/practica";
 
 const pedirJSON = vi.fn();
 let cupoHora = true;
@@ -71,6 +71,21 @@ describe("POST /api/practica", () => {
     expect((await res.json()).error).toMatch(/máximo de pasos de práctica/);
     expect(reservas).toEqual([["reservar_uso_ruta", { p_ruta: "practica" }]]);
     expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
+  it("mientras espera en la cola no gasta el tope por hora; lo descuenta al entrar", async () => {
+    pedirJSON.mockResolvedValue({ ok: false, error: "sin_material" });
+    vi.stubEnv("PLUMA_CUPO_PRACTICA", "1");
+    const ocupa = cupoPractica.pedir()!;
+    const { POST } = await import("./route");
+    const respuesta = POST(pedir({ accion: "iniciar", temaId: "coma" }));
+    await vi.waitFor(() => expect(cupoPractica.enCola()).toBe(1));
+    expect(reservas).toHaveLength(0);
+    ocupa.soltar();
+    expect((await respuesta).status).toBe(422);
+    expect(reservas).toHaveLength(1);
+    expect(cupoPractica.enCurso()).toBe(0);
+    vi.unstubAllEnvs();
   });
 
   it("tras fallar la generación del banco no la reintenta durante la pausa", async () => {

@@ -84,6 +84,12 @@ def leer_cuerpo(crudo: bytes) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+class Servidor(ThreadingHTTPServer):
+    # Conexiones que esperan mientras se crea el hilo de otra. Por defecto son 5: una clase que envía a la vez las
+    # pasa y el sistema descarta o demora las demás.
+    request_queue_size = 256
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     # Plazo de cada lectura o escritura del socket: un cliente que no termina de enviar no ocupa el hilo.
@@ -181,7 +187,7 @@ def main() -> None:
     responder_pluma.indice()
     sys.stderr.write("indice cargado\n")
     puerto = int(os.environ.get("PLUMA_PUERTO") or "0")
-    servidor = ThreadingHTTPServer(("127.0.0.1", puerto), Handler)
+    servidor = Servidor(("127.0.0.1", puerto), Handler)
     asignado = int(servidor.server_address[1])
     sys.stdout.write(f"PUERTO {asignado}\n")
     sys.stdout.flush()

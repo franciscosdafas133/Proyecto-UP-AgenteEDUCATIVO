@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GALLETA_DESTINO } from "@/lib/ingreso";
 
 const createClient = vi.fn();
+let galletas: Record<string, string> = {};
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (nombre: string) => nombre in galletas ? { name: nombre, value: galletas[nombre] } : undefined }),
+}));
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: () => createClient(),
@@ -33,6 +39,7 @@ function cliente(opciones: {
 describe("GET /auth/callback", () => {
   beforeEach(() => {
     createClient.mockReset();
+    galletas = {};
   });
 
   it("manda al login si Google vuelve con error o sin código", async () => {
@@ -83,12 +90,12 @@ describe("GET /auth/callback", () => {
     expect(res.headers.get("location")).toBe("/docente");
   });
 
-  it("trata el rechazo del alta como dominio ajeno", async () => {
+  it("distingue el alta fallida de una cuenta ajena", async () => {
     const { GET } = await import("./route");
     const res = await GET(new Request(
       "https://pluma.local/auth/callback?error=server_error&error_description=Database%20error%20saving%20new%20user",
     ));
-    expect(res.headers.get("location")).toBe("/login?error=dominio");
+    expect(res.headers.get("location")).toBe("/login?error=alta");
     expect(createClient).not.toHaveBeenCalled();
   });
 
@@ -114,6 +121,19 @@ describe("GET /auth/callback", () => {
       .toBe("/quiz");
     expect((await GET(new Request("https://pluma.local/auth/callback?code=abc&next=https://malo.com"))).headers.get("location"))
       .toBe("/");
+  });
+
+  it.each([
+    ["alumno", "/prueba", "/prueba"],
+    ["alumno", "/quiz?id=7", "/quiz?id=7"],
+    ["alumno", "https://malo.com/x", "/"],
+    ["alumno", "//malo.com", "/"],
+    ["docente", "/prueba", "/docente"],
+  ])("a un %s que pidió %s antes de entrar lo lleva a %s", async (rol, pedido, destino) => {
+    galletas = { [GALLETA_DESTINO]: pedido };
+    createClient.mockResolvedValue(cliente({ rol }));
+    const { GET } = await import("./route");
+    expect((await GET(new Request("https://pluma.local/auth/callback?code=abc"))).headers.get("location")).toBe(destino);
   });
 
   it("lleva al alumno a inicio si todavía no hay perfil", async () => {

@@ -596,21 +596,22 @@ class EjerciciosTest(unittest.TestCase):
         item = e.preparar({
             "formato": "texto",
             "enunciado": "Coloque las tildes que falten en la oración.",
-            "texto": "Se tolerante y ganaras amigos.",
+            "texto": "Se prudente y llegaras lejos.",
             "campos": [{"etiqueta": "Texto con tildes"}],
-            "soluciones": [{"0": "Sé tolerante y ganarás amigos."}],
+            "soluciones": [{"0": "Sé prudente y llegarás lejos."}],
         }, "acentuacion")
-        mitad = e.comparar(item, {"0": "Sé tolerante."})
+        mitad = e.comparar(item, {"0": "Sé prudente."})
         self.assertEqual(mitad["fraccion"], 0.0)
         self.assertEqual(mitad["mal"], ["0"])
         self.assertEqual(mitad["revisar"], ["0"])
 
-        invertida = e.comparar(item, {"0": "ganarás amigos y Sé tolerante"})
+        invertida = e.comparar(item, {"0": "llegarás lejos y Sé prudente"})
         self.assertEqual(invertida["fraccion"], 0.0)
         self.assertEqual(invertida["mal"], ["0"])
 
-        sin_tilde = e.comparar(item, {"0": "Sé tolerante y ganaras amigos."})
-        self.assertEqual(sin_tilde["fraccion"], 0.0)
+        # Una de las dos tildes: la mitad.
+        sin_tilde = e.comparar(item, {"0": "Sé prudente y llegaras lejos."})
+        self.assertEqual(sin_tilde["fraccion"], 0.5)
         self.assertEqual(sin_tilde["mal"], ["0"])
 
         # Una oración completa con comas tampoco puede reordenar sus cláusulas.
@@ -643,6 +644,38 @@ class EjerciciosTest(unittest.TestCase):
         }, "acentuacion")
         self.assertEqual(auditor.auditar_item(item, "acentuacion"), [])
 
+
+    def test_limites_de_lo_que_el_corrector_perdona(self):
+        def nota(tema, formato, enunciado, texto, etiquetas, clave, *escrito):
+            item = e.preparar({"formato": formato, "enunciado": enunciado, "texto": texto,
+                               "campos": [{"etiqueta": c} for c in etiquetas],
+                               "soluciones": [{str(i): v for i, v in enumerate(clave)}]}, tema)
+            return round(e.comparar(item, {str(i): v for i, v in enumerate(escrito)})["fraccion"], 2)
+
+        sin_error = ("verbo", "normativa", "Corrija el error. Si no hay error, escriba CORRECTA.",
+                     "Mi prima llegó temprano.", ("Error", "Corrección"), ("CORRECTA", "CORRECTA"))
+        self.assertEqual(nota(*sin_error, "", ""), 0)
+        self.assertEqual(nota(*sin_error, "CORRECTA", "llegaba"), .5)
+        self.assertEqual(nota(*sin_error, "llegó", "CORRECTA"), .5)
+
+        silabas = ("acentuacion", "texto", "Separe la palabra en sílabas, con tilde si la necesita.", "camion",
+                   ("Separación silábica",), ("ca|mión",))
+        for escrita in ("camión", "cam ión", "ca mi ón", "ca mion", "mión ca"):
+            self.assertEqual(nota(*silabas, escrita), 0, escrita)
+
+        copia = ("acentuacion", "texto", "Coloque las tildes.", "¿Tu sabes, Ines, donde esta?", ("Texto con tildes",),
+                 ("¿Tú sabes, Inés, dónde está?",))
+        for escrita in ("¿Tú sabes dónde está?", "Inés, ¿tú sabes dónde está?"):
+            self.assertEqual(nota(*copia, escrita), 0, escrita)
+
+        # En un campo escrito que no evalúa la tilde se mantiene el descuento de siempre.
+        self.assertEqual(nota("sustantivo", "texto", "Escriba el sustantivo colectivo.", "Muchas naves juntas.",
+                              ("Colectivo",), ("expedición",), "expedicion"), .75)
+        # En una lista de artículos cuenta cada aparición.
+        articulos = ("articulo", "texto", "Reconozca los artículos.", "La niña vio la luna y el mar.",
+                     ("Artículos (sepáralos con comas)",), ("La, la, el",))
+        self.assertEqual(nota(*articulos, "el, la, la"), 1)
+        self.assertEqual(nota(*articulos, "la, el"), .67)
 
     def test_corpus_del_quiz_se_lee_una_vez(self):
         import responder_pluma as rp

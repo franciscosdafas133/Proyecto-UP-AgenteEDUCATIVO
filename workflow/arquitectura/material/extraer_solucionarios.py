@@ -13,6 +13,7 @@ y el contenido de las cajas de texto, como [caja: …].
 
 from __future__ import annotations
 
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -30,6 +31,17 @@ def q(tag: str) -> str:
     return f"{{{N[pre]}}}{nombre}"
 
 
+# Un resaltado blanco (o casi) no se ve en la página: Word lo deja al pegar texto y no es una respuesta.
+RESALTADO_INVISIBLE = {"none", "white"}
+
+
+def sombra_visible(relleno: str) -> bool:
+    relleno = relleno.lower()
+    if relleno in ("auto", "000000") or not re.fullmatch(r"[0-9a-f]{6}", relleno):
+        return False
+    return any(int(relleno[i:i + 2], 16) < 0xF5 for i in (0, 2, 4))
+
+
 def marcas(run) -> str:
     rpr = run.find("w:rPr", N)
     if rpr is None:
@@ -40,9 +52,10 @@ def marcas(run) -> str:
         salida += "c"
     resaltado = rpr.find("w:highlight", N)
     sombra = rpr.find("w:shd", N)
-    if (resaltado is not None and resaltado.get(q("w:val")) not in (None, "none")) or (
-        sombra is not None and sombra.get(q("w:fill"), "auto").lower() not in ("auto", "ffffff", "000000")
-    ):
+    color_resaltado = resaltado.get(q("w:val")) if resaltado is not None else None
+    if color_resaltado and color_resaltado not in RESALTADO_INVISIBLE:
+        salida += "h"
+    elif not color_resaltado and sombra is not None and sombra_visible(sombra.get(q("w:fill"), "auto")):
         salida += "h"
     sub = rpr.find("w:u", N)
     if sub is not None and sub.get(q("w:val"), "single") != "none":
