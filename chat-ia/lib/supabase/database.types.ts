@@ -666,6 +666,23 @@ export type Database = {
         Returns: { dia: string; tipo: string; total: number }[]
       }
       purgar_intentos_seguridad: { Args: Record<PropertyKey, never>; Returns: number }
+      // Prueba de entrada (20261224100000): solo el servidor; sus tablas no están abiertas a nadie.
+      prueba_entrar: { Args: { p_usuario: string; p_codigo: string }; Returns: Json }
+      prueba_estado: { Args: { p_usuario: string; p_id?: string }; Returns: Json }
+      prueba_guardar: {
+        Args: {
+          p_editor: string
+          p_entregar?: boolean
+          p_id: string
+          p_parte: string
+          p_paso: number
+          p_posicion: number
+          p_respuestas: Json
+          p_usuario: string
+          p_version: number
+        }
+        Returns: Json
+      }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
       reservar_uso_ruta: { Args: { p_ruta: string }; Returns: boolean }
       turnos_docente: {

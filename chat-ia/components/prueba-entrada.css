@@ -1,0 +1,131 @@
+/* Prueba de entrada (/prueba). Mismos colores y letras que el resto (design/student-up-tokens.css), claro y oscuro. */
+.prueba {
+  --p-fondo: #f5f8ff;
+  --p-tarjeta: #ffffff;
+  --p-tinta: #00286b;
+  --p-suave: #44608f;
+  --p-linea: #d4e1f7;
+  --p-borde: #6f88b6;
+  --p-relleno: #e7f0ff;
+  --p-acento: #0061ff;
+  --p-acento-2: #0050d4;
+  --p-sobre: #ffffff;
+  --p-error: #b42318;
+  --p-aviso: #fff3dc;
+  --p-aviso-linea: #9a5b00;
+  min-height: 100dvh;
+  background: var(--p-fondo);
+  color: var(--p-tinta);
+  color-scheme: light;
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+.dark .prueba {
+  --p-fondo: #0a1428;
+  --p-tarjeta: #122038;
+  --p-tinta: #e7f0ff;
+  --p-suave: #9bb0d4;
+  --p-linea: #2a3f66;
+  --p-borde: #6b84b3;
+  --p-relleno: #1a2d4d;
+  --p-acento: #67e7ff;
+  --p-acento-2: #b4ffff;
+  --p-sobre: #00286b;
+  --p-error: #ff9d94;
+  --p-aviso: #33270f;
+  --p-aviso-linea: #f0b95a;
+  color-scheme: dark;
+}
+.prueba :focus-visible { outline: 2px solid var(--p-acento); outline-offset: 3px; }
+.prueba h2:focus, .prueba [role="alertdialog"] p:focus { outline: none; }
+
+.prueba-cab { position: sticky; top: 0; z-index: 1; background: var(--p-tarjeta); border-bottom: 1px solid var(--p-linea); padding-top: env(safe-area-inset-top); }
+/* Con la letra del navegador muy agrandada, la cabecera fija taparía un tercio de un celular. */
+@media (max-width: 18rem) { .prueba-cab { position: static; } }
+.prueba-cab-dentro, .prueba-cuerpo { width: min(100%, 46rem); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 1.5rem); }
+.prueba-cab-dentro { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; padding-block: .6rem; }
+.prueba h1, .prueba h2, .prueba-kicker { font-family: var(--font-display); font-weight: 700; }
+.prueba h1 { margin-top: .15rem; font-size: 1.15rem; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; }
+.prueba-estado { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; flex: none; font-size: .85rem; font-weight: 600; color: var(--p-suave); }
+.prueba-estado::before { content: ""; width: .55rem; height: .55rem; border-radius: 999px; background: #d97706; }
+.prueba-estado[data-estado="guardado"]::before { background: #16a34a; }
+.prueba-estado:is([data-estado="fallo"], [data-estado="sesion"], [data-estado="conflicto"]) { color: var(--p-error); }
+.prueba-estado:is([data-estado="fallo"], [data-estado="sesion"], [data-estado="conflicto"])::before { background: var(--p-error); }
+
+.prueba-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
+.prueba-barra { height: .35rem; overflow: hidden; border-radius: 999px; background: var(--p-linea); }
+.prueba-barra span { display: block; height: 100%; border-radius: inherit; background: var(--p-acento); transition: width var(--t-enter) var(--ease); }
+.prueba-tarjeta {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: clamp(1.1rem, 4vw, 1.75rem);
+  border: 1px solid var(--p-linea); border-radius: 1.5rem; background: var(--p-tarjeta); overflow-wrap: anywhere;
+}
+.prueba-tarjeta > .prueba-btn { justify-self: start; }
+.prueba h2 { font-size: clamp(1.35rem, 5vw, 1.6rem); line-height: 1.2; white-space: pre-wrap; }
+.prueba-kicker { margin-bottom: -.6rem; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--p-acento); }
+.prueba-nota { font-size: .92rem; font-weight: 400; color: var(--p-suave); }
+.prueba-texto { white-space: pre-wrap; }
+.prueba-cita { margin: 0; padding: .85rem 1rem; border-left: 4px solid var(--p-acento); border-radius: 0 .75rem .75rem 0; background: var(--p-relleno); }
+
+.prueba-form, .prueba-campo { display: grid; gap: .6rem; }
+.prueba-form .prueba-btn { justify-self: start; margin-top: .4rem; }
+.prueba-campo label { font-weight: 600; }
+.prueba textarea, .prueba input[type="text"] {
+  width: 100%; min-height: 44px; padding: .7rem .9rem; border: 1.5px solid var(--p-borde); border-radius: .75rem;
+  background: var(--p-fondo); color: var(--p-tinta); font: inherit; font-size: max(1rem, 16px);
+}
+/* La caja del texto y una copia invisible comparten la misma celda: la copia le da el alto, también con letra grande.
+   Es algo más angosta por el margen interno que Safari agrega en iPhone. */
+.prueba-crece { display: grid; }
+.prueba-crece::after, .prueba-crece textarea { grid-area: 1 / 1; min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.prueba-crece::after {
+  content: attr(data-texto) " "; visibility: hidden; padding: .7rem calc(.9rem + 5px); border: 1.5px solid transparent;
+  font-size: max(1rem, 16px);
+}
+.prueba-crece textarea { height: 100%; resize: none; }
+.prueba input.corto { max-width: 8rem; }
+.prueba textarea:focus, .prueba input[type="text"]:focus { border-color: var(--p-acento); outline: 3px solid color-mix(in srgb, var(--p-acento) 25%, transparent); outline-offset: 0; }
+.prueba #codigo { max-width: 18rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+.prueba-opciones { display: grid; gap: .6rem; min-width: 0; }
+.prueba-opciones legend { padding: 0; margin-bottom: .6rem; font-weight: 600; }
+.prueba-opciones legend.sr-only { margin: -1px; }
+.prueba-opcion {
+  display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .65rem .9rem;
+  border: 1.5px solid var(--p-borde); border-radius: .9rem; cursor: pointer;
+}
+.prueba-opcion:hover { border-color: var(--p-acento); }
+.prueba-opcion:has(:checked) { border-color: var(--p-acento); background: var(--p-relleno); }
+.prueba-opcion:has(:focus-visible) { outline: 2px solid var(--p-acento); outline-offset: 2px; }
+.prueba-opcion input { flex: none; width: 1.15rem; height: 1.15rem; accent-color: var(--p-acento); }
+.prueba-opcion input:focus-visible { outline: none; }
+.prueba-habito { scroll-margin-top: 7rem; border-radius: .5rem; }
+.prueba-habito + .prueba-habito { margin-top: 1rem; }
+.prueba fieldset.prueba-habito:focus { outline: 2px solid var(--p-acento); outline-offset: .5rem; }
+.prueba-escala { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.prueba-grado { position: relative; justify-content: center; min-height: 48px; padding: 0; font-weight: 600; }
+.prueba-grado input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.prueba-grado:has(:checked) { background: var(--p-acento); color: var(--p-sobre); }
+.prueba-extremos { display: flex; justify-content: space-between; gap: 1rem; margin-top: -.25rem; font-size: .85rem; color: var(--p-suave); }
+.prueba-extremos span:last-child { text-align: right; }
+
+.prueba-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem 1.2rem;
+  border: 1.5px solid var(--p-borde); border-radius: 999px; background: transparent; color: var(--p-tinta);
+  font-weight: 600; cursor: pointer; transition: background var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
+}
+.prueba-btn:hover:not(:disabled) { border-color: var(--p-acento); color: var(--p-acento); }
+.prueba-btn.principal { border-color: var(--p-acento); background: var(--p-acento); color: var(--p-sobre); }
+.prueba-btn.principal:hover:not(:disabled) { border-color: var(--p-acento-2); background: var(--p-acento-2); color: var(--p-sobre); }
+.prueba-btn:disabled { opacity: .6; cursor: progress; }
+.prueba-acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.prueba-acciones.entre .principal { margin-left: auto; }
+
+.prueba-aviso { display: grid; gap: .75rem; padding: 1rem; border: 1.5px solid var(--p-aviso-linea); border-radius: 1rem; background: var(--p-aviso); }
+.prueba-error { color: var(--p-error); font-weight: 600; }
+.prueba-faltan { display: flex; flex-wrap: wrap; gap: .5rem; }
+.prueba-confirmar { width: min(28rem, calc(100% - 2rem)); margin: auto; padding: 1.25rem; border: 1.5px solid var(--p-acento); border-radius: 1.25rem; background: var(--p-tarjeta); color: inherit; }
+.prueba-confirmar[open] { display: grid; gap: .9rem; }
+.prueba-confirmar::backdrop { background: rgb(14 31 69 / .55); }
+.prueba-original summary { cursor: pointer; font-weight: 600; color: var(--p-acento); }
+.prueba-original p { margin-top: .6rem; }
+@media (prefers-reduced-motion: reduce) { .prueba * { transition: none !important; } }
