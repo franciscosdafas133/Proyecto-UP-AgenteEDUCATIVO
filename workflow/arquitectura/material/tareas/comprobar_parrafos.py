@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -91,13 +92,15 @@ def registro(accion, temas=(), **args):
 
 class Base(unittest.TestCase):
     def setUp(self):
-        nombres = ("pedir", "pedir_flujo", "recuperar", "indice", "version_del_indice", "generar_revision")
+        nombres = ("pedir", "pedir_flujo", "recuperar", "indice", "version_del_indice", "generar_revision", "_revisor")
         self.antes = {n: getattr(RP, n) for n in nombres}
         self.config = config.FLUJO, config.PISO, config.JUEZ
         config.FLUJO, config.PISO, config.JUEZ = "agente", "0.40", True
         RP.indice = lambda: {"corpus": CORPUS, "version_indice": "prueba"}
         RP.version_del_indice = lambda: "prueba"
         RP.recuperar, RP.pedir, RP.pedir_flujo, RP.generar_revision = self.recuperar, self.pedir, self.pedir_flujo, self.detector
+        # Hilo propio por prueba: un juez en segundo plano de una prueba anterior no puede caer en la siguiente.
+        RP._revisor = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
         RP._cache_busqueda.clear()
         self.propuestas, self.solo_tildes = [propuesta(*e) for e in ERRORES], [propuesta(*ERRORES[1]), propuesta(*ERRORES[2])]
         self.caido, self.detecciones, self.fichas, self.guion, self.notas, self.claves = False, 0, [], [], [], []
@@ -105,6 +108,7 @@ class Base(unittest.TestCase):
         self.fijar("2027-02-13")
 
     def tearDown(self):
+        RP._revisor.shutdown(wait=True)
         for n, valor in self.antes.items():
             setattr(RP, n, valor)
         config.FLUJO, config.PISO, config.JUEZ = self.config
