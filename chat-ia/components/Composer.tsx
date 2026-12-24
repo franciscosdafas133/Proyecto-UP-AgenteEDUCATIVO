@@ -272,7 +272,9 @@ export default function Composer({
             onChange={(e) => { setValue(e.target.value); setAviso(""); }}
             onPaste={onPaste}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              // En el teléfono no hay Mayús + Enter: Enter baja de línea y se envía con el botón.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing
+                && !window.matchMedia?.("(pointer: coarse)").matches) {
                 e.preventDefault();
                 void submit();
               }

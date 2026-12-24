@@ -5,7 +5,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FormularioDemo from "@/app/login/demo/formulario";
 import FormularioIngreso from "@/app/login/formulario";
+import { inicioDe } from "@/lib/inicio";
 import Chat from "./Chat";
+import Composer from "./Composer";
 import Consentimiento from "./Consentimiento";
 import { LogoUpHorizontal } from "./Marca";
 import MessageBubble from "./MessageBubble";
@@ -127,6 +129,123 @@ describe("Foco del chat", () => {
     });
     expect(contenedor.querySelector("[role=dialog]")).toBeNull();
     expect(document.activeElement).toBe(boton("Nueva conversación"));
+  });
+});
+
+describe("Inicio de la semana", () => {
+  const abrir = (fecha: string) => act(async () => raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe(fecha) })));
+  const guia = () => contenedor.querySelector<HTMLDetailsElement>("details.pluma-guia")!;
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ conversaciones: [], intentos: [] })));
+  });
+
+  it("muestra la clase de hoy, la semana y la próxima evaluación", async () => {
+    await abrir("2027-01-11");
+    const semana = contenedor.querySelector(".pluma-semana")!;
+    expect(semana.querySelector("h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+    expect([...semana.querySelectorAll("dl > div")].map((fila) => [...fila.children].map((c) => c.textContent))).toEqual([
+      ["Hoy", "Grados del adjetivo", "Artículo"],
+      ["Esta semana", "Grados del adjetivo", "Artículo", "Adverbio", "Pronombre"],
+      ["Próxima evaluación", "Práctica calificada 1 · miércoles 13 de enero"],
+    ]);
+    expect(escondido(semana)).toEqual([]);
+  });
+
+  it("se lee desde arriba, también al volver de una conversación larga", async () => {
+    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+      id: "c1", title: "Tildes", updatedAt: 1, messages: [{ id: "m1", role: "user", content: "Hola", createdAt: 1 }],
+    }));
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1200);
+    await abrir("2027-01-04");
+    const scroller = contenedor.querySelector(".pluma-chat-scroll")!;
+    expect(scroller.scrollTop).toBe(1200);
+    await clic("Nueva conversación");
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("las sugerencias abren el quiz y la práctica del tema", async () => {
+    await abrir("2027-01-04");
+    await clic("Quiz de «Párrafo y oración»↗");
+    tituloRegion("Quiz práctico");
+    expect(boton("Preparar quiz").disabled).toBe(false);
+    await clic("Volver al chat");
+    await clic("Practicar «Párrafo y oración» paso a paso↗");
+    expect(fetch).toHaveBeenLastCalledWith("/api/practica", expect.objectContaining({
+      body: JSON.stringify({ temaId: "estructura", accion: "abrir" }),
+    }));
+  });
+
+  it("antes de las clases ofrece elegir un tema", async () => {
+    await abrir("2026-12-28");
+    await clic("Practicar un tema paso a paso, con preguntas guiadas↗");
+    tituloRegion("¿Qué tema quieres practicar?");
+  });
+
+  it("las tres frases se abren solas una vez y se pueden reabrir", async () => {
+    await abrir("2027-01-04");
+    expect(guia().open).toBe(true);
+    expect(guia().querySelectorAll("li")).toHaveLength(3);
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await abrir("2027-01-05");
+    expect(guia().open).toBe(false);
+    expect(escondido(guia())).toEqual([]);
+    await act(async () => guia().querySelector("summary")!.click());
+    expect(guia().open).toBe(true);
+  });
+
+  it("no gasta la primera vez si el alumno vuelve a una conversación guardada", async () => {
+    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+      id: "c1", title: "Tildes", updatedAt: 1, messages: [{ id: "m1", role: "user", content: "Hola", createdAt: 1 }],
+    }));
+    await abrir("2027-01-04");
+    expect(guia()).toBeNull();
+    await clic("Nueva conversación");
+    expect(guia().open).toBe(true);
+  });
+
+  it("funciona aunque el navegador no deje guardar", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("bloqueado"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("bloqueado"); });
+    await abrir("2027-01-04");
+    expect(guia().open).toBe(true);
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+  });
+});
+
+describe("Tecla Enter al escribir", () => {
+  async function pulsar(tactil: boolean, tecla: KeyboardEventInit = {}) {
+    vi.stubGlobal("matchMedia", (consulta: string) => ({ matches: tactil && consulta === "(pointer: coarse)" }));
+    const onSend = vi.fn();
+    await act(async () => raiz.render(h(Composer, { onSend, onStop: vi.fn(), isStreaming: false, visible: true })));
+    const caja = contenedor.querySelector("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "Mi párrafo");
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...tecla });
+    await act(async () => { caja.dispatchEvent(enter); });
+    return { onSend, bajaDeLinea: !enter.defaultPrevented };
+  }
+
+  it("en la computadora envía; con Mayús o al componer un acento, no", async () => {
+    const { onSend, bajaDeLinea } = await pulsar(false);
+    expect(onSend).toHaveBeenCalledExactlyOnceWith("Mi párrafo");
+    expect(bajaDeLinea).toBe(false);
+    for (const tecla of [{ shiftKey: true }, { isComposing: true }]) {
+      const otra = await pulsar(false, tecla);
+      expect(otra.onSend).not.toHaveBeenCalled();
+      expect(otra.bajaDeLinea).toBe(true);
+    }
+  });
+
+  it("en pantalla táctil baja de línea y se envía con el botón", async () => {
+    const { onSend, bajaDeLinea } = await pulsar(true);
+    expect(onSend).not.toHaveBeenCalled();
+    expect(bajaDeLinea).toBe(true);
+    await clic("Enviar");
+    expect(onSend).toHaveBeenCalledExactlyOnceWith("Mi párrafo");
   });
 });
 
@@ -351,8 +470,8 @@ describe("Valoración de respuestas en el chat", () => {
     vi.stubGlobal("fetch", fetchMock);
     Element.prototype.scrollIntoView = vi.fn();
 
-    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-1" })));
-    await clic("¿Qué es una oración simple?↗");
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-1", inicio: inicioDe("2027-01-05") })));
+    await clic("¿Cuándo llevan tilde las palabras agudas?↗");
 
     expect(contenedor.textContent).toContain("La oración simple tiene un solo verbo conjugado.");
     expect(contenedor.textContent).toContain("¿Te sirvió?");

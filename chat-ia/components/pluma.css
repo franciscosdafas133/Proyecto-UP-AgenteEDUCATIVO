@@ -317,6 +317,24 @@ body:has(.pluma-shell) {
 }
 .pluma-welcome-intro p { margin-top: 0.75rem; color: var(--pluma-hero-muted); font-size: 0.95rem; }
 
+.pluma-guia, .pluma-semana {
+  margin-top: 0.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 12px;
+  background: var(--pluma-surface);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.pluma-guia summary { padding-block: 0.65rem; font-weight: 600; cursor: pointer; }
+.pluma-guia ul { display: grid; gap: 0.4rem; padding-bottom: 0.65rem; }
+.pluma-semana { padding-block: 0.85rem; }
+.pluma-semana h3 { font-family: var(--pluma-font-display); font-size: 1.1rem; font-weight: 700; }
+.pluma-semana dl { display: grid; gap: 0.45rem; margin-top: 0.45rem; }
+.pluma-semana dt { color: var(--pluma-muted); font-size: 0.8rem; font-weight: 600; }
+.pluma-semana dd { display: inline; }
+.pluma-semana dd:not(:last-child)::after { content: " · "; color: var(--pluma-muted); }
+
 .pluma-suggestions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -396,6 +414,9 @@ body:has(.pluma-shell) {
 /* El avatar va suelto, sin burbuja: el robot ya tiene su propia silueta. */
 .pluma-assistant-icon img { width: 3rem; height: 3rem; object-fit: contain; }
 .pluma-shell .prose-chat a { color: var(--pluma-accent); }
+/* En 360 px, una tabla ancha se desplaza sola y el nombre largo de un tema baja de línea. */
+.pluma-shell .prose-chat table { display: block; overflow-x: auto; }
+.pluma-oferta .practica-btn { white-space: normal; }
 
 .pluma-respuesta-acciones {
   display: flex;
@@ -661,6 +682,11 @@ body:has(.pluma-shell) {
 .pluma-send:disabled { opacity: 0.45; cursor: not-allowed; }
 .pluma-composer-hint { margin-top: 0.45rem; text-align: center; color: var(--pluma-muted); font-size: 0.74rem; }
 
+/* La ayuda habla de Enter para enviar, que en una pantalla táctil baja de línea. */
+@media (pointer: coarse) {
+  .pluma-composer-hint { display: none; }
+}
+
 @media (max-width: 767px) {
   .pluma-header-content { min-height: 3.65rem; }
   .pluma-brand { gap: 0.5rem; font-size: 1rem; }
@@ -684,6 +710,9 @@ body:has(.pluma-shell) {
   .pluma-brand > span:last-child { flex: none; }
   .pluma-brand-name { height: 0.95rem; }
   .pluma-icon-button, .pluma-exit { padding-inline: 0.3rem; font-size: 0.8rem; white-space: nowrap; }
+  /* El título en una línea deja la semana a la vista sin desplazar. */
+  .pluma-welcome { padding-top: 0.75rem; }
+  .pluma-welcome h2 { font-size: 1.5rem; }
   .pluma-welcome-intro { gap: 0.7rem; }
   .pluma-welcome-icon { display: none; }
   .pluma-welcome-institucional { margin-top: 0.95rem; padding-top: 0.85rem; gap: 0.5rem 0.7rem; }

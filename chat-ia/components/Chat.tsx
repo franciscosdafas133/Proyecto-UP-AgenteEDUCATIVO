@@ -13,13 +13,15 @@ import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
+import type { Inicio as DatosInicio } from "@/lib/inicio";
 import FormSalir from "./FormSalir";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
+import Inicio from "./Inicio";
 import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
-import { AvatarEduka, LogoUpHorizontal, NombreEduka } from "./Marca";
+import { AvatarEduka, NombreEduka } from "./Marca";
 import { MenuIcon, MoonIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
@@ -30,19 +32,12 @@ function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
 }
 
-const SUGGESTIONS = [
-  "¿Qué es una oración simple?",
-  "¿Cuándo llevan tilde las palabras agudas?",
-  "Revisa esta oración: Los libros de Vargas Llosa, son muy buenos.",
-  "Hazme un quiz sobre acentuación.",
-];
-
 // «Practiquemos el sujeto paso a paso» abre la práctica guiada; «Explícame paso a paso…» va al tutor.
 function pidePasoAPaso(texto: string): Tema | undefined {
   return pidePracticaGuiada(texto) ? temaDeTexto(texto) : undefined;
 }
 
-export default function Chat({ usuarioId }: { usuarioId: string }) {
+export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?: DatosInicio }) {
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
@@ -152,7 +147,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
-    if (!vista && stickToBottom.current) desplazarAlFinal();
+    const el = scrollRef.current;
+    if (vista || !el) return;
+    // El inicio se lee desde arriba: al final quedarían a la vista solo las sugerencias.
+    if (!messages.length) el.scrollTop = 0;
+    else if (stickToBottom.current) desplazarAlFinal();
   }, [messages, vista, streamingId, error, desplazarAlFinal]);
 
   const onScroll = () => {
@@ -740,7 +739,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
               {messages.length === 0 ? (
-                <EmptyState onPick={send} onPracticar={() => practicar("elegir")} />
+                <Inicio datos={inicio} listo={loaded} onPick={send} onPracticar={practicar}
+                  onQuiz={(pedido) => abrirQuiz({ pedido })} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
                   {messages.map((m, i) => {
@@ -809,36 +809,5 @@ function Oferta({ messages, onPracticar }: { messages: Message[]; onPracticar: (
         Practicar «{tema.nombre}» paso a paso
       </button>
     </div>
-  );
-}
-
-function EmptyState({ onPick, onPracticar }: { onPick: (t: string) => void; onPracticar: () => void }) {
-  return (
-    <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
-      <div className="pluma-welcome-intro">
-        <span className="pluma-welcome-icon"><AvatarEduka /></span>
-        <div className="pluma-welcome-copy">
-          <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
-          <p>Pregunta sobre Nivelación en Lenguaje. EDÜKA responde con el material del curso.</p>
-          <div className="pluma-welcome-institucional">
-            <LogoUpHorizontal tono="claro" className="pluma-welcome-up-logo" />
-            <span className="pluma-welcome-up-sep" aria-hidden="true" />
-            <span className="pluma-welcome-up-nota">Material del curso</span>
-          </div>
-        </div>
-      </div>
-      <div className="pluma-suggestions" aria-label="Preguntas sugeridas">
-        {SUGGESTIONS.map((s) => (
-          <button key={s} type="button" onClick={() => onPick(s)}>
-            {s}
-            <span aria-hidden="true">↗</span>
-          </button>
-        ))}
-        <button type="button" onClick={onPracticar}>
-          Practicar un tema paso a paso, con preguntas guiadas
-          <span aria-hidden="true">↗</span>
-        </button>
-      </div>
-    </section>
   );
 }
