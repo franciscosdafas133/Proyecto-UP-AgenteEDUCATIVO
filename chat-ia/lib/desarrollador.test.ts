@@ -2,7 +2,7 @@ import { createElement as h, type ReactNode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  armarConversaciones, conteo, filtrar, nombreAlumno, nombrePaso, opcionesDeFiltro, POR_PAGINA, SIN_VERSION, totalesEncuesta, type TurnoEquipo,
+  armarConversaciones, conteo, filtrar, nombreAlumno, nombreFormato, nombrePaso, opcionesDeFiltro, POR_PAGINA, SIN_VERSION, totalesEncuesta, type TurnoEquipo,
 } from "./desarrollador";
 
 type Respuesta = { data: unknown; error: { code: string } | null };
@@ -66,7 +66,7 @@ beforeEach(() => {
     equipo_turnos: ({ p_sesion }) => dos().filter((fila) => !p_sesion || fila.sesion_id === p_sesion),
     equipo_encuesta: () => [encuesta(6)],
     equipo_practica: () => [ejercicio],
-    equipo_quiz: () => [{ id: "coma-1", tema: "coma", formato: "opcion", enunciado: "¿Dónde va la coma?", texto: null, intentos: 3, puntos: 4, maximo: 6, omitidos: 1 }],
+    equipo_quiz: () => [{ id: "coma-1", tema: "coma", formato: "eleccion", enunciado: "¿Dónde va la coma?", texto: null, intentos: 3, puntos: 4, maximo: 6, omitidos: 1 }],
     equipo_entregas: () => [{ momento: "entrada", alumno: 7 }],
     equipo_marcadas: () => [{ turno_id: id(2), sesion_id: id(900), alumno: 7, ensayo: false, texto: "Respuesta 2", creado: hora(2), version: "abc1234 v2", causa: "manual", nota: "Cita otra página", resuelta: false }],
   };
@@ -97,6 +97,8 @@ describe("las cuatro pestañas", () => {
     expect(html.indexOf("Alumno 12")).toBeLessThan(html.indexOf("Alumno 07"));
     expect(html).toContain("2 de 2 conversaciones");
     expect(html).not.toMatch(/@|user_id|codigo/);
+    expect(html).not.toMatch(/line-clamp-2[^"]*block|block[^"]*line-clamp-2/);
+    expect(html).toMatch(/<select[^>]*class="[^"]*h-11[^"]*appearance-none/);
     expect(pedidas).toContainEqual(["equipo_turnos", { p_ensayos: false, p_desde: 0 }]);
   });
 
@@ -110,6 +112,9 @@ describe("las cuatro pestañas", () => {
     for (const parte of ["Alumno 07", "¿Duda 1?", "Respuesta 2", "Pulgar abajo", "falta una tilde", "Es un error", "abc1234 v2", "Por corregir: Búsqueda en el manual"]) {
       expect(html).toContain(parte);
     }
+    expect(html).toMatch(/min-h-11[^>]*>Es un error/);
+    expect(html).toMatch(/min-h-11[^>]*>No lo es/);
+    expect(html).toMatch(/<select[^>]*class="[^"]*h-11[^"]*appearance-none/);
     expect(html).not.toContain("¿Duda 3?");
   });
 
@@ -137,6 +142,7 @@ describe("las cuatro pestañas", () => {
     const html = await pintar({ pestana: "practica" });
     expect(html).toContain("1 (25 %)");
     expect(html).toContain("en la pregunta, con la ayuda 3 (2); no_evaluable:nuevo (1)");
+    expect(html).toContain("· Elección · coma-1");
     expect(html).toContain("67 %");
     expect(html).toContain("1 entrega");
   });
@@ -145,6 +151,7 @@ describe("las cuatro pestañas", () => {
     const html = await pintar({ pestana: "corregir" });
     expect(html).toContain("Cita otra página");
     expect(html).toContain(`sesion=${id(900)}#t-${id(2)}`);
+    expect(html).toMatch(/min-h-11[^>]*>Ver la conversación/);
   });
 
   it.each([["", "equipo_turnos"], ["encuesta", "equipo_encuesta"], ["practica", "equipo_practica"], ["corregir", "equipo_marcadas"]])(
@@ -209,9 +216,11 @@ describe("textos y totales", () => {
     expect(nombreAlumno({ alumno: 123, ensayo: true })).toBe("Alumno 123 (ensayo)");
   });
 
-  it("lee los pasos y los conteos, también si llegan raros", () => {
+  it("lee los pasos, los formatos y los conteos, también si llegan raros", () => {
     expect(["principal:0", "comprobacion:2", "cierre:0", "listo", "otro"].map(nombrePaso))
       .toEqual(["en la pregunta, sin ayuda", "en el caso parecido, con la ayuda 2", "en el cierre", "resuelto, sin pasar al siguiente", "otro"]);
+    expect(["eleccion", "correccion", "puntuacion", "sopa", "tildes", "nuevo"].map(nombreFormato))
+      .toEqual(["Elección", "Corrección", "Puntuación", "Sopa de letras", "Tildes", "nuevo"]);
     expect(conteo({ a: 1, b: 3 })).toEqual([["b", 3], ["a", 1]]);
     expect([null, [], "x"].map((dato) => conteo(dato))).toEqual([[], [], []]);
   });

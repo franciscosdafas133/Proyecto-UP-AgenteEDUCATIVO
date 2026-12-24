@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 import { Marcar } from "@/components/desarrollador/Marcar";
 import { Revisar } from "@/components/desarrollador/Revisar";
 import {
-  conteo, nombreAlumno, nombrePaso, nombreVersion, totalesEncuesta,
+  conteo, nombreAlumno, nombreFormato, nombrePaso, nombreVersion, totalesEncuesta,
   type Conversacion, type FilaEjercicio, type FilaEncuesta, type FilaPregunta, type Marcada, type TurnoEquipo,
 } from "@/lib/desarrollador";
 import { NOMBRE_POLITICA } from "@/lib/panel";
@@ -55,7 +55,7 @@ export function ListaConversaciones({ lista, enlace }: { lista: Conversacion[]; 
                 <span className="font-semibold">{nombreAlumno(conversacion)}</span>
                 <span className="text-xs text-[#44608f]">{cuando(conversacion.ultimo)} · {cuantos(casos.length, "mensaje", "mensajes")}</span>
               </span>
-              <span className="mt-1 line-clamp-2 block break-words text-sm leading-6">{primera || "Sin texto"}</span>
+              <span className="mt-1 line-clamp-2 break-words text-sm leading-6">{primera || "Sin texto"}</span>
               <span className="mt-2 flex flex-wrap gap-1.5">
                 {temas.slice(0, 3).map((tema) => <Etiqueta key={tema}>{tema}</Etiqueta>)}
                 {casos.some(({ pregunta }) => pregunta?.valoracion === -1) && <Etiqueta alerta>Pulgar abajo</Etiqueta>}
@@ -132,9 +132,9 @@ export function PorCorregir({ filas, enlace }: { filas: Marcada[]; enlace: (sesi
     <ul className="space-y-4">
       {filas.map((fila) => (
         <li key={fila.turno_id} className="space-y-2 rounded-2xl bg-[#f5f8ff] p-4">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-[#44608f]">
+          <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-[#44608f]">
             <span><b className="text-sm text-[#00286b]">{nombreAlumno(fila)}</b> · {cuando(fila.creado)} · {nombreVersion(fila.version)}</span>
-            <Link href={`${enlace(fila.sesion_id)}#t-${fila.turno_id}`} className="font-semibold text-[#0061ff] hover:underline">Ver la conversación</Link>
+            <Link href={`${enlace(fila.sesion_id)}#t-${fila.turno_id}`} className="inline-flex min-h-11 items-center font-semibold text-[#0061ff] hover:underline">Ver la conversación</Link>
           </p>
           <p className="line-clamp-3 break-words text-sm leading-6">{fila.texto}</p>
           {fila.nota && <p className="whitespace-pre-wrap break-words text-sm leading-6"><b>Nota:</b> {fila.nota}</p>}
@@ -227,7 +227,7 @@ export function Preguntas({ filas }: { filas: FilaPregunta[] }) {
     <ul className="divide-y divide-[#eef3fc]">
       {filas.map((fila, i) => (
         <li key={`${fila.id}-${i}`} className="py-4">
-          <p className="break-all text-xs text-[#44608f]">{nombreTema(fila.tema)} · {fila.formato} · {fila.id}</p>
+          <p className="break-all text-xs text-[#44608f]">{nombreTema(fila.tema)} · {nombreFormato(fila.formato)} · {fila.id}</p>
           <p className="break-words text-sm leading-6">{fila.enunciado ?? "Sin enunciado"}</p>
           {fila.texto && <p className="line-clamp-3 break-words text-sm leading-6 text-[#44608f]">{fila.texto}</p>}
           <Datos pares={[["Intentos", String(fila.intentos)], ["Acierto", pct(fila.puntos, fila.maximo)], ["En blanco", String(fila.omitidos)]]} />

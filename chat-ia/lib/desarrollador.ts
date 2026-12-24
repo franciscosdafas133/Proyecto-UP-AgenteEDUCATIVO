@@ -29,6 +29,25 @@ export const SENALES: Record<string, string> = {
   revisar: "Error de la IA por revisar",
 };
 
+const FORMATOS: Record<string, string> = {
+  sintaxis: "Análisis sintáctico",
+  puntuacion: "Puntuación",
+  proposiciones: "Proposiciones",
+  conjunciones: "Conjunciones",
+  adjetivos: "Adjetivos",
+  adverbios: "Adverbios",
+  normativa: "Corrección normativa",
+  redaccion: "Redacción",
+  texto: "Respuesta escrita",
+  eleccion: "Elección",
+  correccion: "Corrección",
+  marcar: "Marcar palabras",
+  sopa: "Sopa de letras",
+  opcion: "Opción",
+  tildes: "Tildes",
+};
+export const nombreFormato = (formato: string) => FORMATOS[formato] ?? formato;
+
 export const SIN_VERSION = "sin-version";
 export const nombreVersion = (version: string | null) => version && version !== SIN_VERSION ? version : "sin versión";
 

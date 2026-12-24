@@ -427,22 +427,24 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
           {ficha.temas.length === 0 ? (
             <p className="mt-4 text-sm text-[#44608f]">Sin actividad por tema.</p>
           ) : (
-            <table className="mt-4 w-full text-left text-sm">
-              <thead><tr className="text-[#44608f]">
-                <th scope="col" className="py-2 pr-4">Tema</th>
-                <th scope="col" className="py-2 text-right">Preguntas</th>
-                <th scope="col" className="py-2 text-right">Respuestas</th>
-                <th scope="col" className="py-2 pl-6">Acierto</th>
-              </tr></thead>
-              <tbody>{ficha.temas.map((tema) => (
-                <tr key={tema.id} className="border-t border-[#eef3fc]">
-                  <td className="py-2.5 pr-4 font-semibold">{tema.nombre}</td>
-                  <td className="py-2.5 text-right tabular-nums">{tema.preguntas}</td>
-                  <td className="py-2.5 text-right tabular-nums">{tema.respuestas}</td>
-                  <td className="py-2.5 pl-6 tabular-nums">{porcentaje(tema.tasa)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead><tr className="text-[#44608f]">
+                  <th scope="col" className="py-2 pr-4">Tema</th>
+                  <th scope="col" className="py-2 text-right">Preguntas</th>
+                  <th scope="col" className="py-2 pl-4 text-right">Respuestas</th>
+                  <th scope="col" className="py-2 pl-6">Acierto</th>
+                </tr></thead>
+                <tbody>{ficha.temas.map((tema) => (
+                  <tr key={tema.id} className="border-t border-[#eef3fc]">
+                    <td className="py-2.5 pr-4 font-semibold">{tema.nombre}</td>
+                    <td className="py-2.5 text-right tabular-nums">{tema.preguntas}</td>
+                    <td className="py-2.5 pl-4 text-right tabular-nums">{tema.respuestas}</td>
+                    <td className="py-2.5 pl-6 tabular-nums">{porcentaje(tema.tasa)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
           )}
         </section>
 

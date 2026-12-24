@@ -239,43 +239,45 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
         {temas.length === 0 ? (
           <Vacio texto="Sin preguntas todavía." />
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-[#44608f]">
-                <th className="pb-2 font-semibold">Tema</th>
-                <th className="w-[38%] pb-2 font-semibold">Preguntas</th>
-                <th className="pb-2 text-right font-semibold">Alumnos</th>
-                <th className="pb-2 pl-6 font-semibold">Acierto</th>
-              </tr>
-            </thead>
-            <tbody>
-              {temas.map((fila) => (
-                <tr key={fila.tema.id} className="border-t border-[#eef3fc]">
-                  <td className="py-2.5 pr-4">
-                    <span className="font-semibold">{fila.tema.nombre}</span>
-                    <span className="block text-xs text-[#44608f]">
-                      {fila.tema.id === SIN_TEMA.id
-                        ? "Saludos, dudas generales o fuera del curso"
-                        : `${fila.tema.bloque} · ${paginasDeTema(fila.tema)}`}
-                    </span>
-                  </td>
-                  <td className="py-2.5">
-                    <div className="flex items-center gap-2" title={`${fila.preguntas} preguntas sobre ${fila.tema.nombre}`}>
-                      <div className="h-3 flex-1">
-                        <div
-                          className="h-3 rounded-r-[4px]"
-                          style={{ width: `${(fila.preguntas / maxPreguntas) * 100}%`, minWidth: fila.preguntas ? 4 : 0, background: AZUL }}
-                        />
-                      </div>
-                      <span className="w-8 text-right tabular-nums">{fila.preguntas}</span>
-                    </div>
-                  </td>
-                  <td className="py-2.5 text-right tabular-nums">{fila.alumnos}</td>
-                  <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-[#44608f]">
+                  <th className="pb-2 font-semibold">Tema</th>
+                  <th className="w-[38%] pb-2 font-semibold">Preguntas</th>
+                  <th className="pb-2 pl-4 text-right font-semibold">Alumnos</th>
+                  <th className="pb-2 pl-6 font-semibold">Acierto</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {temas.map((fila) => (
+                  <tr key={fila.tema.id} className="border-t border-[#eef3fc]">
+                    <td className="py-2.5 pr-4">
+                      <span className="font-semibold">{fila.tema.nombre}</span>
+                      <span className="block text-xs text-[#44608f]">
+                        {fila.tema.id === SIN_TEMA.id
+                          ? "Saludos, dudas generales o fuera del curso"
+                          : `${fila.tema.bloque} · ${paginasDeTema(fila.tema)}`}
+                      </span>
+                    </td>
+                    <td className="py-2.5">
+                      <div className="flex items-center gap-2" title={`${fila.preguntas} preguntas sobre ${fila.tema.nombre}`}>
+                        <div className="h-3 flex-1">
+                          <div
+                            className="h-3 rounded-r-[4px]"
+                            style={{ width: `${(fila.preguntas / maxPreguntas) * 100}%`, minWidth: fila.preguntas ? 4 : 0, background: AZUL }}
+                          />
+                        </div>
+                        <span className="w-8 text-right tabular-nums">{fila.preguntas}</span>
+                      </div>
+                    </td>
+                    <td className="py-2.5 pl-4 text-right tabular-nums">{fila.alumnos}</td>
+                    <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Seccion>
 
@@ -489,33 +491,35 @@ export function TablaAlumnos({ datos, directorio, enlaceAlumno }: {
         {alumnos.length === 0 ? (
           <Vacio texto="Sin alumnos todavía." />
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-[#44608f]">
-                <th className="pb-2 font-semibold">Alumno</th>
-                <th className="pb-2 text-right font-semibold">Preguntas</th>
-                <th className="pb-2 pl-6 font-semibold">Acierto</th>
-                <th className="pb-2 font-semibold">Temas difíciles</th>
-                <th className="pb-2 font-semibold">Último uso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {alumnos.map((fila) => {
-                const identidad = presentar(directorio, fila.alumno);
-                return (
-                <tr key={identidad.codigo || fila.sesionReciente} className="border-t border-[#eef3fc]">
-                  <td className="py-2.5 pr-4">
-                    <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
-                  </td>
-                  <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
-                  <td className="py-2.5 pl-6"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
-                  <td className="py-2.5 pr-4 text-[#44608f]">{fila.temasDificiles.map((t) => t.nombre).join(", ") || "—"}</td>
-                  <td className="py-2.5 text-[#44608f]">{fila.ultimo ? fechaHora.format(new Date(fila.ultimo)) : "—"}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-[#44608f]">
+                  <th className="pb-2 pr-4 font-semibold">Alumno</th>
+                  <th className="pb-2 text-right font-semibold">Preguntas</th>
+                  <th className="pb-2 pl-6 pr-4 font-semibold">Acierto</th>
+                  <th className="pb-2 pr-4 font-semibold">Temas difíciles</th>
+                  <th className="pb-2 font-semibold">Último uso</th>
                 </tr>
-                );
-              })}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {alumnos.map((fila) => {
+                  const identidad = presentar(directorio, fila.alumno);
+                  return (
+                  <tr key={identidad.codigo || fila.sesionReciente} className="border-t border-[#eef3fc]">
+                    <td className="py-2.5 pr-4">
+                      <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
+                    </td>
+                    <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
+                    <td className="py-2.5 pl-6 pr-4"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
+                    <td className="py-2.5 pr-4 text-[#44608f]">{fila.temasDificiles.map((t) => t.nombre).join(", ") || "—"}</td>
+                    <td className="py-2.5 text-[#44608f]">{fila.ultimo ? fechaHora.format(new Date(fila.ultimo)) : "—"}</td>
+                  </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Seccion>
     </>

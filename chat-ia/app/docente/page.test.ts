@@ -108,12 +108,18 @@ describe("sala docente", () => {
     });
 
   it("la ficha conserva sus números, los temas de las preguntas y qué opción marcó", async () => {
-    const ficha = texto(await pintar({ alumno: "000111111" }));
+    const html = await pintar({ alumno: "000111111" });
+    const ficha = texto(html);
     expect(ficha).toContain("|3|Preguntas al tutor|");
     expect(ficha).toContain("|50 %|Acierto en prácticas|");
     expect(ficha).toContain("|1 de 1|Práctica paso a paso|");
     expect(ficha).toContain("Eligió «B) examen»; la correcta era «A) camión»");
     expect(ficha.split("Temas de sus preguntas recientes")[1]).toContain("Acentuación");
+    expect(html).toMatch(/overflow-x-auto"><table/);
+  });
+
+  it.each(["temas", "alumnos"])("la tabla de %s se desplaza dentro de su tarjeta", async (vista) => {
+    expect(await pintar({ vista })).toMatch(/overflow-x-auto"><table/);
   });
 
   it("quien no es docente no entra", async () => {

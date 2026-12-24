@@ -93,10 +93,15 @@ function Elegir({ nombre, clave, valor, opciones }: { nombre: string; clave: str
   return (
     <label className="min-w-0 text-sm text-[#44608f]">
       {nombre}
-      <select name={clave} defaultValue={valor ?? ""} className="mt-1 block min-h-11 w-full rounded-xl border border-[#d4e1f7] bg-white px-3 text-[#00286b]">
-        <option value="">Sin filtrar</option>
-        {opciones.map(([id, texto]) => <option key={id} value={id}>{texto}</option>)}
-      </select>
+      <span className="relative mt-1 block">
+        <select name={clave} defaultValue={valor ?? ""} className="block h-11 w-full appearance-none rounded-xl border border-[#d4e1f7] bg-white pl-3 pr-9 text-sm text-[#00286b]">
+          <option value="">Sin filtrar</option>
+          {opciones.map(([id, texto]) => <option key={id} value={id}>{texto}</option>)}
+        </select>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#44608f]">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
     </label>
   );
 }
@@ -126,7 +131,7 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
           </label>
           <div className="flex items-center gap-4 self-end">
             <button type="submit" className="min-h-11 rounded-xl bg-[#0061ff] px-5 text-sm font-semibold text-white hover:bg-[#0050d4]">Filtrar</button>
-            {Object.values(filtro).some(Boolean) && <Link href={enlace({ ensayos })} className="text-sm font-semibold text-[#0061ff] hover:underline">Quitar filtros</Link>}
+            {Object.values(filtro).some(Boolean) && <Link href={enlace({ ensayos })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">Quitar filtros</Link>}
           </div>
         </form>
         <div className="mt-5">
