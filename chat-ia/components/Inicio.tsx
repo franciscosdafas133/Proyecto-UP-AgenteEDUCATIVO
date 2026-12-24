@@ -8,24 +8,30 @@ import { AvatarEduka, LogoUpHorizontal } from "./Marca";
 // Sin el prefijo «chat-ia:», que se borra al salir: la guía se abre sola una vez, no en cada ingreso.
 const GUIA_VISTA = "eduka-guia-vista";
 
-export default function Inicio({ datos, listo, onPick, onPracticar, onQuiz }: {
+export default function Inicio({ usuarioId, datos, listo, onPick, onPracticar, onQuiz }: {
+  usuarioId: string;
   datos?: DatosInicio;
-  /** El historial del navegador ya se leyó: antes, el inicio puede verse solo un instante. */
+  /** El historial local y del servidor ya se leyó: antes, el inicio puede verse solo un instante. */
   listo: boolean;
   onPick: (texto: string) => void;
   onPracticar: (tema: Tema | "elegir") => void;
   onQuiz: (pedido: string) => void;
 }) {
+  const claveGuia = `${GUIA_VISTA}:${usuarioId}`;
   const guia = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (!listo) return;
+    if (!listo || !guia.current) return;
     let vista = false;
     try {
-      vista = localStorage.getItem(GUIA_VISTA) !== null;
-      localStorage.setItem(GUIA_VISTA, "1");
+      vista = localStorage.getItem(claveGuia) !== null;
     } catch {}
-    if (!vista && guia.current) guia.current.open = true;
-  }, [listo]);
+    if (!vista) {
+      guia.current.open = true;
+      try {
+        localStorage.setItem(claveGuia, "1");
+      } catch {}
+    }
+  }, [listo, claveGuia]);
 
   const tema = temaPorId(datos?.tema);
   const actividades: [string, () => void][] = tema
@@ -54,14 +60,6 @@ export default function Inicio({ datos, listo, onPick, onPracticar, onQuiz }: {
           </div>
         </div>
       </div>
-      <details ref={guia} className="pluma-guia">
-        <summary>¿Qué puedes hacer en EDÜKA?</summary>
-        <ul>
-          <li><strong>Chat:</strong> pregunta una duda o adjunta tu texto, y recibe una explicación con el material del curso.</li>
-          <li><strong>Practicar:</strong> resuelve un tema paso a paso, con pistas cuando te trabas.</li>
-          <li><strong>Quiz:</strong> ponte a prueba con ejercicios del curso y mira tu puntaje al entregar.</li>
-        </ul>
-      </details>
       {datos && (
         <section className="pluma-semana" aria-labelledby="pluma-semana-titulo">
           <h3 id="pluma-semana-titulo">{datos.titulo}</h3>
@@ -75,6 +73,14 @@ export default function Inicio({ datos, listo, onPick, onPracticar, onQuiz }: {
           </dl>
         </section>
       )}
+      <details ref={guia} className="pluma-guia">
+        <summary>¿Qué puedes hacer en EDÜKA?</summary>
+        <ul>
+          <li><strong>Chat:</strong> pregunta una duda o adjunta tu texto, y recibe una explicación con el material del curso.</li>
+          <li><strong>Practicar:</strong> resuelve un tema paso a paso, con pistas cuando te trabas.</li>
+          <li><strong>Quiz:</strong> ponte a prueba con ejercicios del curso y mira tu puntaje al entregar.</li>
+        </ul>
+      </details>
       <div className="pluma-suggestions" role="group" aria-label="Sugerencias">
         {(datos?.preguntas ?? []).map((pregunta) => (
           <button key={pregunta} type="button" onClick={() => onPick(pregunta)}>

@@ -20,6 +20,8 @@ interface Props {
   focoAdjuntar?: number;
   /** Texto que llega de un enlace (/?pedir=…): se deja escrito y el alumno decide si lo envía. */
   borrador?: { texto: string; id: number } | null;
+  /** Avisa en cuanto el alumno empieza a escribir o adjunta un archivo. */
+  onActividad?: () => void;
 }
 
 export default function Composer({
@@ -30,6 +32,7 @@ export default function Composer({
   preparando = false,
   focoAdjuntar = 0,
   borrador = null,
+  onActividad,
 }: Props) {
   const [value, setValue] = useState("");
   const [adjunto, setAdjunto] = useState<File | null>(null);
@@ -93,6 +96,7 @@ export default function Composer({
     }
     setAdjunto(candidato);
     setAviso("");
+    onActividad?.();
     ref.current?.focus();
   };
 
@@ -269,7 +273,11 @@ export default function Composer({
             rows={1}
             value={value}
             disabled={ocupado}
-            onChange={(e) => { setValue(e.target.value); setAviso(""); }}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setAviso("");
+              if (e.target.value) onActividad?.();
+            }}
             onPaste={onPaste}
             onKeyDown={(e) => {
               // En el teléfono no hay Mayús + Enter: Enter baja de línea y se envía con el botón.

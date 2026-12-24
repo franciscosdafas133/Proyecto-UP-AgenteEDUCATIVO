@@ -326,7 +326,7 @@ body:has(.pluma-shell) {
   font-size: 0.9rem;
   line-height: 1.45;
 }
-.pluma-guia summary { padding-block: 0.65rem; font-weight: 600; cursor: pointer; }
+.pluma-guia summary { min-height: 44px; padding-block: 0.75rem; font-weight: 600; cursor: pointer; }
 .pluma-guia ul { display: grid; gap: 0.4rem; padding-bottom: 0.65rem; }
 .pluma-semana { padding-block: 0.85rem; }
 .pluma-semana h3 { font-family: var(--pluma-font-display); font-size: 1.1rem; font-weight: 700; }

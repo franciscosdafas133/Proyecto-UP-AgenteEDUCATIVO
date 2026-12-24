@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
+import { useRouter } from "next/navigation";
 import { uid, type AdjuntoMensaje, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
+import { hoy } from "@/lib/calendario";
 import { alCambiarConversacion } from "@/lib/cierre-vista";
 import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, leerConversaciones } from "@/lib/conversaciones";
 import { fusionarHistorial } from "@/lib/historial-servidor";
@@ -32,12 +34,22 @@ function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
 }
 
+function activaDeHoy(lista: Conversation[], fechaHoy = hoy()): string | null {
+  const ultima = [...lista]
+    .filter((c) => c.messages.length > 0 && Number.isFinite(c.updatedAt))
+    .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  return ultima && hoy(new Date(ultima.updatedAt)) >= fechaHoy ? ultima.id : null;
+}
+
 // «Practiquemos el sujeto paso a paso» abre la práctica guiada; «Explícame paso a paso…» va al tutor.
 function pidePasoAPaso(texto: string): Tema | undefined {
   return pidePracticaGuiada(texto) ? temaDeTexto(texto) : undefined;
 }
 
 export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?: DatosInicio }) {
+  const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
@@ -70,6 +82,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [historialListo, setHistorialListo] = useState(false);
+  // Si el alumno ya escribió, preguntó o eligió vista antes de que llegue /api/historial, no se cambia su conversación.
+  const usuarioInteractuoRef = useRef(false);
+  const marcarActividad = useCallback(() => { usuarioInteractuoRef.current = true; }, []);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -99,14 +115,34 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? SIN_MENSAJES;
 
+  /* Si la pestaña queda abierta de un día para otro en Lima, pide el inicio nuevo sin perder estado local. */
+  useEffect(() => {
+    let dia = hoy();
+    const alVolver = () => {
+      if (document.visibilityState !== "visible") return;
+      const actual = hoy();
+      if (actual === dia) return;
+      dia = actual;
+      routerRef.current.refresh();
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    window.addEventListener("pageshow", alVolver);
+    return () => {
+      document.removeEventListener("visibilitychange", alVolver);
+      window.removeEventListener("pageshow", alVolver);
+    };
+  }, []);
+
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
+    usuarioInteractuoRef.current = false;
+    setHistorialListo(false);
     let lista: Conversation[] = [];
     try {
       lista = cargarHistorial(localStorage, storageKey);
     } catch {}
     mostrarHistorial(lista);
-    setActiveId([...lista].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id ?? null);
+    setActiveId(activaDeHoy(lista));
     const sincronizar = (evento: StorageEvent) => {
       if (evento.storageArea !== localStorage) return;
       const cambio = aplicarEventoHistorial(historialRef.current, storageKey, {
@@ -124,9 +160,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
     /* El servidor guarda cada conversación: al volver a entrar o desde otro equipo se recupera. */
     let vigente = true;
-    fetch("/api/historial", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((cuerpo: { conversaciones?: unknown } | null) => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/historial", { cache: "no-store" });
+        const cuerpo: { conversaciones?: unknown } | null = res.ok ? await res.json() : null;
         if (!vigente || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
         const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones));
         // Una conversación que está respondiendo nunca tiene menos mensajes que el servidor: no se reemplaza.
@@ -136,9 +173,15 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
           try { guardarConversacion(localStorage, storageKey, fila); } catch {}
         }
         mostrarHistorial(unida);
-        setActiveId((actual) => actual ?? [...unida].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id ?? null);
-      })
-      .catch(() => {});
+        if (!usuarioInteractuoRef.current) {
+          const deHoy = activaDeHoy(unida);
+          if (deHoy) setActiveId((actual) => actual ?? deHoy);
+        }
+      } catch {
+      } finally {
+        if (vigente) setHistorialListo(true);
+      }
+    })();
     return () => {
       vigente = false;
       window.removeEventListener("storage", sincronizar);
@@ -290,6 +333,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const abrirQuiz = (apertura: AperturaQuiz = { pedido: "" }) => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     stop();
     setPractica(null);
@@ -298,6 +342,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const practicar = (tema: Tema | "elegir") => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     setQuiz(null);
     setPractica(tema);
@@ -314,6 +359,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const send = (text: string, nueva = false) => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     const guiada = pidePasoAPaso(text);
     if (guiada) {
@@ -356,6 +402,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
+    usuarioInteractuoRef.current = true;
     const nueva = nuevaPorPedido.current;
     nuevaPorPedido.current = false;
     if (!archivo) {
@@ -445,6 +492,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     const pedido = url.searchParams.get("pedir")?.trim().slice(0, 300);
     if (!pedido) return;
     pedidoHecho.current = true;
+    usuarioInteractuoRef.current = true;
     url.searchParams.delete("pedir");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     nuevaPorPedido.current = true;
@@ -458,7 +506,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     if (!url.searchParams.has("practicar")) return;
     url.searchParams.delete("practicar");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    if (tema && tema.id !== SIN_TEMA.id) setPractica(tema);
+    if (tema && tema.id !== SIN_TEMA.id) {
+      usuarioInteractuoRef.current = true;
+      setPractica(tema);
+    }
   }, []);
 
   /* /quiz redirige aquí con ?quiz=<pedido> o ?quizId=<intento>: el quiz se abre dentro del chat.
@@ -466,6 +517,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.has("foto")) {
+      usuarioInteractuoRef.current = true;
       url.searchParams.delete("foto");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
       setQuiz(null);
@@ -474,6 +526,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       return;
     }
     if (!url.searchParams.has("quiz") && !url.searchParams.has("quizId")) return;
+    usuarioInteractuoRef.current = true;
     const pedido = (url.searchParams.get("quiz") ?? "").slice(0, 300);
     const id = url.searchParams.get("quizId") ?? undefined;
     url.searchParams.delete("quiz");
@@ -627,6 +680,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   }, [anunciar, updateConv]);
 
   const cambiarConversacion = (id: string | null) => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     nuevaPorPedido.current = false;
     stop();
@@ -739,7 +793,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
               {messages.length === 0 ? (
-                <Inicio datos={inicio} listo={loaded} onPick={send} onPracticar={practicar}
+                <Inicio usuarioId={usuarioId} datos={inicio} listo={historialListo} onPick={send} onPracticar={practicar}
                   onQuiz={(pedido) => abrirQuiz({ pedido })} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
@@ -783,6 +837,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
               preparando={preparandoAdjunto}
               focoAdjuntar={focoAdjuntar}
               borrador={borrador}
+              onActividad={marcarActividad}
             />
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
