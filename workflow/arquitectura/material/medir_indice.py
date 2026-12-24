@@ -79,7 +79,8 @@ def medir(carpeta: Path = CI.CARPETA) -> bool:
         oro = {corpus[s]["page"] for s in q["soporte"]}
         filas.append({**q, "parecido": round(mejor[q["pregunta"]], 4), "paginas": paginas,
                       "entre_5": bool(oro & set(paginas)), "primera": paginas[0] in oro})
-    filas_fuera = [{"pregunta": t, "parecido": round(mejor[t], 4), "pasa": mejor[t] >= piso} for t in fuera + FUERA_MEDIR]
+    filas_fuera = [{"pregunta": t, "parecido": p, "pasa": p >= piso}
+                   for t in fuera + FUERA_MEDIR for p in (round(mejor[t], 4),)]
     fallos, pasan = [f for f in filas if not f["entre_5"]], [f for f in filas_fuera if f["pasa"]]
     cumple = cumple_medicion(filas, filas_fuera)
 

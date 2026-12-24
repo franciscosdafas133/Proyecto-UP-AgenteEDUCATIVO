@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Índice del manual 2027-0, sin red: páginas, fragmentos, preguntas de control y los dos programas.
 
-El PDF y embeddings.json no están en git. Si faltan, dice qué no pudo comprobar y no falla.
+El PDF y embeddings.json no están en git; si además faltan los metadatos o la medición, dice qué no pudo comprobar y no falla.
 
     python3 tareas/comprobar_indice_2027.py [manual.pdf]   # con el PDF y pypdf, vuelve a extraer y compara
 """
@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import types
@@ -65,28 +66,42 @@ def probar_paginas() -> None:
     assert descartes == fuera
     assert {d["page"]: d["motivo"] for d in descartes} == {1: "sin_numero_impreso", 2: "sin_numero_impreso",
                                                           3: "sin_numero_impreso", 4: "vacia"}
+    assert len(corpus) == 152 and [f["page"] for f in corpus] == list(range(5, 157)), "debe haber 152 fragmentos, uno por página"
     assert len({f["id"] for f in corpus}) == len(corpus)
-    assert max(f["words"] for f in corpus) <= SP.MAX_WORDS, "un fragmento supera las 280 palabras"
-    for p in paginas[4:]:
-        suyos = [f for f in corpus if f["page"] == p["page"]]
-        assert suyos and all(f["page_impresa"] == p["page"] - 4 and f["id"].split(":")[1] == f"p{p['page']}" for f in suyos)
-        # Todas las palabras de la página, en su orden: no se pierde ni se repite ninguna.
-        assert [w for f in suyos for w in SP.words(f["text"])] == SP.words(p["text"]), f"página {p['page']}"
-        assert len(suyos) == 1 or min(f["words"] for f in suyos) >= SP.MIN_WORDS, f"trozo corto en la página {p['page']}"
+    for f, p in zip(corpus, paginas[4:], strict=True):
+        assert f["page"] == p["page"] and f["page_impresa"] == p["page"] - 4 and f["id"].split(":")[1] == f"p{p['page']}"
+        # Toda la página en un solo fragmento, en su orden y con sus saltos de línea.
+        assert f["text"] == CI.limpiar(p["text"]), f"página {p['page']}"
+        assert SP.words(f["text"]) == SP.words(p["text"]), f"página {p['page']}"
+        assert [SP.words(ln) for ln in f["text"].splitlines() if ln.strip()] == [
+            SP.words(ln) for ln in p["text"].splitlines() if ln.strip()
+        ], f"saltos de línea alterados en página {p['page']}"
     # embedir corta en 8000 caracteres: un fragmento más largo perdería texto.
     assert max(len(im.texto_pasaje(f)) for f in corpus) <= 8000
 
-    # Títulos reales o «Página N» (impresa), sin frases cortadas ni líneas de tabla.
+    por_pagina = {f["page"]: f for f in corpus}
+    for trozo in ("NORMATIVA", "✗", "✓", "dado a lo ocurrido", "dado lo ocurrido", "conlleva a eso", "conlleva eso"):
+        assert trozo in por_pagina[72]["text"], f"página 72 sin «{trozo}»"
+    for trozo in (
+        "3. Identifique los errores de los párrafos propuestos a continuación:",
+        "a) En primer lugar,",
+        "b) La expansión del universo",
+    ):
+        assert trozo in por_pagina[8]["text"], f"página 8 sin «{trozo}»"
+
+    # Títulos reales o «Página N» (impresa), sin frases cortadas, líneas de tabla ni números de nota al pie.
     for f in corpus:
         assert f["title"] and len(f["title"]) <= 85 and f["title"][-1] not in ".,;:?!", f["id"]
-    titulos_de = lambda pagina: [f["title"] for f in corpus if f["page"] == pagina]  # noqa: E731
-    assert titulos_de(6) == ["Subordinación", "Página 2"]
-    assert titulos_de(9) == ["Página 5"]
-    assert titulos_de(13) == ["Página 9"]
-    assert titulos_de(26) == ["Página 22"]
-    assert titulos_de(14) == ["IV. TILDE DIACRÍTICA"]
-    assert titulos_de(51) == ["VERBO"]
-    assert titulos_de(134) == ["LOS NÚMEROS ROMANOS: ORIGEN, CARACTERÍSTICAS Y VIGENCIA", "Página 130"]
+        assert not re.search(r"[A-Za-zÁÉÍÓÚÑÜáéíóúñü\)]\d+\b", f["title"]), f"nota al pie en {f['id']}: {f['title']!r}"
+    assert por_pagina[6]["title"] == "Subordinación"
+    assert por_pagina[7]["title"] == "III. ESTRUCTURA DE PÁRRAFO ANALIZANTE"
+    assert por_pagina[9]["title"] == "Página 5"
+    assert por_pagina[13]["title"] == "III. PALABRAS COMPUESTAS"
+    assert por_pagina[14]["title"] == "IV. TILDE DIACRÍTICA"
+    assert por_pagina[26]["title"] == "Página 22"
+    assert por_pagina[51]["title"] == "VERBO"
+    assert por_pagina[92]["title"] == "VI. ORACIONES UNIMEMBRES"
+    assert por_pagina[134]["title"] == "LOS NÚMEROS ROMANOS: ORIGEN, CARACTERÍSTICAS Y VIGENCIA"
 
     assert CI.titulo("Uno podría\ndecir que el tiempo tiene su origen.", 2) == "Página 2"
     assert CI.titulo("cooperación internacional en la investigación\ncientífica.", 5) == "Página 5"
@@ -94,11 +109,9 @@ def probar_paginas() -> None:
     assert CI.titulo("a) Calificativos. Indican cualidades:\nalta mujer oscuro concepto", 22) == "Página 22"
     assert CI.titulo("IV. TILDE DIACRÍTICA\nLa tilde diacrítica distingue palabras.", 10) == "IV. TILDE DIACRÍTICA"
     assert CI.titulo("TEXTO 1\nLOS NÚMEROS ROMANOS\nDesde hace siglos.", 130) == "LOS NÚMEROS ROMANOS"
-
-    # Si una unidad indivisible impide llegar a 80 sin pasar de 280, se acepta el trozo corto.
-    indivisible = " ".join(["palabra"] * 250) + ".\n\n" + " ".join(["corta"] * 50) + "."
-    partidos = CI.trozos(indivisible)
-    assert [len(SP.words(t)) for t in partidos] == [250, 50]
+    assert CI.titulo("Preguntas sobre la forma\n¿Cuántos párrafos?\nIII. ESTRUCTURA DE PÁRRAFO ANALIZANTE\nEn este curso.", 3) == "III. ESTRUCTURA DE PÁRRAFO ANALIZANTE"
+    assert CI.titulo("2. Oración compuesta por subordinación1\n• conjunciones subordinantes", 88) == "2. Oración compuesta por subordinación"
+    assert CI.titulo("a) Calificativos.\nIII. GRADOS\n3 Nota al pie\n22", 22) == "Página 22"
 
     for titulo, impresa in TESTIGO.items():
         assert {f["page_impresa"] for f in corpus if titulo in f["text"].split("\n")} == {impresa}, titulo
@@ -181,7 +194,7 @@ def probar_programas() -> None:
             callado(CI.partir, carpeta)
             corpus = CI.leer_filas(carpeta / "corpus-grafo.jsonl")
             total = len(corpus)
-            assert total > 33
+            assert total == 36
 
             # Sin red se niega y no deja nada a medias.
             previos = {r.name for r in carpeta.iterdir()}
@@ -222,6 +235,19 @@ def probar_programas() -> None:
             assert len(pedidos) == 1 and len(set(pedidos[0])) == len(pedidos[0]), "una sola llamada, sin repetir"
             medicion = validar(carpeta, piso=True)
             assert medicion["curso"] == {"n": 3, "entre_5": 3, "primera": 3}
+            # Hallazgo 3: validar debe rechazar una medición falsa (entre_5, primera y pasa).
+            ruta_med = carpeta / "eval" / "medicion.json"
+            buena = ruta_med.read_text(encoding="utf-8")
+            for esperado, mutar in (
+                ("entre_5", lambda m: m["filas"][0].update(paginas=[999, 998, 997, 996, 995], primera=False)),
+                ("primera", lambda m: m["filas"][0].update(paginas=[999, *m["filas"][0]["paginas"][:4]])),
+                ("pasa", lambda m: m["filas_fuera"][0].update(parecido=round(m["piso"] + 0.05, 4), pasa=False)),
+            ):
+                falsa = json.loads(buena)
+                mutar(falsa)
+                CI.escribir_json(ruta_med, falsa)
+                assert esperado in falla(AssertionError, validar, carpeta, True)
+            ruta_med.write_text(buena, encoding="utf-8")
             (carpeta / "embeddings.json").rename(carpeta / "embeddings.json.bak")
             validar(carpeta, piso=True)
             (carpeta / "embeddings.json.bak").rename(carpeta / "embeddings.json")
@@ -272,6 +298,23 @@ def validar(carpeta: Path, piso: bool = False) -> dict | None:
     dentro, fuera = MI.preguntas(carpeta)
     assert [{k: f[k] for k in ("id", "pregunta", "soporte")} for f in medicion["filas"]] == dentro, "la medición es de otras preguntas"
     assert [f["pregunta"] for f in medicion["filas_fuera"]] == fuera + MI.FUERA_MEDIR, "la medición es de otras preguntas de fuera"
+    for f in medicion["filas"]:
+        oro = {corpus[s]["page"] for s in f["soporte"]}
+        paginas = f["paginas"]
+        assert paginas and len(paginas) <= config.K_PASAJES and len(set(paginas)) == len(paginas), f["id"]
+        assert f["entre_5"] is bool(oro & set(paginas)), f"entre_5 no coincide en {f['id']}"
+        assert f["primera"] is (paginas[0] in oro), f"primera no coincide en {f['id']}"
+    for f in medicion["filas_fuera"]:
+        assert f["pasa"] is (f["parecido"] >= medicion["piso"]), f"pasa no coincide en {f['pregunta']}"
+    assert medicion["curso"] == {
+        "n": len(medicion["filas"]),
+        "entre_5": sum(f["entre_5"] for f in medicion["filas"]),
+        "primera": sum(f["primera"] for f in medicion["filas"]),
+    }
+    assert medicion["fuera"] == {
+        "n": len(medicion["filas_fuera"]),
+        "pasan": sum(f["pasa"] for f in medicion["filas_fuera"]),
+    }
     assert medicion["cumple"] is MI.cumple_medicion(medicion["filas"], medicion["filas_fuera"])
     return medicion
 
@@ -286,10 +329,18 @@ def main() -> None:
     else:
         print("SIN COMPROBAR: la extracción desde el PDF, que no está en git")
 
-    medicion = validar(CI.CARPETA, piso=True)
-    assert medicion and medicion["cumple"], "la medición no cumple"
+    generados = [CI.CARPETA / r for r in ("embeddings.json", im.META, "manifiesto-indice.json", "eval/medicion.json")]
+    if not any(r.is_file() for r in generados):
+        print("SIN COMPROBAR: faltan los embeddings y la medición (corre construir_indice.py calcular y medir_indice.py)")
+        return
+    tiene_medicion = (CI.CARPETA / "eval" / "medicion.json").is_file()
+    medicion = validar(CI.CARPETA, piso=tiene_medicion)
     if not (CI.CARPETA / "embeddings.json").is_file():
         print("SIN COMPROBAR: embeddings.json no está aquí; solo se vieron sus metadatos")
+    if not tiene_medicion:
+        print("SIN COMPROBAR: falta eval/medicion.json (corre medir_indice.py)")
+        return
+    assert medicion and medicion["cumple"], "la medición no cumple"
     print(f"medición: {medicion['curso']} · fuera {medicion['fuera']} · piso {medicion['piso']} · CUMPLE")
 
 

@@ -13,14 +13,15 @@ Desde `M`, con Python 3.12 y numpy:
 | 1. Extraer el texto | `python3 construir_indice.py extraer "ruta/al/manual.pdf"` | no |
 | 2. Partir | `python3 construir_indice.py partir` | no |
 | Ver el costo | `python3 construir_indice.py estimar` | no |
-| 3. Calcular los embeddings | `python3 construir_indice.py calcular` | sí, 13 llamadas |
+| 3. Calcular los embeddings | `python3 construir_indice.py calcular` | sí, 10 llamadas |
 | Ver el costo de medir | `python3 medir_indice.py --estimar` | no |
 | 4. Medir | `python3 medir_indice.py` | sí, 1 llamada |
 | Comprobar | `python3 tareas/comprobar_indice_2027.py` | no |
 
 - El paso 1 pide `pypdf` 7.4.2, en un entorno aparte. No es una dependencia del proyecto.
 - Los pasos 3 y 4 piden `OPENAI_API_KEY`. Si el paso 3 se corta, se repite el mismo comando y sigue donde quedó.
-- Si cambia el texto después de publicar el índice, hay que cambiar `VERSION` en `construir_indice.py`.
+- **El título forma parte del texto codificado** (`indice_meta.texto_pasaje` codifica `título\ntexto`): cambiar el título de un fragmento obliga a recalcular su embedding y repetir la medición.
+- Si cambia el texto o algún título después de publicar el índice, hay que cambiar `VERSION` en `construir_indice.py`.
 
 ## Qué hay en la carpeta
 
@@ -28,16 +29,16 @@ Desde `M`, con Python 3.12 y numpy:
 |---|---|
 | `paginas.jsonl` | Texto de las 156 páginas del PDF |
 | `fuente.json` | Nombre, huella y tamaño del PDF, y versión de `pypdf` |
-| `corpus-grafo.jsonl` | 203 fragmentos. `page` es la página del PDF; `page_impresa`, la del papel |
+| `corpus-grafo.jsonl` | 152 fragmentos (uno por página con número impreso, 5 a 156). `page` es la página del PDF; `page_impresa`, la del papel |
 | `paginas-descartadas.json` | Páginas 1 a 4: portada, créditos, contenido y una vacía. No llevan número impreso |
 | `preguntas.jsonl`, `eval/preguntas-v1.jsonl`, `eval/preguntas-v2.jsonl` | 41 preguntas de control y 7 sin respuesta en el manual |
 | `embeddings.json`, `embeddings-parcial.jsonl` | Vectores. No van en git |
 | `embeddings-meta.json`, `manifiesto-indice.json` | Modelo, huellas, versión y `piso`. Los escriben los pasos 3 y 4 |
 | `eval/medicion.json` | Resultado de cada pregunta. Lo escribe el paso 4 |
 
-**Reglas para partir.** Parte con `segmentar_pasajes.py`, pero ningún fragmento supera 280 palabras. Si sobra un trozo de menos de 80 palabras o uno supera 280, reparte la página en trozos parejos por límites de párrafo, línea u oración; si no hay forma de llegar a 80 sin pasar de 280, se acepta el trozo corto. Una página corta es un fragmento propio, un fragmento nunca mezcla páginas y no se pierde ninguna palabra de las páginas 5 a 156. El título es un encabezado real al inicio del trozo o «Página N» (impresa).
+**Reglas para partir.** **Una página, un fragmento:** cada página con número impreso (5 a 156) es un solo fragmento con todo su texto limpio (`construir_indice.limpiar`), en su orden y con sus saltos de línea. Son 152 fragmentos; la página más larga tiene 539 palabras (3396 caracteres), por debajo del tope de 8000 caracteres al codificar. Un fragmento nunca mezcla páginas ni parte tablas, consignas o ejemplos. El título es un encabezado real de la página (prioriza un encabezado de sección en mayúsculas con numeral romano que introduzca contenido en la página, o el encabezado inicial) sin números de nota al pie pegados, o «Página N» (impresa). Como el título entra en `indice_meta.texto_pasaje`, cualquier cambio de título obliga a recalcular vectores y volver a medir.
 
-**Medición.** Piso `0,372` (mínimo del curso `0,422`): las 41 preguntas de control hallan su página entre las 5 primeras (38 en la primera). De las 15 de fuera, solo pasa el piso «¿cómo se conjuga to be en inglés?» (`0,458`), igual que con el manual anterior; el 24/12 se aceptó como excepción conocida (`FUERA_CONOCIDAS` en `medir_indice.py`). Se sigue midiendo y mostrando, pero no hace fallar; cualquier otra de fuera sobre el piso sí.
+**Medición.** Pendiente de recalcular sobre los 152 fragmentos con `construir_indice.py calcular` (10 llamadas, ~77 600 tokens, hasta 0,0101 USD) y `medir_indice.py` (1 llamada, ~1000 tokens, hasta 0,0001 USD). Las 41 preguntas de control deben hallar su página entre las 5 primeras (como máximo 1 fallo). De las 15 de fuera, la excepción aceptada el 24/12 para «¿cómo se conjuga to be en inglés?» (`FUERA_CONOCIDAS` en `medir_indice.py`) se sigue midiendo y mostrando, pero no hace fallar; cualquier otra de fuera sobre el piso sí.
 
 ## Páginas: 2026 → 2027
 
@@ -114,7 +115,9 @@ Hasta la 133, cada página conserva su número. Solo unas líneas pasaron a la p
 | `M/temas_manual.py:31` (`_EXTRA`) | 134–156 | 134–144 |
 | `M/config.py:38` (`INDICE_VERSION`) | `2026-12-18-openai` | `2027-0-openai` |
 | `Dockerfile:56` (comentario) | `2026-12-18-openai` | `2027-0-openai` |
-| `M/simulador_carga.py:27` | `material-nivelacion-2026-1:p12:0009` | `material-nivelacion-2027-0:p12:0011` |
+| `M/simulador_carga.py:27` | `material-nivelacion-2026-1:p12:0009` | `material-nivelacion-2027-0:p12:0008` |
+| `M/agente.py:44` (`MAX_TEXTO_PAGINA`) | `2500` | subir al menos a `3600` (la página más larga tiene 3396 caracteres; 10 páginas pasan de 2500) |
+| `M/agente.py:400` (`manual_del_ejercicio`) y `M/flujo.py:469` (`MAX_TEXTO_MANUAL`) | `1200` | subir al menos a `3600` (105 páginas pasan de 1200 caracteres, incluidas las PDF 8 y 72) |
 | `M/extraer_paginas.py:10`, `M/segmentar_pasajes.py:15` | PDF y nombre de 2026 | quedan para rehacer el índice viejo; el nuevo usa `construir_indice.py` |
 | `M/practicas/nivelacion-lenguaje/lecturas.json` | páginas 134, 145, 155 y 156, también en las pistas (líneas 51, 93, 106, 149, 238, 251 y 349) | se escribe de nuevo: esas lecturas ya no están |
 | `M/practicas/nivelacion-lenguaje/repaso.json:87, 134, 316` | 160 | 148 |
@@ -134,7 +137,7 @@ Se probó en una copia, con vectores simulados. Las de `chat-ia` siguen pasando.
 | Archivo | Hoy | Le toca |
 |---|---|---|
 | `M/tareas/comprobar_extraccion.py:2, 13, 16, 17` | 168 páginas, `range(1, 169)`, 150 con texto | 156, `range(1, 157)`, 155 |
-| `M/tareas/comprobar_indice_meta.py:5, 96` | 194 | 203 |
+| `M/tareas/comprobar_indice_meta.py:5, 96` | 194 | 152 |
 | `M/tareas/comprobar_pasajes.py:16`, `comprobar_corpus_grafo.py:21` | `material-nivelacion-2026-1#p` | `material-nivelacion-2027-0#p` |
 | `M/tareas/comprobar_eval.py:23` | 30 preguntas o más | 29 |
 | `M/tareas/comprobar_produccion.py:22` | `material-nivelacion-2026-1:p5:0001` | `material-nivelacion-2027-0:p5:0001` |

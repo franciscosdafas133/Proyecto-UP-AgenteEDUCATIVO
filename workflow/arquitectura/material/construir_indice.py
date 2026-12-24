@@ -84,74 +84,11 @@ def extraer(pdf: Path, carpeta: Path = CARPETA) -> None:
 
 # ---------- 2. partir ----------
 
-def _cortes(pesos: list[int], tope: int) -> int:
-    k, n = 0, 0
-    for w in pesos:
-        if n and n + w > tope:
-            k, n = k + 1, 0
-        n += w
-    return k + bool(n)
-
-
-def _repartir(unidades: list[str], sep: str) -> list[str] | None:
-    """Reparte en el mínimo número de trozos parejos sin pasar de SP.MAX_WORDS."""
-    pesos = [len(SP.words(u)) for u in unidades]
-    if not pesos or max(pesos) > SP.MAX_WORDS:
-        return None
-    k = _cortes(pesos, SP.MAX_WORDS)
-    salida, i, resto = [], 0, sum(pesos)
-    for r in range(k, 0, -1):
-        if r == 1 or resto <= SP.MAX_WORDS:
-            salida.append(sep.join(unidades[i:]))
-            break
-        objetivo, corte, distancia, n = resto / r, i + 1, float("inf"), 0
-        for j in range(i + 1, len(unidades)):
-            n += pesos[j - 1]
-            if n > SP.MAX_WORDS:
-                break
-            if _cortes(pesos[j:], SP.MAX_WORDS) <= r - 1 and abs(n - objetivo) < distancia:
-                corte, distancia = j, abs(n - objetivo)
-        salida.append(sep.join(unidades[i:corte]))
-        resto -= sum(pesos[i:corte])
-        i = corte
-    return salida
-
-
-def trozos(texto: str) -> list[str]:
-    """Los de segmentar_pasajes; si queda uno corto o > 280 palabras, reparte la página en trozos parejos."""
-    salida = SP.chunks_of(texto)
-    largos = [len(SP.words(c)) for c in salida]
-    if not salida or (max(largos) <= SP.MAX_WORDS and (len(salida) == 1 or min(largos) >= SP.MIN_WORDS)):
-        return salida
-    mejor = None
-    niveles = (
-        (SP.paragraphs(texto), "\n\n"),
-        ([ln.strip() for ln in texto.splitlines() if ln.strip()], "\n"),
-        ([s for p in SP.paragraphs(texto) for s in re.split(r"(?<=[.!?])\s+", p) if s.strip()], " "),
-    )
-    for unidades, sep in niveles:
-        candidato = _repartir(unidades, sep)
-        if not candidato:
-            continue
-        chico = min(len(SP.words(c)) for c in candidato)
-        if chico >= SP.MIN_WORDS:
-            return candidato
-        if mejor is None or chico > min(len(SP.words(c)) for c in mejor):
-            mejor = candidato
-    return mejor or _repartir(SP.words(texto), " ")
-
-
-def titulo(trozo: str, pagina: int) -> str:
-    """Encabezado real al inicio del trozo, o «Página N» (impresa). Evita líneas sueltas de prosa o tablas."""
-    lineas = [ln.strip() for ln in trozo.split("\n") if ln.strip()]
-    if not lineas:
-        return f"Página {pagina}"
-    i = 1 if len(lineas) > 1 and re.fullmatch(r"[A-ZÁÉÍÓÚÑ]+ \d+", lineas[0]) else 0
-    linea, siguiente = lineas[i], lineas[i + 1] if i + 1 < len(lineas) else ""
+def _es_encabezado(linea: str, siguiente: str) -> bool:
     sin_num = re.sub(r"^(?:[IVXLC]+|\d+)\.\s+", "", linea)
     palabras = SP.words(linea)
     sig = siguiente.lstrip("«“‘\"'(")
-    if (
+    return bool(
         (len(linea) >= 6 or linea.isupper())
         and 4 <= len(linea) <= 85
         and len(palabras) <= 12
@@ -161,24 +98,48 @@ def titulo(trozo: str, pagina: int) -> str:
         and not any(c in linea for c in "+_=•*")
         and not (len(palabras) >= 6 and sum(len(w) == 1 for w in palabras) > len(palabras) // 2)
         and not (sig and sig[0].islower() and not re.match(r"^[a-z]\)\s", siguiente))
-    ):
+    )
+
+
+def titulo(texto: str, pagina: int) -> str:
+    """Encabezado real de la página, o «Página N» (impresa). Prioriza secciones en mayúsculas y quita notas al pie."""
+    lineas = [re.sub(r"(?<=[A-Za-zÁÉÍÓÚÑÜáéíóúñü\)])\d+\b", "", ln.strip()) for ln in texto.split("\n") if ln.strip()]
+    if not lineas:
+        return f"Página {pagina}"
+    i = 1 if len(lineas) > 1 and re.fullmatch(r"[A-ZÁÉÍÓÚÑ]+ \d+", lineas[0]) else 0
+    linea, siguiente = lineas[i], lineas[i + 1] if i + 1 < len(lineas) else ""
+    if linea.isupper() and _es_encabezado(linea, siguiente):
+        return linea
+    for k, ln in enumerate(lineas):
+        sig_sec = lineas[k + 1] if k + 1 < len(lineas) else ""
+        if (
+            re.fullmatch(r"[IVXLC]+\.\s+[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ0-9 ,:/()\-–]+", ln)
+            and len(ln) <= 85
+            and ln[-1] not in ".,;:?!"
+            and sig_sec and not sig_sec.isdigit() and not re.match(r"^\d+\s+", sig_sec)
+        ):
+            return ln
+    if _es_encabezado(linea, siguiente):
         return linea
     return f"Página {pagina}"
 
 
+def limpiar(texto: str) -> str:
+    return SP.clean("\n".join(ln.strip() for ln in texto.splitlines()))
+
+
 def fragmentos(paginas: list[dict]) -> tuple[list[dict], list[dict]]:
-    """(corpus, páginas descartadas). Solo se descartan las que no llevan número impreso: no se pueden citar."""
+    """(corpus, páginas descartadas). Cada página con número impreso es un solo fragmento, sin partirla."""
     corpus, descartadas = [], []
     for fila in paginas:
-        pagina, numero, texto = fila["page"], impresa(fila), SP.clean(fila["text"])
+        pagina, numero, texto = fila["page"], impresa(fila), limpiar(fila["text"])
         if numero is None:
             descartadas.append({"page": pagina, "motivo": "sin_numero_impreso" if texto else "vacia",
                                 "palabras": len(SP.words(texto))})
             continue
-        for trozo in trozos(texto):
-            corpus.append({"id": f"{DOC}:p{pagina}:{len(corpus) + 1:04d}", "title": titulo(trozo, numero),
-                           "text": trozo, "page": pagina, "page_impresa": numero, "words": len(SP.words(trozo)),
-                           "source_id": f"{DOC}#p{pagina}"})
+        corpus.append({"id": f"{DOC}:p{pagina}:{len(corpus) + 1:04d}", "title": titulo(texto, numero),
+                       "text": texto, "page": pagina, "page_impresa": numero, "words": len(SP.words(texto)),
+                       "source_id": f"{DOC}#p{pagina}"})
     return corpus, descartadas
 
 
