@@ -66,6 +66,7 @@ def probar_paginas() -> None:
     assert {d["page"]: d["motivo"] for d in descartes} == {1: "sin_numero_impreso", 2: "sin_numero_impreso",
                                                           3: "sin_numero_impreso", 4: "vacia"}
     assert len({f["id"] for f in corpus}) == len(corpus)
+    assert max(f["words"] for f in corpus) <= SP.MAX_WORDS, "un fragmento supera las 280 palabras"
     for p in paginas[4:]:
         suyos = [f for f in corpus if f["page"] == p["page"]]
         assert suyos and all(f["page_impresa"] == p["page"] - 4 and f["id"].split(":")[1] == f"p{p['page']}" for f in suyos)
@@ -74,6 +75,30 @@ def probar_paginas() -> None:
         assert len(suyos) == 1 or min(f["words"] for f in suyos) >= SP.MIN_WORDS, f"trozo corto en la página {p['page']}"
     # embedir corta en 8000 caracteres: un fragmento más largo perdería texto.
     assert max(len(im.texto_pasaje(f)) for f in corpus) <= 8000
+
+    # Títulos reales o «Página N» (impresa), sin frases cortadas ni líneas de tabla.
+    for f in corpus:
+        assert f["title"] and len(f["title"]) <= 85 and f["title"][-1] not in ".,;:?!", f["id"]
+    titulos_de = lambda pagina: [f["title"] for f in corpus if f["page"] == pagina]  # noqa: E731
+    assert titulos_de(6) == ["Subordinación", "Página 2"]
+    assert titulos_de(9) == ["Página 5"]
+    assert titulos_de(13) == ["Página 9"]
+    assert titulos_de(26) == ["Página 22"]
+    assert titulos_de(14) == ["IV. TILDE DIACRÍTICA"]
+    assert titulos_de(51) == ["VERBO"]
+    assert titulos_de(134) == ["LOS NÚMEROS ROMANOS: ORIGEN, CARACTERÍSTICAS Y VIGENCIA", "Página 130"]
+
+    assert CI.titulo("Uno podría\ndecir que el tiempo tiene su origen.", 2) == "Página 2"
+    assert CI.titulo("cooperación internacional en la investigación\ncientífica.", 5) == "Página 5"
+    assert CI.titulo("Hiatos\nsecuencia de\ndos vocales", 9) == "Página 9"
+    assert CI.titulo("a) Calificativos. Indican cualidades:\nalta mujer oscuro concepto", 22) == "Página 22"
+    assert CI.titulo("IV. TILDE DIACRÍTICA\nLa tilde diacrítica distingue palabras.", 10) == "IV. TILDE DIACRÍTICA"
+    assert CI.titulo("TEXTO 1\nLOS NÚMEROS ROMANOS\nDesde hace siglos.", 130) == "LOS NÚMEROS ROMANOS"
+
+    # Si una unidad indivisible impide llegar a 80 sin pasar de 280, se acepta el trozo corto.
+    indivisible = " ".join(["palabra"] * 250) + ".\n\n" + " ".join(["corta"] * 50) + "."
+    partidos = CI.trozos(indivisible)
+    assert [len(SP.words(t)) for t in partidos] == [250, 50]
 
     for titulo, impresa in TESTIGO.items():
         assert {f["page_impresa"] for f in corpus if titulo in f["text"].split("\n")} == {impresa}, titulo

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -83,18 +84,86 @@ def extraer(pdf: Path, carpeta: Path = CARPETA) -> None:
 
 # ---------- 2. partir ----------
 
-def trozos(texto: str) -> list[str]:
-    """Los de segmentar_pasajes. Uno corto se une a su vecino más corto de la misma página, para no perderlo."""
-    salida = SP.chunks_of(texto)
-    largo = lambda i: len(SP.words(salida[i]))  # noqa: E731
-    while len(salida) > 1:
-        corto = next((i for i in range(len(salida)) if largo(i) < SP.MIN_WORDS), None)
-        if corto is None:
+def _cortes(pesos: list[int], tope: int) -> int:
+    k, n = 0, 0
+    for w in pesos:
+        if n and n + w > tope:
+            k, n = k + 1, 0
+        n += w
+    return k + bool(n)
+
+
+def _repartir(unidades: list[str], sep: str) -> list[str] | None:
+    """Reparte en el mínimo número de trozos parejos sin pasar de SP.MAX_WORDS."""
+    pesos = [len(SP.words(u)) for u in unidades]
+    if not pesos or max(pesos) > SP.MAX_WORDS:
+        return None
+    k = _cortes(pesos, SP.MAX_WORDS)
+    salida, i, resto = [], 0, sum(pesos)
+    for r in range(k, 0, -1):
+        if r == 1 or resto <= SP.MAX_WORDS:
+            salida.append(sep.join(unidades[i:]))
             break
-        vecino = min((i for i in (corto - 1, corto + 1) if 0 <= i < len(salida)), key=largo)
-        a = min(corto, vecino)
-        salida[a:a + 2] = ["\n\n".join(salida[a:a + 2])]
+        objetivo, corte, distancia, n = resto / r, i + 1, float("inf"), 0
+        for j in range(i + 1, len(unidades)):
+            n += pesos[j - 1]
+            if n > SP.MAX_WORDS:
+                break
+            if _cortes(pesos[j:], SP.MAX_WORDS) <= r - 1 and abs(n - objetivo) < distancia:
+                corte, distancia = j, abs(n - objetivo)
+        salida.append(sep.join(unidades[i:corte]))
+        resto -= sum(pesos[i:corte])
+        i = corte
     return salida
+
+
+def trozos(texto: str) -> list[str]:
+    """Los de segmentar_pasajes; si queda uno corto o > 280 palabras, reparte la página en trozos parejos."""
+    salida = SP.chunks_of(texto)
+    largos = [len(SP.words(c)) for c in salida]
+    if not salida or (max(largos) <= SP.MAX_WORDS and (len(salida) == 1 or min(largos) >= SP.MIN_WORDS)):
+        return salida
+    mejor = None
+    niveles = (
+        (SP.paragraphs(texto), "\n\n"),
+        ([ln.strip() for ln in texto.splitlines() if ln.strip()], "\n"),
+        ([s for p in SP.paragraphs(texto) for s in re.split(r"(?<=[.!?])\s+", p) if s.strip()], " "),
+    )
+    for unidades, sep in niveles:
+        candidato = _repartir(unidades, sep)
+        if not candidato:
+            continue
+        chico = min(len(SP.words(c)) for c in candidato)
+        if chico >= SP.MIN_WORDS:
+            return candidato
+        if mejor is None or chico > min(len(SP.words(c)) for c in mejor):
+            mejor = candidato
+    return mejor or _repartir(SP.words(texto), " ")
+
+
+def titulo(trozo: str, pagina: int) -> str:
+    """Encabezado real al inicio del trozo, o «Página N» (impresa). Evita líneas sueltas de prosa o tablas."""
+    lineas = [ln.strip() for ln in trozo.split("\n") if ln.strip()]
+    if not lineas:
+        return f"Página {pagina}"
+    i = 1 if len(lineas) > 1 and re.fullmatch(r"[A-ZÁÉÍÓÚÑ]+ \d+", lineas[0]) else 0
+    linea, siguiente = lineas[i], lineas[i + 1] if i + 1 < len(lineas) else ""
+    sin_num = re.sub(r"^(?:[IVXLC]+|\d+)\.\s+", "", linea)
+    palabras = SP.words(linea)
+    sig = siguiente.lstrip("«“‘\"'(")
+    if (
+        (len(linea) >= 6 or linea.isupper())
+        and 4 <= len(linea) <= 85
+        and len(palabras) <= 12
+        and sin_num and sin_num[0].isupper()
+        and linea[-1] not in ".,;:?!✗✓"
+        and ". " not in sin_num
+        and not any(c in linea for c in "+_=•*")
+        and not (len(palabras) >= 6 and sum(len(w) == 1 for w in palabras) > len(palabras) // 2)
+        and not (sig and sig[0].islower() and not re.match(r"^[a-z]\)\s", siguiente))
+    ):
+        return linea
+    return f"Página {pagina}"
 
 
 def fragmentos(paginas: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -107,7 +176,7 @@ def fragmentos(paginas: list[dict]) -> tuple[list[dict], list[dict]]:
                                 "palabras": len(SP.words(texto))})
             continue
         for trozo in trozos(texto):
-            corpus.append({"id": f"{DOC}:p{pagina}:{len(corpus) + 1:04d}", "title": SP.title_of(trozo, numero),
+            corpus.append({"id": f"{DOC}:p{pagina}:{len(corpus) + 1:04d}", "title": titulo(trozo, numero),
                            "text": trozo, "page": pagina, "page_impresa": numero, "words": len(SP.words(trozo)),
                            "source_id": f"{DOC}#p{pagina}"})
     return corpus, descartadas
