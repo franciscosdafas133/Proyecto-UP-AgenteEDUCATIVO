@@ -644,6 +644,11 @@ class SinInventar(Base):
             self.assertEqual(quedan(bien, ("tan así es que", correccion)), [], correccion)
         self.assertEqual(quedan("Fue largo tan así es que nadie terminó.", ("tan así es que", ", tanto es así que")),
                          [("tan así es que", ", tan así es que")])
+        # Un signo dentro de la expresión tampoco, y una palabra repetida sí se señala.
+        for correccion in ["tan así es, que", "tan así, es que"]:
+            self.assertEqual(quedan(bien, ("tan así es que", correccion)), [], correccion)
+        self.assertEqual(quedan("Fue largo, tan así es que que nadie terminó.", ("tan así es que que", "tan así es que")),
+                         [("tan así es que que", "tan así es que")])
         # Lo que sí está mal se sigue señalando.
         self.assertEqual(quedan("Fue largo, tan es así que nadie terminó.", ("tan es así", "tanto es así")), [("tan es así", "tanto es así")])
         self.assertEqual(quedan("Fue largo, tanto así es que nadie terminó.", ("tanto así es", "tan así es")), [("tanto así es", "tan así es")])
@@ -662,6 +667,30 @@ class SinInventar(Base):
         self.pedir_tema("todo", "todos")
         self.assertEqual([e["correccion"] for e in self.prueba["revision"]["errores"]], ["tecnología"])
         self.assertEqual([e["correccion"] for e in revision.revisar_texto(texto, self.detector)["errores"]], ["tecnología"])
+
+    def test_de_puro_con_adjetivo_no_se_senala(self):
+        def quedan(texto, fragmento, correccion, tipo="otro"):
+            return [(e["fragmento"], e["correccion"]) for e in revision.verificar(
+                texto, [propuesta("adjetivo", "concordancia", tipo, fragmento, correccion)], por_tema=True)]
+        bien = "Mi prima no pidió ayuda de puro terca. De puro distraídas, ellas perdieron el bus."
+        for fragmento, correccion in [
+                ("de puro terca", "de pura terca"), ("puro terca", "pura terca"), ("puro", "pura"), ("ayuda de puro", "ayuda de pura"),
+                ("de puro terca", "de pura terquedad"), ("de puro terca", "por pura terquedad"), ("De puro distraídas", "De puras distraídas")]:
+            for tipo in ("otro", "concordancia"):
+                self.assertEqual(quedan(bien, fragmento, correccion, tipo), [], (fragmento, correccion))
+        # Otro error en el mismo fragmento sigue, sin el cambio de «puro».
+        for texto, fragmento, correccion, queda in [
+                ("Mis primas no vino de puro tercas.", "no vino de puro tercas", "no vinieron de puras tercas", "no vinieron de puro tercas"),
+                ("Ella calló de puro terco.", "de puro terco", "de pura terca", "de puro terca"),
+                ("Ella calló de puro nerbiosa.", "de puro nerbiosa", "de pura nerviosa", "de puro nerviosa"),
+                ("Compró una chompas de pura lana de puro terca.", "una chompas de pura lana de puro terca",
+                 "una chompa de pura lana de pura terca", "una chompa de pura lana de puro terca"),
+                # Con «de pura» + adjetivo o «de puro» + sustantivo femenino, el error es ese.
+                ("Ella calló de pura terca.", "de pura terca", "de puro terca", "de puro terca"),
+                ("Lo rompió de puro maldad.", "de puro maldad", "de pura maldad", "de pura maldad"),
+                ("Bebe agua puro.", "agua puro", "agua pura", "agua pura")]:
+            self.assertEqual(quedan(texto, fragmento, correccion), [(fragmento, queda)])
+        self.assertEqual(quedan("Usa una manta de pura lana gruesa.", "de pura lana gruesa", "de pura lana gruesa"), [])
 
     def test_palabra_mal_formada_no_se_descarta_por_la_tilde(self):
         def quedan(texto, fragmento, correccion, tema="verbo", tipo="otro"):
