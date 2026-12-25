@@ -96,20 +96,27 @@ async function leerPorDocente<T>(docente: string, que: "quiz" | "fotos" | "foto_
   return { data: data as T[] | null, error };
 }
 
-/** Todas las secciones con su docente, para el equipo. Si un nombre se repite, dice de qué curso y docente es. */
+/** Todas las secciones con su docente, para el equipo. Si un nombre se repite, dice de qué curso y docente es, y si aún se repite, cuándo termina. */
 export async function leerSeccionesEquipo(): Promise<{ error: boolean; filas: { id: string; nombre: string; docente: string }[] }> {
-  const { data, error } = await crearServicio()?.from("secciones").select("id, nombre, docente_id, cursos(nombre)").order("nombre").order("id")
+  const { data, error } = await crearServicio()?.from("secciones").select("id, nombre, docente_id, cursos(nombre, fin_semestre)").order("nombre").order("id")
     ?? { data: null, error: { code: "falta la clave del servidor" } };
   if (error) console.error("equipo secciones", error.code);
   const filas = data ?? [];
   const docentes = [...new Set(filas.map((fila) => fila.docente_id))].sort();
+  const secciones = filas.map(({ id, nombre, docente_id: docente, cursos }) => ({
+    id,
+    docente,
+    fin: cursos?.fin_semestre,
+    nombre: filas.filter((otra) => otra.nombre === nombre).length > 1
+      ? `${nombre} · ${cursos?.nombre} · docente ${docentes.indexOf(docente) + 1}` : nombre,
+  }));
   return {
     error: Boolean(error),
-    filas: filas.map(({ id, nombre, docente_id: docente, cursos }) => ({
+    filas: secciones.map(({ id, docente, fin, nombre }) => ({
       id,
       docente,
-      nombre: filas.filter((otra) => otra.nombre === nombre).length > 1
-        ? `${nombre} · ${cursos?.nombre} · docente ${docentes.indexOf(docente) + 1}` : nombre,
+      nombre: secciones.filter((otra) => otra.nombre === nombre).length > 1
+        ? `${nombre} · termina el ${fin?.split("-").reverse().join("/")}` : nombre,
     })),
   };
 }

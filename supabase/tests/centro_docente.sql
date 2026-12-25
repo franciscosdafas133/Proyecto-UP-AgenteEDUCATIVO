@@ -55,6 +55,19 @@ cross join lateral generate_series(1, veces);
 insert into public.foto_metricas (user_id, curso_id, comprobante, estado, errores, de_prueba)
 select md5(n)::uuid, md5('cd-curso')::uuid, n || i, 'corregida', jsonb_build_array(jsonb_build_object('tema', 'coma', 'tipo', n)), n = 'cd-demo'
 from (values ('cd-ana', 1), ('cd-demo', 2), ('cd-beto', 3), ('cd-ajeno', 5)) v(n, veces) cross join lateral generate_series(1, veces) i;
+-- Las conversaciones, pruebas y prácticas de hace 20 y 60 días separan los tres periodos.
+create temp table charlas as
+select md5(n || hace || i)::uuid as id, md5(n)::uuid as alumno, n, now() - make_interval(days => hace) as creado
+from (values ('cd-ana', 1, 1), ('cd-ana', 20, 1), ('cd-ana', 60, 1), ('cd-demo', 1, 2),
+  ('cd-beto', 1, 3), ('cd-beto', 20, 1), ('cd-beto', 60, 1), ('cd-ajeno', 1, 5)) v(n, hace, veces)
+cross join lateral generate_series(1, veces) i;
+insert into public.sesiones (id, curso_id, user_id, de_demo) select id, md5('cd-curso')::uuid, alumno, n = 'cd-demo' from charlas;
+insert into public.turnos (id, sesion_id, rol, texto_anonimizado, creado) select id, id, 'user', 'Pregunta de ' || n, creado from charlas;
+insert into public.pruebas (sesion_id, estado, actualizado) select id, jsonb_build_object('tema', n), creado from charlas;
+insert into public.practica_bancos (id, curso_id, tema, huella, contenido) values (md5('cd-banco')::uuid, md5('cd-curso')::uuid, 'coma', 'cd', '{}');
+insert into public.practicas (id, user_id, curso_id, tema, banco_id, estado, de_demo)
+select id, alumno, md5('cd-curso')::uuid, 'coma', md5('cd-banco')::uuid, '{}', n = 'cd-demo' from charlas;
+insert into public.practica_eventos (practica_id, fase, accion, texto_anonimizado, creado) select id, 'principal', 'responder', 'Respuesta de ' || n, creado from charlas;
 insert into public.intentos_seguridad (tipo, ruta) values ('detector', 'chat'), ('detector', 'chat'), ('cupo', 'quiz');
 
 -- ---------- Los mismos números que la docente lee con su sesión ----------
@@ -73,6 +86,10 @@ end;
 $$;
 
 select set_config('request.jwt.claim.sub', md5('cd-docente')::uuid::text, true);
+-- Estas tres ya no las puede pedir su cuenta (20261224210000): se leen con su identidad y el rol de administración.
+insert into leido
+select 'docente', q, p.seccion, p.dias, pg_temp.lista(format('select * from public.%I(%L::uuid, %s)', q || '_docente', md5(p.seccion)::uuid, p.dias))
+from pedidos p cross join unnest(array['turnos', 'pruebas', 'practicas']) q;
 set local role authenticated;
 insert into leido
 select 'docente', v.que, p.seccion, p.dias, pg_temp.lista(format(v.orden, md5(p.seccion)::uuid, p.dias))
@@ -94,7 +111,7 @@ set local role service_role;
 insert into leido
 select 'equipo', q, p.seccion, p.dias, (
   select coalesce(jsonb_agg(f order by f::text), '[]') from public.sala_docente(md5('cd-docente')::uuid, q, md5(p.seccion)::uuid, p.dias) f)
-from pedidos p cross join unnest(array['quiz', 'fotos', 'foto_errores', 'activos_quiz', 'intentos']) q;
+from pedidos p cross join unnest(array['turnos', 'pruebas', 'practicas', 'quiz', 'fotos', 'foto_errores', 'activos_quiz', 'intentos']) q;
 insert into leido
 select 'equipo', 'alias', p.seccion, p.dias, (
   select coalesce(jsonb_agg(to_jsonb(f) order by to_jsonb(f)::text), '[]') from public.sala_docente_alias(md5('cd-docente')::uuid,
@@ -113,14 +130,18 @@ begin
   end if;
 end;
 $$;
-select pg_temp.comprobar((select count(*) = 54 and bool_and(jsonb_array_length(filas) > 0) from leido where quien = 'docente'),
-  'la comparación tiene datos en las seis lecturas, las tres secciones y los tres periodos');
+select pg_temp.comprobar((select count(*) = 81 and bool_and(jsonb_array_length(filas) > 0) from leido where quien = 'docente'),
+  'la comparación tiene datos en las nueve lecturas, las tres secciones y los tres periodos');
 select pg_temp.comprobar((select filas = '[{"total": 3, "estado": "corregida"}]' from leido where quien = 'equipo' and que = 'fotos' and seccion = 'cd-a' and dias = 7),
   'las fotos de la sección A: una de Ana y dos de demostración');
 select pg_temp.comprobar((select sum((f ->> 'presentados')::integer) = 4 from leido, jsonb_array_elements(filas) f
   where quien = 'equipo' and que = 'quiz' and seccion = 'cd-a' and dias = 30), 'el periodo cuenta: el quiz de hace 20 días entra en 30');
 select pg_temp.comprobar((select sum((f ->> 'presentados')::integer) = 3 from leido, jsonb_array_elements(filas) f
   where quien = 'equipo' and que = 'quiz' and seccion = 'cd-a' and dias = 7), 'y no entra en 7');
+select pg_temp.comprobar((select count(*) = 27 and bool_and(jsonb_array_length(l.filas) = e.total) from leido l
+  join (values ('cd-a', 7, 3), ('cd-a', 30, 4), ('cd-a', 120, 5), ('cd-b', 7, 3), ('cd-b', 30, 4), ('cd-b', 120, 5), (null, 7, 6), (null, 30, 8), (null, 120, 10)) e(seccion, dias, total)
+    on e.seccion is not distinct from l.seccion and e.dias = l.dias
+  where l.quien = 'equipo' and l.que in ('turnos', 'pruebas', 'practicas')), 'turnos, pruebas y prácticas: cada sección y periodo trae solo lo suyo');
 
 -- ---------- La sección de otra docente sale vacía ----------
 select pg_temp.comprobar((select count(*) = 0 from unnest(array['turnos', 'pruebas', 'practicas', 'quiz', 'fotos', 'foto_errores', 'activos_quiz']) q
@@ -131,12 +152,14 @@ select pg_temp.comprobar((select count(*) = 0 from public.sala_docente_alias(md5
   'ni sin decir la sección');
 
 -- ---------- Quién no puede ----------
-select pg_temp.rechaza(format('select * from public.sala_docente(%L, %L)', d, q), case when q in ('activos_quiz', 'intentos') then 'no docente' else 'Solo docentes' end,
+select pg_temp.rechaza(format('select * from public.sala_docente(%L, %L)', d, q), case when q in ('quiz', 'fotos', 'foto_errores') then 'Solo docentes' else 'no docente' end,
   format('%s a nombre de %s', q, coalesce(d::text, 'nadie')))
-from unnest(array['quiz', 'fotos', 'foto_errores', 'activos_quiz', 'intentos']) q cross join unnest(array[md5('cd-ana')::uuid, md5('cd-equipo')::uuid, null]) d;
+from unnest(array['turnos', 'pruebas', 'practicas', 'quiz', 'fotos', 'foto_errores', 'activos_quiz', 'intentos']) q cross join unnest(array[md5('cd-ana')::uuid, md5('cd-equipo')::uuid, null]) d;
 select pg_temp.rechaza(format('select * from public.sala_docente_alias(%L, array[''cd-ana@alum.up.edu.pe''])', d), 'no docente', 'nombres a nombre de quien no es docente')
 from unnest(array[md5('cd-ana')::uuid, md5('cd-equipo')::uuid, null]) d;
 select pg_temp.rechaza($q$ select * from public.sala_docente(md5('cd-docente')::uuid, 'conversaciones') $q$, 'case not found', 'una lectura que no existe');
+select pg_temp.comprobar((select count(*) = 2 from pg_proc
+  where proconfig @> array['search_path=""'] and pronamespace = 'public'::regnamespace and proname in ('sala_docente', 'sala_docente_alias')), 'las dos funciones fijan search_path vacío');
 
 reset role;
 create function pg_temp.entra(cuenta text) returns void language sql as $$
@@ -202,8 +225,23 @@ begin
 end;
 $$;
 
--- vista_desarrollador.sql corre después, deshace y reaplica 20261224200000 y espera sala_docente como la dejó esa migración.
--- Los rollback van del último al primero, así que este se queda deshecho.
+-- Deshacer en el orden equivocado crea sala_docente de nuevo: no puede quedar abierta.
+\ir ../rollback/20261224210000_cierre_vista_desarrollador.sql
+\ir ../rollback/20261224200000_vista_desarrollador.sql
 \ir ../rollback/20261225120000_centro_docente.sql
+do $$
+begin
+  if has_function_privilege('anon', 'public.sala_docente(uuid, text, uuid, integer)', 'execute')
+    or has_function_privilege('authenticated', 'public.sala_docente(uuid, text, uuid, integer)', 'execute')
+    or not has_function_privilege('service_role', 'public.sala_docente(uuid, text, uuid, integer)', 'execute') then
+    raise exception 'Fallo: el rollback fuera de orden dejó sala_docente abierta';
+  end if;
+end;
+$$;
+
+-- vista_desarrollador.sql corre después y espera la base como la dejaron estas dos, sin la de esta prueba.
+drop function public.sala_docente(uuid, text, uuid, integer);
+\ir ../migrations/20261224200000_vista_desarrollador.sql
+\ir ../migrations/20261224210000_cierre_vista_desarrollador.sql
 
 select 'Centro docente: OK' as resultado;

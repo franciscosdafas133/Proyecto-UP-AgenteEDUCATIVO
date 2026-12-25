@@ -295,8 +295,8 @@ async function VistaResumen({ contexto, dias }: { contexto: Contexto; dias: numb
     <>
       <Avisos avisos={avisos} />
       <Resumen datos={datos} practica={practica} directorio={directorio} enlace={ir} enlaceAlumno={enlaceFicha(contexto)} />
-      {/* Cerrarlo mirando la sala no debe cerrárselo a una docente que use este navegador. */}
-      <AvisoSemanal clave={`${contexto.docente ? `${contexto.persistentes.seccion}:` : ""}${claveSemana(ahora)}`} saludo={saludo(ahora)} puntos={puntos} />
+      {/* Le habla a la docente: al equipo no le sale. */}
+      {!contexto.docente && <AvisoSemanal clave={claveSemana(ahora)} saludo={saludo(ahora)} puntos={puntos} />}
     </>
   );
 }

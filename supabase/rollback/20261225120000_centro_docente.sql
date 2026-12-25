@@ -18,5 +18,9 @@ begin
 end;
 $$;
 
+-- Si se deshace fuera de orden, la función se crea de nuevo y nacería abierta a todos.
+revoke all on function public.sala_docente(uuid, text, uuid, integer) from public, anon, authenticated, service_role;
+grant execute on function public.sala_docente(uuid, text, uuid, integer) to service_role;
+
 notify pgrst, 'reload schema';
 commit;

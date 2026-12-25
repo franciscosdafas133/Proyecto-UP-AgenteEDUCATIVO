@@ -1,4 +1,4 @@
-import { createElement as h, isValidElement, type ReactNode } from "react";
+import { createElement as h, Fragment, isValidElement, type ReactNode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ComoPidenAyuda, TablaAlumnos } from "@/components/docente/Panel";
@@ -6,13 +6,15 @@ import { PanelPractica } from "@/components/docente/PanelPractica";
 import { Resumen } from "@/components/docente/Resumen";
 import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import { armarPractica, type FilaEvento } from "@/lib/practica-panel";
+import { claveSemana } from "@/lib/resumen-docente";
 
 const ANA = "ana.ejemplo@alum.up.edu.pe";
 const LUIS = "luis.ejemplo@alum.up.edu.pe";
 const ALUMNOS = [ANA, LUIS];
 const DOCENTE = "docente-uno", OTRA = "docente-dos", EQUIPO = "persona-del-equipo";
-type Seccion = { id: string; nombre: string; docente_id: string; cursos: { nombre: string } };
-const seccion = (id: string, nombre: string, docente_id: string): Seccion => ({ id, nombre, docente_id, cursos: { nombre: "Curso inventado" } });
+type Seccion = { id: string; nombre: string; docente_id: string; cursos: { nombre: string; fin_semestre: string } };
+const seccion = (id: string, nombre: string, docente_id: string, fin_semestre = "2027-02-28"): Seccion =>
+  ({ id, nombre, docente_id, cursos: { nombre: "Curso inventado", fin_semestre } });
 
 let secciones: Seccion[];
 let sesion: { id: string; rol: string; equipo: boolean };
@@ -21,10 +23,15 @@ let conSesion: string[];
 let conClave: { nombre: string; docente?: string; seccion?: string }[];
 
 vi.mock("next/navigation", () => ({ redirect: (ruta: string) => { throw new Error(`redirect ${ruta}`); } }));
+// Un componente de cliente recibe sus datos en la página aunque no los pinte: se vuelcan todos.
 const datos = vi.hoisted(() => (props: unknown) => JSON.stringify(props));
-vi.mock("@/components/docente/AvisoSemanal", () => ({ AvisoSemanal: ({ puntos }: { puntos: unknown }) => datos({ puntos }) }));
+vi.mock("@/components/docente/AvisoSemanal", () => ({ AvisoSemanal: (props: unknown) => `⟦Aviso semanal ${datos(props)}⟧` }));
 vi.mock("@/components/docente/ErrorParaClase", () => ({ ErrorParaClase: datos }));
-vi.mock("@/components/docente/InterruptorPrueba", () => ({ InterruptorPrueba: () => "[Datos de prueba]" }));
+vi.mock("@/components/docente/InterruptorPrueba", () => ({ InterruptorPrueba: (props: unknown) => `⟦Datos de prueba ${datos(props)}⟧` }));
+vi.mock("@/components/docente/SelectorSeccion", async (original) => {
+  const { SelectorSeccion } = await original<typeof import("@/components/docente/SelectorSeccion")>();
+  return { SelectorSeccion: (props: Parameters<typeof SelectorSeccion>[0]) => h(Fragment, null, datos(props), h(SelectorSeccion, props)) };
+});
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: sesion.id } } }) },
@@ -114,10 +121,10 @@ async function pintar(pagina: "equipo" | "docente", parametros: Parametros) {
   const { prelude } = await prerenderToNodeStream(h(Dibujo), { onError: (error) => { throw error; } });
   let html = "";
   for await (const parte of prelude) html += parte;
-  return html.replaceAll("&amp;", "&");
+  return html.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 }
 const texto = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
-const cuerpo = (html: string) => html.slice(html.indexOf("<main")).replace("[Datos de prueba]", "");
+const cuerpo = (html: string) => html.slice(html.indexOf("<main")).replace(/⟦.*?⟧/g, "");
 
 const PESTANAS: Parametros[] = [{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: "000111111" }];
 const VISTAS = PESTANAS
@@ -131,15 +138,19 @@ describe("la sala docente vista por el equipo", () => {
     const docente = await pintar("docente", parametros);
     expect(texto(cuerpo(docente))).toMatch(/\d/);
     expect(texto(cuerpo(equipo)).replaceAll("/desarrollador/docente", "/docente")).toBe(texto(cuerpo(docente)));
-    // La docente conserva su interruptor; la ficha del alumno nunca lo tuvo.
-    expect(docente.includes("[Datos de prueba]")).toBe(!parametros.alumno);
+    // La docente conserva su salida, su lista, su interruptor y su aviso; la ficha del alumno nunca tuvo los dos últimos.
+    expect(docente).toContain('action="/auth/salir"');
+    expect(texto(docente)).toContain("|Salir|");
+    expect(docente).toContain('"todas":"Todas mis secciones"');
+    expect(docente.includes('⟦Datos de prueba {"activo":')).toBe(!parametros.alumno);
+    expect(docente.includes(`⟦Aviso semanal {"clave":"${claveSemana(new Date())}","saludo":"`)).toBe(!parametros.alumno && !parametros.vista);
   });
 
   it.each(VISTAS)("%j es solo para mirar, sus enlaces se quedan aquí y no lleva correos ni a la docente", async (parametros) => {
     const html = await pintar("equipo", parametros);
     expect(html).toContain("Así lo ve la docente de esta sección.");
     expect(html).toContain("Los nombres son los que EDÜKA le muestra a ella");
-    expect(html).not.toMatch(/Datos de prueba|auth\/salir|@|docente-uno|docente-dos/);
+    expect(html).not.toMatch(/Datos de prueba|Aviso semanal|auth\/salir|@|docente-uno|docente-dos/);
     const enlaces = [...html.matchAll(/(?:href|action)="([^"#]*)/g)].map(([, ruta]) => ruta);
     expect(enlaces.length).toBeGreaterThan(4);
     for (const ruta of enlaces) expect(ruta).toMatch(/^\/desarrollador\/docente(\?|$)/);
@@ -181,6 +192,14 @@ describe("la sala docente vista por el equipo", () => {
     const html = await pintar("equipo", {});
     const opciones = [...html.matchAll(/<option[^>]*>([^<]*)/g)].map(([, nombre]) => nombre);
     expect(opciones).toEqual(["Elige una sección", "A · Curso inventado · docente 2", "A · Curso inventado · docente 1", "B"]);
+  });
+
+  it("si el curso y la docente también son los mismos, dice cuándo termina cada uno", async () => {
+    secciones = [seccion("s1", "A", DOCENTE), seccion("s2", "A", DOCENTE, "2027-07-15"), seccion("s3", "A", OTRA)];
+    const html = await pintar("equipo", {});
+    const opciones = [...html.matchAll(/<option[^>]*>([^<]*)/g)].map(([, nombre]) => nombre);
+    expect(opciones).toEqual(["Elige una sección", "A · Curso inventado · docente 2 · termina el 28/02/2027",
+      "A · Curso inventado · docente 2 · termina el 15/07/2027", "A · Curso inventado · docente 1"]);
   });
 });
 
