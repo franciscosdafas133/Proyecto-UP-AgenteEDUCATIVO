@@ -149,15 +149,20 @@ class EjerciciosTest(unittest.TestCase):
             return '{"soluciones":[{"0":"y"}]}'
         self.assertFalse(e.verificado(item, [], generar))
 
-    def test_temarios_cubren_las_ocho_secciones_con_temas_validos(self):
-        for secciones in e.TEMARIOS.values():
-            self.assertEqual(set(secciones), {s[0] for s in e.SECCIONES})
-            for formato, temas in secciones.items():
-                self.assertTrue(all(formato in e.FORMATOS[tema] for tema in temas))
+    def test_opciones_tema_reconoce_varios_temas(self):
         self.assertEqual(e.opciones_tema("Quiz de punto y coma, voz pasiva y acentuación"),
                          ["punto-y-coma", "voz-pasiva", "acentuacion"])
-        self.assertEqual(e.opciones_tema("Para mi práctica calificada número 2"), e.PRACTICAS_CALIFICADAS["2"])
-        self.assertEqual(e.opciones_tema("PC1"), e.PRACTICAS_CALIFICADAS["1"])
+
+    def test_un_simulacro_empezado_antes_se_corrige_igual(self):
+        # Así quedó guardado con las secciones anteriores: análisis sintáctico y 3 puntos en una sola pregunta.
+        sintaxis = e.preparar({"formato": "sintaxis", "enunciado": "Analiza.", "texto": "Ana lee",
+                               "soluciones": [{"limite": "1 S/P", "0": "N", "1": "N"}]}, "sujeto")
+        coma = e.preparar({"formato": "puntuacion", "enunciado": "Puntúa.", "texto": "Si llueve mañana iremos",
+                           "soluciones": [{"3": ","}]}, "coma")
+        secciones = [{"titulo": "Análisis de sujeto y predicado", "puntos": 3, "items": [sintaxis]},
+                     {"titulo": "Puntuación", "puntos": 3, "items": [coma]}]
+        resultados = quiz.corregir(secciones, {i["id"]: i["soluciones"][0] for i in (sintaxis, coma)}, None, None)
+        self.assertEqual([r["puntos"] for r in resultados], [3, 3])
 
     def test_selecciona_siete_items_sin_repetir_el_intento_anterior(self):
         banco = [e.preparar({
