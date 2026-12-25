@@ -238,7 +238,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
           )}
         </div>
 
-        {!fin && vista.fase !== "cierre" && (() => {
+        {!fin && vista.fase !== "cierre" && vista.acciones.includes("responder") && (() => {
           const actual = vista.nivel ?? 0;
           return (
             <div className="practica-ayuda" role="region" aria-label="Ayuda">
@@ -324,7 +324,13 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             <>
               <button type="button" className="practica-btn principal" disabled={ocupado}
                 aria-busy={cargando === "siguiente"} onClick={() => void enviar("siguiente")}>
-                {cargando === "siguiente" ? "…" : "Siguiente ejercicio"}
+                {cargando === "siguiente"
+                  ? "…"
+                  : vista.fase === "cierre"
+                    ? "Terminar práctica"
+                    : vista.caso >= vista.total
+                      ? "Ir al cierre"
+                      : "Siguiente ejercicio"}
               </button>
               {vista.acciones.includes("parecido") && (
                 <button type="button" className="practica-btn" disabled={ocupado} aria-busy={cargando === "parecido"}

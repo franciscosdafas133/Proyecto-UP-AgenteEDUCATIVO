@@ -7,6 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FormularioDemo from "@/app/login/demo/formulario";
 import FormularioIngreso from "@/app/login/formulario";
+import { hoy } from "@/lib/calendario";
 import { inicioDe } from "@/lib/inicio";
 import Chat from "./Chat";
 import Composer from "./Composer";
@@ -448,13 +449,15 @@ describe("Inicio de la semana", () => {
     expect(contenedor.textContent).toContain("Otra charla de hoy");
   });
 
-  it("si /api/historial se queda colgado, vence el plazo y la guía se abre", async () => {
+  it("si /api/historial tarda más de 5 s, libera la pantalla sin abortarlo y muestra lo que llega tarde", async () => {
     vi.useFakeTimers();
+    const ahora = Date.now();
     let senal: AbortSignal | undefined;
+    let resolverHistorial!: (res: Response) => void;
     vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
       if (String(url) === "/api/historial") {
         senal = init?.signal ?? undefined;
-        return new Promise<Response>(() => {});
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
       }
       return Promise.resolve(Response.json({ intentos: [] }));
     }));
@@ -462,9 +465,47 @@ describe("Inicio de la semana", () => {
     expect(guia().open).toBe(false);
     expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
     await act(async () => { vi.advanceTimersByTime(5000); });
-    expect(senal?.aborted).toBe(true);
+    expect(senal?.aborted).toBe(false);
     expect(guia().open).toBe(true);
     expect(localStorage.getItem("eduka-guia-vista:prueba")).toBe("1");
+
+    // Llega tarde sin que el alumno haya interactuado: aparece la lista y se abre su charla de hoy.
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [{
+        id: "tardia-hoy", title: "Charla que llegó tarde", updatedAt: ahora,
+        sesionId: "11111111-1111-4111-8111-111111111111",
+        messages: [{ id: "u1", role: "user", content: "Mensaje tardío de hoy", createdAt: ahora }],
+      }],
+    })));
+    expect(contenedor.textContent).toContain("Charla que llegó tarde");
+    expect(contenedor.textContent).toContain("Mensaje tardío de hoy");
+
+    // Si tras los 5 s el alumno ya empezó a escribir, la lista aparece igual pero no le cambia la charla.
+    await act(async () => raiz.unmount());
+    localStorage.clear();
+    raiz = createRoot(contenedor);
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url) === "/api/historial") {
+        senal = init?.signal ?? undefined;
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    await abrir("2027-01-11");
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect(senal?.aborted).toBe(false);
+    await escribir("Ya empecé a escribir");
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [{
+        id: "tardia-hoy-2", title: "Otra charla tardía", updatedAt: ahora,
+        sesionId: "22222222-2222-4222-8222-222222222222",
+        messages: [{ id: "u2", role: "user", content: "No debe reemplazar el borrador", createdAt: ahora }],
+      }],
+    })));
+    expect(contenedor.textContent).toContain("Otra charla tardía");
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Ya empecé a escribir");
+    expect(contenedor.textContent).not.toContain("No debe reemplazar el borrador");
   });
 
   it.each([
@@ -574,14 +615,16 @@ describe("Inicio de la semana", () => {
     // Al liberar el bloqueo y volver con el inicio limpio, sí refresca (el día no quedó dado por actualizado).
     if (bloqueo === "texto") {
       await escribir("");
+      await volverAPestana();
     } else if (bloqueo === "adjunto") {
       await clic("Quitar adjunto");
+      await volverAPestana();
     } else if (bloqueo === "respuesta en curso") {
       await act(async () => {
         emitir('{"tipo":"trozo","texto":"Respuesta completa"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n');
         cerrarStream();
       });
-      // En una conversación de hoy tampoco refresca hasta volver al inicio.
+      // En una conversación reciente tampoco refresca hasta volver al inicio.
       await volverAPestana();
       expect(refresh).not.toHaveBeenCalled();
       await clic("Nueva conversación");
@@ -589,9 +632,9 @@ describe("Inicio de la semana", () => {
       await clic("Volver al chat");
     } else if (bloqueo === "sin red") {
       online = true;
+      await volverAPestana();
     }
 
-    await volverAPestana();
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
@@ -661,6 +704,88 @@ describe("Inicio de la semana", () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
+  it("pasar la medianoche no saca de una charla activa hasta cumplir 4 horas sin actividad", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // Último mensaje a las 23:58 del 22/1 en Lima (con adjunto enviado en la charla).
+    const antesMedianoche = Date.parse("2027-01-23T04:58:00Z");
+    vi.setSystemTime(new Date(antesMedianoche));
+    refresh.mockClear();
+    localStorage.setItem("chat-ia:conversations:prueba:noche", JSON.stringify({
+      id: "noche",
+      title: "Duda nocturna",
+      updatedAt: antesMedianoche,
+      messages: [{
+        id: "m1",
+        role: "user",
+        content: "Revisa mi párrafo adjunto",
+        createdAt: antesMedianoche,
+        adjunto: { nombre: "borrador.pdf", tipo: "pdf", tamano: 2048 },
+      }],
+    }));
+
+    await abrir("2027-01-22");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("borrador.pdf");
+
+    // Vuelve a las 00:02 del 23/1 (4 minutos después, sin borrador pendiente): sigue en su charla con el adjunto.
+    vi.setSystemTime(new Date("2027-01-23T05:02:00Z"));
+    await volverAPestana();
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Revisa mi párrafo adjunto");
+    expect(contenedor.textContent).toContain("borrador.pdf");
+    expect(refresh).not.toHaveBeenCalled();
+
+    // A las 04:00 del 23/1 (4 horas y 2 minutos después): ahora sí vuelve al inicio y refresca.
+    vi.setSystemTime(new Date("2027-01-23T09:00:00Z"));
+    await volverAPestana();
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["práctica", "quiz", "nueva conversación"] as const)(
+    "al volver al inicio al día siguiente desde %s refresca sin necesitar otro visibilitychange",
+    async (origen) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      // Domingo 17/1 en Lima (último día de la semana 2).
+      vi.setSystemTime(new Date("2027-01-17T15:00:00Z"));
+      refresh.mockReset();
+      refresh.mockImplementation(() => {
+        raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe(hoy()) }));
+      });
+
+      try {
+        if (origen === "nueva conversación") {
+          const domingo = Date.parse("2027-01-17T14:30:00Z");
+          localStorage.setItem("chat-ia:conversations:prueba:domingo", JSON.stringify({
+            id: "domingo", title: "Charla del domingo", updatedAt: domingo,
+            messages: [{ id: "m1", role: "user", content: "Consulta del domingo", createdAt: domingo }],
+          }));
+        }
+
+        await abrir("2027-01-17");
+        if (origen === "práctica") {
+          expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+          await clic("Practicar");
+        } else if (origen === "quiz") {
+          expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+          await clic("Quiz");
+        } else {
+          expect(contenedor.textContent).toContain("Consulta del domingo");
+        }
+
+        // Lunes 18/1 en Lima (semana 3): cierra sin disparar otro visibilitychange después.
+        vi.setSystemTime(new Date("2027-01-18T15:00:00Z"));
+        if (origen === "nueva conversación") await clic("Nueva conversación");
+        else await clic("Volver al chat");
+
+        expect(refresh).toHaveBeenCalledTimes(1);
+        expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+      } finally {
+        refresh.mockReset();
+      }
+    },
+  );
+
   it("actualiza el inicio al llegar datos nuevos sin borrar el borrador", async () => {
     await abrir("2027-01-11");
     expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
@@ -728,7 +853,9 @@ describe("Tecla Enter al escribir", () => {
     expect(caja.placeholder).toBe("Tu pregunta (opcional)");
 
     const practicaCss = readFileSync(resolve(__dirname, "practica.css"), "utf8");
-    expect(practicaCss).toMatch(/\.practica-tarjeta textarea\s*\{[^}]*min-height:\s*6rem;/);
+    expect(practicaCss).toMatch(/\.practica-tarjeta textarea\s*\{[^}]*min-height:\s*5\.5rem;/);
+    expect(practicaCss).not.toMatch(/^\.practica-tarjeta\s*>\s*textarea\s*\{/m);
+    expect(practicaCss).toMatch(/@media\s*\(max-width:\s*640px\),\s*\(pointer:\s*coarse\)\s*\{[\s\S]*?\.practica-tarjeta\s*>\s*textarea\s*\{[^}]*min-height:\s*6rem;[^}]*field-sizing:\s*content;/);
   });
 });
 

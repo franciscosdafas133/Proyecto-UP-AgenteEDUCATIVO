@@ -30,6 +30,7 @@ import "./pluma.css";
 const SIN_MENSAJES: Message[] = [];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PLAZO_HISTORIAL_MS = 5000;
+const INACTIVIDAD_DIA_MS = 4 * 60 * 60 * 1000;
 
 function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
@@ -129,37 +130,53 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const activeRef = useRef<Conversation | null>(null);
   activeRef.current = active;
 
-  /* Al volver a la pestaña otro día en Lima, muestra el inicio y refresca solo si no hay nada abierto ni sin enviar:
-     si router.refresh() falla, Next recarga la página entera y borraría borradores o vistas abiertas. */
-  useEffect(() => {
-    const alVolver = () => {
-      if (document.visibilityState !== "visible") return;
-      const actual = hoy();
-      if (actual <= fechaInicioRef.current) return;
-      if (vistaRef.current || borradorPendienteRef.current || ocupadoRef.current) return;
-      const activa = activeRef.current;
-      let enInicio = !activa || activa.messages.length === 0;
-      if (!enInicio && activa && Number.isFinite(activa.updatedAt) && hoy(new Date(activa.updatedAt)) < actual) {
-        for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
-        timersValoracionRef.current.clear();
-        setEstadosValoracion((prev) => {
-          const enVuelo = Object.entries(prev).filter(([, estado]) => estado.tipo === "guardando");
-          return enVuelo.length ? Object.fromEntries(enVuelo) : {};
-        });
-        setActiveId(null);
-        setError(null);
-        stickToBottom.current = true;
-        enInicio = true;
-      }
-      if (enInicio && navigator.onLine !== false) routerRef.current.refresh();
-    };
-    document.addEventListener("visibilitychange", alVolver);
-    window.addEventListener("pageshow", alVolver);
-    return () => {
-      document.removeEventListener("visibilitychange", alVolver);
-      window.removeEventListener("pageshow", alVolver);
-    };
+  /* Al volver a la pestaña otro día en Lima (o al reaparecer el inicio), muestra el inicio y refresca solo si no hay
+     nada abierto ni sin enviar: si router.refresh() falla, Next recarga la página entera y borraría borradores. */
+  const comprobarDia = useCallback(() => {
+    if (document.visibilityState !== "visible") return;
+    const actual = hoy();
+    if (actual <= fechaInicioRef.current) return;
+    if (vistaRef.current || borradorPendienteRef.current || ocupadoRef.current) return;
+    const activa = activeRef.current;
+    let enInicio = !activa || activa.messages.length === 0;
+    if (
+      !enInicio
+      && activa
+      && Number.isFinite(activa.updatedAt)
+      && hoy(new Date(activa.updatedAt)) < actual
+      && Date.now() - activa.updatedAt >= INACTIVIDAD_DIA_MS
+    ) {
+      for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
+      timersValoracionRef.current.clear();
+      setEstadosValoracion((prev) => {
+        const enVuelo = Object.entries(prev).filter(([, estado]) => estado.tipo === "guardando");
+        return enVuelo.length ? Object.fromEntries(enVuelo) : {};
+      });
+      estabaEnInicioRef.current = true;
+      setActiveId(null);
+      setError(null);
+      stickToBottom.current = true;
+      enInicio = true;
+    }
+    if (enInicio && navigator.onLine !== false) routerRef.current.refresh();
   }, []);
+
+  useEffect(() => {
+    document.addEventListener("visibilitychange", comprobarDia);
+    window.addEventListener("pageshow", comprobarDia);
+    return () => {
+      document.removeEventListener("visibilitychange", comprobarDia);
+      window.removeEventListener("pageshow", comprobarDia);
+    };
+  }, [comprobarDia]);
+
+  const enInicio = !vista && messages.length === 0;
+  const estabaEnInicioRef = useRef(enInicio);
+  useEffect(() => {
+    const volvio = enInicio && !estabaEnInicioRef.current;
+    estabaEnInicioRef.current = enInicio;
+    if (volvio) comprobarDia();
+  }, [enInicio, comprobarDia]);
 
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
@@ -190,7 +207,6 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     let vigente = true;
     const control = new AbortController();
     const plazo = setTimeout(() => {
-      control.abort();
       if (vigente) setHistorialListo(true);
     }, PLAZO_HISTORIAL_MS);
     void (async () => {
