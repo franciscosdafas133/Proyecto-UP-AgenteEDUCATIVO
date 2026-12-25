@@ -25,8 +25,8 @@ const conAnio = new Intl.DateTimeFormat("es-PE", { ...EN_LIMA, day: "numeric", m
 export function cuando(valor: string, ahora = new Date()): string {
   const fecha = new Date(valor);
   const [dia, actual] = [hoy(fecha), hoy(ahora)];
-  if (dia === actual) return `Hoy, ${soloHora.format(fecha)}`;
-  return (dia.slice(0, 4) === actual.slice(0, 4) ? sinAnio : conAnio).format(fecha);
+  const texto = dia === actual ? `Hoy, ${soloHora.format(fecha)}` : (dia.slice(0, 4) === actual.slice(0, 4) ? sinAnio : conAnio).format(fecha);
+  return texto.replace(/\s(?=[ap]\.)/, "\u00a0"); // La hora no se separa de «p. m.».
 }
 // Con espacio duro: el número no se separa de su palabra al cambiar de línea.
 export const cuantos = (n: number, uno: string, varios: string) => `${n}\u00a0${n === 1 ? uno : varios}`;
@@ -273,7 +273,7 @@ export function Encuesta({ fila, nombres, ensayos }: { fila: FilaEncuesta; nombr
             ))}
           </ol>
           <h3 className="mt-8 font-bold">Respuestas de cada {ensayos ? "ensayo" : "alumno"}</h3>
-          <ul className="mt-2 divide-y divide-[#eef3fc]">
+          <ul className="divide-y divide-[#eef3fc]">
             {respuestas.map(({ alumno, encuesta }) => (
               <li key={alumno}>
                 <Desplegable titulo={nombreAlumno({ alumno, ensayo: ensayos }, nombres)}><Encuestado preguntas={fila.preguntas} encuesta={encuesta} /></Desplegable>
@@ -373,7 +373,7 @@ const estado = (terminado: boolean, actualizado: string) => `${terminado ? "term
 export function PracticasAlumno({ filas }: { filas: DetalleAlumno["practicas"] }) {
   if (filas.length === 0) return <Aviso texto="No ha practicado." />;
   return (
-    <ul className="divide-y divide-[#eef3fc]">
+    <ul className="-my-2 divide-y divide-[#eef3fc]">
       {filas.map((fila) => (
         <li key={fila.id}>
           <Desplegable titulo={nombreTema(fila.tema)} dato={estado(fila.terminado, fila.actualizado)}>
@@ -399,7 +399,7 @@ export function PracticasAlumno({ filas }: { filas: DetalleAlumno["practicas"] }
 export function QuizzesAlumno({ filas }: { filas: DetalleAlumno["quizzes"] }) {
   if (filas.length === 0) return <Aviso texto="No ha hecho quizzes." />;
   return (
-    <ul className="divide-y divide-[#eef3fc]">
+    <ul className="-my-2 divide-y divide-[#eef3fc]">
       {filas.map((fila) => (
         <li key={fila.id}>
           <Desplegable titulo={fila.titulo} dato={estado(fila.terminado, fila.actualizado)}>
