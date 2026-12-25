@@ -301,18 +301,26 @@ def _conservar_tan_asi_es(fragmento: str, correccion: str, texto: str) -> str:
             antes, despues = texto[m.start():inicio], texto[fin:m.end()]   # el fragmento puede traer solo una parte
             signos = r"(?:\s*(?:[^\w\s]|\by\b))*\s*" if m[0].startswith(",") else ""
             nueva = re.sub(signos + OTRA_FORMA, lambda _: m[0], antes + correccion + despues, flags=re.I)
-            return nueva.removeprefix(antes).removesuffix(despues)
+            nueva = nueva.removeprefix(antes).removesuffix(despues)
+            escritas, propuestas, quedan = ([p.casefold() for p in acentuacion.palabras(t)] for t in (fragmento, correccion, nueva))
+            # Sin otras palabras en el fragmento, cambiarlas («a tal punto que», «tanto es así, que») no corrige nada.
+            if (set(escritas) <= {"tan", "así", "es", "que"} and propuestas != escritas
+                    and (quedan != escritas or re.search(r"\bes\s*[^\w\s]", nueva))):
+                return fragmento
+            return nueva
     return correccion
 
 
-def _mueve_la_tonica(fragmento: str, correccion: str, lex) -> bool:
-    """Quitar la tilde cambia la sílaba fuerte: la palabra está mal formada, no mal tildada. Nunca si el manual la usa así."""
-    pares = [(o, c) for o, c in zip(acentuacion.palabras(fragmento), acentuacion.palabras(correccion)) if o != c]
-    if len(pares) != 1:
-        return False
-    original, corregida = pares[0]
-    return (lex[original.casefold()] < acentuacion.MINIMO_LEXICO and corregida == acentuacion.sin_tildes(corregida)
-            and acentuacion.tonica_de(original) != acentuacion.tonica_de(corregida))
+# Las que se pronuncian mal al escribirlas así: «carácteres» (manual, pág. 21) y los verbos en -guar («averigúo»).
+# Lista cerrada: en otra palabra, quitar la tilde puede estropear una bien escrita («líderes», «régimen»).
+MAL_FORMADA = re.compile(r"c[aá]r[aá]cteres|\w*gú[ao][sn]?")
+
+
+def _mueve_la_tonica(fragmento: str, correccion: str) -> bool:
+    """Quitar la tilde cambia la sílaba fuerte: la palabra está mal formada, no mal tildada."""
+    pares = [(o.casefold(), c.casefold()) for o, c in zip(acentuacion.palabras(fragmento), acentuacion.palabras(correccion)) if o != c]
+    return (len(pares) == 1 and MAL_FORMADA.fullmatch(pares[0][0]) is not None
+            and pares[0][1] == acentuacion.sin_tildes(pares[0][0]))
 
 
 def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: bool = False, temas=None,
@@ -336,7 +344,7 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
         if not fragmento or not correccion or (tipo == "otro" and not por_tema):
             continue
         correccion = _conservar_tan_asi_es(fragmento, correccion, texto)
-        mal_formada = tipo == "otro" and crudo["tema"] != "acentuacion" and _mueve_la_tonica(fragmento, correccion, lex)
+        mal_formada = tipo == "otro" and crudo["tema"] != "acentuacion" and _mueve_la_tonica(fragmento, correccion)
         if (tipo != "tilde" and correccion != fragmento and not mal_formada
                 and acentuacion.solo_difiere_en_tildes(fragmento, correccion)):
             tipo = "tilde"  # solo cambia una tilde: pasa por la regla como las demás

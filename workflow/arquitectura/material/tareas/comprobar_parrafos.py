@@ -639,6 +639,11 @@ class SinInventar(Base):
                 ("largo, tan así es", "largo y tan así es"), ("Tan así es que", "Tanto es así que")]:
             self.assertEqual(quedan(bien, (fragmento, correccion)), [], (fragmento, correccion))
         self.assertEqual(quedan(bien, ("largo, tan así es", "largo; tan así es"), tipo="puntuacion"), [])
+        # Sin otras palabras en el fragmento, ninguna forma distinta corrige nada.
+        for correccion in ["a tal punto que", "tanto que", "así es", "tanto es así, que"]:
+            self.assertEqual(quedan(bien, ("tan así es que", correccion)), [], correccion)
+        self.assertEqual(quedan("Fue largo tan así es que nadie terminó.", ("tan así es que", ", tanto es así que")),
+                         [("tan así es que", ", tan así es que")])
         # Lo que sí está mal se sigue señalando.
         self.assertEqual(quedan("Fue largo, tan es así que nadie terminó.", ("tan es así", "tanto es así")), [("tan es así", "tanto es así")])
         self.assertEqual(quedan("Fue largo, tanto así es que nadie terminó.", ("tanto así es", "tan así es")), [("tanto así es", "tan así es")])
@@ -668,7 +673,10 @@ class SinInventar(Base):
         self.assertEqual(quedan("El exámen fue largo.", "exámen", "examen"), [("acentuacion", "tilde", "examen")])
         self.assertEqual(quedan("La tecnologia ayuda.", "tecnologia", "tecnología"), [("acentuacion", "tilde", "tecnología")])
         # Quitarle la tilde a una palabra bien escrita no pasa.
-        self.assertEqual(quedan("El número es par.", "número", "numero"), [])
+        for palabra in ["número", "líderes", "régimen", "período", "estábamos", "adecúa"]:
+            self.assertEqual(quedan(f"Dice {palabra} aquí.", palabra, acentuacion.sin_tildes(palabra)), [], palabra)
+        self.assertEqual(quedan("Son carácteres raros.", "carácteres", "caracteres", "sustantivo"), [("sustantivo", "otro", "caracteres")])
+        self.assertEqual(quedan("Ellos averigúan todo.", "averigúan", "averiguan"), [("verbo", "otro", "averiguan")])
         self.assertEqual(quedan("Aún no llega.", "Aún", "Aun"), [])
         self.assertEqual(quedan("El lívido color.", "lívido", "livido", tipo="tilde"), [])
 
