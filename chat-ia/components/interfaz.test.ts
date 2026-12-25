@@ -962,6 +962,20 @@ describe("Inicio de la semana", () => {
     }
   });
 
+  it("el pedido de /?pedir=… ya enviado no reaparece escrito al volver del quiz", async () => {
+    window.history.replaceState(null, "", "/?pedir=Practica%20tildes");
+    try {
+      await abrir("2027-01-17");
+      await clic("Enviar");
+      await clic("Quiz");
+      await clic("Volver al chat");
+      expect(contenedor.textContent).toContain("Practica tildes");
+      expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("«Nueva conversación» tras la medianoche con una respuesta en curso refresca el inicio al detenerse", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2027-01-17T15:00:00Z"));

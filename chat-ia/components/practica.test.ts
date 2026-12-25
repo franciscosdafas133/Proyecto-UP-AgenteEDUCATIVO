@@ -300,6 +300,15 @@ it("con el ejercicio resuelto oculta la escalera de pistas y cambia el texto del
   expect(contenedor.querySelector(".practica-escalera-bloque")).toBeNull();
   expect(contenedor.textContent).toContain("Las novelas concuerdan con el verbo.");
   expect(contenedor.textContent).toContain("La respuesta, p. 40");
+
+  // Resuelto tras una ayuda de otro tipo: esa ya no hace falta y se va con la escalera.
+  for (const ayuda of [{ nivel: 2, tipo: "pista", texto: "Fíjate en el verbo." }, { nivel: 3, tipo: "hueco", texto: "El verbo es ____." }] as const) {
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await abrir(vista({ caso: 2, total: 3, nivel: ayuda.nivel, ayuda, acciones: ["siguiente"], mensajes: [{ tipo: "ok", texto: "Correcto." }] }), false);
+    expect(contenedor.querySelector(".practica-ayuda")).toBeNull();
+    expect(contenedor.textContent).not.toContain(ayuda.texto);
+  }
 });
 
 it("cuida el foco del título, el corte por líneas de la respuesta evaluada y el contraste de las etiquetas", () => {

@@ -184,7 +184,6 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
     usuarioInteractuoRef.current = false;
-    sesionesEnviadasRef.current.clear();
     setHistorialListo(false);
     let lista: Conversation[] = [];
     try {
@@ -348,7 +347,6 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       }
       const nuevaSesion = res.headers.get("x-sesion-id");
       const turnoId = res.headers.get("x-turno-id");
-      if (nuevaSesion) sesionesEnviadasRef.current.add(nuevaSesion);
       if (nuevaSesion || turnoId) {
         updateConv(convId, (c) => ({
           ...c,
@@ -465,6 +463,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     const nueva = nuevaPorPedido.current;
     nuevaPorPedido.current = false;
     if (!archivo) {
+      setBorrador(null); // Ya se envió: no vuelve a salir escrito al regresar del quiz.
       send(text, nueva);
       return true;
     }
@@ -536,6 +535,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       history = [...actual.messages, userMsg];
     }
 
+    setBorrador(null);
     void streamReply(convId!, history, sesionParaEnviar, false, payload);
     return true;
   };
