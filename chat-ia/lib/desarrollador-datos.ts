@@ -1,6 +1,7 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { cache } from "react";
-import type { TurnoEquipo } from "./desarrollador";
+import type { DetalleAlumno, FilaAlumno, Inicio, Nombres, TurnoEquipo } from "./desarrollador";
 import { POR_PAGINA } from "./desarrollador";
 import { paginar } from "./leer-sala";
 import { createClient } from "./supabase/server";
@@ -15,18 +16,67 @@ export const esEquipo = cache(async (): Promise<boolean> => {
   return !error && data === true;
 });
 
+export const COOKIE_OCULTAR = "eduka_ocultar_nombres";
+export const nombresOcultos = cache(async () => (await cookies()).get(COOKIE_OCULTAR)?.value === "1");
+
+// Ocultos, el nombre y el correo se quitan aquí: ninguna pantalla los recibe.
+const tapar = <T extends { nombre: string | null; correo: string | null }>(fila: T, ocultos: boolean): T =>
+  ocultos ? { ...fila, nombre: null, correo: null } : fila;
+
+/** Todas las cuentas, la de actividad más reciente primero. */
+export const leerAlumnos = cache(async (): Promise<FilaAlumno[] | null> => {
+  const supabase = await createClient();
+  const [filas, ocultos] = await Promise.all([leer("alumnos", supabase.rpc("centro_alumnos")), nombresOcultos()]);
+  return filas && filas.map((fila) => tapar(fila, ocultos));
+});
+
+/** Para poner nombre a cada número. Si falla la lectura, quedan los números. */
+export async function leerNombres(): Promise<Nombres> {
+  if (await nombresOcultos()) return new Map();
+  return new Map((await leerAlumnos() ?? []).flatMap(({ alumno, nombre, correo }) => {
+    const visible = nombre ?? correo;
+    return alumno !== null && visible ? [[alumno, visible] as const] : [];
+  }));
+}
+
+/** Undefined si falla la lectura; null si ese número no existe. */
+export async function leerAlumno(alumno: number): Promise<DetalleAlumno | null | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("centro_alumno", { p_alumno: alumno });
+  if (error) {
+    console.error("desarrollador alumno", error.code);
+    return undefined;
+  }
+  return data ? tapar(data as unknown as DetalleAlumno, await nombresOcultos()) : null;
+}
+
+export async function leerInicio(ensayos: boolean): Promise<Inicio | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("centro_inicio", { p_ensayos: ensayos });
+  if (error) console.error("desarrollador inicio", error.code);
+  return error ? null : data as unknown as Inicio;
+}
+
+/** La parte de los mensajes en centro_pulso(). Undefined si falla la lectura. */
+export async function leerPulsoMensajes(): Promise<string | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("centro_pulso");
+  if (error) console.error("desarrollador pulso", error.code);
+  return error ? undefined : data.split(" ")[0];
+}
+
 // shortcut: se leen hasta 20 000 turnos en cada visita, porque el tema y las señales se calculan aquí a partir del
 // texto. Cuando la página avise que llegó al tope, conviene guardar el tema y las señales en la base.
 export async function leerTurnosEquipo(ensayos: boolean) {
   const supabase = await createClient();
-  const pedir = (desde: number) => supabase.rpc("equipo_turnos", { p_ensayos: ensayos, p_desde: desde });
+  const pedir = (desde: number) => supabase.rpc("centro_turnos", { p_ensayos: ensayos, p_desde: desde });
   return paginar<TurnoEquipo>(pedir, () => pedir(0));
 }
 
 /** Los turnos de una conversación. */
 export async function leerHiloEquipo(sesion: string) {
   const supabase = await createClient();
-  const pedir = (desde: number) => supabase.rpc("equipo_turnos", { p_sesion: sesion, p_desde: desde });
+  const pedir = (desde: number) => supabase.rpc("centro_turnos", { p_sesion: sesion, p_desde: desde });
   return paginar<TurnoEquipo>(pedir, () => pedir(0));
 }
 
@@ -44,9 +94,9 @@ async function leerPagina<T>(que: string, pagina: number, pedir: (tramo: { p_des
   return filas && { filas: filas.slice(0, POR_PAGINA), hayMas: filas.length > POR_PAGINA };
 }
 
-export async function leerMarcadas(pagina: number) {
+export async function leerMarcadas(ensayos: boolean, resueltas: boolean, pagina: number) {
   const supabase = await createClient();
-  return leerPagina("marcadas", pagina, (tramo) => supabase.rpc("equipo_marcadas", tramo));
+  return leerPagina("marcadas", pagina, (tramo) => supabase.rpc("centro_marcadas", { p_ensayos: ensayos, p_resueltas: resueltas, ...tramo }));
 }
 
 export async function leerPractica(ensayos: boolean, pagina: number) {
@@ -59,9 +109,9 @@ export async function leerQuizEquipo(ensayos: boolean, pagina: number) {
   return leerPagina("quiz", pagina, (tramo) => supabase.rpc("equipo_quiz", { p_ensayos: ensayos, ...tramo }));
 }
 
-export async function leerEncuesta() {
+export async function leerEncuesta(ensayos: boolean) {
   const supabase = await createClient();
-  return leer("encuesta", supabase.rpc("equipo_encuesta"));
+  return leer("encuesta", supabase.rpc("centro_encuesta", { p_ensayos: ensayos }));
 }
 
 export async function leerEntregas(ensayos: boolean) {
