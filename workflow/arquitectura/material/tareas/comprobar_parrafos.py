@@ -698,11 +698,17 @@ class SinInventar(Base):
                 ("desconfiada", "desconfianza")]:
             self.assertEqual(quedan(f"Calló de puro {escrito}.", f"de puro {escrito}", f"de pura {nombre}"),
                              [(f"de puro {escrito}", f"de pura {nombre}")])
+        # Lo que sigue al adjetivo del alumno no cuenta, y «soberbia» y «rabia» no son la misma aunque acaben igual.
+        for texto, fragmento, correccion in [
+                ("De puro furiosa, María cerró la puerta.", "De puro furiosa", "De pura furia"),
+                ("De puro avara casi no comió.", "De puro avara", "De pura avaricia"),
+                ("Calló de puro soberbia.", "de puro soberbia", "de pura rabia")]:
+            self.assertEqual(quedan(texto, fragmento, correccion), [(fragmento, correccion)])
         self.assertEqual(quedan("Calló de puro celosa.", "de puro celosa", "de puros celos"), [("de puro celosa", "de puros celos")])
         # Si es la misma palabra mejor escrita, «de puro» se queda.
         for escrito, bien_escrito in [
                 ("nesia", "necia"), ("mentiroza", "mentirosa"), ("sobervia", "soberbia"), ("floga", "floja"),
-                ("sin vergüenza", "sinvergüenza")]:
+                ("sin vergüenza", "sinvergüenza"), ("sin verguenza", "sinvergüenza")]:
             self.assertEqual(quedan(f"Calló de puro {escrito}.", f"de puro {escrito}", f"de pura {bien_escrito}"),
                              [(f"de puro {escrito}", f"de puro {bien_escrito}")])
         self.assertEqual(quedan("Calló de puro timida.", "de puro timida", "de pura tímida"), [("timida", "tímida")])
@@ -710,6 +716,7 @@ class SinInventar(Base):
                          [("de puro fria y nerbiosa", "de puro fría y nerviosa")])
         self.assertEqual(quedan("CALLÓ DE PURO TERCA.", "DE PURO TERCA", "de pura terca"), [])
         self.assertEqual(quedan("Calló de puro rabia.", "de puro rabia", "de pura rabia"), [])
+        self.assertEqual(quedan("Mi prima calló de puro", "de puro", "de pura"), [])
         self.assertEqual(quedan("Crio un potro de puro sangre.", "de puro sangre", "de purasangre"), [("de puro sangre", "de purasangre")])
         # Otro error en el mismo fragmento sigue, sin el cambio de «puro».
         for texto, fragmento, correccion, queda in [
@@ -751,6 +758,15 @@ class SinInventar(Base):
                 self.assertEqual(self.actual()["correccion"], f"de pura {nombre}")
                 self.decir(respuesta, ficha("intento"))
                 self.assertEqual(self.actual() is None, cierra, respuesta)
+
+    def test_de_pura_al_empezar_la_oracion_se_cierra_bien(self):
+        for respuesta, cierra in [("De pura furia", True), ("De puro furia", False)]:
+            self.propuestas = [propuesta("adjetivo", "concordancia", "otro", "De puro furiosa", "De pura furia")]
+            self.pegar("Revisa mi párrafo: De puro furiosa, María cerró la puerta y no saludó a nadie en toda la tarde.")
+            self.pedir_tema("revisa los adjetivos", "adjetivo")
+            self.assertEqual(self.actual()["correccion"], "De pura furia")
+            self.decir(respuesta, ficha("intento"))
+            self.assertEqual(self.actual() is None, cierra, respuesta)
 
     def test_una_mayuscula_no_es_una_tilde(self):
         def quedan(fragmento, correccion):

@@ -317,11 +317,12 @@ def _conservar_tan_asi_es(fragmento: str, correccion: str, texto: str) -> str:
 DE_PURO = re.compile(r"\b(de\s+)(pur[oa]s?)\b(?!\s+\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)\b)", re.I)
 
 
-# shortcut: compara solo el final: «terka» y «terca» salen distintas y «soberbia» y «rabia», iguales; con un diccionario, no.
-def _finales_tras(puro: re.Match) -> list[str]:
-    """Cómo acaban las dos palabras que siguen, sin género, número, tildes ni letras que se confunden («nesia» y «necia»)."""
-    raices = [re.sub(r"[aeo]s?$", "", acentuacion.sin_tildes(p.casefold())) for p in acentuacion.palabras(puro.string[puro.end():])[:2]]
-    return [raiz.translate(str.maketrans("czvg", "ssbj"))[-2:] for raiz in raices]
+# shortcut: con «terka», «nervisa» o «de puro muy terca» queda «de pura», y «de pura mala crianza» por «mal criada» sale con
+# «de puro»; con un diccionario, no.
+def _raiz(palabras: list[str]) -> str:
+    """Las palabras unidas, sin género, número, tildes ni letras que se confunden («nesia» y «necia»)."""
+    raiz = re.sub(r"[aeo]s?$", "", acentuacion.sin_tildes("".join(palabras).casefold()))
+    return raiz.translate(str.maketrans("czvgü", "ssbju"))
 
 
 def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
@@ -333,7 +334,8 @@ def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
     if len(escritos) != len(propuestos):
         return correccion
     for escrito, m in reversed(list(zip(escritos, propuestos))):   # del final al principio: las posiciones siguen valiendo
-        if escrito[2].casefold() == "puro" and set(_finales_tras(m)[:1]) & set(_finales_tras(escrito)):
+        suyas, nuevas = (acentuacion.palabras(x.string[x.end():]) for x in (escrito, m))
+        if escrito[2].casefold() == "puro" and _raiz(nuevas[:1]) in (_raiz(suyas[:1]), _raiz(suyas[:2])):
             completa = completa[:m.start(2)] + escrito[2] + completa[m.end(2):]
     return completa[len(antes):len(completa) - len(despues)]
 
