@@ -1,4 +1,6 @@
 import { z } from "zod";
+import calendario from "./calendario-2027-0.json";
+import { normalizar } from "./temas";
 
 const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones", "adjetivos",
   "adverbios", "normativa", "redaccion", "texto", "eleccion", "marcar", "sopa"]);
@@ -15,7 +17,23 @@ const respuestas = z.record(z.string().max(30), respuesta)
   .refine((valor) => Object.values(valor).reduce((total, campos) =>
     total + Object.values(campos).reduce((suma, texto) => suma + texto.length, 0), 0) <= MAX_TEXTO_RESPUESTAS,
   "Respuestas demasiado largas.");
-export const modoQuiz = z.enum(["parcial", "final", "temas"]);
+export const modoQuiz = z.enum(["practica-1", "parcial", "practica-2", "practica-3", "final", "temas"]);
+type Modo = z.infer<typeof modoQuiz>;
+export const TITULO_SIMULACRO: Record<Exclude<Modo, "temas">, string> = {
+  "practica-1": "Simulacro de la Práctica 1", parcial: "Simulacro del parcial",
+  "practica-2": "Simulacro de la Práctica 2", "practica-3": "Simulacro de la Práctica 3", final: "Simulacro del final",
+};
+const DIA = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** Las evaluaciones del calendario con su fecha. Va primero la próxima, que calcula el servidor con la hora de Lima. */
+export function simulacros(proxima: string | null) {
+  const lista = calendario.evaluaciones.map(({ id, fecha }) => {
+    const modo = id as Exclude<Modo, "temas">;
+    return { modo, nombre: `${TITULO_SIMULACRO[modo]} · ${DIA.format(new Date(fecha))}` };
+  });
+  const primera = Math.max(0, lista.findIndex(({ modo }) => modo === proxima));
+  return [...lista.slice(primera), ...lista.slice(0, primera)];
+}
 
 export const pedidoQuiz = z.discriminatedUnion("accion", [
   z.object({ accion: z.literal("armar"), modo: modoQuiz, temas: z.array(z.string().max(30)).max(21),
@@ -53,8 +71,8 @@ const resultado = z.object({
 export const armado = z.object({
   ok: z.literal(true), secciones, tiempos: z.array(z.number().int().positive()).length(3),
   vistas: z.array(item.extend({ campos: z.array(campo) })),
-  // El quiz salió con menos preguntas de las pedidas (generación en vivo incompleta).
-  aviso: z.string().max(300).optional(),
+  // El quiz salió con menos preguntas o puntos, o sin algún tema que entra en la evaluación (los nombra).
+  aviso: z.string().max(1000).optional(),
 });
 export const corregido = z.object({ ok: z.literal(true), resultados: z.array(resultado) });
 export const estadoQuiz = armado.omit({ ok: true }).extend({
@@ -134,11 +152,21 @@ export function enlaceQuiz(href: string, origen: string): AperturaQuiz | null {
   return { pedido: (url.searchParams.get("pedir") ?? "").slice(0, 300), ...(id ? { id } : {}) };
 }
 
-export function modoDelPedido(pedido: string): z.infer<typeof modoQuiz> {
-  if (/^(parcial|final)$/i.test(pedido.trim())) return pedido.trim().toLowerCase() as "parcial" | "final";
-  const evaluacion = pedido.match(/\b(?:para (?:mi |el )?|(?:simulacro|examen|evaluaci[oó]n) (?:de |del )?)(parcial|final)\b/i);
-  if (evaluacion?.[1]) return evaluacion[1].toLowerCase() as "parcial" | "final";
-  return "temas";
+// «Práctica 3» y «final» también son palabras corrientes («práctica 3 preguntas», «final de la oración»):
+// sin un «mi», «PC» o «calificada» delante, cuentan solo si ahí termina la frase. Ante la duda, «temas».
+const NUMERO = String.raw`(?: numero| nro\.?| n\.? ?[°º]?)?[ -]*([1-3])\b`;
+const FIN = String.raw`(?= por favor|\W*$|[,.;:?!)])`;
+const PRACTICA = [new RegExp(String.raw`\b(?:pc|practica calificada|(?:la|mi) practica)${NUMERO}`), new RegExp(String.raw`\bpractica${NUMERO}${FIN}`)];
+const EXAMEN = [/\bmi (parcial|final)\b/, /\b(?:el|del) (parcial)\b/,
+  new RegExp(String.raw`(?:^|\b(?:para|sobre|simulacro|quiz|examen|evaluacion|un) (?:de |del |el )?)(parcial|final)${FIN}`)];
+
+/** Qué simulacro pide el mensaje del chat. Es la única regla: el motor recibe el modo ya resuelto. */
+export function modoDelPedido(pedido: string): Modo {
+  const limpio = normalizar(pedido);
+  const primero = (reglas: RegExp[]) => reglas.map((regla) => limpio.match(regla)?.[1]).find(Boolean);
+  const practica = primero(PRACTICA);
+  if (practica) return `practica-${practica as "1" | "2" | "3"}`;
+  return (primero(EXAMEN) as "parcial" | "final" | undefined) ?? "temas";
 }
 
 // Avisos que el motor (quiz_practico.py) puede devolver al armar. Cualquier otro texto no llega al alumno.

@@ -1,12 +1,13 @@
 import { respuestaApagada } from "@/lib/apagado";
 import { anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
+import { hoy, proximaEvaluacion } from "@/lib/calendario";
 import { conTurno, OCUPADA } from "@/lib/cupo";
 import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { reservarRuta } from "@/lib/cupo-ruta";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { cupoPractica } from "@/lib/practica";
-import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
+import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, modoDelPedido, pedidoQuiz, TITULO_SIMULACRO, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
 import { guardarRespuestas, leerRespuestas } from "@/lib/quiz-respuestas";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -62,7 +63,7 @@ export async function GET() {
   const { data, error } = await servicio.from("quiz_intentos").select("id, titulo, terminado, actualizado")
     .eq("user_id", user.id).order("actualizado", { ascending: false }).limit(15);
   if (error) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
-  return json({ intentos: data });
+  return json({ intentos: data, proxima: proximaEvaluacion(hoy())?.id ?? null });
 }
 
 export async function POST(req: Request) {
@@ -94,6 +95,8 @@ export async function POST(req: Request) {
       if (temas.some((id) => id === "lecturas" || id === "sin-tema" || !temaPorId(id))) {
         return json({ error: "Elige temas del quiz. Puedes trabajar Lecturas en la práctica paso a paso." }, 400);
       }
+      // «PC1» escrito en el chat, sin temas marcados, es el mismo simulacro que el de la pantalla.
+      const modo = entrada.modo === "temas" && !temas.length ? modoDelPedido(entrada.pedido ?? "") : entrada.modo;
       const [{ data: curso, error: errorCurso }, { data: perfil, error: errorPerfil }, { data: previos, error: errorPrevios }] = await Promise.all([
         supabase.from("cursos").select("id").limit(1).maybeSingle(),
         supabase.from("perfiles").select("rol, es_demo").eq("user_id", user.id).maybeSingle(),
@@ -109,13 +112,13 @@ export async function POST(req: Request) {
           const estado = estadoQuiz.safeParse(p.estado);
           return estado.success ? estado.data.vistas.map((i) => i.id) : [];
         }) ?? [];
-        const motor = await pedirJSON("/v1/quiz", { ...entrada, temas, anteriores }, req.signal, plazo);
+        const motor = await pedirJSON("/v1/quiz", { ...entrada, modo, temas, anteriores }, req.signal, plazo);
         const datos = armado.safeParse(motor);
         if (!datos.success) return json({ error: avisoArmado(motor) }, 422);
         const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false, pausas: 0 };
-        const titulo = entrada.modo === "temas"
+        const titulo = modo === "temas"
           ? `Quiz de ${estado.secciones.map((s) => s.titulo).join(", ")}`
-          : `Simulacro de ${entrada.modo}`;
+          : TITULO_SIMULACRO[modo];
         const { data: intento, error } = await servicio.from("quiz_intentos").insert({
           user_id: user.id, curso_id: curso.id, titulo, estado: estado as Json,
           de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,

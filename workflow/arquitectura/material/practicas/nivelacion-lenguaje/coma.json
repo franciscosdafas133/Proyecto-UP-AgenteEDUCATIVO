@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «María Alejandra, prepárate para la llegada de tu padre.»",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "maria",
@@ -26,6 +27,7 @@
           },
           {
             "texto": "Se coloca coma porque «María Alejandra» funciona como vocativo.",
+            "tipo": "porque",
             "claves": [
               "coloca",
               "coma",
@@ -72,6 +74,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «¿Cómo resuelves rápidamente una ecuación como esta, sabiondo?»",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "resuelv",
@@ -83,6 +86,7 @@
           },
           {
             "texto": "Se coloca la coma antes de «sabiondo» porque es un vocativo.",
+            "tipo": "porque",
             "claves": [
               "coloca",
               "coma",
@@ -131,6 +135,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Si no vas a la fiesta, serás muy descortés.»",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "fiesta",
@@ -141,6 +146,7 @@
           },
           {
             "texto": "Llega coma de hipérbaton porque la proposición subordinada condicional está delante de la principal.",
+            "tipo": "porque",
             "claves": [
               "llega",
               "coma",
@@ -187,6 +193,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Aunque muchos políticos conservadores lo nieguen, la comunidad científica coincide en que el calentamiento global es un hecho irrebatible.»",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "aunque",
@@ -199,6 +206,7 @@
           },
           {
             "texto": "Se coloca coma de hipérbaton porque la proposición subordinada concesiva introducida por «Aunque» está delante de la principal.",
+            "tipo": "porque",
             "claves": [
               "coloca",
               "coma",
@@ -250,6 +258,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Los vigilantes, los encargados de la limpieza, los de mantenimiento, etc., se sumaron a la huelga general de trabajadores.»",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "vigilan",
@@ -262,6 +271,7 @@
           },
           {
             "texto": "Se colocan comas para separar los elementos de la enumeración simple y una coma después de «etc.» porque es una excepción a la prohibición de separar sujeto y predicado.",
+            "tipo": "porque",
             "claves": [
               "colocan",
               "comas",
@@ -311,6 +321,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.»",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "jugador",
@@ -323,6 +334,7 @@
           },
           {
             "texto": "Se usa coma después de «etc.» porque las enumeraciones que terminan con esta abreviatura son una excepción a la regla que prohíbe separar sujeto y verbo.",
+            "tipo": "porque",
             "claves": [
               "coma",
               "despues",
@@ -374,6 +386,7 @@
     "partes": [
       {
         "texto": "No se debe colocar coma entre el sujeto y el núcleo del predicado.",
+        "tipo": "respuesta",
         "claves": [
           "colocar",
           "coma",
@@ -385,6 +398,7 @@
       },
       {
         "texto": "Un ejemplo de error común es «Los estudiantes, aprobaron» y su forma correcta es «Los estudiantes aprobaron».",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "error",

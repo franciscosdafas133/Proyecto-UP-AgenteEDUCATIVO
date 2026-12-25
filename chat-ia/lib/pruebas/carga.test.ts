@@ -279,6 +279,8 @@ describe.skipIf(!ALUMNOS)("una clase a la vez", () => {
     const despues = await proceso();
 
     const { primeraPalabra, corrector, fallos } = medido;
+    // por_palabras: respuestas de la práctica que se quedaron sin el veredicto del modelo. Antes las calificaba una
+    // regla de palabras; ahora vuelven con «No pude revisar tu respuesta» y sin clasificador en el evento.
     const linea = `CARGA chat=${medido.chat}/${n} practica=${medido.practica}/${n} entrega=${medido.entrega}/${n} `
       + `rechazos=${medido.rechazos} sin_juez=${n - medido.juez} sin_detector=${3 * n - medido.detector} `
       + `por_palabras=${2 * n - medido.clasificador}`;

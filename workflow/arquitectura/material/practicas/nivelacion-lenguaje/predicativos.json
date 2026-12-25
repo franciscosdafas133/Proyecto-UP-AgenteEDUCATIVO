@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "muy clara",
+            "tipo": "respuesta",
             "claves": [
               "clara"
             ],
@@ -21,6 +22,7 @@
           },
           {
             "texto": "califica al sujeto La nueva practicante",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "sujeto",
@@ -63,6 +65,7 @@
         "partes": [
           {
             "texto": "pensativo",
+            "tipo": "respuesta",
             "claves": [
               "pensati"
             ],
@@ -70,6 +73,7 @@
           },
           {
             "texto": "califica al sujeto El médico encargado de Emergencias",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "sujeto",
@@ -115,6 +119,7 @@
         "partes": [
           {
             "texto": "intranquila",
+            "tipo": "respuesta",
             "claves": [
               "intranq"
             ],
@@ -122,6 +127,7 @@
           },
           {
             "texto": "califica al objeto directo a la población costeña",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "objeto",
@@ -168,6 +174,7 @@
         "partes": [
           {
             "texto": "culpable de asesinato",
+            "tipo": "respuesta",
             "claves": [
               "culpabl",
               "asesina"
@@ -176,6 +183,7 @@
           },
           {
             "texto": "califica al objeto directo al acusado",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "objeto",
@@ -223,6 +231,7 @@
         "partes": [
           {
             "texto": "forma parte del objeto directo",
+            "tipo": "respuesta",
             "claves": [
               "forma",
               "parte",
@@ -266,6 +275,7 @@
         "partes": [
           {
             "texto": "forma parte del objeto directo",
+            "tipo": "respuesta",
             "claves": [
               "forma",
               "parte",
@@ -312,6 +322,7 @@
     "partes": [
       {
         "texto": "el predicativo subjetivo califica al sujeto",
+        "tipo": "respuesta",
         "claves": [
           "predica",
           "subjeti",
@@ -322,6 +333,7 @@
       },
       {
         "texto": "el predicativo objetivo califica al objeto directo",
+        "tipo": "respuesta",
         "claves": [
           "predica",
           "objetiv",

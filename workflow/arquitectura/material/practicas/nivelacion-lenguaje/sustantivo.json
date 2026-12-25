@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "«vaca» es un sustantivo común y «Perú» es un sustantivo propio.",
+            "tipo": "respuesta",
             "claves": [
               "vaca",
               "sustant",
@@ -26,6 +27,7 @@
           },
           {
             "texto": "Los comunes aluden a las cualidades del objeto y los propios dicen cómo se llama individualmente.",
+            "tipo": "porque",
             "claves": [
               "comunes",
               "aluden",
@@ -74,6 +76,7 @@
         "partes": [
           {
             "texto": "«árbol» es común y «Bimbo» es propio.",
+            "tipo": "respuesta",
             "claves": [
               "arbol",
               "comun",
@@ -84,6 +87,7 @@
           },
           {
             "texto": "El común refiere modos de ser y el propio nombra individualmente sin aludir a cualidades.",
+            "tipo": "porque",
             "claves": [
               "comun",
               "refiere",
@@ -132,6 +136,7 @@
         "partes": [
           {
             "texto": "Los plurales son «caracteres» y «menús».",
+            "tipo": "respuesta",
             "claves": [
               "plurale",
               "caracte",
@@ -141,6 +146,7 @@
           },
           {
             "texto": "En «caracteres» se desplaza el acento y «menús» es una excepción que solo agrega -s.",
+            "tipo": "porque",
             "claves": [
               "caracte",
               "desplaz",
@@ -189,6 +195,7 @@
         "partes": [
           {
             "texto": "Los plurales son «especímenes» y «cafés».",
+            "tipo": "respuesta",
             "claves": [
               "plurale",
               "especim",
@@ -198,6 +205,7 @@
           },
           {
             "texto": "En «especímenes» hay desplazamiento acentual y «cafés» es una excepción que agrega -s.",
+            "tipo": "porque",
             "claves": [
               "especim",
               "desplaz",
@@ -247,6 +255,7 @@
         "partes": [
           {
             "texto": "El plural de «crisis» es «las crisis» (o mediante modificador) y el de «francés» es «franceses».",
+            "tipo": "respuesta",
             "claves": [
               "plural",
               "crisis",
@@ -259,6 +268,7 @@
           },
           {
             "texto": "En «crisis» el modificador indica el número por ser inacentuada terminada en -s, y «francés» agrega -es por ser aguda.",
+            "tipo": "porque",
             "claves": [
               "crisis",
               "modific",
@@ -306,6 +316,7 @@
         "partes": [
           {
             "texto": "El plural de «tórax» se indica con el modificador (ej. «los tórax») y el de «tos» es «toses».",
+            "tipo": "respuesta",
             "claves": [
               "plural",
               "torax",
@@ -316,6 +327,7 @@
           },
           {
             "texto": "«tórax» es inacentuada terminada en -x y «tos» es un monosílabo terminado en -s.",
+            "tipo": "porque",
             "claves": [
               "torax",
               "inacent",
@@ -363,6 +375,7 @@
     "partes": [
       {
         "texto": "Es una palabra que designa objetos materiales o ideales de la realidad de manera independiente.",
+        "tipo": "respuesta",
         "claves": [
           "designa",
           "objetos",
@@ -375,6 +388,7 @@
       },
       {
         "texto": "Un ejemplo común es «gato» y uno propio es «Amazonas».",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "comun",

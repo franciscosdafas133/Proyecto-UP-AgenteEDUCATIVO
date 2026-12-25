@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «carácter».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "caracte"
@@ -22,6 +23,7 @@
           },
           {
             "texto": "Es una palabra grave que termina en la consonante -r.",
+            "tipo": "porque",
             "claves": [
               "grave",
               "termina",
@@ -31,6 +33,7 @@
           },
           {
             "texto": "Lleva tilde porque las graves se tildan cuando terminan en consonante que no sea -n ni -s.",
+            "tipo": "porque",
             "claves": [
               "lleva",
               "tilde",
@@ -78,6 +81,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «difícil».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "dificil"
@@ -86,6 +90,7 @@
           },
           {
             "texto": "Es una palabra grave que termina en la consonante -l.",
+            "tipo": "porque",
             "claves": [
               "grave",
               "termina",
@@ -131,6 +136,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «maíz».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "maiz"
@@ -139,6 +145,7 @@
           },
           {
             "texto": "Tiene un hiato acentual formado por una vocal abierta átona y una vocal cerrada tónica.",
+            "tipo": "porque",
             "claves": [
               "hiato",
               "acentua",
@@ -151,6 +158,7 @@
           },
           {
             "texto": "Siempre lleva tilde sobre la vocal cerrada tónica sin seguir las reglas generales.",
+            "tipo": "porque",
             "claves": [
               "siempre",
               "lleva",
@@ -198,6 +206,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «reúne».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "reune"
@@ -206,6 +215,7 @@
           },
           {
             "texto": "Presenta un hiato acentual de vocal abierta átona y vocal cerrada tónica.",
+            "tipo": "porque",
             "claves": [
               "present",
               "hiato",
@@ -256,6 +266,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «dé» con tilde y «mi» sin tilde.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "tilde"
@@ -264,6 +275,7 @@
           },
           {
             "texto": "«dé» lleva tilde diacrítica por ser una forma del verbo dar.",
+            "tipo": "porque",
             "claves": [
               "lleva",
               "tilde",
@@ -275,6 +287,7 @@
           },
           {
             "texto": "«mi» no lleva tilde porque es un determinante posesivo.",
+            "tipo": "porque",
             "claves": [
               "lleva",
               "tilde",
@@ -321,6 +334,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «té» con tilde, «ti» sin tilde y «mí» con tilde.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "tilde"
@@ -329,6 +343,7 @@
           },
           {
             "texto": "«té» lleva tilde por ser sustantivo, «mí» por ser pronombre personal, y «ti» no lleva tilde diacrítica.",
+            "tipo": "porque",
             "claves": [
               "lleva",
               "tilde",
@@ -379,6 +394,7 @@
     "partes": [
       {
         "texto": "Tienen la última sílaba acentuada y llevan tilde si terminan en vocal, -n o -s.",
+        "tipo": "respuesta",
         "claves": [
           "ultima",
           "silaba",
@@ -391,6 +407,7 @@
       },
       {
         "texto": "Un ejemplo propio es «café» o «sofá».",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "propio",

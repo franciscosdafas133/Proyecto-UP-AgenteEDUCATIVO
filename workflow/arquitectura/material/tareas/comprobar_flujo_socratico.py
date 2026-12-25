@@ -38,7 +38,9 @@ def guion(sistema: str, usuario: str) -> str:
             return json.dumps({"veredicto": "entendio", "detalle": ""})
         return json.dumps({"veredicto": "no", "detalle": "¿Qué pasa con el adjetivo cuando califica a dos cosas?"})
     bien = "viejos" in texto and ("concuerda" in texto or "los dos" in texto)
-    return json.dumps({"partes": [bien or "viejos" in texto, bien], "error": "e1" if "vieja," in texto else None})
+    mal = "vieja," in texto
+    return json.dumps({"partes": ["viejos" in texto, bien], "error": "e1" if mal else None,
+                       "veredicto": "incorrecta" if mal else "correcta" if "viejos" in texto else "incompleta"})
 
 
 class Alumno:
@@ -69,7 +71,7 @@ class Alumno:
 
 def felicita(a: Alumno, con_parecido: bool = True) -> None:
     texto = a.vista["mensajes"][0]["texto"] if a.vista["mensajes"] else ""
-    a.espera(texto.startswith(s.FELICIDADES), "sale la felicitación")
+    a.espera(s.FELICIDADES in texto, "sale la felicitación")
     a.espera(a.vista["acciones"] == (FELICITA if con_parecido else ["siguiente"]), "botones de la felicitación")
 
 
@@ -105,9 +107,18 @@ def acierta_con_palabras_de_alumno(a: Alumno):
 
 
 @escenario
+def acierta_sin_el_porque(a: Alumno):
+    a.hace("responder", "viejos")
+    felicita(a)
+    a.espera(a.vista["mensajes"][0]["texto"].startswith("Correcto"), "le dice que es correcto")
+    a.espera(any(s.item_actual(a.banco, a.estado)["idea"] in m["texto"] for m in a.vista["mensajes"]), "le explica el porqué")
+
+
+@escenario
 def acierta_con_la_pista_1(a: Alumno):
     a.hace("responder", MAL)
     a.espera(a.vista["nivel"] == 0 and es_pregunta(a.vista["mensajes"][0]["texto"]), "ante el error, primero una pregunta")
+    a.espera(a.vista["mensajes"][0]["texto"].startswith("Todavía no"), "le dice que todavía no")
     a.hace("ayuda")
     a.espera(a.vista["nivel"] == 1, "abre la pista 1")
     a.espera(es_pregunta(ayuda(a)["texto"]), "la pista 1 es una pregunta")

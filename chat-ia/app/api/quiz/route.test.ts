@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const pedirJSON = vi.fn();
 let intento: Record<string, unknown>;
@@ -54,6 +54,10 @@ vi.mock("@/lib/supabase/servicio", () => ({
           version: typeof fila.version === "number" ? fila.version : intento.version,
         };
         return consulta(() => ({ data: { id: ID }, error: null }));
+      },
+      insert: (fila: Record<string, unknown>) => {
+        guardados.push(fila);
+        return { select: () => ({ single: async () => ({ data: { id: ID, version: 1 }, error: null }) }) };
       },
     }),
   }),
@@ -242,7 +246,52 @@ describe("POST /api/quiz al vencer el tiempo", () => {
   });
 });
 
+describe("GET /api/quiz", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["2027-01-14T04:59:00Z", "practica-1"], // en Lima todavía es 13 de enero
+    ["2027-01-14T05:00:00Z", "parcial"],
+    ["2027-02-18T05:00:00Z", null],
+  ])("a las %s la próxima evaluación es %s", async (ahora, proxima) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(ahora) });
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: null };
+    const { GET } = await import("./route");
+    expect((await (await GET()).json()).proxima).toBe(proxima);
+  });
+});
+
 describe("POST /api/quiz al armar", () => {
+  it.each([
+    [{ modo: "practica-1", temas: [] }, "practica-1", "Simulacro de la Práctica 1"],
+    [{ modo: "temas", temas: [], pedido: "PC1" }, "practica-1", "Simulacro de la Práctica 1"],
+    [{ modo: "final", temas: [] }, "final", "Simulacro del final"],
+    [{ modo: "temas", temas: ["sustantivo"], pedido: "PC1" }, "temas", "Quiz de Sustantivo"],
+  ])("con %j pide %s y lo titula «%s»", async (cuerpo, modo, titulo) => {
+    cupoHora = cupoInstancia = true;
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: null };
+    const { secciones, tiempos, vistas } = estado(0);
+    pedirJSON.mockReset().mockResolvedValue({ ok: true, secciones, tiempos, vistas });
+    const { POST } = await import("./route");
+    const res = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "armar", ...cuerpo }),
+    }));
+    expect(res.status).toBe(200);
+    expect(pedirJSON.mock.calls[0][1]).toMatchObject({ modo });
+    expect((await res.json()).titulo).toBe(titulo);
+  });
+
+  it("rechaza un simulacro que no existe sin llamar al motor", async () => {
+    pedirJSON.mockReset();
+    const { POST } = await import("./route");
+    const res = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: "armar", modo: "practica-4", temas: [] }),
+    }));
+    expect(res.status).toBe(400);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
   it("si no le toca turno responde 429 sin gastar el tope por hora", async () => {
     cupoInstancia = false;
     reservas.length = 0;

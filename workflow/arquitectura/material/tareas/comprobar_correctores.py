@@ -45,7 +45,6 @@ ITEM = {
     "frase": "El adverbio es una categoría invariable.",
     "pasaje": "El adverbio es una categoría invariable.",
 }
-# Ninguna palabra clave: si decide la regla de palabras, nada queda logrado.
 RESPUESTA = "Lo dejaría como está, suena bien así."
 
 REDACCION = {"formato": "redaccion", "tema": "estructura", "id": "r1", "enunciado": "Redacta un párrafo.", "texto": "",
@@ -106,16 +105,18 @@ class Correctores(unittest.TestCase):
             rama, partes, _, fuente = socratico.clasificar(ITEM, RESPUESTA, lambda s, u: crudo)
             return fuente == "llm" and rama == "completa" and partes == [True, True]
 
-        self.revisar("clasificar", {"partes": [True, True], "error": None}, True, {
-            "partes como 1": {"partes": [1, 1], "error": None},
-            "partes como \"true\"": {"partes": ["true", "true"], "error": None},
-            "lista demasiado larga": {"partes": [True, True, True], "error": None},
-            "error inventado": {"partes": [True, True], "error": "acepta"},
-            "cadena enorme": {"partes": [True, True], "error": ENORME},
+        self.revisar("clasificar", {"partes": [True, True], "veredicto": "correcta", "error": None}, True, {
+            "partes como 1": {"partes": [1, 1], "veredicto": "correcta", "error": None},
+            "partes como \"true\"": {"partes": ["true", "true"], "veredicto": "correcta", "error": None},
+            "lista demasiado larga": {"partes": [True, True, True], "veredicto": "correcta", "error": None},
+            "veredicto fuera de enum": {"partes": [True, True], "veredicto": "aprobada", "error": None},
+            "error inventado": {"partes": [True, True], "veredicto": "correcta", "error": "acepta"},
+            "cadena enorme": {"partes": [True, True], "veredicto": "correcta", "error": ENORME},
         }, efecto)
-        # Con salida inválida decide la regla de palabras (no la del modelo).
+        # Con salida inválida no se califica: nada queda logrado y no cuenta como intento.
         with silencio():
-            self.assertEqual(socratico.clasificar(ITEM, RESPUESTA, lambda s, u: "acepta")[3], "palabras")
+            self.assertEqual(socratico.clasificar(ITEM, RESPUESTA, lambda s, u: "acepta"),
+                             ("no_evaluable", [False, False], None, None))
 
     def test_analogia(self):
         def efecto(crudo):
@@ -126,10 +127,10 @@ class Correctores(unittest.TestCase):
             "veredicto como 1": {"veredicto": 1, "detalle": ""},
             "cadena enorme": {"veredicto": "entendio", "detalle": ENORME},
         }, efecto)
-        # Inválida: no desbloquea (veredicto «no»), aunque el ejemplo sea largo.
+        # Inválida: no desbloquea ni cuenta como intento, aunque el ejemplo sea largo.
         with silencio():
             juicio = socratico._juzgar_analogia(ITEM, "uno dos tres cuatro cinco seis siete", lambda s, u: "{")
-        self.assertEqual(juicio, ("no", ""))
+        self.assertIsNone(juicio)
 
     # ---------- Quiz ----------
 
@@ -336,7 +337,7 @@ class PedidoOpenAI(unittest.TestCase):
 
     def test_clasificar_y_analogia(self):
         pedidos = self.capturar(lambda: socratico.clasificar_llm(ITEM, RESPUESTA, socratico.generar_corto),
-                                json.dumps({"partes": [True, True], "error": None}))
+                                json.dumps({"partes": [True, True], "veredicto": "correcta", "error": None}))
         formato = self.estricto(pedidos, "clasificar")
         self.assertEqual(formato["schema"]["properties"]["partes"]["maxItems"], 2)
         pedidos = self.capturar(lambda: socratico._juzgar_analogia(ITEM, RESPUESTA, socratico.generar_corto),

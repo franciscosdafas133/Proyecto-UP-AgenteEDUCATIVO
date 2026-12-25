@@ -69,11 +69,15 @@ const CHAT = () => new Response(
   '{"tipo":"trozo","texto":"El sujeto es quien realiza la acción."}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n',
   { headers: { "Content-Type": NDJSON_CHAT, "x-turno-id": crypto.randomUUID() } },
 );
-const SUGERENCIA = ".pluma-suggestions button";
 
 async function preguntar() {
   await montar(h(Chat, { usuarioId: "prueba" }));
-  await act(async () => contenedor.querySelector<HTMLButtonElement>(SUGERENCIA)!.click());
+  const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "¿Qué es el sujeto?");
+    caja.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await clic("Enviar");
 }
 
 describe("aviso de espera", () => {

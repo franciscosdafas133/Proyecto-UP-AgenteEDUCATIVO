@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "El complemento circunstancial es 'temprano'.",
+            "tipo": "respuesta",
             "claves": [
               "complem",
               "circuns",
@@ -23,6 +24,7 @@
           },
           {
             "texto": "Es de tipo tiempo.",
+            "tipo": "respuesta",
             "claves": [
               "tipo",
               "tiempo"
@@ -66,6 +68,7 @@
         "partes": [
           {
             "texto": "El complemento circunstancial es 'lejos'.",
+            "tipo": "respuesta",
             "claves": [
               "complem",
               "circuns",
@@ -75,6 +78,7 @@
           },
           {
             "texto": "Es de tipo lugar.",
+            "tipo": "respuesta",
             "claves": [
               "tipo",
               "lugar"
@@ -120,6 +124,7 @@
         "partes": [
           {
             "texto": "Debe escribirse 'Ana y un amigo estudian'.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "amigo",
@@ -129,6 +134,7 @@
           },
           {
             "texto": "Es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
+            "tipo": "porque",
             "claves": [
               "incorre",
               "emplear",
@@ -176,6 +182,7 @@
         "partes": [
           {
             "texto": "Debe escribirse 'El profesor y el alumno resuelven la guía'.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "profeso",
@@ -187,6 +194,7 @@
           },
           {
             "texto": "No se debe usar 'con' en el sujeto con valor copulativo.",
+            "tipo": "porque",
             "claves": [
               "usar",
               "sujeto",
@@ -236,6 +244,7 @@
         "partes": [
           {
             "texto": "El complemento circunstancial es 'vía correo electrónico'.",
+            "tipo": "respuesta",
             "claves": [
               "complem",
               "circuns",
@@ -246,6 +255,7 @@
           },
           {
             "texto": "Es de tipo medio.",
+            "tipo": "respuesta",
             "claves": [
               "tipo",
               "medio"
@@ -290,6 +300,7 @@
         "partes": [
           {
             "texto": "El complemento circunstancial es 'con la sartén'.",
+            "tipo": "respuesta",
             "claves": [
               "complem",
               "circuns",
@@ -299,6 +310,7 @@
           },
           {
             "texto": "Es de tipo instrumento.",
+            "tipo": "respuesta",
             "claves": [
               "tipo",
               "instrum"
@@ -344,6 +356,7 @@
     "partes": [
       {
         "texto": "Es un modificador monovalente del núcleo del predicado que indica alguna circunstancia semántica respecto del verbo.",
+        "tipo": "respuesta",
         "claves": [
           "modific",
           "monoval",
@@ -356,6 +369,7 @@
       },
       {
         "texto": "Un ejemplo con circunstancial de finalidad es 'Estudió mucho para su examen'.",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "circuns",

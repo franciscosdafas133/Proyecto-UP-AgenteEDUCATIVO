@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"el aula\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "aula"
@@ -22,6 +23,7 @@
           },
           {
             "texto": "El artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con \"a\" tónica.",
+            "tipo": "porque",
             "claves": [
               "articul",
               "femenin",
@@ -69,6 +71,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"el hada\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "hada"
@@ -77,6 +80,7 @@
           },
           {
             "texto": "Comienza con \"a\" tónica aunque tenga una \"h\" antes.",
+            "tipo": "porque",
             "claves": [
               "comienz",
               "tonica",
@@ -125,6 +129,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"la temible aula\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "temible",
@@ -134,6 +139,7 @@
           },
           {
             "texto": "Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino \"la\".",
+            "tipo": "porque",
             "claves": [
               "ambos",
               "emplea",
@@ -181,6 +187,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"la pequeña hada\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "pequena",
@@ -190,6 +197,7 @@
           },
           {
             "texto": "Hay una palabra interpuesta entre el artículo y el sustantivo.",
+            "tipo": "porque",
             "claves": [
               "interpu",
               "articul",
@@ -236,6 +244,7 @@
         "partes": [
           {
             "texto": "El primer \"la\" es artículo y el segundo es pronombre.",
+            "tipo": "respuesta",
             "claves": [
               "primer",
               "articul",
@@ -246,6 +255,7 @@
           },
           {
             "texto": "El primero es modificador directo de un sustantivo y el segundo es proclítico antes de un verbo conjugado.",
+            "tipo": "porque",
             "claves": [
               "primero",
               "modific",
@@ -293,6 +303,7 @@
         "partes": [
           {
             "texto": "El primer \"los\" es artículo y el segundo es pronombre.",
+            "tipo": "respuesta",
             "claves": [
               "primer",
               "articul",
@@ -303,6 +314,7 @@
           },
           {
             "texto": "El primero modifica al sustantivo \"dulces\" y el segundo es proclítico antes del verbo \"como\".",
+            "tipo": "porque",
             "claves": [
               "primero",
               "modific",
@@ -352,6 +364,7 @@
     "partes": [
       {
         "texto": "El artículo modifica a un sustantivo y el pronombre acompaña a un verbo.",
+        "tipo": "respuesta",
         "claves": [
           "articul",
           "modific",
@@ -364,6 +377,7 @@
       },
       {
         "texto": "Ejemplos propios como \"la mesa\" (artículo) y \"la compré\" (pronombre).",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "propios",
