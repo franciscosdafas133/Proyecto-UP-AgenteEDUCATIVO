@@ -787,6 +787,41 @@ export type Database = {
           texto: string | null
         }[]
       }
+      centro_alumnos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alumno: number | null
+          conversaciones: number
+          correo: string | null
+          ensayo: boolean
+          errores: number
+          escribio: string | null
+          mensajes: number
+          nombre: string | null
+          practicas: number
+          quizzes: number
+          ultima: string | null
+        }[]
+      }
+      centro_inicio: { Args: { p_ensayos?: boolean }; Returns: Json }
+      centro_alumno: { Args: { p_alumno: number }; Returns: Json }
+      centro_encuesta: {
+        Args: { p_ensayos?: boolean }
+        Returns: { momento: string; preguntas: Json; respondieron: number; respuestas: Json; totales: Json }[]
+      }
+      centro_marcadas: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_limite?: number; p_resueltas?: boolean }
+        Returns: Database["public"]["Functions"]["equipo_marcadas"]["Returns"]
+      }
+      centro_marcar: {
+        Args: { p_antes: Json; p_causa: string | null; p_nota?: string; p_resuelta?: boolean; p_turno: string }
+        Returns: Json
+      }
+      centro_turnos: {
+        Args: Database["public"]["Functions"]["equipo_turnos"]["Args"]
+        Returns: (Database["public"]["Functions"]["equipo_turnos"]["Returns"][number] & { sin_respaldo: boolean })[]
+      }
+      centro_pulso: { Args: Record<PropertyKey, never>; Returns: string }
       // Solo el servidor: lee, a nombre de la docente ya identificada, lo que hace falta para calcular su sala.
       sala_docente: {
         Args: { p_dias?: number; p_docente: string; p_que: string; p_seccion?: string }
