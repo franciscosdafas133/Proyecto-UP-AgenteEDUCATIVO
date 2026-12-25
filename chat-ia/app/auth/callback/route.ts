@@ -40,6 +40,8 @@ export async function GET(request: Request) {
     .eq("user_id", user.id)
     .maybeSingle();
   const pedido = parametros.get("next") ?? (await cookies()).get(GALLETA_DESTINO)?.value ?? null;
-  const destino = perfil?.rol === "docente" ? "/docente" : siguienteSeguro(pedido);
+  const siguiente = siguienteSeguro(pedido);
+  // Una docente puede ser también del equipo: esa página comprueba el permiso y devuelve al inicio a quien no lo tiene.
+  const destino = perfil?.rol === "docente" && !/^\/desarrollador(?=[?]|$)/.test(siguiente) ? "/docente" : siguiente;
   return redirigir(destino);
 }

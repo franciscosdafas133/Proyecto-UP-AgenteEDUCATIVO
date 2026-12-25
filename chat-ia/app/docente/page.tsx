@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cache, Suspense } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { AvisoSemanal, type PuntoAviso } from "@/components/docente/AvisoSemanal";
 import { InterruptorPrueba } from "@/components/docente/InterruptorPrueba";
 import { CalidadYTendencia, ComoPidenAyuda, TablaAlumnos, TemasYErrores } from "@/components/docente/Panel";
@@ -16,35 +14,29 @@ import { cargarAlias, correoDeCodigo, directorioDe, esCodigoAlumno, mostrar } fr
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
 import { seleccionarSeccion } from "@/lib/docente-secciones";
-import { leerActivosQuiz, leerFotos, leerHilo, leerPracticas, leerPruebasDocente, leerQuiz, leerTurnos } from "@/lib/leer-sala";
+import {
+  fichaSinTexto, leerActivosQuiz, leerFotos, leerPracticas, leerPruebasDocente, leerQuiz, leerTurnos, panelSinTexto,
+} from "@/lib/leer-sala";
 import { alumnosRecientes, anuncioLectura, DIAS_FOTO, DIAS_PANEL, mensajeModulo, notaDemo } from "@/lib/metricas-panel";
-import { armarPanel, consultas, ejemplosPorTema, filtrarConsultas, tiposDeError } from "@/lib/panel";
+import { armarPanel } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
 import { resumirIntentos } from "@/lib/intentos-panel";
 import { claveSemana, focoDeClase, PERIODOS, periodoDe, saludo } from "@/lib/resumen-docente";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
-import { temaPorId } from "@/lib/temas";
 
 // Por ahora se trabaja con las cuentas demo: el panel siempre las incluye (antes había una casilla).
 const INCLUIR_DEMO = true;
 
-type Parametros = { sesion?: string; vista?: string; tema?: string; senal?: string; error?: string; seccion?: string; alumno?: string; periodo?: string };
+type Parametros = { vista?: string; seccion?: string; alumno?: string; periodo?: string };
 type Busqueda = Omit<Parametros, "seccion"> & { seccion?: string | string[] };
-type Vista = "resumen" | "temas" | "alumnos" | "actividad" | "conversaciones" | "alumno";
+type Vista = "resumen" | "temas" | "alumnos" | "actividad" | "alumno";
 
 const PESTANAS = [
   ["resumen", "Resumen"],
   ["temas", "Temas y errores"],
   ["alumnos", "Alumnos"],
   ["actividad", "Actividad"],
-  ["conversaciones", "Conversaciones"],
-] as const;
-
-const SENALES = [
-  { id: "solucion", nombre: "Pidió la solución sin intentar" },
-  { id: "pulgar", nombre: "Pulgar abajo" },
-  { id: "respaldo", nombre: "Sin respaldo en el manual" },
 ] as const;
 
 function enlace(base: Parametros, cambios: Parametros) {
@@ -57,7 +49,6 @@ function enlace(base: Parametros, cambios: Parametros) {
 
 function vistaDe(parametros: Parametros, codigoAlumno: string | undefined): Vista {
   if (codigoAlumno) return "alumno";
-  if (parametros.vista === "conversaciones" || parametros.sesion) return "conversaciones";
   if (parametros.vista === "temas" || parametros.vista === "alumnos" || parametros.vista === "actividad") return parametros.vista;
   return "resumen";
 }
@@ -86,7 +77,6 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
   const ocultos = {
     vista: vista === "resumen" || vista === "alumno" ? undefined : vista,
     periodo: persistentes.periodo,
-    tema: parametros.tema, senal: parametros.senal, error: parametros.error,
   };
   const pestana = vista === "alumno" ? "alumnos" : vista;
 
@@ -134,8 +124,6 @@ export default async function Docente({ searchParams }: { searchParams: Promise<
         </main>
       ) : vista === "alumno" && codigoAlumno ? (
         <VistaAlumno codigo={codigoAlumno} persistentes={persistentes} />
-      ) : vista === "conversaciones" ? (
-        <VistaConversaciones parametros={parametros} persistentes={persistentes} dias={periodo.dias} />
       ) : (
         <main className="scroll-thin flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl space-y-5 px-8 py-6">
@@ -206,14 +194,14 @@ const cargarSala = cache(async (seccion: string | undefined, dias: number) => {
   if (!practicas.error) {
     for (const nombre of alumnosRecientes(practicas.filas, INCLUIR_DEMO, ahora.getTime())) extra.add(nombre);
   }
-  const datos = armarPanel(turnos.filas, pruebas.filas, {
+  const datos = panelSinTexto(armarPanel(turnos.filas, pruebas.filas, {
     incluirDemo: INCLUIR_DEMO,
     ahora,
     ventanaDias: dias,
     activosExtra: [...extra],
     incluyeQuiz: activos.ok,
     avisoActivos: practicas.error ? "La práctica paso a paso no entró: falló su lectura" : undefined,
-  });
+  }));
   const practica = practicas.error ? null : armarPractica(practicas.filas, { incluirDemo: INCLUIR_DEMO });
   const alias = await cargarAlias(
     [
@@ -369,188 +357,6 @@ async function VistaActividad({ seccion, persistentes, dias }: { seccion?: strin
   );
 }
 
-async function VistaConversaciones({ parametros, persistentes, dias }: { parametros: Parametros; persistentes: Parametros; dias: number }) {
-  const lectura = await leerTurnos(persistentes.seccion, dias);
-  const conDemo = INCLUIR_DEMO;
-  const turnos = conDemo ? lectura.filas : lectura.filas.filter((fila) => !fila.de_demo);
-  const lista = consultas(turnos);
-  const tema = temaPorId(parametros.tema);
-  const senal = SENALES.find((item) => item.id === parametros.senal)?.id;
-  const tipoError = parametros.error;
-  const filtradas = filtrarConsultas(lista, { temaId: tema?.id, tipoError, senal });
-  const ejemplos = ejemplosPorTema(filtradas, 3);
-  const tipos = tiposDeError(lista);
-  const temas = [...new Map(lista.map((consulta) => [consulta.tema.id, consulta.tema])).values()].sort((a, b) =>
-    a.nombre.localeCompare(b.nombre, "es"),
-  );
-  const elegidaId = parametros.sesion ?? ejemplos[0]?.ejemplos[0]?.sesionId ?? null;
-  const elegida = ejemplos.flatMap((grupo) => grupo.ejemplos).find((item) => item.sesionId === elegidaId)
-    ?? (elegidaId ? { sesionId: elegidaId, alumno: "Conversación", texto: "" } : null);
-  const hilo = elegida ? await leerHilo(elegida.sesionId, persistentes.seccion) : { error: false, turnos: [] };
-  const directorio = directorioDe(await cargarAlias(
-    [...ejemplos.flatMap((grupo) => grupo.ejemplos.map((ejemplo) => ejemplo.alumno)), elegida?.alumno ?? ""],
-    persistentes.seccion,
-  ));
-  const elegidaVisible = elegida ? mostrar(directorio, elegida.alumno) : null;
-  const base: Parametros = { ...persistentes, vista: "conversaciones", tema: tema?.id, senal, error: tipoError };
-  const hayFiltro = Boolean(tema || senal || tipoError);
-
-  return (
-    <div className="flex min-h-0 flex-1">
-      <aside className="flex w-[24rem] shrink-0 flex-col border-r border-[#d4e1f7] bg-white">
-        <div className="border-b border-[#d4e1f7] px-5 py-4">
-          <p className="text-sm leading-5 text-[#44608f]">
-            Por tema, hasta 3 preguntas típicas ya agrupadas. No es la lista completa de hilos.
-          </p>
-          {!lectura.error && (
-            <p className="mt-2 text-xs leading-5 text-[#44608f]">{anuncioLectura("Turnos", lectura.filas.length, lectura.completo, dias, lectura.falloParcial)}</p>
-          )}
-          {temas.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {temas.map((item) => {
-                const activo = tema?.id === item.id;
-                return (
-                  <Link
-                    key={item.id}
-                    href={enlace(base, { tema: activo ? undefined : item.id, sesion: undefined })}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-[#0061ff] text-white" : "bg-[#eef3fc] text-[#00286b] hover:bg-[#e7f0ff]"}`}
-                  >
-                    {item.nombre}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {SENALES.map((item) => {
-              const activo = senal === item.id;
-              return (
-                <Link
-                  key={item.id}
-                  href={enlace(base, { senal: activo ? undefined : item.id, sesion: undefined })}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-[#0061ff] text-white" : "bg-[#eef3fc] text-[#00286b] hover:bg-[#e7f0ff]"}`}
-                >
-                  {item.nombre}
-                </Link>
-              );
-            })}
-          </div>
-          {tipos.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {tipos.map((tipo) => {
-                const activo = tipoError === tipo;
-                return (
-                  <Link
-                    key={tipo}
-                    href={enlace(base, { error: activo ? undefined : tipo, sesion: undefined })}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${activo ? "bg-[#0e1f45] text-white" : "bg-[#eef3fc] text-[#00286b] hover:bg-[#e7f0ff]"}`}
-                  >
-                    {tipo}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-          {hayFiltro && (
-            <Link href={enlace(persistentes, { vista: "conversaciones" })} className="mt-2 inline-block text-xs font-semibold text-[#0061ff] hover:underline">
-              Quitar filtros
-            </Link>
-          )}
-        </div>
-        <nav className="scroll-thin flex-1 space-y-3 overflow-y-auto p-3">
-          {ejemplos.map((grupo) => (
-            <div key={grupo.tema.id}>
-              <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#44608f]">{grupo.tema.nombre}</p>
-              <div className="mt-1 space-y-1">
-                {grupo.ejemplos.map((ejemplo) => {
-                  const activa = ejemplo.sesionId === elegida?.sesionId;
-                  const quien = mostrar(directorio, ejemplo.alumno);
-                  return (
-                    <Link
-                      key={`${grupo.tema.id}-${ejemplo.sesionId}-${ejemplo.texto}`}
-                      href={enlace(base, { sesion: ejemplo.sesionId })}
-                      className={`block rounded-2xl px-3 py-3 transition ${activa ? "bg-[#0061ff] text-white" : "hover:bg-[#e7f0ff]"}`}
-                    >
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 truncate text-sm font-semibold">
-                          {quien.nombre}
-                          {quien.codigo ? <span className={`ml-2 text-[11px] font-normal tabular-nums ${activa ? "text-white/70" : "text-[#44608f]"}`}>{quien.codigo}</span> : null}
-                        </span>
-                        <span className={`shrink-0 text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
-                          {ejemplo.alumnos} {ejemplo.alumnos === 1 ? "alumno" : "alumnos"}
-                        </span>
-                      </span>
-                      <span className={`mt-2 line-clamp-3 block text-sm leading-5 ${activa ? "text-white/90" : "text-[#00286b]"}`}>
-                        {ejemplo.texto}
-                      </span>
-                      {ejemplo.temas.length > 1 && (
-                        <span className={`mt-1 block text-[11px] ${activa ? "text-white/70" : "text-[#44608f]"}`}>
-                          Abarca {ejemplo.temas.map((item) => item.nombre).join(", ")}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          {lectura.error ? (
-            <p role="alert" className="px-2 py-8 text-sm leading-6 text-[#9a3412]">{mensajeModulo("las conversaciones", true, 0, "").texto}</p>
-          ) : ejemplos.length === 0 ? (
-            <p className="px-2 py-8 text-sm leading-6 text-[#44608f]">Ningún caso coincide con estos filtros.</p>
-          ) : null}
-        </nav>
-      </aside>
-
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-[#d4e1f7] bg-white px-8 py-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>
-              Conversación
-            </p>
-            {elegidaVisible ? (
-              <h2 className="text-lg">
-                <Identidad
-                  nombre={elegidaVisible.nombre}
-                  codigo={elegidaVisible.codigo}
-                  href={elegidaVisible.codigo ? enlace(persistentes, { alumno: elegidaVisible.codigo }) : undefined}
-                />
-              </h2>
-            ) : (
-              <h2 className="text-lg font-semibold">Elige un caso</h2>
-            )}
-          </div>
-        </header>
-        <div className="scroll-thin flex-1 space-y-4 overflow-y-auto px-8 py-8">
-          {hilo.error ? (
-            <p role="alert" className="text-sm leading-6 text-[#9a3412]">No se pudo leer esta conversación. No significa que no tenga turnos.</p>
-          ) : hilo.turnos.map((turno, indice) => {
-            const deAlumno = turno.rol === "user";
-            return (
-              <article key={`${turno.creado}-${indice}`} className={`flex ${deAlumno ? "justify-start" : "justify-end"}`}>
-                <div className={`max-w-[40rem] rounded-3xl px-5 py-4 ${deAlumno ? "border border-[#d4e1f7] bg-white shadow-sm" : "bg-[#0e1f45] text-white"}`}>
-                  <p
-                    className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${deAlumno ? "text-[#0061ff]" : "text-[#67e7ff]"}`}
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    {deAlumno ? "Estudiante" : "EDÜKA"}
-                  </p>
-                  {/* Mismo formato que ve el alumno: negritas, listas y tablas, no el markdown crudo. */}
-                  <div className="prose-chat mt-2 text-[15px] leading-7">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{turno.texto || "…"}</ReactMarkdown>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-          {!hilo.error && elegida && hilo.turnos.length === 0 && <p className="text-sm text-[#44608f]">Esta conversación no tiene turnos visibles.</p>}
-        </div>
-        <footer className="border-t border-[#d4e1f7] px-8 py-3 text-xs text-[#44608f]">Vista del docente. No se puede escribir desde aquí.</footer>
-      </main>
-    </div>
-  );
-}
-
 const fechaFicha = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" });
 
 function porcentaje(tasa: number | null) {
@@ -583,7 +389,7 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
     );
   }
   const identidad = mostrar(directorioDe(alias), correo);
-  const ficha = armarFicha(turnos.filas, pruebas.filas, correo, { incluirDemo: conDemo, ventanaDias: DIAS_PANEL });
+  const ficha = fichaSinTexto(armarFicha(turnos.filas, pruebas.filas, correo, { incluirDemo: conDemo, ventanaDias: DIAS_PANEL }));
   const paso = practicas.error ? null : pasoDeAlumno(practicas.filas, correo, conDemo);
   const tiles: [string, string][] = [
     ["Preguntas al tutor", String(ficha.preguntas.length)],
@@ -600,10 +406,7 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>Ficha del alumno</p>
           <div className="mt-2 text-xl"><Identidad nombre={identidad.nombre} codigo={identidad.codigo} /></div>
           <p className="mt-2 text-sm text-[#44608f]">
-            Últimos {DIAS_PANEL} días.{ficha.ultimo ? ` Última actividad: ${fechaFicha.format(new Date(ficha.ultimo))}.` : " Sin actividad en este periodo."}
-            {ficha.sesionReciente ? (
-              <> <Link href={enlace(persistentes, { vista: "conversaciones", sesion: ficha.sesionReciente })} className="font-semibold text-[#0061ff] hover:underline">Ver la conversación más reciente</Link></>
-            ) : null}
+            Últimos {DIAS_PANEL} días.{ficha.ultimo ? ` Última actividad: ${fechaFicha.format(new Date(ficha.ultimo))}` : " Sin actividad en este periodo."}
           </p>
           {(turnos.error || pruebas.error || practicas.error) && (
             <p role="alert" className="mt-2 text-sm text-[#9a3412]">Parte de los datos no se pudo leer. La ficha puede estar incompleta.</p>
@@ -624,22 +427,24 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
           {ficha.temas.length === 0 ? (
             <p className="mt-4 text-sm text-[#44608f]">Sin actividad por tema.</p>
           ) : (
-            <table className="mt-4 w-full text-left text-sm">
-              <thead><tr className="text-[#44608f]">
-                <th scope="col" className="py-2 pr-4">Tema</th>
-                <th scope="col" className="py-2 text-right">Preguntas</th>
-                <th scope="col" className="py-2 text-right">Respuestas</th>
-                <th scope="col" className="py-2 pl-6">Acierto</th>
-              </tr></thead>
-              <tbody>{ficha.temas.map((tema) => (
-                <tr key={tema.id} className="border-t border-[#eef3fc]">
-                  <td className="py-2.5 pr-4 font-semibold">{tema.nombre}</td>
-                  <td className="py-2.5 text-right tabular-nums">{tema.preguntas}</td>
-                  <td className="py-2.5 text-right tabular-nums">{tema.respuestas}</td>
-                  <td className="py-2.5 pl-6 tabular-nums">{porcentaje(tema.tasa)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead><tr className="text-[#44608f]">
+                  <th scope="col" className="py-2 pr-4">Tema</th>
+                  <th scope="col" className="py-2 text-right">Preguntas</th>
+                  <th scope="col" className="py-2 pl-4 text-right">Respuestas</th>
+                  <th scope="col" className="py-2 pl-6">Acierto</th>
+                </tr></thead>
+                <tbody>{ficha.temas.map((tema) => (
+                  <tr key={tema.id} className="border-t border-[#eef3fc]">
+                    <td className="py-2.5 pr-4 font-semibold">{tema.nombre}</td>
+                    <td className="py-2.5 text-right tabular-nums">{tema.preguntas}</td>
+                    <td className="py-2.5 pl-4 text-right tabular-nums">{tema.respuestas}</td>
+                    <td className="py-2.5 pl-6 tabular-nums">{porcentaje(tema.tasa)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
           )}
         </section>
 
@@ -658,15 +463,15 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
         )}
 
         <section className="rounded-3xl border border-[#d4e1f7] bg-white p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>Preguntas recientes</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>Temas de sus preguntas recientes</h2>
           {ficha.preguntas.length === 0 ? (
             <p className="mt-4 text-sm text-[#44608f]">No hizo preguntas en este periodo.</p>
           ) : (
             <ul className="mt-4 space-y-2 text-sm">
               {ficha.preguntas.slice(0, 15).map((consulta, indice) => (
                 <li key={`${consulta.sesionId}-${indice}`} className="flex items-start justify-between gap-4 border-t border-[#eef3fc] pt-2">
-                  <Link href={enlace(persistentes, { vista: "conversaciones", sesion: consulta.sesionId })} className="line-clamp-2 hover:text-[#0061ff]">{consulta.texto}</Link>
-                  <span className="shrink-0 text-xs text-[#44608f]">{consulta.tema.nombre} · {fechaFicha.format(new Date(consulta.creado))}</span>
+                  <span>{consulta.tema.nombre}</span>
+                  <span className="shrink-0 text-xs text-[#44608f]">{fechaFicha.format(new Date(consulta.creado))}</span>
                 </li>
               ))}
             </ul>

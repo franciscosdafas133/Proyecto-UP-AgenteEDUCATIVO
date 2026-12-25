@@ -38,6 +38,11 @@ type Respuesta = {
 // responde PGRST204 o 42703: se guarda el turno sin ella en vez de perderlo.
 const COLUMNA_FALTANTE = new Set(["PGRST204", "42703"]);
 
+// Con qué versión de EDÜKA se dio la respuesta, para comparar antes y después de un cambio: commit publicado y flujo.
+function versionPublicada(): string | null {
+  return [process.env.RENDER_GIT_COMMIT?.slice(0, 7), process.env.PLUMA_FLUJO].filter(Boolean).join(" ") || null;
+}
+
 const textHeaders = {
   "Content-Type": "text/plain; charset=utf-8",
   "Cache-Control": "no-cache",
@@ -198,8 +203,9 @@ export async function POST(req: Request) {
         paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: preguntaId },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
-      // pregunta_id exige la migración; si la columna aún no está, se guarda igual el turno.
+      // version y pregunta_id exigen su migración; si la columna aún no está, se guarda igual el turno.
       const intentos = [
+        { ...base, politica: respuesta.politica ?? null, pregunta_id: preguntaId, version: versionPublicada() },
         { ...base, politica: respuesta.politica ?? null, pregunta_id: preguntaId },
         { ...base, politica: respuesta.politica ?? null },
         base,
