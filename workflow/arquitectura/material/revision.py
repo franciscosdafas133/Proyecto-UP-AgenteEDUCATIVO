@@ -317,8 +317,8 @@ def _conservar_tan_asi_es(fragmento: str, correccion: str, texto: str) -> str:
 DE_PURO = re.compile(r"\b(de\s+)(pur[oa]s?)\b(?!\s+\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)\b)", re.I)
 
 
-# shortcut: con «terka», «nervisa» o «de puro muy terca» queda «de pura», y «de pura mala crianza» por «mal criada» sale con
-# «de puro»; con un diccionario, no.
+# shortcut: con la falta en las últimas letras («terka», «nervisa», «orguyosa», «senciya»), en dos palabras («mal umorada») o en
+# «de puro muy terca» queda «de pura», y «de pura mala crianza» por «mal criada» sale con «de puro»; con un diccionario, no.
 def _raiz(palabras: list[str]) -> str:
     """Las palabras unidas, sin género, número, tildes ni letras que se confunden («nesia» y «necia»)."""
     raiz = re.sub(r"[aeo]s?$", "", acentuacion.sin_tildes("".join(palabras).casefold()))
@@ -327,7 +327,7 @@ def _raiz(palabras: list[str]) -> str:
 
 def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
     """Donde el alumno escribió «de puro», la corrección lo deja así si sigue la misma palabra («terca», «mal criada» y
-    «malcriada»); con otra («envidiosa» y «envidia»), queda como vino."""
+    «malcriada»), que se reconoce por sus últimas letras («inconciente»); con otra («envidiosa» y «envidia»), queda como vino."""
     antes, despues = texto.split(fragmento, 1)   # el fragmento puede traer solo una parte de «de puro terca»
     completa = antes + correccion + despues
     escritos, propuestos = (list(DE_PURO.finditer(t)) for t in (texto, completa))
@@ -335,7 +335,7 @@ def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
         return correccion
     for escrito, m in reversed(list(zip(escritos, propuestos))):   # del final al principio: las posiciones siguen valiendo
         suyas, nuevas = (acentuacion.palabras(x.string[x.end():]) for x in (escrito, m))
-        if escrito[2].casefold() == "puro" and _raiz(nuevas[:1]) in (_raiz(suyas[:1]), _raiz(suyas[:2])):
+        if escrito[2].casefold() == "puro" and (_raiz(nuevas[:1])[-3:] == _raiz(suyas[:1])[-3:] or _raiz(nuevas[:1]) == _raiz(suyas[:2])):
             completa = completa[:m.start(2)] + escrito[2] + completa[m.end(2):]
     return completa[len(antes):len(completa) - len(despues)]
 

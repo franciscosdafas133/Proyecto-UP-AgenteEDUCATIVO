@@ -1,6 +1,6 @@
 # Términos y condiciones
 
-Versión del aviso: 2026-12-25. El alumno lee este mismo texto en `/privacidad` (`chat-ia/app/privacidad/politica.ts`).
+Versión del aviso: 2026-12-26. El alumno lee este mismo texto en `/privacidad` (`chat-ia/app/privacidad/politica.ts`).
 
 EDÜKA es un tutor con inteligencia artificial para el curso Propedéutico en Lenguaje de la Universidad del Pacífico. Estos términos explican qué ofrece y cómo usarlo.
 

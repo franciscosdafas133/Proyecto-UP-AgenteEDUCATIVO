@@ -708,6 +708,7 @@ class SinInventar(Base):
         # Si es la misma palabra mejor escrita, «de puro» se queda.
         for escrito, bien_escrito in [
                 ("nesia", "necia"), ("mentiroza", "mentirosa"), ("sobervia", "soberbia"), ("floga", "floja"),
+                ("inconciente", "inconsciente"), ("ambrienta", "hambrienta"),
                 ("sin vergüenza", "sinvergüenza"), ("sin verguenza", "sinvergüenza")]:
             self.assertEqual(quedan(f"Calló de puro {escrito}.", f"de puro {escrito}", f"de pura {bien_escrito}"),
                              [(f"de puro {escrito}", f"de puro {bien_escrito}")])
@@ -718,6 +719,7 @@ class SinInventar(Base):
         self.assertEqual(quedan("Calló de puro rabia.", "de puro rabia", "de pura rabia"), [])
         self.assertEqual(quedan("Mi prima calló de puro", "de puro", "de pura"), [])
         self.assertEqual(quedan("Crio un potro de puro sangre.", "de puro sangre", "de purasangre"), [("de puro sangre", "de purasangre")])
+        self.assertEqual(quedan("Lo dijo de puro mente formal.", "de puro mente", "de puramente"), [("de puro mente", "de puramente")])
         # Otro error en el mismo fragmento sigue, sin el cambio de «puro».
         for texto, fragmento, correccion, queda in [
                 ("Mis primas no vino de puro tercas.", "no vino de puro tercas", "no vinieron de puras tercas", "no vinieron de puro tercas"),
@@ -746,6 +748,15 @@ class SinInventar(Base):
             self.pegar("Revisa mi párrafo: Mi prima no saludó a nadie en la fiesta de puro mal criada y se fue temprano.")
             self.pedir_tema("revisa los adjetivos", "adjetivo")
             self.assertEqual(self.actual()["correccion"], "de puro malcriada")
+            self.decir(respuesta, ficha("intento"))
+            self.assertEqual(self.actual() is None, cierra, respuesta)
+
+    def test_de_puro_con_una_falta_en_el_adjetivo_se_cierra_bien(self):
+        for respuesta, cierra in [("de puro inconsciente", True), ("de pura inconsciente", False)]:
+            self.propuestas = [propuesta("adjetivo", "concordancia", "otro", "de puro inconciente", "de pura inconsciente")]
+            self.pegar("Revisa mi párrafo: Mi prima no saludó a nadie en la fiesta de puro inconciente y se fue temprano.")
+            self.pedir_tema("revisa los adjetivos", "adjetivo")
+            self.assertEqual(self.actual()["correccion"], "de puro inconsciente")
             self.decir(respuesta, ficha("intento"))
             self.assertEqual(self.actual() is None, cierra, respuesta)
 
