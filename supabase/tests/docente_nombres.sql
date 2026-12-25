@@ -91,9 +91,68 @@ select pg_temp.comprobar((select array_agg(resultado) = array['NO SE GUARDÓ NAD
 select pg_temp.cargar('dn-a', E' \n\t\n');
 select pg_temp.comprobar((select array_agg(resultado) = array['NO SE GUARDÓ NADA: la lista está vacía'] from salida), 'lista vacía');
 
+-- El idioma de la base cambia lo que \s reconoce: se carga con los de Supabase, GitHub y esta prueba, que usa C.
+create temp table idiomas as select collname::text as idioma from pg_collation
+where collname in ('C', 'C.UTF-8', 'C.utf8', 'en_US.UTF-8', 'en_US.utf8', 'pg_c_utf8') and collencoding in (-1, pg_char_to_encoding('UTF8'));
+select pg_temp.comprobar((select count(*) >= 2 from idiomas), 'hay más de un idioma para probar');
+create function pg_temp.cargar_en(idioma text, lista text) returns void language plpgsql as $$
+begin
+  truncate salida;
+  execute format('insert into salida select * from privado.cargar_lista(%L collate %I, %L collate %I)', md5('dn-a')::uuid, idioma, lista, idioma);
+end;
+$$;
+do $$
+declare
+  i text;
+begin
+  for i in select idioma from idiomas loop
+    -- Espacios raros al final del nombre: tabulador vertical de Word, U+2009 y U+2028.
+    perform pg_temp.cargar_en(i, E'dn-raro1@alum.up.edu.pe 20270101 Ana Rara\x0B\n' || U&'dn-raro2@alum.up.edu.pe 20270102 \00C1ngela Rara\2009\000Adn-raro3@alum.up.edu.pe 20270103 \00D1ata Rara\2028');
+    perform pg_temp.comprobar((select array_agg(resultado) = array['guardado', 'guardado', 'guardado'] from salida), i || ': un espacio raro al final se guarda');
+    perform pg_temp.comprobar((select nombre = 'Ana Rara' from salida where linea = 1), i || ': el tabulador vertical no queda en el nombre');
+    if i <> 'C' then
+      perform pg_temp.comprobar((select array_agg(nombre order by linea) = array['Ana Rara', 'Ángela Rara', 'Ñata Rara'] from salida), i || ': ni los otros');
+    end if;
+    delete from public.matriculas where correo like 'dn-raro%';
+
+    perform pg_temp.cargar_en(i, U&'dn-raro1@alum.up.edu.pe\200E 20270101 Ana\000A\200Edn-raro2@alum.up.edu.pe 20270102 Ana\000A'
+      || E'dn-raro3@alum.up.edu.pe #N/A Ana\ndn-raro4@alum.up.edu.pe - Ana\ndn-raro5@alum.up.edu.pe\t-\tAna\ndn-raro6@alum.up.edu.pe\t\tÓscar');
+    perform pg_temp.comprobar((select array_agg(linea || ': ' || substr(resultado, 20) order by linea) = array[
+      '1: el correo tiene un carácter raro: escríbelo a mano', '2: el correo tiene un carácter raro: escríbelo a mano',
+      '3: el nombre no empieza con una letra: si falta el código, deja vacío su lugar', '4: el nombre no empieza con una letra: si falta el código, deja vacío su lugar',
+      '5: el nombre no empieza con una letra: si falta el código, deja vacío su lugar'] from salida), i || ': correo con un carácter invisible y código que no es código');
+  end loop;
+end;
+$$;
+
+-- Un fallo que nadie previó: sale una fila en español sin nada de la lista, y no se guarda ninguna línea.
+create function pg_temp.fallar() returns trigger language plpgsql as $$
+begin
+  if new.nombre = 'Se Demora' then perform pg_sleep(5); end if;
+  if new.nombre = 'Se Rompe' then raise exception 'mensaje con % y %', new.correo, new.nombre; end if;
+  return new;
+end;
+$$;
+create trigger dn_fallar before insert on public.matriculas for each row execute function pg_temp.fallar();
+select pg_temp.cargar('dn-a', E'dn-raro1@alum.up.edu.pe 20270101 Ana\ndn-raro2@alum.up.edu.pe 20270102 Se Rompe');
+select pg_temp.comprobar((select count(*) = 1 and bool_and(resultado like 'NO SE GUARDÓ NADA: hubo un fallo inesperado (P0001).%' and num_nulls(linea, correo, codigo, nombre) = 4) from salida), 'un fallo inesperado sale como una fila');
+set local statement_timeout = '300ms';
+select pg_temp.cargar('dn-a', E'dn-raro1@alum.up.edu.pe 20270101 Ana\ndn-raro2@alum.up.edu.pe 20270102 Se Demora');
+set local statement_timeout = 0;
+select pg_temp.comprobar((select array_agg(resultado) = array['NO SE GUARDÓ NADA: hubo un fallo inesperado (57014). Repite la consulta y, si vuelve a salir, pasa ese código al equipo'] from salida), 'el límite de tiempo también');
+select pg_temp.comprobar((select count(*) = 0 from public.matriculas where correo like 'dn-raro%'), 'y no queda nada a medias');
+drop trigger dn_fallar on public.matriculas;
+
 select pg_temp.cargar(' ' || upper(md5('dn-b')::uuid::text) || ' ', 'dn-doble@alum.up.edu.pe 20270011 Nombre En B');
 insert into public.matriculas (seccion_id, correo) values (md5('dn-b')::uuid, 'dn-demo2@alum.up.edu.pe');
 select pg_temp.cargar('dn-c', E'dn-ajeno@alum.up.edu.pe 20270012 Alumna Ajena\ndn-doble@alum.up.edu.pe 20270013 Nombre En C\ndn-google@alum.up.edu.pe 20270014 Nombre De Otra Docente');
+
+-- Un código que ya es de otro alumno, aunque esté en otra sección o con otras mayúsculas: se guarda y avisa. Repetir la misma línea no avisa.
+select pg_temp.cargar('dn-b', E'dn-repite@alum.up.edu.pe 202700-0a Otra Persona\ndn-solo@alum.up.edu.pe 20270020 Sin Repetir');
+select pg_temp.comprobar((select array_agg(resultado order by linea) = array['guardado, pero ese código ya lo tiene otro correo', 'guardado'] from salida), 'avisa del código que ya tiene otro');
+select pg_temp.cargar('dn-c', 'dn-solo@alum.up.edu.pe 20270020 Sin Repetir');
+select pg_temp.comprobar((select resultado = 'guardado' from salida), 'el mismo alumno en dos secciones no se avisa');
+delete from public.matriculas where correo in ('dn-repite@alum.up.edu.pe', 'dn-solo@alum.up.edu.pe');
 
 -- ---------- Lo que obtiene la docente ----------
 create temp table todos as select array_agg(email::text) as correos from auth.users where email like 'dn-%';
@@ -122,6 +181,14 @@ select pg_temp.comprobar((select count(*) = 2 from public.alias_alumno where cor
 select pg_temp.cargar('dn-a', 'dn-demo@alum.up.edu.pe 20279999 Nombre De Ensayo');
 select pg_temp.comprobar((select (nombre, codigo, demo) = ('Nombre De Ensayo', '20279999', true)
   from public.sala_docente_nombres(md5('dn-docente')::uuid, array['dn-demo@alum.up.edu.pe'])), 'la lista también vale para un demo');
+-- En dos secciones de la misma docente y corregido en una: al mirar esa sale lo corregido, sea cual sea el orden de las secciones.
+insert into public.matriculas (seccion_id, correo, nombre, codigo)
+select md5(s)::uuid, 'dn-suelto@alum.up.edu.pe', 'Nombre En ' || s, 'cod-1-' || s from unnest(array['dn-a', 'dn-b']) s;
+select pg_temp.comprobar((select (nombre, codigo) = ('Nombre En ' || s, 'cod-1-' || s)
+  from public.sala_docente_nombres(md5('dn-docente')::uuid, array['dn-suelto@alum.up.edu.pe'], md5(s)::uuid)), 'manda la sección que se mira: ' || s)
+from unnest(array['dn-a', 'dn-b']) s;
+delete from public.matriculas where correo = 'dn-suelto@alum.up.edu.pe';
+
 -- Sin docente, el equipo: vale cualquier lista, y quien no está en ninguna o aún no entra también responde.
 select pg_temp.comprobar((select (nombre, codigo) = ('Alumna Ajena', '20270012') from privado.identidad_alumno(' DN-Ajeno@alum.up.edu.pe ')), 'sin docente, cualquier lista');
 select pg_temp.comprobar((select user_id = md5('dn-suelto')::uuid and nombre is null and codigo is null and not demo from privado.identidad_alumno('dn-suelto@alum.up.edu.pe')), 'sin lista ni Google, nada');

@@ -64,8 +64,8 @@ end;
 $$;
 
 -- Quién es un alumno. El único lugar que lo decide. Con p_docente, solo cuentan las listas de sus secciones; sin él, todas.
--- El nombre de Google sale de la identidad, no de user_metadata, que cada cuenta puede cambiar.
-create function privado.identidad_alumno(p_correo text, p_docente uuid default null)
+-- Si está en varias, manda la de p_seccion. El nombre de Google sale de la identidad, no de user_metadata, que cada cuenta puede cambiar.
+create function privado.identidad_alumno(p_correo text, p_docente uuid default null, p_seccion uuid default null)
 returns table (user_id uuid, nombre text, codigo text, demo boolean)
 language sql stable set search_path to ''
 as $$
@@ -80,8 +80,8 @@ as $$
   left join public.perfiles p on p.user_id = u.id
   left join public.alias_alumno a on a.correo = c.correo
   cross join lateral (
-    select (array_agg(m.nombre order by s.id) filter (where m.nombre is not null))[1] as nombre,
-      (array_agg(m.codigo order by s.id) filter (where m.codigo is not null))[1] as codigo
+    select (array_agg(m.nombre order by (s.id = p_seccion) desc, s.id) filter (where m.nombre is not null))[1] as nombre,
+      (array_agg(m.codigo order by (s.id = p_seccion) desc, s.id) filter (where m.codigo is not null))[1] as codigo
     from public.matriculas m join public.secciones s on s.id = m.seccion_id
     where m.correo = c.correo and (p_docente is null or s.docente_id = p_docente)
   ) l;
@@ -102,7 +102,7 @@ begin
     select distinct m.correo from public.matriculas m join public.secciones s on s.id = m.seccion_id
     where s.docente_id = p_docente and (p_seccion is null or s.id = p_seccion)
       and m.correo in (select lower(btrim(c)) from unnest(p_correos) c)
-  ) v cross join lateral privado.identidad_alumno(v.correo, p_docente) i;
+  ) v cross join lateral privado.identidad_alumno(v.correo, p_docente, p_seccion) i;
 end;
 $$;
 
@@ -129,13 +129,16 @@ begin
     from regexp_split_to_table(p_lista, '\n') with ordinality x(t, n)
     where translate(t, U&' ,;"\00A0\0009\000D\200B\FEFF', '') <> ''
   ), campos as (
-    select n, lower(p[1]) as correo, p[2] as codigo, nullif(regexp_replace(p[3], '\s+', ' ', 'g'), '') as nombre from leidas
+    select n, lower(p[1]) as correo, p[2] as codigo, nullif(btrim(regexp_replace(p[3], '\s+', ' ', 'g')), '') as nombre from leidas
   ), revisadas as (
     select c.*, case
       when c.correo is null then 'la línea no empieza con un correo'
-      when c.correo !~ '^[^@]+@(alum\.)?up\.edu\.pe$' then 'el correo no es de la universidad'
+      when c.correo ~ '[^a-z0-9._%+@-]' then 'el correo tiene un carácter raro: escríbelo a mano'
+      when c.correo !~ '^[a-z0-9._%+-]+@(alum\.)?up\.edu\.pe$' then 'el correo no es de la universidad'
       when count(*) over (partition by c.correo) > 1 then 'el correo está repetido'
       when c.nombre ~ '[0-9@]' then 'el nombre lleva números o @: el orden es correo, código y nombre'
+      -- Con rangos y no con [[:alpha:]], que según el idioma de la base no reconoce las tildes.
+      when c.nombre !~ '^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]' then 'el nombre no empieza con una letra: si falta el código, deja vacío su lugar'
       when length(c.nombre) > 200 then 'el nombre es demasiado largo'
       when length(c.codigo) > 20 then 'el código es demasiado largo'
       when c.codigo is not null and count(*) over (partition by lower(c.codigo)) > 1 then 'el código está repetido'
@@ -163,13 +166,19 @@ begin
   return query
   select (f ->> 'n')::bigint, m.correo, m.codigo, m.nombre, 'guardado' || case
     when m.codigo is null and m.nombre is null then ', sin código ni nombre'
-    when m.codigo is null then ', sin código' when m.nombre is null then ', sin nombre' else '' end
+    when m.codigo is null then ', sin código' when m.nombre is null then ', sin nombre' else '' end || case
+    when exists (select 1 from public.matriculas o where lower(o.codigo) = lower(m.codigo) and o.correo <> m.correo)
+    then ', pero ese código ya lo tiene otro correo' else '' end
   from jsonb_array_elements(filas) f join public.matriculas m on m.seccion_id = p_seccion::uuid and m.correo = f ->> 'correo'
   order by 1;
+-- Tampoco un fallo que nadie previó, ni el límite de tiempo. No se copia el mensaje de Postgres: puede llevar datos de la lista.
+exception when others or query_canceled then
+  return query select null::bigint, null::text, null::text, null::text,
+    'NO SE GUARDÓ NADA: hubo un fallo inesperado (' || sqlstate || '). Repite la consulta y, si vuelve a salir, pasa ese código al equipo';
 end;
 $$;
 
-revoke all on function privado.identidad_alumno(text, uuid), privado.cargar_lista(text, text),
+revoke all on function privado.identidad_alumno(text, uuid, uuid), privado.cargar_lista(text, text),
   public.sala_docente_nombres(uuid, text[], uuid) from public, anon, authenticated, service_role;
 grant execute on function public.sala_docente_nombres(uuid, text[], uuid) to service_role;
 

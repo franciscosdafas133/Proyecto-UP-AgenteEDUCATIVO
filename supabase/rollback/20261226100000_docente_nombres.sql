@@ -4,7 +4,7 @@ begin;
 set local lock_timeout = '5s';
 
 drop function public.sala_docente_nombres(uuid, text[], uuid);
-drop function privado.identidad_alumno(text, uuid);
+drop function privado.identidad_alumno(text, uuid, uuid);
 drop function privado.cargar_lista(text, text);
 
 -- La de 20261208130000, sin cambios.

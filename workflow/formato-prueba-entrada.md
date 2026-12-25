@@ -67,8 +67,9 @@ Debes ver una fila por alumno, y `guardado` en todas. La docente ve el nombre y 
 
 - **`NO SE GUARDÓ NADA: …`** Salen solo las líneas con un problema, con su número y el motivo. Corrígelas y repite la consulta entera: mientras haya una mal, no se guarda ninguna.
 - **`guardado, sin código`** o **`sin nombre`**. Vale igual. Sin nombre, la docente ve el de su cuenta de Google y, si no hay, su correo. Sin código, no sale ninguno.
-- **Corregir un nombre o un código.** Pega otra vez esa línea, o la lista entera. No duplica a nadie, y lo que venga vacío no borra lo que ya había.
-- El nombre sale tal como lo escribas. El código lleva al menos un número y hasta 20 letras, números o guiones.
+- **Corregir un nombre o un código.** Pega otra vez esa línea, o la lista entera. No duplica a nadie, y lo que venga vacío no borra lo que ya había. Si el alumno está en dos secciones, corrígelo en las dos.
+- **`guardado, pero ese código ya lo tiene otro correo`**. Se guardó, y dos alumnos quedaron con el mismo código, en esta sección o en otra. Revisa cuál está mal y corrígelo.
+- El nombre sale tal como lo escribas y empieza con una letra. Si falta un código, deja vacío su lugar, sin guion ni `#N/A`. El código lleva al menos un número y hasta 20 letras, números o guiones.
 - Escribe el correo con el que el alumno entra a EDÜKA. Si lo escribiste mal, agrega el correcto y quita el otro:
 
 ```sql

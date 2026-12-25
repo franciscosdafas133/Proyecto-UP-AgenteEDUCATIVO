@@ -74,19 +74,23 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
     periodo: persistentes.periodo,
   };
   const pestana = vista === "alumno" ? "alumnos" : vista;
+  // Al equipo la cabecera y el título se los pone el marco de /desarrollador.
+  const Barra = usuario ? "header" : "div";
 
   return (
-    <div className={`flex ${usuario ? "h-dvh" : "min-h-dvh"} flex-col bg-[#f5f8ff] text-[#00286b]`} style={{ fontFamily: "var(--font-body)" }}>
-      <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white ${usuario ? "px-6" : "px-4 sm:px-6"} py-3`}>
-        <div className="flex items-center gap-3">
-          {usuario && <AvatarEduka className="h-12 w-12" />}
-          <div>
-            {usuario && <NombreEduka tono="navy" className="h-4" />}
-            <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
-              Sala del docente
-            </h1>
+    <div className={`flex ${usuario ? "h-dvh " : ""}flex-col bg-[#f5f8ff] text-[#00286b]`} style={{ fontFamily: "var(--font-body)" }}>
+      <Barra className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white ${usuario ? "px-6" : "px-4 sm:px-6"} py-3`}>
+        {usuario && (
+          <div className="flex items-center gap-3">
+            <AvatarEduka className="h-12 w-12" />
+            <div>
+              <NombreEduka tono="navy" className="h-4" />
+              <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
+                Sala del docente
+              </h1>
+            </div>
           </div>
-        </div>
+        )}
         <nav className={`flex flex-wrap ${usuario ? "rounded-full" : "rounded-3xl"} bg-[#eef3fc] p-1 text-sm font-semibold`} aria-label="Vistas">
           {PESTANAS.map(([clave, nombre]) => (
             <Link
@@ -113,7 +117,7 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
             </FormSalir>
           )}
         </div>
-      </header>
+      </Barra>
 
       {docente && (
         <p role="note" className="bg-[#0e1f45] px-4 py-2.5 text-sm leading-5 text-white sm:px-6">
