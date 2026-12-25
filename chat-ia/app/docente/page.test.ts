@@ -1,6 +1,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Alias } from "@/lib/alias";
 import { armarFicha } from "@/lib/ficha-alumno";
 import { fichaSinTexto, panelSinTexto } from "@/lib/leer-sala";
 import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
@@ -10,12 +11,16 @@ import type { FilaEvento } from "@/lib/practica-panel";
 const MARCA = "ZZALUMNO";
 const ANA = "ana.ejemplo@alum.up.edu.pe";
 const LUIS = "luis.ejemplo@alum.up.edu.pe";
+const ID_ANA = "00000000-0000-4000-8000-00000000000a";
+const ID_LUIS = "00000000-0000-4000-8000-00000000000b";
 const hace = (dias: number, minutos = 0) => new Date(Date.now() - dias * 86_400_000 + minutos * 60_000).toISOString();
 
 let turnos: FilaTurno[];
 let pruebas: FilaPrueba[];
 let eventos: FilaEvento[];
 let rol: string;
+let nombres: Alias[];
+let falloNombres: { code: string } | null;
 /** Lo que se pide con la cuenta de la docente, que ella podría repetir por su cuenta. */
 let pedidas: string[];
 
@@ -38,16 +43,15 @@ vi.mock("@/lib/supabase/server", () => ({
     },
     rpc: async (nombre: string) => {
       pedidas.push(nombre);
-      return { data: nombre === "alias_de_alumnos" ? [
-        { correo: ANA, nombre: "Ana", apellido: "Ejemplo", codigo: "000111111" },
-        { correo: LUIS, nombre: "Luis", apellido: "Ejemplo", codigo: "000222222" },
-      ] : [], error: null };
+      return { data: [], error: null };
     },
   }),
 }));
 vi.mock("@/lib/supabase/servicio", () => ({
   crearServicio: () => ({
-    rpc: (_: string, { p_que }: { p_que: "turnos" | "pruebas" | "practicas" }) => ({
+    rpc: (nombre: string, { p_que, p_docente }: { p_que: "turnos" | "pruebas" | "practicas"; p_docente: string }) => nombre === "sala_docente_nombres" ? Promise.resolve(
+      falloNombres ? { data: null, error: falloNombres } : { data: p_docente === "docente-1" ? nombres : [], error: null },
+    ) : ({
       range: async () => ({ data: { turnos, pruebas, practicas: eventos }[p_que], error: null }),
     }),
   }),
@@ -66,6 +70,11 @@ function pregunta(n: number, alumno: string, datos: Partial<FilaTurno> & { pagin
 beforeEach(() => {
   rol = "docente";
   pedidas = [];
+  falloNombres = null;
+  nombres = [
+    { correo: ANA, alumno: ID_ANA, nombre: "Ana Ejemplo", codigo: "20270001", demo: false },
+    { correo: LUIS, alumno: ID_LUIS, nombre: "Luis Ejemplo", codigo: "20270002", demo: false },
+  ];
   turnos = [
     ...pregunta(1, ANA, { pagina: 12, valoracion: -1, tipo_error: "Acentuación", detalle: `escribió ${MARCA}`, validado: true }),
     ...pregunta(2, ANA, { pagina: 12, tipo_error: "Acentuación", detalle: `escribió ${MARCA}`, validado: false }),
@@ -97,7 +106,7 @@ async function pintar(parametros: Record<string, string>) {
 const texto = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 
 describe("sala docente", () => {
-  it.each<Record<string, string>>([{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: "000111111" }, { vista: "conversaciones" }])(
+  it.each<Record<string, string>>([{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: ID_ANA }, { vista: "conversaciones" }])(
     "la página %j no lleva nada escrito por un alumno ni enlaces a conversaciones", async (parametros) => {
       const html = await pintar(parametros);
       expect(html).toContain("Sala del docente");
@@ -108,7 +117,7 @@ describe("sala docente", () => {
     });
 
   it("la ficha conserva sus números, los temas de las preguntas y qué opción marcó", async () => {
-    const html = await pintar({ alumno: "000111111" });
+    const html = await pintar({ alumno: ID_ANA });
     const ficha = texto(html);
     expect(ficha).toContain("|3|Preguntas al tutor|");
     expect(ficha).toContain("|50 %|Acierto en prácticas|");
@@ -120,6 +129,50 @@ describe("sala docente", () => {
 
   it.each(["temas", "alumnos"])("la tabla de %s se desplaza dentro de su tarjeta", async (vista) => {
     expect(await pintar({ vista })).toMatch(/overflow-x-auto"><table/);
+  });
+
+  // Las otras pestañas, con quien pide ayuda, se miran en app/desarrollador/docente/page.test.ts.
+  it.each<Record<string, string>>([{ vista: "alumnos" }, { alumno: ID_ANA }])("%j muestra el nombre y el código de la lista, y sus enlaces no los llevan", async (parametros) => {
+    const html = await pintar(parametros);
+    expect(texto(html)).toContain("|Ana Ejemplo|20270001|");
+    expect(html).not.toContain("@");
+    for (const [, ruta] of html.matchAll(/href="([^"]*)/g)) expect(decodeURIComponent(ruta)).not.toMatch(/Ana|2027000|@/);
+    if (!parametros.alumno) expect(html).toContain(`alumno=${ID_ANA}`);
+  });
+
+  it("sin nombre sale el correo, y sin código no sale ninguno", async () => {
+    nombres = [{ ...nombres[0], nombre: null, codigo: null }, { ...nombres[1], codigo: null, demo: true }];
+    const html = texto(await pintar({ vista: "alumnos" }));
+    expect(html).toContain(`|${ANA}|`);
+    expect(html).not.toContain(`|${ANA}|${ANA}|`);
+    expect(html).toContain("|Luis Ejemplo |demo|1|");
+  });
+
+  it("dos alumnos que se llaman igual se distinguen por el código o, si falta, por el correo", async () => {
+    nombres = [{ ...nombres[0], nombre: "José Núñez" }, { ...nombres[1], nombre: "JOSÉ NÚÑEZ", codigo: null }];
+    const html = texto(await pintar({ vista: "alumnos" }));
+    expect(html).toContain("|José Núñez|20270001|");
+    expect(html).toContain(`|JOSÉ NÚÑEZ|${LUIS}|`);
+  });
+
+  it("si no se pueden leer los nombres, abre con los correos y el registro no lleva a nadie", async () => {
+    falloNombres = { code: "PGRST202" };
+    const registro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const html = await pintar({ vista: "alumnos" });
+    expect(texto(html)).toContain(`|${ANA}|`);
+    expect(html).toContain("No se pudieron cargar los nombres");
+    expect(html).not.toContain("alumno=");
+    expect(registro.mock.calls).toContainEqual(["nombres alumnos", "PGRST202"]);
+    expect(JSON.stringify(registro.mock.calls)).not.toMatch(/@|Ejemplo|2027000/);
+    registro.mockRestore();
+  });
+
+  it.each(["000111111", "20270001", ANA, "Ana Ejemplo"])("la ficha no abre con «%s»", async (alumno) => {
+    expect(await pintar({ alumno })).not.toContain("Ficha del alumno");
+  });
+
+  it("un alumno que no es de sus secciones no abre ficha", async () => {
+    expect(await pintar({ alumno: "00000000-0000-4000-8000-0000000000ff" })).toContain("No encontramos a ese alumno en esta sección.");
   });
 
   it("quien no es docente no entra", async () => {
