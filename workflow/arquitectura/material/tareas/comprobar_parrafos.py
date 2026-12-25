@@ -1568,6 +1568,33 @@ class ConLaSesionGuardada(Base):
                     self.assertTrue(fin["texto"].startswith(AVISO), fin["texto"])
                     self.assertNotIn("texto", self.prueba["revision"])
 
+    def test_un_pedido_corto_tras_la_frase_no_borra_los_errores_pendientes(self):
+        parrafo = "La biologia estudia la vida. Los alumnos lee poco en casa del profesor Carranza."
+        for pedido in ("solo las tildes por favor", "solo las tildes por favor.", "ahora las comas y los puntos.", "revisa la ortografía, gracias."):
+            for frase in ("Corrige mi párrafo: ", "Corrige mi párrafo:\n"):
+                for corregidos in (0, 1):
+                    with self.subTest(pedido=pedido, frase=frase, corregidos=corregidos):
+                        self.propuestas = [propuesta("acentuacion", "hiato", "tilde", "biologia", "biología"),
+                                           propuesta("sujeto", "concordancia", "concordancia", "alumnos lee", "alumnos leen")]
+                        self.solo_tildes = []
+                        self.pegar("Corrige mi párrafo: " + parrafo)
+                        self.pedir_tema("todo", "todos")
+                        if corregidos:
+                            self.decir(self.actual()["correccion"], ficha("intento"))
+                        antes = self.prueba["revision"]
+                        self.assertEqual([e["estado"] for e in antes["errores"]].count("pendiente"), 2 - corregidos)
+                        fin = self.escribir(frase + pedido, temas=("acentuacion", "sujeto"))[1]
+                        self.assertNotIn("No encontré errores", fin["texto"])
+                        self.assertEqual(self.prueba["revision"]["huella"], antes["huella"])
+                        self.assertEqual(self.prueba["revision"]["errores"], antes["errores"])
+
+    def test_una_pregunta_tras_la_frase_no_es_un_parrafo(self):
+        archivo = self.subir_dos_errores()
+        fin = self.escribir("Corrige mi párrafo: ¿qué es un hiato y un diptongo?", "explicar")[1]
+        self.assertNotIn(AVISO, fin["texto"])
+        self.assertNotIn("revision_aparte", self.prueba)
+        self.assertEqual(self.prueba["revision"], archivo)
+
     def test_pedir_la_revision_nunca_recibe_una_felicitacion(self):
         """ENTENDER puede leer el párrafo ya corregido como un intento correcto."""
         bien = "La tecnología ayuda en casa. Las diferencias son grandes."

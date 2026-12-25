@@ -388,7 +388,10 @@ def tras_la_frase(usuarios: list[str]) -> str | None:
         texto = texto[frase.end():]
     elif not (len(usuarios) > 1 and (frase := CORRIGE_MI_PARRAFO.fullmatch(usuarios[-2])) and ":" in frase[1]):
         return None
-    return texto if len(texto) >= 20 else None   # la frase ya dice que es un párrafo: basta una oración corta
+    # Basta una oración corta si la cierra un punto; «las tildes y las comas» es un pedido, y «solo las tildes, por favor.» también.
+    corta = (re.search(r"\.[»”\"']?$", texto.strip()) and _pedido(texto) is None
+             and not any(patron.search(texto) for patron in PIDE_TIPO.values()))
+    return texto if len(texto) >= (20 if corta else MIN_TEXTO_CORTO) else None
 
 
 def _anuncia_texto(mensaje: str) -> bool:
