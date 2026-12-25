@@ -1,0 +1,402 @@
+import { createElement as h, type ReactNode } from "react";
+import { prerenderToNodeStream } from "react-dom/static";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { avance, conteos, corregir, resumir, situacion, type Claves, type FormaPrueba, type Intento, type Persona } from "./diagnostico";
+import { revisarParrafo, type ErrorParrafo } from "./diagnostico-parrafo";
+
+// Preguntas, claves y nombres inventados: los de verdad no entran al repositorio.
+
+let equipo: boolean;
+let falla: string | null;
+let base: unknown;
+let galleta: string | undefined;
+let pedidas: [string, unknown][];
+const revalidar = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  redirect: (ruta: string) => { throw new Error(`redirect ${ruta}`); },
+  useRouter: () => ({ refresh: () => {} }),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: (ruta: string) => revalidar(ruta) }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (nombre: string) => nombre === "eduka_ocultar_nombres" && galleta ? { value: galleta } : undefined }),
+}));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    rpc: async (nombre: string, argumentos: unknown) => {
+      pedidas.push([nombre, argumentos]);
+      if (nombre === "es_equipo") return { data: equipo, error: null };
+      return falla ? { data: null, error: { code: falla } } : { data: base, error: null };
+    },
+  }),
+}));
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+type Error8 = [fragmento: string, correccion: string[], contenido: string];
+const PARRAFOS: Record<string, { texto: string; errores: Error8[] }> = {
+  A: {
+    texto: "El arbol crecio rapido. Hubieron muchas flores pero nadie las vio. Ana Luis y Rosa llegaron tarde, asi que la casa que vivo estaba vacia.",
+    errores: [
+      ["arbol", ["árbol"], "acentuacion"], ["crecio", ["creció"], "acentuacion"], ["rapido", ["rápido"], "acentuacion"], ["Hubieron", ["Hubo"], "verbo"],
+      ["flores pero", ["flores, pero"], "coma"], ["Ana Luis", ["Ana, Luis"], "coma"], ["asi", ["así"], "acentuacion"], ["casa que vivo", ["casa en la que vivo", "casa donde vivo"], "pronombres"],
+    ],
+  },
+  B: {
+    texto: "La cancion sono fuerte. Habian pocas sillas aunque nadie se quejo. Compramos pan queso y uvas, tambien el parque que fuimos era pequeño.",
+    errores: [
+      ["cancion", ["canción"], "acentuacion"], ["sono", ["sonó"], "acentuacion"], ["Habian", ["Había"], "verbo"], ["sillas aunque", ["sillas, aunque"], "coma"],
+      ["quejo", ["quejó"], "acentuacion"], ["pan queso", ["pan, queso"], "coma"], ["tambien", ["también"], "acentuacion"], ["parque que fuimos", ["parque al que fuimos"], "pronombres"],
+    ],
+  },
+};
+const errores = (letra: string): ErrorParrafo[] =>
+  PARRAFOS[letra].errores.map(([fragmento, correccion, contenido], i) => ({ id: `x${i + 1}`, contenido, fragmento, correccion }));
+
+/** e01 a e06 son de marcar (la correcta es «b») y e07 a e12, de escribir. */
+function forma(letra: string, conClaves = true): FormaPrueba {
+  const ids = Array.from({ length: 12 }, (_, i) => `e${String(i + 1).padStart(2, "0")}`);
+  const claves: Claves = {
+    preguntas: ids.map((x, i) => ({
+      id: x, unidad: 1, contenido: i < 6 ? "acentuacion" : "coma", tipo: i < 6 ? "opcion" : "texto", puntos: 1, porque: `Porque ${x}`,
+      clave: i < 6 ? ["b"] : [`Ayer, Lía salió ${letra}${i}.`, `Lía salió ayer ${letra}${i}.`],
+    })),
+    parrafo: { puntos: 8, errores: errores(letra) },
+  };
+  return {
+    forma: letra, version: "v1", claves: conClaves ? claves : null,
+    contenido: {
+      instrucciones: "Lee.", parrafo: { id: "p1", consigna: "Corrige.", texto: PARRAFOS[letra].texto },
+      preguntas: ids.map((x, i) => ({ id: x, tipo: i < 6 ? "opcion" as const : "texto" as const, consigna: `Consigna ${letra}-${x}`, texto: null,
+        opciones: i < 6 ? [{ id: "a", texto: "Opción uno" }, { id: "b", texto: "Opción dos" }] : null })),
+    },
+  };
+}
+const FORMAS = [forma("A"), forma("B")];
+
+/** El párrafo con todo corregido menos los errores de esa lista. */
+function parrafo(letra: string, sinCorregir: number[]) {
+  return PARRAFOS[letra].errores.reduce((texto, [fragmento, [correccion]], i) =>
+    sinCorregir.includes(i + 1) ? texto : texto.replace(fragmento, correccion), PARRAFOS[letra].texto);
+}
+
+/** `escritas`, una letra por cada pregunta de escribir: = igual a la clave, ~ igual salvo espacios, mayúscula y punto, ? de otra forma. */
+function intento(n: number, letra: string, marcadas: string, escritas: string, sinCorregir: number[], datos: Partial<Intento> = {}): Intento {
+  const preguntas: Record<string, string> = {};
+  [...marcadas].forEach((opcion, i) => { preguntas[`e0${i + 1}`] = opcion; });
+  [...escritas].forEach((modo, i) => {
+    const clave = `Ayer, Lía salió ${letra}${i + 6}.`;
+    preguntas[`e${String(i + 7).padStart(2, "0")}`] = modo === "=" ? clave : modo === "~" ? `  ayer,  Lía salió ${letra}${i + 6} ` : `Ayer Lía salió ${letra}${i + 6}.`;
+  });
+  return {
+    id: id(n), forma: letra, version: "v1", respuestas: { preguntas, parrafo: parrafo(letra, sinCorregir) }, posicion: 0,
+    empezado: "2027-01-04T15:00:00Z", actualizado: "2027-01-04T15:42:00Z", entregado: "2027-01-04T15:42:00Z", decisiones: [], ...datos,
+  };
+}
+
+// Treinta entregas. Los dos últimos números se sumaron a mano: los puntos de ahora y a cuánto llega si lo escrito de otra forma está bien.
+const ENTREGAS: [string, string, string, number[], number, number][] = [
+  ["A", "bbbbbb", "======", [], 20, 20], ["B", "bbbbbb", "~~~~~~", [], 20, 20],
+  ["A", "abbbbb", "======", [1], 18, 18], ["B", "abbbbb", "=====?", [1], 17, 18],
+  ["A", "aabbbb", "====??", [1, 2], 14, 16], ["B", "aabbbb", "~~~~??", [8], 15, 17],
+  ["A", "aaabbb", "===???", [1, 2, 3], 11, 14], ["B", "aaabbb", "======", [1, 2, 3, 4], 13, 13],
+  ["A", "aaaabb", "??????", [5], 9, 15], ["B", "aaaabb", "??????", [1, 2, 3, 4, 5, 6, 7], 3, 9],
+  ["A", "aaaaab", "=?=?=?", [6, 7], 10, 13], ["B", "aaaaab", "?=?=?=", [6, 7, 8], 9, 12],
+  ["A", "aaaaaa", "======", [4], 13, 13], ["B", "aaaaaa", "??????", [1, 2, 3, 4, 5, 6, 8], 1, 7],
+  ["A", "bababa", "~=~=~=", [2, 4, 6, 8], 13, 13], ["B", "bababa", "~=~=~?", [1, 3, 5, 7], 12, 13],
+  ["A", "bbbaaa", "==????", [3], 12, 16], ["B", "bbbaaa", "==~???", [5], 13, 16],
+  ["A", "bbbbba", "=====?", [7, 8], 16, 17], ["B", "bbbbba", "?=====", [4, 6], 16, 17],
+  ["A", "abbbba", "======", [8], 17, 17], ["B", "abbbba", "======", [2, 3], 16, 16],
+  ["A", "bbaabb", "~~~???", [1, 5], 13, 16], ["B", "bbaabb", "~~~~~?", [], 17, 18],
+  ["A", "ababab", "?????=", [], 12, 17], ["B", "ababab", "?????~", [1], 11, 16],
+  ["A", "baaaaa", "=?????", [1, 2, 3, 4], 6, 11], ["B", "baaaaa", "==????", [5, 6, 7, 8], 7, 11],
+  ["A", "bbbbbb", "?=====", [5, 6], 17, 18], ["B", "bbbbbb", "=====~", [7], 19, 19],
+];
+const entregas = ENTREGAS.map(([letra, marcadas, escritas, sinCorregir], i) => intento(i + 1, letra, marcadas, escritas, sinCorregir));
+const corregidas = entregas.map((x) => ({ forma: x.forma, correccion: corregir(x, FORMAS)! }));
+
+describe("treinta entregas de las dos formas", () => {
+  it.each(ENTREGAS.map((fila, i) => [i + 1, fila] as const))("la %i da los puntos sumados a mano", (n, [, , escritas, , puntos, hasta]) => {
+    const { correccion } = corregidas[n - 1];
+    expect([correccion.puntos, correccion.hasta, correccion.maximo]).toEqual([puntos, hasta, 20]);
+    // Lo escrito de otra forma y los 8 errores del párrafo, que siempre confirma una persona.
+    expect(correccion.porRevisar).toBe([...escritas].filter((x) => x === "?").length + 8);
+    expect(correccion.otros).toEqual([]);
+    expect(correccion.items.filter(({ item, acierto }) => !item.startsWith("parrafo:") && item > "e06" && acierto === false)).toEqual([]);
+  });
+
+  it("el promedio y los tramos coinciden, juntas y por separado", () => {
+    // A: 201 puntos en 15 pruebas. B: 189 en 15.
+    expect(resumir(corregidas)).toMatchObject({ promedio: 13, maximo: 20, barras: [2, 2, 5, 10, 11] });
+    expect(resumir(corregidas.filter(({ forma: f }) => f === "A")).promedio).toBe(13.4);
+    expect(resumir(corregidas.filter(({ forma: f }) => f === "B")).promedio).toBe(12.6);
+  });
+
+  it("el acierto por pregunta y por error sale por forma, y lo que falta revisar no cuenta como malo", () => {
+    const { items, temas } = resumir(corregidas);
+    // e07 en A: por revisar en las entregas 9, 25 y 29; en las otras 12 coincide.
+    expect(items.get("A e07")).toMatchObject({ logrado: 12, posible: 12, sinSaber: 3 });
+    // x1 en A: no lo corrigieron las entregas 3, 5, 7, 23 y 27.
+    expect(items.get("A parrafo:x1")).toMatchObject({ logrado: 10, posible: 15, sinSaber: 0 });
+    expect(temas.map(({ clave }) => clave).sort()).toEqual(["acentuacion", "coma", "pronombres", "verbo"]);
+  });
+});
+
+describe("respuestas escritas", () => {
+  const una = (respuesta: string, clave: string[]) => {
+    const f = structuredClone(FORMAS[0]);
+    f.claves!.preguntas[6].clave = clave;
+    const x = intento(1, "A", "bbbbbb", "======", []);
+    x.respuestas.preguntas.e07 = respuesta;
+    return corregir(x, [f])!.items[6];
+  };
+
+  it.each([
+    ["El niño comió.", "el niño comió"], ["el niño comió", " El  niño\ncomió. "], ["él comió", "Él comió"], ["niño", "nin\u0303o"],
+  ])("«%s» y «%s» son la misma", (clave, respuesta) => {
+    expect(una(respuesta, ["otra", clave])).toMatchObject({ acierto: true, porRevisar: false });
+  });
+
+  it.each([
+    ["tilde", "el niño comio"], ["coma", "el niño, comió"], ["mayúscula en medio", "el Niño comió"], ["puntos suspensivos", "el niño comió..."], ["otra palabra", "el niño cenó"], ["vacía", " "],
+    ["juntas", "elniño comió"],
+  ])("con otra %s queda por revisar, nunca mal", (_, respuesta) => {
+    expect(una(respuesta, ["El niño comió."])).toMatchObject({ acierto: null, porRevisar: true });
+  });
+});
+
+describe("lo que decide una persona", () => {
+  const decision = (item: string, acierto: boolean) => ({ item, acierto, cuando: "2027-01-04T18:00:00Z", quien: "Equipo" });
+
+  it("manda sobre el programa y deja de ser provisional cuando no falta nada", () => {
+    // Entrega 5: 14 puntos, dos escritas por revisar y los errores 1 y 2 sin corregir.
+    const decisiones = [decision("e11", true), decision("e12", false), decision("e07", false),
+      ...Array.from({ length: 8 }, (_, i) => decision(`parrafo:x${i + 1}`, i !== 0))];
+    const c = corregir({ ...entregas[4], decisiones }, FORMAS)!;
+    // 4 de marcar + e08, e09, e10 y e11 + 7 del párrafo.
+    expect([c.puntos, c.hasta, c.porRevisar]).toEqual([15, 15, 0]);
+  });
+
+  it("no cambia lo que escribió el alumno ni las de marcar", () => {
+    const antes = structuredClone(entregas[4]);
+    const c = corregir({ ...entregas[4], decisiones: [decision("e01", true)] }, FORMAS)!;
+    expect(c.items[0].acierto).toBe(false);
+    expect(entregas[4]).toEqual(antes);
+  });
+
+  it("no corrige sin entregar ni con las claves de otra versión", () => {
+    expect(corregir({ ...entregas[0], entregado: null }, FORMAS)).toBeNull();
+    expect(corregir({ ...entregas[0], version: "v2" }, FORMAS)).toBeNull();
+    expect(corregir(entregas[0], [forma("A", false)])).toBeNull();
+  });
+});
+
+describe("párrafo", () => {
+  const { texto } = PARRAFOS.A;
+  const revisar = (escrito: string, original = texto, lista = errores("A")) => revisarParrafo(original, escrito, lista);
+  const uno = (original: string, escrito: string, fragmento: string, ...correccion: string[]) => {
+    const { propuestas, otros } = revisar(escrito, original, [{ id: "x", contenido: "c", fragmento, correccion }]);
+    return [propuestas.x, otros.length];
+  };
+
+  it("sin tocar, no corrigió ninguno; con todo bien, los corrigió todos aunque cambie los espacios", () => {
+    expect(new Set(Object.values(revisar(texto).propuestas))).toEqual(new Set([false]));
+    const { propuestas, otros } = revisar(parrafo("A", []).replaceAll(". ", ".\n\n"));
+    expect(new Set(Object.values(propuestas))).toEqual(new Set([true]));
+    expect(otros).toEqual([]);
+  });
+
+  it("señala lo que estaba bien y cambió, sin quitarle los errores que sí corrigió", () => {
+    const { propuestas, otros, tramos } = revisar(parrafo("A", [1]).replace("nadie", "nadien").replace("tarde,", "tarde"));
+    expect(propuestas).toMatchObject({ x1: false, x2: true, x5: true, x8: true });
+    expect(otros).toEqual([{ antes: "nadie", ahora: "nadien" }, { antes: ",", ahora: "" }]);
+    expect(tramos.filter(({ otro }) => otro).map(({ tipo }) => tipo)).toEqual(["quitado", "puesto", "quitado"]);
+  });
+
+  it("con los cambios marcados se lee entero lo que escribió", () => {
+    const escrito = parrafo("A", [2, 5]).replace("nadie", "ninguno");
+    expect(revisar(escrito).tramos.filter(({ tipo }) => tipo !== "quitado").map((x) => x.texto).join("").replace(/\s+/g, " ")).toBe(escrito);
+  });
+
+  it.each([
+    ["la segunda corrección aceptada", "La casa que vivo.", "La casa donde vivo.", "casa que vivo", ["casa en la que vivo", "casa donde vivo"], [true, 0]],
+    ["otra corrección, que decide una persona", "La casa que vivo.", "La casa cual vivo.", "casa que vivo", ["casa en la que vivo"], [null, 0]],
+    ["la coma en otro sitio", "Ayer vino pero no comió.", "Ayer, vino pero no comió.", "vino pero", ["vino, pero"], [false, 1]],
+    ["la coma y además una palabra dañada", "Ayer vino pero no comió.", "Ayer bino, pero no comió.", "vino pero", ["vino, pero"], [true, 1]],
+    ["una palabra que se separa", "Hablo sobretodo de ti.", "Hablo sobre todo de ti.", "sobretodo", ["sobre todo"], [true, 0]],
+    ["dos palabras que se juntan", "Debe a ver pan.", "Debe haber pan.", "a ver", ["haber"], [true, 0]],
+    ["la corrección empieza con el signo", "Vino pero no comió.", "Vino, pero no comió.", "pero", [", pero"], [true, 0]],
+    ["una coma puesta al lado, de otro error", "Sin embargo arbol cayó.", "Sin embargo, arbol cayó.", "arbol", ["árbol"], [false, 1]],
+    ["el fragmento dentro de otra palabra no cuenta", "La arboleda y el arbol.", "La arboleda y el árbol.", "arbol", ["árbol"], [true, 0]],
+    ["un fragmento repetido que cambió una sola vez", "El si y el si.", "El sí y el si.", "si", ["sí"], [null, 0]],
+    ["una corrección que solo mueve espacios", "Uno .Dos", "Uno. Dos", "Uno .", ["Uno."], [null, 0]],
+    ["borró todo", "El arbol.", "", "arbol", ["árbol"], [null, 2]],
+  ] as const)("%s", (_, original, escrito, fragmento, correccion, esperado) => {
+    expect(uno(original, escrito, fragmento, ...correccion)).toEqual(esperado);
+  });
+
+  it("compara un párrafo del tamaño máximo en poco tiempo", () => {
+    const largo = texto.repeat(32);
+    const inicio = performance.now();
+    revisar(largo.replaceAll("nadie", "alguien"), largo);
+    expect(performance.now() - inicio).toBeLessThan(1500);
+  });
+});
+
+const persona = (n: number, datos: Record<string, unknown> = {}) => ({
+  numero: n, nombre: `Nombre Real ${n}`, correo: `alumno${n}@alumnos.example`, inscrito: true, ingreso: true, ensayo: false, intento: null, ...datos,
+});
+const enCurso = { ...intento(90, "A", "bb", "", []), entregado: null, posicion: 3 };
+
+describe("cómo va la clase", () => {
+  const personas = [persona(1, { intento: entregas[0] }), persona(2, { intento: enCurso }), persona(3), persona(4, { ingreso: false }),
+    persona(5, { inscrito: false, intento: entregas[1] })].map((p) => ({ ...p, etiqueta: p.nombre })) as Persona[];
+
+  it("cuenta a cada quien una vez", () => {
+    expect(conteos(personas)).toEqual({ inscritos: 4, empezaron: 3, entregaron: 2, faltan: 3 });
+    expect(personas.map(situacion)).toEqual(["entrego", "curso", "ingreso", "falta", "entrego"]);
+  });
+
+  it("dice por dónde va", () => {
+    expect([0, 3, 13, 14].map((posicion) => avance({ ...enCurso, posicion }, FORMAS[0]))).toEqual([
+      "En las instrucciones · 2 respondidas", "En la pregunta 3 de 12 · 2 respondidas", "En el párrafo · 2 respondidas", "Por entregar · 2 respondidas",
+    ]);
+  });
+});
+
+beforeEach(() => {
+  equipo = true;
+  falla = null;
+  galleta = undefined;
+  pedidas = [];
+  revalidar.mockReset();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  base = {
+    activa: true, formas: FORMAS,
+    personas: [
+      ...entregas.map((x, i) => persona(i + 1, { intento: x })), persona(31, { intento: enCurso }),
+      persona(32, { numero: null, nombre: null, ingreso: false }), persona(33, { ensayo: true, inscrito: false, intento: intento(91, "B", "aaaaaa", "======", []) }),
+    ],
+  };
+});
+
+async function pintar(parametros: Record<string, string> = {}) {
+  const { default: Diagnostico } = await import("@/app/desarrollador/diagnostico/page");
+  const Pagina = () => Diagnostico({ searchParams: Promise.resolve(parametros) }) as unknown as ReactNode;
+  const { prelude } = await prerenderToNodeStream(h(Pagina), { onError: (error) => { throw error; } });
+  let html = "";
+  for await (const parte of prelude) html += parte;
+  return html.replace(/<!--.*?-->/g, "");
+}
+
+describe("la página", () => {
+  it("quien no es del equipo vuelve al inicio sin leer nada", async () => {
+    equipo = false;
+    const { default: Diagnostico } = await import("@/app/desarrollador/diagnostico/page");
+    await expect(Diagnostico({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect /");
+    expect(pedidas.map(([nombre]) => nombre)).toEqual(["es_equipo"]);
+  });
+
+  it("el resumen cuenta a los alumnos y deja fuera los ensayos", async () => {
+    const html = await pintar();
+    for (const [nombre, n] of [["Inscritos", 32], ["Empezaron", 31], ["Entregaron", 30], ["Faltan", 2]]) {
+      expect(html).toMatch(new RegExp(`${nombre}</dt><dd[^>]*>${n}</dd>`));
+    }
+    expect(html).toContain("promedio de 20, en 30 pruebas");
+    expect(html).toContain("Provisional");
+    expect(html).toContain("Consigna A-e01");
+    expect(html).toContain("arbol → árbol");
+    expect(html).not.toContain("Faltan las claves");
+    const soloB = await pintar({ forma: "B" });
+    expect(soloB).toContain("en 15 pruebas");
+    expect(soloB).not.toContain("Consigna A-e01");
+    expect(await pintar({ ensayos: "1" })).toContain("en 1 prueba<");
+  });
+
+  it("sin claves dice cómo cargarlas y lo demás se ve", async () => {
+    base = { ...(base as object), formas: [forma("A", false), forma("B", false)] };
+    const html = await pintar();
+    expect(html).toContain("--solo-claves");
+    expect(html).toContain("la forma A (versión v1) ni de la forma B (versión v1)");
+    expect(html).toMatch(/Entregaron<\/dt><dd[^>]*>30/);
+    expect(await pintar({ vista: "alumnos" })).toContain("Sin claves");
+    const alumno = await pintar({ alumno: id(5) });
+    expect(alumno).toContain("Ayer, Lía salió A6.");
+    expect(alumno).not.toMatch(/Correctas?: |Por revisar</);
+  });
+
+  it("si alguien dio otra versión, lo dice", async () => {
+    base = { ...(base as object), personas: [persona(1, { intento: { ...entregas[0], version: "v0" } })] };
+    expect(await pintar()).toContain("la forma A (versión v0)");
+    expect(await pintar({ alumno: id(1) })).toContain("versión v0, ya no están en la base");
+  });
+
+  it("cada alumno: respuestas, claves, tiempo, cambios y botones", async () => {
+    const html = await pintar({ alumno: id(5) });
+    for (const parte of ["Nombre Real 5", "tardó 42 min", "14 de 20", "Provisional", "Opción uno", "Correcta: </span><b>Opción dos", "Porque e01", "Ayer Lía salió A10.",
+      "No coincide con ninguna clave", "Lo corrigió", "Confirmar lo que propone el programa (8)"]) expect(html).toContain(parte);
+    expect(html).toMatch(/<del[^>]*>flores|<ins[^>]*>,<\/ins>/);
+  });
+
+  it("lo decidido muestra quién y cuándo, y se puede deshacer", async () => {
+    const decisiones = [{ item: "e12", acierto: true, cuando: "2027-01-04T18:05:00Z", quien: "Persona del Equipo" }];
+    base = { ...(base as object), personas: [persona(5, { intento: { ...entregas[4], decisiones } })] };
+    const html = await pintar({ alumno: id(5) });
+    expect(html).toContain("Lo decidió Persona del Equipo, 4 ene");
+    expect(html).toContain("Deshacer");
+  });
+
+  it("«Por revisar» junta las respuestas por pregunta", async () => {
+    const html = await pintar({ vista: "revisar" });
+    expect(html).toContain("Forma A, pregunta 12");
+    expect(html).toContain("Ayer Lía salió A11.");
+    expect(html).toContain("8 errores por confirmar");
+  });
+
+  it("con los nombres ocultos no llega ninguno, ni el correo", async () => {
+    galleta = "1";
+    for (const parametros of [{}, { vista: "alumnos" }, { vista: "revisar" }, { alumno: id(5) }] as Record<string, string>[]) {
+      expect(await pintar(parametros)).not.toMatch(/Nombre Real|@/);
+    }
+    const html = await pintar({ vista: "alumnos" });
+    expect(html).toContain("Alumno 05");
+    expect(html).toContain("Inscrito sin cuenta");
+    galleta = undefined;
+    expect(await pintar({ vista: "alumnos" })).toContain("alumno5@alumnos.example");
+  });
+
+  it("sirve igual para la salida, y avisa si no hay prueba o falla la lectura", async () => {
+    await pintar({ momento: "salida" });
+    expect(pedidas.at(-1)).toEqual(["diagnostico_leer", { p_momento: "salida" }]);
+    base = null;
+    expect(await pintar()).toContain("Todavía no se ha cargado la prueba de entrada");
+    falla = "42501";
+    expect(await pintar()).toContain("falló la lectura");
+  });
+});
+
+describe("decidir", () => {
+  const una = [{ item: "e12", acierto: true, visto: null }];
+
+  it("guarda, y avisa si otra persona lo cambió antes", async () => {
+    const { decidir } = await import("@/app/desarrollador/diagnostico/acciones");
+    expect(await decidir(id(5), una)).toBe("ok");
+    expect(pedidas.at(-1)).toEqual(["diagnostico_decidir", { p_intento: id(5), p_decisiones: una }]);
+    expect(revalidar).toHaveBeenCalledWith("/desarrollador/diagnostico");
+    falla = "PT409";
+    expect(await decidir(id(5), una)).toBe("cambio");
+    falla = "P0001";
+    expect(await decidir(id(5), una)).toBe("error");
+  });
+
+  it("no llega a la base si no es del equipo o los datos no tienen forma válida", async () => {
+    const { decidir } = await import("@/app/desarrollador/diagnostico/acciones");
+    for (const malas of [[], [{ item: "e12", acierto: "sí", visto: null }], [{ item: 1, acierto: true, visto: null }], [{ item: "e12", acierto: true, visto: "ayer" }], [null], "x"]) {
+      expect(await decidir(id(5), malas as never)).toBe("error");
+    }
+    expect(await decidir("x", una)).toBe("error");
+    equipo = false;
+    expect(await decidir(id(5), una)).toBe("error");
+    expect(pedidas.some(([nombre]) => nombre === "diagnostico_decidir")).toBe(false);
+  });
+});

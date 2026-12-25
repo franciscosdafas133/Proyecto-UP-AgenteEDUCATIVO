@@ -3,7 +3,9 @@
 La prueba vive en `/prueba` y la encuesta se responde después, en la misma dirección. Las dos se entregan completas. Las preguntas reales, las claves, la lista de alumnos y el código del aula no van a este repositorio, que es público: se guardan en una carpeta privada, fuera de él. Los ejemplos de abajo son inventados.
 
 - [Activarla, paso a paso](#activarla-paso-a-paso)
+- [Cargar las claves](#cargar-las-claves)
 - [El día de la clase](#el-día-de-la-clase)
+- [Revisar los resultados](#revisar-los-resultados)
 - [Si algo sale mal](#si-algo-sale-mal)
 - [Formato de los archivos](#formato-de-los-archivos)
 - [Lo que queda guardado](#lo-que-queda-guardado)
@@ -93,7 +95,14 @@ python3 workflow/arquitectura/material/cargar_prueba_entrada.py \
 
 Pide el código del aula y no lo muestra mientras escribes. Con Enter inventa uno y lo enseña una sola vez: anótalo. No acepta códigos fáciles, como «PRUEBA» o una letra repetida.
 
-Debes ver `Listo: …`. Con `--momento salida` prepara la prueba de salida.
+Debes ver `Listo: …` y dos archivos nuevos:
+
+| Archivo | Qué lleva | Cuándo se usa |
+|---|---|---|
+| `prueba-entrada.sql` | Las preguntas, sin respuestas | Ahora, en el paso 5 |
+| `prueba-entrada-CLAVES.sql` | Las respuestas correctas | En [cargar las claves](#cargar-las-claves) |
+
+Con `--momento salida` prepara la prueba de salida.
 
 ### 5. Cargarlas
 
@@ -138,6 +147,28 @@ No uses `delete from public.prueba_intentos` ni borres filas a mano en esa tabla
 
 Para cambiar las preguntas después de ensayar, borra los ensayos y repite los pasos 4 y 5.
 
+## Cargar las claves
+
+Las claves son las respuestas correctas. Sin ellas la prueba funciona igual, pero la página de resultados no puede dar puntajes. Se pueden cargar antes, durante o después de la clase: no cambian la prueba ni lo que respondió nadie. Ningún alumno puede leerlas, y la docente tampoco.
+
+1. **Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261225110000_diagnostico.sql`. Va después de los de la prueba y de la vista del desarrollador.
+2. Busca `prueba-entrada-CLAVES.sql`, el archivo que salió en el paso 4. Si la prueba ya estaba cargada y no lo tienes, repite el comando del paso 4 tal cual y agrega `--solo-claves` al final. No pide el código del aula y no toca las preguntas.
+3. Ábrelo. La primera línea empieza con `-- CLAVES`. Copia todo, pégalo en SQL Editor y ejecútalo.
+4. Comprueba que quedaron bien:
+
+```sql
+select f.momento, f.forma, f.version, k.contenido is not null as tiene_claves,
+  jsonb_array_length(k.contenido -> 'preguntas') as preguntas, jsonb_array_length(k.contenido -> 'parrafo' -> 'errores') as errores_del_parrafo
+from public.prueba_formas f left join privado.prueba_claves k using (momento, forma, version)
+order by f.momento, f.forma;
+```
+
+Debes ver dos filas por prueba, la A y la B, con `true`, `12` preguntas y `8` errores. En `/desarrollador/diagnostico` desaparece el aviso «Faltan las claves».
+
+Si sale en rojo `No cargué ninguna clave: las preguntas de la forma … no son las de estos archivos`, los archivos cambiaron después de cargar la prueba, o son los de otra. No se cargó nada. Usa los mismos archivos con que se cargaron las preguntas.
+
+Si una clave estaba mal, corrígela en el archivo JSON (solo `clave`, `porque`, `contenido`, `unidad`, `puntos` o los `errores`), borra el archivo `-CLAVES.sql` anterior y repite desde el punto 2. Los puntajes se calculan de nuevo solos. Lo que ya decidió una persona se conserva.
+
 ## El día de la clase
 
 ### Abrir
@@ -152,6 +183,8 @@ Debes ver una fila con `true`. Hazlo al empezar, no antes. Si sale en rojo `prue
 Cada alumno entra a EDÜKA, acepta el aviso y **después** abre `/prueba`. Si abre `/prueba` sin haber entrado, llega al chat y tiene que escribir la dirección otra vez.
 
 ### Ver cómo van
+
+En `/desarrollador/diagnostico`, «Uno por uno» muestra quién entró, por qué pregunta va cada quien y quién entregó. También se puede con esta consulta:
 
 ```sql
 select correo, situacion, forma, empezado, entregado, encuesta
@@ -243,6 +276,18 @@ returning momento, activa;
 
 Debes ver una fila con `false`. Quien ya entregó puede empezar o seguir la encuesta ese día, aunque la prueba esté cerrada. Quien no entregó y no recarga todavía puede entregar. Si recarga, lee que lo que avanzó quedó guardado, y para seguir hay que volver a abrir.
 
+## Revisar los resultados
+
+En `/desarrollador/diagnostico`, con una cuenta del equipo.
+
+- **Las 6 de marcar** se corrigen solas.
+- **Las 6 de escribir** son correctas si coinciden con una de las claves. No cuentan los espacios de más, la mayúscula con que empieza la respuesta ni el punto final. Las tildes, las comas y las demás mayúsculas sí. Si no coincide, dice «Por revisar»: decide si está bien. El programa nunca la da por mala.
+- **El párrafo.** El programa propone qué errores corrigió cada alumno, y tú lo confirmas o lo cambias. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
+- **Provisional** quiere decir que falta algo por revisar. Mientras tanto, lo que el programa propone del párrafo suma, y lo que no supo corregir no suma ni cuenta como error.
+- Cada decisión guarda quién la tomó y cuándo, y se puede deshacer. Lo que escribió el alumno no cambia nunca.
+
+«Por revisar» junta las respuestas de todos a la misma pregunta, para juzgarlas igual. Los puntos del párrafo se reparten por igual entre sus errores.
+
 ## Si algo sale mal
 
 - **«Probaste muchos códigos».** Son 10 códigos equivocados cada 10 minutos por alumno. Para que no espere:
@@ -285,8 +330,8 @@ Son tres archivos JSON en UTF-8: la forma A, la forma B y la encuesta. Todos los
 
 - `preguntas`: 12 por forma. `tipo` es `opcion` (se marca una) o `texto` (se escribe); en `texto`, `opciones` va en `null`.
 - `texto`: la oración o el fragmento que se lee antes de responder, o `null`.
-- `clave`: en `opcion`, los ids correctos; en `texto`, las respuestas aceptadas.
-- `fragmento`: tal como aparece en el párrafo, que llega hasta 4500 caracteres.
+- `clave`: en `opcion`, los ids correctos; en `texto`, las respuestas aceptadas. Pon todas las que se te ocurran: lo que no esté aquí lo revisa una persona.
+- `fragmento`: tal como aparece en el párrafo, que llega hasta 4500 caracteres. Lleva palabras enteras, y las suficientes para que no se repita en otra parte: si se repite, el programa puede no saber cuál corrigió. `correccion` es ese mismo pedazo ya corregido.
 - `id`: empieza con minúscula y lleva minúsculas, números, `-` o `_`. No se repite dentro de la forma. **No pongas la letra de la forma**: el id sí llega al navegador.
 - La forma A y la B deberían tener la misma cantidad de preguntas por contenido y unidad. Si no, la carga avisa.
 
@@ -320,10 +365,10 @@ Son tres archivos JSON en UTF-8: la forma A, la forma B y la encuesta. Todos los
 |---|---|---|---|
 | Instrucciones, consignas, textos y opciones | sí | sí | sí, después del código |
 | Letra y versión de la forma | sí | sí | no |
-| `clave`, `porque`, `errores`, `contenido`, `unidad`, `puntos` | sí | no | no |
+| `clave`, `porque`, `errores`, `contenido`, `unidad`, `puntos` | sí | sí, aparte y cerradas | solo el del equipo |
 | Código del aula | solo quien lo anota | su resumen | no |
 
-La corrección se hace después, con los archivos de esta computadora. Guárdalos: sin ellos no se puede calificar.
+Las claves están en `privado.prueba_claves`, separadas de las preguntas. La tabla de las preguntas las rechaza. Guarda los archivos de esta computadora: sin ellos no se pueden cargar ni corregir las claves.
 
 ## Lo que queda guardado
 
@@ -335,6 +380,6 @@ La corrección se hace después, con los archivos de esta computadora. Guárdalo
 - `encuesta`: `{"h1": "15", "h2": ["a"], "h3": "d"}`. `encuesta_entregada` es la hora de entrega, o `null` si no la terminó.
 - `de_prueba`: es un ensayo (demostración, docente o equipo), no un alumno.
 
-Solo se lee desde el editor SQL. Ni el alumno, ni la docente, ni la página pueden leer la tabla. Al borrar una cuenta se borra su prueba.
+Lo lee el equipo, en `/desarrollador/diagnostico` o en el editor SQL. Ni el alumno ni la docente pueden leer la tabla. Lo que decide una persona al revisar va aparte, en `privado.prueba_decisiones`. Al borrar una cuenta se borran su prueba y esas decisiones.
 
-`supabase/rollback/20261224100000_prueba_entrada.sql` deshace la migración y se niega si hay pruebas de alumnos, también la de un inscrito que figure como ensayo.
+`supabase/rollback/20261224100000_prueba_entrada.sql` deshace la migración y se niega si hay pruebas de alumnos, también la de un inscrito que figure como ensayo. Antes va `supabase/rollback/20261225110000_diagnostico.sql`, que borra las claves de la base y conserva las decisiones.
