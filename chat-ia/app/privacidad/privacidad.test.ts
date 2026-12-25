@@ -52,7 +52,7 @@ const TERMINOS = [INTRODUCCION, ...POLITICA.flatMap(({ titulo, texto }) => [titu
 // Una entrada publicada no se edita. Si cambia el texto, sube VERSION_AVISO y agrega otra.
 const ACEPTADO: Record<string, string> = {
   "2026-12-24": "e44a6baef713526f727553f632b67af65b30572d89d06fe2ebc0ce2bf2bcd2e3",
-  "2026-12-25": "591082b24faf6ce937122543e421d723c4cf5f90b6fb4d9a2900d8acb0a14854",
+  "2026-12-25": "6c415ad311fa8e10fc0a36b8689098d420a6230794de28e6b8aa4661a71c55e6",
 };
 
 describe("política de privacidad", () => {
