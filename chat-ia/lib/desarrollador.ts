@@ -1,14 +1,44 @@
-// Vista del desarrollador: tipos y cálculos. Funciones puras sobre lo que devuelve la base, que ya no trae
-// nombre, código ni correo: cada alumno es un número.
+// Centro de control del equipo: tipos y cálculos. Funciones puras sobre lo que devuelve la base, donde cada alumno es
+// un número. El nombre se pone al pintar, y solo si no están ocultos.
+import calendario from "./calendario-2027-0.json";
+import { hoy } from "./calendario";
 import { consultas, type Consulta } from "./panel";
 import type { Database, Json } from "./supabase/database.types";
+import { normalizar } from "./temas";
 
 type Funciones = Database["public"]["Functions"];
 export type TurnoEquipo = Funciones["equipo_turnos"]["Returns"][number];
-export type Marcada = Funciones["equipo_marcadas"]["Returns"][number];
+export type Marcada = Funciones["centro_marcadas"]["Returns"][number];
 export type FilaEjercicio = Funciones["equipo_practica"]["Returns"][number];
 export type FilaPregunta = Funciones["equipo_quiz"]["Returns"][number];
-export type FilaEncuesta = Funciones["equipo_encuesta"]["Returns"][number];
+export type FilaEncuesta = Funciones["centro_encuesta"]["Returns"][number];
+export type FilaAlumno = Funciones["centro_alumnos"]["Returns"][number];
+export type Marca = { causa: string; nota: string; resuelta: boolean };
+
+export type Inicio = {
+  pulgar: number; revisar: number; respaldo: number; marcas: number;
+  ultimos: { turno_id: string; sesion_id: string; alumno: number; ensayo: boolean; texto: string | null; creado: string }[];
+};
+
+export type DetalleAlumno = {
+  alumno: number; ensayo: boolean; nombre: string | null; correo: string | null;
+  conversaciones: { sesion_id: string; ultimo: string; mensajes: number; primera: string | null }[];
+  practicas: {
+    id: string; tema: string; terminado: boolean; actualizado: string;
+    eventos: { id: number; fase: string; caso: number; accion: string; nivel: number; resultado: string | null; texto: string | null }[];
+  }[];
+  quizzes: {
+    id: string; titulo: string; terminado: boolean; actualizado: string;
+    preguntas: {
+      id: string; enunciado: string | null; texto: string | null; respuesta: Record<string, string> | null;
+      puntos: number | null; maximo: number | null; pendiente: boolean | null;
+    }[];
+  }[];
+  errores: { turno_id: string; sesion_id: string; creado: string; tipo_error: string; detalle: string | null; validado: boolean | null; texto: string | null }[];
+  pruebas: { momento: string; empezado: string; entregado: string | null; encuesta_entregada: string | null; preguntas: Json; encuesta: Json }[];
+  uso: Uso[];
+};
+type Uso = { dia: string; mensajes: number; practicas: number; quizzes: number };
 
 /** Filas por página en las listas largas. */
 export const POR_PAGINA = 50;
@@ -40,19 +70,45 @@ const FORMATOS: Record<string, string> = {
   redaccion: "Redacción",
   texto: "Respuesta escrita",
   eleccion: "Elección",
-  correccion: "Corrección",
   marcar: "Marcar palabras",
   sopa: "Sopa de letras",
-  opcion: "Opción",
-  tildes: "Tildes",
 };
 export const nombreFormato = (formato: string) => FORMATOS[formato] ?? formato;
 
 export const SIN_VERSION = "sin-version";
 export const nombreVersion = (version: string | null) => version && version !== SIN_VERSION ? version : "sin versión";
 
-export function nombreAlumno({ alumno, ensayo }: { alumno: number; ensayo?: boolean }): string {
-  return `Alumno ${String(alumno).padStart(2, "0")}${ensayo ? " (ensayo)" : ""}`;
+/** El nombre de cada número. Vacío si están ocultos. */
+export type Nombres = ReadonlyMap<number, string>;
+
+export function nombreAlumno({ alumno, ensayo }: { alumno: number; ensayo?: boolean }, nombres?: Nombres): string {
+  return `${nombres?.get(alumno) ?? `Alumno ${String(alumno).padStart(2, "0")}`}${ensayo ? " (ensayo)" : ""}`;
+}
+
+export const PERIODOS: Record<string, string> = { "10m": "Últimos 10 minutos", hoy: "Hoy" };
+
+/** Quiénes escribieron al tutor en los últimos 10 minutos o en el día de hoy en Lima. */
+export function escribieron(filas: FilaAlumno[], periodo: string, ahora = new Date()): FilaAlumno[] {
+  return filas.filter(({ escribio }) => escribio !== null
+    && (periodo === "10m" ? ahora.getTime() - Date.parse(escribio) <= 10 * 60_000 : hoy(new Date(escribio)) === hoy(ahora)));
+}
+
+/** El uso por semana del curso. Lo de antes y lo de después sale solo si hubo. */
+export function usoPorSemana(uso: Uso[]) {
+  const sumar = (nombre: string, dias: Uso[]) => ({
+    nombre,
+    mensajes: dias.reduce((n, dia) => n + dia.mensajes, 0),
+    practicas: dias.reduce((n, dia) => n + dia.practicas, 0),
+    quizzes: dias.reduce((n, dia) => n + dia.quizzes, 0),
+  });
+  const { semanas } = calendario;
+  const antes = uso.filter(({ dia }) => dia < semanas[0].desde);
+  const despues = uso.filter(({ dia }) => dia > semanas[semanas.length - 1].hasta);
+  return [
+    ...(antes.length ? [sumar("Antes del curso", antes)] : []),
+    ...semanas.map(({ semana, desde, hasta }) => sumar(`Semana ${semana}`, uso.filter(({ dia }) => dia >= desde && dia <= hasta))),
+    ...(despues.length ? [sumar("Después del curso", despues)] : []),
+  ];
 }
 
 /** Lo que escribió el alumno con lo que se le respondió. Regenerar deja más de una respuesta. */
@@ -91,9 +147,14 @@ export function armarConversaciones(turnos: TurnoEquipo[]): Conversacion[] {
   return [...sesiones.values()].sort((a, b) => Date.parse(b.ultimo) - Date.parse(a.ultimo));
 }
 
+/** EDÜKA respondió que no tiene respaldo en el material. centro_inicio() cuenta con la misma regla. */
+export function sinRespaldo({ politica, texto }: TurnoEquipo): boolean {
+  return politica === "no_tengo_soporte" || /no tengo soporte|ese tema no esta en el material del curso/.test(normalizar(texto ?? ""));
+}
+
 function cumple({ pregunta, consulta, respuestas }: Caso, { senal, error, tema, version, marcadas }: Filtro): boolean {
   if (senal === "pulgar" && pregunta?.valoracion !== -1) return false;
-  if (senal === "respaldo" && !consulta?.sinSoporte) return false;
+  if (senal === "respaldo" && !respuestas.some(sinRespaldo)) return false;
   if (senal === "solucion" && !consulta?.sinIntentar) return false;
   if (senal === "revisar" && !(pregunta?.tipo_error && pregunta.validado === null)) return false;
   if (error && pregunta?.tipo_error !== error) return false;
@@ -137,16 +198,27 @@ export function conteo(dato: Json): [string, number][] {
   return Object.entries(dato).map(([clave, n]): [string, number] => [clave, Number(n) || 0]).sort((a, b) => b[1] - a[1]);
 }
 
+type PreguntaEncuesta = { id: string; parte?: string; consigna?: string; opciones?: { id: string; texto: string }[] | null };
+const preguntasDe = (dato: Json) => (Array.isArray(dato) ? dato : []) as PreguntaEncuesta[];
 export type TotalPregunta = { id: string; parte: string; consigna: string; opciones: { id: string; texto: string; total: number }[] };
 
 /** Las preguntas de la encuesta con el total de cada opción, también las que nadie eligió. */
 export function totalesEncuesta({ preguntas, totales }: Pick<FilaEncuesta, "preguntas" | "totales">): TotalPregunta[] {
-  const lista = (Array.isArray(preguntas) ? preguntas : []) as { id: string; parte?: string; consigna?: string; opciones?: { id: string; texto: string }[] | null }[];
   const cuentas = (totales ?? {}) as Record<string, Record<string, number>>;
-  return lista.map(({ id, parte = "", consigna = "", opciones }) => {
+  return preguntasDe(preguntas).map(({ id, parte = "", consigna = "", opciones }) => {
     const cuenta = cuentas[id] ?? {};
     // Las de número no tienen opciones: cada valor escrito es una.
     const posibles = opciones ?? Object.keys(cuenta).sort((a, b) => Number(a) - Number(b)).map((valor) => ({ id: valor, texto: valor }));
     return { id, parte, consigna, opciones: posibles.map((opcion) => ({ id: opcion.id, texto: opcion.texto, total: cuenta[opcion.id] ?? 0 })) };
   });
+}
+
+/** Lo que contestó una persona, con el texto de cada opción. Lo que dejó en blanco también sale. */
+export function respuestasEncuesta(preguntas: Json, encuesta: Json): { id: string; consigna: string; respuesta: string }[] {
+  const dadas = (encuesta ?? {}) as Record<string, string | string[]>;
+  return preguntasDe(preguntas).map(({ id, consigna = "", opciones }) => ({
+    id,
+    consigna,
+    respuesta: [dadas[id] ?? []].flat().map((valor) => opciones?.find((opcion) => opcion.id === valor)?.texto ?? valor).join("; ") || "Sin responder",
+  }));
 }

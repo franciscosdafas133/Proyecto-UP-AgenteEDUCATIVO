@@ -4,19 +4,50 @@ import remarkGfm from "remark-gfm";
 import { Marcar } from "@/components/desarrollador/Marcar";
 import { Revisar } from "@/components/desarrollador/Revisar";
 import {
-  conteo, nombreAlumno, nombreFormato, nombrePaso, nombreVersion, totalesEncuesta,
-  type Conversacion, type FilaEjercicio, type FilaEncuesta, type FilaPregunta, type Marcada, type TurnoEquipo,
+  conteo, nombreAlumno, nombreFormato, nombrePaso, nombreVersion, respuestasEncuesta, sinRespaldo, totalesEncuesta, usoPorSemana,
+  type Conversacion, type DetalleAlumno, type FilaEjercicio, type FilaEncuesta, type FilaPregunta, type Inicio, type Marcada, type Nombres, type TurnoEquipo,
 } from "@/lib/desarrollador";
 import { NOMBRE_POLITICA } from "@/lib/panel";
+import type { Json } from "@/lib/supabase/database.types";
 import { temaPorId } from "@/lib/temas";
 
-// Lo que pinta cada pestaña de la vista del desarrollador. Se dibuja en el servidor; solo Marcar y Revisar corren en el navegador.
+// Lo que pinta cada parte del centro de control. Se dibuja en el servidor; solo Marcar y Revisar corren en el navegador.
+
+export const ERROR = "No se pudieron leer estos datos. No significa que no haya: falló la lectura. Recarga la página.";
 
 const fecha = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" });
-const cuando = (valor: string) => fecha.format(new Date(valor));
-const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+export const cuando = (valor: string) => fecha.format(new Date(valor));
+export const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 const pct = (parte: number, total: number) => (total ? `${Math.round((parte / total) * 100)} %` : "—");
 const nombreTema = (id: string) => temaPorId(id)?.nombre ?? id;
+
+const enlaceTexto = "inline-flex min-h-11 items-center font-semibold text-[#0061ff] hover:underline";
+
+export function Pagina({ children }: { children: React.ReactNode }) {
+  return <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">{children}</main>;
+}
+
+export function Pastillas({ nombre, opciones }: { nombre: string; opciones: { texto: string; href: string; activa: boolean }[] }) {
+  return (
+    <nav aria-label={nombre} className="flex flex-wrap gap-2 text-sm">
+      {opciones.map(({ texto, href, activa }) => (
+        <Link key={href} href={href} aria-current={activa ? "true" : undefined}
+          className={`inline-flex min-h-11 items-center rounded-full px-4 font-semibold ${activa ? "bg-[#0e1f45] text-white" : "border border-[#d4e1f7] bg-white hover:border-[#0061ff]"}`}>
+          {texto}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Los ensayos y las cuentas de prueba se miran aparte: nunca se suman a los de los alumnos. */
+export function Quienes({ ensayos, alumnos, pruebas }: { ensayos: boolean; alumnos: string; pruebas: string }) {
+  return (
+    <Pastillas nombre="Cuentas" opciones={[
+      { texto: "Alumnos", href: alumnos, activa: !ensayos }, { texto: "Ensayos y cuentas de prueba", href: pruebas, activa: ensayos },
+    ]} />
+  );
+}
 
 export function Tarjeta({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: React.ReactNode }) {
   return (
@@ -40,7 +71,40 @@ function Etiqueta({ children, alerta = false }: { children: React.ReactNode; ale
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${alerta ? "bg-[#fff1d6] text-[#8a5a00]" : "bg-[#eef3fc] text-[#00286b]"}`}>{children}</span>;
 }
 
-export function ListaConversaciones({ lista, enlace }: { lista: Conversacion[]; enlace: (sesion: string) => string }) {
+export function Cifras({ cifras }: { cifras: { texto: string; total: number | null; href: string }[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {cifras.map(({ texto, total, href }) => (
+        <li key={texto}>
+          <Link href={href} className="block h-full rounded-2xl border border-[#d4e1f7] bg-[#f5f8ff] px-4 py-3 hover:border-[#0061ff]">
+            <span className="block text-2xl font-bold tabular-nums">{total ?? "—"}</span>
+            <span className="block text-sm leading-5 text-[#44608f]">{texto}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Ultimos({ filas, nombres }: { filas: Inicio["ultimos"]; nombres: Nombres }) {
+  return (
+    <ul className="divide-y divide-[#eef3fc]">
+      {filas.map((fila) => (
+        <li key={fila.turno_id} className="py-2">
+          <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className="block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
+            <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="min-w-0 break-words font-semibold">{nombreAlumno(fila, nombres)}</span>
+              <span className="text-xs text-[#44608f]">{cuando(fila.creado)}</span>
+            </span>
+            <span className="mt-1 line-clamp-2 break-words text-sm leading-6">{fila.texto || "Sin texto"}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ListaConversaciones({ lista, nombres, enlace }: { lista: Conversacion[]; nombres: Nombres; enlace: (sesion: string) => string }) {
   return (
     <ul className="divide-y divide-[#eef3fc]">
       {lista.map((conversacion) => {
@@ -52,7 +116,7 @@ export function ListaConversaciones({ lista, enlace }: { lista: Conversacion[]; 
           <li key={conversacion.sesionId} className="py-3">
             <Link href={enlace(conversacion.sesionId)} className="block rounded-xl px-2 py-1 hover:bg-[#f5f8ff]">
               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="font-semibold">{nombreAlumno(conversacion)}</span>
+                <span className="min-w-0 break-words font-semibold">{nombreAlumno(conversacion, nombres)}</span>
                 <span className="text-xs text-[#44608f]">{cuando(conversacion.ultimo)} · {cuantos(casos.length, "mensaje", "mensajes")}</span>
               </span>
               <span className="mt-1 line-clamp-2 break-words text-sm leading-6">{primera || "Sin texto"}</span>
@@ -90,13 +154,13 @@ export function Hilo({ conversacion }: { conversacion: Conversacion }) {
       {conversacion.casos.map(({ pregunta, consulta, respuestas }, i) => (
         <li key={pregunta?.turno_id ?? i} className="space-y-3">
           {pregunta && (
-            <div className="max-w-[40rem] space-y-2">
+            <div id={`t-${pregunta.turno_id}`} className="max-w-[40rem] scroll-mt-6 space-y-2">
               <Burbuja turno={pregunta} />
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#44608f]">
                 {cuando(pregunta.creado)}
                 {consulta && <Etiqueta>{consulta.tema.nombre}</Etiqueta>}
                 {pregunta.valoracion !== null && <Etiqueta alerta={pregunta.valoracion === -1}>{pregunta.valoracion === -1 ? "Pulgar abajo" : "Pulgar arriba"}</Etiqueta>}
-                {consulta?.sinSoporte && <Etiqueta alerta>Sin respaldo en el manual</Etiqueta>}
+                {respuestas.some(sinRespaldo) && <Etiqueta alerta>Sin respaldo en el manual</Etiqueta>}
                 {consulta?.sinIntentar && <Etiqueta alerta>Pidió la solución sin intentar</Etiqueta>}
               </div>
               {pregunta.tipo_error && (
@@ -127,18 +191,17 @@ export function Hilo({ conversacion }: { conversacion: Conversacion }) {
   );
 }
 
-export function PorCorregir({ filas, enlace }: { filas: Marcada[]; enlace: (sesion: string) => string }) {
+export function PorCorregir({ filas, nombres }: { filas: Marcada[]; nombres: Nombres }) {
   return (
     <ul className="space-y-4">
       {filas.map((fila) => (
         <li key={fila.turno_id} className="space-y-2 rounded-2xl bg-[#f5f8ff] p-4">
           <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-[#44608f]">
-            <span><b className="text-sm text-[#00286b]">{nombreAlumno(fila)}</b> · {cuando(fila.creado)} · {nombreVersion(fila.version)}</span>
-            <Link href={`${enlace(fila.sesion_id)}#t-${fila.turno_id}`} className="inline-flex min-h-11 items-center font-semibold text-[#0061ff] hover:underline">Ver la conversación</Link>
+            <span><b className="text-sm text-[#00286b]">{nombreAlumno(fila, nombres)}</b> · {cuando(fila.creado)} · {nombreVersion(fila.version)}</span>
+            <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className={enlaceTexto}>Ver la conversación</Link>
           </p>
           <p className="line-clamp-3 break-words text-sm leading-6">{fila.texto}</p>
-          {fila.nota && <p className="whitespace-pre-wrap break-words text-sm leading-6"><b>Nota:</b> {fila.nota}</p>}
-          <Marcar turnoId={fila.turno_id} marca={{ causa: fila.causa, nota: fila.nota, resuelta: fila.resuelta }} />
+          <Marcar conNota turnoId={fila.turno_id} marca={{ causa: fila.causa, nota: fila.nota, resuelta: fila.resuelta }} />
         </li>
       ))}
     </ul>
@@ -147,36 +210,188 @@ export function PorCorregir({ filas, enlace }: { filas: Marcada[]; enlace: (sesi
 
 const MOMENTO: Record<string, string> = { entrada: "Prueba de entrada", salida: "Prueba de salida" };
 
-export function Encuesta({ fila }: { fila: FilaEncuesta }) {
+export function Encuestado({ preguntas, encuesta }: { preguntas: Json; encuesta: Json }) {
   return (
-    <Tarjeta
-      titulo={MOMENTO[fila.momento] ?? fila.momento}
-      ayuda={`${cuantos(fila.respondieron, "alumno respondió", "alumnos respondieron")} la encuesta. Ensayos aparte: ${fila.ensayos}.`}
-    >
-      {!fila.totales ? <Aviso texto="Los totales aparecen cuando hayan respondido al menos 5 alumnos: con menos se podría saber qué contestó cada uno." /> : (
-        <ol className="space-y-6">
-          {totalesEncuesta(fila).map((pregunta) => (
-            <li key={pregunta.id}>
-              <p className="text-xs text-[#44608f]">{pregunta.parte}</p>
-              <p className="font-semibold leading-6">{pregunta.consigna}</p>
-              <ul className="mt-2 space-y-2 text-sm">
-                {pregunta.opciones.map((opcion) => (
-                  <li key={opcion.id}>
-                    <span className="flex justify-between gap-3">
-                      <span className="min-w-0 break-words">{opcion.texto}</span>
-                      <span className="shrink-0 tabular-nums text-[#44608f]">{opcion.total} · {pct(opcion.total, fila.respondieron)}</span>
-                    </span>
-                    <span aria-hidden className="mt-1 block h-2 rounded-full bg-[#eef3fc]">
-                      <span className="block h-2 rounded-full bg-[#0061ff]" style={{ width: `${(opcion.total / fila.respondieron) * 100}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
+    <dl className="space-y-3 text-sm leading-6">
+      {respuestasEncuesta(preguntas, encuesta).map(({ id, consigna, respuesta }) => (
+        <div key={id}>
+          <dt className="text-[#44608f]">{consigna}</dt>
+          <dd className="break-words font-semibold">{respuesta}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Encuesta({ fila, nombres, ensayos }: { fila: FilaEncuesta; nombres: Nombres; ensayos: boolean }) {
+  const respuestas = fila.respuestas as { alumno: number; encuesta: Json }[];
+  return (
+    <Tarjeta titulo={MOMENTO[fila.momento] ?? fila.momento} ayuda={`${cuantos(fila.respondieron, "persona respondió", "personas respondieron")} la encuesta.`}>
+      {fila.respondieron === 0 ? <Aviso texto="Nadie la ha entregado." /> : (
+        <>
+          <ol className="space-y-6">
+            {totalesEncuesta(fila).map((pregunta) => (
+              <li key={pregunta.id}>
+                <p className="text-xs text-[#44608f]">{pregunta.parte}</p>
+                <p className="font-semibold leading-6">{pregunta.consigna}</p>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {pregunta.opciones.map((opcion) => (
+                    <li key={opcion.id}>
+                      <span className="flex justify-between gap-3">
+                        <span className="min-w-0 break-words">{opcion.texto}</span>
+                        <span className="shrink-0 tabular-nums text-[#44608f]">{opcion.total} · {pct(opcion.total, fila.respondieron)}</span>
+                      </span>
+                      <span aria-hidden className="mt-1 block h-2 rounded-full bg-[#eef3fc]">
+                        <span className="block h-2 rounded-full bg-[#0061ff]" style={{ width: `${(opcion.total / fila.respondieron) * 100}%` }} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <h3 className="mt-8 font-bold">Respuestas de cada {ensayos ? "ensayo" : "alumno"}</h3>
+          <ul className="mt-2 divide-y divide-[#eef3fc]">
+            {respuestas.map(({ alumno, encuesta }) => (
+              <li key={alumno}>
+                <Desplegable titulo={nombreAlumno({ alumno, ensayo: ensayos }, nombres)}><Encuestado preguntas={fila.preguntas} encuesta={encuesta} /></Desplegable>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Tarjeta>
+  );
+}
+
+function Desplegable({ titulo, dato, children }: { titulo: string; dato?: string; children: React.ReactNode }) {
+  return (
+    <details>
+      <summary className="cursor-pointer break-words py-3 text-sm leading-6">
+        <b>{titulo}</b>{dato && <span className="text-[#44608f]"> · {dato}</span>}
+      </summary>
+      <div className="pb-4">{children}</div>
+    </details>
+  );
+}
+
+export function PruebasAlumno({ pruebas }: { pruebas: DetalleAlumno["pruebas"] }) {
+  if (pruebas.length === 0) return <Aviso texto="No la ha empezado." />;
+  return pruebas.map((prueba) => (
+    <Datos key={prueba.momento} pares={[
+      [MOMENTO[prueba.momento] ?? prueba.momento, prueba.entregado ? `entregada el ${cuando(prueba.entregado)}` : "empezó y no la ha entregado"],
+      ["Empezó", cuando(prueba.empezado)],
+      ["Encuesta", prueba.encuesta_entregada ? "entregada" : "sin entregar"],
+    ]} />
+  ));
+}
+
+export function Uso({ semanas }: { semanas: ReturnType<typeof usoPorSemana> }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm tabular-nums">
+        <thead className="text-xs text-[#44608f]">
+          <tr>{["Semana", "Mensajes", "Prácticas", "Quizzes"].map((titulo) => <th key={titulo} scope="col" className="py-2 pr-2 font-semibold">{titulo}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y divide-[#eef3fc]">
+          {semanas.map((fila) => (
+            <tr key={fila.nombre}>
+              <th scope="row" className="py-2 pr-2 font-semibold">{fila.nombre}</th>
+              <td>{fila.mensajes}</td><td>{fila.practicas}</td><td>{fila.quizzes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ResumenConversaciones({ filas }: { filas: DetalleAlumno["conversaciones"] }) {
+  if (filas.length === 0) return <Aviso texto="No ha escrito." />;
+  return (
+    <ul className="divide-y divide-[#eef3fc]">
+      {filas.map((fila) => (
+        <li key={fila.sesion_id} className="py-2">
+          <Link href={`/desarrollador?sesion=${fila.sesion_id}`} className="block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
+            <span className="line-clamp-2 break-words text-sm leading-6">{fila.primera || "Sin texto"}</span>
+            <span className="text-xs text-[#44608f]">{cuando(fila.ultimo)} · {cuantos(fila.mensajes, "mensaje", "mensajes")}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ErroresAlumno({ filas }: { filas: DetalleAlumno["errores"] }) {
+  if (filas.length === 0) return <Aviso texto="No hay errores." />;
+  return (
+    <ul className="divide-y divide-[#eef3fc]">
+      {filas.map((fila) => (
+        <li key={fila.turno_id} className="py-3 text-sm leading-6">
+          <p className="break-words"><b>{fila.tipo_error}</b>{fila.detalle ? ` · ${fila.detalle}` : ""}</p>
+          {fila.texto && <p className="line-clamp-2 break-words text-[#44608f]">«{fila.texto}»</p>}
+          <p className="flex flex-wrap items-center gap-x-3 text-xs text-[#44608f]">
+            {cuando(fila.creado)}
+            <Etiqueta alerta={fila.validado === null}>{fila.validado === null ? "Por revisar" : fila.validado ? "Confirmado" : "Descartado"}</Etiqueta>
+            <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className={enlaceTexto}>Ver la conversación</Link>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const estado = (terminado: boolean, actualizado: string) => `${terminado ? "terminado" : "sin terminar"} · ${cuando(actualizado)}`;
+
+export function PracticasAlumno({ filas }: { filas: DetalleAlumno["practicas"] }) {
+  if (filas.length === 0) return <Aviso texto="No ha practicado." />;
+  return (
+    <ul className="divide-y divide-[#eef3fc]">
+      {filas.map((fila) => (
+        <li key={fila.id}>
+          <Desplegable titulo={nombreTema(fila.tema)} dato={estado(fila.terminado, fila.actualizado)}>
+            {fila.eventos.length === 0 ? <Aviso texto="No guardó ningún paso." /> : (
+              <ol className="space-y-3 text-sm leading-6">
+                {fila.eventos.map((evento) => (
+                  <li key={evento.id}>
+                    <p className="text-xs text-[#44608f]">
+                      {[evento.fase === "cierre" ? "Cierre" : `Ejercicio ${evento.caso + 1}`, evento.accion, `ayuda ${evento.nivel}`, evento.resultado].filter(Boolean).join(" · ").replaceAll("_", " ")}
+                    </p>
+                    {evento.texto && <p className="break-words">«{evento.texto}»</p>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Desplegable>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function QuizzesAlumno({ filas }: { filas: DetalleAlumno["quizzes"] }) {
+  if (filas.length === 0) return <Aviso texto="No ha hecho quizzes." />;
+  return (
+    <ul className="divide-y divide-[#eef3fc]">
+      {filas.map((fila) => (
+        <li key={fila.id}>
+          <Desplegable titulo={fila.titulo} dato={estado(fila.terminado, fila.actualizado)}>
+            <ol className="space-y-4 text-sm leading-6">
+              {fila.preguntas.map((pregunta, i) => (
+                <li key={pregunta.id}>
+                  <p className="break-words"><b>{i + 1}.</b> {pregunta.enunciado}</p>
+                  {pregunta.texto && <p className="line-clamp-3 break-words text-[#44608f]">{pregunta.texto}</p>}
+                  <p className="break-words"><b>Respondió:</b> {Object.values(pregunta.respuesta ?? {}).filter((valor) => valor.trim()).join(" · ") || "en blanco"}</p>
+                  {pregunta.puntos !== null && (
+                    <p className="text-xs text-[#44608f]">{pregunta.pendiente ? "Por corregir" : `${pregunta.puntos} de ${pregunta.maximo} puntos`}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </Desplegable>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -237,13 +452,13 @@ export function Preguntas({ filas }: { filas: FilaPregunta[] }) {
   );
 }
 
-export function Entregas({ filas }: { filas: { momento: string; alumno: number }[] }) {
+export function Entregas({ filas, nombres }: { filas: { momento: string; alumno: number }[]; nombres: Nombres }) {
   return [...new Set(filas.map((fila) => fila.momento))].map((momento) => {
     const suyas = filas.filter((fila) => fila.momento === momento);
     return (
       <div key={momento} className="mb-4">
         <p className="text-sm font-semibold">{MOMENTO[momento] ?? momento}: {cuantos(suyas.length, "entrega", "entregas")}</p>
-        <ul className="mt-2 flex flex-wrap gap-1.5">{suyas.map((fila) => <li key={fila.alumno}><Etiqueta>{nombreAlumno(fila)}</Etiqueta></li>)}</ul>
+        <ul className="mt-2 flex flex-wrap gap-1.5">{suyas.map((fila) => <li key={fila.alumno}><Etiqueta>{nombreAlumno(fila, nombres)}</Etiqueta></li>)}</ul>
       </div>
     );
   });
@@ -251,12 +466,11 @@ export function Entregas({ filas }: { filas: { momento: string; alumno: number }
 
 export function Paginas({ pagina, hayMas, enlace }: { pagina: number; hayMas: boolean; enlace: (pagina: number) => string }) {
   if (pagina === 1 && !hayMas) return null;
-  const clase = "inline-flex min-h-11 items-center font-semibold text-[#0061ff] hover:underline";
   return (
     <nav aria-label="Páginas" className="mt-4 flex items-center justify-between gap-4 text-sm">
-      {pagina > 1 ? <Link href={enlace(pagina - 1)} className={clase}>← Anterior</Link> : <span />}
+      {pagina > 1 ? <Link href={enlace(pagina - 1)} className={enlaceTexto}>← Anterior</Link> : <span />}
       <span className="text-[#44608f]">Página {pagina}</span>
-      {hayMas ? <Link href={enlace(pagina + 1)} className={clase}>Siguiente →</Link> : <span />}
+      {hayMas ? <Link href={enlace(pagina + 1)} className={enlaceTexto}>Siguiente →</Link> : <span />}
     </nav>
   );
 }

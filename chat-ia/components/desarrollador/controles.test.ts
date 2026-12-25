@@ -3,14 +3,18 @@
 import { createElement as h, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Marca } from "@/lib/desarrollador";
+import { Actualizar } from "./Actualizar";
+import { Alumnos } from "./Alumnos";
 import { Marcar } from "./Marcar";
 import { Revisar } from "./Revisar";
 
 const refresh = vi.fn();
-const marcarMock = vi.fn<(datos: FormData) => Promise<{ ok: boolean }>>();
+const router = { refresh };
+const marcarMock = vi.fn<(datos: FormData) => Promise<{ ok: boolean; actual?: Marca | null }>>();
 const validarMock = vi.fn<(datos: FormData) => Promise<{ ok: boolean }>>();
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/app/desarrollador/acciones", () => ({
   marcar: (datos: FormData) => marcarMock(datos),
   validarEtiqueta: (datos: FormData) => validarMock(datos),
@@ -44,6 +48,13 @@ const elegirCausa = (valor: string) => act(async () => {
   lista.value = valor;
   lista.dispatchEvent(new Event("change", { bubbles: true }));
 });
+const escribir = (texto: string, campo: "textarea" | "input" = "textarea") => act(async () => {
+  const caja = contenedor.querySelector<HTMLTextAreaElement | HTMLInputElement>(campo)!;
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(caja), "value")!.set!.call(caja, texto);
+  caja.dispatchEvent(new Event("input", { bubbles: true }));
+});
+const nota = () => contenedor.querySelector("textarea")?.value;
+const sinGuardar = () => document.querySelector("[data-sin-guardar]") !== null;
 const aviso = () => contenedor.querySelector("[role=status]")?.textContent ?? "";
 
 describe("Marcar", () => {
@@ -137,6 +148,160 @@ describe("Marcar", () => {
 
     await pintar("pantalla");
     expect(titulo()).toBe("Por corregir: Pantalla");
+  });
+
+  const manual = { causa: "manual", nota: "La primera", resuelta: false };
+  const ajena = { causa: "banco", nota: "La de otra persona", resuelta: true };
+  const pintar = (marca: Marca | null) => act(async () => raiz.render(h(Marcar, { turnoId: TURNO, marca, conNota: true })));
+
+  it("«Guardado.» desaparece al volver a editar", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: true });
+    await pintar(manual);
+    await escribir("Otra nota");
+    expect(sinGuardar()).toBe(true);
+    await act(async () => { boton("Guardar").click(); });
+    expect([aviso(), sinGuardar()]).toEqual(["Guardado.", false]);
+    await escribir("Otra nota más");
+    expect([aviso(), sinGuardar()]).toEqual(["", true]);
+  });
+
+  it("la «Nota:» de la tarjeta sigue lo último guardado, no lo que se escribe", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: true });
+    await pintar(manual);
+    await escribir(" Otra nota ");
+    expect(contenedor.querySelector("p")?.textContent).toBe("Nota: La primera");
+    await act(async () => { boton("Guardar").click(); });
+    expect(contenedor.querySelector("p")?.textContent).toBe("Nota: Otra nota");
+    await act(async () => { boton("Quitar la marca").click(); });
+    expect(contenedor.querySelector("p")).toBeNull();
+    expect(sinGuardar()).toBe(false);
+  });
+
+  it("si otra persona cambia la marca y no toqué el formulario, se pone al día", async () => {
+    await pintar(manual);
+    await pintar(ajena);
+    expect([nota(), contenedor.querySelector("select")?.value, titulo(), sinGuardar()]).toEqual(["La de otra persona", "banco", "Resuelto: Banco de ejercicios", false]);
+    await pintar(null);
+    expect([nota(), titulo(), sinGuardar()]).toEqual(["", "Marcar por corregir", false]);
+  });
+
+  it("si lo toqué, no se pierde lo mío, me avisa y puedo quedarme con la suya", async () => {
+    await pintar(manual);
+    await escribir("La mía");
+    await pintar(ajena);
+    expect(nota()).toBe("La mía");
+    expect(contenedor.querySelector("[role=alert]")?.textContent).toContain("Nota: La de otra persona");
+    await act(async () => { boton("Descartar la mía").click(); });
+    expect([nota(), contenedor.querySelector("[role=alert]"), sinGuardar()]).toEqual(["La de otra persona", null, false]);
+    expect(marcarMock).not.toHaveBeenCalled();
+  });
+
+  it("si la cambió y yo no me había enterado, guardar avisa primero; guardar otra vez ya es a sabiendas", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: false, actual: ajena }).mockResolvedValueOnce({ ok: true });
+    await pintar(manual);
+    await escribir("La mía");
+    await act(async () => { boton("Guardar").click(); });
+    expect(contenedor.querySelector("[role=alert]")?.textContent).toContain("Otra persona cambió esta marca");
+    expect([nota(), aviso(), sinGuardar()]).toEqual(["La mía", "", true]);
+    await act(async () => { boton("Guardar la mía").click(); });
+    expect(marcarMock.mock.calls.map(([datos]) => JSON.parse(String(datos.get("antes"))))).toEqual([manual, ajena]);
+    expect([aviso(), contenedor.querySelector("[role=alert]"), sinGuardar()]).toEqual(["Guardado.", null, false]);
+  });
+
+  it("si la quitó, también avisa", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: false, actual: null });
+    await pintar(manual);
+    await escribir("La mía");
+    await act(async () => { boton("Guardar").click(); });
+    expect(contenedor.querySelector("[role=alert]")?.textContent).toContain("Otra persona quitó esta marca");
+    expect(nota()).toBe("La mía");
+  });
+});
+
+describe("Actualizar", () => {
+  const pedir = vi.fn<() => Promise<unknown>>();
+  const responde = (pulso: string) => pedir.mockImplementation(async () => ({ ok: true, redirected: false, json: async () => ({ pulso }) }));
+  const pasan = (segundos: number) => act(async () => { await vi.advanceTimersByTimeAsync(segundos * 1000); });
+  let oculta = false;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    oculta = false;
+    vi.spyOn(document, "hidden", "get").mockImplementation(() => oculta);
+    vi.stubGlobal("fetch", pedir);
+    pedir.mockReset();
+    responde("uno");
+    await act(async () => raiz.render(h(Actualizar)));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it("pregunta cada 15 s y solo vuelve a pintar si hay algo nuevo", async () => {
+    await pasan(10);
+    expect(contenedor.textContent).toBe("Actualizado hace 10 s");
+    expect(pedir).not.toHaveBeenCalled();
+    await pasan(50);
+    expect(pedir).toHaveBeenCalledTimes(4);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    responde("dos");
+    await pasan(16);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("con la pestaña oculta no pregunta, y al volver lo hace enseguida", async () => {
+    oculta = true;
+    await pasan(120);
+    expect(pedir).not.toHaveBeenCalled();
+    oculta = false;
+    await pasan(1);
+    expect(pedir).toHaveBeenCalledTimes(1);
+  });
+
+  it("no actualiza con un formulario a medias y se pone al día al terminar", async () => {
+    contenedor.setAttribute("data-sin-guardar", "");
+    await pasan(60);
+    expect(pedir).not.toHaveBeenCalled();
+    expect(contenedor.textContent).toContain("En pausa");
+    contenedor.removeAttribute("data-sin-guardar");
+    await pasan(1);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("si empiezo a escribir mientras llega la respuesta, espera", async () => {
+    pedir.mockImplementation(async () => { contenedor.setAttribute("data-sin-guardar", ""); return { ok: true, redirected: false, json: async () => ({ pulso: "x" }) }; });
+    await pasan(15);
+    expect(pedir).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
+    contenedor.removeAttribute("data-sin-guardar");
+    responde("x");
+    await pasan(15);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["sin red", () => Promise.reject(new Error("sin red"))],
+    ["sin permiso", () => Promise.resolve({ ok: false, redirected: false })],
+    ["la sesión terminó y responde el ingreso", () => Promise.resolve({ ok: true, redirected: true })],
+  ])("%s: lo dice, no reinicia el tiempo y lo vuelve a intentar", async (_, fallo) => {
+    pedir.mockImplementation(fallo);
+    await pasan(17);
+    expect(contenedor.textContent).toBe("Actualizado hace 17 s · No se pudo actualizar. Se intenta de nuevo.");
+    responde("uno");
+    await pasan(15);
+    expect(contenedor.textContent).not.toContain("No se pudo");
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Alumnos", () => {
+  it("busca sin tildes ni mayúsculas, y lo escrito sigue al llegar filas nuevas", async () => {
+    const fila = (nombre: string) => ({ clave: nombre, nombre, correo: null, href: "/x", actividad: "", conteos: null });
+    const pintar = (...nombres: string[]) => act(async () => raiz.render(h(Alumnos, { filas: nombres.map(fila) })));
+    await pintar("Ána Inventada", "Beto Ficticio");
+    await escribir("ANA", "input");
+    expect(contenedor.querySelectorAll("li")).toHaveLength(1);
+    await pintar("Ana Dos", "Ána Inventada", "Beto Ficticio");
+    expect(contenedor.querySelector("input")?.value).toBe("ANA");
+    expect(contenedor.querySelectorAll("li")).toHaveLength(2);
   });
 });
 

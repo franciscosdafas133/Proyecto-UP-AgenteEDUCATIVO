@@ -1,26 +1,16 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Aviso, Ejercicios, Encuesta, Entregas, Hilo, ListaConversaciones, Paginas, PorCorregir, Preguntas, Tarjeta,
+  Aviso, Cifras, cuantos, Ejercicios, Encuesta, Entregas, ERROR, Hilo, ListaConversaciones, Pagina, Paginas, Pastillas, PorCorregir, Preguntas, Quienes, Tarjeta, Ultimos,
 } from "@/components/desarrollador/Vistas";
-import FormSalir from "@/components/FormSalir";
-import { AvatarEduka, NombreEduka } from "@/components/Marca";
-import { armarConversaciones, filtrar, nombreAlumno, opcionesDeFiltro, POR_PAGINA, SENALES } from "@/lib/desarrollador";
+import { armarConversaciones, escribieron, filtrar, nombreAlumno, opcionesDeFiltro, POR_PAGINA, SENALES } from "@/lib/desarrollador";
 import {
-  esEquipo, leerEncuesta, leerEntregas, leerHiloEquipo, leerMarcadas, leerPractica, leerQuizEquipo, leerTurnosEquipo,
+  esEquipo, leerAlumnos, leerEncuesta, leerEntregas, leerHiloEquipo, leerInicio, leerMarcadas, leerNombres, leerPractica, leerQuizEquipo, leerTurnosEquipo,
 } from "@/lib/desarrollador-datos";
 
-const PESTANAS = [
-  ["conversaciones", "Conversaciones"],
-  ["encuesta", "Encuesta"],
-  ["practica", "Práctica y quiz"],
-  ["corregir", "Por corregir"],
-] as const;
-
-const CLAVES = ["pestana", "ensayos", "senal", "error", "tema", "version", "marcadas", "pagina", "quiz", "sesion"] as const;
+const CLAVES = ["pestana", "ensayos", "senal", "error", "tema", "version", "marcadas", "resueltas", "pagina", "quiz", "sesion"] as const;
 type Parametros = Partial<Record<(typeof CLAVES)[number], string>>;
 
-const ERROR = "No se pudieron leer estos datos. No significa que no haya: falló la lectura. Recarga la página.";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function enlace(base: Parametros, cambios: Parametros = {}) {
@@ -29,63 +19,53 @@ function enlace(base: Parametros, cambios: Parametros = {}) {
 }
 
 const numero = (valor: string | undefined) => Math.min(10_000, Math.max(1, Math.trunc(Number(valor)) || 1));
+const VISTAS: Record<string, (props: { p: Parametros }) => Promise<React.ReactNode>> = {
+  conversaciones: VistaConversaciones, encuesta: VistaEncuesta, practica: VistaPractica, corregir: VistaCorregir,
+};
 
 export default async function Desarrollador({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await esEquipo())) redirect("/");
   const crudos = await searchParams;
   const p: Parametros = Object.fromEntries(CLAVES.flatMap((clave) => typeof crudos[clave] === "string" ? [[clave, crudos[clave]]] : []));
-  const pestana = PESTANAS.find(([clave]) => clave === p.pestana)?.[0] ?? "conversaciones";
-
-  return (
-    <div className="min-h-dvh bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <AvatarEduka className="h-12 w-12" />
-          <div>
-            <NombreEduka tono="navy" className="h-4" />
-            <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Vista del desarrollador</h1>
-          </div>
-        </div>
-        <nav className="flex flex-wrap rounded-3xl bg-[#eef3fc] p-1 text-sm font-semibold" aria-label="Vistas">
-          {PESTANAS.map(([clave, nombre]) => (
-            <Link
-              key={clave}
-              href={enlace({ pestana: clave === "conversaciones" ? undefined : clave })}
-              aria-current={pestana === clave ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full px-4 transition ${pestana === clave ? "bg-[#0061ff] text-white" : "text-[#00286b] hover:bg-white"}`}
-            >
-              {nombre}
-            </Link>
-          ))}
-        </nav>
-        <FormSalir>
-          <button type="submit" className="min-h-11 rounded-full border border-[#d4e1f7] px-4 text-sm font-semibold transition hover:border-[#0061ff] hover:text-[#0061ff]">Salir</button>
-        </FormSalir>
-      </header>
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">
-        {pestana === "encuesta" ? <VistaEncuesta />
-          : pestana === "practica" ? <VistaPractica p={p} />
-            : pestana === "corregir" ? <VistaCorregir p={p} />
-              : p.sesion ? <VistaHilo p={p} sesion={p.sesion} /> : <VistaConversaciones p={p} />}
-      </main>
-    </div>
-  );
+  const Vista = Object.hasOwn(VISTAS, p.pestana ?? "") ? VISTAS[p.pestana!] : VistaInicio;
+  return <Pagina>{p.sesion ? <VistaHilo p={p} sesion={p.sesion} /> : <Vista p={p} />}</Pagina>;
 }
 
-/** Los ensayos y las cuentas de prueba se miran aparte: nunca se suman a los de los alumnos. */
-function Quienes({ base, ensayos }: { base: Parametros; ensayos: boolean }) {
+function Cuentas({ base, ensayos }: { base: Parametros; ensayos: boolean }) {
+  return <Quienes ensayos={ensayos} alumnos={enlace(base)} pruebas={enlace(base, { ensayos: "1" })} />;
+}
+
+async function VistaInicio({ p }: { p: Parametros }) {
+  const ensayos = p.ensayos === "1";
+  const [alumnos, inicio, nombres] = await Promise.all([leerAlumnos(), leerInicio(ensayos), leerNombres()]);
+  const suyos = alumnos?.filter((fila) => fila.ensayo === ensayos);
+  const conversaciones = (senal: string) => enlace({ pestana: "conversaciones", ensayos: p.ensayos, senal });
+  const escribio = (periodo: string) => `/desarrollador/alumnos?${ensayos ? "ensayos=1&" : ""}escribio=${periodo}`;
   return (
-    <nav aria-label="Cuentas" className="flex flex-wrap gap-2 text-sm">
-      {[["Alumnos", undefined], ["Ensayos y cuentas de prueba", "1"]].map(([nombre, valor]) => {
-        const activo = ensayos === (valor === "1");
-        return (
-          <Link key={nombre} href={enlace(base, { ensayos: valor })} aria-current={activo ? "true" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-4 font-semibold ${activo ? "bg-[#0e1f45] text-white" : "border border-[#d4e1f7] bg-white hover:border-[#0061ff]"}`}>
-            {nombre}
-          </Link>
-        );
-      })}
-    </nav>
+    <>
+      <Cuentas base={{}} ensayos={ensayos} />
+      <Tarjeta titulo="Quiénes escribieron">
+        {!suyos ? <Aviso error texto={ERROR} /> : (
+          <Cifras cifras={[
+            { texto: "en los últimos 10 minutos", total: escribieron(suyos, "10m").length, href: escribio("10m") },
+            { texto: "hoy", total: escribieron(suyos, "hoy").length, href: escribio("hoy") },
+          ]} />
+        )}
+      </Tarjeta>
+      <Tarjeta titulo="Pendiente" ayuda="Las tres primeras cuentan conversaciones; la última, respuestas marcadas por el equipo.">
+        {!inicio ? <Aviso error texto={ERROR} /> : (
+          <Cifras cifras={[
+            { texto: "con pulgar abajo", total: inicio.pulgar, href: conversaciones("pulgar") },
+            { texto: "con errores de la IA por revisar", total: inicio.revisar, href: conversaciones("revisar") },
+            { texto: "con respuestas sin respaldo", total: inicio.respaldo, href: conversaciones("respaldo") },
+            { texto: "marcas por corregir", total: inicio.marcas, href: enlace({ pestana: "corregir", ensayos: p.ensayos }) },
+          ]} />
+        )}
+      </Tarjeta>
+      <Tarjeta titulo="Últimos mensajes">
+        {!inicio ? <Aviso error texto={ERROR} /> : inicio.ultimos.length === 0 ? <Aviso texto="Todavía no hay mensajes." /> : <Ultimos filas={inicio.ultimos} nombres={nombres} />}
+      </Tarjeta>
+    </>
   );
 }
 
@@ -109,39 +89,49 @@ function Elegir({ nombre, clave, valor, opciones }: { nombre: string; clave: str
 async function VistaConversaciones({ p }: { p: Parametros }) {
   const { ensayos, senal, error, tema, version, marcadas } = p;
   const filtro = { senal, error, tema, version, marcadas };
-  const lectura = await leerTurnosEquipo(ensayos === "1");
+  const [lectura, nombres] = await Promise.all([leerTurnosEquipo(ensayos === "1"), leerNombres()]);
   const todas = armarConversaciones(lectura.filas);
   const opciones = opcionesDeFiltro(todas);
   const lista = filtrar(todas, filtro);
   const pagina = numero(p.pagina);
   const visibles = lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
-  const base = { ensayos, ...filtro };
+  const base = { pestana: "conversaciones", ensayos, ...filtro };
+  const puestos = Object.values(filtro).filter(Boolean).length;
   return (
     <>
-      <Quienes base={{}} ensayos={ensayos === "1"} />
-      <Tarjeta titulo="Conversaciones" ayuda="De la más reciente a la más antigua. Cada alumno sale con un número que no cambia.">
-        <form action="/desarrollador" key={enlace(base)} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ensayos === "1" && <input type="hidden" name="ensayos" value="1" />}
-          <Elegir nombre="Señal" clave="senal" valor={senal} opciones={Object.entries(SENALES)} />
-          <Elegir nombre="Tipo de error" clave="error" valor={error} opciones={opciones.errores} />
-          <Elegir nombre="Tema" clave="tema" valor={tema} opciones={opciones.temas} />
-          <Elegir nombre="Versión" clave="version" valor={version} opciones={opciones.versiones} />
-          <label className="flex min-h-11 items-center gap-2 self-end text-sm">
-            <input type="checkbox" name="marcadas" value="1" defaultChecked={marcadas === "1"} className="h-4 w-4" /> Solo marcadas
-          </label>
-          <div className="flex items-center gap-4 self-end">
-            <button type="submit" className="min-h-11 rounded-xl bg-[#0061ff] px-5 text-sm font-semibold text-white hover:bg-[#0050d4]">Filtrar</button>
-            {Object.values(filtro).some(Boolean) && <Link href={enlace({ ensayos })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">Quitar filtros</Link>}
-          </div>
-        </form>
-        <div className="mt-5">
+      <Cuentas base={{ pestana: "conversaciones" }} ensayos={ensayos === "1"} />
+      <Tarjeta titulo="Conversaciones" ayuda="De la más reciente a la más antigua.">
+        <details key={enlace(base)} className="group">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-[#d4e1f7] px-4 text-sm font-semibold hover:border-[#0061ff] [&::-webkit-details-marker]:hidden">
+            Filtrar{puestos > 0 && <span className="rounded-full bg-[#0061ff] px-2 py-0.5 text-xs text-white">{cuantos(puestos, "puesto", "puestos")}</span>}
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-4 w-4 group-open:rotate-180">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <form action="/desarrollador" className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <input type="hidden" name="pestana" value="conversaciones" />
+            {ensayos === "1" && <input type="hidden" name="ensayos" value="1" />}
+            <Elegir nombre="Señal" clave="senal" valor={senal} opciones={Object.entries(SENALES)} />
+            <Elegir nombre="Tipo de error" clave="error" valor={error} opciones={opciones.errores} />
+            <Elegir nombre="Tema" clave="tema" valor={tema} opciones={opciones.temas} />
+            <Elegir nombre="Versión" clave="version" valor={version} opciones={opciones.versiones} />
+            <label className="flex min-h-11 items-center gap-2 self-end text-sm">
+              <input type="checkbox" name="marcadas" value="1" defaultChecked={marcadas === "1"} className="h-4 w-4" /> Solo marcadas
+            </label>
+            <div className="flex items-center gap-4 self-end">
+              <button type="submit" className="min-h-11 rounded-xl bg-[#0061ff] px-5 text-sm font-semibold text-white hover:bg-[#0050d4]">Ver</button>
+            </div>
+          </form>
+        </details>
+        {puestos > 0 && <Link href={enlace({ pestana: "conversaciones", ensayos })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">Quitar filtros</Link>}
+        <div className="mt-3">
           {lectura.error ? <Aviso error texto={ERROR} /> : (
             <>
               {!lectura.completo && <Aviso error texto="No se leyeron todas: faltan las conversaciones más antiguas." />}
               <p role="status" className="text-sm text-[#44608f]">{lista.length} de {todas.length} conversaciones</p>
               {visibles.length === 0
                 ? <Aviso texto={todas.length === 0 ? "Todavía no hay conversaciones." : "Ninguna conversación coincide con estos filtros."} />
-                : <ListaConversaciones lista={visibles} enlace={(sesion) => enlace({ ...base, pagina: p.pagina }, { sesion })} />}
+                : <ListaConversaciones lista={visibles} nombres={nombres} enlace={(sesion) => enlace({ ...base, pagina: p.pagina }, { sesion })} />}
               <Paginas pagina={pagina} hayMas={lista.length > pagina * POR_PAGINA} enlace={(n) => enlace(base, { pagina: String(n) })} />
             </>
           )}
@@ -152,33 +142,42 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
 }
 
 async function VistaHilo({ p, sesion }: { p: Parametros; sesion: string }) {
-  const lectura = UUID.test(sesion) ? await leerHiloEquipo(sesion) : null;
+  const [lectura, nombres] = await Promise.all([UUID.test(sesion) ? leerHiloEquipo(sesion) : null, leerNombres()]);
   const conversacion = armarConversaciones(lectura?.filas ?? []).at(0);
   return (
     <>
-      <Link href={enlace(p, { sesion: undefined })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">← Volver a las conversaciones</Link>
-      <h2 className="text-lg font-bold">{conversacion ? nombreAlumno(conversacion) : "Conversación"}</h2>
+      <Link href={enlace(p, { pestana: "conversaciones", sesion: undefined })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">← Volver a las conversaciones</Link>
+      <h2 className="break-words text-lg font-bold">
+        {conversacion ? <Link href={`/desarrollador/alumnos/${conversacion.alumno}`} className="inline-flex min-h-11 items-center underline decoration-[#d4e1f7] underline-offset-4 hover:decoration-[#0061ff]">{nombreAlumno(conversacion, nombres)}</Link> : "Conversación"}
+      </h2>
       {lectura?.error ? <Aviso error texto={ERROR} />
         : conversacion ? <Hilo conversacion={conversacion} /> : <Aviso texto="Esta conversación no existe o no tiene mensajes." />}
     </>
   );
 }
 
-async function VistaEncuesta() {
-  const filas = await leerEncuesta();
-  if (!filas) return <Aviso error texto={ERROR} />;
-  if (filas.length === 0) return <Aviso texto="Todavía no hay una encuesta cargada." />;
-  return filas.map((fila) => <Encuesta key={fila.momento} fila={fila} />);
+async function VistaEncuesta({ p }: { p: Parametros }) {
+  const ensayos = p.ensayos === "1";
+  const [filas, nombres] = await Promise.all([leerEncuesta(ensayos), leerNombres()]);
+  return (
+    <>
+      <Cuentas base={{ pestana: "encuesta" }} ensayos={ensayos} />
+      {!filas ? <Aviso error texto={ERROR} /> : filas.length === 0 ? <Aviso texto="Todavía no hay una encuesta cargada." />
+        : filas.map((fila) => <Encuesta key={fila.momento} fila={fila} nombres={nombres} ensayos={ensayos} />)}
+    </>
+  );
 }
 
 async function VistaPractica({ p }: { p: Parametros }) {
   const ensayos = p.ensayos === "1";
   const base: Parametros = { pestana: "practica", ensayos: p.ensayos, pagina: p.pagina, quiz: p.quiz };
   const [pagina, paginaQuiz] = [numero(p.pagina), numero(p.quiz)];
-  const [practica, quiz, entregas] = await Promise.all([leerPractica(ensayos, pagina), leerQuizEquipo(ensayos, paginaQuiz), leerEntregas(ensayos)]);
+  const [practica, quiz, entregas, nombres] = await Promise.all([
+    leerPractica(ensayos, pagina), leerQuizEquipo(ensayos, paginaQuiz), leerEntregas(ensayos), leerNombres(),
+  ]);
   return (
     <>
-      <Quienes base={{ pestana: "practica" }} ensayos={ensayos} />
+      <Cuentas base={{ pestana: "practica" }} ensayos={ensayos} />
       <Tarjeta titulo="Práctica paso a paso, por ejercicio" ayuda="La ayuda 4 muestra la solución. «Se detuvieron aquí» cuenta las prácticas sin terminar, según el último paso guardado.">
         {!practica ? <Aviso error texto={ERROR} /> : practica.filas.length === 0 ? <Aviso texto="No hay prácticas." /> : <Ejercicios filas={practica.filas} />}
         <Paginas pagina={pagina} hayMas={practica?.hayMas ?? false} enlace={(n) => enlace(base, { pagina: String(n) })} />
@@ -187,22 +186,32 @@ async function VistaPractica({ p }: { p: Parametros }) {
         {!quiz ? <Aviso error texto={ERROR} /> : quiz.filas.length === 0 ? <Aviso texto="No hay quizzes entregados." /> : <Preguntas filas={quiz.filas} />}
         <Paginas pagina={paginaQuiz} hayMas={quiz?.hayMas ?? false} enlace={(n) => enlace(base, { quiz: String(n) })} />
       </Tarjeta>
-      <Tarjeta titulo="Quién entregó la prueba" ayuda="Sin puntajes: la corrección se hace aparte.">
-        {!entregas ? <Aviso error texto={ERROR} /> : entregas.length === 0 ? <Aviso texto="Nadie la ha entregado." /> : <Entregas filas={entregas} />}
+      <Tarjeta titulo="Quién entregó la prueba" ayuda="Los puntajes están en «Prueba de entrada».">
+        {!entregas ? <Aviso error texto={ERROR} /> : entregas.length === 0 ? <Aviso texto="Nadie la ha entregado." /> : <Entregas filas={entregas} nombres={nombres} />}
       </Tarjeta>
     </>
   );
 }
 
 async function VistaCorregir({ p }: { p: Parametros }) {
-  const pagina = numero(p.pagina);
-  const marcadas = await leerMarcadas(pagina);
+  const [ensayos, resueltas, pagina] = [p.ensayos === "1", p.resueltas === "1", numero(p.pagina)];
+  const base: Parametros = { pestana: "corregir", ensayos: p.ensayos, resueltas: p.resueltas };
+  const [marcadas, nombres] = await Promise.all([leerMarcadas(ensayos, resueltas, pagina), leerNombres()]);
   return (
-    <Tarjeta titulo="Por corregir" ayuda="Respuestas del tutor que marcó el equipo. Primero lo que falta resolver.">
-      {!marcadas ? <Aviso error texto={ERROR} />
-        : marcadas.filas.length === 0 ? <Aviso texto="No hay nada marcado." />
-          : <PorCorregir filas={marcadas.filas} enlace={(sesion) => enlace({ sesion })} />}
-      <Paginas pagina={pagina} hayMas={marcadas?.hayMas ?? false} enlace={(n) => enlace({ pestana: "corregir" }, { pagina: String(n) })} />
-    </Tarjeta>
+    <>
+      <Cuentas base={{ pestana: "corregir" }} ensayos={ensayos} />
+      <Tarjeta titulo="Por corregir" ayuda="Respuestas del tutor que marcó el equipo.">
+        <Pastillas nombre="Estado" opciones={[
+          { texto: "Faltan resolver", href: enlace(base, { resueltas: undefined }), activa: !resueltas },
+          { texto: "Resueltas", href: enlace(base, { resueltas: "1" }), activa: resueltas },
+        ]} />
+        <div className="mt-4">
+          {!marcadas ? <Aviso error texto={ERROR} />
+            : marcadas.filas.length === 0 ? <Aviso texto={resueltas ? "No hay marcas resueltas." : "No hay nada por corregir."} />
+              : <PorCorregir filas={marcadas.filas} nombres={nombres} />}
+          <Paginas pagina={pagina} hayMas={marcadas?.hayMas ?? false} enlace={(n) => enlace(base, { pagina: String(n) })} />
+        </div>
+      </Tarjeta>
+    </>
   );
 }
