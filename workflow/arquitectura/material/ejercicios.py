@@ -7,9 +7,11 @@ import hashlib
 import json
 import re
 import unicodedata
+from datetime import date
 from pathlib import Path
 
 import acentuacion
+import calendario_curso
 import esquemas
 import revision_manual
 import socratico
@@ -20,24 +22,19 @@ if not RUTA_CURSO.is_file():
     RUTA_CURSO = ROOT.parents[2] / "chat-ia/lib/curso.json"
 CURSO = json.loads(RUTA_CURSO.read_text(encoding="utf-8"))
 TEMAS = {tema["id"]: tema for tema in CURSO["temas"] if tema["id"] != "lecturas"}
-TEMARIOS = json.loads((ROOT / "temarios_quiz.json").read_text(encoding="utf-8"))
-PRACTICAS_CALIFICADAS = TEMARIOS.pop("practicas-calificadas")
+# Simulacros: qué entra lo dice el calendario; el archivo solo agrupa los temas y reparte los 20 puntos (uno por pregunta).
+SECCIONES = json.loads((ROOT / "temarios_quiz.json").read_text(encoding="utf-8"))["secciones"]
+EVALUACIONES = {ev["id"]: calendario_curso.vistos(date.fromisoformat(ev["fecha"]))
+                for ev in calendario_curso.CALENDARIO["evaluaciones"]}
+# Fuera de los simulacros hasta corregir la rúbrica de redacción y calificar el análisis por grupos.
+# Para que vuelva uno, se quita de aquí y se ajusta la frase de la pantalla (QuizPractico.tsx).
+FUERA_DEL_SIMULACRO = {"redaccion", "sintaxis"}
 
 SIGLAS = ("N", "NS", "NP", "MD", "MI", "Ap.", "OD", "OI", "C", "PS", "PO",
           "A", "MP", "M.Imp.", "MD (Ap.)", "MI (c.c.)")
 LIMITES = ("S/P", "P/S")
 SIGNOS = (",", ";", ":", ".")
 
-SECCIONES = (
-    ("sintaxis", "Análisis de sujeto y predicado", 3, 3),
-    ("puntuacion", "Puntuación", 3, 1),
-    ("proposiciones", "Proposiciones entre paréntesis", 2, 1),
-    ("conjunciones", "Completar con conjunciones", 2, 1),
-    ("adjetivos", "Adjetivos y sustantivos", 3, 1),
-    ("adverbios", "Adverbios y palabras que modifican", 2, 1),
-    ("normativa", "Corrección normativa", 2, 1),
-    ("redaccion", "Redacción", 3, 1),
-)
 FORMATOS = {
     "estructura": ("texto", "normativa", "redaccion", "eleccion"),
     "acentuacion": ("texto", "normativa", "redaccion"),
@@ -76,8 +73,6 @@ TIPOS_ERROR = {
 # que resalta las palabras pero no escribe a qué palabra modifican.
 MARCA = "x"
 POR_PALABRA = ("sintaxis", "puntuacion", "proposiciones", "adjetivos", "adverbios", "marcar")
-# Una sección del simulacro acepta también los formatos equivalentes.
-EQUIVALENTES = {"adjetivos": ("adjetivos", "marcar"), "adverbios": ("adverbios", "marcar")}
 
 # Respuestas escritas. Cómo se corrigen:
 #   exacta  · solo la clave (o sus alternativas); lo evaluado es la forma exacta.
@@ -323,6 +318,11 @@ def preparar(raw: dict, tema: str) -> dict | None:
         if not imagen:
             return None
         item["imagen"] = imagen
+    # Los temas que hace falta saber para responder: ["tema", "tema:subtema"]. Con ellos el simulacro decide si entra.
+    if raw.get("usa") is not None:
+        if not isinstance(raw["usa"], list) or not raw["usa"] or not all(isinstance(uso, str) for uso in raw["usa"]):
+            return None
+        item["usa"] = raw["usa"]
     item["explicacion"] = str(raw.get("explicacion") or "")[:1300]
     if isinstance(raw.get("fuente"), str) and raw["fuente"].strip():
         item["fuente"] = raw["fuente"].strip()[:200]
@@ -380,13 +380,25 @@ def lista_json(texto: str, clave: str) -> list:
     return dato if isinstance(dato, list) else []
 
 
+def usos(item: dict) -> list[str]:
+    return item.get("usa") or [item["tema"]]
+
+
+def entra(item: dict, vistos: set[tuple[str, str]]) -> bool:
+    """Si todo lo que usa la pregunta está visto. Un tema visto a medias entra solo si la pregunta dice su subtema."""
+    for uso in usos(item):
+        tema, _, subtema = uso.partition(":")
+        partes = {(tema, subtema)} if subtema else {
+            (c["tema"], c["subtema"]) for c in calendario_curso.CALENDARIO["contenidos"] if c["tema"] == tema}
+        if not partes or not partes <= vistos:
+            return False
+    return True
+
+
 def opciones_tema(pedido: str) -> list[str]:
     limpio = socratico.normalizar(pedido)
     if pedido.strip() in TEMAS:
         return [pedido.strip()]
-    practica = re.search(r"\b(?:pc|practica calificada(?: numero)?)\s*([1-3])\b", limpio)
-    if practica:
-        return PRACTICAS_CALIFICADAS[practica[1]]
     encontrados: list[tuple[int, int, str]] = []
     for id, tema in TEMAS.items():
         for clave in (id, *tema["claves"]):

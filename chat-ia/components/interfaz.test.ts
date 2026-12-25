@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createElement as h, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FormularioDemo from "@/app/login/demo/formulario";
 import FormularioIngreso from "@/app/login/formulario";
+import { inicioDe } from "@/lib/inicio";
 import Chat from "./Chat";
+import Composer from "./Composer";
 import Consentimiento from "./Consentimiento";
 import { LogoUpHorizontal } from "./Marca";
 import MessageBubble from "./MessageBubble";
@@ -43,6 +47,7 @@ afterEach(async () => {
   await act(async () => raiz.unmount());
   contenedor.remove();
   localStorage.clear();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -127,6 +132,603 @@ describe("Foco del chat", () => {
     });
     expect(contenedor.querySelector("[role=dialog]")).toBeNull();
     expect(document.activeElement).toBe(boton("Nueva conversación"));
+  });
+});
+
+describe("Inicio de la semana", () => {
+  const abrir = (fecha: string) => act(async () => raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe(fecha) })));
+  const guia = () => contenedor.querySelector<HTMLDetailsElement>("details.pluma-guia")!;
+  const escribir = async (texto: string) => {
+    const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, texto);
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+  const volverAPestana = () => act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ conversaciones: [], intentos: [] })));
+  });
+
+  it("muestra la clase de hoy, la próxima evaluación y la semana antes que la guía", async () => {
+    await abrir("2027-01-11");
+    const semana = contenedor.querySelector(".pluma-semana")!;
+    expect(semana.querySelector("h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+    expect([...semana.querySelectorAll("dl > div")].map((fila) => [...fila.children].map((c) => c.textContent))).toEqual([
+      ["Hoy", "Grados del adjetivo", "Artículo"],
+      ["Próxima evaluación", "Práctica calificada 1 · miércoles 13 de enero"],
+      ["Esta semana", "Grados del adjetivo", "Artículo", "Adverbio", "Pronombre"],
+    ]);
+    expect(escondido(semana)).toEqual([]);
+    expect(semana.compareDocumentPosition(guia()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const css = readFileSync(resolve(__dirname, "pluma.css"), "utf8");
+    expect(css).toMatch(/\.pluma-guia summary\s*\{[^}]*min-height:\s*44px;/);
+  });
+
+  it("se lee desde arriba, también al volver de una conversación larga", async () => {
+    const ahora = Date.now();
+    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+      id: "c1", title: "Tildes", updatedAt: ahora, messages: [{ id: "m1", role: "user", content: "Hola", createdAt: ahora }],
+    }));
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1200);
+    await abrir("2027-01-04");
+    const scroller = contenedor.querySelector(".pluma-chat-scroll")!;
+    expect(scroller.scrollTop).toBe(1200);
+    await clic("Nueva conversación");
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("las sugerencias abren el quiz y la práctica del tema", async () => {
+    await abrir("2027-01-04");
+    await clic("Quiz de «Párrafo y oración»↗");
+    tituloRegion("Quiz práctico");
+    expect(boton("Preparar quiz").disabled).toBe(false);
+    await clic("Volver al chat");
+    await clic("Practicar «Párrafo y oración» paso a paso↗");
+    expect(fetch).toHaveBeenLastCalledWith("/api/practica", expect.objectContaining({
+      body: JSON.stringify({ temaId: "estructura", accion: "abrir" }),
+    }));
+  });
+
+  it("antes de las clases ofrece elegir un tema", async () => {
+    await abrir("2026-12-28");
+    await clic("Practicar un tema paso a paso, con preguntas guiadas↗");
+    tituloRegion("¿Qué tema quieres practicar?");
+  });
+
+  it("las tres frases se abren solas una vez y se pueden reabrir", async () => {
+    await abrir("2027-01-04");
+    expect(guia().open).toBe(true);
+    expect(guia().querySelectorAll("li")).toHaveLength(3);
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await abrir("2027-01-05");
+    expect(guia().open).toBe(false);
+    expect(escondido(guia())).toEqual([]);
+    await act(async () => guia().querySelector("summary")!.click());
+    expect(guia().open).toBe(true);
+  });
+
+  it("no marca la guía como vista hasta que aparece en pantalla", async () => {
+    const instancias: {
+      cb: IntersectionObserverCallback;
+      observado: Element | null;
+      desconectado: boolean;
+    }[] = [];
+    class ObservadorFalso {
+      cb: IntersectionObserverCallback;
+      observado: Element | null = null;
+      desconectado = false;
+      constructor(cb: IntersectionObserverCallback) {
+        this.cb = cb;
+        instancias.push(this);
+      }
+      observe(el: Element) { this.observado = el; }
+      disconnect() { this.desconectado = true; }
+      unobserve() {}
+      takeRecords() { return []; }
+    }
+    vi.stubGlobal("IntersectionObserver", ObservadorFalso);
+
+    await abrir("2027-01-04");
+    expect(guia().open).toBe(true);
+    expect(instancias).toHaveLength(1);
+    expect(instancias[0].observado).toBe(guia());
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+
+    // Fuera de pantalla o apenas asomando el borde: sigue sin marcarse.
+    const avisar = (inst: (typeof instancias)[number], isIntersecting: boolean, intersectionRatio: number) =>
+      act(async () => inst.cb([{ isIntersecting, intersectionRatio } as IntersectionObserverEntry], inst as unknown as IntersectionObserver));
+    await avisar(instancias[0], false, 0);
+    await avisar(instancias[0], true, 0.1);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+    expect(instancias[0].desconectado).toBe(false);
+
+    // Si el alumno sale sin bajar a verla, al volver sigue abierta.
+    await act(async () => raiz.unmount());
+    expect(instancias[0].desconectado).toBe(true);
+    raiz = createRoot(contenedor);
+    await abrir("2027-01-05");
+    expect(guia().open).toBe(true);
+    expect(instancias).toHaveLength(2);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+
+    // Cuando aparece en pantalla, se marca como vista y deja de observar.
+    await avisar(instancias[1], true, 0.6);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBe("1");
+    expect(instancias[1].desconectado).toBe(true);
+
+    // En la siguiente visita ya aparece cerrada.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await abrir("2027-01-06");
+    expect(guia().open).toBe(false);
+    expect(instancias).toHaveLength(2);
+  });
+
+  it("no gasta la primera vez si el alumno vuelve a una conversación guardada de hoy", async () => {
+    const ahora = Date.now();
+    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+      id: "c1", title: "Tildes", updatedAt: ahora, messages: [{ id: "m1", role: "user", content: "Hola", createdAt: ahora }],
+    }));
+    await abrir("2027-01-04");
+    expect(guia()).toBeNull();
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+    await clic("Nueva conversación");
+    expect(guia().open).toBe(true);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBe("1");
+  });
+
+  it("la marca de la guía es por usuario y espera al historial del servidor", async () => {
+    const ahora = Date.now();
+    let resolverHistorial!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-a", inicio: inicioDe("2027-01-11") })));
+    // Mientras llega el historial del servidor, la guía no se marca como vista.
+    expect(localStorage.getItem("eduka-guia-vista:alumno-a")).toBeNull();
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [{
+        id: "remota-hoy",
+        title: "Duda de hoy",
+        updatedAt: ahora,
+        sesionId: "11111111-1111-4111-8111-111111111111",
+        messages: [{ id: "m1", role: "user", content: "Hola hoy", createdAt: ahora }],
+      }],
+    })));
+    // Se abrió la conversación de hoy del servidor: la guía nunca se mostró y sigue pendiente.
+    expect(guia()).toBeNull();
+    expect(localStorage.getItem("eduka-guia-vista:alumno-a")).toBeNull();
+    await clic("Nueva conversación");
+    expect(guia().open).toBe(true);
+    expect(localStorage.getItem("eduka-guia-vista:alumno-a")).toBe("1");
+
+    // Otro usuario en el mismo navegador sí ve la guía abierta.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ conversaciones: [], intentos: [] })));
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-b", inicio: inicioDe("2027-01-11") })));
+    expect(guia().open).toBe(true);
+    expect(localStorage.getItem("eduka-guia-vista:alumno-b")).toBe("1");
+  });
+
+  it("con historial local de ayer en hora de Lima abre el inicio; con uno de hoy abre la conversación", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 23:30 del 11/1 en Lima (ya es 12/1 en UTC).
+    vi.setSystemTime(new Date("2027-01-12T04:30:00Z"));
+    // 23:55 del 10/1 en Lima (ayer en Lima, aunque en UTC es 11/1).
+    const ayerLima = Date.parse("2027-01-11T04:55:00Z");
+    localStorage.setItem("chat-ia:conversations:prueba:vieja", JSON.stringify({
+      id: "vieja", title: "Clase de ayer", updatedAt: ayerLima,
+      messages: [{ id: "m1", role: "user", content: "Pregunta de ayer", createdAt: ayerLima }],
+    }));
+
+    await abrir("2027-01-11");
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(document.getElementById("chat-title")?.textContent).toBe("Nueva conversación");
+    // No crea conversaciones vacías guardadas y la de ayer sigue en el historial.
+    const claves = Object.keys(localStorage).filter((k) => k.startsWith("chat-ia:conversations:prueba:"));
+    expect(claves).toEqual(["chat-ia:conversations:prueba:vieja"]);
+    await clic("Clase de ayer");
+    expect(contenedor.textContent).toContain("Pregunta de ayer");
+
+    // 00:05 del 11/1 en Lima (hoy en Lima): se abre directamente al entrar.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    const hoyLima = Date.parse("2027-01-11T05:05:00Z");
+    localStorage.setItem("chat-ia:conversations:prueba:de-hoy", JSON.stringify({
+      id: "de-hoy", title: "Ejercicio en curso", updatedAt: hoyLima,
+      messages: [{ id: "m2", role: "user", content: "Sigo con el artículo", createdAt: hoyLima }],
+    }));
+    await abrir("2027-01-11");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Sigo con el artículo");
+  });
+
+  it("con historial del servidor de ayer abre el inicio y con uno de hoy abre la conversación", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-12T04:30:00Z"));
+    const ayerLima = Date.parse("2027-01-11T04:55:00Z");
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return Response.json({
+          conversaciones: [{
+            id: "s-ayer", title: "Duda del servidor ayer", updatedAt: ayerLima,
+            sesionId: "11111111-1111-4111-8111-111111111111",
+            messages: [{ id: "u1", role: "user", content: "Texto de ayer", createdAt: ayerLima }],
+          }],
+        });
+      }
+      return Response.json({ intentos: [] });
+    }));
+
+    await abrir("2027-01-11");
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    const claves = Object.keys(localStorage).filter((k) => k.startsWith("chat-ia:conversations:prueba:"));
+    expect(claves).toEqual(["chat-ia:conversations:prueba:s-ayer"]);
+    await clic("Duda del servidor ayer");
+    expect(contenedor.textContent).toContain("Texto de ayer");
+
+    await act(async () => raiz.unmount());
+    localStorage.clear();
+    raiz = createRoot(contenedor);
+    const hoyLima = Date.parse("2027-01-11T15:00:00Z");
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return Response.json({
+          conversaciones: [{
+            id: "s-hoy", title: "Duda del servidor hoy", updatedAt: hoyLima,
+            sesionId: "22222222-2222-4222-8222-222222222222",
+            messages: [{ id: "u2", role: "user", content: "Texto de hoy", createdAt: hoyLima }],
+          }],
+        });
+      }
+      return Response.json({ intentos: [] });
+    }));
+    await abrir("2027-01-11");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Texto de hoy");
+  });
+
+  it("la llegada del historial del servidor no cambia de conversación si el alumno ya empezó a escribir o a preguntar", async () => {
+    const ahora = Date.now();
+    let resolverHistorial!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+
+    await abrir("2027-01-11");
+    const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "Mi nueva consulta");
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [{
+        id: "remota-hoy", title: "Conversación previa de hoy", updatedAt: ahora,
+        sesionId: "11111111-1111-4111-8111-111111111111",
+        messages: [{ id: "u1", role: "user", content: "Consulta anterior", createdAt: ahora }],
+      }],
+    })));
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(caja.value).toBe("Mi nueva consulta");
+    expect(contenedor.textContent).toContain("Conversación previa de hoy");
+
+    // Si ya envió una pregunta antes de que llegue el historial, tampoco lo saca de su conversación.
+    await act(async () => raiz.unmount());
+    localStorage.clear();
+    raiz = createRoot(contenedor);
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      if (String(url) === "/api/chat") return new Promise<Response>(() => {});
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    await abrir("2027-01-11");
+    await clic("¿Por qué se usa el artículo «el» en «el arma»?↗");
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [{
+        id: "remota-hoy-2", title: "Otra charla de hoy", updatedAt: ahora,
+        sesionId: "22222222-2222-4222-8222-222222222222",
+        messages: [{ id: "u2", role: "user", content: "Pregunta previa", createdAt: ahora }],
+      }],
+    })));
+    expect(contenedor.textContent).toContain("¿Por qué se usa el artículo «el» en «el arma»?");
+    expect(contenedor.textContent).not.toContain("Pregunta previa");
+    expect(contenedor.textContent).toContain("Otra charla de hoy");
+  });
+
+  it("si /api/historial se queda colgado, vence el plazo y la guía se abre", async () => {
+    vi.useFakeTimers();
+    let senal: AbortSignal | undefined;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url) === "/api/historial") {
+        senal = init?.signal ?? undefined;
+        return new Promise<Response>(() => {});
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    await abrir("2027-01-11");
+    expect(guia().open).toBe(false);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect(senal?.aborted).toBe(true);
+    expect(guia().open).toBe(true);
+    expect(localStorage.getItem("eduka-guia-vista:prueba")).toBe("1");
+  });
+
+  it.each([
+    "quiz",
+    "práctica",
+    "foto",
+    "adjunto",
+    "Nueva conversación",
+  ] as const)("no cambia de conversación cuando llega el historial tras abrir %s", async (accion) => {
+    const ahora = Date.now();
+    let resolverHistorial!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+    if (accion === "foto") window.history.replaceState(null, "", "/?foto");
+    try {
+      await abrir("2027-01-11");
+      if (accion === "quiz") await clic("Quiz");
+      else if (accion === "práctica") await clic("Practicar");
+      else if (accion === "adjunto") await clic("Adjuntar archivo");
+      else if (accion === "Nueva conversación") await clic("Nueva conversación");
+
+      await act(async () => resolverHistorial(Response.json({
+        conversaciones: [{
+          id: "remota-hoy", title: "Charla remota de hoy", updatedAt: ahora,
+          sesionId: "11111111-1111-4111-8111-111111111111",
+          messages: [{ id: "u1", role: "user", content: "Mensaje remoto de hoy", createdAt: ahora }],
+        }],
+      })));
+
+      if (accion === "quiz" || accion === "práctica") {
+        expect(contenedor.textContent).not.toContain("Mensaje remoto de hoy");
+        await clic("Volver al chat");
+      }
+      expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+      expect(contenedor.textContent).not.toContain("Mensaje remoto de hoy");
+      expect(contenedor.textContent).toContain("Charla remota de hoy");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
+  it.each([
+    "texto",
+    "adjunto",
+    "respuesta en curso",
+    "práctica",
+    "quiz",
+    "sin red",
+  ] as const)("al cambiar de día en Lima no refresca con %s y lo intenta después al quedar el inicio limpio", async (bloqueo) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-22T15:00:00Z"));
+    refresh.mockClear();
+
+    let emitir!: (trozo: string) => void;
+    let cerrarStream!: () => void;
+    let abortado = false;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url) === "/api/historial") return Promise.resolve(Response.json({ conversaciones: [] }));
+      if (String(url) === "/api/chat") {
+        init?.signal?.addEventListener("abort", () => { abortado = true; });
+        const enc = new TextEncoder();
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            emitir = (trozo) => controller.enqueue(enc.encode(trozo));
+            cerrarStream = () => controller.close();
+          },
+        });
+        return Promise.resolve(new Response(body, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } }));
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+
+    await abrir("2027-01-22");
+    let online = true;
+    vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
+
+    if (bloqueo === "texto") {
+      await escribir("Borrador sin enviar");
+    } else if (bloqueo === "adjunto") {
+      const input = contenedor.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const archivo = new File(["hola"], "texto.txt", { type: "text/plain" });
+      await act(async () => {
+        Object.defineProperty(input, "files", { value: [archivo], configurable: true });
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    } else if (bloqueo === "respuesta en curso") {
+      await escribir("Pregunta en curso");
+      await clic("Enviar");
+    } else if (bloqueo === "práctica") {
+      await clic("Practicar");
+    } else if (bloqueo === "quiz") {
+      await clic("Quiz");
+    } else if (bloqueo === "sin red") {
+      online = false;
+    }
+
+    // Ya es 23/1 en Lima (00:05): con el bloqueo activo no debe refrescar.
+    vi.setSystemTime(new Date("2027-01-23T05:05:00Z"));
+    await volverAPestana();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(abortado).toBe(false);
+
+    // Al liberar el bloqueo y volver con el inicio limpio, sí refresca (el día no quedó dado por actualizado).
+    if (bloqueo === "texto") {
+      await escribir("");
+    } else if (bloqueo === "adjunto") {
+      await clic("Quitar adjunto");
+    } else if (bloqueo === "respuesta en curso") {
+      await act(async () => {
+        emitir('{"tipo":"trozo","texto":"Respuesta completa"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n');
+        cerrarStream();
+      });
+      // En una conversación de hoy tampoco refresca hasta volver al inicio.
+      await volverAPestana();
+      expect(refresh).not.toHaveBeenCalled();
+      await clic("Nueva conversación");
+    } else if (bloqueo === "práctica" || bloqueo === "quiz") {
+      await clic("Volver al chat");
+    } else if (bloqueo === "sin red") {
+      online = true;
+    }
+
+    await volverAPestana();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("compara con la fecha del servidor: no refresca antes de medianoche en Lima y reintenta con reloj adelantado", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-23T04:55:00Z")); // 23:55 del 22/1 en Lima
+    refresh.mockClear();
+
+    await abrir("2027-01-22");
+    await volverAPestana();
+    expect(refresh).not.toHaveBeenCalled();
+
+    // Reloj del equipo adelantado al 23/1 en Lima mientras el servidor sigue devolviendo 22/1.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    vi.setSystemTime(new Date("2027-01-23T05:05:00Z"));
+    await abrir("2027-01-22");
+    await volverAPestana();
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    // El servidor siguió devolviendo 22/1: al volver otra vez, reintenta.
+    await abrir("2027-01-22");
+    await volverAPestana();
+    expect(refresh).toHaveBeenCalledTimes(2);
+
+    // Cuando el servidor ya devuelve 23/1, deja de refrescar.
+    await abrir("2027-01-23");
+    await volverAPestana();
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("si la pestaña quedó en una conversación de ayer, al volver otro día muestra el inicio y conserva la conversación", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-22T15:00:00Z"));
+    refresh.mockClear();
+    const ayer = Date.parse("2027-01-22T14:00:00Z");
+    localStorage.setItem("chat-ia:conversations:prueba:c-ayer", JSON.stringify({
+      id: "c-ayer", title: "Charla de ayer", updatedAt: ayer,
+      messages: [{ id: "m1", role: "user", content: "Duda del 22", createdAt: ayer }],
+    }));
+
+    await abrir("2027-01-22");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Duda del 22");
+
+    // Al cambiar de día con borrador sin enviar, no abandona la conversación ni refresca.
+    await escribir("Sigo escribiendo");
+    vi.setSystemTime(new Date("2027-01-23T15:00:00Z"));
+    await volverAPestana();
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Duda del 22");
+    expect(refresh).not.toHaveBeenCalled();
+
+    // Al vaciar el borrador y volver a la pestaña, muestra el inicio y refresca; la charla sigue en el historial.
+    await escribir("");
+    await volverAPestana();
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(document.getElementById("chat-title")?.textContent).toBe("Nueva conversación");
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    // Si el alumno abre manualmente la charla de ayer en el mismo día (23/1), volver a la pestaña no lo saca.
+    await abrir("2027-01-23");
+    await clic("Charla de ayer");
+    expect(contenedor.textContent).toContain("Duda del 22");
+    await volverAPestana();
+    expect(contenedor.textContent).toContain("Duda del 22");
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("actualiza el inicio al llegar datos nuevos sin borrar el borrador", async () => {
+    await abrir("2027-01-11");
+    expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+    await escribir("Borrador sin enviar");
+    await abrir("2027-01-18");
+    expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+    expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Borrador sin enviar");
+  });
+
+  it("funciona aunque el navegador no deje guardar", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("bloqueado"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("bloqueado"); });
+    await abrir("2027-01-04");
+    expect(guia().open).toBe(true);
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+  });
+});
+
+describe("Tecla Enter al escribir", () => {
+  async function pulsar(tactil: boolean, tecla: KeyboardEventInit = {}) {
+    vi.stubGlobal("matchMedia", (consulta: string) => ({ matches: tactil && consulta === "(pointer: coarse)" }));
+    const onSend = vi.fn();
+    await act(async () => raiz.render(h(Composer, { onSend, onStop: vi.fn(), isStreaming: false, visible: true })));
+    const caja = contenedor.querySelector("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "Mi párrafo");
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...tecla });
+    await act(async () => { caja.dispatchEvent(enter); });
+    return { onSend, bajaDeLinea: !enter.defaultPrevented };
+  }
+
+  it("en la computadora envía; con Mayús o al componer un acento, no", async () => {
+    const { onSend, bajaDeLinea } = await pulsar(false);
+    expect(onSend).toHaveBeenCalledExactlyOnceWith("Mi párrafo");
+    expect(bajaDeLinea).toBe(false);
+    for (const tecla of [{ shiftKey: true }, { isComposing: true }]) {
+      const otra = await pulsar(false, tecla);
+      expect(otra.onSend).not.toHaveBeenCalled();
+      expect(otra.bajaDeLinea).toBe(true);
+    }
+  });
+
+  it("en pantalla táctil baja de línea y se envía con el botón", async () => {
+    const { onSend, bajaDeLinea } = await pulsar(true);
+    expect(onSend).not.toHaveBeenCalled();
+    expect(bajaDeLinea).toBe(true);
+    await clic("Enviar");
+    expect(onSend).toHaveBeenCalledExactlyOnceWith("Mi párrafo");
+  });
+
+  it("usa textos cortos en la caja de escribir sin y con adjunto, conservando la etiqueta de adjuntar", async () => {
+    await act(async () => raiz.render(h(Composer, { onSend: vi.fn(), onStop: vi.fn(), isStreaming: false, visible: true })));
+    const caja = contenedor.querySelector("textarea")!;
+    expect(caja.placeholder).toBe("Escribe tu mensaje…");
+    expect(boton("Adjuntar archivo").getAttribute("aria-label")).toBe("Adjuntar archivo");
+
+    const input = contenedor.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const archivo = new File(["hola"], "nota.txt", { type: "text/plain" });
+    await act(async () => {
+      Object.defineProperty(input, "files", { value: [archivo], configurable: true });
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(caja.placeholder).toBe("Tu pregunta (opcional)");
+
+    const practicaCss = readFileSync(resolve(__dirname, "practica.css"), "utf8");
+    expect(practicaCss).toMatch(/\.practica-tarjeta textarea\s*\{[^}]*min-height:\s*6rem;/);
   });
 });
 
@@ -351,8 +953,8 @@ describe("Valoración de respuestas en el chat", () => {
     vi.stubGlobal("fetch", fetchMock);
     Element.prototype.scrollIntoView = vi.fn();
 
-    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-1" })));
-    await clic("¿Qué es una oración simple?↗");
+    await act(async () => raiz.render(h(Chat, { usuarioId: "alumno-1", inicio: inicioDe("2027-01-05") })));
+    await clic("¿Cuándo llevan tilde las palabras agudas?↗");
 
     expect(contenedor.textContent).toContain("La oración simple tiene un solo verbo conjugado.");
     expect(contenedor.textContent).toContain("¿Te sirvió?");
@@ -388,24 +990,25 @@ describe("Valoración de respuestas en el chat", () => {
   });
 
   it("mantiene el foco en el botón mientras guarda, ignora doble clic y limpia errores al cambiar de conversación", async () => {
+    const ahora = Date.now();
     const conv1 = {
       id: "conv-1",
       title: "Conversación 1",
-      updatedAt: 2000,
+      updatedAt: ahora,
       sesionId: S1,
       messages: [
-        { id: "u1", role: "user", content: "¿Qué es sujeto?", createdAt: 1, turnoId: T1 },
-        { id: "a1", role: "assistant", content: "El sujeto realiza la acción.", createdAt: 2 },
+        { id: "u1", role: "user", content: "¿Qué es sujeto?", createdAt: ahora - 2000, turnoId: T1 },
+        { id: "a1", role: "assistant", content: "El sujeto realiza la acción.", createdAt: ahora - 1000 },
       ],
     };
     const conv2 = {
       id: "conv-2",
       title: "Conversación 2",
-      updatedAt: 1000,
+      updatedAt: ahora - 5000,
       sesionId: "33333333-3333-4333-8333-333333333333",
       messages: [
-        { id: "u2", role: "user", content: "Otra duda", createdAt: 3, turnoId: "44444444-4444-4444-8444-444444444444" },
-        { id: "a2", role: "assistant", content: "Otra respuesta.", createdAt: 4 },
+        { id: "u2", role: "user", content: "Otra duda", createdAt: ahora - 6000, turnoId: "44444444-4444-4444-8444-444444444444" },
+        { id: "a2", role: "assistant", content: "Otra respuesta.", createdAt: ahora - 5000 },
       ],
     };
     localStorage.setItem("chat-ia:conversations:alumno-3:conv-1", JSON.stringify(conv1));
@@ -457,14 +1060,15 @@ describe("Valoración de respuestas en el chat", () => {
   });
 
   it("habilita la valoración en conversaciones locales sin turnoId al sincronizar con /api/historial", async () => {
+    const ahora = Date.now();
     const convLocal = {
       id: "conv-vieja",
       title: "Soy Ana, ¿qué es tilde?",
-      updatedAt: 1000,
+      updatedAt: ahora,
       sesionId: S1,
       messages: [
-        { id: "m-u1", role: "user", content: "Soy Ana, ¿qué es tilde?", createdAt: 1 },
-        { id: "m-a1", role: "assistant", content: "La tilde marca la sílaba tónica.", createdAt: 2 },
+        { id: "m-u1", role: "user", content: "Soy Ana, ¿qué es tilde?", createdAt: ahora - 2000 },
+        { id: "m-a1", role: "assistant", content: "La tilde marca la sílaba tónica.", createdAt: ahora - 1000 },
       ],
     };
     localStorage.setItem("chat-ia:conversations:alumno-2:conv-vieja", JSON.stringify(convLocal));
@@ -475,11 +1079,11 @@ describe("Valoración de respuestas en el chat", () => {
           conversaciones: [{
             id: S1,
             title: "Soy [nombre], ¿qué es tilde?",
-            updatedAt: 1000,
+            updatedAt: ahora,
             sesionId: S1,
             messages: [
-              { id: T1, role: "user", content: "Soy [nombre], ¿qué es tilde?", createdAt: 1, turnoId: T1 },
-              { id: "r1", role: "assistant", content: "La tilde marca la sílaba tónica.", createdAt: 2, valoracion: 1 },
+              { id: T1, role: "user", content: "Soy [nombre], ¿qué es tilde?", createdAt: ahora - 2000, turnoId: T1 },
+              { id: "r1", role: "assistant", content: "La tilde marca la sílaba tónica.", createdAt: ahora - 1000, valoracion: 1 },
             ],
           }],
         });
@@ -496,24 +1100,25 @@ describe("Valoración de respuestas en el chat", () => {
   });
 
   it("conserva el estado guardando al cambiar y volver de conversación y no anuncia si la conversación no está activa", async () => {
+    const ahora = Date.now();
     const conv1 = {
       id: "conv-1",
       title: "Conversación 1",
-      updatedAt: 2000,
+      updatedAt: ahora,
       sesionId: S1,
       messages: [
-        { id: "u1", role: "user", content: "¿Qué es sujeto?", createdAt: 1, turnoId: T1 },
-        { id: "a1", role: "assistant", content: "El sujeto realiza la acción.", createdAt: 2 },
+        { id: "u1", role: "user", content: "¿Qué es sujeto?", createdAt: ahora - 2000, turnoId: T1 },
+        { id: "a1", role: "assistant", content: "El sujeto realiza la acción.", createdAt: ahora - 1000 },
       ],
     };
     const conv2 = {
       id: "conv-2",
       title: "Conversación 2",
-      updatedAt: 1000,
+      updatedAt: ahora - 5000,
       sesionId: "33333333-3333-4333-8333-333333333333",
       messages: [
-        { id: "u2", role: "user", content: "Otra duda", createdAt: 3, turnoId: "44444444-4444-4444-8444-444444444444" },
-        { id: "a2", role: "assistant", content: "Otra respuesta.", createdAt: 4 },
+        { id: "u2", role: "user", content: "Otra duda", createdAt: ahora - 6000, turnoId: "44444444-4444-4444-8444-444444444444" },
+        { id: "a2", role: "assistant", content: "Otra respuesta.", createdAt: ahora - 5000 },
       ],
     };
     localStorage.setItem("chat-ia:conversations:alumno-4:conv-1", JSON.stringify(conv1));

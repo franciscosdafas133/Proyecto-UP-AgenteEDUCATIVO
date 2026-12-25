@@ -19,6 +19,9 @@ respaldos/
 # Índice grande. El manifiesto y el script de descarga sí se versionan (tarea 3.3).
 workflow/arquitectura/material/extraido/embeddings.json
 workflow/arquitectura/material/extraido/embeddings-parcial.jsonl
+workflow/arquitectura/material/extraido/2027-0/embeddings.json
+workflow/arquitectura/material/extraido/2027-0/embeddings-parcial.jsonl
+workflow/arquitectura/material/extraido/2027-0/*.tmp
 workflow/arquitectura/material/fuente/material-nivelacion-2026-1.pdf
 
 # PDF compilado de la documentación; se versiona el .tex
