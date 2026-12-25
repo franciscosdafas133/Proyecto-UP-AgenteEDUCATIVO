@@ -70,6 +70,7 @@ vi.mock("@supabase/supabase-js", async (original) => {
 });
 
 import { POST as salir } from "@/app/auth/salir/route";
+import { terminarPrueba } from "@/app/pruebas/acciones";
 import { abrirSimulado, volverAPropia } from "./probador-servidor";
 
 const guardada = (quien: string) => JSON.stringify([quien, `r-${quien}`]);
@@ -167,19 +168,23 @@ describe("cambiar de cuenta", () => {
     expect(actual).toBe("profe");
   });
 
-  it.each([true, false])("«Salir» en una cuenta simulada cierra también la propia y no deja galletas (con red: %s)", async (conRed) => {
+  it.each([true, false])("«Salir» en una cuenta simulada la cierra y borra las tres galletas (con red: %s)", async (conRed) => {
     galletas = { [GALLETA_BOTON]: "1" };
     await abrirSimulado(3);
     red = conRed;
-    expect((await salir()).headers.get("location")).toBe("/login");
-    expect(cerrados).toEqual(conRed ? [ALUMNO, "profe"] : [ALUMNO]);
+    const respuesta = await salir();
+    expect([respuesta.status, respuesta.headers.get("location")]).toEqual([303, "/login"]);
+    expect(cerrados).toEqual([ALUMNO]);
     expect(actual).toBeNull();
-    expect(galletas).toEqual({});
+    // Mismos path, HttpOnly y SameSite que al crearlas. Expires no puede faltar: Next descarta un Max-Age=0 al juntar galletas.
+    expect(respuesta.headers.getSetCookie()).toEqual([GALLETA_PROPIA, GALLETA_FRANJA, GALLETA_BOTON]
+      .map((nombre) => `${nombre}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; SameSite=lax`));
   });
 
-  it("«Salir» en la cuenta propia quita la marca del botón", async () => {
+  it("si la sesión se cerró sin «Salir», cierra también la propia y no deja galletas", async () => {
     galletas = { [GALLETA_BOTON]: "1" };
-    await salir();
+    await abrirSimulado(3);
+    await terminarPrueba();
     expect(cerrados).toEqual(["profe"]);
     expect(galletas).toEqual({});
   });

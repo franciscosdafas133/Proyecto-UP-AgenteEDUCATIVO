@@ -95,6 +95,8 @@ describe("la página", () => {
     expect(await ver()).toMatch(/href="\/docente"[^>]*>Volver a mi sala</);
     rol = "alumno";
     expect(await ver()).toMatch(/href="\/"[^>]*>Volver a EDÜKA</);
+    acceso = "desarrollador";
+    for (rol of ["alumno", "docente"]) expect(await ver()).toMatch(/href="\/desarrollador"[^>]*>Volver a la vista del desarrollador</);
   });
 
   it("muestra qué hizo cada uno, y «Reiniciar todas» solo a un desarrollador", async () => {

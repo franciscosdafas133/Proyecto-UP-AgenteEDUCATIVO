@@ -48,7 +48,7 @@ export async function reiniciar(cual: number | "todos"): Promise<boolean> {
   return avisar("reiniciar", error);
 }
 
-const GALLETA = { path: "/", httpOnly: true, sameSite: "lax", maxAge: 400 * 24 * 60 * 60 } as const;
+export const GALLETA = { path: "/", httpOnly: true, sameSite: "lax", maxAge: 400 * 24 * 60 * 60 } as const;
 
 async function guardarPropia({ access_token, refresh_token }: Session) {
   (await cookies()).set(GALLETA_PROPIA, JSON.stringify([access_token, refresh_token]), GALLETA);
@@ -147,7 +147,7 @@ async function terminar(): Promise<string> {
   return "/login";
 }
 
-/** Quien pulsa «Salir» en una cuenta simulada sale también de la suya. No queda ninguna galleta de pruebas. */
+/** La sesión se cerró sin pasar por «Salir»: cierra también la propia. No queda ninguna galleta de pruebas. */
 export async function cerrarPropia() {
   if ((await cookies()).has(GALLETA_PROPIA)) {
     const propia = await sesionPropia();
