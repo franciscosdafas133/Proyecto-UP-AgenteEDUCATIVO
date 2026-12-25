@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Prepara la prueba de entrada: valida las formas y la encuesta, les quita las claves y escribe un archivo SQL.
+"""Prepara la prueba de entrada: valida las formas y la encuesta y escribe dos archivos SQL, el de las preguntas (sin
+claves) y, aparte, el de las claves.
 
   cargar_prueba_entrada.py formaA.json formaB.json encuesta.json --seccion <id> --ensayo ana@up.example --salida prueba.sql
 
 No se conecta a ninguna base: una persona revisa el SQL y lo ejecuta en Supabase. El código del aula se pide por
-teclado (Enter para que se invente uno) y al archivo solo va su resumen. Las claves se quedan en los archivos de esta
-computadora. Formato y pasos: workflow/formato-prueba-entrada.md.
+teclado (Enter para que se invente uno) y al archivo solo va su resumen. Las claves van a prueba-CLAVES.sql, junto a
+prueba.sql: solo las lee el equipo, para corregir. Con --solo-claves escribe únicamente ese archivo.
+Formato y pasos: workflow/formato-prueba-entrada.md.
 """
 from __future__ import annotations
 
@@ -26,7 +28,7 @@ PREGUNTAS = 12
 MAX_PARRAFO = 6000  # el mismo tope de chat-ia/lib/prueba-entrada.ts: el alumno edita encima del original
 ID = re.compile(r"[a-z][a-z0-9_-]{0,19}")
 LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sin las que se confunden en una pizarra
-# Lo que nunca sale de esta computadora. La base también lo rechaza.
+# Lo que nunca va con las preguntas, porque el alumno las recibe. La base también lo rechaza.
 PRIVADO = {"clave", "porque", "errores", "correccion", "fragmento", "contenido", "unidad", "puntos"}
 # Lo primero que probaría cualquiera, solo o con números detrás.
 FACILES = {"PRUEBA", "ENTRADA", "SALIDA", "EDUKA", "CODIGO", "CLASE", "CLAVE", "EXAMEN", "AULA", "CURSO", "LENGUAJE",
@@ -233,6 +235,35 @@ commit;
     return sql, avisos
 
 
+def claves_de(f: dict) -> dict:
+    """Lo que solo ve el equipo, de una forma que ya pasó por leer_forma."""
+    return {
+        "preguntas": [{k: p[k] for k in ("id", "unidad", "contenido", "tipo", "puntos", "clave", "porque")} for p in f["preguntas"]],
+        "parrafo": {k: f["parrafo"][k] for k in ("puntos", "errores")},
+    }
+
+
+def armar_sql_claves(forma_a: object, forma_b: object, momento: str) -> str:
+    """El archivo SQL con las claves. Cada forma lleva sus preguntas para que la base compruebe que son las que cargó."""
+    exigir(momento in ("entrada", "salida"), "El momento es entrada o salida.")
+    formas = []
+    for letra, f in (("A", forma_a), ("B", forma_b)):
+        limpia, _ = leer_forma(f, letra)
+        formas.append({"forma": limpia.pop("forma"), "version": limpia.pop("version"), "preguntas": limpia, "claves": claves_de(f)})
+    return f"""-- CLAVES de la prueba de {momento}: lleva las respuestas correctas. No lo compartas y no lo subas al repositorio.
+-- Se ejecuta entero en el editor SQL de Supabase, después del archivo de las preguntas. Solo las lee el equipo.
+-- No cambia la prueba ni lo que respondieron los alumnos: se puede ejecutar antes, durante o después de la clase.
+begin;
+
+select privado.prueba_cargar_claves(
+  p_momento => '{momento}',
+  p_formas => {literal(formas)}::jsonb
+);
+
+commit;
+"""
+
+
 def fuera_del_repositorio(ruta: Path) -> None:
     """Ni las preguntas ni el SQL pueden quedar donde Git los subiría."""
     carpeta = ruta.resolve().parent
@@ -263,20 +294,32 @@ def main() -> int:
     p.add_argument("--momento", choices=["entrada", "salida"], default="entrada")
     p.add_argument("--seccion", type=uuid.UUID, required=True, help="id de la sección que da la prueba")
     p.add_argument("--ensayo", nargs="*", default=[], metavar="CORREO", help="correos del equipo: entran sin estar en la lista y no cuentan")
-    p.add_argument("--salida", type=Path, required=True, help="archivo SQL nuevo, fuera del repositorio")
+    p.add_argument("--salida", type=Path, required=True, help="archivo SQL nuevo, fuera del repositorio; el de las claves queda al lado")
+    p.add_argument("--solo-claves", action="store_true", help="escribe solo el archivo de las claves; no pide el código")
     a = p.parse_args()
+    salida_claves = a.salida.with_name(f"{a.salida.stem}-CLAVES.sql")
     try:
-        for ruta in (a.forma_a, a.forma_b, a.encuesta, a.salida):
+        for ruta in (a.forma_a, a.forma_b, a.encuesta, a.salida, salida_claves):
             fuera_del_repositorio(ruta)
         datos = [json.loads(ruta.read_text(encoding="utf-8-sig")) for ruta in (a.forma_a, a.forma_b, a.encuesta)]
+        claves = armar_sql_claves(datos[0], datos[1], a.momento)
+        if a.solo_claves:
+            escribir(salida_claves, claves)
+            print(f"Listo: {salida_claves}. Lleva solo las claves. Ejecútalo en Supabase para ver los puntajes.")
+            return 0
         codigo = getpass.getpass("Código del aula (no se ve al escribir; Enter para inventar uno): ").strip()
         if not codigo:
             codigo = inventar_codigo()
             print(f"Código del aula: {codigo}. Anótalo ahora: no queda guardado en ningún archivo.")
         sql, avisos = armar_sql(*datos, codigo, a.momento, a.seccion, a.ensayo)
         escribir(a.salida, sql)
-    except FileExistsError:
-        print(f"No escribí nada: ya existe {a.salida}.", file=sys.stderr)
+        try:
+            escribir(salida_claves, claves)
+        except (OSError, ValueError):
+            a.salida.unlink()
+            raise
+    except FileExistsError as e:
+        print(f"No escribí nada: ya existe {e.filename}.", file=sys.stderr)
         return 1
     except (Malo, OSError, ValueError) as e:
         print(f"No escribí nada: {e}", file=sys.stderr)
@@ -284,6 +327,7 @@ def main() -> int:
     for aviso in avisos:
         print(f"Ojo: {aviso}")
     print(f"Listo: {a.salida}. Dos formas de {PREGUNTAS} preguntas y la encuesta, sin claves. Revísalo y ejecútalo en Supabase: deja la prueba cargada y cerrada.")
+    print(f"Las claves van aparte: {salida_claves}. Ejecútalo después del otro.")
     return 0
 
 
