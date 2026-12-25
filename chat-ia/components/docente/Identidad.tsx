@@ -1,11 +1,15 @@
 import Link from "next/link";
+import type { IdentidadAlumno } from "@/lib/alias";
 
-// Nombre y código visibles. El correo no entra en este componente.
-export function Identidad({ nombre, codigo, href }: { nombre: string; codigo: string; href?: string }) {
+// Nombre y código visibles. El correo solo llega aquí si hace falta para saber quién es.
+export function Identidad({ nombre, detalle, demo, href }: Omit<IdentidadAlumno, "id"> & { href?: string }) {
   const cuerpo = (
     <span className="block min-w-0">
-      <span className="block truncate font-semibold">{nombre}</span>
-      {codigo ? <span className="block text-xs tabular-nums tracking-wide text-[#44608f]">{codigo}</span> : null}
+      <span className="block break-words font-semibold">
+        {nombre}
+        {demo && <span className="ml-1.5 inline-block rounded-md bg-[#eef3fc] px-1.5 align-middle text-xs font-semibold text-[#44608f]">demo</span>}
+      </span>
+      {detalle ? <span className="block break-words text-xs tabular-nums tracking-wide text-[#44608f]">{detalle}</span> : null}
     </span>
   );
   if (!href) return cuerpo;

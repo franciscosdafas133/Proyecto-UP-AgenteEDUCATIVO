@@ -1,60 +1,48 @@
 import { cache } from "react";
-import { createClient } from "./supabase/server";
+import { docenteActual } from "./leer-sala";
 import { crearServicio } from "./supabase/servicio";
 
-export type IdentidadAlumno = { nombre: string; apellido: string; codigo: string };
-export type Alias = IdentidadAlumno & { correo: string };
+/** `alumno` es el id de su cuenta: lo único de él que va en una dirección. */
+export type Alias = { correo: string; alumno: string | null; nombre: string | null; codigo: string | null; demo: boolean };
+/** `detalle`: su código. Si no tiene y otro se llama igual, su correo. */
+export type IdentidadAlumno = { id: string; nombre: string; detalle: string; demo: boolean };
 export type Directorio = Record<string, IdentidadAlumno>;
 
-export function esCodigoAlumno(valor: string | undefined): valor is string {
-  return !!valor && /^000\d{6}$/.test(valor);
+export function esIdAlumno(valor: string | undefined): valor is string {
+  return !!valor && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(valor);
 }
 
-export function presentar(directorio: Directorio, correo: string): { nombre: string; codigo: string } {
-  const alias = directorio[correo.trim().toLowerCase()];
-  if (!alias) return { nombre: "Alumno", codigo: "" };
-  return { nombre: `${alias.nombre} ${alias.apellido}`.replace(/\s+/g, " ").trim(), codigo: alias.codigo };
-}
-
-export function mostrar(directorio: Directorio, alumno: string): { nombre: string; codigo: string } {
-  if (!alumno.includes("@")) return { nombre: alumno, codigo: "" };
-  return presentar(directorio, alumno);
-}
-
-export function correoDeCodigo(alias: Iterable<Alias>, codigo: string | undefined): string | undefined {
-  if (!esCodigoAlumno(codigo)) return undefined;
-  for (const fila of alias) if (fila.codigo === codigo) return fila.correo;
-  return undefined;
+/** Si no se pudieron leer los nombres, sale el correo: nunca un nombre inventado. */
+export function presentar(directorio: Directorio, correo: string): IdentidadAlumno {
+  return directorio[correo.trim().toLowerCase()] ?? { id: "", nombre: correo, detalle: "", demo: false };
 }
 
 const SIN_CLAVE = { data: null, error: { code: "falta la clave del servidor" } };
 // Aún no está en database.types.ts.
-type ConAlias = { rpc(nombre: "sala_docente_alias", datos: { p_docente: string; p_correos: string[]; p_seccion?: string }): PromiseLike<{
+type ConNombres = { rpc(nombre: "sala_docente_nombres", datos: { p_docente: string; p_correos: string[]; p_seccion?: string }): PromiseLike<{
   data: Alias[] | null; error: { code?: string } | null;
 }> };
 
-/** Con `docente`, los nombres que ve ella, leídos por el servidor: solo tras comprobar `esEquipo()`. */
-export const cargarAlias = cache(async (correos: string[], seccion?: string, docente?: string): Promise<Alias[]> => {
+/** Los nombres que ve la docente de la sesión. Con `deQuien`, los de esa docente, para el equipo: solo tras comprobar `esEquipo()`. */
+export const cargarAlias = cache(async (correos: string[], seccion?: string, deQuien?: string): Promise<Alias[]> => {
   const unicos = [...new Set(correos.map((correo) => correo.trim().toLowerCase()).filter((correo) => correo.includes("@")))];
-  if (unicos.length === 0) return [];
-  const pedido = { p_correos: unicos, ...(seccion ? { p_seccion: seccion } : {}) };
-  const { data, error } = docente
-    ? await (crearServicio() as ConAlias | null)?.rpc("sala_docente_alias", { p_docente: docente, ...pedido }) ?? SIN_CLAVE
-    : await (await createClient()).rpc("alias_de_alumnos", pedido);
-  if (error || !Array.isArray(data)) {
-    console.error("alias alumnos", error?.code);
-    return [];
-  }
-  return data.filter((fila): fila is Alias =>
-    typeof fila.correo === "string"
-    && typeof fila.nombre === "string"
-    && typeof fila.apellido === "string"
-    && esCodigoAlumno(fila.codigo),
-  );
+  const docente = deQuien ?? await docenteActual();
+  if (unicos.length === 0 || !docente) return [];
+  const { data, error } = await (crearServicio() as ConNombres | null)?.rpc("sala_docente_nombres", {
+    p_docente: docente, p_correos: unicos, ...(seccion ? { p_seccion: seccion } : {}),
+  }) ?? SIN_CLAVE;
+  if (error) console.error("nombres alumnos", error.code);
+  return data ?? [];
 });
 
 export function directorioDe(alias: Alias[]): Directorio {
-  const directorio: Directorio = {};
-  for (const fila of alias) directorio[fila.correo] = { nombre: fila.nombre, apellido: fila.apellido, codigo: fila.codigo };
-  return directorio;
+  const nombreDe = (fila: Alias) => fila.nombre ?? fila.correo;
+  const veces = new Map<string, number>();
+  for (const fila of alias) veces.set(nombreDe(fila).toLowerCase(), (veces.get(nombreDe(fila).toLowerCase()) ?? 0) + 1);
+  return Object.fromEntries(alias.map((fila) => [fila.correo, {
+    id: fila.alumno ?? "",
+    nombre: nombreDe(fila),
+    detalle: fila.codigo ?? (veces.get(nombreDe(fila).toLowerCase())! > 1 ? fila.correo : ""),
+    demo: fila.demo,
+  }]));
 }

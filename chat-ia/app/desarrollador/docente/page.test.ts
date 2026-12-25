@@ -11,6 +11,7 @@ import { claveSemana } from "@/lib/resumen-docente";
 const ANA = "ana.ejemplo@alum.up.edu.pe";
 const LUIS = "luis.ejemplo@alum.up.edu.pe";
 const ALUMNOS = [ANA, LUIS];
+const ID_ANA = "00000000-0000-4000-8000-00000000000a";
 const DOCENTE = "docente-uno", OTRA = "docente-dos", EQUIPO = "persona-del-equipo";
 type Seccion = { id: string; nombre: string; docente_id: string; cursos: { nombre: string; fin_semestre: string } };
 const seccion = (id: string, nombre: string, docente_id: string, fin_semestre = "2027-02-28"): Seccion =>
@@ -82,13 +83,13 @@ const pruebas: FilaPrueba[] = [ANA, LUIS].map((alumno) => ({
   estado: { tema: "las tildes", fecha: hace(1), indice: 4, aciertos: 1, preguntas: [item("A"), item("B"), item("B"), item("C")] },
 }));
 const practicas = [0, 1, 2, 3].map((n) => ({
-  practica_id: `p${n}`, alumno: ANA, de_demo: false, tema: "acentuacion", terminado: true, fase: "principal", caso: 0, rama: null, revelo: true,
+  practica_id: `p${n}`, alumno: ANA, de_demo: false, tema: "acentuacion", terminado: true, fase: "principal", caso: 0, rama: "ultimo_recurso", revelo: true,
   clasificador: null, ms: 900, creado: hace(1, n), accion: "ayuda", nivel: 4, resultado: null, texto: null,
 })) as FilaEvento[];
 
 /** La base de mentira: cada docente lee solo sus secciones, por la vía que sea. */
 function leer(docente: string, que: string, de?: string): unknown[] {
-  const lectura = que.replace(/_docente(_alias)?$/, "$1");
+  const lectura = que.replace(/_docente(_nombres)?$/, "$1");
   if (lectura === "intentos" || lectura === "intentos_seguridad") return [{ dia: "2026-12-24", tipo: "detector", total: 3 }];
   if (docente !== DOCENTE || (de && !secciones.some((s) => s.id === de && s.docente_id === docente))) return [];
   const todo: Record<string, unknown[]> = {
@@ -97,12 +98,12 @@ function leer(docente: string, que: string, de?: string): unknown[] {
     fotos: [{ estado: "corregida", total: 6 }],
     foto_errores: [{ tema: "coma", tipo: "regla", total: 5 }],
     activos_quiz: [{ alumno: ANA }, { alumno: LUIS }],
-    alias: [
-      { correo: ANA, nombre: "Ana", apellido: "Ejemplo", codigo: "000111111" },
-      { correo: LUIS, nombre: "Luis", apellido: "Ejemplo", codigo: "000222222" },
+    sala_nombres: [
+      { correo: ANA, alumno: ID_ANA, nombre: "Ana Ejemplo", codigo: "20270001", demo: false },
+      { correo: LUIS, alumno: "00000000-0000-4000-8000-00000000000b", nombre: "Luis Ejemplo", codigo: "20270002", demo: false },
     ],
   };
-  const clave = { quiz_practico: "quiz", alias_de_alumnos: "alias", sala_alias: "alias" }[lectura] ?? lectura;
+  const clave = { quiz_practico: "quiz" }[lectura] ?? lectura;
   if (!todo[clave]) throw new Error(`lectura sin datos: ${que}`);
   return todo[clave];
 }
@@ -126,7 +127,7 @@ async function pintar(pagina: "equipo" | "docente", parametros: Parametros) {
 const texto = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 const cuerpo = (html: string) => html.slice(html.indexOf("<main")).replace(/⟦.*?⟧/g, "");
 
-const PESTANAS: Parametros[] = [{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: "000111111" }];
+const PESTANAS: Parametros[] = [{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: ID_ANA }];
 const VISTAS = PESTANAS
   .flatMap((vista) => ["7", "30", "semestre"].map((periodo): Parametros => ({ seccion: "s1", ...vista, periodo })));
 
@@ -137,13 +138,16 @@ describe("la sala docente vista por el equipo", () => {
     sesion = { id: DOCENTE, rol: "docente", equipo: false };
     const docente = await pintar("docente", parametros);
     expect(texto(cuerpo(docente))).toMatch(/\d/);
+    expect(texto(docente).includes("|Ana Ejemplo|20270001|")).toBe(parametros.vista !== "temas");
     expect(texto(cuerpo(equipo)).replaceAll("/desarrollador/docente", "/docente")).toBe(texto(cuerpo(docente)));
     // La docente conserva su salida, su lista, su interruptor y su aviso; la ficha del alumno nunca tuvo los dos últimos.
     expect(docente).toContain('action="/auth/salir"');
     expect(texto(docente)).toContain("|Salir|");
     expect(docente).toContain('"todas":"Todas mis secciones"');
     expect(docente.includes('⟦Datos de prueba {"activo":')).toBe(!parametros.alumno);
-    expect(docente.includes(`⟦Aviso semanal {"clave":"${claveSemana(new Date())}","saludo":"`)).toBe(!parametros.alumno && !parametros.vista);
+    const conAviso = !parametros.alumno && !parametros.vista;
+    expect(docente.includes(`⟦Aviso semanal {"clave":"${claveSemana(new Date())}","saludo":"`)).toBe(conAviso);
+    expect(docente.includes('"puntos":[{"titulo":')).toBe(conAviso);
   });
 
   it.each(VISTAS)("%j es solo para mirar, sus enlaces se quedan aquí y no lleva correos ni a la docente", async (parametros) => {
@@ -154,6 +158,7 @@ describe("la sala docente vista por el equipo", () => {
     const enlaces = [...html.matchAll(/(?:href|action)="([^"#]*)/g)].map(([, ruta]) => ruta);
     expect(enlaces.length).toBeGreaterThan(4);
     for (const ruta of enlaces) expect(ruta).toMatch(/^\/desarrollador\/docente(\?|$)/);
+    expect(enlaces.join()).not.toMatch(/Ejemplo|2027000/);
     for (const ruta of enlaces.filter((r) => r.includes("?"))) expect(ruta).toContain("seccion=s1");
   });
 
@@ -163,7 +168,7 @@ describe("la sala docente vista por el equipo", () => {
     const lecturas = conClave.filter(({ nombre }) => nombre !== "secciones");
     expect(new Set(lecturas.map(({ docente }) => docente))).toEqual(new Set([DOCENTE]));
     expect(new Set(lecturas.map(({ nombre }) => nombre))).toEqual(new Set([
-      "turnos", "pruebas", "practicas", "quiz", "fotos", "foto_errores", "activos_quiz", "intentos", "sala_docente_alias",
+      "turnos", "pruebas", "practicas", "quiz", "fotos", "foto_errores", "activos_quiz", "intentos", "sala_docente_nombres",
     ]));
     for (const { nombre, seccion: de } of lecturas) expect(de).toBe(nombre === "intentos" ? undefined : "s1");
   });

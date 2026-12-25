@@ -130,8 +130,10 @@ begin
   end if;
 end;
 $$;
-select pg_temp.comprobar((select count(*) = 81 and bool_and(jsonb_array_length(filas) > 0) from leido where quien = 'docente'),
+select pg_temp.comprobar((select count(*) = 81 and bool_and(jsonb_array_length(filas) > 0 or (que = 'alias' and seccion = 'cd-b')) from leido where quien = 'docente'),
   'la comparación tiene datos en las nueve lecturas, las tres secciones y los tres periodos');
+select pg_temp.comprobar((select bool_and(case when seccion = 'cd-b' then filas = '[]' else jsonb_array_length(filas) = 1 and filas -> 0 ->> 'correo' = 'cd-demo@alum.up.edu.pe' end)
+  from leido where que = 'alias'), 'desde 20261226100000, los nombres de ejemplo son solo de la demostración');
 select pg_temp.comprobar((select filas = '[{"total": 3, "estado": "corregida"}]' from leido where quien = 'equipo' and que = 'fotos' and seccion = 'cd-a' and dias = 7),
   'las fotos de la sección A: una de Ana y dos de demostración');
 select pg_temp.comprobar((select sum((f ->> 'presentados')::integer) = 4 from leido, jsonb_array_elements(filas) f

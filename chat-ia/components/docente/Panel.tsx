@@ -372,7 +372,7 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
 export function ComoPidenAyuda({ datos, directorio, enlaceAlumno }: {
   datos: Datos;
   directorio: Directorio;
-  enlaceAlumno: (codigo: string) => string;
+  enlaceAlumno: (id: string) => string;
 }) {
   const { ayuda } = datos;
   const maxPolitica = Math.max(1, ...ayuda.porPolitica.map((p) => p.n));
@@ -410,9 +410,9 @@ export function ComoPidenAyuda({ datos, directorio, enlaceAlumno }: {
                     {ayuda.alumnosSolucion.slice(0, 5).map((fila) => {
                       const identidad = presentar(directorio, fila.alumno);
                       return (
-                        <li key={identidad.codigo || fila.sesionId} className="flex flex-wrap items-center justify-between gap-x-3">
+                        <li key={identidad.id || fila.sesionId} className="flex flex-wrap items-center justify-between gap-x-3">
                           <div className="min-w-0">
-                            <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
+                            <Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} />
                           </div>
                           <span className="shrink-0 tabular-nums text-[#44608f]">
                             {fila.soluciones} {fila.soluciones === 1 ? "solución" : "soluciones"} · {fila.pistas} {fila.pistas === 1 ? "pista" : "pistas"}
@@ -479,13 +479,13 @@ export function CalidadYTendencia({ datos, serie }: { datos: Datos; serie: Datos
 export function TablaAlumnos({ datos, directorio, enlaceAlumno }: {
   datos: Datos;
   directorio: Directorio;
-  enlaceAlumno: (codigo: string) => string;
+  enlaceAlumno: (id: string) => string;
 }) {
   const { alumnos } = datos;
   return (
     <>
       {alumnos.length > 0 && Object.keys(directorio).length === 0 && (
-        <p className="text-sm leading-6 text-[#9a3412]">No se pudieron preparar los nombres. Recarga la página. El correo no se muestra.</p>
+        <p className="text-sm leading-6 text-[#9a3412]">No se pudieron cargar los nombres: por ahora sale el correo de cada alumno. Recarga la página.</p>
       )}
       <Seccion
         id="alumnos"
@@ -510,9 +510,9 @@ export function TablaAlumnos({ datos, directorio, enlaceAlumno }: {
                 {alumnos.map((fila) => {
                   const identidad = presentar(directorio, fila.alumno);
                   return (
-                  <tr key={identidad.codigo || fila.sesionReciente} className="border-t border-[#eef3fc]">
+                  <tr key={identidad.id || fila.sesionReciente} className="border-t border-[#eef3fc]">
                     <td className="py-2.5 pr-4">
-                      <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
+                      <Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} />
                     </td>
                     <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
                     <td className="py-2.5 pl-6 pr-4"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>

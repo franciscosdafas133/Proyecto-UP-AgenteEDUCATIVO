@@ -52,33 +52,38 @@ Debes ver una sola fila. Si no sale ninguna, el curso o el correo no coinciden.
 
 ### 3. Cargar la lista de alumnos
 
-Pega los correos entre las dos marcas `$lista$`, uno por línea. Pueden venir con mayúsculas o espacios. Repetirla no duplica a nadie.
+**Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261226100000_docente_nombres.sql`. Va después del de la sala docente (`20261225120000_centro_docente.sql`) y **antes** de publicar la página.
+
+Prepara la lista con **un alumno por línea y tres datos en este orden: correo, código y nombre**. En Excel son tres columnas, sin la fila de títulos: selecciónalas, cópialas y pégalas entre las dos marcas `$lista$`. También sirve separarlos con comas, punto y coma o espacios.
 
 ```sql
-insert into public.matriculas (seccion_id, correo)
-select distinct 'PEGA-AQUÍ-LA-SECCIÓN'::uuid, lower(btrim(correo))
-from regexp_split_to_table($lista$
-ana.ejemplo@alumnos.example
-luis.ejemplo@alumnos.example
-$lista$, '[\s,;]+') as correo
-where btrim(correo) <> ''
-on conflict do nothing;
+select * from privado.cargar_lista('PEGA-AQUÍ-LA-SECCIÓN', $lista$
+ana.ejemplo@alum.up.edu.pe	20270001	Ejemplo Núñez, Ana María
+luis.ejemplo@alum.up.edu.pe	20270002	Luis Ejemplo
+$lista$);
 ```
 
-Después mira cómo quedó:
+Debes ver una fila por alumno, y `guardado` en todas. La docente ve el nombre y el código la próxima vez que abra su sala.
 
-```sql
-select correo, correo ~ '^[^@]+@(alum\.)?up\.edu\.pe$' as correo_valido
-from public.matriculas where seccion_id = 'PEGA-AQUÍ-LA-SECCIÓN'
-order by correo_valido, correo;
-```
-
-Debes ver una fila por alumno, y `true` en todas. Una con `false` está mal escrita: EDÜKA solo admite correos de la universidad. Para quitarla:
+- **`NO SE GUARDÓ NADA: …`** Salen solo las líneas con un problema, con su número y el motivo. Corrígelas y repite la consulta entera: mientras haya una mal, no se guarda ninguna.
+- **`guardado, sin código`** o **`sin nombre`**. Vale igual. Sin nombre, la docente ve el de su cuenta de Google y, si no hay, su correo. Sin código, no sale ninguno.
+- **Corregir un nombre o un código.** Pega otra vez esa línea, o la lista entera. No duplica a nadie, y lo que venga vacío no borra lo que ya había.
+- El nombre sale tal como lo escribas. El código lleva al menos un número y hasta 20 letras, números o guiones.
+- Escribe el correo con el que el alumno entra a EDÜKA. Si lo escribiste mal, agrega el correcto y quita el otro:
 
 ```sql
 delete from public.matriculas
-where seccion_id = 'PEGA-AQUÍ-LA-SECCIÓN' and correo = 'mal.escrito@alumnos.example'
+where seccion_id = 'PEGA-AQUÍ-LA-SECCIÓN' and correo = 'mal.escrito@alum.up.edu.pe'
 returning correo;
+```
+
+El editor guarda las consultas que ejecutas. Al terminar, borra la que lleva la lista.
+
+Para ensayar antes de tener la lista, usa los correos de las cuentas de demostración con nombres y códigos inventados: la docente los ve con la marca «demo». Para devolverles su nombre de ejemplo:
+
+```sql
+update public.matriculas m set nombre = null, codigo = null
+from public.perfiles p where p.user_id = m.user_id and p.es_demo;
 ```
 
 ### 4. Preparar las preguntas en la computadora
