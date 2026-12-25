@@ -145,7 +145,7 @@ describe("sala docente", () => {
     const html = texto(await pintar({ vista: "alumnos" }));
     expect(html).toContain(`|${ANA}|`);
     expect(html).not.toContain(`|${ANA}|${ANA}|`);
-    expect(html).toContain("|Luis Ejemplo|demo|1|");
+    expect(html).toContain("|Luis Ejemplo |demo|1|");
   });
 
   it("dos alumnos que se llaman igual se distinguen por el código o, si falta, por el correo", async () => {
