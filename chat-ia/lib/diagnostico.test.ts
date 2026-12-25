@@ -10,6 +10,7 @@ import { revisarParrafo, type ErrorParrafo } from "./diagnostico-parrafo";
 let equipo: boolean;
 let falla: string | null;
 let base: unknown;
+let alumnos: unknown[] | null;
 let galleta: string | undefined;
 let pedidas: [string, unknown][];
 let recibidos: { intento: string; botones: Boton[] }[];
@@ -33,6 +34,7 @@ vi.mock("@/lib/supabase/server", () => ({
     rpc: async (nombre: string, argumentos: unknown) => {
       pedidas.push([nombre, argumentos]);
       if (nombre === "es_equipo") return { data: equipo, error: null };
+      if (nombre === "centro_alumnos") return alumnos ? { data: alumnos, error: null } : { data: null, error: { code: "57014" } };
       return falla ? { data: null, error: { code: falla } } : { data: base, error: null };
     },
   }),
@@ -382,6 +384,7 @@ beforeEach(() => {
   falla = null;
   galleta = undefined;
   pedidas = [];
+  alumnos = [];
   recibidos = [];
   revalidar.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -496,10 +499,24 @@ describe("la página", () => {
     expect(html).toContain("Ayer Lía salió A11.");
   });
 
-  it("con los nombres ocultos no llega ninguno, ni el correo", async () => {
+  it("el nombre y el código salen de la lista, también los de quien no entra; si no se pudieron leer, el nombre de Google", async () => {
+    alumnos = [{ alumno: 5, nombre: "Ana De Lista", codigo: "20270005", correo: "Alumno5@alumnos.example" }, { alumno: 6, nombre: null, codigo: "20270006", correo: "alumno6@alumnos.example" },
+      { alumno: null, nombre: "Beto De Lista", codigo: "20270032", correo: "alumno32@alumnos.example" }];
+    const html = (await pintar({ vista: "alumnos" })).replaceAll("\u00a0", " ");
+    for (const parte of ["Ana De Lista · 20270005<", "Beto De Lista · 20270032<", "alumno6@alumnos.example · 20270006<", "Nombre Real 7<"]) expect(html).toContain(parte);
+    expect(html).not.toMatch(/Nombre Real [56]</);
+    // Sin nombre ya sale el correo: no se repite debajo.
+    expect(html.match(/alumno6@/g)).toHaveLength(1);
+    expect(await pintar({ alumno: id(5) })).toContain("Ana De Lista");
+    alumnos = null;
+    expect(await pintar({ vista: "alumnos" })).toContain("Nombre Real 5<");
+  });
+
+  it("con los nombres ocultos no llega ninguno, ni el código, ni el correo", async () => {
     galleta = "1";
+    alumnos = [{ alumno: 5, nombre: "Nombre Real 5", codigo: "20270005", correo: "alumno5@alumnos.example" }];
     for (const parametros of [{}, { vista: "alumnos" }, { vista: "revisar" }, { alumno: id(5) }] as Record<string, string>[]) {
-      expect(await pintar(parametros)).not.toMatch(/Nombre Real|@/);
+      expect(await pintar(parametros)).not.toMatch(/Nombre Real|20270005|@/);
     }
     const html = await pintar({ vista: "alumnos" });
     expect(html).toContain("Alumno 05");
@@ -510,7 +527,7 @@ describe("la página", () => {
 
   it("sirve igual para la salida, y avisa si no hay prueba o falla la lectura", async () => {
     await pintar({ momento: "salida" });
-    expect(pedidas.at(-1)).toEqual(["diagnostico_leer", { p_momento: "salida" }]);
+    expect(pedidas).toContainEqual(["diagnostico_leer", { p_momento: "salida" }]);
     base = null;
     expect(await pintar()).toContain("Todavía no se ha cargado la prueba de entrada");
     falla = "42501";

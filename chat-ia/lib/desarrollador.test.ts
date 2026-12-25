@@ -69,11 +69,11 @@ const ejercicio = {
 };
 
 const cuenta = (alumno: number | null, datos: Partial<FilaAlumno> = {}): FilaAlumno => ({
-  alumno, ensayo: false, nombre: null, correo: `cuenta${alumno}@alum.up.edu.pe`, escribio: null, ultima: null, conversaciones: 0, mensajes: 0, practicas: 0, quizzes: 0, errores: 0, ...datos,
+  alumno, ensayo: false, nombre: null, codigo: null, correo: `cuenta${alumno}@alum.up.edu.pe`, escribio: null, ultima: null, conversaciones: 0, mensajes: 0, practicas: 0, quizzes: 0, errores: 0, ...datos,
 });
 const ahora = () => new Date().toISOString();
 const detalle = {
-  alumno: 7, ensayo: false, nombre: "Ana Inventada", correo: "ana@alum.up.edu.pe",
+  alumno: 7, ensayo: false, nombre: "Ana Inventada", codigo: "20270007", correo: "ana@alum.up.edu.pe",
   conversaciones: [{ sesion_id: id(900), ultimo: hora(4), mensajes: 2, primera: "¿Duda 1?", ultimo_turno: id(3) }],
   practicas: [{ id: id(800), tema: "acentuacion", terminado: true, actualizado: hora(1), eventos: [{ id: 1, fase: "principal", caso: 0, accion: "responder", nivel: 2, resultado: "para_repasar", texto: "mi respuesta" }] }],
   quizzes: [{ id: id(801), titulo: "Mi quiz", terminado: true, actualizado: hora(1), preguntas: [
@@ -96,13 +96,15 @@ beforeEach(() => {
     centro_turnos: ({ p_sesion }) => dos().filter((fila) => !p_sesion || fila.sesion_id === p_sesion),
     centro_encuesta: () => [encuesta(6)],
     centro_alumnos: () => [
-      cuenta(7, { nombre: "Ana Inventada", correo: "ana@alum.up.edu.pe", escribio: ahora(), ultima: ahora(), conversaciones: 1, mensajes: 2 }),
+      cuenta(7, { nombre: "Ana Inventada", codigo: "20270007", correo: "ana@alum.up.edu.pe", escribio: ahora(), ultima: ahora(), conversaciones: 1, mensajes: 2 }),
       cuenta(12, { nombre: "Beto Ficticio" }), cuenta(3, { nombre: "Equipo Uno", ensayo: true, escribio: ahora() }), cuenta(null, { correo: "sinentrar@alum.up.edu.pe" }),
+      cuenta(null, { nombre: "Carla Supuesta", codigo: "20270009" }),
     ],
     centro_inicio: () => ({ pulgar: 3, revisar: 4, respaldo: 5, marcas: 6, ultimos: [{ turno_id: id(1), sesion_id: id(900), alumno: 7, ensayo: false, texto: "¿Duda 1?", creado: hora(1) }] }),
     centro_alumno: () => detalle,
     centro_marcar: () => ({ guardada: true }),
     centro_pulso: () => "r1 e1 b2",
+    diagnostico_leer: () => ({ activa: true, formas: [], personas: [{ numero: 7, nombre: "Nombre De Google", correo: "ana@alum.up.edu.pe", inscrito: true, ingreso: true, ensayo: false, intento: null }] }),
     equipo_practica: () => [ejercicio],
     equipo_quiz: () => [{ id: "coma-1", tema: "coma", formato: "eleccion", enunciado: "¿Dónde va la coma?", texto: null, intentos: 3, puntos: 4, maximo: 6, omitidos: 1 }],
     equipo_entregas: () => [{ momento: "entrada", alumno: 7 }],
@@ -129,6 +131,10 @@ async function pintarAlumno(numero = "7") {
   const { default: Alumno } = await import("@/app/desarrollador/alumnos/[numero]/page");
   return dibujar(() => Alumno({ params: Promise.resolve({ numero }) }));
 }
+async function pintarDiagnostico(parametros: Parametros = { vista: "alumnos" }) {
+  const { default: Diagnostico } = await import("@/app/desarrollador/diagnostico/page");
+  return dibujar(() => Diagnostico({ searchParams: Promise.resolve(parametros) }));
+}
 async function pintarMarco() {
   const { default: Marco } = await import("@/app/desarrollador/layout");
   return dibujar(() => Marco({ children: "CONTENIDO" }));
@@ -139,6 +145,7 @@ describe("quién entra a /desarrollador", () => {
     ["la página", async () => (await import("@/app/desarrollador/page")).default({ searchParams: Promise.resolve({ pestana: "encuesta" }) })],
     ["los alumnos", async () => (await import("@/app/desarrollador/alumnos/page")).default({ searchParams: Promise.resolve({}) })],
     ["un alumno", async () => (await import("@/app/desarrollador/alumnos/[numero]/page")).default({ params: Promise.resolve({ numero: "7" }) })],
+    ["la prueba de entrada", async () => (await import("@/app/desarrollador/diagnostico/page")).default({ searchParams: Promise.resolve({}) })],
     ["la cabecera", async () => (await import("@/app/desarrollador/layout")).default({ children: "x" })],
   ];
   it.each(partes)("%s vuelve al inicio sin leer nada si no es del equipo o no se puede comprobar", async (_, abrir) => {
@@ -188,7 +195,7 @@ describe("Inicio", () => {
 describe("Alumnos", () => {
   it("salen todos, también sin actividad y quien no ha entrado; los ensayos aparte", async () => {
     const html = await pintarAlumnos();
-    for (const parte of ["Ana Inventada", "1 conversación · 2 mensajes", "Beto Ficticio", "Sin actividad", "sinentrar@alum.up.edu.pe", "Todavía no entra", ">2 con cuenta · 1 por entrar<"]) expect(html).toContain(parte);
+    for (const parte of ["Ana Inventada", "1 conversación · 2 mensajes", "Beto Ficticio", "Sin actividad", "sinentrar@alum.up.edu.pe", "Carla Supuesta · 20270009", "Todavía no entra", ">2 con cuenta · 2 por entrar<"]) expect(html).toContain(parte);
     expect(html).not.toContain("Equipo Uno");
     expect(await pintarAlumnos({ ensayos: "1" })).toContain("Equipo Uno");
   });
@@ -220,13 +227,25 @@ describe("Alumnos", () => {
   });
 });
 
-describe("nombres ocultos", () => {
-  const PERSONAL = /Inventada|Ficticio|Equipo Uno|@/;
-  it("no queda ningún nombre ni correo en ninguna parte del HTML", async () => {
-    const todas = () => Promise.all([
-      pintar({}), pintar(), pintar({ sesion: id(900) }), pintar({ pestana: "encuesta" }), pintar({ pestana: "practica" }), pintar({ pestana: "corregir" }),
-      pintarAlumnos(), pintarAlumno(),
-    ]);
+describe("quién es cada alumno", () => {
+  const PERSONAL = /Inventada|Ficticio|Supuesta|Google|Equipo Uno|2027000|@/;
+  const todas = () => Promise.all([
+    pintar({}), pintar(), pintar({ sesion: id(900) }), pintar({ pestana: "encuesta" }), pintar({ pestana: "practica" }), pintar({ pestana: "corregir" }),
+    pintarAlumnos(), pintarAlumno(), pintarDiagnostico(),
+  ]);
+
+  it("todas las páginas muestran el mismo nombre y código; sin lista, el nombre o el correo y ningún código", async () => {
+    for (const html of await todas()) expect(html).toContain("Ana Inventada · 20270007<");
+    const sinLista = (nombre: string | null) => {
+      base.centro_alumnos = () => [cuenta(7, { nombre, correo: "ana@alum.up.edu.pe" })];
+      base.centro_alumno = () => ({ ...detalle, nombre, codigo: null });
+      return todas();
+    };
+    for (const html of await sinLista("Ana Google")) expect(html).toMatch(/>Ana Google</);
+    for (const html of await sinLista(null)) expect(html).toMatch(/>ana@alum\.up\.edu\.pe</);
+  });
+
+  it("ocultos, no queda ningún nombre, código ni correo en ninguna parte del HTML", async () => {
     for (const html of await todas()) expect(html).toMatch(PERSONAL);
     galletas.set("eduka_ocultar_nombres", "1");
     for (const html of await todas()) {
@@ -234,6 +253,7 @@ describe("nombres ocultos", () => {
       expect(html).toContain("Alumno 07");
     }
     expect(await pintarAlumnos()).toContain("Buscar por número");
+    expect(await pintarDiagnostico()).not.toMatch(PERSONAL);
     expect(await pintarAlumnos({ ensayos: "1" })).not.toMatch(PERSONAL);
   });
 
@@ -265,7 +285,7 @@ describe("las pestañas", () => {
     expect(html.indexOf("Beto Ficticio")).toBeLessThan(html.indexOf("Ana Inventada"));
     expect(html).toContain("2 de 2 conversaciones");
     expect(html).toContain('data-mensajes="r1 b2"');
-    expect(html).not.toMatch(/@|user_id|codigo/);
+    expect(html).not.toMatch(/@|user_id|codigo"/);
     expect(html).not.toMatch(/<details[^>]* open/);
     expect(html).not.toMatch(/filtros?</);
     expect(html).not.toMatch(/line-clamp-2[^"]*block|block[^"]*line-clamp-2/);

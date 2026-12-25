@@ -397,6 +397,15 @@ describe("Alumnos", () => {
     expect(contenedor.querySelectorAll("li")).toHaveLength(2);
   });
 
+  it("busca también por código y por correo", async () => {
+    const fila = (nombre: string, correo: string) => ({ clave: correo, nombre, correo, href: "/x", actividad: "", conteos: null });
+    await act(async () => raiz.render(h(Alumnos, { filas: [fila("Ana\u00a0· 20270001", "a@x.example"), fila("Beto\u00a0· 202700-0B", "b@x.example")], ensayos: false, ocultos: false })));
+    for (const [buscado, sale] of [["70001", "Ana"], ["202700-0b", "Beto"], ["B@X", "Beto"]]) {
+      await escribir(buscado, "input");
+      expect([...contenedor.querySelectorAll("li")].map((li) => li.textContent?.split("\u00a0")[0])).toEqual([sale]);
+    }
+  });
+
   it("cuenta aparte a quien todavía no entra, y dice «cuentas» en los ensayos", async () => {
     const filas = (cuentas: number, faltan: number) => Array.from({ length: cuentas + faltan }, (_, i) =>
       ({ clave: String(i), nombre: `Alumno ${i}`, correo: null, href: i < cuentas ? "/x" : null, actividad: "", conteos: null }));

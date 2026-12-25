@@ -11,17 +11,25 @@ create index etiquetas_validadas on public.etiquetas (validado_en) where validad
 create index practicas_actualizado on public.practicas (actualizado);
 create index quiz_intentos_actualizado on public.quiz_intentos (actualizado);
 
+-- Quién es cada cuenta, y quien está en la lista de una sección y todavía no entra (sin cuenta ni número).
 -- El nombre sale de la cuenta de Google, no de user_metadata, que cada cuenta puede cambiar.
+-- 20261226110000 la cambia para que el nombre y el código salgan de la lista de la clase.
 create function privado.centro_personas()
-returns table (user_id uuid, alumno integer, ensayo boolean, nombre text, correo text)
+returns table (user_id uuid, alumno integer, ensayo boolean, nombre text, codigo text, correo text)
 language sql stable set search_path to ''
 as $$
   select c.user_id, c.numero, c.ensayo, (
     select btrim(coalesce(i.identity_data ->> 'full_name', i.identity_data ->> 'name')) from auth.identities i
     where i.user_id = c.user_id and i.provider = 'google' and btrim(coalesce(i.identity_data ->> 'full_name', i.identity_data ->> 'name')) <> ''
     limit 1
-  ), u.email::text
-  from privado.equipo_cuentas c join auth.users u on u.id = c.user_id;
+  ), null, u.email::text
+  from privado.equipo_cuentas c join auth.users u on u.id = c.user_id
+  union all
+  select null, null, exists (select 1 from privado.equipo_correo e where e.correo = l.correo), null, null, l.correo
+  from (select distinct x.correo from public.matriculas x) l
+  where not exists (
+    select 1 from auth.users u join public.perfiles f on f.user_id = u.id where lower(btrim(u.email)) = l.correo
+  );
 $$;
 
 -- La única regla de «sin respaldo»: con política «explicar», el tutor también puede contestar que no está en el material.
@@ -50,11 +58,11 @@ begin
 end;
 $$;
 
--- Todas las cuentas, con o sin actividad, y quien está en la lista de una sección y todavía no entra (sin número).
+-- Todos, con o sin actividad.
 -- Los ensayos de una cuenta real no se suman a lo suyo.
 create function public.centro_alumnos()
 returns table (
-  alumno integer, ensayo boolean, nombre text, correo text, escribio timestamptz, ultima timestamptz,
+  alumno integer, ensayo boolean, nombre text, codigo text, correo text, escribio timestamptz, ultima timestamptz,
   conversaciones bigint, mensajes bigint, practicas bigint, quizzes bigint, errores bigint
 )
 language plpgsql security definer set search_path to ''
@@ -76,17 +84,11 @@ begin
   ), i as (
     select x.user_id, max(x.actualizado) as ultimo from public.prueba_intentos x join c using (user_id) where c.ensayo or not x.de_prueba group by 1
   )
-  select c.alumno, c.ensayo, c.nombre, c.correo, m.ultimo, greatest(m.ultimo, p.ultimo, q.ultimo, i.ultimo),
+  select c.alumno, c.ensayo, c.nombre, c.codigo, c.correo, m.ultimo, greatest(m.ultimo, p.ultimo, q.ultimo, i.ultimo),
     coalesce(m.conversaciones, 0), coalesce(m.mensajes, 0), coalesce(p.total, 0), coalesce(q.total, 0), coalesce(m.errores, 0)
   from c
   left join m using (user_id) left join p using (user_id) left join q using (user_id) left join i using (user_id)
-  union all
-  select null, exists (select 1 from privado.equipo_correo e where e.correo = l.correo), null, l.correo, null, null, 0, 0, 0, 0, 0
-  from (select distinct x.correo from public.matriculas x) l
-  where not exists (
-    select 1 from auth.users u join public.perfiles f on f.user_id = u.id where lower(btrim(u.email)) = l.correo
-  )
-  order by 6 desc nulls last, 1 nulls last, 4;
+  order by 7 desc nulls last, 1 nulls last, 5;
 end;
 $$;
 
@@ -134,7 +136,7 @@ begin
   select a.user_id, a.ensayo into quien, de_ensayo from privado.equipo_cuentas a where a.numero = p_alumno;
   return (
     select jsonb_build_object(
-      'alumno', c.alumno, 'ensayo', c.ensayo, 'nombre', c.nombre, 'correo', c.correo,
+      'alumno', c.alumno, 'ensayo', c.ensayo, 'nombre', c.nombre, 'codigo', c.codigo, 'correo', c.correo,
       'conversaciones', (
         select coalesce(jsonb_agg(to_jsonb(x) order by x.ultimo desc, x.sesion_id), '[]') from (
           select s.id as sesion_id, max(t.creado) as ultimo, count(*) filter (where t.rol = 'user') as mensajes,

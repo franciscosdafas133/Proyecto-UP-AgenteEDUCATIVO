@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { nombreAlumno, quienEs, type FilaAlumno } from "./desarrollador";
+import { leerAlumnos, nombresOcultos } from "./desarrollador-datos";
 import type { Diagnostico, Persona } from "./diagnostico";
 import { createClient } from "./supabase/server";
 
@@ -19,22 +20,24 @@ type Base = { public: { Tables: Record<never, never>; Views: Record<never, never
 
 const cliente = async () => (await createClient()) as unknown as SupabaseClient<Base>;
 
-/** El nombre y el correo se quitan aquí cuando están ocultos: no llegan a la página. */
-function presentar({ numero, nombre, correo, ...persona }: PersonaBase, ocultos: boolean): Persona {
-  if (!ocultos) return { ...persona, etiqueta: nombre ?? correo, correo };
-  return { ...persona, etiqueta: numero === null ? "Inscrito sin cuenta" : `Alumno ${String(numero).padStart(2, "0")}`, correo: null };
+/** El nombre y el código son los del resto de /desarrollador; si no se pudieron leer, el nombre de Google. Ocultos se quitan aquí: no llegan a la página. */
+function presentar({ numero, nombre, correo, ...persona }: PersonaBase, ocultos: boolean, alumnos: FilaAlumno[] | null): Persona {
+  if (ocultos) return { ...persona, etiqueta: numero === null ? "Inscrito sin cuenta" : nombreAlumno({ alumno: numero }), correo: null };
+  const suyo = alumnos?.find((fila) => numero === null ? fila.correo === correo : fila.alumno === numero);
+  return { ...persona, etiqueta: quienEs(suyo ?? { nombre, codigo: null, correo })!, correo };
 }
 
 /** `datos` es null si no hay una prueba cargada de ese momento. */
 export async function leerDiagnostico(momento: Momento): Promise<{ error: boolean; datos: Diagnostico | null }> {
-  const { data, error } = await (await cliente()).rpc("diagnostico_leer", { p_momento: momento });
+  const [{ data, error }, ocultos, alumnos] = await Promise.all([
+    cliente().then((base) => base.rpc("diagnostico_leer", { p_momento: momento })), nombresOcultos(), leerAlumnos(),
+  ]);
   if (error) {
     console.error("diagnóstico lectura", error.code);
     return { error: true, datos: null };
   }
   if (!data) return { error: false, datos: null };
-  const ocultos = (await cookies()).get("eduka_ocultar_nombres")?.value === "1";
-  const personas = data.personas.map((persona) => presentar(persona, ocultos));
+  const personas = data.personas.map((persona) => presentar(persona, ocultos, alumnos));
   // Ocultos quedan en el orden de su número, que es como llegan: el orden alfabético daría pistas.
   if (!ocultos) personas.sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
   return { error: false, datos: { ...data, personas } };

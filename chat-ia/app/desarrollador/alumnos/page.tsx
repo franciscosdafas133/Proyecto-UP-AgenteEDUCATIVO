@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Alumnos } from "@/components/desarrollador/Alumnos";
 import { Aviso, cuando, cuantos, ERROR, Pagina, Pastillas, Quienes, Tarjeta } from "@/components/desarrollador/Vistas";
-import { escribieron, nombreAlumno, PERIODOS, type FilaAlumno } from "@/lib/desarrollador";
+import { escribieron, nombreAlumno, PERIODOS, quienEs, type FilaAlumno } from "@/lib/desarrollador";
 import { esEquipo, leerAlumnos, leerNombres, nombresOcultos } from "@/lib/desarrollador-datos";
 
 const BASE = "/desarrollador/alumnos";
@@ -36,7 +36,7 @@ export default async function PaginaAlumnos({ searchParams }: { searchParams: Pr
               : (
                 <Alumnos key={String(ocultos)} ensayos={ensayos} ocultos={ocultos} filas={filas.map((fila, i) => ({
                   clave: fila.alumno === null ? fila.correo ?? `lista-${i}` : String(fila.alumno),
-                  nombre: fila.alumno === null ? fila.correo ?? "Alumno en la lista" : nombreAlumno({ alumno: fila.alumno }, nombres),
+                  nombre: fila.alumno === null ? quienEs(fila) ?? "Alumno en la lista" : nombreAlumno({ alumno: fila.alumno }, nombres),
                   correo: fila.correo,
                   href: fila.alumno === null ? null : `${BASE}/${fila.alumno}`,
                   actividad: fila.alumno === null ? "Todavía no entra a EDÜKA" : fila.ultima ? cuando(fila.ultima) : "Sin actividad",

@@ -294,6 +294,7 @@ rollback;
 create temp table antes as
 select p.oid::regprocedure::text as firma, md5(p.prosrc) as cuerpo, p.proacl::text as permisos
 from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace);
+\ir ../rollback/20261226110000_nombres_desarrollador.sql
 \ir ../rollback/20261225100000_centro_control.sql
 do $$
 begin
@@ -304,6 +305,7 @@ begin
 end;
 $$;
 \ir ../migrations/20261225100000_centro_control.sql
+\ir ../migrations/20261226110000_nombres_desarrollador.sql
 do $$
 begin
   if exists (
