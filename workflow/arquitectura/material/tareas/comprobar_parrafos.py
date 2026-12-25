@@ -672,93 +672,42 @@ class SinInventar(Base):
         def quedan(texto, fragmento, correccion, tipo="otro"):
             return [(e["fragmento"], e["correccion"]) for e in revision.verificar(
                 texto, [propuesta("adjetivo", "concordancia", tipo, fragmento, correccion)], por_tema=True)]
-        bien = "Mi prima no pidió ayuda de puro terca. De puro distraídas, ellas perdieron el bus."
+        bien = "Usa una manta de pura lana. Mi prima no pidió ayuda de puro terca. De puro distraídas, ellas perdieron el bus."
         for fragmento, correccion in [
                 ("de puro terca", "de pura terca"), ("puro terca", "pura terca"), ("puro", "pura"), ("ayuda de puro", "ayuda de pura"),
-                ("De puro distraídas", "De puras distraídas")]:
+                ("De puro distraídas", "De puras distraídas"), ("De puro distraídas", "de puros distraídas")]:
             for tipo in ("otro", "concordancia"):
                 self.assertEqual(quedan(bien, fragmento, correccion, tipo), [], (fragmento, correccion))
-        self.assertEqual(quedan("CALLÓ DE PURO TERCA.", "DE PURO TERCA", "DE PURA TERCA"), [])
+        for texto, fragmento, correccion in [
+                ("CALLÓ DE PURO TERCA.", "DE PURO TERCA", "DE PURA TERCA"),
+                ("CALLÓ DE PURO TERCA.", "DE PURO TERCA", "de pura terca"),
+                ("Calló de puro\nterca.", "de puro\nterca", "de pura terca"),
+                ("Mi prima calló de puro", "de puro", "de pura"),
+                ("Calló de puro ingenua la pobre.", "de puro ingenua la", "de pura ingenua la"),
+                ("Rieron de puro tercas y de puro necias.", "de puro tercas y de puro necias", "de puras tercas y de puro necias"),
+                ("Usó una chompa de pura lana de puro terca.", "de pura lana de puro terca", "de pura lana de pura terca"),
+                ("Calló de puro rabia.", "de puro rabia", "de pura rabia")]:
+            self.assertEqual(quedan(texto, fragmento, correccion), [], (texto, correccion))
         # Estos adjetivos se parecen a un sustantivo femenino.
         for adjetivo in ["fría", "soez", "sombría", "bondadosa"]:
             self.assertEqual(quedan(f"Calló de puro {adjetivo}.", f"de puro {adjetivo}", f"de pura {adjetivo}"), [], adjetivo)
-        # Con sustantivo femenino, «de pura» es correcto y la corrección queda como vino.
+        # Con sustantivo femenino, «de pura» es correcto.
         for nombre in ["maldad", "lealtad", "emoción", "pasión", "timidez", "pereza", "ignorancia", "impaciencia", "tontería"]:
-            for escrito in (nombre, "terca"):
-                self.assertEqual(quedan(f"Calló de puro {escrito}.", f"de puro {escrito}", f"de pura {nombre}"),
-                                 [(f"de puro {escrito}", f"de pura {nombre}")])
-        # Si la corrección cambia el adjetivo por un sustantivo, «de pura» es correcto aunque la terminación no lo diga.
-        for escrito, nombre in [
-                ("envidiosa", "envidia"), ("floja", "flojera"), ("terca", "terquedad"), ("triste", "tristeza"), ("cobarde", "cobardía"),
-                ("hipócrita", "hipocresía"), ("modesta", "modestia"), ("perezosa", "pereza"), ("mentirosa", "mentira"),
-                ("avergonzada", "vergüenza"), ("vergonzosa", "vergüenza"), ("rabiosa", "rabia"), ("necia", "rabia"),
-                ("angustiada", "angustia"), ("desidiosa", "desidia"), ("abúlica", "abulia"), ("loca", "locura"),
-                ("hambrienta", "hambre"), ("culpable", "culpa"), ("miserable", "miseria"), ("furiosa", "furia"),
-                ("avara", "avaricia"), ("valiente", "valentía"), ("amargada", "amargura"), ("apática", "apatía"),
-                ("desconfiada", "desconfianza")]:
-            self.assertEqual(quedan(f"Calló de puro {escrito}.", f"de puro {escrito}", f"de pura {nombre}"),
-                             [(f"de puro {escrito}", f"de pura {nombre}")])
-        # Lo que sigue al adjetivo del alumno no cuenta, y «soberbia» y «rabia» no son la misma aunque acaben igual.
+            self.assertEqual(quedan(f"Calló de puro {nombre}.", f"de puro {nombre}", f"de pura {nombre}"),
+                             [(f"de puro {nombre}", f"de pura {nombre}")])
+        # Si cambia algo más, la propuesta pasa como vino.
         for texto, fragmento, correccion in [
-                ("De puro furiosa, María cerró la puerta.", "De puro furiosa", "De pura furia"),
-                ("De puro avara casi no comió.", "De puro avara", "De pura avaricia"),
-                ("Calló de puro soberbia.", "de puro soberbia", "de pura rabia")]:
+                ("Ella calló de pura terca.", "de pura terca", "de puro terca"),
+                ("Calló de puro envidiosa.", "de puro envidiosa", "de pura envidia"),
+                ("Calló de puro celosa.", "de puro celosa", "de puros celos"),
+                ("Calló de puro verguenza.", "de puro verguenza", "de pura vergüenza"),
+                ("Calló de puro inconciente.", "de puro inconciente", "de pura inconsciente"),
+                ("Ella calló de puro mal criada.", "de puro mal criada", "de pura malcriada"),
+                ("Mis primas no vino de puro tercas.", "no vino de puro tercas", "no vinieron de puras tercas"),
+                ("Crio un potro de puro sangre.", "de puro sangre", "de purasangre"),
+                ("Bebe agua puro.", "agua puro", "agua pura")]:
             self.assertEqual(quedan(texto, fragmento, correccion), [(fragmento, correccion)])
-        self.assertEqual(quedan("Calló de puro celosa.", "de puro celosa", "de puros celos"), [("de puro celosa", "de puros celos")])
-        # Si es la misma palabra mejor escrita, «de puro» se queda.
-        for escrito, bien_escrito in [
-                ("nesia", "necia"), ("mentiroza", "mentirosa"), ("sobervia", "soberbia"), ("floga", "floja"),
-                ("inconciente", "inconsciente"), ("ambrienta", "hambrienta"),
-                ("sin vergüenza", "sinvergüenza"), ("sin verguenza", "sinvergüenza")]:
-            self.assertEqual(quedan(f"Calló de puro {escrito}.", f"de puro {escrito}", f"de pura {bien_escrito}"),
-                             [(f"de puro {escrito}", f"de puro {bien_escrito}")])
-        self.assertEqual(quedan("Calló de puro timida.", "de puro timida", "de pura tímida"), [("timida", "tímida")])
-        self.assertEqual(quedan("Calló de puro fria y nerbiosa.", "de puro fria y nerbiosa", "de pura fría y nerviosa"),
-                         [("de puro fria y nerbiosa", "de puro fría y nerviosa")])
-        self.assertEqual(quedan("CALLÓ DE PURO TERCA.", "DE PURO TERCA", "de pura terca"), [])
-        self.assertEqual(quedan("Calló de puro rabia.", "de puro rabia", "de pura rabia"), [])
-        self.assertEqual(quedan("Mi prima calló de puro", "de puro", "de pura"), [])
-        self.assertEqual(quedan("Crio un potro de puro sangre.", "de puro sangre", "de purasangre"), [("de puro sangre", "de purasangre")])
-        self.assertEqual(quedan("Lo dijo de puro mente formal.", "de puro mente", "de puramente"), [("de puro mente", "de puramente")])
-        # Otro error en el mismo fragmento sigue, sin el cambio de «puro».
-        for texto, fragmento, correccion, queda in [
-                ("Mis primas no vino de puro tercas.", "no vino de puro tercas", "no vinieron de puras tercas", "no vinieron de puro tercas"),
-                ("Ella calló de puro terco.", "de puro terco", "de pura terca", "de puro terca"),
-                ("Ella calló de puro nerbiosa.", "de puro nerbiosa", "de pura nerviosa", "de puro nerviosa"),
-                ("Compró una chompas de pura lana de puro terca.", "una chompas de pura lana de puro terca",
-                 "una chompa de pura lana de pura terca", "una chompa de pura lana de puro terca"),
-                ("Ella calló de puro mal criada.", "de puro mal criada", "de pura malcriada", "de puro malcriada"),
-                ("Ella calló de puro feliz.", "de puro feliz", "de pura felices", "de puro felices"),
-                # Si la corrección quita un «de puro», el «de pura» que queda es otro.
-                ("Mi tía de puro terca usó una chompas de pura lana.", "de puro terca usó una chompas de pura lana",
-                 "terca usó una chompa de pura lana", "terca usó una chompa de pura lana"),
-                ("Mi prima de puro terca cayó, y las demás, de puras tercas, rieron.", "de puro terca cayó", "cayó", "cayó"),
-                ("Rieron de puro tercas y de puro nesias.", "de puro tercas y de puro nesias",
-                 "de puras tercas y de puras necias", "de puro tercas y de puro necias"),
-                # Con «de pura» + adjetivo, el error es ese.
-                ("Ella calló de pura terca.", "de pura terca", "de puro terca", "de puro terca"),
-                ("Bebe agua puro.", "agua puro", "agua pura", "agua pura"),
-                ("Fue una tarde puro.", "tarde puro", "tarde pura", "tarde pura")]:
-            self.assertEqual(quedan(texto, fragmento, correccion), [(fragmento, queda)])
         self.assertEqual(quedan("Usa una manta de pura lana gruesa.", "de pura lana gruesa", "de pura lana gruesa"), [])
-
-    def test_de_puro_con_una_palabra_separada_se_cierra_bien(self):
-        for respuesta, cierra in [("malcriada", True), ("de puro mal", False)]:
-            self.propuestas = [propuesta("adjetivo", "palabra separada", "otro", "de puro mal criada", "de pura malcriada")]
-            self.pegar("Revisa mi párrafo: Mi prima no saludó a nadie en la fiesta de puro mal criada y se fue temprano.")
-            self.pedir_tema("revisa los adjetivos", "adjetivo")
-            self.assertEqual(self.actual()["correccion"], "de puro malcriada")
-            self.decir(respuesta, ficha("intento"))
-            self.assertEqual(self.actual() is None, cierra, respuesta)
-
-    def test_de_puro_con_una_falta_en_el_adjetivo_se_cierra_bien(self):
-        for respuesta, cierra in [("de puro inconsciente", True), ("de pura inconsciente", False)]:
-            self.propuestas = [propuesta("adjetivo", "concordancia", "otro", "de puro inconciente", "de pura inconsciente")]
-            self.pegar("Revisa mi párrafo: Mi prima no saludó a nadie en la fiesta de puro inconciente y se fue temprano.")
-            self.pedir_tema("revisa los adjetivos", "adjetivo")
-            self.assertEqual(self.actual()["correccion"], "de puro inconsciente")
-            self.decir(respuesta, ficha("intento"))
-            self.assertEqual(self.actual() is None, cierra, respuesta)
 
     def test_de_pura_con_sustantivo_se_cierra_bien(self):
         for escrito, nombre in [("envidiosa", "envidia"), ("floja", "flojera")]:

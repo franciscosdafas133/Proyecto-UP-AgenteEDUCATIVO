@@ -314,30 +314,8 @@ def _conservar_tan_asi_es(fragmento: str, correccion: str, texto: str) -> str:
 # «De puro» + adjetivo no concuerda («de puro terca»; manual, pág. 42) y el detector lo cambia igual por «de pura».
 # Con sustantivo sí concuerda («de pura maldad»): las terminaciones de sustantivo femenino quedan fuera.
 # shortcut: «de puro rabia» no se señala, porque la terminación no dice que es sustantivo; con un diccionario, sí.
+# shortcut: si la propuesta cambia algo más («nerbiosa» por «de pura nerviosa»), pasa tal cual; lo resolverá la regla del catálogo («reglas-parrafos»).
 DE_PURO = re.compile(r"\b(de\s+)(pur[oa]s?)\b(?!\s+\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)\b)", re.I)
-
-
-# shortcut: con la falta en las últimas letras («terka», «nervisa», «orguyosa», «senciya»), en dos palabras («mal umorada») o en
-# «de puro muy terca» queda «de pura», y «de pura mala crianza» por «mal criada» sale con «de puro»; con un diccionario, no.
-def _raiz(palabras: list[str]) -> str:
-    """Las palabras unidas, sin género, número, tildes ni letras que se confunden («nesia» y «necia»)."""
-    raiz = re.sub(r"[aeo]s?$", "", acentuacion.sin_tildes("".join(palabras).casefold()))
-    return raiz.translate(str.maketrans("czvgü", "ssbju"))
-
-
-def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
-    """Donde el alumno escribió «de puro», la corrección lo deja así si sigue la misma palabra («terca», «mal criada» y
-    «malcriada»), que se reconoce por sus últimas letras («inconciente»); con otra («envidiosa» y «envidia»), queda como vino."""
-    antes, despues = texto.split(fragmento, 1)   # el fragmento puede traer solo una parte de «de puro terca»
-    completa = antes + correccion + despues
-    escritos, propuestos = (list(DE_PURO.finditer(t)) for t in (texto, completa))
-    if len(escritos) != len(propuestos):
-        return correccion
-    for escrito, m in reversed(list(zip(escritos, propuestos))):   # del final al principio: las posiciones siguen valiendo
-        suyas, nuevas = (acentuacion.palabras(x.string[x.end():]) for x in (escrito, m))
-        if escrito[2].casefold() == "puro" and (_raiz(nuevas[:1])[-3:] == _raiz(suyas[:1])[-3:] or _raiz(nuevas[:1]) == _raiz(suyas[:2])):
-            completa = completa[:m.start(2)] + escrito[2] + completa[m.end(2):]
-    return completa[len(antes):len(completa) - len(despues)]
 
 
 # Las que se pronuncian mal al escribirlas así: «carácteres» (manual, pág. 21) y los verbos en -guar («averigúo»).
@@ -372,7 +350,11 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
             continue
         if not fragmento or not correccion or (tipo == "otro" and not por_tema):
             continue
-        correccion = _conservar_de_puro(fragmento, _conservar_tan_asi_es(fragmento, correccion, texto), texto)
+        correccion = _conservar_tan_asi_es(fragmento, correccion, texto)
+        completa = correccion.join(texto.split(fragmento, 1))   # el fragmento puede traer solo una parte de «de puro terca»
+        suyo, nuevo = (DE_PURO.split(" ".join(t.split()).casefold()) for t in (texto, completa))
+        if len(suyo) == len(nuevo) and all(s == n or s == "puro" for s, n in zip(suyo, nuevo)):
+            continue  # lo único que cambia es «de puro» por «de pura», «de puros» o «de puras»
         mal_formada = tipo == "otro" and crudo["tema"] != "acentuacion" and _mueve_la_tonica(fragmento, correccion)
         if (tipo != "tilde" and correccion != fragmento and not mal_formada
                 and acentuacion.solo_difiere_en_tildes(fragmento, correccion)):
