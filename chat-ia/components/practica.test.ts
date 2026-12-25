@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createElement as h, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -248,4 +250,83 @@ it("marca los niveles no disponibles como fuera sin romper la conexión de la l�
     { estado: "fuera", activo: false, fuera: true, alcanzado: true, superado: true, current: null },
     { estado: "actual", activo: true, fuera: false, alcanzado: true, superado: false, current: "step" },
   ]);
+});
+
+it("con el ejercicio resuelto oculta la escalera de pistas y cambia el texto del botón si no quedan ejercicios", async () => {
+  // Caso 2 de 3 resuelto: ya no muestra el camino de pistas y ofrece «Siguiente ejercicio».
+  await abrir(vista({ caso: 2, total: 3, nivel: 2, acciones: ["siguiente", "parecido"], mensajes: [{ tipo: "ok", texto: "Correcto." }] }), false);
+  expect(contenedor.querySelector(".practica-ayuda")).toBeNull();
+  expect(botones()).toEqual(expect.arrayContaining(["Siguiente ejercicio", "Probar otro parecido", "Volver al chat"]));
+
+  // Último ejercicio (caso 3 de 3) resuelto: no dice «Siguiente ejercicio» porque pasa al cierre.
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  const { fetch: fetchUltimo } = await abrir(
+    vista({ caso: 3, total: 3, acciones: ["siguiente", "parecido"], mensajes: [{ tipo: "ok", texto: "Correcto." }] }),
+    false,
+  );
+  expect(contenedor.querySelector(".practica-ayuda")).toBeNull();
+  expect(botones()).not.toContain("Siguiente ejercicio");
+  expect(botones()).toContain("Ir al cierre");
+  fetchUltimo.mockResolvedValueOnce(responde(vista({ fase: "cierre", caso: 3, total: 3, acciones: ["responder", "repasar"] })));
+  await clic("Ir al cierre");
+  expect(JSON.parse(fetchUltimo.mock.calls.at(-1)![1].body)).toMatchObject({ accion: "siguiente", practicaId: "p1" });
+
+  // Cierre resuelto: no dice «Siguiente ejercicio» porque termina la práctica.
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  const { fetch: fetchCierre } = await abrir(
+    vista({ fase: "cierre", caso: 3, total: 3, acciones: ["siguiente"], mensajes: [{ tipo: "ok", texto: "Correcto." }] }),
+    false,
+  );
+  expect(botones()).not.toContain("Siguiente ejercicio");
+  expect(botones()).toContain("Terminar práctica");
+  fetchCierre.mockResolvedValueOnce(responde(vista({ fase: "fin", caso: 3, total: 3, acciones: [] })));
+  await clic("Terminar práctica");
+  expect(JSON.parse(fetchCierre.mock.calls.at(-1)![1].body)).toMatchObject({ accion: "siguiente", practicaId: "p1" });
+
+  // Resuelto tras ver la respuesta del material: oculta la escalera pero conserva la respuesta del material.
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  await abrir(
+    vista({
+      caso: 2, total: 3, nivel: 4,
+      ayuda: { nivel: 4, tipo: "respuesta", texto: "Las novelas concuerdan con el verbo.", pagina: 40 },
+      acciones: ["siguiente"],
+      mensajes: [{ tipo: "ok", texto: "Buena analogía." }],
+    }),
+    false,
+  );
+  expect(contenedor.querySelector(".practica-escalera-bloque")).toBeNull();
+  expect(contenedor.textContent).toContain("Las novelas concuerdan con el verbo.");
+  expect(contenedor.textContent).toContain("La respuesta, p. 40");
+});
+
+it("cuida el foco del título, el corte por líneas de la respuesta evaluada y el contraste de las etiquetas", () => {
+  const css = readFileSync(resolve(__dirname, "practica.css"), "utf8");
+  // El foco del título no aparece al abrir con clic y deja aire sobre el borde si entra con teclado.
+  expect(css).toMatch(/\.practica-cab h2\s*\{[^}]*margin-top:\s*0\.[3-9]rem;/);
+  expect(css).toMatch(/\.practica-cab h2:focus\s*\{\s*outline:\s*none;\s*\}/);
+  expect(css).toMatch(/\.practica-cab h2:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--pluma-accent\);/);
+
+  // La respuesta evaluada usa un múltiplo exacto de líneas (6em / 4lh con line-height: 1.5) y avisa si continúa.
+  expect(css).toMatch(/\.practica-evaluada\s*\{[^}]*max-height:\s*6em;\s*max-height:\s*4lh;[^}]*line-height:\s*1\.5;/);
+  expect(css).toMatch(/\.practica-evaluada\s*\{[^}]*no-repeat local,[\s\S]*?no-repeat scroll;/);
+
+  // Contraste WCAG >= 4.5 en las etiquetas de estado con texto blanco.
+  const luminancia = (hex: string) => {
+    const canal = (i: number) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * canal(1) + 0.7152 * canal(3) + 0.0722 * canal(5);
+  };
+  const contraste = (fondo: string) => (1 + 0.05) / (luminancia(fondo) + 0.05);
+
+  const verde = css.match(/\.practica-etiqueta\[data-estado="comprobada"\]\s*\{[^}]*background:\s*(#[0-9a-f]{6})/i)?.[1];
+  const ambar = css.match(/\.practica-etiqueta\[data-estado="con_material"\][^{]*\{[^}]*background:\s*(#[0-9a-f]{6})/i)?.[1];
+  expect(verde).toBeTruthy();
+  expect(ambar).toBeTruthy();
+  expect(contraste(verde!)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(ambar!)).toBeGreaterThanOrEqual(4.5);
 });
