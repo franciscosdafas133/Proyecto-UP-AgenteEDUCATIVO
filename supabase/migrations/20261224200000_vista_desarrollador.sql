@@ -215,7 +215,7 @@ begin
   perform privado.equipo_entrar();
   return query
   select i.momento, c.numero from public.prueba_intentos i join privado.equipo_cuentas c on c.user_id = i.user_id
-  where i.entregado is not null and i.de_prueba = p_ensayos
+  where i.entregado is not null and (i.de_prueba or c.ensayo) = p_ensayos
   order by 1, 2;
 end;
 $$;

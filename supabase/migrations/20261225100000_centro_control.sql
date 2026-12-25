@@ -272,9 +272,10 @@ begin
 end;
 $$;
 
--- Una huella que cambia cuando hay algo nuevo; no dice qué. La piden cuatro personas cada 15 s durante la clase: de las tablas
+-- Una huella que cambia cuando hay algo nuevo; no dice qué. La piden dos personas cada 15 s durante la clase: de las tablas
 -- que crecen mira solo lo de hoy, por índice. Suma las horas en vez de tomar la última: así cuenta también lo que se confirma tarde.
--- Son dos, separadas por un espacio: la de los mensajes, que la lista de conversaciones compara sola, y la de lo demás.
+-- Son tres, separadas por un espacio: la de los mensajes reales («r…»), la de los mensajes de ensayo («e…») y la de lo demás.
+-- La lista de conversaciones compara las suyas. Una cuenta que aún no tiene número también cuenta: por eso el «left join».
 create function public.centro_pulso()
 returns text
 language plpgsql stable security definer set search_path to ''
@@ -285,7 +286,15 @@ begin
   if not privado.es_equipo() then
     raise exception 'no equipo' using errcode = '42501';
   end if;
-  return (select md5(concat(count(*), '/', sum(extract(epoch from t.creado)))) from public.turnos t where t.creado >= hoy) || ' ' || md5(concat_ws('|', hoy,
+  return (
+    select concat('r', md5(concat(count(*) filter (where not x.ensayo), '/', sum(x.hora) filter (where not x.ensayo))),
+      ' e', md5(concat(count(*) filter (where x.ensayo), '/', sum(x.hora) filter (where x.ensayo))))
+    from (
+      select extract(epoch from t.creado) as hora, coalesce(c.ensayo, false) or s.de_demo or s.de_docente as ensayo
+      from public.turnos t join public.sesiones s on s.id = t.sesion_id left join privado.equipo_cuentas c on c.user_id = s.user_id
+      where t.creado >= hoy
+    ) x
+  ) || ' ' || md5(concat_ws('|', hoy,
     -- Quien dejó de escribir hace 10 minutos sale de la cuenta de Inicio aunque no llegue nada nuevo.
     (select count(distinct s.user_id) from public.turnos t join public.sesiones s on s.id = t.sesion_id
       where t.creado > now() - interval '10 minutes' and t.rol = 'user'),

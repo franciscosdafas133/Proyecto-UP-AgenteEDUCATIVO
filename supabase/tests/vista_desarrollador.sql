@@ -235,6 +235,9 @@ $$;
 reset role;
 
 -- ---------- El equipo, con Google ----------
+-- Alguien del equipo en la lista de la clase entrega como alumno: su intento no dice «de_prueba», pero su cuenta es de ensayo.
+insert into public.prueba_intentos (momento, user_id, forma, forma_version, encuesta_version, entregado, de_prueba)
+select 'entrada', md5('vd-equipo-otro')::uuid, forma, forma_version, encuesta_version, now(), false from public.prueba_intentos where momento = 'entrada' limit 1;
 set local role authenticated;
 select pg_temp.entra('vd-equipo-otro', 'oauth', '["google"]');
 select pg_temp.comprobar(public.es_equipo(), 'entra si su identidad de Google está en la lista aunque auth.users.email sea otro');
@@ -252,7 +255,7 @@ select pg_temp.comprobar((select bool_and(alumno is not null) and count(*) = 6 f
 select pg_temp.comprobar((select alumno from public.equipo_entregas() order by alumno limit 1) is not null
   and (select count(*) = 3 from public.equipo_entregas() e join (select distinct alumno from vistos) v using (alumno)) is false
   and (select count(*) = 2 from public.equipo_entregas() e join (select distinct alumno from vistos) v using (alumno)), 'el mismo número en la prueba de entrada');
-select pg_temp.comprobar((select count(*) = 5 from public.equipo_entregas()) and (select count(*) = 1 from public.equipo_entregas(true)), 'quién entregó, con los ensayos aparte');
+select pg_temp.comprobar((select count(*) = 5 from public.equipo_entregas()) and (select count(*) = 2 from public.equipo_entregas(true)), 'quién entregó, con los ensayos aparte: por el intento o por la cuenta');
 select pg_temp.comprobar((select count(*) = 0 from public.equipo_turnos(p_desde => 6)), 'se pide por tramos');
 select pg_temp.comprobar(not exists (
   select 1 from (select to_jsonb(f)::text as fila from public.equipo_entregas() f union all select to_jsonb(f)::text from public.equipo_practica() f

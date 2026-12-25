@@ -90,7 +90,7 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
   const { ensayos, senal, error, tema, version, marcadas } = p;
   const filtro = { senal, error, tema, version, marcadas };
   // Antes que la lista: lo que llegue mientras se lee sale como nuevo.
-  const mensajes = await leerPulsoMensajes();
+  const mensajes = await leerPulsoMensajes(ensayos === "1");
   const [lectura, nombres] = await Promise.all([leerTurnosEquipo(ensayos === "1"), leerNombres()]);
   const todas = armarConversaciones(lectura.filas);
   const opciones = opcionesDeFiltro(todas);
@@ -126,7 +126,8 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
           </form>
         </details>
         {puestos > 0 && <Link href={enlace({ pestana: "conversaciones", ensayos })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">Quitar filtros</Link>}
-        <div className="mt-3" data-mensajes={mensajes}>
+        {/* pb-16: el aviso de mensajes nuevos no tapa las páginas del final. */}
+        <div className="mt-3 scroll-mt-4 pb-16" data-mensajes={mensajes}>
           {lectura.error ? <Aviso error texto={ERROR} /> : (
             <>
               {!lectura.completo && <Aviso error texto="No se leyeron todas: faltan las conversaciones más antiguas." />}

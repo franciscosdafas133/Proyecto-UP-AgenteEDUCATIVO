@@ -33,7 +33,7 @@ export function Actualizar() {
   useEffect(() => {
     // La primera vez no hay con qué comparar y se vuelve a pintar: cubre lo que llegó mientras cargaba la página.
     let visto = "";
-    // Los mensajes que muestra la lista, si ya se sabe que hay otros. Al volver a pintarla dejan de coincidir.
+    // Las huellas con que se pintó la lista, si ya se sabe que hay otros mensajes. Al volver a pintarla dejan de coincidir.
     let atrasada: string | null = null;
     let intento = ultima.current = Date.now();
     let ocupado = false;
@@ -51,12 +51,13 @@ export function Actualizar() {
         // Alguien pudo empezar a escribir mientras llegaba: se queda para la próxima.
         if (sinGuardar()) return;
         fallo = false;
-        const mensajes = lista();
-        if (mensajes !== undefined) {
-          if (mensajes !== pulso.split(" ")[0]) {
-            atrasada = mensajes;
-            return;
-          }
+        const pintada = lista();
+        if (pintada !== undefined) {
+          const [mensajes, resto] = pintada.split(" ");
+          const huellas: string[] = pulso.split(" ");
+          if (!huellas.includes(mensajes)) atrasada = pintada;
+          // Con un pulgar, un error o una marca nuevos no avisa, pero tampoco dice que la lista está al día.
+          if (!huellas.includes(mensajes) || !huellas.includes(resto)) return;
         } else if (pulso !== visto) {
           visto = pulso;
           pintar();
@@ -83,9 +84,8 @@ export function Actualizar() {
     if (refrescando) return;
     const saltos = anclas.current.filter(({ elemento }) => elemento.isConnected).map(({ elemento, alto: antes }) => alto(elemento) - antes).sort((a, b) => a - b);
     anclas.current = [];
-    // Lo que se movió la mayoría: quien acaba de escribir sube al principio de la lista y no se le sigue. Entre dos, el
-    // salto mayor, porque el que sube da uno negativo.
-    if (saltos.length) window.scrollBy(0, saltos[Math.floor(saltos.length / 2)]);
+    // El salto mayor: quien acaba de escribir sube al principio de la lista, da uno negativo y no se le sigue.
+    if (saltos.length) window.scrollBy(0, saltos[saltos.length - 1]);
   }, [refrescando]);
 
   return (
@@ -99,7 +99,13 @@ export function Actualizar() {
         {estado === "nuevos" && (
           <span className="fixed inset-x-0 bottom-4 z-10 mx-auto flex w-fit items-center rounded-full bg-[#0e1f45] pl-5 pr-2 text-sm text-white shadow-lg">
             Hay mensajes nuevos ·
-            <button type="button" disabled={refrescando} onClick={() => { ultima.current = Date.now(); pintar(); }}
+            <button type="button" disabled={refrescando} onClick={() => {
+              ultima.current = Date.now();
+              pintar();
+              // Lo nuevo entra arriba: se va al principio de la lista en vez de guardar el sitio.
+              anclas.current = [];
+              document.querySelector("[data-mensajes]")?.scrollIntoView();
+            }}
               className="min-h-11 px-3 font-semibold underline underline-offset-4 disabled:opacity-60">Actualizar</button>
           </span>
         )}

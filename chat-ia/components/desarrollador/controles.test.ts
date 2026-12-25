@@ -295,21 +295,28 @@ describe("Actualizar", () => {
 
   it("la lista de conversaciones no se vuelve a pintar sola: avisa si hay otros mensajes y la persona pulsa", async () => {
     const lista = document.createElement("div");
-    lista.dataset.mensajes = "m1";
+    lista.dataset.mensajes = "r1 x";
+    lista.scrollIntoView = vi.fn();
     document.body.append(lista);
-    responde("m1 x");
+    responde("r1 e1 x");
     await pasan(16);
-    responde("m1 y");
+    // Un mensaje de ensayo no es de esta lista.
+    responde("r1 e2 x");
     await pasan(16);
     expect([contenedor.textContent, refresh.mock.calls.length]).toEqual(["Actualizado hace 2 s", 0]);
-    responde("m2 y");
+    // Un pulgar, un error o una marca: no avisa ni dice que está al día.
+    responde("r1 e2 y");
     await pasan(16);
-    expect(contenedor.textContent).toBe("Actualizado hace 18 sHay mensajes nuevos ·Actualizar");
+    expect(contenedor.textContent).toBe("Actualizado hace 18 s");
+    responde("r2 e2 y");
+    await pasan(16);
+    expect(contenedor.textContent).toBe("Actualizado hace 34 sHay mensajes nuevos ·Actualizar");
     expect(refresh).not.toHaveBeenCalled();
-    refresh.mockImplementation(() => { lista.dataset.mensajes = "m2"; });
+    refresh.mockImplementation(() => { lista.dataset.mensajes = "r2 y"; });
     await act(async () => boton("Actualizar").click());
     await pasan(1);
     expect(refresh).toHaveBeenCalledTimes(1);
+    expect(lista.scrollIntoView).toHaveBeenCalledTimes(1);
     expect(contenedor.textContent).toBe("Actualizado hace 1 s");
     lista.remove();
   });
@@ -347,15 +354,17 @@ describe("la lectura no salta", () => {
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
   it.each([
-    ["escribe quien está cortado arriba", 1200, 12, 1200],
-    ["escribe otro de los que se ven", 1200, 14, 1200],
-    ["escribe uno de más abajo", 1200, 28, 1280],
-    ["escribe uno de más arriba", 1200, 3, 1200],
-    ["al principio de la página se ve llegar", 0, 28, 0],
-  ])("%s", async (_, desde, escribe, esperado) => {
+    ["escribe quien está cortado arriba", 1200, [12], 1200],
+    ["escribe otro de los que se ven", 1200, [14], 1280],
+    ["escribe uno de más abajo", 1200, [28], 1280],
+    ["escribe uno de más arriba", 1200, [3], 1200],
+    ["escriben a la vez 4 de los 6 que se ven", 1200, [13, 14, 15, 17], 1520, 460],
+    ["al principio de la página se ve llegar", 0, [28], 0],
+  ])("%s", async (_, desde, escriben, esperado, ventana = 768) => {
     vi.useFakeTimers();
     let alto = desde;
     let filas = TODOS;
+    vi.stubGlobal("innerHeight", ventana);
     vi.spyOn(window, "scrollY", "get").mockImplementation(() => alto);
     vi.stubGlobal("scrollBy", (_x: number, y: number) => { alto += y; });
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -366,9 +375,9 @@ describe("la lectura no salta", () => {
     const pintar = () => raiz.render(h("div", null, h(Actualizar), h("main", null, h(Alumnos, { filas: filas.map(fila), ensayos: false, ocultos: false }))));
     refresh.mockImplementation(pintar);
     await act(async () => pintar());
-    filas = [escribe, ...TODOS.filter((n) => n !== escribe)];
+    filas = [...escriben, ...TODOS.filter((n) => !escriben.includes(n))];
     await act(async () => { await vi.advanceTimersByTimeAsync(16_000); });
-    expect(contenedor.querySelector("li")?.textContent).toBe(`Alumno ${escribe}`);
+    expect(contenedor.querySelector("li")?.textContent).toBe(`Alumno ${escriben[0]}`);
     expect(alto).toBe(esperado);
   });
 });
