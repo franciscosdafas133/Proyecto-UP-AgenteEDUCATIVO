@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient as crearCliente, isAuthRetryableFetchError, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA, SALA, type Simulado, type TurnoSimulado } from "./probador";
+import { obtenerPerfil } from "./perfil";
+import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA, lugarDe, SALA, type Simulado, type TurnoSimulado } from "./probador";
 import { createClient } from "./supabase/server";
 import { crearServicio } from "./supabase/servicio";
 
@@ -24,6 +25,10 @@ function avisar(que: string, error: { code?: string } | null) {
   if (error) console.error(`pruebas ${que}`, error.code);
   return !error;
 }
+
+/** Espera 2 s como mucho: si no hay respuesta, undefined. */
+export const conLimite = <T>(consulta: PromiseLike<T>) =>
+  Promise.race([consulta, new Promise<undefined>((listo) => setTimeout(listo, 2000))]);
 
 /** Está en una de las dos listas y esta sesión entró con Google. null: no puede. undefined: no se pudo comprobar, y tampoco pasa. */
 export async function accesoPruebas() {
@@ -124,8 +129,8 @@ export async function abrirSimulado(numero: number): Promise<string> {
   return numero === 0 ? "/docente" : "/";
 }
 
-/** Vuelve a la cuenta propia sin pasar por Google. */
-export async function volverAPropia(): Promise<string> {
+/** Vuelve a la cuenta propia sin pasar por Google: a la página de siempre o, para elegir otro alumno, a /pruebas. */
+export async function volverAPropia(aPruebas: boolean): Promise<string> {
   const galletas = await cookies();
   if (!galletas.has(GALLETA_PROPIA)) return galletas.has(GALLETA_FRANJA) ? terminar() : "/";
   const propia = await sesionPropia();
@@ -135,7 +140,9 @@ export async function volverAPropia(): Promise<string> {
   const { error } = await (await createClient()).auth.setSession({ access_token, refresh_token });
   if (!avisar("volver", error)) return "/";
   await borrarPropia();
-  return "/pruebas";
+  if (aPruebas) return "/pruebas";
+  const [acceso, { perfil }] = await Promise.all([accesoPruebas(), obtenerPerfil()]);
+  return lugarDe(acceso, perfil?.rol);
 }
 
 /** La sesión propia ya no sirve: se cierra también la simulada y se pide entrar otra vez. */

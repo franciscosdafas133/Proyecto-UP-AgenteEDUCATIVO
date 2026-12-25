@@ -10,7 +10,7 @@ import FormCuenta from "@/components/pruebas/FormCuenta";
 import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
 import { obtenerPerfil } from "@/lib/perfil";
-import { modoPrueba, porConversacion, SALA, type Simulado } from "@/lib/probador";
+import { lugarDe, modoPrueba, porConversacion, SALA, type Simulado } from "@/lib/probador";
 import { accesoPruebas, leerHiloSimulado, leerSimulados } from "@/lib/probador-servidor";
 
 export const metadata: Metadata = { title: "Pruebas · EDÜKA" };
@@ -22,6 +22,7 @@ const AVISOS: Record<string, string> = {
   reiniciar: "No se pudo reiniciar y no se borró nada. Intenta de nuevo.",
   abrir: "No se pudo abrir esa cuenta. Intenta de nuevo.",
 };
+const VOLVER = { "/desarrollador": "Volver a la vista del desarrollador", "/docente": "Volver a mi sala", "/": "Volver a EDÜKA" };
 const ERROR = "No se pudieron leer estos datos. Recarga la página.";
 const PRINCIPAL = "min-h-11 w-full rounded-full bg-[#0061ff] px-5 text-sm font-semibold text-white transition hover:bg-[#0050d4] disabled:opacity-60";
 const ENLACE = "inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline";
@@ -33,8 +34,7 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
   if (!acceso) redirect("/");
   const [{ perfil }, alumnos, { aviso, alumno }] = await Promise.all([obtenerPerfil(), leerSimulados(), searchParams]);
   const texto = typeof aviso === "string" ? AVISOS[aviso] : undefined;
-  const [lugar, volver] = acceso === "desarrollador" ? ["/desarrollador", "Volver a la vista del desarrollador"]
-    : perfil?.rol === "docente" ? ["/docente", "Volver a mi sala"] : ["/", "Volver a EDÜKA"];
+  const lugar = lugarDe(acceso, perfil?.rol);
   const elegido = alumnos?.find(({ numero }) => String(numero) === alumno);
 
   return (
@@ -48,7 +48,7 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={lugar} className="inline-flex min-h-11 items-center rounded-full bg-[#0061ff] px-4 text-sm font-semibold text-white transition hover:bg-[#0050d4]">{volver}</Link>
+          <Link href={lugar} className="inline-flex min-h-11 items-center rounded-full bg-[#0061ff] px-4 text-sm font-semibold text-white transition hover:bg-[#0050d4]">{VOLVER[lugar]}</Link>
           <FormSalir>
             <button type="submit" className="min-h-11 rounded-full border border-[#d4e1f7] px-4 text-sm font-semibold transition hover:border-[#0061ff] hover:text-[#0061ff]">Salir</button>
           </FormSalir>

@@ -22,7 +22,8 @@ create view privado.probadores as
 select correo from privado.equipo_correo union select correo from privado.probador_correo;
 
 -- Lo único que se puede abrir, leer o reiniciar. Cada vez se vuelve a exigir que el alumno y la docente sigan siendo de
--- demostración, que él siga en la sección y que ninguno tenga Google: una cuenta con Google es de una persona.
+-- demostración, que él siga en la sección y que ninguno tenga Google: una cuenta con Google es de una persona. Si en alguna sección
+-- de esa docente hay alguien que no es de demostración, no queda ninguno: quien prueba lo vería en la sala.
 create view privado.simulados as
 select c.numero, c.user_id, s.docente_id, s.id as seccion_id, m.correo
 from privado.simulado_cuentas c
@@ -30,7 +31,11 @@ join public.perfiles p on p.user_id = c.user_id and p.es_demo and p.rol = 'alumn
 join public.matriculas m on m.user_id = c.user_id and m.seccion_id = c.seccion_id
 join public.secciones s on s.id = c.seccion_id
 join public.perfiles d on d.user_id = s.docente_id and d.es_demo and d.rol = 'docente'
-where not exists (select 1 from auth.identities i where i.user_id in (c.user_id, s.docente_id) and i.provider = 'google');
+where not exists (select 1 from auth.identities i where i.user_id in (c.user_id, s.docente_id) and i.provider = 'google')
+  and not exists (
+    select 1 from public.secciones o join public.matriculas x on x.seccion_id = o.id left join public.perfiles q on q.user_id = x.user_id
+    where o.docente_id = s.docente_id and q.es_demo is not true
+  );
 
 revoke all on privado.probador_correo, privado.simulado_cuentas, privado.probadores, privado.simulados
   from public, anon, authenticated, service_role;
@@ -41,6 +46,13 @@ returns text
 language plpgsql set search_path to ''
 as $$
 begin
+  if exists (
+    select 1 from public.secciones s join public.secciones o on o.docente_id = s.docente_id
+    join public.matriculas x on x.seccion_id = o.id left join public.perfiles q on q.user_id = x.user_id
+    where s.id = p_seccion and q.es_demo is not true
+  ) then
+    raise exception 'No cambié nada: en las secciones de esa docente hay alguien que no es de demostración, y quien prueba lo vería en la sala.';
+  end if;
   delete from privado.simulado_cuentas where true;
   insert into privado.simulado_cuentas (numero, user_id, seccion_id)
   select row_number() over (order by e.correo), e.user_id, p_seccion from (

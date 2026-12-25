@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GALLETA_DESTINO } from "@/lib/ingreso";
 import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA } from "@/lib/probador";
 
@@ -52,6 +52,7 @@ describe("GET /auth/callback", () => {
     createClient.mockReset();
     galletas = {};
   });
+  afterEach(() => { vi.useRealTimers(); });
 
   it("manda al login si Google vuelve con error o sin código", async () => {
     const { GET } = await import("./route");
@@ -176,6 +177,22 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("./route");
     expect((await GET(new Request("https://pluma.local/auth/callback?code=abc"))).headers.get("location")).toBe("/quiz");
     expect(GALLETA_BOTON in galletas).toBe(true);
+  });
+
+  it("si la base no contesta el permiso, la persona entra igual a los 2 s y sin el botón", async () => {
+    vi.useFakeTimers();
+    galletas = { [GALLETA_BOTON]: "1" };
+    const supabase = cliente({ rol: "docente" });
+    supabase.rpc.mockReturnValue(new Promise(() => {}));
+    // El perfil también tarda: si se pidieran uno tras otro, a los 2 s no habría terminado.
+    supabase.from = () => ({ select: () => ({ eq: () => ({ maybeSingle: () => new Promise((listo) => setTimeout(() => listo({ data: { rol: "docente" } }), 1900)) }) }) });
+    createClient.mockResolvedValue(supabase);
+    const { GET } = await import("./route");
+    let respuesta: Response | undefined;
+    void GET(new Request("https://pluma.local/auth/callback?code=abc")).then((r) => { respuesta = r; });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(respuesta?.headers.get("location")).toBe("/docente");
+    expect(galletas).not.toHaveProperty(GALLETA_BOTON);
   });
 
   it("borra la sesión que quedó guardada al probar", async () => {

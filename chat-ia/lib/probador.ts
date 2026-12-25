@@ -20,6 +20,10 @@ export const GALLETA_BOTON = "eduka-puede-probar";
 /** Número y texto de la franja para la docente de la sección. */
 export const SALA = "0";
 
+/** La página de siempre de cada persona, en su propia cuenta. */
+export const lugarDe = (acceso: string | null | undefined, rol: string | null | undefined) =>
+  acceso === "desarrollador" ? "/desarrollador" : rol === "docente" ? "/docente" : "/";
+
 /**
  * Qué pinta el layout, sin consultar la base. null: una cuenta normal. «boton»: la cuenta propia de quien puede probar.
  * «terminar»: la sesión se cerró sin pasar por «Salir» y todavía quedan galletas de pruebas. Si no, el nombre del alumno

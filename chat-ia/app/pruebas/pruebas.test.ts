@@ -12,7 +12,7 @@ import Reiniciar from "@/components/pruebas/Reiniciar";
 import { GALLETA_BOTON, GALLETA_FRANJA } from "@/lib/probador";
 
 const abrirSimulado = vi.fn(async (_n: number) => "/");
-const volverAPropia = vi.fn(async () => "/pruebas");
+const volverAPropia = vi.fn(async (_p: boolean) => "/pruebas");
 const reiniciar = vi.fn(async (_c: number | "todos") => true);
 const marcarBoton = vi.fn(async (_p: boolean) => {});
 let acceso: string | null | undefined = null;
@@ -22,7 +22,7 @@ let galletas: { name: string; value: string }[] = [];
 const leerSimulados = vi.fn();
 const leerHiloSimulado = vi.fn();
 vi.mock("@/lib/probador-servidor", () => ({
-  abrirSimulado: (n: number) => abrirSimulado(n), volverAPropia: () => volverAPropia(), reiniciar: (c: number | "todos") => reiniciar(c),
+  abrirSimulado: (n: number) => abrirSimulado(n), volverAPropia: (p: boolean) => volverAPropia(p), reiniciar: (c: number | "todos") => reiniciar(c),
   marcarBoton: (p: boolean) => marcarBoton(p), accesoPruebas: async () => acceso, leerSimulados: () => leerSimulados(), leerHiloSimulado: (n: number) => leerHiloSimulado(n),
 }));
 vi.mock("@/lib/perfil", () => ({ obtenerPerfil: async () => ({ perfil: { rol } }) }));
@@ -55,8 +55,9 @@ describe("las rutas", () => {
     await pedir(cambiar, "6");
     await pedir(cambiar, "0");
     await pedir(cambiar, "propia");
+    await pedir(cambiar, "otro");
     expect(abrirSimulado.mock.calls).toEqual([[6], [0]]);
-    expect(volverAPropia).toHaveBeenCalledOnce();
+    expect(volverAPropia.mock.calls).toEqual([[false], [true]]);
   });
 
   it("reiniciar solo acepta a uno de los 6 o a todos, y dice si salió bien", async () => {
@@ -173,6 +174,12 @@ describe("en el navegador", () => {
     localStorage.setItem("chat-ia:conversations:x:1", "SECRETO");
     window.dispatchEvent(new Event("pagehide"));
     expect({ ...localStorage }).toEqual({ theme: "dark" });
+  });
+
+  it.each([["Ana Inventada", "Otro alumno"], [null, "Elegir alumno"]])("la franja distingue elegir alumno de volver a la cuenta propia (%s)", async (nombre, elegir) => {
+    await act(async () => raiz.render(h(Franja, { nombre })));
+    const pide = (texto: string) => new FormData(boton(texto)!.closest("form")!).get("cuenta");
+    expect([pide(elegir), pide("Volver a mi cuenta")]).toEqual(["otro", "propia"]);
   });
 
   it("a quien ya no puede probar se le quita la marca del botón", async () => {

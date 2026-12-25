@@ -14,7 +14,7 @@ export default function Franja({ nombre }: { nombre: string | null }) {
       <div className="flex gap-2">
         {nombre && <FormCuenta cuenta={SALA} className={BOTON}>Ver la sala</FormCuenta>}
         {/* Los alumnos se eligen en /pruebas, que se abre con la cuenta propia. */}
-        <FormCuenta cuenta="propia" className={BOTON}>{nombre ? "Otro alumno" : "Elegir alumno"}</FormCuenta>
+        <FormCuenta cuenta="otro" className={BOTON}>{nombre ? "Otro alumno" : "Elegir alumno"}</FormCuenta>
         <FormCuenta cuenta="propia" className={BOTON}>Volver a mi cuenta</FormCuenta>
       </div>
     </aside>

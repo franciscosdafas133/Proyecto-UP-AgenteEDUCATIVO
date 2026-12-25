@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthSessionMissingError } from "@supabase/auth-js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA, modoPrueba, porConversacion, SALA } from "./probador";
 
 // Supabase inventado: cada sesión es su token, y la base responde según de quién es ese token.
@@ -8,6 +9,10 @@ let propias: Record<string, string> = {};
 let permiso: Record<string, "si" | "no"> = {};
 let enlaceDe = "";
 let red = true;
+/** La sesión abierta en otro navegador. */
+let otra: string | null = null;
+let perfiles: Record<string, { es_demo: boolean; rol: string } | "error" | "colgado"> = {};
+let acceso: string | null = null;
 const generateLink = vi.fn();
 const verifyOtp = vi.fn();
 const cerrados: string[] = [];
@@ -24,13 +29,24 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
+    rpc: async () => ({ data: acceso, error: null }),
+    from: () => ({ select: () => ({ eq: (_c: string, id: string) => ({ maybeSingle: () => {
+      const perfil = perfiles[id];
+      if (perfil === "colgado") return new Promise(() => {});
+      return Promise.resolve(perfil === "error" ? { data: null, error: { code: "57014" } } : { data: perfil ?? null, error: null });
+    } }) }) }),
     auth: {
+      getUser: async () => {
+        if (!actual) return { data: { user: null }, error: new AuthSessionMissingError() };
+        return red ? { data: { user: { id: actual } }, error: null } : { data: { user: null }, error: new Error("sin red") };
+      },
       getSession: async () => ({ data: { session: actual ? { access_token: actual, refresh_token: `r-${actual}` } : null } }),
       setSession: async (s: { access_token: string }) => { actual = s.access_token; return { error: null }; },
       signOut: async (o?: { scope: string }) => {
         // Como Supabase: sin red, el cierre en todos los equipos no borra la sesión de este.
         if (!red && o?.scope !== "local") return { error: new Error("sin red") };
         cerrados.push(actual!);
+        if (o?.scope !== "local" && otra === actual) otra = null;
         actual = null;
         return { error: null };
       },
@@ -44,8 +60,9 @@ vi.mock("@/lib/supabase/servicio", () => ({
   } } }),
 }));
 vi.mock("@supabase/supabase-js", async (original) => {
-  const { AuthRetryableFetchError } = await original<typeof import("@supabase/supabase-js")>();
+  const { AuthRetryableFetchError, isAuthSessionMissingError } = await original<typeof import("@supabase/supabase-js")>();
   return {
+    isAuthSessionMissingError,
     isAuthRetryableFetchError: (e: unknown) => e instanceof AuthRetryableFetchError,
     createClient: () => {
       let yo = "";
@@ -82,6 +99,9 @@ beforeEach(() => {
   permiso = { profe: "si" };
   enlaceDe = "";
   red = true;
+  otra = null;
+  acceso = null;
+  perfiles = { profe: { es_demo: false, rol: "docente" }, [ALUMNO]: { es_demo: true, rol: "alumno" }, [DOCENTE]: { es_demo: true, rol: "docente" } };
   cerrados.length = 0;
   generateLink.mockReset().mockImplementation(async ({ email }: { email: string }) => {
     const id = enlaceDe || email.split("@")[0];
@@ -91,6 +111,8 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
+afterEach(() => { vi.useRealTimers(); });
+
 describe("cambiar de cuenta", () => {
   it("abre al alumno, pasa a la sala y vuelve sin entrar otra vez", async () => {
     expect(await abrirSimulado(3)).toBe("/");
@@ -99,7 +121,7 @@ describe("cambiar de cuenta", () => {
     expect(await abrirSimulado(0)).toBe("/docente");
     expect(actual).toBe(DOCENTE);
     expect(galletas).toEqual({ [GALLETA_PROPIA]: guardada("profe"), [GALLETA_FRANJA]: SALA });
-    expect(await volverAPropia()).toBe("/pruebas");
+    expect(await volverAPropia(true)).toBe("/pruebas");
     expect(actual).toBe("profe");
     expect(galletas).toEqual({});
   });
@@ -121,14 +143,14 @@ describe("cambiar de cuenta", () => {
     expect(await abrirSimulado(0)).toBe("/");
     expect(actual).toBe(ALUMNO);
     expect(galletas).not.toHaveProperty(GALLETA_BOTON);
-    expect(await volverAPropia()).toBe("/pruebas");
+    expect(await volverAPropia(true)).toBe("/pruebas");
   });
 
   it("una galleta dañada o una sesión vencida pide entrar otra vez y no deja nada abierto", async () => {
     for (const valor of ["{", "null", "[]", guardada("ajena"), guardada("roto")]) {
       actual = ALUMNO;
       galletas = { [GALLETA_PROPIA]: valor, [GALLETA_FRANJA]: "Ana Inventada" };
-      expect(await volverAPropia()).toBe("/login");
+      expect(await volverAPropia(true)).toBe("/login");
       expect(actual).toBeNull();
       expect(galletas).toEqual({});
     }
@@ -138,7 +160,7 @@ describe("cambiar de cuenta", () => {
   it("si Supabase no responde se queda donde estaba, con la sesión propia guardada", async () => {
     await abrirSimulado(3);
     red = false;
-    expect(await volverAPropia()).toBe("/");
+    expect(await volverAPropia(true)).toBe("/");
     expect(await abrirSimulado(0)).toBe("/");
     expect(actual).toBe(ALUMNO);
     expect(galletas[GALLETA_PROPIA]).toBe(guardada("profe"));
@@ -164,7 +186,7 @@ describe("cambiar de cuenta", () => {
   });
 
   it("«volver» en una cuenta normal no la cierra", async () => {
-    expect(await volverAPropia()).toBe("/");
+    expect(await volverAPropia(true)).toBe("/");
     expect(actual).toBe("profe");
   });
 
@@ -179,6 +201,43 @@ describe("cambiar de cuenta", () => {
     // Mismos path, HttpOnly y SameSite que al crearlas. Expires no puede faltar: Next descarta un Max-Age=0 al juntar galletas.
     expect(respuesta.headers.getSetCookie()).toEqual([GALLETA_PROPIA, GALLETA_FRANJA, GALLETA_BOTON]
       .map((nombre) => `${nombre}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; SameSite=lax`));
+  });
+
+  it.each([ALUMNO, DOCENTE])("si dos personas usan %s y una sale, la otra sigue", async (cuenta) => {
+    actual = otra = cuenta;
+    await salir();
+    expect([actual, otra]).toEqual([null, cuenta]);
+  });
+
+  it.each(["una cuenta real", "error", "colgado", "sin perfil"])("«Salir» cierra todas las sesiones: %s", async (caso) => {
+    if (caso === "sin perfil") delete perfiles.profe;
+    if (caso === "error" || caso === "colgado") perfiles.profe = caso;
+    otra = "profe";
+    vi.useFakeTimers();
+    const respuesta = salir();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect((await respuesta).headers.get("location")).toBe("/login");
+    expect([actual, otra]).toEqual([null, null]);
+  });
+
+  it("«Salir» pedido desde otro sitio llega sin sesión y no borra nada", async () => {
+    actual = null;
+    const respuesta = await salir();
+    expect([respuesta.status, respuesta.headers.get("location"), respuesta.headers.getSetCookie()]).toEqual([303, "/login", []]);
+    expect(cerrados).toEqual([]);
+  });
+
+  it.each([
+    ["un desarrollador", "desarrollador", "docente", "/desarrollador"],
+    ["la profesora", "probador", "docente", "/docente"],
+    ["otra persona del equipo", "probador", "alumno", "/"],
+  ])("«Volver a mi cuenta» lleva a %s a su lugar", async (_quien, suAcceso, rol, lugar) => {
+    await abrirSimulado(3);
+    acceso = suAcceso;
+    perfiles.profe = { es_demo: false, rol };
+    expect(await volverAPropia(false)).toBe(lugar);
+    expect(actual).toBe("profe");
+    expect(galletas).toEqual({});
   });
 
   it("si la sesión se cerró sin «Salir», cierra también la propia y no deja galletas", async () => {

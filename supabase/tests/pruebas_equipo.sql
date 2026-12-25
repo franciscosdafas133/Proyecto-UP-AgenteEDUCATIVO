@@ -105,6 +105,22 @@ select pg_temp.rechaza($q$ select privado.simulados_elegir(md5('pe-verdadera')::
 select privado.simulados_elegir(md5('pe-c')::uuid);
 select pg_temp.comprobar((select array_agg(user_id order by numero) = array(select md5('pe-' || n)::uuid from generate_series(3, 8) n)
   and bool_and(docente_id = md5('pe-docente-c')::uuid) from privado.simulados), 'quedan los 6 últimos de la sección');
+-- Una persona en cualquier sección de esa docente, aunque todavía no haya entrado, deja las pruebas cerradas hasta que salga.
+insert into public.secciones (id, curso_id, nombre, docente_id) values (md5('pe-otra')::uuid, md5('pe-curso')::uuid, 'O', md5('pe-docente-c')::uuid);
+do $$
+declare
+  caso record;
+begin
+  for caso in select * from (values ('pe-c', 'pe-real@alum.up.edu.pe'), ('pe-otra', 'pe-real@alum.up.edu.pe'), ('pe-c', 'pe-no-entro@alum.up.edu.pe')) v(seccion, correo) loop
+    insert into public.matriculas (seccion_id, correo) values (md5(caso.seccion)::uuid, caso.correo);
+    perform pg_temp.comprobar((select count(*) = 0 from privado.simulados), 'una persona en la sala cierra las pruebas: ' || caso.seccion || ' ' || caso.correo);
+    perform pg_temp.rechaza($q$ select privado.simulados_elegir(md5('pe-c')::uuid) $q$, 'No cambié nada%no es de demostración, y quien prueba lo vería en la sala.',
+      'elegir dice por qué no: ' || caso.seccion || ' ' || caso.correo);
+    delete from public.matriculas where seccion_id = md5(caso.seccion)::uuid and correo = caso.correo;
+  end loop;
+  perform pg_temp.comprobar((select count(*) = 6 from privado.simulados), 'al salir esa persona vuelven los 6');
+end;
+$$;
 select pg_temp.comprobar((select count(*) = 6 from public.alias_alumno a join privado.simulados s using (correo)), 'con nombre de ejemplo');
 
 -- Una fila en cada tabla que cuelga de una cuenta.
@@ -303,14 +319,16 @@ select pg_temp.comprobar(privado.prueba_entra_como(md5('pe-prueba')::uuid, 'entr
   and privado.prueba_entra_como(md5('pe-desarrolla')::uuid, 'entrada') is null, 'en la prueba de entrada también, sin dejar entrar a nadie más');
 
 -- ---------- Si una cuenta deja de ser de demostración, sale sola ----------
-update public.perfiles set es_demo = false where user_id = md5('pe-3')::uuid;
 insert into auth.identities (user_id, provider, identity_data) values (md5('pe-4')::uuid, 'google', '{"email": "pe-4@alum.up.edu.pe"}');
 delete from public.matriculas where user_id = md5('pe-5')::uuid;
 set local role authenticated;
 select pg_temp.entra('pe-prueba');
-select pg_temp.comprobar((select array_agg(numero order by numero) = array[4, 5, 6] from public.simulados_resumen()), 'ya no es de demostración, tiene Google o salió de la sección');
-select pg_temp.rechaza('select public.simulado_reiniciar(1)', 'sin alumno', 'no se reinicia una cuenta que ya no es de demostración');
+select pg_temp.comprobar((select array_agg(numero order by numero) = array[1, 4, 5, 6] from public.simulados_resumen()), 'tiene Google o salió de la sección');
+select pg_temp.rechaza('select public.simulado_reiniciar(2)', 'sin alumno', 'no se reinicia una cuenta que ya tiene Google');
 reset role;
+update public.perfiles set es_demo = false where user_id = md5('pe-3')::uuid;
+select pg_temp.comprobar((select count(*) = 0 from privado.simulados), 'si uno de la sección ya no es de demostración, no hay nada que abrir');
+update public.perfiles set es_demo = true where user_id = md5('pe-3')::uuid;
 update public.perfiles set es_demo = false where user_id = md5('pe-docente-c')::uuid;
 select pg_temp.comprobar((select count(*) = 0 from privado.simulados), 'sin docente de demostración no hay nada que abrir');
 

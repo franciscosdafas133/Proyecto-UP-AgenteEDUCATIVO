@@ -49,8 +49,18 @@ export function intentoDeBloqueo(bloqueo: unknown, categoriaDetector?: unknown):
   return { tipo: "filtro_salida", categoria: valida(bloqueo) };
 }
 
+/** Lo que se bloquea en una cuenta de demostración es un ensayo. Si no se puede saber, no lo es. */
+async function esDemo(usuarioId: string, servicio: NonNullable<Servicio>): Promise<boolean> {
+  try {
+    const { data } = await servicio.from("perfiles").select("es_demo").eq("user_id", usuarioId).maybeSingle();
+    return data?.es_demo === true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Guarda un intento. Nunca lanza ni demora la respuesta: quien llama no lo espera (`void`).
+ * Guarda un intento, salvo el de una cuenta de demostración. Nunca lanza ni demora la respuesta: quien llama no lo espera (`void`).
  * Un error queda en el registro solo con su código.
  */
 export async function registrarIntento(
@@ -58,7 +68,7 @@ export async function registrarIntento(
   servicio: Servicio = crearServicio(),
 ): Promise<void> {
   try {
-    if (!servicio) return;
+    if (!servicio || (datos.usuarioId && await esDemo(datos.usuarioId, servicio))) return;
     const categoria = datos.categoria && CATEGORIA.test(datos.categoria) ? datos.categoria : null;
     const { error } = await servicio.from("intentos_seguridad").insert({
       tipo: datos.tipo,
