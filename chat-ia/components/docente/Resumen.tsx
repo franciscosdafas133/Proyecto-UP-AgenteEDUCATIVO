@@ -132,10 +132,11 @@ export function Resumen({ datos, practica, directorio, enlace, enlaceAlumno }: {
             <p className="mt-4 rounded-2xl bg-[#f5f8ff] px-4 py-6 text-center text-sm text-[#44608f]">Nadie necesita apoyo por ahora.</p>
           ) : (
             <ul className="mt-4 space-y-2.5">
-              {apoyo.slice(0, 4).map((fila) => {
+              {apoyo.slice(0, 4).map((fila, indice) => {
                 const identidad = presentar(directorio, fila.alumno);
                 return (
-                  <li key={fila.alumno} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f5f8ff] px-4 py-3">
+                  // La clave viaja en el HTML: nunca el correo.
+                  <li key={identidad.codigo || `apoyo-${indice}`} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f5f8ff] px-4 py-3">
                     <div className="min-w-0 text-sm">
                       <Identidad nombre={identidad.nombre} codigo="" href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
                       <p className="text-xs text-[#44608f]">{fila.detalle}</p>
