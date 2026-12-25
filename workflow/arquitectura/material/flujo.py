@@ -222,7 +222,7 @@ def _patron(frase: str) -> str:
 def _oracion_corregida(error: dict, otros: list[dict], texto: str, forma) -> str:
     """La oración del alumno con todos sus errores corregidos, también los ya resueltos; sin texto, la corrección sola."""
     texto, frag = forma(texto), forma(error["fragmento"])
-    base = " ".join(o for o in re.split(rf"{revision.CORTE.pattern}|:\s+", texto) if re.search(_patron(frag), o))
+    base = " ".join(o for t in re.split(r":\s+", texto) for o in revision.cortar(t) if re.search(_patron(frag), o))
     for e in [error, *otros]:
         base = re.sub(_patron(forma(e["fragmento"])), lambda _: forma(e["correccion"]), base)
     return base or forma(error["correccion"])
@@ -1099,7 +1099,7 @@ def fluir(data: dict):
     sesion = _sesion(data)
     mensaje = usuarios[-1]
     fecha = calendario_curso.fecha_del_turno(data)
-    vuelve = bool(revision.SIGUE_CON_ARCHIVO.match(mensaje))
+    vuelve = bool(revision.al_inicio(revision.SIGUE_CON_ARCHIVO, mensaje))
     if vuelve and not volver_al_archivo(data):
         yield from _directo(SIN_ARCHIVO, "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, {"minima": True, "sigue_tema": True}, mensaje, []))

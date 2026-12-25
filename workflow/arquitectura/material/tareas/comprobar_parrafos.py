@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import unicodedata
 import unittest
 import zipfile
@@ -1721,6 +1722,31 @@ class ConLaSesionGuardada(Base):
                         self.assertNotIn("No encontré errores", fin["texto"])
                         self.assertEqual(self.prueba["revision"]["huella"], antes["huella"])
                         self.assertEqual(self.prueba["revision"]["errores"], antes["errores"])
+
+    def test_un_texto_hostil_no_ocupa_el_servicio(self):
+        n = 20_000
+        funciones = {
+            "corrige": lambda t: revision.al_inicio(revision.CORRIGE_MI_PARRAFO, t),
+            "tras_la_frase": lambda t: revision.tras_la_frase([t, "x"]),
+            "sigue": lambda t: revision.al_inicio(revision.SIGUE_CON_ARCHIVO, t),
+            "sin_preguntas": revision._sin_preguntas,
+            "cortar": revision.cortar,
+            "oracion": lambda t: flujo._oracion_corregida({"fragmento": "x", "correccion": "y"}, [], t, str),
+        }
+        hostiles = ["\n" * n + "a", " \n" * (n // 2) + "a", " " * n + "a", "." * n + "a", ". " * (n // 2) + "a", "?" * n + "a", "a" * n,
+                    "?" + " " * n + "a", "¿" * n, ":\n" * (n // 2) + "a", "corrige mi párrafo" + ":" * n + "a", "¿?" * (n // 2) + "a"]
+        for nombre, funcion in funciones.items():
+            for texto in hostiles:
+                with self.subTest(funcion=nombre, texto=texto[:20]):
+                    inicio = time.perf_counter()
+                    funcion(texto)
+                    self.assertLess(time.perf_counter() - inicio, 0.1)
+
+    def test_cortar_y_quitar_preguntas(self):
+        self.assertEqual(revision.cortar("Uno. Dos \n\n Tres\nsigue\nÁrea"), ["Uno.", "Dos ", "Tres\nsigue", "Área"])
+        for texto, queda in (("¿Qué es?\nEs algo. ¿Y esto? \n", "\nEs algo."), ("¿Sin cierre", "¿Sin cierre"), ("Hola. ", "Hola. "),
+                             ("¿Una? ¿Dos?", ""), ("¿A?\n¿B?", "\n")):
+            self.assertEqual(revision._sin_preguntas(texto), queda)
 
     def test_una_pregunta_tras_la_frase_no_es_un_parrafo(self):
         archivo = self.subir_dos_errores()

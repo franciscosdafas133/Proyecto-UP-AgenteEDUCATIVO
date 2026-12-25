@@ -914,7 +914,7 @@ def fluir(data: dict):
     guardado = data.get("prueba") or {}
     archivo, aparte = bool((guardado.get("revision") or {}).get("texto")), bool(guardado.get("revision_aparte"))
     # Las frases que EDÜKA enseña para cambiar de texto las atiende el código, también con el archivo terminado.
-    if (_texto_pendiente(data) or revision.SIGUE_CON_ARCHIVO.match(usuarios[-1])
+    if (_texto_pendiente(data) or revision.al_inicio(revision.SIGUE_CON_ARCHIVO, usuarios[-1])
             or (archivo or aparte) and revision.tras_la_frase(usuarios)):
         yield from _delegar(data, estado)
         return

@@ -444,16 +444,23 @@ def _es_texto(mensaje: str) -> bool:
 
 
 # Las dos frases que EDÜKA le enseña a escribir. Valen siempre, diga lo que diga ENTENDER.
-CORRIGE_MI_PARRAFO = re.compile(r"\W*corrige mi p[aá]rrafo(\W*)", re.I)
-SIGUE_CON_ARCHIVO = re.compile(r"\W*(?:sigue con|vuelve a) mi archivo\b", re.I)
+CORRIGE_MI_PARRAFO = re.compile(r"corrige mi p[aá]rrafo(\W*)", re.I)
+SIGUE_CON_ARCHIVO = re.compile(r"(?:sigue con|vuelve a) mi archivo\b", re.I)
+
+
+def al_inicio(frase: re.Pattern, mensaje: str) -> re.Match | None:
+    """La frase al inicio, sin contar los signos de delante. Un «\\W*» en el patrón sería lento con un texto hostil."""
+    letra = re.search(r"\w", mensaje)
+    return letra and frase.match(mensaje, letra.start())
 
 
 def tras_la_frase(usuarios: list[str]) -> str | None:
     """El párrafo que sigue a “Corrige mi párrafo:”, en el mismo mensaje o en el siguiente."""
     texto = usuarios[-1]
-    if (frase := CORRIGE_MI_PARRAFO.match(texto)) and re.search(r"[:\n]", frase[1]):
+    if (frase := al_inicio(CORRIGE_MI_PARRAFO, texto)) and re.search(r"[:\n]", frase[1]):
         texto = texto[frase.end():]
-    elif not (len(usuarios) > 1 and (frase := CORRIGE_MI_PARRAFO.fullmatch(usuarios[-2])) and ":" in frase[1]):
+    elif not (len(usuarios) > 1 and (frase := al_inicio(CORRIGE_MI_PARRAFO, usuarios[-2]))
+              and frase.end() == len(usuarios[-2]) and ":" in frase[1]):
         return None
     # Basta una oración corta si la cierra un punto; «las tildes y las comas» es un pedido, y «solo las tildes, por favor.» también.
     corta = (re.search(r"\.[»”\"']?$", texto.strip()) and _pedido(texto) is None
@@ -469,13 +476,13 @@ def _anuncia_texto(mensaje: str) -> bool:
 def mismo_parrafo(uno: str, otro: str) -> bool:
     """El mismo párrafo, lo haya mandado con la frase delante o en dos mensajes."""
     def sin_frase(texto):
-        frase = CORRIGE_MI_PARRAFO.match(texto)
+        frase = al_inicio(CORRIGE_MI_PARRAFO, texto)
         return " ".join(texto[frase.end() if frase else 0:].strip("«»“”\"' \n").split())
     return sin_frase(uno) == sin_frase(otro)
 
 
 def _pide_revision(mensaje: str) -> bool:
-    if CORRIGE_MI_PARRAFO.match(mensaje):
+    if al_inicio(CORRIGE_MI_PARRAFO, mensaje):
         return True
     conocida = comprension.quiere(mensaje)
     if conocida is not None:
@@ -530,18 +537,27 @@ def es_del_archivo(texto: str, archivo: str) -> bool:
 
 def trae_otro_parrafo(mensaje: str, archivo: str) -> bool:
     """Quitados los pedidos, las preguntas y lo que es del archivo, ¿queda un párrafo? Ante la duda, no."""
-    quedan = " ".join(o for o in CORTE.split(mensaje) if re.search(r"\.[»”\"']?$", o.strip())
+    quedan = " ".join(o for o in cortar(mensaje) if re.search(r"\.[»”\"']?$", o.strip())
                       and not PIDE_REVISION.search(o) and not re.search(r"p[aá]rrafo", o, re.I) and not es_del_archivo(o, archivo))
     # shortcut: dos oraciones de menos de 55 letras se confunden con «Es para mañana. Gracias.»; que lo juzgue ENTENDER si hace falta.
     return len(quedan) >= 55 and es_parrafo(quedan) and not _DEL_ARCHIVO.search(mensaje[:160])
+
+
+def _sin_preguntas(mensaje: str) -> str:
+    """Sin la pregunta con «¿» del inicio ni la que cierra el mensaje."""
+    if mensaje.startswith("¿"):
+        mensaje = mensaje[mensaje.find("?") + 1:]
+    cuerpo = mensaje.rstrip()
+    if not cuerpo.endswith("?"):
+        return mensaje
+    return mensaje[:max(cuerpo.rfind(signo, 0, -1) for signo in ".?!\n") + 1]
 
 
 def _es_otro_texto(mensaje: str, nombra_tema: bool = False, archivo: str = "") -> bool:
     """¿Es claramente otro texto? Si hay un pedido, se juzga lo que viene después. Ante la duda, el archivo se queda."""
     pedido = _pedido(mensaje)
     if pedido is None:
-        sin_pregunta = re.sub(r"^¿[^?]*\?|[^.?!\n]*\?\s*$", "", mensaje)
-        return not nombra_tema and len(sin_pregunta) >= MIN_TEXTO
+        return not nombra_tema and len(_sin_preguntas(mensaje)) >= MIN_TEXTO
     corte = re.search(r"[:\n]|[.?!]\s", mensaje[pedido.end():])
     if not corte:
         return False
@@ -567,7 +583,7 @@ def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool, archivo: s
     juzgado: si ese mensaje anterior ya se atendió como revisión y el archivo se quedó, era un pedido.
     """
     # Node guarda así el mensaje que trajo un archivo; si ya salió del historial, todo lo que queda es posterior.
-    desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ") or SIGUE_CON_ARCHIVO.match(t)),
+    desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ") or al_inicio(SIGUE_CON_ARCHIVO, t)),
                 default=-1)
     escritos = usuarios[desde + 1:]
     if texto_en_revision(usuarios) not in escritos:
@@ -735,12 +751,22 @@ def error_actual(estado: dict, usuarios: list[str]) -> dict | None:
     return sorted(pendientes, key=lambda e: orden.get(e["tipo"], 9))[0]
 
 
-# Un salto de línea también corta, salvo que la línea siga en minúscula (los PDF parten las oraciones).
-CORTE = re.compile(r"(?<=[.!?])\s+|\n\s*(?![\sa-záéíóúüñ])")
+def cortar(texto: str) -> list[str]:
+    """Las oraciones. Un salto de línea también corta, salvo que la línea siga en minúscula (los PDF parten las oraciones)."""
+    partes, desde = [], 0
+    for blanco in re.finditer(r"\s+", texto):
+        inicio, fin = blanco.span()
+        if not texto.endswith((".", "!", "?"), 0, inicio):
+            inicio = texto.find("\n", inicio, fin)
+            if inicio < 0 or re.match(r"[a-záéíóúüñ]", texto[fin:fin + 1]):
+                continue
+        partes.append(texto[desde:inicio])
+        desde = fin
+    return [*partes, texto[desde:]]
 
 
 def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
-    oraciones = [o.strip() for o in CORTE.split(texto) if o.strip()]
+    oraciones = [o.strip() for o in cortar(texto) if o.strip()]
     for n, oracion in enumerate(oraciones, start=1):
         if fragmento in oracion:
             return n, oracion
