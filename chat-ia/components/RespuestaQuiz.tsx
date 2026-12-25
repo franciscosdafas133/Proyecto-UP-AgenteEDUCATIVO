@@ -84,13 +84,13 @@ function SopaLetras({ item, valor, elegir, ocupado }: {
 
 const LARGO_PARRAFO = 280;
 
-export function esCampoParrafo(item: ItemQuiz, campo: ItemQuiz["campos"][number]): boolean {
+function esCampoParrafo(item: ItemQuiz, campo: ItemQuiz["campos"][number]): boolean {
   if (campo.opciones.length > 0) return false;
   if (item.formato === "redaccion") return true;
   if (item.formato === "conjunciones" || placeholderCampo(campo.etiqueta)) return false;
   const libres = item.campos.filter((c) => !c.opciones.length);
   const largo = item.texto.trim().length;
-  return largo >= LARGO_PARRAFO && largo / libres.length >= LARGO_PARRAFO;
+  return largo / libres.length >= LARGO_PARRAFO;
 }
 
 export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {

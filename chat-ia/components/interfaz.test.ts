@@ -508,6 +508,161 @@ describe("Inicio de la semana", () => {
     expect(contenedor.textContent).not.toContain("No debe reemplazar el borrador");
   });
 
+  it("un historial tardío no borra un mensaje enviado en esa misma charla, pero sí actualiza las demás", async () => {
+    vi.useFakeTimers();
+    const ahora = Date.now();
+    const S1 = "11111111-1111-4111-8111-111111111111";
+    const S2 = "22222222-2222-4222-8222-222222222222";
+    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+      id: "c1", title: "Charla activa", updatedAt: ahora, sesionId: S1,
+      messages: [
+        { id: "u1", role: "user", content: "Pregunta 1", createdAt: ahora - 2000 },
+        { id: "a1", role: "assistant", content: "Respuesta 1", createdAt: ahora - 1000 },
+      ],
+    }));
+    localStorage.setItem("chat-ia:conversations:prueba:c2", JSON.stringify({
+      id: "c2", title: "Otra charla", updatedAt: ahora - 5000, sesionId: S2,
+      messages: [
+        { id: "u2", role: "user", content: "Otra duda", createdAt: ahora - 6000 },
+        { id: "a2", role: "assistant", content: "Otra respuesta", createdAt: ahora - 5000 },
+      ],
+    }));
+
+    let resolverHistorial!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      if (String(url) === "/api/chat") {
+        const enc = new TextEncoder();
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(enc.encode('{"tipo":"trozo","texto":"Respuesta recién llegada"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n'));
+            controller.close();
+          },
+        });
+        return Promise.resolve(new Response(body, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } }));
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+
+    await abrir("2027-01-11");
+    await act(async () => { vi.advanceTimersByTime(6000); });
+    await escribir("Mi pregunta nueva");
+    await clic("Enviar");
+    expect(contenedor.textContent).toContain("Mi pregunta nueva");
+    expect(contenedor.textContent).toContain("Respuesta recién llegada");
+
+    // Llega el historial con 6 mensajes en S1 (más que los 4 locales) y 4 en S2.
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [
+        {
+          id: S1, title: "Charla activa", updatedAt: ahora - 500, sesionId: S1,
+          messages: [
+            { id: "su1", role: "user", content: "Pregunta 1", createdAt: ahora - 6000 },
+            { id: "sa1", role: "assistant", content: "Respuesta 1", createdAt: ahora - 5000 },
+            { id: "su2", role: "user", content: "Pregunta vieja 2", createdAt: ahora - 4000 },
+            { id: "sa2", role: "assistant", content: "Respuesta vieja 2", createdAt: ahora - 3000 },
+            { id: "su3", role: "user", content: "Pregunta vieja 3", createdAt: ahora - 2000 },
+            { id: "sa3", role: "assistant", content: "Respuesta vieja 3", createdAt: ahora - 1000 },
+          ],
+        },
+        {
+          id: S2, title: "Otra charla", updatedAt: ahora - 500, sesionId: S2,
+          messages: [
+            { id: "tu1", role: "user", content: "Otra duda", createdAt: ahora - 6000 },
+            { id: "ta1", role: "assistant", content: "Otra respuesta", createdAt: ahora - 5000 },
+            { id: "tu2", role: "user", content: "Seguimiento remoto", createdAt: ahora - 2000 },
+            { id: "ta2", role: "assistant", content: "Actualización remota de otra charla", createdAt: ahora - 1000 },
+          ],
+        },
+      ],
+    })));
+
+    expect(contenedor.textContent).toContain("Mi pregunta nueva");
+    expect(contenedor.textContent).toContain("Respuesta recién llegada");
+    expect(contenedor.textContent).not.toContain("Pregunta vieja 3");
+    const guardadaC1 = localStorage.getItem("chat-ia:conversations:prueba:c1") ?? "";
+    expect(guardadaC1).toContain("Mi pregunta nueva");
+    expect(guardadaC1).toContain("Respuesta recién llegada");
+
+    const guardadaC2 = localStorage.getItem("chat-ia:conversations:prueba:c2") ?? "";
+    expect(guardadaC2).toContain("Actualización remota de otra charla");
+    await clic("Otra charla");
+    expect(contenedor.textContent).toContain("Actualización remota de otra charla");
+  });
+
+  it("un historial tardío no pisa una respuesta regenerada y sí actualiza las demás charlas", async () => {
+    vi.useFakeTimers();
+    const ahora = Date.now();
+    const S1 = "11111111-1111-4111-8111-111111111111";
+    const S2 = "22222222-2222-4222-8222-222222222222";
+    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+      id: "c1", title: "Diptongo", updatedAt: ahora, sesionId: S1,
+      messages: [
+        { id: "u1", role: "user", content: "¿Qué es un diptongo?", createdAt: ahora - 2000 },
+        { id: "a1", role: "assistant", content: "Respuesta vieja del servidor", createdAt: ahora - 1000 },
+      ],
+    }));
+
+    let resolverHistorial!: (res: Response) => void;
+    let emitir!: (trozo: string) => void;
+    let cerrarStream!: () => void;
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return new Promise<Response>((resolver) => { resolverHistorial = resolver; });
+      }
+      if (String(url) === "/api/chat") {
+        const enc = new TextEncoder();
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            emitir = (trozo) => controller.enqueue(enc.encode(trozo));
+            cerrarStream = () => controller.close();
+          },
+        });
+        return Promise.resolve(new Response(body, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } }));
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+
+    await abrir("2027-01-11");
+    await act(async () => { vi.advanceTimersByTime(6000); });
+    await clic("Regenerar respuesta");
+
+    // Mientras la regeneración está en curso, llega el historial con la respuesta vieja en S1 y otra charla S2.
+    await act(async () => resolverHistorial(Response.json({
+      conversaciones: [
+        {
+          id: S1, title: "Diptongo", updatedAt: ahora, sesionId: S1,
+          messages: [
+            { id: "su1", role: "user", content: "¿Qué es un diptongo?", createdAt: ahora - 2000 },
+            { id: "sa1", role: "assistant", content: "Respuesta vieja del servidor", createdAt: ahora - 1000 },
+          ],
+        },
+        {
+          id: S2, title: "Charla de otro equipo", updatedAt: ahora - 500, sesionId: S2,
+          messages: [
+            { id: "tu1", role: "user", content: "Duda en otro equipo", createdAt: ahora - 1500 },
+            { id: "ta1", role: "assistant", content: "Respuesta en otro equipo", createdAt: ahora - 500 },
+          ],
+        },
+      ],
+    })));
+
+    await act(async () => {
+      emitir('{"tipo":"trozo","texto":"Respuesta regenerada nueva"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n');
+      cerrarStream();
+    });
+
+    expect(contenedor.textContent).toContain("Respuesta regenerada nueva");
+    expect(contenedor.textContent).not.toContain("Respuesta vieja del servidor");
+    const guardadaC1 = localStorage.getItem("chat-ia:conversations:prueba:c1") ?? "";
+    expect(guardadaC1).toContain("Respuesta regenerada nueva");
+    expect(guardadaC1).not.toContain("Respuesta vieja del servidor");
+    expect(contenedor.textContent).toContain("Charla de otro equipo");
+    expect(localStorage.getItem(`chat-ia:conversations:prueba:${S2}`)).toContain("Respuesta en otro equipo");
+  });
+
   it.each([
     "quiz",
     "práctica",
@@ -740,6 +895,109 @@ describe("Inicio de la semana", () => {
     await volverAPestana();
     expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
     expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("recargar pasada la medianoche conserva la charla activa hasta cumplir 4 horas sin actividad", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const antesMedianoche = Date.parse("2027-01-23T04:58:00Z"); // 23:58 del 22/1 en Lima
+    const sesion = "11111111-1111-4111-8111-111111111111";
+    localStorage.setItem("chat-ia:conversations:prueba:noche", JSON.stringify({
+      id: "noche", title: "Duda nocturna", updatedAt: antesMedianoche, sesionId: sesion,
+      messages: [{ id: "m1", role: "user", content: "Sigo estudiando tarde", createdAt: antesMedianoche }],
+    }));
+
+    // Recarga a las 00:02 del 23/1 (4 min después): sigue en la charla activa.
+    vi.setSystemTime(new Date("2027-01-23T05:02:00Z"));
+    await abrir("2027-01-23");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Sigo estudiando tarde");
+
+    // También al recargar en otro navegador desde /api/historial dentro de las 4 horas.
+    await act(async () => raiz.unmount());
+    localStorage.clear();
+    raiz = createRoot(contenedor);
+    vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url) === "/api/historial") {
+        return Response.json({
+          conversaciones: [{
+            id: sesion, title: "Duda nocturna", updatedAt: antesMedianoche, sesionId: sesion,
+            messages: [{ id: "m1", role: "user", content: "Sigo estudiando tarde", createdAt: antesMedianoche }],
+          }],
+        });
+      }
+      return Response.json({ intentos: [] });
+    }));
+    await abrir("2027-01-23");
+    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.textContent).toContain("Sigo estudiando tarde");
+
+    // A las 04:00 del 23/1 (4 horas y 2 minutos después): ahora sí abre el inicio.
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    vi.setSystemTime(new Date("2027-01-23T09:00:00Z"));
+    await abrir("2027-01-23");
+    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+  });
+
+  it("entrar por /?pedir=…, abrir el quiz sin enviar y volver otro día no refresca con el borrador puesto", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-17T15:00:00Z"));
+    refresh.mockClear();
+    window.history.replaceState(null, "", "/?pedir=Practica%20tildes");
+    try {
+      await abrir("2027-01-17");
+      expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Practica tildes");
+      await clic("Quiz");
+      vi.setSystemTime(new Date("2027-01-18T15:00:00Z"));
+      await clic("Volver al chat");
+      expect(refresh).not.toHaveBeenCalled();
+      expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Practica tildes");
+
+      // Si luego vacía el borrador y vuelve a la pestaña, sí refresca.
+      await escribir("");
+      await volverAPestana();
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
+  it("«Nueva conversación» tras la medianoche con una respuesta en curso refresca el inicio al detenerse", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-17T15:00:00Z"));
+    refresh.mockReset();
+    refresh.mockImplementation(() => {
+      raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe(hoy()) }));
+    });
+    vi.stubGlobal("fetch", vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url) === "/api/historial") return Promise.resolve(Response.json({ conversaciones: [] }));
+      if (String(url) === "/api/chat") {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            init?.signal?.addEventListener("abort", () => {
+              controller.error(Object.assign(new Error("Aborted"), { name: "AbortError" }));
+            });
+          },
+        });
+        return Promise.resolve(new Response(body, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } }));
+      }
+      return Promise.resolve(Response.json({ intentos: [] }));
+    }));
+
+    try {
+      await abrir("2027-01-17");
+      await escribir("Pregunta antes de medianoche");
+      await clic("Enviar");
+      expect(boton("Detener")).toBeDefined();
+
+      vi.setSystemTime(new Date("2027-01-18T15:00:00Z"));
+      await clic("Nueva conversación");
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+    } finally {
+      refresh.mockReset();
+    }
   });
 
   it.each(["práctica", "quiz", "nueva conversación"] as const)(

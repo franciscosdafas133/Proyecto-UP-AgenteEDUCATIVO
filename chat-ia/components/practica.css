@@ -59,8 +59,29 @@
 .practica-tarjeta textarea:focus { border-color: var(--pluma-accent); outline: none; }
 
 .practica-mensajes { display: grid; gap: 0.5rem; scroll-margin-block: 1rem; }
-/* Con tope en líneas enteras (4 líneas): una respuesta larga no corta a media línea ni tapa el comentario. */
-.practica-evaluada { max-height: 6em; max-height: 4lh; overflow-y: auto; color: var(--pluma-muted); font-size: 0.92rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+/* Con tope en líneas enteras (4 líneas): una respuesta larga no corta a media línea ni tapa el comentario.
+   Si pasa de 4 líneas, la sombra inferior (solo al haber texto debajo) y la barra dejan ver que sigue. */
+.practica-evaluada {
+  max-height: 6em;
+  max-height: 4lh;
+  overflow-y: auto;
+  background:
+    linear-gradient(var(--pluma-surface), var(--pluma-surface)) bottom / 100% 0.75em no-repeat local,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--pluma-ink) 18%, transparent), transparent) bottom / 100% 0.65em no-repeat scroll;
+  color: var(--pluma-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.practica-evaluada::-webkit-scrollbar { width: 5px; }
+.practica-evaluada::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pluma-muted) 45%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .practica-evaluada { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--pluma-muted) 45%, transparent) transparent; }
+}
 .practica-msg { padding: 0.6rem 0.85rem; border-radius: 12px; background: var(--pluma-soft); font-size: 0.95rem; line-height: 1.5; }
 .practica-msg.ok { border-left: 4px solid #16a34a; }
 .practica-msg.sigue { border-left: 4px solid var(--pluma-accent); }

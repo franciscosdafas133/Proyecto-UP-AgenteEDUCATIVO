@@ -188,13 +188,19 @@ describe("Campos de párrafo en el quiz", () => {
     expect(contenedor.querySelector(".quiz-campo input")).not.toBeNull();
     expect(contenedor.querySelector(".quiz-campo textarea")).toBeNull();
 
-    // Varios pares cortos en normativa sobre un texto de varias oraciones siguen siendo <input>.
+    // Varios pares cortos en normativa sobre un texto largo (>= 280 letras) siguen siendo <input>.
+    const textoNormativa = [
+      "1. Las corredoras llegaron medias cansadas a la meta después de cruzar el puente antiguo del parque municipal.",
+      "2. El taller de redacción empezó recien cuando todos los participantes ocuparon sus asientos cerca del escenario principal.",
+      "3. Habían bastantes asistentes esperando las indicaciones iniciales sobre el uso correcto de los signos de puntuación.",
+    ].join(" ");
+    expect(textoNormativa.length).toBeGreaterThanOrEqual(280);
     await pintar({
       id: "norm-pares",
       tema: "adverbio",
       formato: "normativa",
       enunciado: "Ubique cada error y su corrección.",
-      texto: "1. Las corredoras llegaron medias cansadas a la meta tras cruzar el puente largo. 2. El taller empezó recien cuando todos ocuparon sus asientos. 3. Habían bastantes asistentes esperando las indicaciones iniciales.",
+      texto: textoNormativa,
       campos: [
         { id: "0", etiqueta: "Error 1", opciones: [] },
         { id: "1", etiqueta: "Corrección 1", opciones: [] },
@@ -224,7 +230,9 @@ describe("Aviso del simulacro", () => {
   it("no afirma que las preguntas sean cerradas cuando el simulacro trae ejercicios de escribir", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ intentos: [], proxima: "practica-1" })));
     await act(async () => raiz.render(h(QuizPractico, { pedido: "PC1", onSalir: vi.fn() })));
-    expect(contenedor.textContent).toContain("no incluye redacción ni análisis sintáctico");
+    expect(contenedor.textContent).toContain(
+      "Por ahora no incluye redacción ni análisis sintáctico: en este simulacro, esos puntos se reparten entre las demás preguntas.",
+    );
     expect(contenedor.textContent).not.toMatch(/preguntas cerradas/i);
   });
 });

@@ -284,6 +284,22 @@ it("con el ejercicio resuelto oculta la escalera de pistas y cambia el texto del
   fetchCierre.mockResolvedValueOnce(responde(vista({ fase: "fin", caso: 3, total: 3, acciones: [] })));
   await clic("Terminar práctica");
   expect(JSON.parse(fetchCierre.mock.calls.at(-1)![1].body)).toMatchObject({ accion: "siguiente", practicaId: "p1" });
+
+  // Resuelto tras ver la respuesta del material: oculta la escalera pero conserva la respuesta del material.
+  await act(async () => raiz.unmount());
+  raiz = createRoot(contenedor);
+  await abrir(
+    vista({
+      caso: 2, total: 3, nivel: 4,
+      ayuda: { nivel: 4, tipo: "respuesta", texto: "Las novelas concuerdan con el verbo.", pagina: 40 },
+      acciones: ["siguiente"],
+      mensajes: [{ tipo: "ok", texto: "Buena analogía." }],
+    }),
+    false,
+  );
+  expect(contenedor.querySelector(".practica-escalera-bloque")).toBeNull();
+  expect(contenedor.textContent).toContain("Las novelas concuerdan con el verbo.");
+  expect(contenedor.textContent).toContain("La respuesta, p. 40");
 });
 
 it("cuida el foco del título, el corte por líneas de la respuesta evaluada y el contraste de las etiquetas", () => {
@@ -293,8 +309,9 @@ it("cuida el foco del título, el corte por líneas de la respuesta evaluada y e
   expect(css).toMatch(/\.practica-cab h2:focus\s*\{\s*outline:\s*none;\s*\}/);
   expect(css).toMatch(/\.practica-cab h2:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--pluma-accent\);/);
 
-  // La respuesta evaluada usa un múltiplo exacto de líneas (6em / 4lh con line-height: 1.5) en vez de 6rem.
+  // La respuesta evaluada usa un múltiplo exacto de líneas (6em / 4lh con line-height: 1.5) y avisa si continúa.
   expect(css).toMatch(/\.practica-evaluada\s*\{[^}]*max-height:\s*6em;\s*max-height:\s*4lh;[^}]*line-height:\s*1\.5;/);
+  expect(css).toMatch(/\.practica-evaluada\s*\{[^}]*no-repeat local,[\s\S]*?no-repeat scroll;/);
 
   // Contraste WCAG >= 4.5 en las etiquetas de estado con texto blanco.
   const luminancia = (hex: string) => {

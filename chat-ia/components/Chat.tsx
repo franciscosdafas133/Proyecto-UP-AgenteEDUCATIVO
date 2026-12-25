@@ -36,11 +36,15 @@ function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
 }
 
-function activaDeHoy(lista: Conversation[], fechaHoy = hoy()): string | null {
+function sigueActiva(conv: Conversation, fechaHoy = hoy(), ahora = Date.now()): boolean {
+  return hoy(new Date(conv.updatedAt)) >= fechaHoy || ahora - conv.updatedAt < INACTIVIDAD_DIA_MS;
+}
+
+function activaDeHoy(lista: Conversation[], fechaHoy = hoy(), ahora = Date.now()): string | null {
   const ultima = [...lista]
     .filter((c) => c.messages.length > 0 && Number.isFinite(c.updatedAt))
     .sort((a, b) => b.updatedAt - a.updatedAt)[0];
-  return ultima && hoy(new Date(ultima.updatedAt)) >= fechaHoy ? ultima.id : null;
+  return ultima && sigueActiva(ultima, fechaHoy, ahora) ? ultima.id : null;
 }
 
 // «Practiquemos el sujeto paso a paso» abre la práctica guiada; «Explícame paso a paso…» va al tutor.
@@ -87,6 +91,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const [historialListo, setHistorialListo] = useState(false);
   // Si el alumno ya escribió, preguntó o eligió vista antes de que llegue /api/historial, no se cambia su conversación.
   const usuarioInteractuoRef = useRef(false);
+  const sesionesEnviadasRef = useRef<Set<string>>(new Set());
   const marcarActividad = useCallback(() => { usuarioInteractuoRef.current = true; }, []);
   const borradorPendienteRef = useRef(false);
   const marcarPendiente = useCallback((hay: boolean) => { borradorPendienteRef.current = hay; }, []);
@@ -125,8 +130,9 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   fechaInicioRef.current = inicio?.fecha ?? diaInicialRef.current;
   const vistaRef = useRef(vista);
   vistaRef.current = vista;
+  const ocupado = streamingId !== null || preparandoAdjunto;
   const ocupadoRef = useRef(false);
-  ocupadoRef.current = streamingId !== null || preparandoAdjunto;
+  ocupadoRef.current = ocupado;
   const activeRef = useRef<Conversation | null>(null);
   activeRef.current = active;
 
@@ -139,13 +145,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     if (vistaRef.current || borradorPendienteRef.current || ocupadoRef.current) return;
     const activa = activeRef.current;
     let enInicio = !activa || activa.messages.length === 0;
-    if (
-      !enInicio
-      && activa
-      && Number.isFinite(activa.updatedAt)
-      && hoy(new Date(activa.updatedAt)) < actual
-      && Date.now() - activa.updatedAt >= INACTIVIDAD_DIA_MS
-    ) {
+    if (!enInicio && activa && Number.isFinite(activa.updatedAt) && !sigueActiva(activa, actual)) {
       for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
       timersValoracionRef.current.clear();
       setEstadosValoracion((prev) => {
@@ -172,15 +172,19 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
   const enInicio = !vista && messages.length === 0;
   const estabaEnInicioRef = useRef(enInicio);
+  const estabaOcupadoRef = useRef(ocupado);
   useEffect(() => {
     const volvio = enInicio && !estabaEnInicioRef.current;
+    const seLibero = enInicio && estabaOcupadoRef.current && !ocupado;
     estabaEnInicioRef.current = enInicio;
-    if (volvio) comprobarDia();
-  }, [enInicio, comprobarDia]);
+    estabaOcupadoRef.current = ocupado;
+    if (volvio || seLibero) comprobarDia();
+  }, [enInicio, ocupado, comprobarDia]);
 
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
     usuarioInteractuoRef.current = false;
+    sesionesEnviadasRef.current.clear();
     setHistorialListo(false);
     let lista: Conversation[] = [];
     try {
@@ -214,8 +218,9 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
         const res = await fetch("/api/historial", { cache: "no-store", signal: control.signal });
         const cuerpo: { conversaciones?: unknown } | null = res.ok ? await res.json() : null;
         if (!vigente || control.signal.aborted || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
-        const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones));
-        // Una conversación que está respondiendo nunca tiene menos mensajes que el servidor: no se reemplaza.
+        const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones))
+          .filter((c) => !c.sesionId || !sesionesEnviadasRef.current.has(c.sesionId));
+        // Lo enviado o regenerado en esta pestaña no se reemplaza con un historial que llega después.
         const { lista: unida, cambiadas } = fusionarHistorial(historialRef.current, remotas, valoradosLocalRef.current);
         if (!cambiadas.length) return;
         for (const fila of cambiadas) {
@@ -297,6 +302,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     if (pregunta && !pregunta.solicitudId) pregunta.solicitudId = crypto.randomUUID();
     const adjuntoAEnviar = adjunto ?? (pregunta?.solicitudId ? adjuntosRef.current.get(pregunta.solicitudId) : undefined);
     const sesion = idEstable(sesionId);
+    sesionesEnviadasRef.current.add(sesion);
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({
       ...c,
@@ -342,6 +348,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       }
       const nuevaSesion = res.headers.get("x-sesion-id");
       const turnoId = res.headers.get("x-turno-id");
+      if (nuevaSesion) sesionesEnviadasRef.current.add(nuevaSesion);
       if (nuevaSesion || turnoId) {
         updateConv(convId, (c) => ({
           ...c,
