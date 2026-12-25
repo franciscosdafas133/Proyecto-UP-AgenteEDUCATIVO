@@ -1155,6 +1155,17 @@ class ReconocerYCerrar(Base):
                 self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
                 self.pedir_del_archivo(corto)
                 self.assertEqual(self.prueba["revision"]["huella"], revision.huella(corto))
+        # Con el pedido en la misma línea o al final, tampoco queda ignorado.
+        for dice in ("Corrige mi párrafo, por favor. " + corto, corto + " ¿Me lo corriges?", corto + " Corrígelo, por favor",
+                     "¿Me corriges este párrafo? " + corto, "Hola, profe. Revisa mi texto. " + corto + " Gracias."):
+            for terminado in (False, True):
+                with self.subTest(dice=dice, terminado=terminado):
+                    self.adjuntar(self.ADJUNTO)
+                    if terminado:
+                        self.recorrer()
+                    antes = self.actual()
+                    self.assertEqual(self.pedir_del_archivo(dice)["texto"], frase + "\n\nFuente: ninguna.")
+                    self.assertEqual((self.prueba["revision"]["texto"], self.actual()), (self.ADJUNTO, antes))
         # Un pedido largo que nombra un tema se queda con el archivo, también cuando después dice «revísalo».
         pedido = ("Mi profesora me dijo que la idea principal no se entiende bien y que las oraciones están muy largas. Quiero que me ayudes "
                   "a ordenar las ideas para que se lea mejor y también a ver si el cierre tiene relación con lo que digo al inicio.")
@@ -1166,7 +1177,13 @@ class ReconocerYCerrar(Base):
         for dice, quiere in ((corto, "intento"), (corto, "pista"), ("Creo que falta algo. Es en la primera oración.", "revisar"),
                              ("El mercado de mi barrio abre muy temprano todos los días.", "revisar"), (corto[:-1], "revisar"),
                              ("Hoy leemos mas que antes. Las diferencias es grande.", "revisar"),
-                             ("La palabra es tecnología. Lleva tilde porque es un hiato.", "revisar")):
+                             ("La palabra es tecnología. Lleva tilde porque es un hiato.", "revisar"),
+                             ("Mejora el primer párrafo. Quiero que suene más formal.", "revisar"),
+                             ("Mejora el primer párrafo de mi trabajo. Quiero que suene más formal porque es para la universidad.", "revisar"),
+                             ("Revisa mi texto, por favor. Es para mañana. Gracias.", "revisar"),
+                             ("Revisa mi texto, por favor. Es para mañana en la universidad. Muchas gracias por la ayuda.", "revisar"),
+                             ("Corrige esto, por favor. " + self.ADJUNTO, "revisar"),
+                             ("Corrige mi párrafo, por favor. " + corto, "intento")):
             with self.subTest(dice=dice, quiere=quiere):
                 self.adjuntar(self.ADJUNTO)
                 self.assertNotIn("Sigo con el texto", self.decir(dice, ficha(quiere))["texto"])

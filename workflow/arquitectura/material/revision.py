@@ -427,6 +427,14 @@ def es_del_archivo(texto: str, archivo: str) -> bool:
     return " ".join(texto.strip("«»“”\"' .\n").split()) in " ".join(archivo.split())
 
 
+def trae_otro_parrafo(mensaje: str, archivo: str) -> bool:
+    """Quitados los pedidos, las preguntas y lo que es del archivo, ¿queda un párrafo? Ante la duda, no."""
+    quedan = " ".join(o for o in CORTE.split(mensaje) if re.search(r"\.[»”\"']?$", o.strip())
+                      and not PIDE_REVISION.search(o) and not re.search(r"p[aá]rrafo", o, re.I) and not es_del_archivo(o, archivo))
+    # shortcut: dos oraciones de menos de 80 letras se confunden con «Es para mañana. Gracias.»; que lo juzgue ENTENDER si hace falta.
+    return len(quedan) >= 2 * MIN_TEXTO_CORTO and es_parrafo(quedan) and not _DEL_ARCHIVO.search(mensaje[:160])
+
+
 def _es_otro_texto(mensaje: str, nombra_tema: bool = False, archivo: str = "") -> bool:
     """¿Es claramente otro texto? Si hay un pedido, se juzga lo que viene después. Ante la duda, el archivo se queda."""
     pedido = _pedido(mensaje)

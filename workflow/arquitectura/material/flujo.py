@@ -1150,7 +1150,7 @@ def fluir(data: dict):
         del data["prueba"]["revision"]
     previo, corregidos = aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
     if (archivo and not corregidos and ficha.get("quiere") == "revisar" and not ficha.get("revisar_temas")
-            and revision.es_parrafo(mensaje) and not revision.es_del_archivo(mensaje, previo["texto"])):
+            and revision.trae_otro_parrafo(mensaje, previo["texto"])):
         yield from _directo(SIGO_CON_ARCHIVO, "pedir_tema", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []),
                             rev={"estado": previo, "nota": ""})
         return
