@@ -37,7 +37,7 @@ export default function Composer({
   onActividad,
   onPendiente,
 }: Props) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(borrador?.texto ?? "");
   const [adjunto, setAdjunto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");

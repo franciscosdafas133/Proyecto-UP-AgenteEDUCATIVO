@@ -44,7 +44,7 @@ export function Resumen({ datos, practica, directorio, enlace, enlaceAlumno }: {
   practica: PanelPractica | null;
   directorio: Directorio;
   enlace: (vista: string, ancla?: string) => string;
-  enlaceAlumno: (codigo: string) => string;
+  enlaceAlumno: (id: string) => string;
 }) {
   const { resumen } = datos;
   const foco = focoDeClase(datos);
@@ -132,12 +132,13 @@ export function Resumen({ datos, practica, directorio, enlace, enlaceAlumno }: {
             <p className="mt-4 rounded-2xl bg-[#f5f8ff] px-4 py-6 text-center text-sm text-[#44608f]">Nadie necesita apoyo por ahora.</p>
           ) : (
             <ul className="mt-4 space-y-2.5">
-              {apoyo.slice(0, 4).map((fila) => {
+              {apoyo.slice(0, 4).map((fila, indice) => {
                 const identidad = presentar(directorio, fila.alumno);
                 return (
-                  <li key={fila.alumno} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f5f8ff] px-4 py-3">
+                  // La clave viaja en el HTML: nunca el correo.
+                  <li key={identidad.id || `apoyo-${indice}`} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f5f8ff] px-4 py-3">
                     <div className="min-w-0 text-sm">
-                      <Identidad nombre={identidad.nombre} codigo="" href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
+                      <Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} />
                       <p className="text-xs text-[#44608f]">{fila.detalle}</p>
                     </div>
                     <span className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${fila.motivo === "apoyo" ? "bg-[#fde3e0] text-[#a5281b]" : "bg-[#fff1d6] text-[#8a5a00]"}`}>
