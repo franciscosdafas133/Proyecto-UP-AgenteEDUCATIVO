@@ -20,6 +20,10 @@ interface Props {
   focoAdjuntar?: number;
   /** Texto que llega de un enlace (/?pedir=…): se deja escrito y el alumno decide si lo envía. */
   borrador?: { texto: string; id: number } | null;
+  /** Avisa en cuanto el alumno empieza a escribir o toca adjuntar. */
+  onActividad?: () => void;
+  /** True mientras haya texto, adjunto o un envío en preparación. */
+  onPendiente?: (hay: boolean) => void;
 }
 
 export default function Composer({
@@ -30,6 +34,8 @@ export default function Composer({
   preparando = false,
   focoAdjuntar = 0,
   borrador = null,
+  onActividad,
+  onPendiente,
 }: Props) {
   const [value, setValue] = useState("");
   const [adjunto, setAdjunto] = useState<File | null>(null);
@@ -46,6 +52,13 @@ export default function Composer({
   const dragDepthRef = useRef(0);
 
   const ocupado = preparando || enviando;
+  const tienePendiente = Boolean(value || adjunto || enviando);
+
+  useEffect(() => {
+    onPendiente?.(tienePendiente);
+  }, [tienePendiente, onPendiente]);
+
+  useEffect(() => () => onPendiente?.(false), [onPendiente]);
 
   // Autoajusta la altura del textarea
   useEffect(() => {
@@ -93,6 +106,7 @@ export default function Composer({
     }
     setAdjunto(candidato);
     setAviso("");
+    onActividad?.();
     ref.current?.focus();
   };
 
@@ -257,7 +271,10 @@ export default function Composer({
             ref={adjuntarBtnRef}
             type="button"
             disabled={ocupado || isStreaming}
-            onClick={() => archivoRef.current?.click()}
+            onClick={() => {
+              onActividad?.();
+              archivoRef.current?.click();
+            }}
             className={`pluma-adjuntar${resaltado ? " is-highlighted" : ""}`}
             title="Adjuntar imagen, PDF, Word (.docx) o archivo de texto"
             aria-label="Adjuntar archivo"
@@ -269,10 +286,16 @@ export default function Composer({
             rows={1}
             value={value}
             disabled={ocupado}
-            onChange={(e) => { setValue(e.target.value); setAviso(""); }}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setAviso("");
+              if (e.target.value) onActividad?.();
+            }}
             onPaste={onPaste}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              // En el teléfono no hay Mayús + Enter: Enter baja de línea y se envía con el botón.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing
+                && !window.matchMedia?.("(pointer: coarse)").matches) {
                 e.preventDefault();
                 void submit();
               }
@@ -282,8 +305,8 @@ export default function Composer({
             aria-invalid={aviso ? true : undefined}
             placeholder={
               adjunto
-                ? "¿Qué quieres revisar o preguntar sobre este archivo? (opcional)"
-                : "Escribe un mensaje o adjunta un archivo…"
+                ? "Tu pregunta (opcional)"
+                : "Escribe tu mensaje…"
             }
             className="scroll-thin pluma-composer-input"
           />

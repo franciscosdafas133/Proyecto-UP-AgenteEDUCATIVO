@@ -45,7 +45,7 @@
 
 .practica-tarjeta textarea {
   width: 100%;
-  min-height: 5.5rem;
+  min-height: 6rem;
   resize: vertical;
   padding: 0.75rem 0.9rem;
   border: 1.5px solid var(--pluma-line);
@@ -354,4 +354,11 @@
   .practica-paso::before { top: 0; bottom: 50%; }
   .practica-paso::after { top: 50%; bottom: 0; }
   .practica-cab { flex-direction: column; }
+}
+
+/* Crece con lo escrito en navegadores compatibles (Chromium, Safari 18.2+); en otros se desplaza dentro. */
+.practica-tarjeta > textarea { field-sizing: content; }
+
+@media (max-width: 640px), (pointer: coarse) {
+  .practica-btn, .practica-temas button { min-height: 44px; }
 }
