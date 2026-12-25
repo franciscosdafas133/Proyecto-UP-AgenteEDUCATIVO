@@ -16,23 +16,24 @@ export default async function CentroDeControl({ children }: { children: ReactNod
   return (
     // Actualizar compensa lo que se mueve; si el navegador también lo hiciera, se movería dos veces.
     <div className="min-h-dvh bg-[#f5f8ff] text-[#00286b] [overflow-anchor:none]" style={{ fontFamily: "var(--font-body)" }}>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d4e1f7] bg-white px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <AvatarEduka className="h-12 w-12" />
+      <header className="relative flex flex-wrap items-center justify-between gap-2 border-b border-[#d4e1f7] bg-white px-4 py-2 sm:gap-3 sm:px-6 sm:py-3">
+        <div className="flex items-center gap-2 max-sm:flex-1 sm:gap-3">
+          <AvatarEduka className="h-10 w-10 sm:h-12 sm:w-12" />
           <div>
             <NombreEduka tono="navy" className="h-4" />
-            <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Centro de control</h1>
+            <h1 className="font-bold uppercase leading-5 sm:text-xl sm:leading-7 sm:tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Centro de control</h1>
+            <Actualizar />
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* En el celular «Salir» baja a la fila del menú. */}
+        <div className="contents items-center gap-2 sm:flex">
           <form action={ocultarNombres}>
             <input type="hidden" name="ocultar" value={ocultos ? "" : "1"} />
             <button type="submit" className={boton}>{ocultos ? "Mostrar nombres" : "Ocultar nombres"}</button>
           </form>
-          <FormSalir><button type="submit" className={boton}>Salir</button></FormSalir>
+          <div className="self-start max-sm:order-1"><FormSalir><button type="submit" className={boton}>Salir</button></FormSalir></div>
         </div>
         <Menu />
-        <Actualizar />
       </header>
       {children}
     </div>

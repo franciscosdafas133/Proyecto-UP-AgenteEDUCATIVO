@@ -77,6 +77,8 @@ export const nombreFormato = (formato: string) => FORMATOS[formato] ?? formato;
 
 export const SIN_VERSION = "sin-version";
 export const nombreVersion = (version: string | null) => version && version !== SIN_VERSION ? version : "sin versión";
+/** Solo el commit: el flujo se ve en el filtro, que necesita distinguirlos. */
+export const versionCorta = (version: string | null) => version ? `Versión\u00a0${version.split(" ")[0]}` : "Sin versión";
 
 /** El nombre de cada número. Vacío si están ocultos. */
 export type Nombres = ReadonlyMap<number, string>;
@@ -85,7 +87,7 @@ export function nombreAlumno({ alumno, ensayo }: { alumno: number; ensayo?: bool
   return `${nombres?.get(alumno) ?? `Alumno ${String(alumno).padStart(2, "0")}`}${ensayo ? " (ensayo)" : ""}`;
 }
 
-export const PERIODOS: Record<string, string> = { "10m": "Últimos 10 minutos", hoy: "Hoy" };
+export const PERIODOS: Record<string, string> = { "10m": "Últimos 10 min", hoy: "Hoy" };
 
 /** Quiénes escribieron al tutor en los últimos 10 minutos o en el día de hoy en Lima. */
 export function escribieron(filas: FilaAlumno[], periodo: string, ahora = new Date()): FilaAlumno[] {
@@ -93,8 +95,8 @@ export function escribieron(filas: FilaAlumno[], periodo: string, ahora = new Da
     && (periodo === "10m" ? ahora.getTime() - Date.parse(escribio) <= 10 * 60_000 : hoy(new Date(escribio)) === hoy(ahora)));
 }
 
-/** El uso por semana del curso. Lo de antes y lo de después sale solo si hubo. */
-export function usoPorSemana(uso: Uso[]) {
+/** El uso por semana del curso. Lo de antes y lo de después sale solo si hubo; una semana, desde que empieza. */
+export function usoPorSemana(uso: Uso[], ahora = new Date()) {
   const sumar = (nombre: string, dias: Uso[]) => ({
     nombre,
     mensajes: dias.reduce((n, dia) => n + dia.mensajes, 0),
@@ -106,7 +108,7 @@ export function usoPorSemana(uso: Uso[]) {
   const despues = uso.filter(({ dia }) => dia > semanas[semanas.length - 1].hasta);
   return [
     ...(antes.length ? [sumar("Antes del curso", antes)] : []),
-    ...semanas.map(({ semana, desde, hasta }) => sumar(`Semana ${semana}`, uso.filter(({ dia }) => dia >= desde && dia <= hasta))),
+    ...semanas.filter(({ desde }) => desde <= hoy(ahora)).map(({ semana, desde, hasta }) => sumar(`Semana ${semana}`, uso.filter(({ dia }) => dia >= desde && dia <= hasta))),
     ...(despues.length ? [sumar("Después del curso", despues)] : []),
   ];
 }
@@ -152,7 +154,11 @@ export function sinRespaldo({ politica, texto }: TurnoEquipo): boolean {
   return politica === "no_tengo_soporte" || /no tengo soporte|ese tema no esta en el material del curso/.test(normalizar(texto ?? ""));
 }
 
-function cumple({ pregunta, consulta, respuestas }: Caso, { senal, error, tema, version, marcadas }: Filtro): boolean {
+const respuestaCumple = (respuesta: TurnoEquipo, { version, marcadas }: Filtro) =>
+  (!version || (respuesta.version ?? SIN_VERSION) === version) && (!marcadas || respuesta.causa !== null);
+
+function cumple({ pregunta, consulta, respuestas }: Caso, filtro: Filtro): boolean {
+  const { senal, error, tema, version, marcadas } = filtro;
   if (senal === "pulgar" && pregunta?.valoracion !== -1) return false;
   if (senal === "respaldo" && !respuestas.some(sinRespaldo)) return false;
   if (senal === "solucion" && !consulta?.sinIntentar) return false;
@@ -160,14 +166,23 @@ function cumple({ pregunta, consulta, respuestas }: Caso, { senal, error, tema, 
   if (error && pregunta?.tipo_error !== error) return false;
   if (tema && consulta?.tema.id !== tema) return false;
   // La versión y la marca tienen que ser de la misma respuesta.
-  return !(version || marcadas) || respuestas.some((respuesta) =>
-    (!version || (respuesta.version ?? SIN_VERSION) === version) && (!marcadas || respuesta.causa !== null));
+  return !(version || marcadas) || respuestas.some((respuesta) => respuestaCumple(respuesta, filtro));
 }
 
 /** Las conversaciones donde un mismo caso cumple todos los filtros. */
 export function filtrar(lista: Conversacion[], filtro: Filtro): Conversacion[] {
   if (!Object.values(filtro).some(Boolean)) return lista;
   return lista.filter(({ casos }) => casos.some((caso) => cumple(caso, filtro)));
+}
+
+/** El mensaje que hizo salir la conversación con ese filtro, el más reciente si hay varios. Sin filtro, el último. */
+export function turnoQueCumple({ casos }: Conversacion, filtro: Filtro): string | undefined {
+  const caso = casos.findLast((item) => cumple(item, filtro));
+  if (!caso) return undefined;
+  const { senal, error, tema, version, marcadas } = filtro;
+  const respuesta = senal === "respaldo" ? caso.respuestas.findLast(sinRespaldo)
+    : !(senal || error || tema) && (version || marcadas) ? caso.respuestas.findLast((item) => respuestaCumple(item, filtro)) : null;
+  return (respuesta ?? caso.pregunta ?? caso.respuestas.at(-1))?.turno_id;
 }
 
 /** Lo que se puede elegir en cada filtro: solo valores que aparecen en alguna conversación. */

@@ -177,6 +177,19 @@ describe("Marcar", () => {
     expect(sinGuardar()).toBe(false);
   });
 
+  it("abierto, la nota sale solo en el campo; al cerrar vuelve a la tarjeta", async () => {
+    await pintar(manual);
+    const alternar = (abierto: boolean) => act(async () => {
+      const formulario = contenedor.querySelector("details")!;
+      formulario.open = abierto;
+      formulario.dispatchEvent(new Event("toggle"));
+    });
+    await alternar(true);
+    expect([contenedor.querySelector("p"), nota()]).toEqual([null, "La primera"]);
+    await alternar(false);
+    expect(contenedor.querySelector("p")?.textContent).toBe("Nota: La primera");
+  });
+
   it("si otra persona cambia la marca y no toqué el formulario, se pone al día", async () => {
     await pintar(manual);
     await pintar(ajena);
@@ -284,7 +297,7 @@ describe("Actualizar", () => {
   ])("%s: lo dice, no reinicia el tiempo y lo vuelve a intentar", async (_, fallo) => {
     pedir.mockImplementation(fallo);
     await pasan(17);
-    expect(contenedor.textContent).toBe("Actualizado hace 17 s · No se pudo actualizar. Se intenta de nuevo.");
+    expect(contenedor.textContent).toBe("Actualizado hace 17 sNo se pudo actualizar. Se intenta de nuevo.");
     responde("uno");
     await pasan(15);
     expect(contenedor.textContent).not.toContain("No se pudo");
@@ -296,9 +309,12 @@ describe("Alumnos", () => {
   it("busca sin tildes ni mayúsculas, y lo escrito sigue al llegar filas nuevas", async () => {
     const fila = (nombre: string) => ({ clave: nombre, nombre, correo: null, href: "/x", actividad: "", conteos: null });
     const pintar = (...nombres: string[]) => act(async () => raiz.render(h(Alumnos, { filas: nombres.map(fila) })));
+    const cuenta = () => contenedor.querySelector("[role=status]")?.textContent;
     await pintar("Ána Inventada", "Beto Ficticio");
+    expect(cuenta()).toBe("2 alumnos");
     await escribir("ANA", "input");
     expect(contenedor.querySelectorAll("li")).toHaveLength(1);
+    expect(cuenta()).toBe("1 de 2 alumnos");
     await pintar("Ana Dos", "Ána Inventada", "Beto Ficticio");
     expect(contenedor.querySelector("input")?.value).toBe("ANA");
     expect(contenedor.querySelectorAll("li")).toHaveLength(2);

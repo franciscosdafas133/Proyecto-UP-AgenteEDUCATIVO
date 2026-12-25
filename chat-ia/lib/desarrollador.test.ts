@@ -3,7 +3,7 @@ import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   armarConversaciones, conteo, escribieron, filtrar, nombreAlumno, nombreFormato, nombrePaso, opcionesDeFiltro, POR_PAGINA, respuestasEncuesta, SIN_VERSION, totalesEncuesta,
-  usoPorSemana, type FilaAlumno, type TurnoEquipo,
+  turnoQueCumple, usoPorSemana, type FilaAlumno, type TurnoEquipo,
 } from "./desarrollador";
 
 type Respuesta = { data: unknown; error: { code: string } | null };
@@ -105,7 +105,7 @@ beforeEach(() => {
     equipo_practica: () => [ejercicio],
     equipo_quiz: () => [{ id: "coma-1", tema: "coma", formato: "eleccion", enunciado: "¿Dónde va la coma?", texto: null, intentos: 3, puntos: 4, maximo: 6, omitidos: 1 }],
     equipo_entregas: () => [{ momento: "entrada", alumno: 7 }],
-    centro_marcadas: () => [{ turno_id: id(2), sesion_id: id(900), alumno: 7, ensayo: false, texto: "Respuesta 2", creado: hora(2), version: "abc1234 v2", causa: "manual", nota: "Cita otra página", resuelta: false }],
+    centro_marcadas: () => [{ turno_id: id(2), sesion_id: id(900), alumno: 7, ensayo: false, texto: "**Respuesta** 2", creado: hora(2), version: "abc1234 v2", causa: "manual", nota: "Cita otra página", resuelta: false }],
   };
 });
 
@@ -113,7 +113,7 @@ async function dibujar(Pagina: () => unknown) {
   const { prelude } = await prerenderToNodeStream(h(Pagina as () => ReactNode), { onError: (error) => { throw error; } });
   let html = "";
   for await (const parte of prelude) html += parte;
-  return html.replace(/<!--.*?-->/g, "");
+  return html.replace(/<!--.*?-->/g, "").replaceAll("\u00a0", " ");
 }
 type Parametros = Record<string, string | string[]>;
 async function pintar(parametros: Parametros = { pestana: "conversaciones" }) {
@@ -184,7 +184,7 @@ describe("Inicio", () => {
 describe("Alumnos", () => {
   it("salen todos, también sin actividad y quien no ha entrado; los ensayos aparte", async () => {
     const html = await pintarAlumnos();
-    for (const parte of ["Ana Inventada", "1 conversación · 2 mensajes", "Beto Ficticio", "Sin actividad", "sinentrar@alum.up.edu.pe", "Todavía no entra", "3 de 3"]) expect(html).toContain(parte);
+    for (const parte of ["Ana Inventada", "1 conversación · 2 mensajes", "Beto Ficticio", "Sin actividad", "sinentrar@alum.up.edu.pe", "Todavía no entra", ">3 alumnos<"]) expect(html).toContain(parte);
     expect(html).not.toContain("Equipo Uno");
     expect(await pintarAlumnos({ ensayos: "1" })).toContain("Equipo Uno");
   });
@@ -196,8 +196,12 @@ describe("Alumnos", () => {
   });
 
   it("la página de cada uno reúne todo lo suyo", async () => {
-    const html = await pintarAlumno();
-    for (const parte of ["Ana Inventada", "ana@alum.up.edu.pe", "entregada el", "Antes del curso", "Semana 7", "¿Duda 1?", "Por revisar", "Acentuación",
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-12T15:00:00Z") });
+    const html = await pintarAlumno().finally(() => vi.useRealTimers());
+    expect(html).toMatch(/>Entregada<\/dt><dd[^>]*>20 dic\. 2026, 10:02/);
+    expect(html.match(/Prueba de entrada/g)).toHaveLength(1);
+    expect(html).not.toContain("Semana 3");
+    for (const parte of ["Ana Inventada", "ana@alum.up.edu.pe", "Antes del curso", "Semana 2", "¿Duda 1?", "Por revisar", "Acentuación",
       "«mi respuesta»", "para repasar", "Mi quiz", "aquí", "1 de 2 puntos", "en blanco", "¿Usas IA?", "Sin responder"]) expect(html).toContain(parte);
     expect(pedidas).toContainEqual(["centro_alumno", { p_alumno: 7 }]);
   });
@@ -255,7 +259,7 @@ describe("las pestañas", () => {
     expect(html).toContain("2 de 2 conversaciones");
     expect(html).not.toMatch(/@|user_id|codigo/);
     expect(html).not.toMatch(/<details[^>]* open/);
-    expect(html).not.toMatch(/puestos?</);
+    expect(html).not.toMatch(/filtros?</);
     expect(html).not.toMatch(/line-clamp-2[^"]*block|block[^"]*line-clamp-2/);
     expect(html).toMatch(/<select[^>]*class="[^"]*h-11[^"]*appearance-none/);
     expect(pedidas).toContainEqual(["equipo_turnos", { p_ensayos: false, p_desde: 0 }]);
@@ -263,8 +267,23 @@ describe("las pestañas", () => {
 
   it("«Filtrar» dice cuántos hay puestos", async () => {
     const html = await pintar({ pestana: "conversaciones", senal: "pulgar", marcadas: "1" });
-    expect(html).toMatch(/<summary[^>]*>Filtrar<span[^>]*>2 puestos/);
+    expect(html).toMatch(/<summary[^>]*>Filtrar<span[^>]*>2 filtros/);
     expect(html).toContain("Quitar filtros");
+    expect(await pintar({ pestana: "conversaciones", senal: "pulgar" })).toMatch(/>1 filtro</);
+  });
+
+  it("cada conversación filtrada abre en el mensaje que la hizo salir, y sin filtro en el último", async () => {
+    const abre = async (filtro: Parametros) =>
+      [...(await pintar({ pestana: "conversaciones", ...filtro })).matchAll(/sesion=[^"]*#t-([^"]*)"/g)].map(([, turnoId]) => turnoId);
+    expect(await abre({ senal: "respaldo" })).toEqual([id(4)]);
+    expect(await abre({ marcadas: "1" })).toEqual([id(2)]);
+    expect(await abre({ senal: "pulgar" })).toEqual([id(1)]);
+    expect(await abre({})).toEqual([id(3), id(1)]);
+  });
+
+  it("la lista dice cuál tiene una respuesta sin respaldo", async () => {
+    const filas = (await pintar()).split("<li ").slice(1);
+    expect(filas.map((fila) => fila.includes(">Sin respaldo<"))).toEqual([true, false]);
   });
 
   it("los ensayos se piden aparte", async () => {
@@ -274,7 +293,7 @@ describe("las pestañas", () => {
 
   it("abre una conversación con sus señales, versión, error por revisar y marca", async () => {
     const html = await pintar({ sesion: id(900) });
-    for (const parte of ["Ana Inventada", "/desarrollador/alumnos/7", "¿Duda 1?", "Respuesta 2", "Pulgar abajo", "falta una tilde", "Es un error", "abc1234 v2", "Por corregir: Búsqueda en el manual"]) {
+    for (const parte of ["Ana Inventada", "/desarrollador/alumnos/7", "¿Duda 1?", "Respuesta 2", "Pulgar abajo", "falta una tilde", "Es un error", "Versión abc1234 ·", "Por corregir: Búsqueda en el manual"]) {
       expect(html).toContain(parte);
     }
     expect(html).toMatch(/min-h-11[^>]*>Es un error/);
@@ -290,7 +309,7 @@ describe("las pestañas", () => {
 
   it("Encuesta muestra los totales, también los de cero, y lo que contestó cada uno", async () => {
     const html = await pintar({ pestana: "encuesta" });
-    for (const parte of ["6 personas respondieron", "4 · 67 %", "0 · 0 %", "Respuestas de cada alumno", "Ana Inventada"]) expect(html).toContain(parte);
+    for (const parte of ["Encuesta de la prueba de entrada", "6 personas respondieron", "4 · 67 %", "0 · 0 %", "Respuestas de cada alumno", "Ana Inventada"]) expect(html).toContain(parte);
     expect(html).toMatch(/¿Usas IA\?<\/dt><dd[^>]*>No</);
     expect(pedidas).toContainEqual(["centro_encuesta", { p_ensayos: false }]);
   });
@@ -314,6 +333,8 @@ describe("las pestañas", () => {
   it("Por corregir muestra lo marcado y lleva a la respuesta", async () => {
     const html = await pintar({ pestana: "corregir" });
     expect(html).toContain("<b>Nota:</b> Cita otra página");
+    expect(html).toContain("<strong>Respuesta</strong> 2");
+    expect(html).not.toContain("**");
     expect(pedidas).toContainEqual(["centro_marcadas", { p_ensayos: false, p_resueltas: false, p_desde: 0, p_limite: POR_PAGINA + 1 }]);
     expect(html).toContain(`sesion=${id(900)}#t-${id(2)}`);
     expect(html).toMatch(/min-h-11[^>]*>Ver la conversación/);
@@ -368,6 +389,17 @@ describe("filtros", () => {
     expect(temas.map(([clave]) => clave)).toContain("acentuacion");
   });
 
+  it("abre en el caso más reciente que cumple, no en el último mensaje", () => {
+    const [conversacion] = armarConversaciones([
+      turno(1, { valoracion: -1 }), respuesta(2, 1), turno(3, { valoracion: -1, tipo_error: "Coma" }), respuesta(4, 3, { causa: "otra", version: "abc" }),
+      respuesta(5, 3), turno(6), respuesta(7, 6),
+    ]);
+    const abre = (filtro: Parameters<typeof filtrar>[1]) => turnoQueCumple(conversacion, filtro);
+    expect([{ senal: "pulgar" }, { senal: "revisar" }, { error: "Coma" }, { marcadas: "1" }, { version: "abc" }, { senal: "pulgar", marcadas: "1" }, {}].map(abre))
+      .toEqual([id(3), id(3), id(3), id(4), id(4), id(3), id(6)]);
+    expect(abre({ senal: "respaldo" })).toBeUndefined();
+  });
+
   it("cada respuesta va con su pregunta aunque se regenere o se repita un tramo", () => {
     const filas = [...dos(), respuesta(5, 1), respuesta(5, 1)];
     const { casos } = armarConversaciones(filas).find((conversacion) => conversacion.alumno === 7)!;
@@ -384,10 +416,20 @@ describe("textos y totales", () => {
     expect(quienes("10m", "2027-01-05T05:40:01Z")).toEqual([]);
   });
 
+  it("la fecha dice «Hoy» en Lima y el año solo si es otro", async () => {
+    const { cuando } = await import("@/components/desarrollador/Vistas");
+    const ahora = new Date("2027-01-06T01:00:00Z"); // 5 de enero, 8 p. m. en Lima
+    expect(["2027-01-06T00:44:00Z", "2027-01-05T04:59:00Z", "2027-01-01T04:59:00Z"].map((valor) => cuando(valor, ahora).replace(/\s/g, " ")))
+      .toEqual(["Hoy, 7:44 p. m.", "4 ene., 11:59 p. m.", "31 dic. 2026, 11:59 p. m."]);
+  });
+
   it("suma el uso por semana del curso", () => {
     const dia = (fecha: string) => ({ dia: fecha, mensajes: 1, practicas: 2, quizzes: 3 });
-    expect(usoPorSemana([]).map(({ nombre }) => nombre)).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `Semana ${n}`));
-    const semanas = usoPorSemana([dia("2027-01-03"), dia("2027-01-04"), dia("2027-01-10"), dia("2027-02-18")]);
+    // La semana 2 empieza el lunes 11 en Lima, no cuando ya es lunes en UTC.
+    const nombres = (momento: string) => usoPorSemana([], new Date(momento)).map(({ nombre }) => nombre);
+    expect(["2026-12-24T12:00:00Z", "2027-01-11T04:59:00Z", "2027-01-11T05:00:00Z"].map(nombres)).toEqual([[], ["Semana 1"], ["Semana 1", "Semana 2"]]);
+    expect(nombres("2027-03-01T12:00:00Z")).toHaveLength(7);
+    const semanas = usoPorSemana([dia("2027-01-03"), dia("2027-01-04"), dia("2027-01-10"), dia("2027-02-18")], new Date("2027-02-19T12:00:00Z"));
     expect(semanas.filter(({ mensajes }) => mensajes).map(({ nombre, mensajes, quizzes }) => [nombre, mensajes, quizzes]))
       .toEqual([["Antes del curso", 1, 3], ["Semana 1", 2, 6], ["Después del curso", 1, 3]]);
   });

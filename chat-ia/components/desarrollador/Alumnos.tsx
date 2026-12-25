@@ -14,11 +14,11 @@ export function Alumnos({ filas }: { filas: AlumnoVisible[] }) {
   return (
     <>
       <label className="block text-sm text-[#44608f]">
-        Buscar
+        Buscar por nombre o correo
         <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} autoComplete="off"
           className="mt-1 block h-11 w-full rounded-xl border border-[#d4e1f7] bg-white px-3 text-base text-[#00286b] sm:max-w-sm sm:text-sm" />
       </label>
-      <p role="status" className="mt-4 text-sm text-[#44608f]">{visibles.length} de {filas.length}</p>
+      <p role="status" className="mt-4 text-sm text-[#44608f]">{buscado && `${visibles.length} de `}{filas.length} {filas.length === 1 ? "alumno" : "alumnos"}</p>
       <ul className="divide-y divide-[#eef3fc]">
         {visibles.map((fila) => {
           const contenido = (
@@ -31,9 +31,9 @@ export function Alumnos({ filas }: { filas: AlumnoVisible[] }) {
             </>
           );
           return (
-            <li key={fila.clave} className="py-2">
-              {fila.href ? <Link href={fila.href} className="block min-h-11 rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">{contenido}</Link>
-                : <span className="block px-2 py-2">{contenido}</span>}
+            <li key={fila.clave} className="py-2 first:pt-0 last:pb-0">
+              {fila.href ? <Link href={fila.href} className="-mx-2 block min-h-11 rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">{contenido}</Link>
+                : <span className="block py-2">{contenido}</span>}
             </li>
           );
         })}

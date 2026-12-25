@@ -74,9 +74,10 @@ export function Actualizar() {
   return (
     <p className="text-xs text-[#44608f]">
       Actualizado hace {hace(segundos)}
-      <span role="status">
-        {estado === "error" && <b className="text-[#9a3412]"> · No se pudo actualizar. Se intenta de nuevo.</b>}
-        {estado === "pausa" && " · En pausa: hay cambios sin guardar."}
+      {/* Va bajo la cabecera, sin ocupar sitio: si la hiciera crecer, movería lo que se está escribiendo. */}
+      <span role="status" className="absolute left-0 top-full px-4 leading-5 sm:px-6">
+        {estado === "error" && <b className="text-[#9a3412]">No se pudo actualizar. Se intenta de nuevo.</b>}
+        {estado === "pausa" && "En pausa: hay cambios sin guardar."}
       </span>
     </p>
   );

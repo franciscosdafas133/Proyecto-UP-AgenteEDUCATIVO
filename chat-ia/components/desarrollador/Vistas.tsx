@@ -4,9 +4,10 @@ import remarkGfm from "remark-gfm";
 import { Marcar } from "@/components/desarrollador/Marcar";
 import { Revisar } from "@/components/desarrollador/Revisar";
 import {
-  conteo, nombreAlumno, nombreFormato, nombrePaso, nombreVersion, respuestasEncuesta, sinRespaldo, totalesEncuesta, usoPorSemana,
+  conteo, nombreAlumno, nombreFormato, nombrePaso, respuestasEncuesta, sinRespaldo, totalesEncuesta, usoPorSemana, versionCorta,
   type Conversacion, type DetalleAlumno, type FilaEjercicio, type FilaEncuesta, type FilaPregunta, type Inicio, type Marcada, type Nombres, type TurnoEquipo,
 } from "@/lib/desarrollador";
+import { hoy } from "@/lib/calendario";
 import { NOMBRE_POLITICA } from "@/lib/panel";
 import type { Json } from "@/lib/supabase/database.types";
 import { temaPorId } from "@/lib/temas";
@@ -15,16 +16,27 @@ import { temaPorId } from "@/lib/temas";
 
 export const ERROR = "No se pudieron leer estos datos. No significa que no haya: falló la lectura. Recarga la página.";
 
-const fecha = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" });
-export const cuando = (valor: string) => fecha.format(new Date(valor));
-export const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+const EN_LIMA = { timeZone: "America/Lima", hour: "numeric", minute: "2-digit" } as const;
+const soloHora = new Intl.DateTimeFormat("es-PE", EN_LIMA);
+const sinAnio = new Intl.DateTimeFormat("es-PE", { ...EN_LIMA, day: "numeric", month: "short" });
+const conAnio = new Intl.DateTimeFormat("es-PE", { ...EN_LIMA, day: "numeric", month: "short", year: "numeric" });
+
+/** «Hoy, 7:44 p. m.»; otro día, la fecha, con el año solo si no es el actual. */
+export function cuando(valor: string, ahora = new Date()): string {
+  const fecha = new Date(valor);
+  const [dia, actual] = [hoy(fecha), hoy(ahora)];
+  if (dia === actual) return `Hoy, ${soloHora.format(fecha)}`;
+  return (dia.slice(0, 4) === actual.slice(0, 4) ? sinAnio : conAnio).format(fecha);
+}
+// Con espacio duro: el número no se separa de su palabra al cambiar de línea.
+export const cuantos = (n: number, uno: string, varios: string) => `${n}\u00a0${n === 1 ? uno : varios}`;
 const pct = (parte: number, total: number) => (total ? `${Math.round((parte / total) * 100)} %` : "—");
 const nombreTema = (id: string) => temaPorId(id)?.nombre ?? id;
 
 const enlaceTexto = "inline-flex min-h-11 items-center font-semibold text-[#0061ff] hover:underline";
 
 export function Pagina({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">{children}</main>;
+  return <main className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-8 sm:py-6">{children}</main>;
 }
 
 export function Pastillas({ nombre, opciones }: { nombre: string; opciones: { texto: string; href: string; activa: boolean }[] }) {
@@ -43,9 +55,14 @@ export function Pastillas({ nombre, opciones }: { nombre: string; opciones: { te
 /** Los ensayos y las cuentas de prueba se miran aparte: nunca se suman a los de los alumnos. */
 export function Quienes({ ensayos, alumnos, pruebas }: { ensayos: boolean; alumnos: string; pruebas: string }) {
   return (
-    <Pastillas nombre="Cuentas" opciones={[
-      { texto: "Alumnos", href: alumnos, activa: !ensayos }, { texto: "Ensayos y cuentas de prueba", href: pruebas, activa: ensayos },
-    ]} />
+    <nav aria-label="Cuentas" className="flex text-xs font-semibold">
+      {[{ texto: "Reales", href: alumnos, activa: !ensayos }, { texto: "Ensayos", href: pruebas, activa: ensayos }].map(({ texto, href, activa }) => (
+        // Se ve pequeña, pero se toca en 44 px.
+        <Link key={href} href={href} aria-current={activa ? "true" : undefined} className="group inline-flex min-h-11 items-center">
+          <span className={`border border-[#d4e1f7] px-3 py-1 group-first:rounded-l-lg group-last:-ml-px group-last:rounded-r-lg ${activa ? "bg-[#d4e1f7]" : "bg-white text-[#44608f] group-hover:text-[#0061ff]"}`}>{texto}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -54,7 +71,7 @@ export function Tarjeta({ titulo, ayuda, children }: { titulo: string; ayuda?: s
     <section className="rounded-3xl border border-[#d4e1f7] bg-white p-4 sm:p-6">
       <h2 className="text-lg font-bold">{titulo}</h2>
       {ayuda && <p className="mt-1.5 text-sm leading-6 text-[#44608f]">{ayuda}</p>}
-      <div className="mt-5">{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -68,7 +85,7 @@ export function Aviso({ texto, error = false }: { texto: string; error?: boolean
 }
 
 function Etiqueta({ children, alerta = false }: { children: React.ReactNode; alerta?: boolean }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${alerta ? "bg-[#fff1d6] text-[#8a5a00]" : "bg-[#eef3fc] text-[#00286b]"}`}>{children}</span>;
+  return <span className={`inline-block max-w-full break-words rounded-full px-2.5 py-0.5 text-xs font-semibold ${alerta ? "bg-[#fff1d6] text-[#8a5a00]" : "bg-[#eef3fc] text-[#00286b]"}`}>{children}</span>;
 }
 
 export function Cifras({ cifras }: { cifras: { texto: string; total: number | null; href: string }[] }) {
@@ -90,8 +107,8 @@ export function Ultimos({ filas, nombres }: { filas: Inicio["ultimos"]; nombres:
   return (
     <ul className="divide-y divide-[#eef3fc]">
       {filas.map((fila) => (
-        <li key={fila.turno_id} className="py-2">
-          <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className="block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
+        <li key={fila.turno_id} className="py-2 first:pt-0 last:pb-0">
+          <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className="-mx-2 block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
             <span className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="min-w-0 break-words font-semibold">{nombreAlumno(fila, nombres)}</span>
               <span className="text-xs text-[#44608f]">{cuando(fila.creado)}</span>
@@ -104,7 +121,7 @@ export function Ultimos({ filas, nombres }: { filas: Inicio["ultimos"]; nombres:
   );
 }
 
-export function ListaConversaciones({ lista, nombres, enlace }: { lista: Conversacion[]; nombres: Nombres; enlace: (sesion: string) => string }) {
+export function ListaConversaciones({ lista, nombres, enlace }: { lista: Conversacion[]; nombres: Nombres; enlace: (conversacion: Conversacion) => string }) {
   return (
     <ul className="divide-y divide-[#eef3fc]">
       {lista.map((conversacion) => {
@@ -113,8 +130,8 @@ export function ListaConversaciones({ lista, nombres, enlace }: { lista: Convers
         const temas = [...new Set(casos.flatMap(({ consulta }) => consulta?.tema.nombre ?? []))];
         const respuestas = casos.flatMap((caso) => caso.respuestas);
         return (
-          <li key={conversacion.sesionId} className="py-3">
-            <Link href={enlace(conversacion.sesionId)} className="block rounded-xl px-2 py-1 hover:bg-[#f5f8ff]">
+          <li key={conversacion.sesionId} className="py-2 first:pt-0 last:pb-0">
+            <Link href={enlace(conversacion)} className="-mx-2 block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="min-w-0 break-words font-semibold">{nombreAlumno(conversacion, nombres)}</span>
                 <span className="text-xs text-[#44608f]">{cuando(conversacion.ultimo)} · {cuantos(casos.length, "mensaje", "mensajes")}</span>
@@ -124,6 +141,7 @@ export function ListaConversaciones({ lista, nombres, enlace }: { lista: Convers
                 {temas.slice(0, 3).map((tema) => <Etiqueta key={tema}>{tema}</Etiqueta>)}
                 {casos.some(({ pregunta }) => pregunta?.valoracion === -1) && <Etiqueta alerta>Pulgar abajo</Etiqueta>}
                 {casos.some(({ pregunta }) => pregunta?.tipo_error && pregunta.validado === null) && <Etiqueta alerta>Error por revisar</Etiqueta>}
+                {respuestas.some(sinRespaldo) && <Etiqueta alerta>Sin respaldo</Etiqueta>}
                 {respuestas.some(({ causa, resuelta }) => causa && !resuelta) && <Etiqueta alerta>Por corregir</Etiqueta>}
               </span>
             </Link>
@@ -134,6 +152,10 @@ export function ListaConversaciones({ lista, nombres, enlace }: { lista: Convers
   );
 }
 
+function Texto({ children }: { children: string | null }) {
+  return <ReactMarkdown remarkPlugins={[remarkGfm]}>{children || "…"}</ReactMarkdown>;
+}
+
 function Burbuja({ turno }: { turno: TurnoEquipo }) {
   const deAlumno = turno.rol === "user";
   return (
@@ -142,7 +164,7 @@ function Burbuja({ turno }: { turno: TurnoEquipo }) {
         {deAlumno ? "Estudiante" : "EDÜKA"}
       </p>
       <div className="prose-chat mt-2 overflow-x-auto text-[15px] leading-7">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{turno.texto || "…"}</ReactMarkdown>
+        <Texto>{turno.texto}</Texto>
       </div>
     </div>
   );
@@ -178,7 +200,7 @@ export function Hilo({ conversacion }: { conversacion: Conversacion }) {
             <div key={respuesta.turno_id} id={`t-${respuesta.turno_id}`} className="ml-auto max-w-[40rem] scroll-mt-6 space-y-2">
               <Burbuja turno={respuesta} />
               <p className="text-xs text-[#44608f]">
-                {cuando(respuesta.creado)} · {nombreVersion(respuesta.version)}
+                {cuando(respuesta.creado)} · {versionCorta(respuesta.version)}
                 {respuesta.politica ? ` · ${NOMBRE_POLITICA[respuesta.politica] ?? respuesta.politica}` : ""}
               </p>
               <Marcar turnoId={respuesta.turno_id} marca={respuesta.causa === null ? null
@@ -197,10 +219,10 @@ export function PorCorregir({ filas, nombres }: { filas: Marcada[]; nombres: Nom
       {filas.map((fila) => (
         <li key={fila.turno_id} className="space-y-2 rounded-2xl bg-[#f5f8ff] p-4">
           <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-[#44608f]">
-            <span><b className="text-sm text-[#00286b]">{nombreAlumno(fila, nombres)}</b> · {cuando(fila.creado)} · {nombreVersion(fila.version)}</span>
+            <span><b className="text-sm text-[#00286b]">{nombreAlumno(fila, nombres)}</b> · {cuando(fila.creado)} · {versionCorta(fila.version)}</span>
             <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className={enlaceTexto}>Ver la conversación</Link>
           </p>
-          <p className="line-clamp-3 break-words text-sm leading-6">{fila.texto}</p>
+          <div className="line-clamp-3 text-sm"><div className="prose-chat"><Texto>{fila.texto}</Texto></div></div>
           <Marcar conNota turnoId={fila.turno_id} marca={{ causa: fila.causa, nota: fila.nota, resuelta: fila.resuelta }} />
         </li>
       ))}
@@ -226,7 +248,7 @@ export function Encuestado({ preguntas, encuesta }: { preguntas: Json; encuesta:
 export function Encuesta({ fila, nombres, ensayos }: { fila: FilaEncuesta; nombres: Nombres; ensayos: boolean }) {
   const respuestas = fila.respuestas as { alumno: number; encuesta: Json }[];
   return (
-    <Tarjeta titulo={MOMENTO[fila.momento] ?? fila.momento} ayuda={`${cuantos(fila.respondieron, "persona respondió", "personas respondieron")} la encuesta.`}>
+    <Tarjeta titulo={`Encuesta de la ${(MOMENTO[fila.momento] ?? fila.momento).toLowerCase()}`} ayuda={`${cuantos(fila.respondieron, "persona respondió", "personas respondieron")} la encuesta.`}>
       {fila.respondieron === 0 ? <Aviso texto="Nadie la ha entregado." /> : (
         <>
           <ol className="space-y-6">
@@ -278,15 +300,20 @@ function Desplegable({ titulo, dato, children }: { titulo: string; dato?: string
 export function PruebasAlumno({ pruebas }: { pruebas: DetalleAlumno["pruebas"] }) {
   if (pruebas.length === 0) return <Aviso texto="No la ha empezado." />;
   return pruebas.map((prueba) => (
-    <Datos key={prueba.momento} pares={[
-      [MOMENTO[prueba.momento] ?? prueba.momento, prueba.entregado ? `entregada el ${cuando(prueba.entregado)}` : "empezó y no la ha entregado"],
-      ["Empezó", cuando(prueba.empezado)],
-      ["Encuesta", prueba.encuesta_entregada ? "entregada" : "sin entregar"],
-    ]} />
+    <div key={prueba.momento}>
+      {/* La tarjeta ya se llama «Prueba de entrada»: solo se nombra la otra. */}
+      {prueba.momento !== "entrada" && <h3 className="mt-4 text-sm font-bold">{MOMENTO[prueba.momento] ?? prueba.momento}</h3>}
+      <Datos pares={[
+        ["Entregada", prueba.entregado ? cuando(prueba.entregado) : "todavía no"],
+        ["Empezó", cuando(prueba.empezado)],
+        ["Encuesta", prueba.encuesta_entregada ? "entregada" : "sin entregar"],
+      ]} />
+    </div>
   ));
 }
 
 export function Uso({ semanas }: { semanas: ReturnType<typeof usoPorSemana> }) {
+  if (semanas.length === 0) return <Aviso texto="Todavía no hay uso." />;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm tabular-nums">
@@ -311,8 +338,8 @@ export function ResumenConversaciones({ filas }: { filas: DetalleAlumno["convers
   return (
     <ul className="divide-y divide-[#eef3fc]">
       {filas.map((fila) => (
-        <li key={fila.sesion_id} className="py-2">
-          <Link href={`/desarrollador?sesion=${fila.sesion_id}`} className="block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
+        <li key={fila.sesion_id} className="py-2 first:pt-0 last:pb-0">
+          <Link href={`/desarrollador?sesion=${fila.sesion_id}`} className="-mx-2 block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
             <span className="line-clamp-2 break-words text-sm leading-6">{fila.primera || "Sin texto"}</span>
             <span className="text-xs text-[#44608f]">{cuando(fila.ultimo)} · {cuantos(fila.mensajes, "mensaje", "mensajes")}</span>
           </Link>
@@ -327,7 +354,7 @@ export function ErroresAlumno({ filas }: { filas: DetalleAlumno["errores"] }) {
   return (
     <ul className="divide-y divide-[#eef3fc]">
       {filas.map((fila) => (
-        <li key={fila.turno_id} className="py-3 text-sm leading-6">
+        <li key={fila.turno_id} className="py-3 text-sm leading-6 first:pt-0 last:pb-0">
           <p className="break-words"><b>{fila.tipo_error}</b>{fila.detalle ? ` · ${fila.detalle}` : ""}</p>
           {fila.texto && <p className="line-clamp-2 break-words text-[#44608f]">«{fila.texto}»</p>}
           <p className="flex flex-wrap items-center gap-x-3 text-xs text-[#44608f]">
@@ -415,7 +442,7 @@ export function Ejercicios({ filas }: { filas: FilaEjercicio[] }) {
         const detenidos = conteo(fila.detenidos);
         const ayudas = conteo(fila.ayudas).sort((a, b) => Number(a[0]) - Number(b[0]));
         return (
-          <li key={`${fila.banco_id}-${fila.ejercicio}`} className="py-4">
+          <li key={`${fila.banco_id}-${fila.ejercicio}`} className="py-4 first:pt-0 last:pb-0">
             <p className="text-xs text-[#44608f]">{nombreTema(fila.tema)} · {fila.es_cierre ? "Cierre" : `Ejercicio ${fila.ejercicio + 1}`}</p>
             <p className="break-words text-sm leading-6">{fila.pregunta ?? "Sin enunciado"}</p>
             <Datos pares={[
@@ -441,7 +468,7 @@ export function Preguntas({ filas }: { filas: FilaPregunta[] }) {
   return (
     <ul className="divide-y divide-[#eef3fc]">
       {filas.map((fila, i) => (
-        <li key={`${fila.id}-${i}`} className="py-4">
+        <li key={`${fila.id}-${i}`} className="py-4 first:pt-0 last:pb-0">
           <p className="break-all text-xs text-[#44608f]">{nombreTema(fila.tema)} · {nombreFormato(fila.formato)} · {fila.id}</p>
           <p className="break-words text-sm leading-6">{fila.enunciado ?? "Sin enunciado"}</p>
           {fila.texto && <p className="line-clamp-3 break-words text-sm leading-6 text-[#44608f]">{fila.texto}</p>}

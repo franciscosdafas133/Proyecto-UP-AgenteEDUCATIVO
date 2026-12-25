@@ -21,6 +21,7 @@ export function Marcar({ turnoId, marca, conNota = false }: { turnoId: string; m
   const [nota, setNota] = useState(marca?.nota ?? "");
   const [resuelta, setResuelta] = useState(marca?.resuelta ?? false);
   const [fase, setFase] = useState<keyof typeof AVISO>("reposo");
+  const [abierto, setAbierto] = useState(false);
   const guardando = fase === "guardando";
   // La marca de la que partió este formulario: la que llegó o la última que guardé, porque la página nueva a veces no llega.
   const [guardada, setGuardada] = useState(marca);
@@ -80,8 +81,9 @@ export function Marcar({ turnoId, marca, conNota = false }: { turnoId: string; m
   const secundario = "min-h-11 rounded-xl border border-[#d4e1f7] px-4 font-semibold hover:border-[#0061ff] disabled:opacity-60";
   return (
     <>
-      {conNota && actual?.nota && <p className="whitespace-pre-wrap break-words text-sm leading-6"><b>Nota:</b> {actual.nota}</p>}
-      <details data-sin-guardar={tocado || guardando || ajena !== undefined ? "" : undefined} className="rounded-2xl border border-[#d4e1f7] bg-white px-4 text-sm text-[#00286b]">
+      {/* Abierto, la nota ya está en su campo. */}
+      {conNota && !abierto && actual?.nota && <p className="whitespace-pre-wrap break-words text-sm leading-6"><b>Nota:</b> {actual.nota}</p>}
+      <details onToggle={(e) => setAbierto(e.currentTarget.open)} data-sin-guardar={tocado || guardando || ajena !== undefined ? "" : undefined} className="rounded-2xl border border-[#d4e1f7] bg-white px-4 text-sm text-[#00286b]">
         <summary className="cursor-pointer py-3 font-semibold leading-6 text-[#0061ff]">{actual ? nombreMarca(actual) : "Marcar por corregir"}</summary>
         <form className="space-y-3 pb-3" onSubmit={(evento: FormEvent) => { evento.preventDefault(); void enviar(causa); }}>
           {ajena !== undefined && (

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import {
   Aviso, Cifras, cuantos, Ejercicios, Encuesta, Entregas, ERROR, Hilo, ListaConversaciones, Pagina, Paginas, Pastillas, PorCorregir, Preguntas, Quienes, Tarjeta, Ultimos,
 } from "@/components/desarrollador/Vistas";
-import { armarConversaciones, escribieron, filtrar, nombreAlumno, opcionesDeFiltro, POR_PAGINA, SENALES } from "@/lib/desarrollador";
+import { armarConversaciones, escribieron, filtrar, nombreAlumno, opcionesDeFiltro, POR_PAGINA, SENALES, turnoQueCumple } from "@/lib/desarrollador";
 import {
   esEquipo, leerAlumnos, leerEncuesta, leerEntregas, leerHiloEquipo, leerInicio, leerMarcadas, leerNombres, leerPractica, leerQuizEquipo, leerTurnosEquipo,
 } from "@/lib/desarrollador-datos";
@@ -47,7 +47,7 @@ async function VistaInicio({ p }: { p: Parametros }) {
       <Tarjeta titulo="Quiénes escribieron">
         {!suyos ? <Aviso error texto={ERROR} /> : (
           <Cifras cifras={[
-            { texto: "en los últimos 10 minutos", total: escribieron(suyos, "10m").length, href: escribio("10m") },
+            { texto: "en los últimos 10\u00a0minutos", total: escribieron(suyos, "10m").length, href: escribio("10m") },
             { texto: "hoy", total: escribieron(suyos, "hoy").length, href: escribio("hoy") },
           ]} />
         )}
@@ -103,7 +103,7 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
       <Tarjeta titulo="Conversaciones" ayuda="De la más reciente a la más antigua.">
         <details key={enlace(base)} className="group">
           <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-[#d4e1f7] px-4 text-sm font-semibold hover:border-[#0061ff] [&::-webkit-details-marker]:hidden">
-            Filtrar{puestos > 0 && <span className="rounded-full bg-[#0061ff] px-2 py-0.5 text-xs text-white">{cuantos(puestos, "puesto", "puestos")}</span>}
+            Filtrar{puestos > 0 && <span className="rounded-full bg-[#0061ff] px-2 py-0.5 text-xs text-white">{cuantos(puestos, "filtro", "filtros")}</span>}
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-4 w-4 group-open:rotate-180">
               <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -119,7 +119,7 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
               <input type="checkbox" name="marcadas" value="1" defaultChecked={marcadas === "1"} className="h-4 w-4" /> Solo marcadas
             </label>
             <div className="flex items-center gap-4 self-end">
-              <button type="submit" className="min-h-11 rounded-xl bg-[#0061ff] px-5 text-sm font-semibold text-white hover:bg-[#0050d4]">Ver</button>
+              <button type="submit" className="min-h-11 rounded-xl bg-[#0061ff] px-5 text-sm font-semibold text-white hover:bg-[#0050d4]">Aplicar</button>
             </div>
           </form>
         </details>
@@ -131,7 +131,8 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
               <p role="status" className="text-sm text-[#44608f]">{lista.length} de {todas.length} conversaciones</p>
               {visibles.length === 0
                 ? <Aviso texto={todas.length === 0 ? "Todavía no hay conversaciones." : "Ninguna conversación coincide con estos filtros."} />
-                : <ListaConversaciones lista={visibles} nombres={nombres} enlace={(sesion) => enlace({ ...base, pagina: p.pagina }, { sesion })} />}
+                : <ListaConversaciones lista={visibles} nombres={nombres} enlace={(conversacion) =>
+                  `${enlace({ ...base, pagina: p.pagina }, { sesion: conversacion.sesionId })}#t-${turnoQueCumple(conversacion, filtro)}`} />}
               <Paginas pagina={pagina} hayMas={lista.length > pagina * POR_PAGINA} enlace={(n) => enlace(base, { pagina: String(n) })} />
             </>
           )}

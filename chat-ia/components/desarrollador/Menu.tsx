@@ -30,7 +30,7 @@ export function Menu() {
   return (
     <>
       {/* En el celular va cerrado: ocho enlaces ocupan media pantalla. La key lo cierra al cambiar de parte. */}
-      <details key={activa} className="w-full rounded-3xl bg-[#eef3fc] text-sm font-semibold sm:hidden">
+      <details key={activa} className="grow basis-2/3 rounded-3xl bg-[#eef3fc] text-sm font-semibold sm:hidden">
         <summary className="cursor-pointer px-4 py-3 leading-5">Menú · {nombreActiva}</summary>
         <nav aria-label="Vistas" className="grid px-1 pb-1">{enlaces}</nav>
       </details>

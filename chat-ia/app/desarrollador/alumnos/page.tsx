@@ -9,7 +9,7 @@ const BASE = "/desarrollador/alumnos";
 
 const conteos = (fila: FilaAlumno) => [
   cuantos(fila.conversaciones, "conversación", "conversaciones"), cuantos(fila.mensajes, "mensaje", "mensajes"),
-  cuantos(fila.practicas, "práctica", "prácticas"), cuantos(fila.quizzes, "quiz", "quizzes"), cuantos(fila.errores, "error", "errores"),
+  cuantos(fila.practicas, "práctica", "prácticas"), cuantos(fila.quizzes, "quiz", "quizzes"), cuantos(fila.errores, "error detectado", "errores detectados"),
 ].join(" · ");
 
 export default async function PaginaAlumnos({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
