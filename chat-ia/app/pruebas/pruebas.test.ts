@@ -173,6 +173,11 @@ describe("en el navegador", () => {
     expect({ ...localStorage }).toEqual({ theme: "dark" });
   });
 
+  it("a quien ya no puede probar se le quita la marca del botón", async () => {
+    await act(async () => raiz.render(h(QuitarBoton)));
+    expect(marcarBoton.mock.calls).toEqual([[false]]);
+  });
+
   it("reiniciar pide confirmar, dice qué se borra y se puede cancelar", async () => {
     await act(async () => raiz.render(h(Reiniciar, { cuenta: "2", nombre: "Ana Inventada" })));
     expect(caja.querySelector("form")).toBeNull();

@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import { quitarBoton } from "@/app/pruebas/acciones";
 
-/** La cuenta ya no puede probar. Carga el inicio entero: un redirect no vuelve a pintar el layout, donde está el botón. */
+/** La cuenta ya no puede probar. La acción cambia las galletas, y Next vuelve a pedir la página con su layout: sin marca, va al inicio y sin botón. */
 export default function QuitarBoton() {
   useEffect(() => {
-    quitarBoton().catch(() => {}).finally(() => location.replace("/"));
+    quitarBoton().catch(() => location.replace("/"));
   }, []);
   return null;
 }
