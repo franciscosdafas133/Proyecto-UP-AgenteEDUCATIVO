@@ -167,7 +167,7 @@ export function Alumnos({ pruebas, formas, enlace }: { pruebas: Corregida[]; for
             <li key={intento?.id ?? i} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm">
               <span className="min-w-0">
                 {intento ? <Link href={enlace(intento.id)} className={`${enlaceTexto} break-words`}>{etiqueta}</Link> : <span className="break-all font-semibold">{etiqueta}</span>}
-                {correo && correo !== etiqueta && <span className="block break-all text-xs text-[#44608f]">{correo}</span>}
+                {correo && !etiqueta.startsWith(correo) && <span className="block break-all text-xs text-[#44608f]">{correo}</span>}
               </span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {!inscrito && <Marca>Fuera de la lista</Marca>}

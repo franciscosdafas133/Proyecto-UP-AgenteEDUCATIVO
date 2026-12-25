@@ -20,7 +20,7 @@ export type Inicio = {
 };
 
 export type DetalleAlumno = {
-  alumno: number; ensayo: boolean; nombre: string | null; correo: string | null;
+  alumno: number; ensayo: boolean; nombre: string | null; codigo: string | null; correo: string | null;
   conversaciones: { sesion_id: string; ultimo: string; mensajes: number; primera: string | null; ultimo_turno: string }[];
   practicas: {
     id: string; tema: string; terminado: boolean; actualizado: string;
@@ -79,7 +79,11 @@ export const nombreVersion = (version: string | null) => version && version !== 
 /** Solo el commit: el flujo se ve en el filtro, que necesita distinguirlos. */
 export const versionCorta = (version: string | null) => version ? `Versión\u00a0${version.split(" ")[0]}` : "Sin versión";
 
-/** El nombre de cada número. Vacío si están ocultos. */
+/** El nombre, o el correo si no hay, y el código. Undefined si están ocultos. */
+export const quienEs = ({ nombre, codigo, correo }: Pick<FilaAlumno, "nombre" | "codigo" | "correo">) =>
+  [nombre ?? correo, codigo].filter(Boolean).join("\u00a0· ") || undefined;
+
+/** El nombre y el código de cada número. Vacío si están ocultos. */
 export type Nombres = ReadonlyMap<number, string>;
 
 export function nombreAlumno({ alumno, ensayo }: { alumno: number; ensayo?: boolean }, nombres?: Nombres): string {

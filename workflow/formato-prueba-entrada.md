@@ -52,9 +52,17 @@ Debes ver una sola fila. Si no sale ninguna, el curso o el correo no coinciden.
 
 ### 3. Cargar la lista de alumnos
 
-**Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261226100000_docente_nombres.sql`. Va después del de la sala docente (`20261225120000_centro_docente.sql`) y **antes** de publicar la página.
+**Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261226100000_docente_nombres.sql`. Va después del de la sala docente (`20261225120000_centro_docente.sql`) y **antes** de publicar la página. Enseguida ejecuta `supabase/migrations/20261226110000_nombres_desarrollador.sql`, que va además después del del centro de control (`20261225100000_centro_control.sql`); al revés, falla. Con ese, el equipo ve los mismos nombres y códigos en `/desarrollador`.
 
-Prepara la lista con **un alumno por línea y tres datos en este orden: correo, código y nombre**. En Excel son tres columnas, sin la fila de títulos: selecciónalas, cópialas y pégalas entre las dos marcas `$lista$`. También sirve separarlos con comas, punto y coma o espacios.
+Antes de pegar ningún nombre, comprueba que la función existe:
+
+```sql
+select to_regprocedure('privado.cargar_lista(text,text)') is not null as lista_para_cargar;
+```
+
+Sigue solo si sale `true`. Si no, el editor daría un error y la lista quedaría copiada en los registros de Supabase.
+
+Prepara la lista con **un alumno por línea y tres datos en este orden: correo, código y nombre**. En Excel son tres columnas, sin la fila de títulos: selecciónalas, cópialas y pégalas entre las dos marcas `$lista$`, sin borrarlas ni cambiarlas. También sirve separarlos con comas, punto y coma o espacios.
 
 ```sql
 select * from privado.cargar_lista('PEGA-AQUÍ-LA-SECCIÓN', $lista$
@@ -63,13 +71,14 @@ luis.ejemplo@alum.up.edu.pe	20270002	Luis Ejemplo
 $lista$);
 ```
 
-Debes ver una fila por alumno, y `guardado` en todas. La docente ve el nombre y el código la próxima vez que abra su sala.
+Debes ver una fila por alumno, y `guardado` en todas. La docente ve el nombre y el código la próxima vez que abra su sala, y el equipo, en `/desarrollador`.
 
 - **`NO SE GUARDÓ NADA: …`** Salen solo las líneas con un problema, con su número y el motivo. Corrígelas y repite la consulta entera: mientras haya una mal, no se guarda ninguna.
 - **`guardado, sin código`** o **`sin nombre`**. Vale igual. Sin nombre, la docente ve el de su cuenta de Google y, si no hay, su correo. Sin código, no sale ninguno.
 - **Corregir un nombre o un código.** Pega otra vez esa línea, o la lista entera. No duplica a nadie, y lo que venga vacío no borra lo que ya había. Si el alumno está en dos secciones, corrígelo en las dos.
 - **`guardado, pero ese código ya lo tiene otro correo`**. Se guardó, y dos alumnos quedaron con el mismo código, en esta sección o en otra. Revisa cuál está mal y corrígelo.
-- El nombre sale tal como lo escribas y empieza con una letra. Si falta un código, deja vacío su lugar, sin guion ni `#N/A`. El código lleva al menos un número y hasta 20 letras, números o guiones.
+- **`guardado, pero ese correo ya está en otra sección con otro nombre`**. Se guardó. O el nombre está escrito distinto en las dos secciones, o ese correo es de otro alumno: en ese caso quítalo de esta sección con la consulta de abajo, porque ese alumno podría leer el nombre y el código ajenos.
+- El nombre sale tal como lo escribas y empieza con una letra latina: uno en cirílico o en chino se rechaza. Si falta un código, deja vacío su lugar, sin guion, `N/A` ni ningún texto. El código lleva al menos un número y hasta 20 letras, números o guiones.
 - Escribe el correo con el que el alumno entra a EDÜKA. Si lo escribiste mal, agrega el correcto y quita el otro:
 
 ```sql
@@ -159,7 +168,7 @@ Las claves son las respuestas correctas. Sin ellas la prueba funciona igual, per
 
 1. **Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261225110000_diagnostico.sql`. Va después de los de la prueba y de la vista del desarrollador.
 2. Busca `prueba-entrada-CLAVES.sql`, el archivo que salió en el paso 4. Si la prueba ya estaba cargada y no lo tienes, repite el comando del paso 4 tal cual y agrega `--solo-claves` al final. No pide el código del aula y no toca las preguntas.
-3. Ábrelo. La primera línea empieza con `-- CLAVES`. Copia todo, pégalo en SQL Editor y ejecútalo.
+3. Ábrelo. La primera línea empieza con `-- CLAVES`. Copia todo, pégalo en SQL Editor y ejecútalo. Si da un error, las claves pueden quedar escritas en los registros de Supabase (Logs), que ve quien entra a ese panel.
 4. Comprueba que quedaron bien:
 
 ```sql
@@ -289,7 +298,7 @@ En `/desarrollador/diagnostico`, con una cuenta del equipo.
 
 - **Las 6 de marcar** se corrigen solas.
 - **Las 6 de escribir** son correctas si coinciden con una de las claves. No cuentan los espacios de más, la mayúscula con que empieza la respuesta ni el punto final. Las tildes, las comas y las demás mayúsculas sí. Si no coincide, dice «Por revisar»: decide si está bien. El programa nunca la da por mala.
-- **El párrafo.** Lo claro cuenta solo: «Lo corrigió» si quedó como dice la clave y las palabras de al lado siguen bien; «No lo corrigió» si quedó igual y no hay otro cambio en su oración ni en la anterior, o si borró esa parte o escribió otra cosa. Si no es claro, dice «Por revisar» y decides tú. Lo demás también se puede cambiar a mano. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
+- **El párrafo.** Lo claro cuenta solo: «Lo corrigió» si quedó como dice la clave y las palabras de al lado siguen bien; «No lo corrigió» si quedó igual y no hay otro cambio en su oración ni en la anterior, o si borró esa parte o escribió otra cosa. Si no es claro, dice «Por revisar» y decides tú. También queda entero «Por revisar» si lo reescribió con otras palabras o dejó el original y pegó su versión al lado. Lo demás también se puede cambiar a mano. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
 - **Provisional** quiere decir que falta algo por revisar. Mientras tanto, eso no suma ni cuenta como error.
 - Cada decisión guarda quién la tomó y cuándo, y se puede deshacer. Lo que escribió el alumno no cambia nunca.
 

@@ -791,6 +791,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           alumno: number | null
+          codigo: string | null
           conversaciones: number
           correo: string | null
           ensayo: boolean

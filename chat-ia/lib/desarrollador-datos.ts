@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import type { DetalleAlumno, FilaAlumno, Inicio, Nombres, TurnoEquipo } from "./desarrollador";
-import { POR_PAGINA } from "./desarrollador";
+import { POR_PAGINA, quienEs } from "./desarrollador";
 import { paginar } from "./leer-sala";
 import { createClient } from "./supabase/server";
 
@@ -19,9 +19,9 @@ export const esEquipo = cache(async (): Promise<boolean> => {
 export const COOKIE_OCULTAR = "eduka_ocultar_nombres";
 export const nombresOcultos = cache(async () => (await cookies()).get(COOKIE_OCULTAR)?.value === "1");
 
-// Ocultos, el nombre y el correo se quitan aquí: ninguna pantalla los recibe.
-const tapar = <T extends { nombre: string | null; correo: string | null }>(fila: T, ocultos: boolean): T =>
-  ocultos ? { ...fila, nombre: null, correo: null } : fila;
+// Ocultos, el nombre, el código y el correo se quitan aquí: ninguna pantalla los recibe.
+const tapar = <T extends { nombre: string | null; codigo: string | null; correo: string | null }>(fila: T, ocultos: boolean): T =>
+  ocultos ? { ...fila, nombre: null, codigo: null, correo: null } : fila;
 
 /** Todas las cuentas, la de actividad más reciente primero. */
 export const leerAlumnos = cache(async (): Promise<FilaAlumno[] | null> => {
@@ -33,9 +33,9 @@ export const leerAlumnos = cache(async (): Promise<FilaAlumno[] | null> => {
 /** Para poner nombre a cada número. Si falla la lectura, quedan los números. */
 export async function leerNombres(): Promise<Nombres> {
   if (await nombresOcultos()) return new Map();
-  return new Map((await leerAlumnos() ?? []).flatMap(({ alumno, nombre, correo }) => {
-    const visible = nombre ?? correo;
-    return alumno !== null && visible ? [[alumno, visible] as const] : [];
+  return new Map((await leerAlumnos() ?? []).flatMap((fila) => {
+    const visible = quienEs(fila);
+    return fila.alumno !== null && visible ? [[fila.alumno, visible] as const] : [];
   }));
 }
 
@@ -57,12 +57,14 @@ export async function leerInicio(ensayos: boolean): Promise<Inicio | null> {
   return error ? null : data as unknown as Inicio;
 }
 
-/** La parte de los mensajes en centro_pulso(). Undefined si falla la lectura. */
-export async function leerPulsoMensajes(): Promise<string | undefined> {
+/** De centro_pulso(), la huella de esos mensajes y la de sus señales (pulgares, errores y marcas). Undefined si falla la lectura. */
+export async function leerPulsoMensajes(ensayos: boolean): Promise<string | undefined> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("centro_pulso");
   if (error) console.error("desarrollador pulso", error.code);
-  return error ? undefined : data.split(" ")[0];
+  if (error) return undefined;
+  const [reales, deEnsayo, senales] = data.split(" ");
+  return `${ensayos ? deEnsayo : reales} ${senales}`;
 }
 
 // shortcut: se leen hasta 20 000 turnos en cada visita, porque el tema y las señales se calculan aquí a partir del

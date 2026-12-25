@@ -152,6 +152,8 @@ select pg_temp.cargar('dn-b', E'dn-repite@alum.up.edu.pe 202700-0a Otra Persona\
 select pg_temp.comprobar((select array_agg(resultado order by linea) = array['guardado, pero ese código ya lo tiene otro correo', 'guardado'] from salida), 'avisa del código que ya tiene otro');
 select pg_temp.cargar('dn-c', 'dn-solo@alum.up.edu.pe 20270020 Sin Repetir');
 select pg_temp.comprobar((select resultado = 'guardado' from salida), 'el mismo alumno en dos secciones no se avisa');
+select pg_temp.cargar('dn-c', E'dn-solo@alum.up.edu.pe 20270020 OTRA Persona\ndn-google@alum.up.edu.pe');
+select pg_temp.comprobar((select array_agg(resultado order by linea) = array['guardado, pero ese correo ya está en otra sección con otro nombre', 'guardado'] from salida), 'avisa del correo que en otra sección tiene otro nombre; donde no hay nombre, no');
 delete from public.matriculas where correo in ('dn-repite@alum.up.edu.pe', 'dn-solo@alum.up.edu.pe');
 
 -- ---------- Lo que obtiene la docente ----------

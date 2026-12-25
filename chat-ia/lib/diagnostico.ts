@@ -15,7 +15,7 @@ export type Intento = {
   empezado: string; actualizado: string; entregado: string | null; decisiones: Decision[];
 };
 export type Persona = {
-  /** El nombre o, con los nombres ocultos, el número. */
+  /** El nombre y el código o, con los nombres ocultos, el número. */
   etiqueta: string; correo: string | null; inscrito: boolean; ingreso: boolean; ensayo: boolean; intento: Intento | null;
 };
 export type Diagnostico = { activa: boolean; formas: FormaPrueba[]; personas: Persona[] };

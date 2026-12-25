@@ -1,4 +1,4 @@
--- Deshace 20261225100000_centro_control.sql. Antes, volver a publicar la página anterior. No borra ningún dato: las marcas quedan.
+-- Deshace 20261225100000_centro_control.sql. Antes, el rollback de 20261226110000 y volver a publicar la página anterior. No borra ningún dato: las marcas quedan.
 begin;
 set local lock_timeout = '5s';
 

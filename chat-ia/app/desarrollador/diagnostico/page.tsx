@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Aviso } from "@/components/desarrollador/Vistas";
+import { Aviso, Pagina } from "@/components/desarrollador/Vistas";
 import { Alumno, Alumnos, ComoVa, FaltanClaves, PorRevisar, Resultados } from "@/components/diagnostico/Vistas";
 import { esEquipo } from "@/lib/desarrollador-datos";
 import { corregir } from "@/lib/diagnostico";
@@ -33,16 +33,11 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
   const p: Parametros = Object.fromEntries(CLAVES.flatMap((clave) => typeof crudos[clave] === "string" ? [[clave, crudos[clave]]] : []));
   const momento: Momento = p.momento === "salida" ? "salida" : "entrada";
   return (
-    <div className="min-h-dvh bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
-      <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{MOMENTOS[momento]}</h1>
-          <Opciones nombre="Prueba" activa={momento}
-            opciones={[["Entrada", "entrada", enlace({})], ["Salida", "salida", enlace({ momento: "salida" })]]} />
-        </div>
-        <Contenido p={p} momento={momento} />
-      </div>
-    </div>
+    <Pagina>
+      <Opciones nombre="Prueba" activa={momento}
+        opciones={[["Entrada", "entrada", enlace({})], ["Salida", "salida", enlace({ momento: "salida" })]]} />
+      <Contenido p={p} momento={momento} />
+    </Pagina>
   );
 }
 

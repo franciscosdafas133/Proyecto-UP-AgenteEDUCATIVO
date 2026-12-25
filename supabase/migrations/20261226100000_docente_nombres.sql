@@ -168,7 +168,9 @@ begin
     when m.codigo is null and m.nombre is null then ', sin código ni nombre'
     when m.codigo is null then ', sin código' when m.nombre is null then ', sin nombre' else '' end || case
     when exists (select 1 from public.matriculas o where lower(o.codigo) = lower(m.codigo) and o.correo <> m.correo)
-    then ', pero ese código ya lo tiene otro correo' else '' end
+    then ', pero ese código ya lo tiene otro correo' else '' end || case
+    when exists (select 1 from public.matriculas o where o.correo = m.correo and o.seccion_id <> m.seccion_id and lower(o.nombre) <> lower(m.nombre))
+    then ', pero ese correo ya está en otra sección con otro nombre' else '' end
   from jsonb_array_elements(filas) f join public.matriculas m on m.seccion_id = p_seccion::uuid and m.correo = f ->> 'correo'
   order by 1;
 -- Tampoco un fallo que nadie previó, ni el límite de tiempo. No se copia el mensaje de Postgres: puede llevar datos de la lista.

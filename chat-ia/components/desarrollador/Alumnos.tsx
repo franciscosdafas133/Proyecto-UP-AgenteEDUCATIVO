@@ -20,7 +20,7 @@ export function Alumnos({ filas, ensayos, ocultos }: { filas: AlumnoVisible[]; e
   return (
     <>
       <label className="block text-sm text-[#44608f]">
-        {ocultos ? "Buscar por número" : "Buscar por nombre o correo"}
+        {ocultos ? "Buscar por número" : "Buscar por nombre, código o correo"}
         <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} autoComplete="off"
           className="mt-1 block h-11 w-full rounded-xl border border-[#d4e1f7] bg-white px-3 text-base text-[#00286b] sm:max-w-sm sm:text-sm" />
       </label>

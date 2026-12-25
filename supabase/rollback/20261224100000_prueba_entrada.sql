@@ -1,5 +1,6 @@
 -- Deshace 20261224100000_prueba_entrada.sql. Se niega si algún alumno ya empezó: esa medición no se repite.
 -- Quien está en la lista de la clase cuenta como alumno aunque figure como ensayo, igual que en prueba_borrar_ensayos.
+-- Antes va el de 20261225110000_diagnostico.sql. Si quedaron decisiones, hay que borrar también privado.prueba_decisiones.
 begin;
 
 do $$

@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Aviso, Encuestado, ERROR, ErroresAlumno, Pagina, PracticasAlumno, PruebasAlumno, QuizzesAlumno, ResumenConversaciones, Tarjeta, Uso } from "@/components/desarrollador/Vistas";
-import { nombreAlumno, usoPorSemana } from "@/lib/desarrollador";
+import { nombreAlumno, quienEs, usoPorSemana } from "@/lib/desarrollador";
 import { esEquipo, leerAlumno } from "@/lib/desarrollador-datos";
 
 export default async function PaginaAlumno({ params }: { params: Promise<{ numero: string }> }) {
   if (!(await esEquipo())) redirect("/");
   const { numero } = await params;
   const alumno = /^\d{1,9}$/.test(numero) ? await leerAlumno(Number(numero)) : null;
-  const visible = alumno?.nombre ?? alumno?.correo;
+  const visible = alumno && quienEs(alumno);
   const encuestas = alumno?.pruebas.filter(({ encuesta_entregada }) => encuesta_entregada) ?? [];
   return (
     <Pagina>

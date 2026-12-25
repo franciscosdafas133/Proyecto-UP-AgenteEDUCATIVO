@@ -19,11 +19,15 @@ const seccion = (id: string, nombre: string, docente_id: string, fin_semestre = 
 
 let secciones: Seccion[];
 let sesion: { id: string; rol: string; equipo: boolean };
+let ocultos: boolean;
+/** Las docentes de demostración. */
+let demos: string[];
 /** Lo que se pide con la cuenta de quien mira y lo que pide el servidor con su clave. */
 let conSesion: string[];
 let conClave: { nombre: string; docente?: string; seccion?: string }[];
 
 vi.mock("next/navigation", () => ({ redirect: (ruta: string) => { throw new Error(`redirect ${ruta}`); } }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: (nombre: string) => ocultos && nombre === "eduka_ocultar_nombres" ? { value: "1" } : undefined }) }));
 // Un componente de cliente recibe sus datos en la página aunque no los pinte: se vuelcan todos.
 const datos = vi.hoisted(() => (props: unknown) => JSON.stringify(props));
 vi.mock("@/components/docente/AvisoSemanal", () => ({ AvisoSemanal: (props: unknown) => `⟦Aviso semanal ${datos(props)}⟧` }));
@@ -38,7 +42,7 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: { getUser: async () => ({ data: { user: { id: sesion.id } } }) },
     from: () => {
       const consulta = {
-        select: () => consulta, eq: () => consulta, maybeSingle: async () => ({ data: { rol: sesion.rol } }),
+        select: () => consulta, eq: () => consulta, maybeSingle: async () => ({ data: { rol: sesion.rol, es_demo: demos.includes(sesion.id) }, error: null }),
         order: async () => ({ data: secciones.filter((s) => s.docente_id === sesion.id).map(({ id, nombre }) => ({ id, nombre })), error: null }),
       };
       return consulta;
@@ -53,6 +57,9 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/servicio", () => ({
   crearServicio: () => ({
     from: (tabla: string) => {
+      if (tabla === "perfiles") {
+        return { select: () => ({ eq: (_: string, id: string) => ({ maybeSingle: async () => ({ data: { es_demo: demos.includes(id) }, error: null }) }) }) };
+      }
       conClave.push({ nombre: tabla });
       const consulta = Object.assign(Promise.resolve({ data: secciones, error: null, count: 0 }), {
         select: () => consulta, or: () => consulta, order: () => consulta,
@@ -111,6 +118,8 @@ function leer(docente: string, que: string, de?: string): unknown[] {
 beforeEach(() => {
   secciones = [seccion("s1", "A", DOCENTE), seccion("s2", "B", OTRA)];
   sesion = { id: EQUIPO, rol: "alumno", equipo: true };
+  ocultos = false;
+  demos = [];
   conSesion = [];
   conClave = [];
 });
@@ -142,6 +151,7 @@ describe("la sala docente vista por el equipo", () => {
     expect(texto(cuerpo(equipo)).replaceAll("/desarrollador/docente", "/docente")).toBe(texto(cuerpo(docente)));
     // La docente conserva su salida, su lista, su interruptor y su aviso; la ficha del alumno nunca tuvo los dos últimos.
     expect(docente).toMatch(/^<div class="flex h-dvh flex-col [^>]*><header .*<h1 [^>]*>Sala del docente<\/h1>/);
+    expect(docente).toContain('aria-label="Vistas"');
     expect(docente).toContain('action="/auth/salir"');
     expect(texto(docente)).toContain("|Salir|");
     expect(docente).toContain('"todas":"Todas mis secciones"');
@@ -158,11 +168,31 @@ describe("la sala docente vista por el equipo", () => {
     expect(html).not.toMatch(/Datos de prueba|Aviso semanal|auth\/salir|@|docente-uno|docente-dos/);
     // El marco de /desarrollador ya trae cabecera, título y alto.
     expect(html).not.toMatch(/<header|<h1|h-dvh/);
+    expect(html).toContain('aria-label="Vistas de la sala"');
     const enlaces = [...html.matchAll(/(?:href|action)="([^"#]*)/g)].map(([, ruta]) => ruta);
     expect(enlaces.length).toBeGreaterThan(4);
     for (const ruta of enlaces) expect(ruta).toMatch(/^\/desarrollador\/docente(\?|$)/);
     expect(enlaces.join()).not.toMatch(/Ejemplo|2027000/);
     for (const ruta of enlaces.filter((r) => r.includes("?"))) expect(ruta).toContain("seccion=s1");
+  });
+
+  it.each(VISTAS)("%j con los nombres ocultos lo dice y no lee la sala", async (parametros) => {
+    ocultos = true;
+    const html = await pintar("equipo", parametros);
+    expect(texto(html)).toBe("|Esta página muestra nombres y códigos. Pulsa «Mostrar nombres» para verla.|");
+    expect(conClave).toEqual([]);
+  });
+
+  it.each(["equipo", "docente"] as const)("a una docente de demostración no se le piden los intentos bloqueados, que son de alumnos reales (%s)", async (pagina) => {
+    if (pagina === "docente") sesion = { id: DOCENTE, rol: "docente", equipo: false };
+    const pedidos = () => [...conSesion, ...conClave.map(({ nombre }) => nombre)].filter((nombre) => nombre.startsWith("intentos"));
+    const actividad = { seccion: "s1", vista: "actividad" };
+    demos = [DOCENTE];
+    expect(await pintar(pagina, actividad)).not.toContain("Intentos bloqueados");
+    expect(pedidos()).toEqual([]);
+    demos = [OTRA];
+    expect(await pintar(pagina, actividad)).toContain("Intentos bloqueados esta semana: 3");
+    expect(pedidos()).toHaveLength(1);
   });
 
   it("la docente sale de la sección, no de la dirección ni de quien mira", async () => {
