@@ -69,8 +69,9 @@ const docenteActual = cache(async () => {
 
 // Estas tres lecturas traen texto de los alumnos: la base solo se las da al servidor, a nombre de la docente de la
 // sesión. Sirven para calcular; al navegador va el resultado de panelSinTexto() o fichaSinTexto().
-async function leerSala<T>(que: "turnos" | "pruebas" | "practicas", seccion: string | undefined, dias: number): Promise<Lectura<T>> {
-  const docente = await docenteActual();
+// En todas las lecturas, `docente` es para el equipo: sale de leerSeccionesEquipo(), tras comprobar esEquipo().
+async function leerSala<T>(que: "turnos" | "pruebas" | "practicas", seccion: string | undefined, dias: number, deQuien?: string): Promise<Lectura<T>> {
+  const docente = deQuien ?? await docenteActual();
   const servicio = crearServicio();
   if (!docente || !servicio) {
     console.error("docente lectura", docente ? "falta la clave del servidor" : "sin sesión");
@@ -80,9 +81,38 @@ async function leerSala<T>(que: "turnos" | "pruebas" | "practicas", seccion: str
   return paginar<T>((desde, hasta) => pedir().range(desde, hasta), pedir);
 }
 
-export const leerTurnos = cache((seccion?: string, dias: number = DIAS_PANEL) => leerSala<FilaTurno>("turnos", seccion, dias));
-export const leerPruebasDocente = cache((seccion?: string, dias: number = DIAS_PANEL) => leerSala<FilaPrueba>("pruebas", seccion, dias));
-export const leerPracticas = cache((seccion?: string, dias: number = DIAS_PANEL) => leerSala<FilaEvento>("practicas", seccion, dias));
+export const leerTurnos = cache((seccion?: string, dias: number = DIAS_PANEL, docente?: string) =>
+  leerSala<FilaTurno>("turnos", seccion, dias, docente));
+export const leerPruebasDocente = cache((seccion?: string, dias: number = DIAS_PANEL, docente?: string) =>
+  leerSala<FilaPrueba>("pruebas", seccion, dias, docente));
+export const leerPracticas = cache((seccion?: string, dias: number = DIAS_PANEL, docente?: string) =>
+  leerSala<FilaEvento>("practicas", seccion, dias, docente));
+
+/** Lo que la docente lee con su cuenta, pedido por el servidor a su nombre. Incluye las cuentas de demostración. */
+async function leerPorDocente<T>(docente: string, que: "quiz" | "fotos" | "foto_errores" | "activos_quiz" | "intentos", seccion: string | undefined, dias: number) {
+  const servicio = crearServicio();
+  if (!servicio) return { data: null, error: { code: "falta la clave del servidor" } };
+  const { data, error } = await servicio.rpc("sala_docente", { p_docente: docente, p_que: que, ...alcance(seccion), p_dias: dias });
+  return { data: data as T[] | null, error };
+}
+
+/** Todas las secciones con su docente, para el equipo. Si un nombre se repite, dice de qué curso y docente es. */
+export async function leerSeccionesEquipo(): Promise<{ error: boolean; filas: { id: string; nombre: string; docente: string }[] }> {
+  const { data, error } = await crearServicio()?.from("secciones").select("id, nombre, docente_id, cursos(nombre)").order("nombre").order("id")
+    ?? { data: null, error: { code: "falta la clave del servidor" } };
+  if (error) console.error("equipo secciones", error.code);
+  const filas = data ?? [];
+  const docentes = [...new Set(filas.map((fila) => fila.docente_id))].sort();
+  return {
+    error: Boolean(error),
+    filas: filas.map(({ id, nombre, docente_id: docente, cursos }) => ({
+      id,
+      docente,
+      nombre: filas.filter((otra) => otra.nombre === nombre).length > 1
+        ? `${nombre} · ${cursos?.nombre} · docente ${docentes.indexOf(docente) + 1}` : nombre,
+    })),
+  };
+}
 
 const sinTexto = (consulta: Consulta): Consulta => ({ ...consulta, texto: "", detalle: "", vector: undefined });
 
@@ -113,12 +143,17 @@ export function fichaSinTexto(ficha: Ficha): Ficha {
   };
 }
 
-export const leerQuiz = cache(async (conDemo: boolean, seccion?: string, dias: number = DIAS_PANEL): Promise<{
+export const leerQuiz = cache(async (conDemo: boolean, seccion?: string, dias: number = DIAS_PANEL, docente?: string): Promise<{
   error: boolean;
   filas: FilaQuizVista[];
   detalle: boolean;
   demoAplicado: boolean;
 }> => {
+  if (docente) {
+    const { data, error } = await leerPorDocente<FilaQuizCruda>(docente, "quiz", seccion, dias);
+    if (error) console.error("docente quiz", error.code);
+    return { error: Boolean(error), filas: normalizarQuiz(data ?? [], true), detalle: true, demoAplicado: true };
+  }
   const supabase = await createClient();
   const detallado = await supabase.rpc("quiz_practico_docente", { ...alcance(seccion), p_dias: dias, p_incluir_demo: conDemo });
   if (!detallado.error) {
@@ -142,7 +177,21 @@ export const leerQuiz = cache(async (conDemo: boolean, seccion?: string, dias: n
   };
 });
 
-export const leerFotos = cache(async (conDemo: boolean, seccion?: string) => {
+export const leerFotos = cache(async (conDemo: boolean, seccion?: string, docente?: string) => {
+  if (docente) {
+    const [fotos, errores] = await Promise.all([
+      leerPorDocente<{ estado: string; total: number }>(docente, "fotos", seccion, DIAS_FOTO),
+      leerPorDocente<{ tema: string; tipo: string; total: number }>(docente, "foto_errores", seccion, DIAS_FOTO),
+    ]);
+    if (fotos.error) console.error("docente fotos", fotos.error.code);
+    return {
+      error: Boolean(fotos.error),
+      filas: fotos.data ?? [],
+      errores: errores.data ?? [],
+      errorDetalle: Boolean(errores.error),
+      demoAplicado: true,
+    };
+  }
   const supabase = await createClient();
   const detallada = await supabase.rpc("fotos_docente", { ...alcance(seccion), p_dias: DIAS_FOTO, p_incluir_demo: conDemo });
   if (!detallada.error) {
@@ -170,9 +219,17 @@ export const leerFotos = cache(async (conDemo: boolean, seccion?: string) => {
   };
 });
 
-export const leerActivosQuiz = cache(async (conDemo: boolean, seccion?: string) => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("activos_quiz_docente", { ...alcance(seccion), p_dias: DIAS_ACTIVOS, p_incluir_demo: conDemo });
+export const leerActivosQuiz = cache(async (conDemo: boolean, seccion?: string, docente?: string) => {
+  const { data, error } = docente
+    ? await leerPorDocente<{ alumno: string }>(docente, "activos_quiz", seccion, DIAS_ACTIVOS)
+    : await (await createClient()).rpc("activos_quiz_docente", { ...alcance(seccion), p_dias: DIAS_ACTIVOS, p_incluir_demo: conDemo });
   if (error) return { ok: false, alumnos: [] as string[] };
   return { ok: true, alumnos: (data ?? []).map((fila) => fila.alumno).filter((alumno) => Boolean(alumno)) };
 });
+
+/** Conteo global de una semana: no depende de la sección. */
+export async function leerIntentos(docente?: string) {
+  return docente
+    ? leerPorDocente<{ dia: string; tipo: string; total: number }>(docente, "intentos", undefined, 7)
+    : (await createClient()).rpc("intentos_seguridad_docente", { p_dias: 7 });
+}
