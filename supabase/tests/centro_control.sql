@@ -193,11 +193,12 @@ select pg_temp.comprobar((select respondieron = 3 and totales = '{"h1": {"no": 3
 -- ---------- El pulso cambia con cada cosa y solo entonces; las marcas entre dos personas ----------
 create temp table pulsos (orden serial, valor text);
 insert into pulsos (valor) values (public.centro_pulso());
-select pg_temp.comprobar(public.centro_pulso() = valor and valor ~ '^r[0-9a-f]{32} e[0-9a-f]{32} [0-9a-f]{32}$', 'sin cambios, el mismo pulso, que no dice nada de nadie') from pulsos;
+select pg_temp.comprobar(public.centro_pulso() = valor and valor ~ '^r[0-9a-f]{32} e[0-9a-f]{32} s[0-9a-f]{32} [0-9a-f]{32}$', 'sin cambios, el mismo pulso, que no dice nada de nadie') from pulsos;
 
 select pg_temp.comprobar(public.centro_marcar(md5('ct-a1r')::uuid, null, 'manual', 'Nota' || chr(10) || 'uno') = '{"guardada": true}', 'marca una respuesta sin marca');
 select pg_temp.comprobar(exists (select 1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid() and classid = 5 and granted), 'quien marca toma el candado: la otra persona espera');
 insert into pulsos (valor) values (public.centro_pulso());
+select pg_temp.comprobar((select count(distinct split_part(valor, ' ', 3)) = 2 and count(distinct split_part(valor, ' ', 4)) = 1 from pulsos), 'una marca cambia la huella de las señales y no la de lo demás');
 select pg_temp.entra('cc-equipo-2');
 select pg_temp.comprobar(public.centro_marcar(md5('ct-a1r')::uuid, null, 'tutor', 'La mía')
   = jsonb_build_object('guardada', false, 'actual', jsonb_build_object('causa', 'manual', 'nota', 'Nota' || chr(10) || 'uno', 'resuelta', false)), 'no pisa la marca que no había visto y la devuelve');
@@ -221,6 +222,7 @@ reset role;
 do $$
 declare
   o text;
+  senales text;
 begin
   foreach o in array array[
     -- El primer segundo de hoy en Lima. El último de ayer se comprueba después: no tiene que notarse.
@@ -237,9 +239,13 @@ begin
     $q$ update public.quiz_intentos set actualizado = now() + interval '1 second' where id = md5('cc-q')::uuid $q$,
     $q$ update public.prueba_intentos set actualizado = now() + interval '1 second' where user_id = md5('cc-beto')::uuid $q$,
     $q$ insert into auth.users (id, email) values (md5('cc-nueva')::uuid, 'cc-nueva@alum.up.edu.pe') $q$] loop
+    senales := split_part(public.centro_pulso(), ' ', 3);
     execute o;
     insert into pulsos (valor) values (public.centro_pulso());
     perform pg_temp.comprobar((select count(distinct valor) = 2 from (select valor from pulsos order by orden desc limit 2) x), 'el pulso cambia con: ' || o);
+    -- La lista de conversaciones no se da por atrasada con una práctica, un quiz, una prueba o una cuenta nueva.
+    perform pg_temp.comprobar((split_part(public.centro_pulso(), ' ', 3) <> senales) = (o ~ 'valoracion|etiquetas'),
+      'los pulgares, los errores y las marcas, en su huella: ' || o);
   end loop;
   perform pg_temp.comprobar((select count(distinct valor) = 14 from pulsos), 'cada cambio dio otro pulso');
   perform pg_temp.comprobar((select count(distinct split_part(valor, ' ', 1)) = 5 and count(distinct split_part(valor, ' ', 2)) = 1 from pulsos), 'la parte de los mensajes solo cambia con los mensajes, y la de los ensayos no cambia con los reales');

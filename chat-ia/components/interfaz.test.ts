@@ -962,11 +962,17 @@ describe("Inicio de la semana", () => {
     }
   });
 
-  it("el pedido de /?pedir=… ya enviado no reaparece escrito al volver del quiz", async () => {
+  it.each([["solo", false], ["con un archivo", true]])("el pedido de /?pedir=… ya enviado %s no reaparece escrito al volver del quiz", async (_, conArchivo) => {
     window.history.replaceState(null, "", "/?pedir=Practica%20tildes");
     try {
       await abrir("2027-01-17");
+      if (conArchivo) {
+        const input = contenedor.querySelector<HTMLInputElement>('input[type="file"]')!;
+        Object.defineProperty(input, "files", { value: [new File(["hola"], "nota.txt", { type: "text/plain" })], configurable: true });
+        await act(async () => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+      }
       await clic("Enviar");
+      await vi.waitFor(() => expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe(""));
       await clic("Quiz");
       await clic("Volver al chat");
       expect(contenedor.textContent).toContain("Practica tildes");

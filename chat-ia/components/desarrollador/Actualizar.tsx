@@ -53,11 +53,11 @@ export function Actualizar() {
         fallo = false;
         const pintada = lista();
         if (pintada !== undefined) {
-          const [mensajes, resto] = pintada.split(" ");
+          const [mensajes, senales] = pintada.split(" ");
           const huellas: string[] = pulso.split(" ");
           if (!huellas.includes(mensajes)) atrasada = pintada;
           // Con un pulgar, un error o una marca nuevos no avisa, pero tampoco dice que la lista está al día.
-          if (!huellas.includes(mensajes) || !huellas.includes(resto)) return;
+          if (!huellas.includes(mensajes) || !huellas.includes(senales)) return;
         } else if (pulso !== visto) {
           visto = pulso;
           pintar();
@@ -101,9 +101,11 @@ export function Actualizar() {
             Hay mensajes nuevos ·
             <button type="button" disabled={refrescando} onClick={() => {
               ultima.current = Date.now();
-              pintar();
-              // Lo nuevo entra arriba: se va al principio de la lista en vez de guardar el sitio.
-              anclas.current = [];
+              // Lo nuevo entra arriba de la página 1: se va ahí, con los mismos filtros, en vez de guardar el sitio.
+              const url = new URL(window.location.href);
+              const otraPagina = url.searchParams.has("pagina");
+              url.searchParams.delete("pagina");
+              refrescar(() => otraPagina ? router.push(url.pathname + url.search, { scroll: false }) : router.refresh());
               document.querySelector("[data-mensajes]")?.scrollIntoView();
             }}
               className="min-h-11 px-3 font-semibold underline underline-offset-4 disabled:opacity-60">Actualizar</button>

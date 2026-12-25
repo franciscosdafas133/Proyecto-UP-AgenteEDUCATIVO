@@ -1,5 +1,6 @@
 -- El equipo ve en /desarrollador el nombre y el código de la lista de la clase, los mismos que la docente (identidad_alumno). Sin lista,
--- el nombre de Google, como hasta ahora. Va después de 20261226100000. Al cargar la lista no hace falta ningún otro paso.
+-- el nombre de Google, como hasta ahora. Va después de 20261225100000_centro_control.sql y de 20261226100000_docente_nombres.sql.
+-- Al cargar la lista no hace falta ningún otro paso.
 begin;
 set local lock_timeout = '5s';
 

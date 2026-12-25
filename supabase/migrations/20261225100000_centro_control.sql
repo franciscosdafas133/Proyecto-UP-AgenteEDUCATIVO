@@ -276,8 +276,9 @@ $$;
 
 -- Una huella que cambia cuando hay algo nuevo; no dice qué. La piden dos personas cada 15 s durante la clase: de las tablas
 -- que crecen mira solo lo de hoy, por índice. Suma las horas en vez de tomar la última: así cuenta también lo que se confirma tarde.
--- Son tres, separadas por un espacio: la de los mensajes reales («r…»), la de los mensajes de ensayo («e…») y la de lo demás.
--- La lista de conversaciones compara las suyas. Una cuenta que aún no tiene número también cuenta: por eso el «left join».
+-- Son cuatro, separadas por un espacio: la de los mensajes reales («r…»), la de los mensajes de ensayo («e…»), la de los pulgares,
+-- errores y marcas («s…») y la de lo demás. La lista de conversaciones compara las suyas.
+-- Una cuenta que aún no tiene número también cuenta: por eso el «left join».
 create function public.centro_pulso()
 returns text
 language plpgsql stable security definer set search_path to ''
@@ -296,17 +297,18 @@ begin
       from public.turnos t join public.sesiones s on s.id = t.sesion_id left join privado.equipo_cuentas c on c.user_id = s.user_id
       where t.creado >= hoy
     ) x
-  ) || ' ' || md5(concat_ws('|', hoy,
-    -- Quien dejó de escribir hace 10 minutos sale de la cuenta de Inicio aunque no llegue nada nuevo.
-    (select count(distinct s.user_id) from public.turnos t join public.sesiones s on s.id = t.sesion_id
-      where t.creado > now() - interval '10 minutes' and t.rol = 'user'),
+  ) || ' s' || md5(concat_ws('|',
     (select concat(count(*), '/', sum(t.valoracion)) from public.turnos t where t.valoracion is not null),
     (select count(*) from public.etiquetas e where e.creado >= hoy),
     (select concat(count(*), '/', sum(extract(epoch from e.validado_en))) from public.etiquetas e where e.validado_en is not null),
+    (select concat(count(*), '/', sum(extract(epoch from m.actualizada))) from privado.equipo_marcas m)))
+  || ' ' || md5(concat_ws('|', hoy,
+    -- Quien dejó de escribir hace 10 minutos sale de la cuenta de Inicio aunque no llegue nada nuevo.
+    (select count(distinct s.user_id) from public.turnos t join public.sesiones s on s.id = t.sesion_id
+      where t.creado > now() - interval '10 minutes' and t.rol = 'user'),
     (select concat(count(*), '/', sum(extract(epoch from p.actualizado))) from public.practicas p where p.actualizado >= hoy),
     (select concat(count(*), '/', sum(extract(epoch from q.actualizado))) from public.quiz_intentos q where q.actualizado >= hoy),
     (select concat(count(*), '/', sum(extract(epoch from i.actualizado))) from public.prueba_intentos i),
-    (select concat(count(*), '/', sum(extract(epoch from m.actualizada))) from privado.equipo_marcas m),
     (select count(*) from public.perfiles)));
 end;
 $$;

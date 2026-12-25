@@ -57,14 +57,14 @@ export async function leerInicio(ensayos: boolean): Promise<Inicio | null> {
   return error ? null : data as unknown as Inicio;
 }
 
-/** De centro_pulso(), la huella de esos mensajes y la de lo demás. Undefined si falla la lectura. */
+/** De centro_pulso(), la huella de esos mensajes y la de sus señales (pulgares, errores y marcas). Undefined si falla la lectura. */
 export async function leerPulsoMensajes(ensayos: boolean): Promise<string | undefined> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("centro_pulso");
   if (error) console.error("desarrollador pulso", error.code);
   if (error) return undefined;
-  const [reales, deEnsayo, resto] = data.split(" ");
-  return `${ensayos ? deEnsayo : reales} ${resto}`;
+  const [reales, deEnsayo, senales] = data.split(" ");
+  return `${ensayos ? deEnsayo : reales} ${senales}`;
 }
 
 // shortcut: se leen hasta 20 000 turnos en cada visita, porque el tema y las señales se calculan aquí a partir del

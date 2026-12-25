@@ -103,7 +103,7 @@ beforeEach(() => {
     centro_inicio: () => ({ pulgar: 3, revisar: 4, respaldo: 5, marcas: 6, ultimos: [{ turno_id: id(1), sesion_id: id(900), alumno: 7, ensayo: false, texto: "¿Duda 1?", creado: hora(1) }] }),
     centro_alumno: () => detalle,
     centro_marcar: () => ({ guardada: true }),
-    centro_pulso: () => "r1 e1 b2",
+    centro_pulso: () => "r1 e1 s2 b2",
     diagnostico_leer: () => ({ activa: true, formas: [], personas: [{ numero: 7, nombre: "Nombre De Google", correo: "ana@alum.up.edu.pe", inscrito: true, ingreso: true, ensayo: false, intento: null }] }),
     equipo_practica: () => [ejercicio],
     equipo_quiz: () => [{ id: "coma-1", tema: "coma", formato: "eleccion", enunciado: "¿Dónde va la coma?", texto: null, intentos: 3, puntos: 4, maximo: 6, omitidos: 1 }],
@@ -159,11 +159,11 @@ describe("quién entra a /desarrollador", () => {
   it("el pulso solo responde a quien la base deja, sin guardarse en ningún lado", async () => {
     const { GET } = await import("@/app/api/desarrollador/pulso/route");
     const bien = await GET();
-    expect([bien.status, await bien.json(), bien.headers.get("cache-control")]).toEqual([200, { pulso: "r1 e1 b2" }, "no-store"]);
+    expect([bien.status, await bien.json(), bien.headers.get("cache-control")]).toEqual([200, { pulso: "r1 e1 s2 b2" }, "no-store"]);
     falla.add("centro_pulso");
     const mal = await GET();
     expect(mal.status).toBe(403);
-    expect(await mal.text()).not.toContain("r1 e1 b2");
+    expect(await mal.text()).not.toContain("r1 e1 s2 b2");
   });
 });
 
@@ -295,7 +295,7 @@ describe("las pestañas", () => {
     const html = await pintar();
     expect(html.indexOf("Beto Ficticio")).toBeLessThan(html.indexOf("Ana Inventada"));
     expect(html).toContain("2 de 2 conversaciones");
-    expect(html).toContain('data-mensajes="r1 b2"');
+    expect(html).toContain('data-mensajes="r1 s2"');
     expect(html).not.toMatch(/@|user_id|codigo"/);
     expect(html).not.toMatch(/<details[^>]* open/);
     expect(html).not.toMatch(/filtros?</);
@@ -326,7 +326,7 @@ describe("las pestañas", () => {
   });
 
   it("los ensayos se piden aparte", async () => {
-    expect(await pintar({ pestana: "conversaciones", ensayos: "1" })).toContain('data-mensajes="e1 b2"');
+    expect(await pintar({ pestana: "conversaciones", ensayos: "1" })).toContain('data-mensajes="e1 s2"');
     expect(pedidas).toContainEqual(["centro_turnos", { p_ensayos: true, p_desde: 0 }]);
   });
 

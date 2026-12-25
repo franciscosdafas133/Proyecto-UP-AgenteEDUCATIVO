@@ -52,7 +52,7 @@ Debes ver una sola fila. Si no sale ninguna, el curso o el correo no coinciden.
 
 ### 3. Cargar la lista de alumnos
 
-**Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261226100000_docente_nombres.sql`. Va después del de la sala docente (`20261225120000_centro_docente.sql`) y **antes** de publicar la página. Enseguida ejecuta `supabase/migrations/20261226110000_nombres_desarrollador.sql`: con ese, el equipo ve los mismos nombres y códigos en `/desarrollador`.
+**Una sola vez**, ejecuta entero el archivo `supabase/migrations/20261226100000_docente_nombres.sql`. Va después del de la sala docente (`20261225120000_centro_docente.sql`) y **antes** de publicar la página. Enseguida ejecuta `supabase/migrations/20261226110000_nombres_desarrollador.sql`, que va además después del del centro de control (`20261225100000_centro_control.sql`); al revés, falla. Con ese, el equipo ve los mismos nombres y códigos en `/desarrollador`.
 
 Antes de pegar ningún nombre, comprueba que la función existe:
 

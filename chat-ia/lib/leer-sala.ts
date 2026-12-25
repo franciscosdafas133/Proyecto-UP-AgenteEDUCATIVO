@@ -234,8 +234,13 @@ export const leerActivosQuiz = cache(async (conDemo: boolean, seccion?: string, 
   return { ok: true, alumnos: (data ?? []).map((fila) => fila.alumno).filter((alumno) => Boolean(alumno)) };
 });
 
-/** Conteo global de una semana: no depende de la sección. */
+/** Conteo global de una semana: no depende de la sección. Cuenta a alumnos reales, así que a una docente de demostración no se le pide. */
 export async function leerIntentos(docente?: string) {
+  const quien = docente ?? await docenteActual();
+  const cliente = docente ? crearServicio() : await createClient();
+  if (!quien || !cliente) return { data: null, error: null };
+  const { data: perfil, error } = await cliente.from("perfiles").select("es_demo").eq("user_id", quien).maybeSingle();
+  if (error || !perfil || perfil.es_demo) return { data: null, error };
   return docente
     ? leerPorDocente<{ dia: string; tipo: string; total: number }>(docente, "intentos", undefined, 7)
     : (await createClient()).rpc("intentos_seguridad_docente", { p_dias: 7 });

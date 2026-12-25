@@ -525,7 +525,8 @@ describe("la página", () => {
 
   it("el nombre y el código salen de la lista, también los de quien no entra; si no se pudieron leer, el nombre de Google", async () => {
     alumnos = [{ alumno: 5, nombre: "Ana De Lista", codigo: "20270005", correo: "Alumno5@alumnos.example" }, { alumno: 6, nombre: null, codigo: "20270006", correo: "alumno6@alumnos.example" },
-      { alumno: null, nombre: "Beto De Lista", codigo: "20270032", correo: "alumno32@alumnos.example" }];
+      // Dos que no entran: ninguno tiene número, así que cada uno se busca por su correo.
+      { alumno: null, nombre: "Carla De Lista", codigo: "20270033", correo: "alumno33@alumnos.example" }, { alumno: null, nombre: "Beto De Lista", codigo: "20270032", correo: "alumno32@alumnos.example" }];
     const html = (await pintar({ vista: "alumnos" })).replaceAll("\u00a0", " ");
     for (const parte of ["Ana De Lista · 20270005<", "Beto De Lista · 20270032<", "alumno6@alumnos.example · 20270006<", "Nombre Real 7<"]) expect(html).toContain(parte);
     expect(html).not.toMatch(/Nombre Real [56]</);

@@ -67,7 +67,7 @@
   overflow-y: auto;
   background:
     linear-gradient(var(--pluma-surface), var(--pluma-surface)) bottom / 100% 1.25em no-repeat local,
-    linear-gradient(to top, color-mix(in srgb, var(--pluma-ink) 38%, transparent), transparent) bottom / 100% 1.25em no-repeat scroll;
+    linear-gradient(to top, color-mix(in srgb, var(--pluma-ink) 25%, transparent), transparent) bottom / 100% 1.25em no-repeat scroll;
   color: var(--pluma-muted);
   font-size: 0.92rem;
   line-height: 1.5;
