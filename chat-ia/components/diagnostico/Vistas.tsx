@@ -11,7 +11,7 @@ import type { Momento } from "@/lib/diagnostico-datos";
 
 export type Corregida = { persona: Persona; correccion: Correccion | null };
 
-const hora = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" });
+const hora = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Lima" });
 const cuando = (valor: string) => hora.format(new Date(valor));
 const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 const suave = "text-sm leading-6 text-[#44608f]";
@@ -30,8 +30,8 @@ export function FaltanClaves({ momento, formas }: { momento: Momento; formas: st
         No están las respuestas correctas de {formas.join(" ni de ")}. Sin ellas no hay puntajes; lo demás ya se ve.
       </p>
       <ol className="mt-3 list-decimal space-y-1 pl-5">
-        <li>En la computadora que guarda las preguntas, repite el comando con que se preparó la prueba y agrega <code className="break-all rounded bg-white px-1">--solo-claves</code> al final{momento === "salida" && <>, con <code className="rounded bg-white px-1">--momento salida</code></>}.</li>
-        <li>Abre el archivo que termina en <code className="rounded bg-white px-1">-CLAVES.sql</code>, cópialo entero y ejecútalo en Supabase, en SQL Editor.</li>
+        <li>En la computadora que guarda las preguntas, repite el comando con que se preparó la prueba y agrega <code className="whitespace-nowrap rounded bg-white px-1">--solo-claves</code> al final{momento === "salida" && <>, con <code className="whitespace-nowrap rounded bg-white px-1">--momento salida</code></>}.</li>
+        <li>Abre el archivo que termina en <code className="whitespace-nowrap rounded bg-white px-1">-CLAVES.sql</code>, cópialo entero y ejecútalo en Supabase, en SQL Editor.</li>
         <li>Recarga esta página: este aviso desaparece.</li>
       </ol>
       <p className="mt-3">El paso a paso está en «Cargar las claves», en <code className="break-all">workflow/formato-prueba-entrada.md</code>.</p>
@@ -198,7 +198,7 @@ function Estado({ intento, item, si, no }: { intento: string; item: Item; si: st
   const botones: Boton[] = item.decision ? [{ texto: "Deshacer", decisiones: [decision(item, null)] }]
     : [
       ...(porRevisar ? [{ texto: si, decisiones: [decision(item, true)] }] : []),
-      { texto: no, decisiones: [decision(item, false)] },
+      { texto: porRevisar ? no : `Cambiar a ${no.toLowerCase()}`, decisiones: [decision(item, false)] },
     ];
   return (
     <div className="mt-2 space-y-2">
@@ -230,12 +230,12 @@ function Parrafo({ intento, forma, correccion, escrito }: { intento: string; for
   const propuestos = errores.filter(({ item }) => item.porRevisar && item.acierto !== null);
   return (
     <Tarjeta titulo="Párrafo" ayuda="Tachado, lo que quitó. Subrayado, lo que puso. En naranja, los cambios que no eran uno de los errores.">
-      <p id="parrafo" className="scroll-mt-6 whitespace-pre-wrap break-words rounded-2xl bg-[#f5f8ff] px-4 py-3 text-[15px] leading-8">
+      <p className="whitespace-pre-wrap break-words rounded-2xl bg-[#f5f8ff] px-4 py-3 text-[15px] leading-8">
         {tramos.map(({ tipo, texto, otro }, i) => {
           const color = otro ? "bg-[#ffe3c2] text-[#7a3d00]" : tipo === "puesto" ? "bg-[#d9f2e2] text-[#11623a]" : "bg-[#fdeaea] text-[#a11d1d]";
           const [, espacio, resto] = /^(\s*)([\s\S]*)$/.exec(texto)!;
           return tipo === "igual" ? <span key={i}>{texto}</span>
-            : <span key={i}>{espacio || " "}{tipo === "puesto" ? <ins className={`rounded px-0.5 ${color}`}>{resto}</ins> : <del className={`rounded px-0.5 ${color}`}>{resto}</del>}</span>;
+            : <span key={i}>{espacio}{tipo === "puesto" ? <ins className={`rounded px-0.5 ${color}`}>{resto}</ins> : <del className={`rounded px-0.5 ${color}`}>{resto}</del>}</span>;
         })}
       </p>
       {otros.length > 0 && (
@@ -317,7 +317,9 @@ export function Alumno({ prueba: { persona, correccion }, formas }: { prueba: Co
           </ol>
         </Tarjeta>
       )}
-      {forma && (correccion ? <Parrafo intento={intento.id} forma={forma} correccion={correccion} escrito={respuestas.parrafo} /> : (
+      {forma && (correccion ? (
+        <div id="parrafo" className="scroll-mt-4"><Parrafo intento={intento.id} forma={forma} correccion={correccion} escrito={respuestas.parrafo} /></div>
+      ) : (
         <Tarjeta titulo="Párrafo"><Escrito>{respuestas.parrafo ?? "Todavía no lo cambia."}</Escrito></Tarjeta>
       ))}
     </>

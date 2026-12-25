@@ -89,9 +89,9 @@ export function avance({ posicion, respuestas }: Intento, forma: FormaPrueba | u
   if (!forma) return "En curso";
   const total = forma.contenido.preguntas.length;
   const respondidas = Object.values(respuestas.preguntas).filter((texto) => texto.trim()).length;
-  const lugar = posicion === 0 ? "En las instrucciones" : posicion <= total ? `En la pregunta ${posicion} de ${total}`
+  const lugar = posicion === 0 ? "En las instrucciones" : posicion <= total ? `En la pregunta ${posicion}`
     : posicion === total + 1 ? "En el párrafo" : "Por entregar";
-  return `${lugar} · ${respondidas} respondidas`;
+  return `${lugar} · respondió ${respondidas} de ${total}`;
 }
 
 export function conteos(personas: Persona[]) {

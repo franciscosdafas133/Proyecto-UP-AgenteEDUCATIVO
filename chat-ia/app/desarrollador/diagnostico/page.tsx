@@ -35,9 +35,11 @@ export default async function Diagnostico({ searchParams }: { searchParams: Prom
   return (
     <div className="min-h-dvh bg-[#f5f8ff] text-[#00286b]" style={{ fontFamily: "var(--font-body)" }}>
       <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">
-        <h1 className="text-2xl font-bold">{MOMENTOS[momento]}</h1>
-        <Opciones nombre="Prueba" activa={momento}
-          opciones={[["Entrada", "entrada", enlace({})], ["Salida", "salida", enlace({ momento: "salida" })]]} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">{MOMENTOS[momento]}</h1>
+          <Opciones nombre="Prueba" activa={momento}
+            opciones={[["Entrada", "entrada", enlace({})], ["Salida", "salida", enlace({ momento: "salida" })]]} />
+        </div>
         <Contenido p={p} momento={momento} />
       </div>
     </div>

@@ -259,7 +259,7 @@ describe("cómo va la clase", () => {
 
   it("dice por dónde va", () => {
     expect([0, 3, 13, 14].map((posicion) => avance({ ...enCurso, posicion }, FORMAS[0]))).toEqual([
-      "En las instrucciones · 2 respondidas", "En la pregunta 3 de 12 · 2 respondidas", "En el párrafo · 2 respondidas", "Por entregar · 2 respondidas",
+      "En las instrucciones · respondió 2 de 12", "En la pregunta 3 · respondió 2 de 12", "En el párrafo · respondió 2 de 12", "Por entregar · respondió 2 de 12",
     ]);
   });
 });
@@ -342,7 +342,7 @@ describe("la página", () => {
     const decisiones = [{ item: "e12", acierto: true, cuando: "2027-01-04T18:05:00Z", quien: "Persona del Equipo" }];
     base = { ...(base as object), personas: [persona(5, { intento: { ...entregas[4], decisiones } })] };
     const html = await pintar({ alumno: id(5) });
-    expect(html).toContain("Lo decidió Persona del Equipo, 4 ene");
+    expect(html).toContain("Lo decidió Persona del Equipo, 4 ene., 13:05.");
     expect(html).toContain("Deshacer");
   });
 
