@@ -75,34 +75,47 @@ GIULIANA = ("Revisa mi párrafo: La tecnologia cambió la forma de estudiar. Lo 
 
 
 # (tema, tipo, fragmento, corrección, párrafo), las que cierran siempre, las que cierran solo si ENTENDER las señala y
-# las que no cierran nunca. Salen de la tabla acordada y de las tres auditorías.
+# las que no cierran nunca. Salen de la tabla acordada y de las auditorías.
 CIERRE = [
     (("acentuacion", "tilde", "mas", "más", "Hoy leemos mas que antes para preparar la clase."),
      ["más", "Más.", '"más"', "leemos más", "más, con tilde", "es más, con tilde", "creo que es más", "sería más",
-      "Hoy leemos más que antes.", "ah, es más", "la correcta es más", "el más lleva tilde", "más, porque indica cantidad"], [],
-     ["mas", "no entiendo, explícame más", "dame una pista más", "está en la oración más larga", "¿más?",
+      "Hoy leemos más que antes.", "ah, es más", "la correcta es más", "el más lleva tilde", "más, porque indica cantidad",
+      "más lleva tilde en la a", "más en vez de mas", "a más le falta la tilde", "más tiene tilde"], [],
+     ["mas", "más no lleva tilde", "mas en vez de más", "quiero más ayuda con la tilde", "no entiendo, explícame más", "dame una pista más", "está en la oración más larga", "¿más?",
       "Hoy leemos mas que antes", "revísalo una vez más", "más o mas"]),
     (("acentuacion", "tilde", "si", "sí", "Dijo que si vendría mañana a la reunión del grupo."),
      ["sí con tilde", "sí vendría", "dijo que sí vendría", "«sí»"], ["es sí"],
      ["sí", "creo que sí", "sí, creo que sí", "yo digo que sí", "sí, dame una pista", "sí, está bien así", "que sí", "sí, mañana"]),
     (("acentuacion", "tilde", "se", "sé", "Yo se que la reunión empieza temprano mañana."),
-     ["sé con tilde", "yo sé", "yo sé que la reunión empieza temprano"], ["es sé"],
-     ["ya sé que está mal", "sé que no entiendo", "no sé", "ya lo sé"]),
+     ["sé con tilde", "sé se escribe con tilde", "yo sé", "yo sé que la reunión empieza temprano"], ["es sé"],
+     ["cómo sé si lleva tilde", "sé si lleva tilde", "ya sé que está mal", "sé que no entiendo", "no sé", "ya lo sé"]),
     (("acentuacion", "tilde", "que", "qué", "Dime que pasó ayer durante la sesión de estudio."),
-     ['"qué"', "qué pasó"], ["es qué"], ["qué", "que"]),
+     ['"qué"', "qué pasó", "qué lleva tilde", "con tilde: qué", "qué en vez de que", "qué sí lleva la tilde"], ["es qué"],
+     ["qué", "que", "qué palabra lleva tilde", "dime qué palabra", "no sé qué"]),
     (("acentuacion", "tilde", "tecnologia", "tecnología", "La tecnologia ayuda en casa y en la clase."),
      ["tecnología", "ok, tecnología", "entonces es tecnología", "se escribe tecnología", "la tecnología ayuda en casa",
-      "no es tecnologia, es tecnología"],
-     ["tecnología lleva tilde en la i", "profe, tecnología lleva tilde en la i", "yo escribiría tecnología"],
-     ["tecnologia", "tecnología o tecnologia", "tecnólogia", "no es tecnología"]),
+      "no es tecnologia, es tecnología", "tecnología lleva tilde en la i", "profe, tecnología lleva tilde en la i",
+      "tecnologia lleva tilde en la i", "a tecnología le falta la tilde", "tecnología en vez de tecnologia", "con tilde en la i: tecnología",
+      "la palabra es tecnología", "bueno, ya, oye profesora: es tecnología", "oye profesora, bueno ya es tecnología", "No, va con tilde: tecnología",
+      "tecnología, no tecnologia sin tilde"],
+     ["yo escribiría tecnología", "la i de tecnología lleva tilde"],
+     ["tecnologia", "tecnología o tecnologia", "tecnólogia", "no es tecnología", "tecnología sin tilde", "tecnología va sin tilde",
+      "tecnología no lleva tilde", "tecnología lleva tilde en la o", "tecnologia en vez de tecnología", "nunca tecnología",
+      "tecnología jamás lleva tilde", "tecnología tampoco lleva tilde", "tecnología es incorrecto con tilde",
+      "no sé si tecnología lleva tilde", "tecnologia lleva tilde"]),
     (("sujeto", "concordancia", "es grande", "son grandes", "Las diferencias es grande en este caso concreto."),
-     ["son", "son grandes", "creo que son", "debe decir son", "sería son", "en vez de es, son", "son, en vez de es", "son grandes en lugar de es grande",
+     ["son grandes por que es plural",
+      "son", "son grandes", "creo que son", "debe decir son", "sería son", "en vez de es, son", "son, en vez de es", "son grandes en lugar de es grande",
       "son grandes en vez de es grande", "sí, son grandes", "ah, son grandes",
       "ok, son grandes", "entonces son grandes", "profe, son grandes", "la respuesta es son grandes", "ok, son", "profe, son",
       "entonces sería son", "las diferencias son grandes", "no es grande, son grandes", "son grandes, no es grande",
+      "son, en plural", "cambiaría es por son", "reemplazo es por son", "no es, son", "en vez de decir es, son", "no es grande sino son grandes",
       "está mal es grande, debe ser son grandes"],
-     ["no estoy seguro pero creo que son grandes", "yo pondría son grandes"],
-     ["es", "son chicos", "¿es grande o son grandes?", "¿es o son?", "no son", "son o es", "son grande", "es grandes", "no son grandes",
+     ["cambiaría a son grandes", "no estoy seguro pero creo que son grandes", "yo pondría son grandes"],
+     ["es grande en vez de son grandes", "es grande en lugar de son grandes", "creo que es grande en vez de son grandes",
+      "es en vez de son", "en vez de son grandes, es grande", "cambio son por es", "es grande está bien, no son grandes", "nunca son grandes",
+      "tampoco son grandes", "ni son grandes", "jamás son grandes", "dudo que son grandes", "son grandes es incorrecto", "la respuesta son grandes es incorrecta", "en vez de decir son grandes, es grande", "es falso son grandes",
+      "por que son grandes", "por qué son grandes", "son grandes lleva tilde", "es", "son chicos", "¿es grande o son grandes?", "¿es o son?", "no son", "son o es", "son grande", "es grandes", "no son grandes",
       "es grande o son grandes", "son grandes o es grande", "no creo que sea son grandes", "son grandes está mal", "es grande, no son grandes", "no es son grandes",
       "son diferencias", "las diferencias son caso"]),
     (("sujeto", "concordancia", "es la causa", "son las causas", "Las lluvias es la causa principal del retraso."),
@@ -115,9 +128,11 @@ CIERRE = [
     (("sujeto", "concordancia", "es el problema", "son los problemas", "Las deudas es el problema que nos preocupa ahora."),
      ["son", "son los problemas"], [], ["es los problemas", "los problemas"]),
     (("sujeto", "concordancia", "es amables", "son amables", "Los vecinos es amables con todos los estudiantes."),
-     ["son", "son amables"], ["son amables, es plural"], ["es amable", "no es son amables"]),
+     ["son", "son amables", "son amables, es plural"], [], ["es amable", "no es son amables"]),
     (("verboides", "otro", "rompió", "se rompió", "El vaso de vidrio rompió contra el piso del patio."),
      ["se rompió", "el vaso se rompió"], [], ["rompió", "se cayó"]),
+    (("verboides", "otro", ", rompiéndose", "y se rompió", "El vaso cayó al piso, rompiéndose en mil pedazos."),
+     ["y se rompió", "y se rompió en vez de , rompiéndose"], [], ["rompiéndose"]),
     (("verboides", "otro", "cayendo", "pero cayó", "Corrió hasta la puerta cayendo en la entrada del salón."),
      ["pero cayó", "corrió hasta la puerta pero cayó"], [], ["no es pero cayó", "cayendo o pero cayó"]),
     (("sustantivo", "concordancia", "Las problemas", "Los problemas", "Las problemas siguen en la ciudad donde vivimos todos."),
@@ -129,26 +144,121 @@ CIERRE = [
      ["cayó y se rompió", "cayo y se rompio", "se rompió", "le falta el se: cayó y se rompió"], ["yo pondría cayó y se rompió"],
      ["cayó y rompe", "y no sé", "cayó y rompió", "se cayó y rompió", "ya sé"]),
     (("oracion", "otro", "a grosso modo", "grosso modo", "A veces lo explicó a grosso modo antes de empezar."),
-     ["grosso modo", "sería grosso modo", "debe decir grosso modo", "creo que es grosso modo"], [],
-     ["a grosso modo", "no es grosso modo", "no sé"]),
+     ["grosso modo", "sería grosso modo", "debe decir grosso modo", "creo que es grosso modo",
+      "grosso modo sin la a", "es grosso modo, sin la a"], [],
+     ["a grosso modo en vez de grosso modo", "a grosso modo", "no es grosso modo", "no sé"]),
     (("nexos", "otro", "Pienso de que", "Pienso que", "Pienso de que vendrá mañana con los apuntes."),
      ["pienso que", "sería pienso que", "debe decir pienso que", "pienso que vendrá"], [], ["pienso de que", "yo pienso que está bien"]),
     (("adjetivo", "otro", "más mejor", "mejor", "Este libro es más mejor para repasar el tema."),
-     ["mejor", "sería mejor", "solo mejor", "mejor, sin más"], [], ["más mejor", "es mejor que me expliques", "mejor repasar"]),
+     ["mejor", "sería mejor", "solo mejor", "mejor, sin más", "mejor sin el más"], [], ["más mejor", "es mejor que me expliques", "mejor repasar"]),
     (("articulo", "otro", "la aula", "el aula", "Salimos porque la aula grande estaba sucia después del examen."),
      ["el aula", "va el aula", "ah, el aula", "el", "salimos porque el aula grande estaba sucia"], ["yo usaría el aula"], ["la aula", "el salón", "creo que el verbo está mal"]),
     (("objetos", "otro", "le vi", "la vi", "A María le vi ayer en la plaza del barrio."),
-     ["la vi", "es la vi", "la", "a María la vi ayer"], [], ["le vi", "la respuesta", "creo que la respuesta es correcta"]),
+     ["la vi", "es la vi", "la", "la vi, no lleva la tilde", "a María la vi ayer"], [], ["le vi", "la respuesta", "creo que la respuesta es correcta"]),
     (("verbo", "otro", "Habían muchas", "Había muchas", "Habían muchas sillas o mesas en ese salón."),
      ["habia muchas", "había", "debería ser había", "Había muchas sillas o mesas."], ["yo pondría había muchas"],
      ["había o muchas", "habían", "había o habían", "había pensado otra cosa"]),
     (("verbo", "otro", "no habían", "no había", "Ayer no habían suficientes sillas en el patio."),
      ["no había", "había", "ayer no había suficientes sillas"], [], ["no habían", "no sé"]),
     (("coma", "puntuacion", "alumnos, leen", "alumnos leen", "Los alumnos, leen mucho todos los días en clase."),
-     ["alumnos leen", "ah, alumnos leen", "Los alumnos leen mucho", "alumnos leen, sin coma"], [],
-     ["Los alumnos, leen mucho", "Los alumnos; leen mucho", "Los alumnos leen, mucho"]),
+     ["hay que borrar la coma, los alumnos leen",
+      "alumnos leen", "ah, alumnos leen", "Los alumnos leen mucho", "alumnos leen, sin coma",
+      "alumnos leen no lleva coma", "alumnos leen, le sobra la coma"], [],
+     ["alumnos leen con coma", "alumnos leen falta la coma", "alumnos leen, ponle una coma", "alumnos leen, lleva coma", "alumnos leen no va sin coma", "Los alumnos, leen mucho", "Los alumnos; leen mucho", "Los alumnos leen, mucho"]),
     (("coma", "puntuacion", "llovía, sin embargo", "llovía; sin embargo", "Ayer llovía, sin embargo salimos todos a caminar."),
-     ["llovía; sin embargo", "ayer llovía; sin embargo salimos"], ["yo pondría llovía; sin embargo"], ["llovía, sin embargo", "llovía sin embargo", "punto y coma", "ok;"]),
+     ["cambiaría la coma por punto y coma: llovía; sin embargo",
+      "llovía; sin embargo", "ayer llovía; sin embargo salimos", "llovía; sin embargo con punto y coma", "llovía; sin embargo no lleva coma"],
+     ["yo pondría llovía; sin embargo"],
+     ["llovía; sin embargo falta la coma", "llovía; sin embargo, ponle una coma", "llovía; sin embargo lleva coma", "llovía; sin embargo sin punto y coma", "llovía, sin embargo", "llovía sin embargo", "punto y coma", "ok;"]),
+    (("acentuacion", "tilde", "se", "sé", "Yo no se nada de ese tema nuevo del curso."),
+     ["yo no sé nada", "yo no sé nada de ese tema"], [], ["no sé", "yo no sé", "ya no sé"]),
+    (("acentuacion", "otro", "porque", "por qué", "No sé porque llegaron tan tarde a la clase."),
+     ["por qué", "no sé por qué llegaron"], [], ["no sé por qué", "porque"]),
+    (("verbo", "otro", "produciera", "produjera/produjese", "Pidieron que la fábrica produciera más zapatos este año."),
+     ["produjera/produjese"], [], ["produciera", "produciera en vez de produjera/produjese"]),
+    (("verbo", "otro", "cabió", "cupo", "La maleta no cabió en el carro de mi tío."),
+     ["cupo", "no cupo", "la maleta no cupo"], [], ["cabió está bien, no cupo", "cabió es correcto, no cupo"]),
+    (("acentuacion", "tilde", "fué", "fue", "La reunión fué muy larga para todos los alumnos."),
+     ["fue porque es monosílabo",
+      "fue", "fue no lleva tilde", "fué no lleva tilde", "es fue, sin tilde", "fue está mal con tilde", "fue sin tilde", "sin tilde: fue",
+      "fue va sin tilde", "le quitaría la tilde a fué", "fue, no fué", "fue en vez de fué", "en lugar de fué, fue",
+      "la reunión fue muy larga", "fue nunca lleva tilde", "a fue le sobra la tilde", "fue no se escribe con tilde",
+      "cambiaría fué por fue", "fue, no con tilde"], ["yo creo que ahí fue no lleva tilde profe"],
+     ["fué", "fue lleva tilde", "sí, fue lleva tilde", "fue sí lleva tilde", "fue va con tilde", "creo que fue va con tilde",
+      "fué en vez de fue", "en vez de fue, fué", "fué lleva tilde", "fue con tilde", "le falta la tilde a fue",
+      "cambiaría fue por fué", "no es fue", "fue no va sin tilde", "fue no sé si lleva tilde", "dudo que fue no lleve tilde", "fue o fué"]),
+    (("acentuacion", "tilde", "dió", "dio", "Mi hermana me dió un libro de cuentos ayer."),
+     ["dio", "dio no lleva tilde", "me dio un libro", "No, dio va sin tilde"], [],
+     ["dio sí lleva tilde", "dió", "me dió", "no sé si dio lleva tilde"]),
+    (("acentuacion", "tilde", "tú", "tu", "Trajiste tú cuaderno a la clase de lenguaje."),
+     ["es tu",
+      "tu", "tu no lleva tilde", "tu cuaderno", "trajiste tu cuaderno", "tu sin tilde"], [],
+     ["tu lleva tilde", "tú", "tú cuaderno", "tú en vez de tu", "tu ayuda porfa"]),
+    (("acentuacion", "tilde", "tí", "ti", "Este regalo es para tí y tu familia entera."),
+     ["ti", "para ti", "ti no lleva tilde", "ti sin tilde"], [],
+     ["ti lleva tilde", "tí", "para tí", "tí con tilde"]),
+    (("acentuacion", "tilde", "exámen", "examen", "El exámen de mañana será bastante largo."),
+     ["el examen de lengua va sin acento",
+      "examen", "examen no lleva tilde porque es llana", "el examen", "sin la tilde: examen"], [],
+     ["exámen", "examén", "examen lleva tilde en la a", "examen está mal escrito"]),
+    (("acentuacion", "tilde", "como", "cómo", "No entiendo como lograron resolver ese problema tan rápido."),
+     ["cómo lleva tilde", "cómo lograron", "cómo, con tilde"], [],
+     ["cómo sé si lleva tilde", "cómo", "como", "cómo se hace", "cómo lo corrijo"]),
+    (("acentuacion", "otro", "porque", "por qué", "Nadie supo porque llegaron tan tarde a la clase."),
+     ["por qué", "por qué llegaron tan tarde", "por qué en vez de porque", "es por qué, con tilde",
+      "nadie supo por qué llegaron"], [],
+     ["por que", "porqué", "porque", "porque en vez de por qué", "por que llegaron tan tarde", "no sé por qué",
+      "por qué sin tilde"]),
+    (("sujeto", "concordancia", "La mayoría opinan", "La mayoría opina", "La mayoría opinan que el curso ayuda bastante."),
+     ["opina", "la mayoría opina", "opina, en singular", "opina en vez de opinan", "la mayoría opina que el curso ayuda"], ["debe concordar: opina con la mayoría opina"],
+     ["opinan", "la mayoría opinan", "opinan en vez de opina", "opinaron", "la mayoría opinó"]),
+    (("verbo", "otro", "hubieron problemas", "hubo problemas", "El martes hubieron problemas con la matrícula del curso."),
+     ["hubo", "hubo problemas", "hubo, en singular", "hubo en vez de hubieron", "el martes hubo problemas"], ["haber es impersonal, entonces hubo problemas"],
+     ["hubieron", "hubieron problemas en vez de hubo problemas", "habían problemas", "hubo o hubieron", "hubo está mal"]),
+    (("verbo", "otro", "subir para arriba", "subir", "Tuvimos que subir para arriba con todas las cajas."),
+     ["subir", "solo subir", "subir sin para arriba", "tuvimos que subir con todas las cajas"], [],
+     ["subir para arriba", "subir arriba", "bajar"]),
+    (("coma", "puntuacion", "Ana ven", "Ana, ven", "Ana ven a la pizarra cuando termines el ejercicio."),
+     ["le falta la coma del vocativo: Ana, ven",
+      "Ana, ven", "Ana, ven con coma", "Ana, ven a la pizarra", "ana, ven lleva coma"], [],
+     ["Ana ven", "Ana, ven sin coma", "Ana; ven", "Ana ven, a la pizarra"]),
+    (("acentuacion", "tilde", "el", "él", "Dijeron que el sabía la respuesta desde ayer."),
+     ["él", "él sabía", "él lleva tilde", "él con tilde", "que él sabía la respuesta", "él en vez de el"], [],
+     ["el", "el sabía", "él sin tilde", "el en vez de él", "él no lleva tilde"]),
+    (("acentuacion", "tilde", "vió", "vio", "El profesor vió los exámenes antes del recreo largo."),
+     ["vio va sin tilde porque es monosílabo", "los monosílabos no llevan tilde: vio", "sobra la tilde, es vio",
+      "vio (sin tilde)", "le quito la tilde: vio", "vio, no se tilda"], ["según yo es vio nomás"],
+     ["vio debe llevar tilde", "vió va con tilde", "no le quitaría la tilde a vio", "vio y vió", "vio tiene tilde",
+      "vió es correcto"]),
+    (("acentuacion", "tilde", "rapido", "rápido", "Mi primo corre muy rapido cuando llega tarde."),
+     ["ahora sí: rápido con tilde en la a pues",
+      "rápido", "muy rápido", "rápido se tilda", "corre muy rápido"], [],
+     ["rapidó", "rapído", "rapido es esdrújula", "rápido no se tilda", "rápido con tilde en la i", "muy rapido"]),
+    (("verbo", "otro", "haiga", "haya", "No creo que haiga suficiente comida para todos hoy."),
+     ["se dice haya no haiga",
+      "haya", "es haya", "que haya suficiente comida", "haya en lugar de haiga", "no es haiga, es haya"], [],
+     ["haiga", "halla", "haiga está bien", "había", "ni haya ni haiga"]),
+    (("oracion", "otro", "entrar adentro", "entrar", "Nos pidieron entrar adentro antes de la lluvia."),
+     ["quitaría adentro: entrar",
+      "entrar", "solo entrar", "entrar sin adentro", "nos pidieron entrar antes de la lluvia",
+      "entrar, sin la palabra adentro"], [],
+     ["entrar adentro", "adentro", "salir", "entrar para adentro"]),
+    (("sujeto", "concordancia", "La gente vinieron", "La gente vino", "La gente vinieron desde muy lejos para la feria."),
+     ["vino porque gente aunque sean varios es singular",
+      "vino", "la gente vino", "la gente vino desde muy lejos"], [],
+     ["la gente vinieron", "vinieron", "las gentes vinieron", "vino?", "la gente viene"]),
+    (("verbo", "otro", "Van a haber", "Va a haber", "Van a haber dos exámenes en la última semana."),
+     ["va a haber", "va", "Va a haber dos exámenes", "va a haber en vez de van a haber"], ["haber va en singular, va a haber"],
+     ["van a haber", "van", "va a ver", "va a haber no, van a haber", "vamos a haber"]),
+    (("pronombres", "otro", "los dije", "les dije", "Ayer los dije que trajeran sus libros a clase."),
+     ["les dije", "les", "ayer les dije que trajeran sus libros", "les en vez de los"], [],
+     ["los dije", "los", "los en vez de les", "le dije", "las dije"]),
+    (("coma", "puntuacion", "libros cuadernos", "libros, cuadernos", "Compré libros cuadernos y lápices en la librería."),
+     ["yo pondría la coma aquí: libros, cuadernos",
+      "libros, cuadernos", "compré libros, cuadernos y lápices", "libros, cuadernos lleva coma",
+      "falta la coma: libros, cuadernos"], [],
+     ["libros cuadernos", "libros; cuadernos", "libros, cuadernos no lleva coma", "Compré, libros cuadernos",
+      "libros cuadernos con coma"]),
 ]
 # Sin «corrige», si ENTENDER leyó otra cosa, las palabras de la corrección no son una respuesta.
 OTRA_COSA = [("mas", "más"), ("la aula", "el aula"), ("más mejor", "mejor")]
@@ -231,6 +341,7 @@ class Base(unittest.TestCase):
         return {"candidates": [{"content": {"parts": [{"text": json.dumps(dato)}]}}]}
 
     def pedir_flujo(self, body):
+        self.instrucciones = json.dumps(body, ensure_ascii=False)
         self.notas.append(json.dumps([c for c in body["contents"] if c["role"] != "model"], ensure_ascii=False))
         yield self.guion.pop(0) if self.guion else {"text": "Mira esa oración: ¿qué cambiarías? [P1]"}
         yield {"fin": "STOP", "uso": {}}
@@ -658,6 +769,12 @@ class ReconocerYCerrar(Base):
         fin = self.decir("tecnología", ficha("intento"))
         self.assertEqual(fin["politica"], "pista")
         self.assertEqual(self.actual()["correccion"], "más")
+        # Lo que dice de la tilde de una palabra no cuenta para la otra.
+        fue = propuesta("acentuacion", "tilde", "tilde", "fué", "fue")
+        self.propuestas, self.solo_tildes = [tec, fue], []
+        self.pegar("Revisa mi párrafo: La tecnologia ayuda en casa. La reunión fué larga.")
+        self.pedir_tema("las tildes", "acentuacion")
+        self.assertEqual(self.decir("tecnología y fue sin tilde", ficha("intento", corrige=[1, 2]))["politica"], "felicitar")
         # Con «mas → más» pendiente junto a «más mejor → mejor», «más mejor» no cierra ninguno de los dos.
         mm = propuesta(*ERRORES[6])
         self.propuestas, self.solo_tildes = [mas, mm], [mas]
@@ -764,11 +881,12 @@ class ReconocerYCerrar(Base):
 
     # ---------- Un archivo en un turno y la respuesta en el siguiente ----------
 
-    def adjuntar(self, texto):
+    def adjuntar(self, texto, mensaje="Revisa este archivo adjunto.", seguir=False):
         corpus = {i: {**p, "text": self.REGLAS.get(i, p["text"])} for i, p in CORPUS.items()}
         RP.indice = lambda: {"corpus": corpus, "version_indice": "prueba"}
-        self.abrir()
-        self.mensajes.append({"role": "user", "content": "Revisa este archivo adjunto."})
+        if not seguir:
+            self.abrir()
+        self.mensajes.append({"role": "user", "content": mensaje})
         fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": True,
                              "adjunto": {"tipo": "texto", "nombre": "tarea.txt", "texto": texto}}))[-1]
         self.mensajes.append({"role": "assistant", "content": fin["texto"]})
@@ -776,6 +894,7 @@ class ReconocerYCerrar(Base):
 
     # Las páginas con la regla de cada tipo de error, como las busca flujo.REGLA_DEL_ERROR en el manual.
     REGLAS = {"m:p13": "hiato acentual", "m:p14": "TILDE DIACRÍTICA", "m:p60": "el verbo concuerda en persona y número"}
+    PARRAFO_DOS = "Revisa mi párrafo: La tecnologia ayuda en casa. Las diferencias es grande."
     ADJUNTO = "La tecnologia ayuda en casa. Hoy leemos mas que antes. Las diferencias es grande."
 
     def test_adjunto_en_un_turno_y_respuestas_en_los_siguientes(self):
@@ -813,6 +932,88 @@ class ReconocerYCerrar(Base):
         fin = self.decir(GIULIANA, ficha("revisar"))
         self.assertEqual(fin["politica"], "pedir_tema")
         self.assertNotIn("texto", self.prueba["revision"])
+
+    def test_otro_archivo_quita_la_revision_del_anterior(self):
+        ejercicio = "Complete: Los niños ____ (jugar) en el parque todas las tardes del verano."
+        casos = (("¿Cómo se resuelve este ejercicio?", False), ("¿Qué te parece este otro?", False), ("Revisa este otro archivo", True))
+        for mensaje, caido in casos:
+            with self.subTest(mensaje=mensaje):
+                self.caido, self.propuestas, self.solo_tildes = False, [propuesta(*ERRORES[16])], []
+                self.adjuntar(self.ADJUNTO)
+                self.assertEqual(self.actual()["correccion"], "son grandes")
+                self.caido = caido
+                self.adjuntar(ejercicio, mensaje, seguir=True)
+                self.assertNotIn("revision", self.prueba)
+                self.assertEqual("adjunte el archivo otra vez" in self.instrucciones, caido)
+                self.caido = False
+                self.decir("juegan", guion=[registro("conversa", ejercicio="ninguno"), {"text": "¿Con qué palabra concuerda?"}])
+                self.assertNotIn("son grandes", "".join(self.notas))
+        # El mismo archivo otra vez no pierde lo avanzado.
+        self.adjuntar(self.ADJUNTO)
+        self.adjuntar(self.ADJUNTO, "¿Qué te parece?", seguir=True)
+        self.assertEqual(self.actual()["correccion"], "son grandes")
+
+    def test_del_archivo_solo_se_guardan_las_oraciones_pendientes(self):
+        texto = ("Mi número es secreto. Hoy leemos mas que antes.\nTítulo privado\nLas diferencias\nes grande en todo caso. "
+                 "Nadie sabe esto. La tecnologia ayuda en casa. Fin reservado")
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[n]) for n in (1, 2, 16)], [propuesta(*ERRORES[2])]
+        self.cae_segunda = True
+        self.adjuntar(texto)
+        signo = {"errores": [{"fragmento": ", pero", "estado": "pendiente"}]}
+        self.assertEqual(revision.solo_pendientes(signo, "Salió. Vino, pero tarde."), ".\nVino, pero tarde.")
+        limpias = ("secreto", "privado", "Nadie", "reservado")
+
+        def guardado():
+            estado = json.dumps(self.prueba, ensure_ascii=False)
+            self.assertFalse([p for p in limpias if p in estado])
+            return self.prueba["revision"].get("texto")
+        self.assertIn("mas que antes", guardado())                 # una tilde sin comprobar también está pendiente
+        self.assertIn("Las diferencias\nes grande en todo caso.", guardado())
+        self.cae_segunda = False
+        self.decir("tecnología", ficha("intento"))
+        self.assertNotIn("tecnologia", guardado())
+        self.assertIn("Está en la oración 2", self.notas[-1])      # conserva el número que tenía en el archivo
+        self.assertIn(revision.ADJUNTA_OTRA_VEZ, self.notas[-1])
+        self.assertNotIn("Oraciones detectadas", self.notas[-1])
+        # La estructura necesita el texto entero.
+        fin = self.decir("revisa la estructura", ficha("revisar", ["estructura"], "la estructura"))
+        self.assertTrue(fin["texto"].startswith(revision.ADJUNTA_OTRA_VEZ))
+        self.decir("más", ficha("intento"))
+        self.assertNotIn("mas que antes", guardado())
+        self.assertEqual(self.decir("las diferencias son grandes en todo caso", ficha("intento"))["politica"], "felicitar")
+        self.assertIsNone(guardado())
+
+    def test_el_texto_de_antes_no_reemplaza_al_archivo_y_otro_tema_pendiente_no_cambia_la_felicitacion(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[16])], []
+        self.pegar(self.PARRAFO_DOS)
+        self.pedir_tema("la concordancia", "sujeto")
+        self.pedir_tema("mejor las tildes", "acentuacion")
+        self.assertIn("Ya no quedan errores de acentuación", self.decir("tecnología", ficha("intento"))["texto"])
+        self.adjuntar(self.ADJUNTO, seguir=True)
+        fin = self.decir("revisa la estructura", ficha("revisar", ["estructura"], "la estructura"))
+        self.assertTrue(fin["texto"].startswith(revision.ADJUNTA_OTRA_VEZ))
+
+        # Terminado el archivo, un párrafo pegado en el chat sí se revisa entero.
+        self.decir("la tecnología", ficha("intento"))
+        self.decir("son grandes", ficha("intento"))
+        self.assertNotIn("texto", self.prueba["revision"])
+        fin = self.decir(GIULIANA, ficha("revisar", ["estructura"], "la estructura"), guion=[llamada("revisar_texto")])
+        self.assertNotIn(revision.ADJUNTA_OTRA_VEZ, fin["texto"])
+
+    def test_un_pedido_largo_no_es_otro_texto_y_lo_no_visto_no_se_da_por_limpio(self):
+        self.fijar("2027-01-08")
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[n]) for n in (1, 2, 16)], [propuesta(*ERRORES[2])]
+        self.adjuntar(self.ADJUNTO)
+        self.decir("intenta de nuevo con las tildes del archivo que te mandé, por favor", ficha("revisar"))
+        self.assertEqual(self.actual()["correccion"], "tecnología")
+        self.decir("tecnología", ficha("intento"))
+        fin = self.decir("más", ficha("intento"))
+        self.assertIn("los errores de lo que ya vieron en clase", fin["texto"])   # queda el del sujeto, que no han visto
+        self.assertNotIn("Ya no quedan errores", fin["texto"])
+        self.propuestas, self.cae_segunda = [propuesta(*ERRORES[2]), propuesta(*ERRORES[16])], True
+        self.adjuntar(self.ADJUNTO)
+        self.cae_segunda, self.solo_tildes = False, []
+        self.assertIn("de lo que ya vieron en clase", self.decir("ya", ficha("revisar"))["texto"])
 
     def test_adjunto_con_las_tildes_caidas_se_reintenta_sin_reenviarlo(self):
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[2])], [propuesta(*ERRORES[2])]

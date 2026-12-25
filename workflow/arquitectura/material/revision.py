@@ -49,6 +49,8 @@ PIDE_REVISION = re.compile(
     r"\b(revis\w*|corrig\w*|corrij\w*|correg\w*|errores?|faltas?|mi\s+(p[aá]rrafo|texto|ensayo|redacci[oó]n))\b",
     re.I,
 )
+ADJUNTA_OTRA_VEZ = ("Para eso necesito tu texto completo y de tu archivo solo guardo las oraciones por corregir. "
+                    "Adjúntalo otra vez y lo vemos.")
 NOMBRE_TIPO = {"tilde": "tildes", "puntuacion": "puntuación", "concordancia": "concordancia"}
 
 SISTEMA_DETECTAR = """Revisas un texto escrito por un estudiante universitario. No le hablas al estudiante.
@@ -515,8 +517,25 @@ def error_actual(estado: dict, usuarios: list[str]) -> dict | None:
     return sorted(pendientes, key=lambda e: orden.get(e["tipo"], 9))[0]
 
 
+# Un salto de línea también corta, salvo que la línea siga en minúscula (los PDF parten las oraciones).
+CORTE = re.compile(r"(?<=[.!?])\s+|\n\s*(?![\sa-záéíóúüñ])")
+
+
+def solo_pendientes(estado: dict, texto: str) -> str:
+    """De un archivo se guardan solo las oraciones con un error o una tilde pendientes; las demás quedan en «.», así cada
+    una conserva su número."""
+    pendientes = [e for e in estado.get("errores") or [] if e.get("estado") == "pendiente"]
+    tramos = [m.span() for e in [*pendientes, *(estado.get("diacriticas_pendientes") or [])]
+              for m in re.finditer(rf"(?<!\w){re.escape(e['fragmento'])}(?!\w)|(?=\W){re.escape(e['fragmento'])}(?!\w)", texto)]
+    oraciones, ini = [], 0
+    for fin, sigue in [*(m.span() for m in CORTE.finditer(texto)), (len(texto), len(texto))]:
+        oraciones.append(texto[ini:fin] if any(a < fin and ini < b for a, b in tramos) else ".")
+        ini = sigue
+    return "\n".join(oraciones)
+
+
 def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
-    oraciones = [o.strip() for o in re.split(r"(?<=[.!?])\s+", texto) if o.strip()]
+    oraciones = [o.strip() for o in CORTE.split(texto) if o.strip()]
     for n, oracion in enumerate(oraciones, start=1):
         if fragmento in oracion:
             return n, oracion
@@ -608,7 +627,10 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
     lineas.append("- No anuncies cantidades ni errores que no estén en esta lista.")
     if "fecha" in estado:
         lineas.append(nota_vistos(estado))
-    lineas.append(revision_manual.nota_criterios(texto, usuarios))
+    if texto_explicito is None and estado.get("texto"):
+        lineas.append(f"- Del archivo solo tienes las oraciones por corregir. Si pide algo del texto completo, dile: «{ADJUNTA_OTRA_VEZ}»")
+    else:
+        lineas.append(revision_manual.nota_criterios(texto, usuarios))
     return "\n".join(lineas)
 
 

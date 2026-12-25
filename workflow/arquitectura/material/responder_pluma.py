@@ -959,7 +959,11 @@ def _preparar_adjunto_turno(data: dict) -> dict | None:
     crudo = data.get("adjunto")
     if not isinstance(crudo, dict):
         return None
-    return adjuntos.preparar_adjunto(crudo, transcribir_fn=lambda imagen: foto.transcribir(imagen, pedir))
+    adjunto = adjuntos.preparar_adjunto(crudo, transcribir_fn=lambda imagen: foto.transcribir(imagen, pedir))
+    previa = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    if adjunto and previa and previa.get("huella") != revision.huella(str(adjunto.get("texto") or "").strip()):
+        del data["prueba"]["revision"]   # otro archivo: lo pendiente del anterior ya no es lo que se trabaja
+    return adjunto
 
 
 def _combinar_pasajes(primarios: list[dict], respaldo: list[dict], limite: int = 5) -> list[dict]:
@@ -1177,7 +1181,9 @@ def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
         if politica == "explicar_solucion":
             revision.marcar_mostrado(revisado, usuarios)
         if revision.error_actual(revisado, usuarios) is None and not revisado.get("diacriticas_pendientes"):
-            revisado.pop("texto", None)   # el texto de un archivo se guarda solo mientras hace falta
+            revisado.pop("texto", None)   # las oraciones de un archivo se guardan solo mientras hacen falta
+        elif revisado.get("texto"):
+            revisado["texto"] = revision.solo_pendientes(revisado, revisado["texto"])
         base["revision"] = revisado
     if fichas:
         base["fichas"] = fichas
@@ -1228,6 +1234,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
             extra += "\n" + AVISO_SIN_RAE
         texto_adjunto = str(adjunto.get("texto") or "").strip() or None if isinstance(adjunto, dict) else None
         nota = nota_de_revision(rev, mensajes_usuario(messages), politica, texto_explicito=texto_adjunto)
+        if nota == REVISION_CAIDA and texto_adjunto:
+            nota += " Pídele que adjunte el archivo otra vez en un momento."   # no se guarda: no se puede reintentar solo
         if nota:
             extra = f"{extra}\n\n{nota}"
         ultimos = " ".join(str(m.get("content", "")) for m in messages[-2:])
