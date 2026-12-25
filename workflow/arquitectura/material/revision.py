@@ -350,6 +350,11 @@ def huella(texto: str) -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16]
 
 
+def mismo_texto(previo, texto: str) -> bool:
+    """¿Lo guardado es la revisión de este texto? Al guardarlo se anonimiza: la huella puede ser la del original."""
+    return isinstance(previo, dict) and (previo.get("texto") == texto or previo.get("huella") == huella(texto))
+
+
 def _trae_texto(pedido: str) -> bool:
     """«Corrige mi texto: La tecnologia a cambiado…»: el pedido trae el texto después de «:» o de un salto."""
     if len(pedido) >= MIN_TEXTO:
@@ -405,16 +410,32 @@ def texto_guardado(usuarios: list[str], previo) -> str | None:
 _DEL_ARCHIVO = re.compile(r"\b(archivo|foto|imagen|documento|adjunt\w*|mand[eé]|envi[eé]|sub[ií]|otra vez|de nuevo|nuevamente)\b", re.I)
 
 
+def _es_otro_texto(mensaje: str, nombra_tema: bool = False) -> bool:
+    """¿Es claramente otro texto? Un mensaje corto, una pregunta o un pedido no lo son: ante la duda, el archivo se queda."""
+    if len(mensaje) < MIN_TEXTO or mensaje.rstrip().endswith("?"):
+        return False
+    antes, *despues = re.split(r"[:\n]", mensaje, maxsplit=1)
+    if despues and len(despues[0]) > len(antes) and PIDE_REVISION.search(antes):   # «Corrige mi párrafo: Ayer salimos…»
+        return not _DEL_ARCHIVO.search(antes)
+    inicio = mensaje[:160]
+    return not (nombra_tema or PIDE_REVISION.search(inicio) or _DEL_ARCHIVO.search(inicio))
+
+
 def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool) -> bool:
     """¿Escribió otro texto después de subir el archivo? Ese lo reemplaza. pide: en este mensaje pide revisar."""
     # Node guarda así el mensaje que trajo un archivo; si ya salió del historial, todo lo que queda es posterior.
     desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ")), default=-1)
-    previos = [t for t in usuarios[desde + 1:-1] if not t.rstrip().endswith("?")]   # una pregunta larga no es un texto
-    escrito = texto_en_revision([*previos, usuarios[-1]])
-    if escrito:
-        # Un pedido largo sobre el archivo («intenta de nuevo con las tildes del archivo…») no es otro texto.
-        return _trae_texto(escrito) or escrito == usuarios[-1] and not nombra_tema and not _DEL_ARCHIVO.search(escrito)
-    return pide and any(_es_texto(t) and _trae_texto(t) for t in previos[-2:])
+    if _es_otro_texto(usuarios[-1], nombra_tema):
+        return pide or texto_en_revision(usuarios[desde + 1:]) == usuarios[-1]
+    return pide and any(map(_es_otro_texto, usuarios[desde + 1:-1][-2:]))
+
+
+def nombre_texto(estado: dict) -> str:
+    """Cómo se le nombra su texto: el detector lee hasta MAX_TEXTO letras."""
+    return "la primera parte de tu texto" if estado.get("parcial") else "tu texto"
+
+
+NOTA_PARCIAL = "- El texto es largo y solo se revisó la primera parte. Si aún no se lo dijiste, díselo en una frase."
 
 
 def ya_revisado(estado: dict) -> bool:
@@ -599,6 +620,8 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
     if estado.get("por_tema"):
         return _nota_por_tema(estado, usuarios, politica, texto)
     lineas = ["Revisión verificada del texto del alumno (la hizo el sistema; no busques otros errores de tildes por tu cuenta):"]
+    if estado.get("parcial"):
+        lineas.append(NOTA_PARCIAL)
     tipos = list(NOMBRE_TIPO)
     todos = visibles(estado, usuarios)
     tildes_caidas = bool(estado.get("diacriticas_pendientes"))
@@ -608,7 +631,7 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
         if not del_tipo:
             if tipo == "tilde" and not tildes_caidas and not duda_diacritica_activa(estado) and (
                     "fecha" not in estado or "tilde" in (estado.get("pedidos") or []) or visto({"tema": "acentuacion"}, fecha_de(estado))):
-                lineas.append("- Tildes: no hay errores de tildes verificados. Dile: «No encontré errores de tildes en tu texto».")
+                lineas.append("- Tildes: no hay errores de tildes verificados. Dile: «No encontré errores de tildes en " + nombre_texto(estado) + "».")
         else:
             lineas.append(
                 f"- {NOMBRE_TIPO[tipo].capitalize()}: {len(del_tipo)} error(es) verificado(s); "
@@ -656,6 +679,8 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
     todos = visibles(estado, usuarios)
     lineas = ["Revisión verificada del texto del alumno, en los temas que eligió (la hizo el sistema; "
               "no busques otros errores por tu cuenta ni hables de otros temas):"]
+    if estado.get("parcial"):
+        lineas.append(NOTA_PARCIAL)
     # «No encontré errores de X» solo si en lo que pidió no queda ningún error (si pidió «la puntuación» y hay
     # errores de coma, no se le habla del punto y coma).
     hay_errores = bool(todos)
@@ -681,7 +706,7 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
             elif hay_errores:
                 lineas.append(f"- {nombre}: sin errores; no lo menciones.")
             else:
-                lineas.append(f"- {nombre}: no hay errores verificados. Dile: «No encontré errores de {nombre.lower()} en tu texto».")
+                lineas.append(f"- {nombre}: no hay errores verificados. Dile: «No encontré errores de {nombre.lower()} en {nombre_texto(estado)}».")
                 # Queda anotado en la revisión (se guarda en la sesión): el próximo turno no lo repite.
                 estado["avisados"] = [*(estado.get("avisados") or []), id_tema]
             continue
@@ -734,6 +759,7 @@ def revisar_texto(texto: str, generar_json) -> dict:
     """Revisa un texto explícito (p. ej. extraído de un archivo adjunto) sin exigir palabras clave dentro del texto."""
     errores, dudas, pendientes = _revisar_o_fallar(texto, generar_json)
     return {"huella": huella(texto), "texto": texto, "errores": errores,
+            **({"parcial": True} if len(texto) > MAX_TEXTO else {}),
             **({"duda_diacritica": dudas} if dudas else {}),
             **({"diacriticas_pendientes": pendientes} if pendientes else {})}
 
@@ -763,7 +789,7 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     texto = texto_guardado(usuarios, previo) if por_tema else texto_en_revision(usuarios)
     if texto is None:
         return None
-    mismo = isinstance(previo, dict) and previo.get("huella") == huella(texto)
+    mismo = mismo_texto(previo, texto)
     if not por_tema:
         if mismo:
             return reintentar_tildes(actualizar(previo, usuarios, texto=texto), texto, generar_json)
@@ -774,6 +800,8 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     # Lo que el alumno corrigió ya lo marcó flujo.aplicar_correcciones, que también se lo reconoce.
     estado = json.loads(json.dumps(previo)) if mismo and previo.get("por_tema") else {
         "huella": huella(texto), "errores": [], "por_tema": True, "elegidos": [], "detectados": []}
+    if len(texto) > MAX_TEXTO:
+        estado["parcial"] = True
     faltan = [t for t in temas_a_detectar(temas) if t not in estado.get("detectados", [])]
     res = _revisar_con_duda(texto, generar_json, temas=faltan) if faltan else None
     if res is not None:  # si falló la 1.ª llamada, los temas quedan sin buscar; si falló la 2.ª, solo acentuación

@@ -6,13 +6,17 @@ modelo que escribe son dobles; la fecha se fija como en una cuenta de prueba. Lo
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import unicodedata
 import unittest
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -20,6 +24,7 @@ from pathlib import Path
 os.environ["PLUMA_SIN_RED"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import acentuacion  # noqa: E402
 import agente  # noqa: E402
 import calendario_curso  # noqa: E402
 import config  # noqa: E402
@@ -113,7 +118,7 @@ CIERRE = [
       "entonces sería son", "las diferencias son grandes", "no es grande, son grandes", "son grandes, no es grande",
       "son, en plural", "cambiaría es por son", "reemplazo es por son", "no es, son", "en vez de decir es, son", "no es grande sino son grandes",
       "está mal es grande, debe ser son grandes"],
-     ["cambiaría a son grandes", "no estoy seguro pero creo que son grandes", "yo pondría son grandes"],
+     ["mejor son grandes que es grande", "cambiaría a son grandes", "no estoy seguro pero creo que son grandes", "yo pondría son grandes"],
      ["es grande en vez de son grandes", "es grande en lugar de son grandes", "creo que es grande en vez de son grandes",
       "es en vez de son", "en vez de son grandes, es grande", "cambio son por es", "es grande está bien, no son grandes", "nunca son grandes",
       "tampoco son grandes", "ni son grandes", "jamás son grandes", "dudo que son grandes", "son grandes es incorrecto", "la respuesta son grandes es incorrecta", "en vez de decir son grandes, es grande", "es falso son grandes",
@@ -147,8 +152,8 @@ CIERRE = [
      ["cayó y rompe", "y no sé", "cayó y rompió", "se cayó y rompió", "ya sé"]),
     (("oracion", "otro", "a grosso modo", "grosso modo", "A veces lo explicó a grosso modo antes de empezar."),
      ["grosso modo", "sería grosso modo", "debe decir grosso modo", "creo que es grosso modo",
-      "grosso modo sin la a", "es grosso modo, sin la a"], [],
-     ["a grosso modo en vez de grosso modo", "a grosso modo", "no es grosso modo", "no sé"]),
+      "grosso modo sin la a", "es grosso modo, sin la a", "grosso modo y no a grosso modo", "grosso modo, se quita la a"], [],
+     ["grosso modo lleva la a", "falta la a en grosso modo", "a grosso modo en vez de grosso modo", "a grosso modo", "no es grosso modo", "no sé"]),
     (("nexos", "otro", "Pienso de que", "Pienso que", "Pienso de que vendrá mañana con los apuntes."),
      ["pienso que", "sería pienso que", "debe decir pienso que", "pienso que vendrá"], [], ["pienso de que", "yo pienso que está bien"]),
     (("adjetivo", "otro", "más mejor", "mejor", "Este libro es más mejor para repasar el tema."),
@@ -156,7 +161,7 @@ CIERRE = [
     (("articulo", "otro", "la aula", "el aula", "Salimos porque la aula grande estaba sucia después del examen."),
      ["el aula", "va el aula", "ah, el aula", "el", "salimos porque el aula grande estaba sucia"], ["yo usaría el aula"], ["la aula", "el salón", "creo que el verbo está mal"]),
     (("objetos", "otro", "le vi", "la vi", "A María le vi ayer en la plaza del barrio."),
-     ["la vi", "es la vi", "la", "la vi, no lleva la tilde", "a María la vi ayer"], [], ["le vi", "la respuesta", "creo que la respuesta es correcta"]),
+     ["la vi", "es la vi", "la", "la vi, no lleva la tilde", "a María la vi ayer"], [], ["le vi", "la vi se dice le", "la vi va con le", "la respuesta", "creo que la respuesta es correcta"]),
     (("verbo", "otro", "Habían muchas", "Había muchas", "Habían muchas sillas o mesas en ese salón."),
      ["habia muchas", "había", "debería ser había", "Había muchas sillas o mesas."], ["yo pondría había muchas"],
      ["había o muchas", "habían", "había o habían", "había pensado otra cosa"]),
@@ -353,12 +358,15 @@ class Base(unittest.TestCase):
     def abrir(self):
         self.mensajes, self.prueba = [], {}
 
+    def guardar(self, prueba):
+        return json.loads(json.dumps(prueba))
+
     def decir(self, texto, *fichas, guion=(), cuenta_prueba=True):
         self.fichas, self.guion, self.notas, self.claves = list(fichas), list(guion), [], []
         self.mensajes.append({"role": "user", "content": texto})
         fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": cuenta_prueba}))[-1]
         self.mensajes.append({"role": "assistant", "content": fin["texto"]})
-        self.prueba = json.loads(json.dumps(fin.get("prueba") or {}))
+        self.prueba = self.guardar(fin.get("prueba") or {})
         return fin
 
     def pegar(self, parrafo, **kw):
@@ -883,17 +891,17 @@ class ReconocerYCerrar(Base):
 
     # ---------- Un archivo en un turno y la respuesta en el siguiente ----------
 
-    def adjuntar(self, texto, mensaje="Revisa este archivo adjunto.", seguir=False):
+    def adjuntar(self, texto, mensaje="Revisa este archivo adjunto.", seguir=False, adjunto=None):
         corpus = {i: {**p, "text": self.REGLAS.get(i, p["text"])} for i, p in CORPUS.items()}
         RP.indice = lambda: {"corpus": corpus, "version_indice": "prueba"}
         if not seguir:
             self.abrir()
         self.mensajes.append({"role": "user", "content": mensaje})
         fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": True,
-                             "adjunto": {"tipo": "texto", "nombre": "tarea.txt", "texto": texto}}))[-1]
+                             "adjunto": adjunto or {"tipo": "texto", "nombre": "tarea.txt", "texto": texto}}))[-1]
         self.mensajes[-1]["content"] = f"[Adjunto: tarea.txt]\n{mensaje}"   # así lo guarda Node en el historial
         self.mensajes.append({"role": "assistant", "content": fin["texto"]})
-        self.prueba = json.loads(json.dumps(fin["prueba"]))
+        self.prueba = self.guardar(fin["prueba"])
         return fin
 
     # Las páginas con la regla de cada tipo de error, como las busca flujo.REGLA_DEL_ERROR en el manual.
@@ -1051,7 +1059,7 @@ class ReconocerYCerrar(Base):
         self.pedir_del_archivo("revisa la estructura", ["estructura"])
         self.assertIn(segundo, self.notas[-1])
         self.assertNotIn("Hoy leemos mas", self.notas[-1] + json.dumps(self.prueba))
-        # Un texto corto pegado sin más también lo reemplaza; una pregunta larga no.
+        # Una pregunta larga, un pedido o un mensaje corto no lo reemplazan.
         self.decir("¿" + largo.strip() + "?", guion=[registro("conversa", ejercicio="ninguno"), {"text": "Dime."}])
         self.pedir_del_archivo("revísalo otra vez")
         self.assertEqual(self.prueba["revision"]["texto"], segundo)
@@ -1059,13 +1067,112 @@ class ReconocerYCerrar(Base):
         self.pedir_del_archivo("revísalo otra vez")
         self.assertEqual(self.prueba["revision"]["texto"], segundo)
         self.pedir_del_archivo("La tecnologia ayuda en casa y también en la clase.")
-        self.assertNotIn("texto", self.prueba["revision"])
+        self.assertEqual(self.prueba["revision"]["texto"], segundo)
         # Y uno que pegó sin pedir nada: «revísalo» habla de ese, no del archivo.
         self.adjuntar(segundo)
         self.decir("son amables", ficha("intento"))
         self.decir(largo, guion=[registro("conversa", ejercicio="ninguno"), {"text": "¿Qué quieres hacer con él?"}])
         self.pedir_del_archivo("revísalo")
         self.assertNotIn(segundo, json.dumps(self.prueba, ensure_ascii=False))
+
+    def test_un_pedido_no_borra_el_archivo_ni_se_revisa_como_texto(self):
+        pedidos = ("Ahora revisa esto: las comas y los puntos de todo lo que te pasé",
+                   "Revísalo: fíjate si las ideas están bien conectadas entre sí por favor",
+                   "Revisa mi texto: fíjate si las ideas están bien conectadas entre sí",
+                   "Quiero que me ayudes a mejorar el segundo párrafo porque creo que no se entiende",
+                   "Creo que hay un error en la oración que dice que las diferencias son muchas y variadas",
+                   "Hola profe, ya revisé lo de las tildes y ahora quiero que me ayudes con la estructura del archivo que te mandé, "
+                   "porque mi profesora dice que la idea principal no se entiende bien en el segundo párrafo y no sé cómo mejorarla.")
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        for pedido in pedidos:
+            for terminado in (False, True):
+                with self.subTest(pedido=pedido[:40], terminado=terminado):
+                    self.adjuntar(self.ADJUNTO)
+                    if terminado:
+                        self.recorrer()
+                    self.propuestas = []   # sobre el pedido mismo no encontraría nada
+                    fin = self.pedir_del_archivo(pedido)
+                    self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+                    self.assertNotIn("no encontré errores", fin["texto"].lower())
+                    self.propuestas = [propuesta(*ERRORES[1])]
+
+    def test_un_texto_claramente_nuevo_reemplaza_al_archivo(self):
+        largo = "Ayer salimos temprano de casa y caminamos mucho hasta llegar al parque. " * 3
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        for nuevo in (GIULIANA, largo, "Corrige mi párrafo: " + largo[:185]):
+            for terminado in (False, True):
+                with self.subTest(nuevo=nuevo[:30], terminado=terminado):
+                    self.adjuntar(self.ADJUNTO)
+                    if terminado:
+                        self.recorrer()
+                    self.pedir_del_archivo(nuevo)
+                    self.assertNotIn(self.ADJUNTO, json.dumps(self.prueba, ensure_ascii=False))
+
+    def test_un_archivo_que_no_se_puede_leer_no_borra_el_anterior(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        foto = {"tipo": "imagen", "nombre": "f.jpg", "imagenes": [{"mimeType": "image/jpeg", "datosBase64": base64.b64encode(b"\xff\xd8\xff0000").decode()}]}
+        for adjunto, cual in ((foto, "la foto"), ({"tipo": "texto", "nombre": "a.txt", "texto": " "}, "el archivo")):
+            self.adjuntar(self.ADJUNTO)
+            self.notas = []
+            fin = self.adjuntar("", "revisa esta foto", seguir=True, adjunto=adjunto)
+            self.assertIn(f"No pude leer {cual}", fin["texto"])
+            self.assertEqual(self.notas, [])                       # nadie finge haberla leído: no se llama al modelo
+            self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+            self.assertEqual(self.decir("tecnología", ficha("intento"))["politica"], "felicitar")
+
+    def test_de_un_texto_muy_largo_dice_que_reviso_la_primera_parte(self):
+        relleno = "Todos caminamos por la ciudad. " * 230
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        self.adjuntar(self.ADJUNTO + " " + relleno)
+        self.assertIn("solo se revisó la primera parte", self.instrucciones)
+        self.assertIn("la primera parte de tu texto", self.decir("tecnología", ficha("intento"))["texto"])
+        self.assertIn("la primera parte de tu texto", self.pedir_del_archivo("ahora los nexos", ["nexos"])["texto"])
+        self.adjuntar(self.ADJUNTO)
+        self.assertNotIn("la primera parte", self.instrucciones + self.decir("tecnología", ficha("intento"))["texto"])
+
+    def test_un_salto_de_linea_separa_oraciones(self):
+        texto = "Las diferencias es grande\nHoy no fuimos\na clase"
+        self.assertEqual(revision._oracion_de("es grande", texto), (1, "Las diferencias es grande"))
+        self.assertEqual(revision._oracion_de("no fuimos", texto)[1], "Hoy no fuimos\na clase")   # línea partida de un PDF
+
+    def test_corrige_lo_ultimo_y_pide_otro_tema_en_el_mismo_mensaje(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[13])], []
+        self.adjuntar(self.ADJUNTO.replace("casa.", "casa. Los alumnos, leen mucho."))
+        self.decir("alumnos leen", ficha("intento"))
+        self.assertEqual(self.actual()["correccion"], "tecnología")
+        fin = self.decir("tecnología, y ahora la estructura", ficha("intento", ["estructura"], "estructura", corrige=[1]))
+        self.assertNotEqual(fin["politica"], "felicitar")
+        self.assertIn("Los alumnos, leen mucho", self.notas[-1])   # va el texto entero
+
+    def test_lo_que_dice_de_dos_tildes_a_la_vez(self):
+        fue, dio = propuesta("acentuacion", "m", "tilde", "fué", "fue"), propuesta("acentuacion", "m", "tilde", "dió", "dio")
+        tec = propuesta(*ERRORES[1])
+        for errores, dice, quedan in (([tec, fue], "fue y tecnología llevan tilde", ["fue"]), ([fue, dio], "fue no lleva tilde pero dio sí", ["dio"]),
+                                      ([fue, dio], "fue y dio llevan tilde", ["fue", "dio"]), ([fue, dio], "fue y dio no llevan tilde", [])):
+            with self.subTest(dice=dice):
+                self.propuestas, self.solo_tildes = errores, []
+                self.pegar("Revisa mi párrafo: La tecnologia ayuda. La reunión fué larga y me dió sueño.")
+                self.pedir_tema("las tildes", "acentuacion")
+                self.decir(dice, ficha("intento", corrige=[1, 2]))
+                self.assertEqual([e["correccion"] for e in self.prueba["revision"]["errores"] if e["estado"] == "pendiente"], quedan)
+
+    def test_ninguna_equivocada_cierra_con_ninguna_fila_de_la_tabla(self):
+        """Las mismas formas de contestar con cada error de CIERRE, señalado o no."""
+        for (_, tipo, vieja, nueva, parrafo), *_ in CIERRE:
+            error = {"tipo": tipo, "fragmento": vieja, "correccion": nueva, "estado": "pendiente"}
+            malas = [f.format(v=vieja, n=nueva) for f in (
+                "{v} en vez de {n}", "en vez de {n}, {v}", "{v} y no {n}", "{v}, no {n}", "mejor {v} que {n}", "prefiero {v} a {n}",
+                "no es {n}", "{n} está mal", "{n} no", "no va {n}", "cambiaría {n} por {v}", "{v}", "es {v}, {n} está mal",
+                "{v} está bien", "{n} o {v}", "{v} pero no {n}", "{v} es la correcta, no {n}", "{n} no es la correcta",
+                "la correcta no es {n}", "{v} me parece bien, {n} no", "dejaría {v}, {n} no")]
+            if tipo == "tilde":
+                sube = acentuacion.sin_tildes(nueva) != nueva
+                malas += [f"{nueva} {'no ' * sube}{verbo} tilde" for verbo in ("lleva", "debería llevar", "necesita")]
+                malas += [f"{nueva} pierde la tilde", f"no lleva tilde {nueva}"] if sube else [f"{nueva} con tilde"]
+            for mala in malas:
+                for senalado in (False, True):
+                    with self.subTest(mala=mala, senalado=senalado):
+                        self.assertFalse(flujo.corrige_de_verdad(error, mala, senalado, parrafo, [error]))
 
     def test_el_flujo_nuevo_tampoco_pierde_el_archivo(self):
         config.FLUJO = "nuevo"
@@ -1148,6 +1255,105 @@ class ReconocerYCerrar(Base):
         fin = self.decir("son grandes", ficha("intento"))
         self.assertIn("¡Muy bien! Corregiste", fin["texto"])
         self.assertIn("No pude revisar ahora", fin["texto"])
+
+
+FILTRO = Path(__file__).resolve().parents[4] / "chat-ia/lib/anonimizar.ts"
+NODE = """import { anonimizar, anonimizarSesion } from %s;
+let entrada = ""; for await (const trozo of process.stdin) entrada += trozo;
+const { texto, sesion } = JSON.parse(entrada);
+console.log(JSON.stringify(sesion ? anonimizarSesion(sesion) : anonimizar(texto)));""" % json.dumps(FILTRO.as_uri())
+
+
+def con_node() -> bool:
+    return bool(shutil.which("node")) and subprocess.run(
+        ["node", "--experimental-strip-types", "--version"], capture_output=True).returncode == 0
+
+
+@unittest.skipUnless(con_node(), "falta Node 22 para usar el anonimizador de la app")
+class ConLaSesionGuardada(Base):
+    """Turnos completos como en la app: entre uno y otro, la sesión pasa por el anonimizador real."""
+    ADJUNTO = ("Juan estudia mucho en su casa. La tecnologia ayuda en casa. Hoy leemos mas que antes. "
+               "El profesor Carranza dictaron la clase. Las diferencias es grande.")
+    NOMBRE = propuesta("sujeto", "concordancia", "concordancia", "Carranza dictaron", "Carranza dictó")
+    REGLAS = ReconocerYCerrar.REGLAS
+    subir, pedir_del_archivo = ReconocerYCerrar.adjuntar, ReconocerYCerrar.pedir_del_archivo
+
+    def node(self, **entrada):
+        salida = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", NODE],
+                                input=json.dumps(entrada), capture_output=True, text=True, check=True)
+        return json.loads(salida.stdout)
+
+    def guardar(self, prueba):
+        return self.node(sesion=prueba)
+
+    def pedir(self, body, reintentos=None, url=None):
+        if any("inlineData" in p for p in body["contents"][0]["parts"]):
+            return {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+                {"text": json.dumps({"legible": True, "texto": self.ADJUNTO})}]}}]}
+        return super().pedir(body, reintentos, url)
+
+    def adjunto(self, tipo):
+        if tipo == "foto":
+            foto = base64.b64encode(b"\xff\xd8\xff0000").decode()
+            return {"tipo": "imagen", "nombre": "f.jpg", "imagenes": [{"mimeType": "image/jpeg", "datosBase64": foto}]}
+        if tipo == "word":
+            w, zip_ = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", io.BytesIO()
+            with zipfile.ZipFile(zip_, "w") as z:
+                z.writestr("word/document.xml", f'<w:document xmlns:w="{w}"><w:body><w:p><w:r><w:t>{self.ADJUNTO}</w:t></w:r></w:p></w:body></w:document>')
+            return {"tipo": "documento", "nombre": "t.docx", "datosBase64": base64.b64encode(zip_.getvalue()).decode(),
+                    "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+        return {"tipo": "texto", "nombre": "t.txt", "texto": self.node(texto=self.ADJUNTO)}   # el .txt llega ya filtrado
+
+    def test_foto_word_y_txt_guardan_lo_mismo_y_no_pierden_el_texto(self):
+        guardado = self.node(texto=self.ADJUNTO)
+        for tipo in ("foto", "word", "txt"):
+            with self.subTest(tipo=tipo):
+                nombre = self.NOMBRE if tipo != "txt" else {**self.NOMBRE, "fragmento": "[nombre] dictaron", "correccion": "[nombre] dictó"}
+                self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), nombre, propuesta(*ERRORES[16])], []
+                self.subir("", adjunto=self.adjunto(tipo))
+                self.assertEqual(self.prueba["revision"]["texto"], guardado)
+                self.assertNotIn("Carranza", json.dumps(self.prueba))
+                for error in self.prueba["revision"]["errores"]:
+                    self.assertIn(error["fragmento"], guardado)
+                for bien in ("la tecnología", "dictó", "son grandes"):
+                    fin = self.decir(bien, ficha("intento"))
+                self.assertEqual(fin["politica"], "felicitar")
+                self.pedir_del_archivo("revisa la estructura", ["estructura"])
+                self.assertIn(guardado, self.notas[-1])
+                self.propuestas = [propuesta("nexos", "conector", "otro", "Hoy leemos", "Pero hoy leemos")]
+                self.pedir_del_archivo("ahora los nexos", ["nexos"])
+                self.assertEqual(self.actual()["correccion"], "Pero hoy leemos")
+                self.assertEqual(self.prueba["revision"]["texto"], guardado)
+
+    def test_con_el_detector_caido_el_archivo_espera(self):
+        for tipo in ("foto", "word", "txt"):
+            with self.subTest(tipo=tipo):
+                self.propuestas, self.solo_tildes, self.caido = [propuesta(*ERRORES[1])], [], True
+                self.subir("", adjunto=self.adjunto(tipo))
+                self.assertTrue(self.decir("ya", ficha("aclarar"))["texto"].startswith("No pude revisar ahora"))
+                self.caido = False
+                self.decir("¿y ahora?", ficha("aclarar"))
+                self.assertEqual(self.actual()["correccion"], "tecnología")
+                self.assertIn("texto", self.prueba["revision"])
+
+    def test_una_marca_en_la_correccion_no_estorba(self):
+        self.propuestas, self.solo_tildes = [propuesta("coma", "vocativo", "puntuacion", "Juan ven", "Juan, ven")], []
+        for respuesta, cierra in (("Juan, ven", True), ("no va Juan, ven", False)):
+            self.abrir()
+            self.decir("Revisa mi párrafo: " + self.node(texto="Juan ven a la pizarra cuando termines la tarea."), ficha(),
+                       guion=[llamada("revisar_texto")])
+            self.propuestas = [propuesta("coma", "vocativo", "puntuacion", "[nombre] ven", "[nombre], ven")]
+            self.pedir_tema("las comas", "coma")
+            fin = self.decir(self.node(texto=respuesta), ficha("intento", corrige=[1]))
+            self.assertEqual(fin["politica"] == "felicitar", cierra, respuesta)
+
+    def test_al_regenerar_basta_la_revision_guardada(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        self.subir("", adjunto=self.adjunto("foto"))
+        self.decir("tecnología", ficha("intento"))
+        self.prueba = {"revision": self.prueba["revision"]}       # lo que manda route.ts
+        self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertIn("La tecnologia ayuda en casa", self.notas[-1])
 
 
 class EjercicioSuelto(Base):

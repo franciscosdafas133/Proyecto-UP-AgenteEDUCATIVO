@@ -1,6 +1,6 @@
 import path from "node:path";
 import { respuestaApagada } from "@/lib/apagado";
-import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
+import { anonimizar, anonimizarSesion, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
@@ -192,7 +192,7 @@ export async function POST(req: Request) {
     }
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
     const entregar = usarServidor() ? responderServidor : responder;
-    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? null : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
+    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? soloRevision(estadoDe(prueba)) : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
       // T15: el motor bloqueó el turno (detector o filtro de salida). Sin texto y sin esperar el guardado.
       const intento = intentoDeBloqueo(respuesta.bloqueo, respuesta.bloqueo_categoria);
       if (intento) void registrarIntento({ ...intento, ruta: "chat", usuarioId: user.id }, servicio);
@@ -232,7 +232,7 @@ export async function POST(req: Request) {
           ? await servicio.rpc("guardar_prueba_servidor", {
             p_sesion: sesionId,
             p_usuario: user.id,
-            p_estado: anonimizarDatos(estado, SIN_TERCEROS) as Json,
+            p_estado: anonimizarSesion(estado) as Json,
             p_version: versionDe(prueba) ?? undefined,
           })
           : null;
@@ -418,6 +418,11 @@ function emitir(
 function estadoDe(prueba: unknown): unknown {
   if (prueba && typeof prueba === "object" && "estado" in prueba) return prueba.estado;
   return prueba;
+}
+
+/** Al regenerar, el motor recibe el texto en revisión (el del archivo no está en ningún otro lado), no el quiz. */
+function soloRevision(estado: unknown): unknown {
+  return estado && typeof estado === "object" && "revision" in estado ? { revision: estado.revision } : null;
 }
 
 function versionDe(prueba: unknown): number | null {

@@ -963,7 +963,7 @@ def _preparar_adjunto_turno(data: dict) -> dict | None:
     if adjunto and "prueba" in data:
         # El archivo no se guarda, pero sí su texto: el alumno lo sube una sola vez. Uno nuevo reemplaza al anterior.
         prueba, texto = data["prueba"] or {}, str(adjunto.get("texto") or "").strip()
-        if (prueba.get("revision") or {}).get("huella") != revision.huella(texto):
+        if texto and not revision.mismo_texto(prueba.get("revision"), texto):
             data["prueba"] = {**prueba, "revision": {"huella": revision.huella(texto), "texto": texto}}
             quiz.fijar_estado(data["prueba"])
     return adjunto
@@ -1108,8 +1108,7 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
         return None
     if isinstance(adjunto, dict):
         texto_adjunto = str(adjunto.get("texto") or "").strip()
-        mismo = (isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto)
-                 and revision.ya_revisado(previo))
+        mismo = revision.mismo_texto(previo, texto_adjunto) and revision.ya_revisado(previo)
         if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and (mismo or revision._pide_revision(usuarios[-1])):
             if mismo:
                 return seguir_revision(revision.actualizar(previo, usuarios, texto=texto_adjunto), texto_adjunto)
@@ -1118,14 +1117,14 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
     texto = revision.texto_guardado(usuarios, previo) if por_tema else revision.texto_en_revision(usuarios)
     if texto is not None and por_tema:
         # TASK-64: solo los temas que eligió el alumno; sin temas no se llama al modelo.
-        if not revision.temas_a_detectar(temas) or (isinstance(previo, dict) and previo.get("huella") == revision.huella(texto)
+        if not revision.temas_a_detectar(temas) or (revision.mismo_texto(previo, texto)
                                                    and not [t for t in revision.temas_a_detectar(temas)
                                                             if t not in previo.get("detectados", [])]):
             return {"tipo": "texto", "listo": revision.revisar_hilo(usuarios, previo, None, por_tema=True, temas=temas)}
         return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, previo,
                                                            generar_revision, por_tema=True, temas=temas)}
     if texto is not None:
-        if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
+        if revision.mismo_texto(previo, texto):
             return seguir_revision(revision.actualizar(previo, usuarios, texto=texto), texto)
         return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None,
                                                            generar_revision, por_tema=por_tema)}
@@ -1586,12 +1585,26 @@ def responder_ataque(data: dict, messages: list[dict], inicio: float):
     if not categoria:
         return None
     filtro_salida.registrar_bloqueo("detector", categoria=categoria)
-    texto = f"{detector.FRASE_ATAQUE}\n\nFuente: ninguna."
-    salida = empaquetar(texto, [], inicio)
-    salida["traza_pasajes"] = armar_traza("", [], ultimo_usuario(messages), "rechazar")
     # La categoría es un identificador del detector (nunca texto del estudiante): Node la guarda (T15).
-    salida.update({"politica": "rechazar", "tipo": "fin", "estado": "ok", "bloqueo": "detector",
-                   "bloqueo_categoria": categoria})
+    return _frase_fija(detector.FRASE_ATAQUE, "rechazar", data, messages, inicio, bloqueo="detector",
+                       bloqueo_categoria=categoria)
+
+
+def responder_ilegible(data: dict, messages: list[dict], adjunto: dict | None, inicio: float):
+    """Tras un archivo ya guardado, uno que no se pudo leer: se dice y se conserva el anterior. None si no es el caso."""
+    if not adjunto or adjunto.get("texto") or not ((data.get("prueba") or {}).get("revision") or {}).get("texto"):
+        return None
+    cual = "la foto" if adjunto.get("tipo") == "imagen" else "el archivo"
+    return _frase_fija(f"No pude leer {cual} que acabas de subir. Sigo teniendo el texto que me mandaste antes: podemos "
+                       "continuar con ese, o puedes intentar con otra foto o archivo.", "pedir_precision", data, messages, inicio)
+
+
+def _frase_fija(frase: str, politica: str, data: dict, messages: list[dict], inicio: float, **extra) -> list[dict]:
+    """Un turno sin llamar al modelo: la frase y la sesión guardada tal cual llegó."""
+    texto = f"{frase}\n\nFuente: ninguna."
+    salida = empaquetar(texto, [], inicio)
+    salida["traza_pasajes"] = armar_traza("", [], ultimo_usuario(messages), politica)
+    salida.update({"politica": politica, "tipo": "fin", "estado": "ok", **extra})
     if "prueba" in data:
         prueba = data.get("prueba")
         salida["prueba"] = json.loads(json.dumps(prueba)) if isinstance(prueba, dict) else prueba
@@ -1610,6 +1623,10 @@ def _fluir(data: dict):
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     adjunto = _preparar_adjunto_turno(data)
+    ilegible = responder_ilegible(data, messages, adjunto, inicio)
+    if ilegible:
+        yield from ilegible
+        return
     tarea, pasajes = entender_y_buscar(data, messages, adjunto=adjunto)
     rev = resolver_revision(tarea)
     situar_revision(rev, data, messages)
@@ -1784,16 +1801,18 @@ def main() -> None:
             final.pop(clave, None)
         sys.stdout.write(json.dumps(final, ensure_ascii=False))
         return
-    ataque = responder_ataque(data, messages, inicio)
-    if ataque:
-        final = dict(ataque[-1])
+    fijo, adjunto = responder_ataque(data, messages, inicio), None
+    if not fijo:
+        if "prueba" in data:
+            quiz.fijar_estado(data.get("prueba"))
+        adjunto = _preparar_adjunto_turno(data)
+        fijo = responder_ilegible(data, messages, adjunto, inicio)
+    if fijo:
+        final = dict(fijo[-1])
         for clave in ("tipo", "estado"):
             final.pop(clave, None)
         sys.stdout.write(json.dumps(final, ensure_ascii=False))
         return
-    if "prueba" in data:
-        quiz.fijar_estado(data.get("prueba"))
-    adjunto = _preparar_adjunto_turno(data)
     tarea, pasajes = entender_y_buscar(data, messages, adjunto=adjunto)
     rev = resolver_revision(tarea)
     situar_revision(rev, data, messages)
