@@ -1,6 +1,6 @@
 # Términos y condiciones
 
-Versión del aviso: 2026-12-24. El alumno lee este mismo texto en `/privacidad` (`chat-ia/app/privacidad/politica.ts`).
+Versión del aviso: 2026-12-25. El alumno lee este mismo texto en `/privacidad` (`chat-ia/app/privacidad/politica.ts`).
 
 EDÜKA es un tutor con inteligencia artificial para el curso Propedéutico en Lenguaje de la Universidad del Pacífico. Estos términos explican qué ofrece y cómo usarlo.
 
@@ -42,7 +42,7 @@ Para responderte, guardar tu avance, ayudar a tu docente a ver qué reforzar, me
 
 ## Quién puede verlos
 
-Otros alumnos no ven tus datos. Tu docente puede ver tus conversaciones, tus respuestas y tus resultados, y saber quién eres. El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones. Tus respuestas a la encuesta solo las lee el equipo; tu docente recibe totales del grupo.
+Otros alumnos no ven tus datos. Tu docente puede ver tus resultados, qué opciones marcaste y de qué temas preguntas, y saber quién eres. No ve tus conversaciones ni lo que escribes. El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones. Tus respuestas a la encuesta solo las lee el equipo; tu docente recibe totales del grupo.
 
 ## Cuánto tiempo los guardamos y tus derechos
 

@@ -54,7 +54,7 @@ export default async function Repaso() {
         {vista.fallos.pruebas && <ErrorSeccion titulo="Pruebas del chat" />}
         {vista.fallos.practicas && <ErrorSeccion titulo="Prácticas paso a paso" />}
         {vista.fallos.quizzes && <ErrorSeccion titulo="Tus quizzes" />}
-        {vista.fallos.errores && <ErrorSeccion titulo="Errores que revisó tu docente" />}
+        {vista.fallos.errores && <ErrorSeccion titulo="Errores que revisó el equipo de EDÜKA" />}
 
         {vista.vacio ? (
           <Tarjeta titulo="Todavía no hay nada que repasar">
@@ -141,7 +141,7 @@ export default async function Repaso() {
             )}
 
             {confirmados.length > 0 && (
-              <Tarjeta titulo="Errores que revisó tu docente">
+              <Tarjeta titulo="Errores que revisó el equipo de EDÜKA">
                 <ul className="space-y-3">
                   {confirmados.slice(0, 10).map((error) => (
                     <li key={error.turno_id} className="text-sm leading-6">
