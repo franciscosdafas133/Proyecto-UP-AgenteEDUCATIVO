@@ -139,6 +139,20 @@ select privado.prueba_cargar_claves('entrada', jsonb_build_array(pg_temp.forma('
 select pg_temp.comprobar(privado.prueba_cargar_claves('entrada', jsonb_build_array(pg_temp.forma('A', 'SECRETA'), pg_temp.forma('B', 'SECRETA')))
   = 'Claves de la prueba de entrada cargadas.', 'cargadas');
 select pg_temp.comprobar((select count(*) = 2 and bool_and(contenido::text like '%SECRETA%') from privado.prueba_claves), 'repetirla corrige las claves');
+
+-- Otras preguntas con la misma versión: las claves viejas no corrigen ni dejan decidir hasta que se carguen las nuevas.
+update public.prueba_formas set contenido = jsonb_set(contenido, '{instrucciones}', '"Lee bien."') where momento = 'entrada' and forma = 'A';
+set local role authenticated;
+select pg_temp.comprobar(pg_temp.sacar() -> 'formas' -> 0 -> 'claves' = 'null' and pg_temp.sacar() -> 'formas' -> 1 -> 'claves' = pg_temp.claves('SECRETA'), 'solo a la forma que cambió le faltan las claves');
+select pg_temp.rechaza($q$ select public.diagnostico_decidir(md5('i-dg-ana')::uuid, '[{"item": "e02", "acierto": true, "visto": null}]') $q$, 'no se decide', 'con claves de otras preguntas no se decide');
+reset role;
+select privado.prueba_cargar_claves('entrada', jsonb_build_array(jsonb_set(pg_temp.forma('A', 'NUEVA'), '{preguntas,instrucciones}', '"Lee bien."'), pg_temp.forma('B', 'SECRETA')));
+set local role authenticated;
+select pg_temp.comprobar(pg_temp.sacar() -> 'formas' -> 0 -> 'claves' = pg_temp.claves('NUEVA'), 'con las claves nuevas vuelve a corregir');
+reset role;
+update public.prueba_formas set contenido = pg_temp.preguntas('A') where momento = 'entrada' and forma = 'A';
+select privado.prueba_cargar_claves('entrada', jsonb_build_array(pg_temp.forma('A', 'SECRETA'), pg_temp.forma('B', 'SECRETA')));
+
 select pg_temp.rechaza($q$ update public.prueba_formas set contenido = contenido || '{"clave": ["b"]}' $q$, '%prueba_formas_contenido_check%', 'las preguntas siguen sin admitir claves');
 
 -- ---------- Quién no entra ----------
@@ -219,7 +233,7 @@ values ('salida', 'sal-inventada-0001', repeat('a', 64), md5('dg-r')::uuid, '{}'
 insert into public.prueba_formas (momento, forma, version, contenido) values ('salida', 'A', 'v1', '{}');
 insert into public.prueba_intentos (id, momento, user_id, forma, forma_version, encuesta_version, entregado, de_prueba)
 values (md5('dg-r')::uuid, 'salida', md5('dg-r')::uuid, 'A', 'v1', 'h1', now(), false);
-insert into privado.prueba_claves values ('salida', 'A', 'v1', '{}');
+insert into privado.prueba_claves values ('salida', 'A', 'v1', '{}', '{}');
 insert into privado.prueba_decisiones values (md5('dg-r')::uuid, 'e02', true, null, now());
 
 \ir ../rollback/20261225110000_diagnostico.sql

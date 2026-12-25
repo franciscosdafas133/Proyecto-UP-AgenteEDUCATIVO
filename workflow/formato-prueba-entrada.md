@@ -145,7 +145,7 @@ Debes ver `Borré … ensayos.` Si la cantidad no coincide, no borra nada y te d
 
 No uses `delete from public.prueba_intentos` ni borres filas a mano en esa tabla: lo borrado no se recupera.
 
-Para cambiar las preguntas después de ensayar, borra los ensayos y repite los pasos 4 y 5.
+Para cambiar las preguntas después de ensayar, borra los ensayos, repite los pasos 4 y 5 y vuelve a [cargar las claves](#cargar-las-claves).
 
 ## Cargar las claves
 
@@ -159,7 +159,8 @@ Las claves son las respuestas correctas. Sin ellas la prueba funciona igual, per
 ```sql
 select f.momento, f.forma, f.version, k.contenido is not null as tiene_claves,
   jsonb_array_length(k.contenido -> 'preguntas') as preguntas, jsonb_array_length(k.contenido -> 'parrafo' -> 'errores') as errores_del_parrafo
-from public.prueba_formas f left join privado.prueba_claves k using (momento, forma, version)
+from public.prueba_formas f left join privado.prueba_claves k
+  on k.momento = f.momento and k.forma = f.forma and k.version = f.version and k.preguntas = f.contenido
 order by f.momento, f.forma;
 ```
 
@@ -167,7 +168,7 @@ Debes ver dos filas por prueba, la A y la B, con `true`, `12` preguntas y `8` er
 
 Si sale en rojo `No cargué ninguna clave: las preguntas de la forma … no son las de estos archivos`, los archivos cambiaron después de cargar la prueba, o son los de otra. No se cargó nada. Usa los mismos archivos con que se cargaron las preguntas.
 
-Si una clave estaba mal, corrígela en el archivo JSON (solo `clave`, `porque`, `contenido`, `unidad`, `puntos` o los `errores`), borra el archivo `-CLAVES.sql` anterior y repite desde el punto 2. Los puntajes se calculan de nuevo solos. Lo que ya decidió una persona se conserva.
+Si una clave estaba mal, corrígela en el archivo JSON (solo `clave`, `porque`, `contenido`, `unidad`, `puntos` o los `errores`), borra el archivo `-CLAVES.sql` anterior y repite desde el punto 2. Los puntajes se calculan de nuevo solos. Lo que ya decidió una persona se conserva, aunque la clave nueva diga otra cosa: mira esas respuestas y, si hace falta, usa «Deshacer».
 
 ## El día de la clase
 
@@ -282,8 +283,8 @@ En `/desarrollador/diagnostico`, con una cuenta del equipo.
 
 - **Las 6 de marcar** se corrigen solas.
 - **Las 6 de escribir** son correctas si coinciden con una de las claves. No cuentan los espacios de más, la mayúscula con que empieza la respuesta ni el punto final. Las tildes, las comas y las demás mayúsculas sí. Si no coincide, dice «Por revisar»: decide si está bien. El programa nunca la da por mala.
-- **El párrafo.** El programa propone qué errores corrigió cada alumno, y tú lo confirmas o lo cambias. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
-- **Provisional** quiere decir que falta algo por revisar. Mientras tanto, lo que el programa propone del párrafo suma, y lo que no supo corregir no suma ni cuenta como error.
+- **El párrafo.** Lo claro cuenta solo: «Lo corrigió» si quedó como dice la clave, y «No lo corrigió» si quedó igual y no hay otro cambio en su oración. Si no es claro, dice «Por revisar» y decides tú. Lo demás también se puede cambiar a mano. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
+- **Provisional** quiere decir que falta algo por revisar. Mientras tanto, eso no suma ni cuenta como error.
 - Cada decisión guarda quién la tomó y cuándo, y se puede deshacer. Lo que escribió el alumno no cambia nunca.
 
 «Por revisar» junta las respuestas de todos a la misma pregunta, para juzgarlas igual. Los puntos del párrafo se reparten por igual entre sus errores.

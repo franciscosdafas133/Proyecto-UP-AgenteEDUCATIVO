@@ -23,9 +23,9 @@ export type Diagnostico = { activa: boolean; formas: FormaPrueba[]; personas: Pe
 export type Item = {
   /** El id de la pregunta, o «parrafo:» y el id del error. */
   item: string; contenido: string; puntos: number;
-  /** null: el programa no lo sabe y nadie lo ha decidido. */
+  /** null: por revisar. El programa no lo sabe y nadie lo ha decidido. */
   acierto: boolean | null;
-  porRevisar: boolean; decision?: Decision;
+  decision?: Decision;
 };
 export type Correccion = {
   items: Item[]; puntos: number; maximo: number; porRevisar: number;
@@ -52,29 +52,28 @@ export function corregir(intento: Intento, formas: FormaPrueba[]): Correccion | 
   if (!intento.entregado || !forma?.claves) return null;
   const { preguntas, parrafo } = forma.claves;
   const decisiones = new Map(intento.decisiones.map((decision) => [decision.item, decision]));
-  const conDecision = (item: Omit<Item, "porRevisar">, seguro: boolean): Item => {
+  const conDecision = (item: Item): Item => {
     const decision = decisiones.get(item.item);
-    return decision ? { ...item, acierto: decision.acierto, porRevisar: false, decision } : { ...item, porRevisar: !seguro };
+    return decision ? { ...item, acierto: decision.acierto, decision } : item;
   };
   const revision = revisarParrafo(forma.contenido.parrafo.texto, intento.respuestas.parrafo ?? "", parrafo.errores);
   const items = [
     ...preguntas.map(({ id, contenido, puntos, tipo, clave }) => {
       const respuesta = intento.respuestas.preguntas[id] ?? "";
-      if (tipo === "opcion") return { item: id, contenido, puntos, acierto: clave.includes(respuesta), porRevisar: false };
+      if (tipo === "opcion") return { item: id, contenido, puntos, acierto: clave.includes(respuesta) };
       const coincide = clave.some((valor) => comparable(valor) === comparable(respuesta));
-      return conDecision({ item: id, contenido, puntos, acierto: coincide || null }, coincide);
+      return conDecision({ item: id, contenido, puntos, acierto: coincide || null });
     }),
-    // Lo que se propone del párrafo suma mientras nadie lo revise, pero el puntaje sigue provisional.
     ...parrafo.errores.map(({ id, contenido }) => conDecision({
       item: `parrafo:${id}`, contenido, puntos: parrafo.puntos / parrafo.errores.length, acierto: revision.propuestas[id],
-    }, false)),
+    })),
   ];
   return {
     items, tramos: revision.tramos, otros: revision.otros,
     puntos: sumar(items, ({ acierto, puntos }) => acierto ? puntos : 0),
     hasta: sumar(items, ({ acierto, puntos }) => acierto === false ? 0 : puntos),
     maximo: sumar(items, ({ puntos }) => puntos),
-    porRevisar: items.filter(({ porRevisar }) => porRevisar).length,
+    porRevisar: items.filter(({ acierto }) => acierto === null).length,
   };
 }
 
@@ -133,7 +132,8 @@ export function resumir(pruebas: { forma: string; correccion: Correccion }[]) {
     maximo, promedio: promedio((c) => c.puntos), hasta: promedio((c) => c.hasta), barras,
     porRevisar: correcciones.reduce((suma, c) => suma + c.porRevisar, 0),
     temas: acierto(todos.map(({ item }) => [item.contenido, item]))
-      .sort((a, b) => a.logrado / (a.posible || 1) - b.logrado / (b.posible || 1) || a.clave.localeCompare(b.clave, "es")),
+      // Un tema sin nada corregido todavía no falla: va al final.
+      .sort((a, b) => Number(!a.posible) - Number(!b.posible) || a.logrado / (a.posible || 1) - b.logrado / (b.posible || 1) || a.clave.localeCompare(b.clave, "es")),
     items: new Map(acierto(todos.map(({ forma, item }) => [`${forma} ${item.item}`, item])).map((fila) => [fila.clave, fila])),
   };
 }

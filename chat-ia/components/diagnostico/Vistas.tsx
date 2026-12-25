@@ -127,7 +127,7 @@ export function Resultados({ pruebas, formas }: { pruebas: Corregida[]; formas: 
           </div>
         ))}
       </Tarjeta>
-      <Tarjeta titulo="Errores del párrafo" ayuda="Cuántos corrigieron cada uno. Mientras nadie lo confirme, es lo que propone el programa.">
+      <Tarjeta titulo="Errores del párrafo" ayuda="Cuántos corrigieron cada uno.">
         {conClaves.map(({ forma, claves }) => (
           <div key={forma} className="mb-6 last:mb-0">
             <h3 className="font-semibold">Forma {forma}</h3>
@@ -192,23 +192,20 @@ const pie = ({ quien, cuando: c }: Decision) => `Lo decidió ${quien ?? "alguien
 
 /** Cómo quedó y los botones para decidirlo. `si` y `no` son los textos de cada opción. */
 function Estado({ intento, item, si, no }: { intento: string; item: Item; si: string; no: string }) {
-  const { acierto, porRevisar } = item;
-  const resuelto = acierto === null ? null : acierto ? si : no;
+  const { acierto } = item;
   const parrafo = item.item.startsWith("parrafo:");
   const botones: Boton[] = item.decision ? [{ texto: "Deshacer", decisiones: [decision(item, null)] }]
-    : [
-      ...(porRevisar ? [{ texto: si, decisiones: [decision(item, true)] }] : []),
-      { texto: porRevisar ? no : `Cambiar a ${no.toLowerCase()}`, decisiones: [decision(item, false)] },
-    ];
+    : acierto === null ? [{ texto: si, decisiones: [decision(item, true)] }, { texto: no, decisiones: [decision(item, false)] }]
+      : [{ texto: `Cambiar a ${(acierto ? no : si).toLowerCase()}`, decisiones: [decision(item, !acierto)] }];
   return (
     <div className="mt-2 space-y-2">
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        {porRevisar ? <Marca tono="duda">Por revisar</Marca> : <Marca tono={acierto ? "bien" : "mal"}>{resuelto}</Marca>}
+        {acierto === null ? <Marca tono="duda">Por revisar</Marca> : <Marca tono={acierto ? "bien" : "mal"}>{acierto ? si : no}</Marca>}
         <span className="text-[#44608f]">
           {item.decision ? pie(item.decision)
-            : !porRevisar ? "Coincide con la clave."
-              : !parrafo ? "No coincide con ninguna clave: decide tú."
-                : resuelto ? `El programa propone: ${resuelto.toLowerCase()}.` : "El programa no pudo saberlo."}
+            : acierto ? "Coincide con la clave."
+              : acierto === false ? "Quedó igual que en el original."
+                : parrafo ? "El programa no pudo saberlo: decide tú." : "No coincide con ninguna clave: decide tú."}
         </span>
       </p>
       <Decidir intento={intento} botones={botones} />
@@ -227,7 +224,6 @@ function Clave({ valores }: { valores: string[] }) {
 function Parrafo({ intento, forma, correccion, escrito }: { intento: string; forma: FormaPrueba; correccion: Correccion; escrito: string | null }) {
   const { tramos, otros, items } = correccion;
   const errores = forma.claves!.parrafo.errores.map((error) => ({ error, item: items.find(({ item }) => item === `parrafo:${error.id}`)! }));
-  const propuestos = errores.filter(({ item }) => item.porRevisar && item.acierto !== null);
   return (
     <Tarjeta titulo="Párrafo" ayuda="Tachado, lo que quitó. Subrayado, lo que puso. En naranja, los cambios que no eran uno de los errores.">
       <p className="whitespace-pre-wrap break-words rounded-2xl bg-[#f5f8ff] px-4 py-3 text-[15px] leading-8">
@@ -246,13 +242,6 @@ function Parrafo({ intento, forma, correccion, escrito }: { intento: string; for
               <li key={i} className="break-words">{!antes ? `Agregó «${ahora}»` : !ahora ? `Quitó «${antes}»` : `«${antes}» → «${ahora}»`}</li>
             ))}
           </ul>
-        </div>
-      )}
-      {propuestos.length > 0 && (
-        <div className="mt-4">
-          <Decidir intento={intento} botones={[{
-            texto: `Confirmar lo que propone el programa (${propuestos.length})`, decisiones: propuestos.map(({ item }) => decision(item, item.acierto)),
-          }]} />
         </div>
       )}
       <ol className={`mt-3 ${lista}`}>
@@ -328,7 +317,7 @@ export function Alumno({ prueba: { persona, correccion }, formas }: { prueba: Co
 
 /** Lo que falta decidir, junto por pregunta: así se juzga igual a todos. */
 export function PorRevisar({ pruebas, formas, enlace }: { pruebas: Corregida[]; formas: FormaPrueba[]; enlace: (intento: string) => string }) {
-  const pendientes = pruebas.flatMap(({ persona, correccion }) => (correccion?.items ?? []).filter(({ porRevisar }) => porRevisar)
+  const pendientes = pruebas.flatMap(({ persona, correccion }) => (correccion?.items ?? []).filter(({ acierto }) => acierto === null)
     .map((item) => ({ item, etiqueta: persona.etiqueta, intento: persona.intento! })));
   if (pendientes.length === 0) return <Aviso texto="No hay nada por revisar." />;
   const parrafos = [...Map.groupBy(pendientes.filter(({ item }) => item.item.startsWith("parrafo:")), ({ intento }) => intento.id).values()];
@@ -355,12 +344,12 @@ export function PorRevisar({ pruebas, formas, enlace }: { pruebas: Corregida[]; 
         );
       }))}
       {parrafos.length > 0 && (
-        <Tarjeta titulo="Párrafos por confirmar" ayuda="Abre cada uno para ver los cambios y confirmar lo que propone el programa.">
+        <Tarjeta titulo="Párrafos por revisar" ayuda="Abre cada uno para ver los cambios y decidir lo que el programa no pudo saber.">
           <ul className={lista}>
             {parrafos.map((suyos) => (
               <li key={suyos[0].intento.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2">
                 <Link href={`${enlace(suyos[0].intento.id)}#parrafo`} className={`${enlaceTexto} break-words`}>{suyos[0].etiqueta}</Link>
-                <span className={suave}>{cuantos(suyos.length, "error por confirmar", "errores por confirmar")}</span>
+                <span className={suave}>{cuantos(suyos.length, "error por revisar", "errores por revisar")}</span>
               </li>
             ))}
           </ul>

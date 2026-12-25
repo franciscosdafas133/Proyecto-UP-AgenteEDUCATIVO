@@ -2,6 +2,7 @@ import { createElement as h, type ReactNode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { avance, conteos, corregir, resumir, situacion, type Claves, type FormaPrueba, type Intento, type Persona } from "./diagnostico";
+import type { Boton } from "@/components/diagnostico/Decidir";
 import { revisarParrafo, type ErrorParrafo } from "./diagnostico-parrafo";
 
 // Preguntas, claves y nombres inventados: los de verdad no entran al repositorio.
@@ -11,6 +12,7 @@ let falla: string | null;
 let base: unknown;
 let galleta: string | undefined;
 let pedidas: [string, unknown][];
+let recibidos: { intento: string; botones: Boton[] }[];
 const revalidar = vi.fn();
 
 vi.mock("next/navigation", () => ({
@@ -21,6 +23,11 @@ vi.mock("next/cache", () => ({ revalidatePath: (ruta: string) => revalidar(ruta)
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (nombre: string) => nombre === "eduka_ocultar_nombres" && galleta ? { value: galleta } : undefined }),
 }));
+// Se pinta igual, y queda anotado qué guardaría cada botón.
+vi.mock("@/components/diagnostico/Decidir", async (original) => {
+  const { Decidir } = await original<typeof import("@/components/diagnostico/Decidir")>();
+  return { Decidir: (props: { intento: string; botones: Boton[] }) => { recibidos.push(props); return h(Decidir, props); } };
+});
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     rpc: async (nombre: string, argumentos: unknown) => {
@@ -119,8 +126,8 @@ describe("treinta entregas de las dos formas", () => {
   it.each(ENTREGAS.map((fila, i) => [i + 1, fila] as const))("la %i da los puntos sumados a mano", (n, [, , escritas, , puntos, hasta]) => {
     const { correccion } = corregidas[n - 1];
     expect([correccion.puntos, correccion.hasta, correccion.maximo]).toEqual([puntos, hasta, 20]);
-    // Lo escrito de otra forma y los 8 errores del párrafo, que siempre confirma una persona.
-    expect(correccion.porRevisar).toBe([...escritas].filter((x) => x === "?").length + 8);
+    // Solo lo escrito de otra forma: en estos párrafos todo está claro.
+    expect(correccion.porRevisar).toBe([...escritas].filter((x) => x === "?").length);
     expect(correccion.otros).toEqual([]);
     expect(correccion.items.filter(({ item, acierto }) => !item.startsWith("parrafo:") && item > "e06" && acierto === false)).toEqual([]);
   });
@@ -142,6 +149,34 @@ describe("treinta entregas de las dos formas", () => {
   });
 });
 
+describe("el resumen con otros puntos", () => {
+  // La forma B con el párrafo de 4 puntos: medio punto por error y 16 en total.
+  const formas = [forma("A"), forma("B")];
+  formas[1].claves!.parrafo.puntos = 4;
+  const de = (...pruebas: Intento[]) => pruebas.map((x) => ({ forma: x.forma, correccion: corregir(x, formas)! }));
+
+  it("reparte los puntos del párrafo entre sus errores", () => {
+    const [{ correccion }] = de(intento(1, "B", "bbbbbb", "======", [1, 2, 3]));
+    expect([correccion.puntos, correccion.maximo]).toEqual([14.5, 16]);
+    expect(correccion.items.at(-1)!.puntos).toBe(0.5);
+  });
+
+  it("el promedio y los tramos van sobre lo posible de cada prueba", () => {
+    // 10 de 20 y 16 de 16: 26 de 36, que sobre 20 son 14,44. La mitad cae en el tercer tramo y todo, en el último.
+    const pruebas = de(intento(1, "A", "aaaaaa", "======", [1, 2, 3, 4]), intento(2, "B", "bbbbbb", "======", []));
+    expect(resumir(pruebas)).toMatchObject({ maximo: 20, promedio: 14.44, barras: [0, 0, 1, 0, 1] });
+    expect(resumir(pruebas.slice(1))).toMatchObject({ maximo: 16, promedio: 16 });
+  });
+
+  it("primero lo que más falla, y al final el tema sin nada corregido", () => {
+    const f = forma("A");
+    f.claves!.preguntas[11].contenido = "nexos";
+    const correccion = corregir(intento(1, "A", "aaaaaa", "=====?", [4]), [f])!;
+    // verbo 0 de 1, acentuacion 4 de 10, coma 7 de 7, pronombres 1 de 1 y nexos sin saber.
+    expect(resumir([{ forma: "A", correccion }]).temas.map(({ clave }) => clave)).toEqual(["verbo", "acentuacion", "coma", "pronombres", "nexos"]);
+  });
+});
+
 describe("respuestas escritas", () => {
   const una = (respuesta: string, clave: string[]) => {
     const f = structuredClone(FORMAS[0]);
@@ -154,14 +189,14 @@ describe("respuestas escritas", () => {
   it.each([
     ["El niño comió.", "el niño comió"], ["el niño comió", " El  niño\ncomió. "], ["él comió", "Él comió"], ["niño", "nin\u0303o"],
   ])("«%s» y «%s» son la misma", (clave, respuesta) => {
-    expect(una(respuesta, ["otra", clave])).toMatchObject({ acierto: true, porRevisar: false });
+    expect(una(respuesta, ["otra", clave])).toMatchObject({ acierto: true });
   });
 
   it.each([
     ["tilde", "el niño comio"], ["coma", "el niño, comió"], ["mayúscula en medio", "el Niño comió"], ["puntos suspensivos", "el niño comió..."], ["otra palabra", "el niño cenó"], ["vacía", " "],
     ["juntas", "elniño comió"],
   ])("con otra %s queda por revisar, nunca mal", (_, respuesta) => {
-    expect(una(respuesta, ["El niño comió."])).toMatchObject({ acierto: null, porRevisar: true });
+    expect(una(respuesta, ["El niño comió."])).toMatchObject({ acierto: null });
   });
 });
 
@@ -209,6 +244,8 @@ describe("párrafo", () => {
   it("señala lo que estaba bien y cambió, sin quitarle los errores que sí corrigió", () => {
     const { propuestas, otros, tramos } = revisar(parrafo("A", [1]).replace("nadie", "nadien").replace("tarde,", "tarde"));
     expect(propuestas).toMatchObject({ x1: false, x2: true, x5: true, x8: true });
+    // El mismo error, sin corregir, en la oración donde cambió otra cosa: no se sabe.
+    expect(revisar(parrafo("A", [1, 4]).replace("nadie", "nadien")).propuestas).toMatchObject({ x1: false, x4: null });
     expect(otros).toEqual([{ antes: "nadie", ahora: "nadien" }, { antes: ",", ahora: "" }]);
     expect(tramos.filter(({ otro }) => otro).map(({ tipo }) => tipo)).toEqual(["quitado", "puesto", "quitado"]);
   });
@@ -221,25 +258,46 @@ describe("párrafo", () => {
   it.each([
     ["la segunda corrección aceptada", "La casa que vivo.", "La casa donde vivo.", "casa que vivo", ["casa en la que vivo", "casa donde vivo"], [true, 0]],
     ["otra corrección, que decide una persona", "La casa que vivo.", "La casa cual vivo.", "casa que vivo", ["casa en la que vivo"], [null, 0]],
-    ["la coma en otro sitio", "Ayer vino pero no comió.", "Ayer, vino pero no comió.", "vino pero", ["vino, pero"], [false, 1]],
+    ["la coma en otro sitio", "Ayer vino pero no comió.", "Ayer, vino pero no comió.", "vino pero", ["vino, pero"], [null, 1]],
     ["la coma y además una palabra dañada", "Ayer vino pero no comió.", "Ayer bino, pero no comió.", "vino pero", ["vino, pero"], [true, 1]],
     ["una palabra que se separa", "Hablo sobretodo de ti.", "Hablo sobre todo de ti.", "sobretodo", ["sobre todo"], [true, 0]],
     ["dos palabras que se juntan", "Debe a ver pan.", "Debe haber pan.", "a ver", ["haber"], [true, 0]],
     ["la corrección empieza con el signo", "Vino pero no comió.", "Vino, pero no comió.", "pero", [", pero"], [true, 0]],
-    ["una coma puesta al lado, de otro error", "Sin embargo arbol cayó.", "Sin embargo, arbol cayó.", "arbol", ["árbol"], [false, 1]],
+    ["una coma puesta al lado, de otro error", "Sin embargo arbol cayó.", "Sin embargo, arbol cayó.", "arbol", ["árbol"], [null, 1]],
     ["el fragmento dentro de otra palabra no cuenta", "La arboleda y el arbol.", "La arboleda y el árbol.", "arbol", ["árbol"], [true, 0]],
     ["un fragmento repetido que cambió una sola vez", "El si y el si.", "El sí y el si.", "si", ["sí"], [null, 0]],
     ["una corrección que solo mueve espacios", "Uno .Dos", "Uno. Dos", "Uno .", ["Uno."], [null, 0]],
+    ["lo arregló fuera del fragmento", "Los niños juega. Todo bien.", "El niño juega. Todo bien.", "juega", ["juegan"], [null, 2]],
+    ["quitó una palabra de su oración", "Ayer los niños juega.", "Los niños juega.", "juega", ["juegan"], [null, 2]],
+    ["juntó su oración con la anterior", "Llegó tarde. El arbol cayó.", "Llegó tarde, el arbol cayó.", "arbol", ["árbol"], [null, 2]],
+    ["agregó algo al empezar su oración", "Llegó tarde. Los niños juega.", "Llegó tarde. Hoy Los niños juega.", "juega", ["juegan"], [null, 1]],
+    ["cambió algo en otra oración", "Los niños juega. Todo bien.", "Los niños juega. Todo mal.", "juega", ["juegan"], [false, 1]],
+    ["el punto de un número no separa oraciones", "Los 3.500 niños juega.", "Los 4.500 niños juega.", "juega", ["juegan"], [null, 1]],
+    ["la primera palabra", "arbol", "árbol", "arbol", ["árbol"], [true, 0]],
+    ["algo que falta al empezar", "Vino Ana.", "Ayer Vino Ana.", "Vino", ["Ayer Vino"], [true, 0]],
+    ["el punto que falta al final", "Vino Ana", "Vino Ana.", "Ana", ["Ana."], [true, 0]],
+    ["otro signo al final", "Vino Ana", "Vino Ana!", "Ana", ["Ana."], [null, 0]],
     ["borró todo", "El arbol.", "", "arbol", ["árbol"], [null, 2]],
   ] as const)("%s", (_, original, escrito, fragmento, correccion, esperado) => {
     expect(uno(original, escrito, fragmento, ...correccion)).toEqual(esperado);
   });
 
+  it("si lo cambió de otra forma, tampoco se sabe de los demás errores de su oración", () => {
+    const lista = [["Los niño", ["Los niños"]], ["juega", ["juegan"]]].map(([fragmento, correccion], i) =>
+      ({ id: `x${i}`, contenido: "c", fragmento, correccion }) as ErrorParrafo);
+    expect(revisar("El niño juega.", "Los niño juega.", lista).propuestas).toEqual({ x0: null, x1: null });
+    expect(revisar("Los niños juega.", "Los niño juega.", lista).propuestas).toEqual({ x0: true, x1: false });
+  });
+
   it("compara un párrafo del tamaño máximo en poco tiempo", () => {
-    const largo = texto.repeat(32);
-    const inicio = performance.now();
-    revisar(largo.replaceAll("nadie", "alguien"), largo);
-    expect(performance.now() - inicio).toBeLessThan(1500);
+    const largo = texto.repeat(44).slice(0, 6000);
+    // La mejor de tres, para que no dependa de lo ocupada que esté la computadora. Suele tardar unos 40 ms.
+    const tiempos = [1, 2, 3].map(() => {
+      const inicio = performance.now();
+      revisar(largo.replaceAll("nadie", "alguien"), largo);
+      return performance.now() - inicio;
+    });
+    expect(Math.min(...tiempos)).toBeLessThan(200);
   });
 });
 
@@ -254,6 +312,8 @@ describe("cómo va la clase", () => {
 
   it("cuenta a cada quien una vez", () => {
     expect(conteos(personas)).toEqual({ inscritos: 4, empezaron: 3, entregaron: 2, faltan: 3 });
+    // Quien no está en la lista no falta, aunque no haya entregado.
+    expect(conteos([...personas, { ...personas[1], inscrito: false }])).toEqual({ inscritos: 4, empezaron: 4, entregaron: 2, faltan: 3 });
     expect(personas.map(situacion)).toEqual(["entrego", "curso", "ingreso", "falta", "entrego"]);
   });
 
@@ -269,6 +329,7 @@ beforeEach(() => {
   falla = null;
   galleta = undefined;
   pedidas = [];
+  recibidos = [];
   revalidar.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
   base = {
@@ -334,7 +395,8 @@ describe("la página", () => {
   it("cada alumno: respuestas, claves, tiempo, cambios y botones", async () => {
     const html = await pintar({ alumno: id(5) });
     for (const parte of ["Nombre Real 5", "tardó 42 min", "14 de 20", "Provisional", "Opción uno", "Correcta: </span><b>Opción dos", "Porque e01", "Ayer Lía salió A10.",
-      "No coincide con ninguna clave", "Lo corrigió", "Confirmar lo que propone el programa (8)"]) expect(html).toContain(parte);
+      "No coincide con ninguna clave", "Lo corrigió", "Quedó igual que en el original."]) expect(html).toContain(parte);
+    expect(html).not.toContain("Confirmar");
     expect(html).toMatch(/<del[^>]*>flores|<ins[^>]*>,<\/ins>/);
   });
 
@@ -346,11 +408,39 @@ describe("la página", () => {
     expect(html).toContain("Deshacer");
   });
 
+  it("cada botón guarda lo que dice", async () => {
+    const visto = "2027-01-04T18:05:00Z";
+    // «nadie» cambió en la oración de x4, que quedó sin corregir: no se sabe. x1 está claro, mal, y x2, bien.
+    const x = { ...intento(5, "A", "bbbbbb", "?=====", [1, 4]), decisiones: [{ item: "e09", acierto: false, cuando: visto, quien: null }] };
+    x.respuestas.parrafo = x.respuestas.parrafo!.replace("nadie", "nadien");
+    base = { ...(base as object), personas: [persona(5, { intento: x })] };
+    const html = await pintar({ alumno: id(5) });
+    expect(html).toContain("El programa no pudo saberlo: decide tú.");
+    expect(recibidos.every(({ intento: suyo }) => suyo === id(5))).toBe(true);
+    const guardan = (item: string) => recibidos.map(({ botones }) => botones).filter((botones) => botones[0].decisiones[0].item === item)
+      .flatMap((botones) => botones.map(({ texto, decisiones }) => [texto, decisiones]));
+    const una = (item: string, acierto: boolean | null, vio: string | null = null) => [{ item, acierto, visto: vio }];
+    expect(guardan("e07")).toEqual([["Correcta", una("e07", true)], ["Incorrecta", una("e07", false)]]);
+    expect(guardan("e08")).toEqual([["Cambiar a incorrecta", una("e08", false)]]);
+    expect(guardan("e09")).toEqual([["Deshacer", una("e09", null, visto)]]);
+    expect(guardan("parrafo:x1")).toEqual([["Cambiar a lo corrigió", una("parrafo:x1", true)]]);
+    expect(guardan("parrafo:x2")).toEqual([["Cambiar a no lo corrigió", una("parrafo:x2", false)]]);
+    expect(guardan("parrafo:x4")).toEqual([["Lo corrigió", una("parrafo:x4", true)], ["No lo corrigió", una("parrafo:x4", false)]]);
+    expect(await pintar({ vista: "revisar" })).toContain("1 error por revisar");
+  });
+
+  it("sin nada por revisar el puntaje no es provisional", async () => {
+    base = { ...(base as object), personas: [persona(3, { intento: entregas[2] })] };
+    for (const parametros of [{}, { vista: "alumnos" }, { alumno: id(3) }] as Record<string, string>[]) {
+      expect(await pintar(parametros)).not.toContain("Provisional");
+    }
+    expect(await pintar({ vista: "revisar" })).toContain("No hay nada por revisar.");
+  });
+
   it("«Por revisar» junta las respuestas por pregunta", async () => {
     const html = await pintar({ vista: "revisar" });
     expect(html).toContain("Forma A, pregunta 12");
     expect(html).toContain("Ayer Lía salió A11.");
-    expect(html).toContain("8 errores por confirmar");
   });
 
   it("con los nombres ocultos no llega ninguno, ni el correo", async () => {

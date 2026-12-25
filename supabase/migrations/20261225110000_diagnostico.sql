@@ -8,6 +8,8 @@ create table privado.prueba_claves (
   momento text not null check (momento in ('entrada', 'salida')),
   forma text not null check (forma in ('A', 'B')),
   version text not null,
+  -- Las preguntas con que se cargaron: si las de la base cambian, aunque sea con la misma versión, estas claves ya no valen.
+  preguntas jsonb not null,
   contenido jsonb not null,
   primary key (momento, forma, version)
 );
@@ -50,9 +52,9 @@ begin
       raise exception 'No cargué ninguna clave: las preguntas de la forma % que hay en la base no son las de estos archivos.', f ->> 'forma'
         using hint = 'Carga primero las preguntas, o usa los mismos archivos con que se cargaron (ver workflow/formato-prueba-entrada.md).';
     end if;
-    insert into privado.prueba_claves (momento, forma, version, contenido)
-    values (p_momento, f ->> 'forma', f ->> 'version', f -> 'claves')
-    on conflict (momento, forma, version) do update set contenido = excluded.contenido;
+    insert into privado.prueba_claves (momento, forma, version, preguntas, contenido)
+    values (p_momento, f ->> 'forma', f ->> 'version', f -> 'preguntas', f -> 'claves')
+    on conflict (momento, forma, version) do update set preguntas = excluded.preguntas, contenido = excluded.contenido;
   end loop;
   return format('Claves de la prueba de %s cargadas.', p_momento);
 end;
@@ -71,7 +73,9 @@ begin
       'activa', c.activa,
       'formas', (select coalesce(jsonb_agg(jsonb_build_object('forma', f.forma, 'version', f.version, 'contenido', f.contenido,
           'claves', k.contenido) order by f.forma), '[]')
-        from public.prueba_formas f left join privado.prueba_claves k using (momento, forma, version) where f.momento = c.momento),
+        from public.prueba_formas f left join privado.prueba_claves k
+          on k.momento = f.momento and k.forma = f.forma and k.version = f.version and k.preguntas = f.contenido
+        where f.momento = c.momento),
       'personas', (select coalesce(jsonb_agg(jsonb_build_object(
           'numero', a.numero, 'nombre', g.nombre, 'correo', m.correo, 'inscrito', m.inscrito,
           'ingreso', u.last_sign_in_at is not null,
@@ -124,8 +128,9 @@ begin
   if not found then
     raise exception 'sin entrega';
   end if;
-  select k.contenido into claves from privado.prueba_claves k join public.prueba_intentos i
-    on i.momento = k.momento and i.forma = k.forma and i.forma_version = k.version
+  select k.contenido into claves from privado.prueba_claves k
+    join public.prueba_formas f on f.momento = k.momento and f.forma = k.forma and f.version = k.version and f.contenido = k.preguntas
+    join public.prueba_intentos i on i.momento = k.momento and i.forma = k.forma and i.forma_version = k.version
   where i.id = p_intento;
   for d in select x from jsonb_array_elements(p_decisiones) x loop
     if not exists (
