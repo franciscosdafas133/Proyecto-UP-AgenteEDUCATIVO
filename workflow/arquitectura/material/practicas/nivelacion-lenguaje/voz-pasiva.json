@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "El nuevo modelo de auto será presentado a la prensa por los ingenieros de la fábrica.",
+            "tipo": "respuesta",
             "claves": [
               "nuevo",
               "modelo",
@@ -26,6 +27,7 @@
           },
           {
             "texto": "El objeto directo se convierte en el sujeto.",
+            "tipo": "respuesta",
             "claves": [
               "objeto",
               "directo",
@@ -73,6 +75,7 @@
         "partes": [
           {
             "texto": "Edificaciones vanguardistas han sido diseñadas por el arquitecto para la inmobiliaria.",
+            "tipo": "respuesta",
             "claves": [
               "edifica",
               "vanguar",
@@ -124,6 +127,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «necesitan».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "necesit"
@@ -132,6 +136,7 @@
           },
           {
             "texto": "El sujeto «nuevas inversiones y proyectos» es plural y debe concordar con el verbo.",
+            "tipo": "porque",
             "claves": [
               "sujeto",
               "nuevas",
@@ -178,6 +183,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «vio».",
+            "tipo": "respuesta",
             "claves": [
               "escribi"
             ],
@@ -185,6 +191,7 @@
           },
           {
             "texto": "Es una oración impersonal donde «a muchos famosos» funciona como objeto directo.",
+            "tipo": "porque",
             "claves": [
               "imperso",
               "muchos",
@@ -236,6 +243,7 @@
         "partes": [
           {
             "texto": "Es una marca de voz pasiva o pasiva refleja.",
+            "tipo": "respuesta",
             "claves": [
               "marca",
               "pasiva",
@@ -245,6 +253,7 @@
           },
           {
             "texto": "El sujeto es paciente y recibe la acción del verbo.",
+            "tipo": "respuesta",
             "claves": [
               "sujeto",
               "pacient",
@@ -292,6 +301,7 @@
         "partes": [
           {
             "texto": "Es parte de un verbo pronominal.",
+            "tipo": "respuesta",
             "claves": [
               "parte",
               "verbo",
@@ -301,6 +311,7 @@
           },
           {
             "texto": "El verbo presenta un distinto significado si lleva el pronombre reflexivo.",
+            "tipo": "porque",
             "claves": [
               "verbo",
               "present",
@@ -351,6 +362,7 @@
     "partes": [
       {
         "texto": "El sujeto activo es actuante y realiza la acción, mientras que el sujeto pasivo es paciente y recibe la acción.",
+        "tipo": "respuesta",
         "claves": [
           "sujeto",
           "activo",

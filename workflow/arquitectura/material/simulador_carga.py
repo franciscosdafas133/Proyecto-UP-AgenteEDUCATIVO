@@ -50,8 +50,9 @@ def en_json(nombre: str, pedido: dict) -> dict:
     if nombre == "revisor":
         return {"revela": False, "que": None}
     if nombre == "clasificar":
-        # La primera parte lograda: el paso siguiente pide la otra.
-        return {"partes": [i == 0 for i in range(propiedades["partes"]["minItems"])], "error": None}
+        # Solo el porqué (en el tema de la prueba, la segunda parte): el ejercicio sigue abierto y la respuesta
+        # siguiente también pasa por el juez.
+        return {"partes": [i > 0 for i in range(propiedades["partes"]["minItems"])], "veredicto": "incompleta", "error": None}
     if nombre == "redaccion":
         return {"criterios": [{"puntaje": p, "observacion": "Revisa este punto."} for p in (1, 0.5, 1)]}
     raise ValueError(f"esquema sin respuesta simulada: {nombre}")

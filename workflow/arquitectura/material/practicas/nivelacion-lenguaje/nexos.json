@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «si no».",
+            "tipo": "respuesta",
             "claves": [
               "escribi"
             ],
@@ -21,6 +22,7 @@
           },
           {
             "texto": "Porque es una conjunción subordinante condicional más un adverbio.",
+            "tipo": "porque",
             "claves": [
               "conjunc",
               "subordi",
@@ -67,6 +69,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «si no».",
+            "tipo": "respuesta",
             "claves": [
               "escribi"
             ],
@@ -74,6 +77,7 @@
           },
           {
             "texto": "Porque introduce una condición negativa.",
+            "tipo": "porque",
             "claves": [
               "introdu",
               "condici",
@@ -122,6 +126,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Nos dijo que no iría de ninguna manera a la boda».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "dijo",
@@ -134,6 +139,7 @@
           },
           {
             "texto": "Se debe a un error de dequeísmo, ya que se inserta incorrectamente la preposición «de».",
+            "tipo": "porque",
             "claves": [
               "error",
               "dequeis",
@@ -180,6 +186,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Espero que se dé cuenta de que todos nos preocupamos por él».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "espero",
@@ -191,6 +198,7 @@
           },
           {
             "texto": "Es un error de queísmo porque se omitió la preposición «de» requerida por la expresión «darse cuenta».",
+            "tipo": "porque",
             "claves": [
               "error",
               "queismo",
@@ -240,6 +248,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «a base de».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "base"
@@ -248,6 +257,7 @@
           },
           {
             "texto": "Porque se refiere al elemento constitutivo del coctel.",
+            "tipo": "porque",
             "claves": [
               "refiere",
               "element",
@@ -295,6 +305,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «con base en» o «sobre la base de».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "base"
@@ -303,6 +314,7 @@
           },
           {
             "texto": "Porque los resultados de la encuesta no son un elemento constitutivo, sino el fundamento o apoyo de la decisión.",
+            "tipo": "porque",
             "claves": [
               "resulta",
               "encuest",
@@ -352,6 +364,7 @@
     "partes": [
       {
         "texto": "Las conjunciones unen elementos de la misma clase o función, mientras que las preposiciones unen elementos de distinta clase o función.",
+        "tipo": "respuesta",
         "claves": [
           "conjunc",
           "unen",
@@ -364,6 +377,7 @@
       },
       {
         "texto": "Un ejemplo original que contiene una conjunción copulativa y una preposición.",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "origina",

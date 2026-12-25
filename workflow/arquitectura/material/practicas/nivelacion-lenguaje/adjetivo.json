@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «viejos».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "viejos"
@@ -22,6 +23,7 @@
           },
           {
             "texto": "Porque cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número.",
+            "tipo": "porque",
             "claves": [
               "adjetiv",
               "calific",
@@ -70,6 +72,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «vieja».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "vieja"
@@ -78,6 +81,7 @@
           },
           {
             "texto": "Porque si el adjetivo precede a los sustantivos, concuerda solo con el primero.",
+            "tipo": "porque",
             "claves": [
               "adjetiv",
               "precede",
@@ -128,6 +132,7 @@
         "partes": [
           {
             "texto": "No es un adjetivo.",
+            "tipo": "respuesta",
             "claves": [
               "adjetiv"
             ],
@@ -135,6 +140,7 @@
           },
           {
             "texto": "Es un sintagma preposicional que modifica indirectamente al sustantivo con una preposición.",
+            "tipo": "porque",
             "claves": [
               "sintagm",
               "preposi",
@@ -182,6 +188,7 @@
         "partes": [
           {
             "texto": "No es un adjetivo.",
+            "tipo": "respuesta",
             "claves": [
               "adjetiv"
             ],
@@ -189,6 +196,7 @@
           },
           {
             "texto": "Es un sustantivo que modifica directamente a otro, por lo que está en aposición.",
+            "tipo": "porque",
             "claves": [
               "sustant",
               "modific",
@@ -236,6 +244,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «duodécimo».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "duodeci"
@@ -244,6 +253,7 @@
           },
           {
             "texto": "Porque doceavo es un numeral partitivo que indica división, y para indicar orden se requiere un ordinal.",
+            "tipo": "porque",
             "claves": [
               "doceavo",
               "numeral",
@@ -293,6 +303,7 @@
         "partes": [
           {
             "texto": "Es correcto usar «doceava».",
+            "tipo": "respuesta",
             "claves": [
               "correct",
               "usar",
@@ -302,6 +313,7 @@
           },
           {
             "texto": "Porque indica división en partes iguales, lo cual corresponde a un numeral partitivo.",
+            "tipo": "porque",
             "claves": [
               "divisio",
               "partes",
@@ -351,6 +363,7 @@
     "partes": [
       {
         "texto": "Es una palabra con la que se designan los objetos de la realidad pensándolos con conceptos dependientes.",
+        "tipo": "respuesta",
         "claves": [
           "designa",
           "objetos",
@@ -363,6 +376,7 @@
       },
       {
         "texto": "Su dependencia consiste en que modifica a un sustantivo y asume sus accidentes de género y número.",
+        "tipo": "respuesta",
         "claves": [
           "depende",
           "consist",

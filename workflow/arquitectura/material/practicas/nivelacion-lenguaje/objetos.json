@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "El objeto directo es \"a muchas personas interesantes\".",
+            "tipo": "respuesta",
             "claves": [
               "objeto",
               "directo",
@@ -25,6 +26,7 @@
           },
           {
             "texto": "Lleva la preposición \"a\" porque se refiere a seres animados.",
+            "tipo": "porque",
             "claves": [
               "lleva",
               "preposi",
@@ -71,6 +73,7 @@
         "partes": [
           {
             "texto": "El objeto directo es \"la montaña\".",
+            "tipo": "respuesta",
             "claves": [
               "objeto",
               "directo",
@@ -80,6 +83,7 @@
           },
           {
             "texto": "No lleva preposición porque alude a un objeto inanimado.",
+            "tipo": "porque",
             "claves": [
               "lleva",
               "preposi",
@@ -129,6 +133,7 @@
         "partes": [
           {
             "texto": "El objeto indirecto es \"le\".",
+            "tipo": "respuesta",
             "claves": [
               "objeto",
               "indirec"
@@ -137,6 +142,7 @@
           },
           {
             "texto": "El sintagma \"para María\" es una circunstancia de destinatario.",
+            "tipo": "respuesta",
             "claves": [
               "sintagm",
               "maria",
@@ -184,6 +190,7 @@
         "partes": [
           {
             "texto": "El objeto indirecto es \"a María\".",
+            "tipo": "respuesta",
             "claves": [
               "objeto",
               "indirec",
@@ -193,6 +200,7 @@
           },
           {
             "texto": "No es circunstancia porque empieza con la preposición \"a\".",
+            "tipo": "porque",
             "claves": [
               "circuns",
               "empieza",
@@ -239,6 +247,7 @@
         "partes": [
           {
             "texto": "En la primera oración, \"te\" es objeto directo.",
+            "tipo": "respuesta",
             "claves": [
               "primera",
               "objeto",
@@ -248,6 +257,7 @@
           },
           {
             "texto": "En la segunda oración, \"te\" es objeto indirecto.",
+            "tipo": "respuesta",
             "claves": [
               "segunda",
               "objeto",
@@ -294,6 +304,7 @@
         "partes": [
           {
             "texto": "En \"casi me alcanza\", \"me\" es objeto directo.",
+            "tipo": "respuesta",
             "claves": [
               "casi",
               "alcanza",
@@ -304,6 +315,7 @@
           },
           {
             "texto": "En \"no me alcanza\", \"me\" es objeto indirecto.",
+            "tipo": "respuesta",
             "claves": [
               "alcanza",
               "objeto",
@@ -352,6 +364,7 @@
     "partes": [
       {
         "texto": "El objeto directo recibe la acción del verbo y el indirecto señala para quién se realiza.",
+        "tipo": "respuesta",
         "claves": [
           "objeto",
           "directo",
@@ -364,6 +377,7 @@
       },
       {
         "texto": "En el ejemplo \"Yo le entregué el libro a Juan\", \"el libro\" es objeto directo y \"le / a Juan\" es objeto indirecto.",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "entregu",

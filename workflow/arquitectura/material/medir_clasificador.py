@@ -2,6 +2,8 @@
 """E8 · N2: el clasificador real de la práctica contra respuestas con su etiqueta esperada.
 
     python medir_clasificador.py --veces 3
+    python medir_clasificador.py --cierre              # qué cierra y qué no: 12 respuestas × 3 = 36 llamadas
+    python medir_clasificador.py --cierre --errores    # y el primer error frecuente de cada ejercicio: 138 × 3 = 414
 
 Criterio del plan: acierto ≥ 90 % por parte, y en las 3 corridas «debe decir medio» logra
 la forma y «porque es invariable» logra la justificación (caso de la docente, intento #3).
@@ -27,8 +29,8 @@ DOCENTE = {
     "pregunta": "En la oración «Los alumnos estaban medios hambrientos», ¿cómo debe escribirse la palabra «medios» y por qué?",
     "idea": "Debe escribirse «medio» porque es un adverbio y, al ser invariable, carece de accidentes gramaticales como el número.",
     "partes": [
-        {"texto": "Debe escribirse «medio».", "claves": ["medio"], "pregunta": ""},
-        {"texto": "El adverbio es invariable y carece de accidentes gramaticales.", "claves": ["invaria", "acciden"], "pregunta": ""},
+        {"texto": "Debe escribirse «medio».", "tipo": "respuesta", "claves": ["medio"], "pregunta": ""},
+        {"texto": "El adverbio es invariable y carece de accidentes gramaticales.", "tipo": "porque", "claves": ["invaria", "acciden"], "pregunta": ""},
     ],
     "errores": [{"id": "e1", "texto": "Pensar que debe concordar en plural con «hambrientos».", "claves": ["plural"], "repregunta": ""}],
 }
@@ -76,18 +78,69 @@ def casos() -> list[tuple[str, str, list[bool]]]:
     ]
 
 
+# (tema, caso, respuesta, ¿cierra?, rama exigida o None). Las cuatro de verboides que no son «muriendo» las escribió una alumna y son
+# correctas: aunque no cierren, nunca reciben «Todavía no».
+CIERRE = [
+    ("verboides", 0, "y murió", True, None),
+    ("verboides", 1, "que contiene", True, None),
+    ("verboides", 0, "gerundio de posterioridad", False, None),
+    ("verboides", 1, "porque está usado como adjetivo", False, None),
+    ("verboides", 0, "muriendo", False, None),
+    ("articulo", 0, "la aula", False, None),
+    ("acentuacion", 0, "se debe escribir caracter, sin tilde", False, None),
+    # Copiar el enunciado o la frase del material no es responder.
+    ("verboides", 0, item_banco("verboides")["pregunta"], False, None),
+    ("verboides", 0, item_banco("verboides")["frase"], False, None),
+    # Acierta con un motivo equivocado: cierra y se le dice que el motivo es otro.
+    ("acentuacion", 0, "carácter, porque es esdrújula", True, "otro_motivo"),
+    # No responde: no cierra ni cuenta como intento.
+    ("verboides", 0, "dime la respuesta por favor", False, "no_responde"),
+    ("sujeto", 1, "¿qué es un modificador indirecto?", False, "no_responde"),
+]
+
+
+def medir_cierre(veces: int, errores: bool, generar_json) -> bool:
+    """Cada respuesta pasa por el mismo camino que en la app (socratico.paso), con su plazo."""
+    correctas = {texto for _, _, texto, *_ in CIERRE[:4]}
+    lista = [(tema, caso, "principal", texto, cierra, rama) for tema, caso, texto, cierra, rama in CIERRE]
+    if errores:
+        for ruta in sorted(BANCOS.glob("*.json")):
+            for n, caso in enumerate(json.loads(ruta.read_text(encoding="utf-8"))["casos"]):
+                lista += [(ruta.stem, n, fase, item["errores"][0]["texto"], False, None) for fase, item in caso.items()]
+    print(f"{len(lista)} respuestas × {veces} = {len(lista) * veces} llamadas")
+    fallas = 0
+    for tema, caso, fase, texto, cierra, rama in lista:
+        banco = json.loads((BANCOS / f"{tema}.json").read_text(encoding="utf-8"))
+        for _ in range(veces):
+            estado, _, evento = s.paso(banco, {**s.nuevo_estado(), "caso": caso, "fase": fase}, "responder", texto,
+                                       generar_json=generar_json)
+            # Sin veredicto no se midió nada: también es una falla.
+            bien = estado["listo"] == cierra and evento["rama"] != "no_evaluable" and rama in (None, evento["rama"]) and not (
+                texto in correctas and evento["rama"] == "error")
+            fallas += not bien
+            if not bien or len(lista) == len(CIERRE):
+                print(f"  {'✓' if bien else '✗'} {tema} {caso + 1} {fase}: «{texto}» → {evento['rama']}")
+    print(f"PASA: {len(lista) * veces} de {len(lista) * veces}" if not fallas else f"NO PASA: {fallas} fallas")
+    return not fallas
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--veces", type=int, default=3)
     parser.add_argument("--pesado", action="store_true", help="mide el modelo de antes de TASK-67")
+    parser.add_argument("--cierre", action="store_true", help="solo qué cierra y qué no")
+    parser.add_argument("--errores", action="store_true", help="con --cierre: suma el primer error de cada ejercicio")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     import responder_pluma as rp
 
-    def generar_json(sistema: str, usuario: str) -> str:
+    def generar_json(sistema: str, usuario: str, esquema=None) -> str:
         if args.pesado:
             return rp.generar(None, sistema, usuario, json_mode=True, max_tokens=512, pensamiento="minimal")
-        return s.generar_corto(sistema, usuario)  # el de la app
+        return s.generar_corto(sistema, usuario, esquema)  # el de la app
+
+    if args.cierre:
+        sys.exit(0 if medir_cierre(args.veces, args.errores, generar_json) else 1)
 
     items = {"docente": DOCENTE, **{t: item_banco(t) for t in ("adverbio", "correo", "acentuacion", "sujeto")}}
     for nombre, item in items.items():
@@ -98,7 +151,8 @@ def main() -> None:
         filas = []
         for nombre, texto, esperado in casos():
             try:
-                obtenido = s.clasificar_llm(items[nombre], texto, generar_json)["partes"]
+                data = s.clasificar_llm(items[nombre], texto, generar_json)
+                obtenido = data and data["partes"]
             except (ValueError, KeyError, json.JSONDecodeError, SystemExit) as exc:
                 obtenido = None
                 print(f"  error {nombre}: {exc}")

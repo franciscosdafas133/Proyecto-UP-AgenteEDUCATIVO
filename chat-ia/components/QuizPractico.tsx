@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
-import { desfaseServidor, modoDelPedido, restanteQuiz, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
+import { desfaseServidor, modoDelPedido, restanteQuiz, simulacros, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
@@ -94,6 +94,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const [modo, setModo] = useState(modoDelPedido(pedido));
   const [temas, setTemas] = useState<string[]>([]);
   const [historial, setHistorial] = useState<Pasado[]>([]);
+  const [proxima, setProxima] = useState<string | null>(null);
   const [errorHistorial, setErrorHistorial] = useState(false);
   const [vista, setVista] = useState<VistaQuiz | null>(null);
   const [respuestas, setRespuestas] = useState<RespuestasQuiz>({});
@@ -222,7 +223,9 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     setErrorHistorial(false);
     fetch("/api/quiz", { cache: "no-store" }).then(async (res) => {
       if (!res.ok) throw Error("historial");
-      setHistorial((await res.json()).intentos);
+      const data = await res.json();
+      setHistorial(data.intentos);
+      setProxima(data.proxima ?? null);
     }).catch(() => setErrorHistorial(true));
   }
 
@@ -334,12 +337,14 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
           void enviar({ accion: "armar", modo, temas, pedido });
         }}>
           <h2>¿Qué quieres practicar?</h2>
-          <div className="practica-acciones">
-            {(["temas", "parcial", "final"] as const).map((opcion) => <label key={opcion} className="quiz-modo">
-              <input type="radio" name="modo" checked={modo === opcion} onChange={() => setModo(opcion)} disabled={ocupado} />
-              {opcion === "temas" ? "Por tema" : `Simulacro de ${opcion}`}
+          <div className="quiz-modos">
+            {[{ modo: "temas" as const, nombre: "Por tema" }, ...simulacros(proxima)].map((opcion) => <label key={opcion.modo} className="quiz-modo">
+              <input type="radio" name="modo" checked={modo === opcion.modo} onChange={() => setModo(opcion.modo)} disabled={ocupado} />
+              <span>{opcion.nombre}{opcion.modo === proxima && <strong> · Próxima</strong>}</span>
             </label>)}
           </div>
+          {modo !== "temas" && <p className="practica-sub">Trae preguntas de lo que entra en esa evaluación, sobre 20 puntos.
+            Si falta algún tema o hay menos puntos, te lo diremos antes de empezar. Por ahora no incluye redacción ni análisis sintáctico: esos puntos van en preguntas cerradas.</p>}
           {modo === "temas" && <fieldset className="quiz-temas">
             <legend>{pedido ? "Elige los temas o usa tu pedido del chat." : "Elige uno o más temas."}</legend>
             {TEMAS.filter((tema) => tema.id !== "lecturas").map((tema) => <label key={tema.id}>

@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "El lexema es 'trabaj-' y el morfema es '-ó'.",
+            "tipo": "respuesta",
             "claves": [
               "lexema",
               "trabaj",
@@ -23,6 +24,7 @@
           },
           {
             "texto": "Se obtiene tras eliminar la terminación '-ar' al infinitivo 'trabajar'.",
+            "tipo": "porque",
             "claves": [
               "obtiene",
               "elimina",
@@ -69,6 +71,7 @@
         "partes": [
           {
             "texto": "El lexema es 'part-' y el morfema es '-ía'.",
+            "tipo": "respuesta",
             "claves": [
               "lexema",
               "part",
@@ -78,6 +81,7 @@
           },
           {
             "texto": "Se obtiene al quitar la terminación '-ir' al infinitivo 'partir'.",
+            "tipo": "porque",
             "claves": [
               "obtiene",
               "quitar",
@@ -125,6 +129,7 @@
         "partes": [
           {
             "texto": "Es una forma compuesta de dos palabras.",
+            "tipo": "respuesta",
             "claves": [
               "forma",
               "compues"
@@ -133,6 +138,7 @@
           },
           {
             "texto": "Tiene el verbo auxiliar 'has' como morfema y el participio 'trabajado'.",
+            "tipo": "respuesta",
             "claves": [
               "verbo",
               "auxilia",
@@ -144,6 +150,7 @@
           },
           {
             "texto": "El participio tiene el lexema 'trabaj-' y el morfema de participio '-ado'.",
+            "tipo": "respuesta",
             "claves": [
               "partici",
               "lexema",
@@ -192,6 +199,7 @@
         "partes": [
           {
             "texto": "Es una forma compuesta.",
+            "tipo": "respuesta",
             "claves": [
               "forma",
               "compues"
@@ -200,6 +208,7 @@
           },
           {
             "texto": "Tiene el verbo auxiliar 'había' y el participio 'partido'.",
+            "tipo": "respuesta",
             "claves": [
               "verbo",
               "auxilia",
@@ -211,6 +220,7 @@
           },
           {
             "texto": "El participio se compone del lexema 'part-' y el morfema de participio '-ido'.",
+            "tipo": "respuesta",
             "claves": [
               "partici",
               "compone",
@@ -261,6 +271,7 @@
         "partes": [
           {
             "texto": "Deben escribirse 'obtuvimos' y 'reharemos'.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "obtuvim",
@@ -270,6 +281,7 @@
           },
           {
             "texto": "Son errores de conjugación de los verbos obtener y rehacer.",
+            "tipo": "porque",
             "claves": [
               "errores",
               "conjuga",
@@ -318,6 +330,7 @@
         "partes": [
           {
             "texto": "Deben escribirse 'satisfizo' y 'entregaste'.",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "satisfi",
@@ -327,6 +340,7 @@
           },
           {
             "texto": "Son formas incorrectas de conjugación de satisfacer y entregar.",
+            "tipo": "porque",
             "claves": [
               "formas",
               "incorre",
@@ -376,6 +390,7 @@
     "partes": [
       {
         "texto": "Los verbos de comportamiento expresan la acción o conducta del sujeto, mientras que los de estado no lo hacen.",
+        "tipo": "respuesta",
         "claves": [
           "verbos",
           "comport",
@@ -388,6 +403,7 @@
       },
       {
         "texto": "Ejemplos del texto son 'María compró la comida' (comportamiento) y 'María está molesta' (estado).",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "texto",

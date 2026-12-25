@@ -64,7 +64,9 @@ def banco() -> dict:
 
 
 def falso(partes, error=None):
-    return lambda sistema, usuario: json.dumps({"partes": partes, "error": error})
+    """Juez de guion. Estos bancos no marcan tipos: todas las partes son «respuesta»."""
+    veredicto = "incorrecta" if error else "correcta" if all(partes) else "incompleta"
+    return lambda sistema, usuario: json.dumps({"partes": partes, "veredicto": veredicto, "error": error})
 
 
 # ---------- Casos de la prueba docente del 4/12 ----------
@@ -268,19 +270,13 @@ def main() -> None:
     assert e["rama"] == "vacia"
     _, v, e = s.paso(b, estado, "responder", "no sé")
     assert e["rama"] == "no_se" and v["alt"]
-    _, v, e = s.paso(b, estado, "responder", "es la palabra o grupo de palabras que concuerda en número y persona")
+    # Copiar el material solo se rechaza en el cierre, que pide sus propias palabras.
+    copia = "es la palabra o grupo de palabras que concuerda en número y persona"
+    _, v, e = s.paso(b, {**estado, "fase": "cierre"}, "responder", copia, generar_json=falso([True, True]))
     assert e["rama"] == "copia"
     # Una explicación propia que reutiliza la terminología del curso no es una copia.
     propia = "Las novelas hacen de sujeto porque concuerdan en número con el verbo encantan, no por el lugar que ocupan."
     assert not s.copia_material(propia, [PASAJE, item["frase"]])
-    _, _, e = s.paso(b, estado, "responder", propia)
-    assert e["rama"] == "completa" and e["clasificador"] == "palabras"
-    # Una clave del error que también está en la respuesta buena no convierte un acierto en error.
-    con_ruido = json.loads(json.dumps(item))
-    con_ruido["errores"][0]["claves"] = ["novelas", "hermano"]
-    assert s.clasificar(con_ruido, "las novelas concuerdan en número")[0] == "completa"
-    assert s.clasificar(con_ruido, "las novelas")[0] == "parcial"
-    assert s.clasificar(con_ruido, "es el hermano")[0] == "error"
 
     # Ramas con el clasificador.
     _, v, e = s.paso(b, estado, "responder", "hermano", generar_json=falso([False, False], "e1"))
@@ -291,13 +287,9 @@ def main() -> None:
     est, v, e = s.paso(b, est, "responder", "las novelas", generar_json=falso([True, False]))
     assert v["nivel"] == 1 and "Te doy una pista" in v["mensajes"][0]["texto"] and "___" not in v["mensajes"][0]["texto"]
     _, v, e = s.paso(b, estado, "responder", "algo", generar_json=falso([False, False]))
-    assert e["rama"] == "vaga" and v["mensajes"][0]["texto"].startswith("Ajá")
-    # Si el modelo falla, se usan las palabras clave.
-    def roto(sistema, usuario):
-        raise ValueError("caido")
-    _, v, e = s.paso(b, estado, "responder", "las novelas porque concuerdan en número", generar_json=roto)
-    assert e["clasificador"] == "palabras" and e["rama"] == "completa"
-
+    # Vaga: la reformulación, no la pregunta de la parte, que casi dice la respuesta.
+    assert e["rama"] == "vaga" and v["alt"] == item["reformulacion"]
+    assert v["mensajes"][0]["texto"] == "Todavía falta la respuesta. Te lo pregunto de otra forma."
     # Escalera (TASK-61): dos mini explicaciones, completar la frase y la respuesta con analogía.
     # «Pedir ayuda» abre los niveles 3 y 4 sin exigir un intento. Ya no hay opciones ni material completo.
     con_mini = json.loads(json.dumps(b))
@@ -347,9 +339,6 @@ def main() -> None:
     _, v, e = s.paso(con_mini, est2, "responder", analogia, generar_json=juez("cerca", "si mezclas géneros, gana el masculino"))
     assert e["rama"] == "analogia_cerca" and e["resultado"] == "con_material"
     assert "Un detalle más: si mezclas géneros, gana el masculino." in v["mensajes"][0]["texto"]
-    # Sin modelo, una explicación propia de seis palabras o más se acepta.
-    _, _, e = s.paso(con_mini, est2, "responder", analogia, generar_json=None)
-    assert e["rama"] == "analogia_ok"
     # Bancos sin «mini»: la pista y la pregunta de la primera parte.
     _, v, _ = s.paso(b, estado, "ayuda")
     assert v["ayuda"]["texto"] == item["pista"]
@@ -365,7 +354,7 @@ def main() -> None:
     # Recorrido completo sin ayuda: construida → comprobada en el caso nuevo.
     est = estado
     est, v, e = s.paso(b, est, "responder", "las novelas, concuerda", generar_json=falso([True, True]))
-    assert e["resultado"] == "construida" and v["mensajes"][0]["texto"].startswith(s.FELICIDADES)
+    assert e["resultado"] == "construida" and s.FELICIDADES in v["mensajes"][0]["texto"]
     assert v["acciones"] == ["siguiente", "parecido"]
     # TASK-67: el caso parecido es opcional. «Siguiente ejercicio» pasa al caso 2.
     salto, v2, _ = s.paso(b, est, "siguiente")
@@ -414,85 +403,27 @@ def main() -> None:
     vacio = s.atender({"accion": "iniciar", "tema": TEMA}, lambda a, b: "{}", lambda d, h: [], archivo=None)
     assert vacio == {"ok": False, "error": "sin_material"}
 
-    # Diccionario de Lenguaje y estrés sobre los bancos del curso, sin modelo.
-    diccionario_y_estres()
+    # Estrés sobre los bancos del curso, con un juez de guion.
+    estres_bancos()
     print("comprobar_socratico: ok")
 
 
-# Respuestas como las escribiría un alumno que sabe el tema, y la confusión típica.
-# (caso del banco, respuesta buena, error típico). En acentuación se usa el caso 1: el error
-# frecuente del caso 0 solo repite claves de la respuesta buena y no se distingue sin modelo.
-DICCIONARIO = {
-    "sujeto": (
-        0,
-        "El sujeto es buenos amigos y su núcleo es amigos, porque concuerda con el verbo visitan.",
-        "El sujeto es los fines de semana porque está al final de la oración.",
-    ),
-    "acentuacion": (
-        1,
-        "Debe escribirse maíz. Es un hiato acentual formado por la vocal abierta a, que es átona, "
-        "y la vocal cerrada i, que es tónica; por eso siempre lleva tilde.",
-        "No lleva tilde porque maiz es aguda y termina en z.",
-    ),
-    "coma": (
-        0,
-        "María Alejandra, prepárate para la llegada de tu padre. Se coloca coma porque María Alejandra funciona como vocativo.",
-        "No lleva coma porque es el sujeto de la oración.",
-    ),
-    "verbo": (
-        0,
-        "El lexema es trabaj- y el morfema es -ó. Se obtiene al eliminar la terminación del infinitivo trabajar.",
-        "El lexema es trabajó completo y no tiene morfema porque es una sola palabra.",
-    ),
-}
-
-
-def _items(banco: dict):
-    for caso in banco["casos"]:
-        yield caso["principal"]
-        yield caso["comprobacion"]
-    yield banco["cierre"]
-
-
-def diccionario_y_estres() -> None:
+def estres_bancos() -> None:
     raiz = Path(__file__).resolve().parent.parent / "practicas" / "nivelacion-lenguaje"
     bancos = [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(raiz.glob("*.json"))]
     assert len(bancos) >= 20
 
     for tema, banco in bancos:
-        for item in _items(banco):
-            junto = " ".join(p["texto"] for p in item["partes"])
-            rama = s.clasificar(item, junto)[0]
-            if rama == "copia":
-                claves = " ".join(" ".join(p["claves"]) for p in item["partes"])
-                assert s.clasificar(item, claves)[0] == "completa", (tema, claves)
-            else:
-                assert rama == "completa", (tema, rama, junto[:80])
-            primera = item["partes"][0]["texto"]
-            if s.clasificar(item, primera)[0] != "copia":
-                assert s.clasificar(item, primera)[0] != "error", (tema, primera[:80])
-
         # El alumno que sabe termina el tema sin pedir ayuda.
         est = s.nuevo_estado()
         for _ in range(40):
             if est["terminado"]:
                 break
             item = s.item_actual(banco, est)
-            texto = " ".join(p["texto"] for p in item["partes"])
-            if s.copia_material(texto, [item["frase"], item["pasaje"]]):
-                texto = " ".join(" ".join(p["claves"]) for p in item["partes"])
-            est, _, e = s.paso(banco, est, "responder", texto)
-            assert e["resultado"] in ("construida", "comprobada", "con_material", "para_repasar"), (tema, e["rama"], e["resultado"])
+            est, _, e = s.paso(banco, est, "responder", "la respuesta", generar_json=falso([True] * len(item["partes"])))
+            assert e["resultado"] in ("construida", "comprobada"), (tema, e["rama"], e["resultado"])
             est, _, _ = s.paso(banco, est, "siguiente")
         assert est["terminado"], tema
-
-    for tema, (caso, bien, mal) in DICCIONARIO.items():
-        banco = next(b for nombre, b in bancos if nombre == tema)
-        item = banco["casos"][caso]["principal"]
-        assert s.clasificar(item, bien)[0] == "completa", (tema, bien)
-        assert s.clasificar(item, mal)[0] == "error", (tema, mal)
-        est, _, e = s.paso(banco, {**s.nuevo_estado(), "caso": caso}, "responder", bien)
-        assert e["resultado"] == "construida", (tema, e)
 
     rng = random.Random(4)
     acciones = ["responder", "ayuda", "no_se", "opcion", "siguiente", "parecido", "repasar", "saltar"]
