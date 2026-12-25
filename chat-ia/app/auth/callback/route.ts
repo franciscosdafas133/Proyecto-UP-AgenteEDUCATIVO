@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { GALLETA_DESTINO } from "@/lib/ingreso";
 import { redirigir } from "@/lib/redirigir";
+import { accesoPruebas, borrarPropia } from "@/lib/probador-servidor";
 import { siguienteSeguro } from "@/lib/siguiente";
 import { correoUp } from "@/lib/correo";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,8 @@ export async function GET(request: Request) {
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return redirigir("/login?error=acceso");
+  // Entró otra vez con Google: la sesión que quedó guardada al probar ya no hace falta.
+  await borrarPropia();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return redirigir("/login?error=acceso");
   if (!correoUp(user.email ?? "")) {
@@ -41,7 +44,9 @@ export async function GET(request: Request) {
     .maybeSingle();
   const pedido = parametros.get("next") ?? (await cookies()).get(GALLETA_DESTINO)?.value ?? null;
   const siguiente = siguienteSeguro(pedido);
-  // Una docente puede ser también del equipo: esa página comprueba el permiso y devuelve al inicio a quien no lo tiene.
-  const destino = perfil?.rol === "docente" && !/^\/desarrollador(?=[?]|$)/.test(siguiente) ? "/docente" : siguiente;
-  return redirigir(destino);
+  const docente = perfil?.rol === "docente";
+  // Una docente puede ser también del equipo: esas páginas comprueban el permiso y devuelven al inicio a quien no lo tiene.
+  if (docente ? /^\/(desarrollador|pruebas)(?=[?]|$)/.test(siguiente) : siguiente !== "/") return redirigir(siguiente);
+  if (await accesoPruebas() === "probador") return redirigir("/pruebas");
+  return redirigir(docente ? "/docente" : "/");
 }
