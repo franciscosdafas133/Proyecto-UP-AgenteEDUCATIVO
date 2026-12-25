@@ -7,6 +7,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Chat from "./Chat";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
 let contenedor: HTMLDivElement;
 let raiz: Root;
 
@@ -68,10 +72,14 @@ describe("Scroll y contención del viewport en Chat", () => {
     Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: 1200 });
     Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 500 });
 
-    const sugerencia = [...contenedor.querySelectorAll<HTMLButtonElement>("button")]
-      .find((b) => b.textContent?.includes("¿Qué es una oración simple?"))!;
+    const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
     await act(async () => {
-      sugerencia.click();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "¿Qué es una oración simple?");
+      caja.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const enviar = contenedor.querySelector<HTMLButtonElement>('button[aria-label="Enviar"]')!;
+    await act(async () => {
+      enviar.click();
     });
 
     expect(scrollIntoView).not.toHaveBeenCalled();
@@ -84,14 +92,15 @@ describe("Scroll y contención del viewport en Chat", () => {
   });
 
   it("no fuerza el scroll al final si el usuario se desplazó hacia arriba", async () => {
+    const ahora = Date.now();
     const conv = {
       id: "conv-scroll",
       title: "Conversación larga",
-      updatedAt: 2000,
+      updatedAt: ahora,
       sesionId: "11111111-1111-4111-8111-111111111111",
       messages: [
-        { id: "u1", role: "user", content: "¿Qué es el sujeto?", createdAt: 1 },
-        { id: "a1", role: "assistant", content: "Es quien realiza la acción.", createdAt: 2 },
+        { id: "u1", role: "user", content: "¿Qué es el sujeto?", createdAt: ahora - 2000 },
+        { id: "a1", role: "assistant", content: "Es quien realiza la acción.", createdAt: ahora - 1000 },
       ],
     };
     localStorage.setItem("chat-ia:conversations:scroll-2:conv-scroll", JSON.stringify(conv));
@@ -117,10 +126,10 @@ describe("Scroll y contención del viewport en Chat", () => {
     await act(async () => resolverHistorial(Response.json({
       conversaciones: [{
         ...conv,
-        updatedAt: 3000,
+        updatedAt: ahora + 1000,
         messages: [
           ...conv.messages,
-          { id: "u2", role: "user", content: "Dame un ejemplo", createdAt: 3 },
+          { id: "u2", role: "user", content: "Dame un ejemplo", createdAt: ahora + 1000 },
         ],
       }],
     })));
