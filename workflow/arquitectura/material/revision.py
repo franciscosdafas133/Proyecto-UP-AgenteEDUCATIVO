@@ -314,19 +314,28 @@ def _conservar_tan_asi_es(fragmento: str, correccion: str, texto: str) -> str:
 # «De puro» + adjetivo no concuerda («de puro terca»; manual, pág. 42) y el detector lo cambia igual por «de pura».
 # Con sustantivo sí concuerda («de pura maldad»): las terminaciones de sustantivo femenino quedan fuera.
 # shortcut: «de puro rabia» no se señala, porque la terminación no dice que es sustantivo; con un diccionario, sí.
-DE_PURO = re.compile(r"\b(de\s+)(pur[oa]s?)(?!\s+\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)\b)", re.I)
+DE_PURO = re.compile(r"\b(de\s+)(pur[oa]s?)\b(?!\s+\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)\b)", re.I)
+
+
+# shortcut: compara solo el final: «terka» y «terca» salen distintas y «soberbia» y «rabia», iguales; con un diccionario, no.
+def _finales_tras(puro: re.Match) -> list[str]:
+    """Cómo acaban las dos palabras que siguen, sin género, número, tildes ni letras que se confunden («nesia» y «necia»)."""
+    raices = [re.sub(r"[aeo]s?$", "", acentuacion.sin_tildes(p.casefold())) for p in acentuacion.palabras(puro.string[puro.end():])[:2]]
+    return [raiz.translate(str.maketrans("czvg", "ssbj"))[-2:] for raiz in raices]
 
 
 def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
-    """Donde el alumno escribió «de puro», la corrección lo deja así; lo demás queda como vino."""
+    """Donde el alumno escribió «de puro», la corrección lo deja así si sigue la misma palabra («terca», «mal criada» y
+    «malcriada»); con otra («envidiosa» y «envidia»), queda como vino."""
     antes, despues = texto.split(fragmento, 1)   # el fragmento puede traer solo una parte de «de puro terca»
     completa = antes + correccion + despues
-    escritos = [puro for _, puro in DE_PURO.findall(texto)]
-    if len(escritos) != len(DE_PURO.findall(completa)):
+    escritos, propuestos = (list(DE_PURO.finditer(t)) for t in (texto, completa))
+    if len(escritos) != len(propuestos):
         return correccion
-    pares = iter(escritos)
-    nueva = DE_PURO.sub(lambda m: m[1] + (puro if (puro := next(pares)).casefold() == "puro" else m[2]), completa)
-    return nueva[len(antes):len(nueva) - len(despues)]
+    for escrito, m in reversed(list(zip(escritos, propuestos))):   # del final al principio: las posiciones siguen valiendo
+        if escrito[2].casefold() == "puro" and set(_finales_tras(m)[:1]) & set(_finales_tras(escrito)):
+            completa = completa[:m.start(2)] + escrito[2] + completa[m.end(2):]
+    return completa[len(antes):len(completa) - len(despues)]
 
 
 # Las que se pronuncian mal al escribirlas así: «carácteres» (manual, pág. 21) y los verbos en -guar («averigúo»).
