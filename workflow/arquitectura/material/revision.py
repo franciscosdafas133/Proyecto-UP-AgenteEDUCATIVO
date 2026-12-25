@@ -312,33 +312,21 @@ def _conservar_tan_asi_es(fragmento: str, correccion: str, texto: str) -> str:
 
 
 # «De puro» + adjetivo no concuerda («de puro terca»; manual, pág. 42) y el detector lo cambia igual por «de pura».
-DE_PURO = re.compile(r"\b(de|por)\s+(pur[oa]s?)\s+(\w+)", re.I)
-# Con sustantivo sí concuerda («de pura maldad»): estas terminaciones son de sustantivo femenino, no de adjetivo.
+# Con sustantivo sí concuerda («de pura maldad»): las terminaciones de sustantivo femenino quedan fuera.
 # shortcut: «de puro rabia» no se señala, porque la terminación no dice que es sustantivo; con un diccionario, sí.
-SUSTANTIVO_FEMENINO = re.compile(r"\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)", re.I)
+DE_PURO = re.compile(r"\b(de\s+)(pur[oa]s?)(?!\s+\w{2,}(?:[dt]ad|[cs]ión|[^o]ez|eza|[ae]ncia|[^b]ría)\b)", re.I)
 
 
 def _conservar_de_puro(fragmento: str, correccion: str, texto: str) -> str:
-    """Deja «de puro» + adjetivo en la corrección como lo escribió el alumno; lo demás que corrija, sigue."""
-    inicio = texto.find(fragmento)
-    fin = inicio + len(fragmento)
-    tocan = [m for m in DE_PURO.finditer(texto) if m.start() < fin and inicio < m.end()]
-    antes = texto[min([inicio, *(m.start() for m in tocan)]):inicio]   # el fragmento puede traer solo una parte
-    despues = texto[fin:max([fin, *(m.end() for m in tocan)])]
+    """Donde el alumno escribió «de puro», la corrección lo deja así; lo demás queda como vino."""
+    antes, despues = texto.split(fragmento, 1)   # el fragmento puede traer solo una parte de «de puro terca»
     completa = antes + correccion + despues
-    if len(tocan) != len(DE_PURO.findall(completa)):
+    escritos = [puro for _, puro in DE_PURO.findall(texto)]
+    if len(escritos) != len(DE_PURO.findall(completa)):
         return correccion
-    escritos = iter(tocan)
-
-    def deja(m: re.Match) -> str:
-        de, puro, palabra = next(escritos).groups()
-        if (de.casefold(), puro.casefold()) != ("de", "puro") or m[2].casefold() == "puro" or SUSTANTIVO_FEMENINO.fullmatch(palabra):
-            return m[0]
-        # «de puro terca» → «de pura terquedad» es otra forma de decirlo; «de puro tersa» → «de pura terca», un error.
-        otra = SUSTANTIVO_FEMENINO.fullmatch(m[3]) or abs(len(m[3]) - len(palabra)) > 1
-        return f"{m[1] if m[1].casefold() == 'de' else de} {puro} {palabra if otra else m[3]}"
-
-    return DE_PURO.sub(deja, completa).removeprefix(antes).removesuffix(despues)
+    pares = iter(escritos)
+    nueva = DE_PURO.sub(lambda m: m[1] + (puro if (puro := next(pares)).casefold() == "puro" else m[2]), completa)
+    return nueva[len(antes):len(nueva) - len(despues)]
 
 
 # Las que se pronuncian mal al escribirlas así: «carácteres» (manual, pág. 21) y los verbos en -guar («averigúo»).
@@ -382,7 +370,7 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
             originales, corregidas = acentuacion.palabras(fragmento), acentuacion.palabras(correccion)
             if not originales or len(originales) != len(corregidas):
                 continue
-            pares = [(o, c) for o, c in zip(originales, corregidas) if o != c]
+            pares = [(o, c) for o, c in zip(originales, corregidas) if o.casefold() != c.casefold()]
             if len(pares) != 1 or not _palabra_entera(pares[0][0], texto):
                 continue
             ok, clase = acentuacion.verificar_palabra(pares[0][0], pares[0][1], lex)
