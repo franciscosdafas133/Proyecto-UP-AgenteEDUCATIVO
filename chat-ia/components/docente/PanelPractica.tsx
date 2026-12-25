@@ -72,8 +72,8 @@ export function PanelPractica({ datos, nota, directorio, enlaceAlumno }: {
                 {datos.alumnosAyuda.slice(0, 5).map((a, indice) => {
                   const identidad = presentar(directorio, a.alumno);
                   return (
-                  <li key={identidad.id || `ayuda-${indice}`} className="flex items-center justify-between gap-3">
-                    <Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} />
+                  <li key={identidad.id || `ayuda-${indice}`} className="flex flex-wrap items-center justify-between gap-x-3">
+                    <div className="min-w-0"><Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} /></div>
                     <span className="shrink-0 tabular-nums text-[#44608f]">{a.sinIntento} sin intentar · {a.ultimoRecurso} último recurso</span>
                   </li>
                   );

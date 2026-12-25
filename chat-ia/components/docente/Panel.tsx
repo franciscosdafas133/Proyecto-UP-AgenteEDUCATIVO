@@ -512,7 +512,7 @@ export function TablaAlumnos({ datos, directorio, enlaceAlumno }: {
                   return (
                   <tr key={identidad.id || fila.sesionReciente} className="border-t border-[#eef3fc]">
                     <td className="py-2.5 pr-4">
-                      <Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} />
+                      <div className="min-w-40"><Identidad {...identidad} href={identidad.id ? enlaceAlumno(identidad.id) : undefined} /></div>
                     </td>
                     <td className="py-2.5 text-right tabular-nums">{fila.preguntas}</td>
                     <td className="py-2.5 pl-6 pr-4"><Acierto tasa={fila.tasa} respuestas={fila.respuestas} /></td>
