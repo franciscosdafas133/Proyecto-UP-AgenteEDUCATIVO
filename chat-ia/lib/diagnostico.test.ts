@@ -171,7 +171,7 @@ describe("el resumen con otros puntos", () => {
     expect(resumir(pruebas)).toMatchObject({ maximo: 20, promedio: 14.44, barras: [0, 0, 1, 0, 1] });
     expect(resumir(pruebas.slice(1))).toMatchObject({ maximo: 16, promedio: 16 });
     // 13 de 16 es más de cuatro quintos; sobre 20 no llegaría.
-    expect(resumir(de(intento(1, "B", "aaabbb", "======", []))).barras).toEqual([0, 0, 0, 0, 1]);
+    expect(resumir(de(intento(1, "A", "bbbbbb", "======", []), intento(2, "B", "aaabbb", "======", []))).barras).toEqual([0, 0, 0, 0, 2]);
   });
 
   it("primero lo que más falla, y al final el tema sin nada corregido", () => {
@@ -294,8 +294,24 @@ describe("párrafo", () => {
     ["cambió el sujeto en la oración anterior", "Vino mi primo. Trajeron pan.", "Vinieron mis primos. Trajeron pan.", "Trajeron", ["Trajo"], [null, 3]],
     ["una abreviatura no termina la oración", "Los hijo de la Sra. Díaz juega.", "Los hijo de la Sra. Díaz jugaban.", "Los hijo", ["Los hijos"], [null, 1]],
     ["unos puntos suspensivos tampoco", "Los hijo... Bueno, juega.", "Los hijo... Bueno, juegan.", "Los hijo", ["Los hijos"], [null, 1]],
-    ["cambió solo el signo que separa las oraciones", "Vino Luis. Ana llegaron.", "Vino Luis, Ana llegaron.", "llegaron", ["llegó"], [null, 1]],
+    ["cambió solo el signo que separa las oraciones", "Vino mi primo. Ana llegaron.", "Vino mi primo, Ana llegaron.", "llegaron", ["llegó"], [null, 1]],
     ["dejó solo la palabra corregida de su oración", "Todo iba bien. Hubieron flores.", "Todo iba bien. Hubo.", "Hubieron", ["Hubo"], [null, 1]],
+    // Qué termina una oración: un cambio dos oraciones antes ya no hace dudar.
+    ["un punto antes de minúscula no la termina", "Compró 3 uds. grandes ayer. Los niños juega.", "Vendió 3 uds. grandes ayer. Los niños juega.", "juega", ["juegan"], [null, 1]],
+    ["«etc.» tampoco", "Trajo pan, queso, etc. Juan cenó. Los niños juega.", "Llevó pan, queso, etc. Juan cenó. Los niños juega.", "juega", ["juegan"], [null, 1]],
+    ["ni un punto sin espacio", "Entró a eduka.Pe ayer. Los niños juega.", "Salió a eduka.Pe ayer. Los niños juega.", "juega", ["juegan"], [null, 1]],
+    ["antes de una pregunta sí", "Vino tarde. ¿Cenó bien? Los niños juega.", "Llegó tarde. ¿Cenó bien? Los niños juega.", "juega", ["juegan"], [false, 1]],
+    // Hasta dónde se mira alrededor de lo corregido.
+    ["cambió el final de la oración anterior", "Vino mi primo. Hubieron flores.", "Vino mi hermano. Hubo flores.", "Hubieron", ["Hubo"], [true, 1]],
+    ["cambió una palabra lejana de su oración", "Ayer Ana y los niños juega.", "Hoy Ana y los niños juegan.", "juega", ["juegan"], [true, 1]],
+    ["cambió otra palabra del fragmento, a la izquierda", "Ayer los niños juega.", "Ayer unos niños juegan.", "los niños juega", ["los niños juegan"], [null, 1]],
+    ["cambió otra palabra del fragmento, a la derecha", "Ayer juega los niños bien.", "Ayer juegan los perros bien.", "juega los niños", ["juegan los niños"], [null, 1]],
+    // Qué cuenta como borrado.
+    ["de su oración dejó solo una palabra corta", "Vino Ana con pan. Los niños juega. Todo bien.", "Vino Ana con pan. Los. Todo bien.", "juega", ["juegan"], [null, 1]],
+    ["escribió otra cosa con una palabra larga de su oración", "Los niños juega en el patio de mi casa.", "Quiero niños.", "juega", ["juegan"], [null, 7]],
+    ["escribió otra cosa con una palabra corta del fragmento", "La casa que vivo estaba vacia ayer por la tarde.", "Digo que no.", "casa que vivo", ["casa donde vivo"], [null, 7]],
+    ["agregó cinco palabras y una coma en otra oración", "Los niños juega. Todo iba muy bien.", "Los niños juega. Todo iba muy bien, en casa de mi tía.", "juega", ["juegan"], [false, 1]],
+    ["una corrección que agrega muchas palabras", "Vino Ana.", "Vino Ana con mi primo y mi hermano menor.", "Ana", ["Ana con mi primo y mi hermano menor"], [true, 0]],
   ] as const)("%s", (_, original, escrito, fragmento, correccion, esperado) => {
     expect(uno(original, escrito, fragmento, ...correccion)).toEqual(esperado);
   });
@@ -336,11 +352,19 @@ describe("párrafo", () => {
       ["el original y debajo la versión corregida", `${texto}\n\n${bien}`, Array(8).fill(null)],
       ["la versión corregida y debajo el original", `${bien}\n\n${texto}`, Array(8).fill(null)],
       ["el original y debajo solo una parte corregida", `${texto}\n\n${primera} ${segunda}`, Array(8).fill(null)],
+      ["el original y debajo una sola oración corregida", `${texto} Hubo muchas flores, pero nadie las vio.`, Array(8).fill(null)],
       // Solo queda la duda de siempre, en la oración que cortó.
       ["a medias: copia bien la mitad y se queda ahí", "El árbol creció rápido. Hubo muchas flores, pero nadie las vio. Ana, Luis y Rosa", [true, true, true, true, true, true, null, null]],
       ["corta y de otra cosa", "No sé hacer esto", sinTocar], ["una letra", "x", sinTocar], ["vacía", "", sinTocar],
     ])("%s", (_, escrito, esperado) => {
       expect(Object.values(revisar(escrito).propuestas)).toEqual(esperado);
+    });
+
+    it("en un párrafo largo, pegar debajo solo una parte corregida tampoco da «No lo corrigió»", () => {
+      const relleno = " Mis primos caminan cada tarde por el parque y conversan con sus vecinos.".repeat(9);
+      for (const parte of [bien, `${primera} ${segunda}`, segunda]) {
+        expect(Object.values(revisar(`${texto}${relleno}\n\n${parte}`, texto + relleno).propuestas)).toEqual(Array(8).fill(null));
+      }
     });
   });
 

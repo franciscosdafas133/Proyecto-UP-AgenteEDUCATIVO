@@ -279,6 +279,17 @@ describe("quién es cada alumno", () => {
   });
 });
 
+describe("la prueba de entrada dentro del marco", () => {
+  it("un solo título y un solo «main», sin otra cabecera ni otra altura de pantalla", async () => {
+    for (const parametros of [{}, { vista: "alumnos" }, { momento: "salida" }] as Parametros[]) {
+      const html = await pintarDiagnostico(parametros);
+      expect(html.match(/<main/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1|<header|min-h-dvh/);
+    }
+    expect((await pintarMarco()).match(/<h1/g)).toHaveLength(1);
+  });
+});
+
 describe("las pestañas", () => {
   it("Conversaciones lista las más recientes primero, con nombre y sin correos, y los filtros van cerrados", async () => {
     const html = await pintar();

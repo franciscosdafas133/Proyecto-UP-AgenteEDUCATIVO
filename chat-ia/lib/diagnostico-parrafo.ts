@@ -186,9 +186,9 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
   /** Borró casi todo o escribió otra cosa. */
   const perdido = indices.filter(conserva).length < palabras / 4;
   /** Lo reescribió con otras palabras, o pegó su versión junto al original: palabra por palabra no se sabe qué corrigió. */
-  // shortcut: si junto al original pegó una sola oración (1,16 a 1,19 veces el largo), no llega al límite. Corregir sin reescribir da hasta 1,08.
-  const extension = ahora.filter(({ palabra }) => palabra).length / palabras;
-  const ilegible = (perdido && extension >= 0.5) || extension > 1.25;
+  // shortcut: si junto al original pegó solo una oración de menos de 6 palabras, no se nota. Ninguna corrección agrega tantas seguidas.
+  const pegado = puesto.some((nuevas, i) => !correcto.has(`h${i}`) && nuevas.filter(({ palabra }) => palabra).length >= 6);
+  const ilegible = pegado || (perdido && ahora.filter(({ palabra }) => palabra).length >= palabras / 2);
   const agrego = puesto.some((nuevas, i) => !correcto.has(`h${i}`) && nuevas.some(({ palabra }) => palabra))
     || indices.some((i) => queda[i]?.palabra && !conserva(i));
   /** Si de su oración no queda nada que revisar. En un texto de otra cosa, un «el» o un «que» coinciden por casualidad. */
