@@ -1082,7 +1082,17 @@ class ReconocerYCerrar(Base):
                    "Quiero que me ayudes a mejorar el segundo párrafo porque creo que no se entiende",
                    "Creo que hay un error en la oración que dice que las diferencias son muchas y variadas",
                    "Hola profe, ya revisé lo de las tildes y ahora quiero que me ayudes con la estructura del archivo que te mandé, "
-                   "porque mi profesora dice que la idea principal no se entiende bien en el segundo párrafo y no sé cómo mejorarla.")
+                   "porque mi profesora dice que la idea principal no se entiende bien en el segundo párrafo y no sé cómo mejorarla.",
+                   "Revisa esta oración: Hoy leemos mas que antes. Las diferencias es grande.",
+                   "En mi archivo revisa esta parte: «La tecnologia ayuda en casa. Hoy leemos mas que antes.»",
+                   "Mira mi archivo\nQuiero saber si se entiende. Es para mañana.",
+                   "Revísalo otra vez, por favor\nCreo que cambié varias cosas. Quiero ver si quedó bien.",
+                   "Corrige mi texto. Quiero ver primero las comas y luego las tildes.",
+                   "Revisa mi texto\nFíjate si las ideas están bien conectadas entre sí",
+                   "Revisa esto en mi archivo:\n- Las tildes de todo el texto\n- Las comas del segundo párrafo",
+                   "La foto que mandé es de mi ensayo: Quiero que la revises completa con las comas",
+                   "Hola, ya corregí las tildes que me dijiste. Ahora quiero que me ayudes con la estructura del archivo. Mi profesora dice "
+                   "que la idea principal no se entiende. También creo que el segundo párrafo está muy largo. ¿Qué me recomiendas hacer?")
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
         for pedido in pedidos:
             for terminado in (False, True):
@@ -1099,14 +1109,68 @@ class ReconocerYCerrar(Base):
     def test_un_texto_claramente_nuevo_reemplaza_al_archivo(self):
         largo = "Ayer salimos temprano de casa y caminamos mucho hasta llegar al parque. " * 3
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
-        for nuevo in (GIULIANA, largo, "Corrige mi párrafo: " + largo[:185]):
+        corto = "El mercado de mi barrio abre muy temprano. Los vecinos compran fruta fresca y conversan. Despues vuelven a su casa."
+        medio = corto + " Los domingos hay mas gente, porque llegan familias de otros distritos con sus hijos y pasan ahi la mañana."
+        nuevos = (GIULIANA, largo, "Corrige mi párrafo: " + largo[:185], "Corrige mi párrafo: " + corto, "Corrige mi párrafo:\n" + corto,
+                  "Ahora revisa este otro párrafo: " + corto, "¿Puedes corregir mi párrafo? " + medio, "Corrige este párrafo. " + medio,
+                  "Hola profe\n¿me corriges este párrafo?\n" + corto, "Ahora corrige este párrafo, no el del archivo: " + corto,
+                  "Corrige mi párrafo\n" + corto, "corrige mi parrafo: " + corto.lower(), "Corrige mi párrafo: «" + corto + "»",
+                  "¿Me ayudas a mejorar este otro texto?\n" + medio, medio + " ¿Está bien escrito?", "Corrige mi párrafo: " + self.ADJUNTO + " Nadie lo duda.",
+                  "Corrige mi oración: Los alumnos que llegaron tarde no pudo entrar al aula",
+                  "En muchas zonas del Perú falta agua potable. " + medio, "La imagen de una ciudad depende de sus calles. " + medio,
+                  "Ayer llegué tarde otra vez. " + medio)
+        for nuevo in nuevos:
             for terminado in (False, True):
                 with self.subTest(nuevo=nuevo[:30], terminado=terminado):
                     self.adjuntar(self.ADJUNTO)
                     if terminado:
                         self.recorrer()
                     self.pedir_del_archivo(nuevo)
-                    self.assertNotIn(self.ADJUNTO, json.dumps(self.prueba, ensure_ascii=False))
+                    self.assertNotIn("texto", self.prueba["revision"])
+                    self.assertEqual(self.prueba["revision"]["huella"], revision.huella(nuevo.strip()))
+
+    def test_un_tema_nombrado_despues_de_los_dos_puntos_no_es_otro_texto(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        for dice, sigue in (("Corrige mi texto: Las tildes, las comas y los puntos del segundo párrafo por favor", True),
+                            ("Revisa las tildes de esta oración: La biologia estudia a los seres vivos del planeta.", False)):
+            self.adjuntar(self.ADJUNTO)
+            self.decir(dice, ficha("revisar", ["acentuacion"], "as tildes"))
+            self.assertEqual(self.prueba["revision"].get("texto") == self.ADJUNTO, sigue, dice)
+
+    def test_un_parrafo_corto_sin_pedido_dice_que_sigue_con_el_archivo(self):
+        corto = "El mercado de mi barrio abre muy temprano. Los vecinos compran fruta fresca y conversan."
+        frase = "Sigo con el texto de tu archivo. Si quieres que revise este otro, escribe “Corrige mi párrafo:” y pégalo después."
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        for terminado in (False, True):
+            with self.subTest(terminado=terminado):
+                self.adjuntar(self.ADJUNTO)
+                if terminado:
+                    self.recorrer()
+                antes = self.actual()
+                fin = self.pedir_del_archivo(corto)
+                self.assertEqual(fin["texto"], frase + "\n\nFuente: ninguna.")
+                self.assertEqual((self.prueba["revision"]["texto"], self.actual()), (self.ADJUNTO, antes))
+                # Hace lo que se le dijo, en dos mensajes.
+                self.pedir_del_archivo("Corrige mi párrafo:")
+                self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+                self.pedir_del_archivo(corto)
+                self.assertEqual(self.prueba["revision"]["huella"], revision.huella(corto))
+        # Un pedido largo que nombra un tema se queda con el archivo, también cuando después dice «revísalo».
+        pedido = ("Mi profesora me dijo que la idea principal no se entiende bien y que las oraciones están muy largas. Quiero que me ayudes "
+                  "a ordenar las ideas para que se lea mejor y también a ver si el cierre tiene relación con lo que digo al inicio.")
+        self.adjuntar(self.ADJUNTO)
+        self.decir(pedido, ficha("revisar", ["estructura"], "ordenar las ideas"))
+        self.pedir_del_archivo("revísalo otra vez")
+        self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+        # Ante la duda no lo dice: una respuesta, un pedido, algo del archivo, una sola oración o sin punto final.
+        for dice, quiere in ((corto, "intento"), (corto, "pista"), ("Creo que falta algo. Es en la primera oración.", "revisar"),
+                             ("El mercado de mi barrio abre muy temprano todos los días.", "revisar"), (corto[:-1], "revisar"),
+                             ("Hoy leemos mas que antes. Las diferencias es grande.", "revisar"),
+                             ("La palabra es tecnología. Lleva tilde porque es un hiato.", "revisar")):
+            with self.subTest(dice=dice, quiere=quiere):
+                self.adjuntar(self.ADJUNTO)
+                self.assertNotIn("Sigo con el texto", self.decir(dice, ficha(quiere))["texto"])
+                self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
 
     def test_un_archivo_que_no_se_puede_leer_no_borra_el_anterior(self):
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
@@ -1127,6 +1191,11 @@ class ReconocerYCerrar(Base):
         self.assertIn("solo se revisó la primera parte", self.instrucciones)
         self.assertIn("la primera parte de tu texto", self.decir("tecnología", ficha("intento"))["texto"])
         self.assertIn("la primera parte de tu texto", self.pedir_del_archivo("ahora los nexos", ["nexos"])["texto"])
+        # La estructura se mira en el texto entero: sola, no se dice que se revisó una parte.
+        self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertNotIn("la primera parte", self.notas[-1])
+        self.pedir_del_archivo("revisa los nexos y la estructura", ["nexos", "estructura"])
+        self.assertIn("la estructura se mira en el texto entero", self.notas[-1])
         self.adjuntar(self.ADJUNTO)
         self.assertNotIn("la primera parte", self.instrucciones + self.decir("tecnología", ficha("intento"))["texto"])
 
@@ -1269,7 +1338,7 @@ def con_node() -> bool:
         ["node", "--experimental-strip-types", "--version"], capture_output=True).returncode == 0
 
 
-@unittest.skipUnless(con_node(), "falta Node 22 para usar el anonimizador de la app")
+@unittest.skipUnless(con_node() or os.environ.get("CI"), "falta Node 22 para usar el anonimizador de la app")
 class ConLaSesionGuardada(Base):
     """Turnos completos como en la app: entre uno y otro, la sesión pasa por el anonimizador real."""
     ADJUNTO = ("Juan estudia mucho en su casa. La tecnologia ayuda en casa. Hoy leemos mas que antes. "

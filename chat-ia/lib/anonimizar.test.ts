@@ -118,6 +118,28 @@ describe("anonimizarSesion: el texto de una foto o un Word", () => {
     expect(revision.huella).toBe("9123456780000000");
   });
 
+  it.each([
+    ["El profesor Garcia dictaron.", "Garcia", "García", "[nombre]"],
+    ["Mi amiga Pilar Rojas vino.", "Pilar Rojas", "Pilar, Rojas", "[nombre]"],
+    ["El profesor Garcia dictaron.", "Garcia dictaron", "García dictó", "[nombre] dictaron"],
+    ["El profesor Carranza dictaron.", "Carranza dictaron", "Carranza dictó", "[nombre] dictó"],
+  ])("resuelto, no queda el nombre corregido: %s", (texto, fragmento, correccion, queda) => {
+    const pendiente = guardar(texto, fragmento, correccion);
+    const [error] = pendiente.errores;
+    const cerrar = (estado: string) =>
+      (anonimizarSesion({ revision: { ...pendiente, errores: [{ ...error, estado }] } }) as { revision: typeof pendiente }).revision.errores[0];
+    expect(cerrar("pendiente")).toEqual(error); // para reconocer la respuesta hace falta la corrección
+    expect(cerrar("resuelto").correccion).toBe(queda);
+    expect(cerrar("mostrado").correccion).toBe(queda);
+  });
+
+  it("la regla y el caso no conservan el nombre del texto", () => {
+    const error = { fragmento: "Garcia", correccion: "García", regla: "García es aguda; Pilar García lleva tilde.", caso: "tilde en Garcia", estado: "pendiente" };
+    const { revision } = anonimizarSesion({ revision: { huella: "x", texto: "Mi tía Pilar Garcia vino.", errores: [error] } }) as { revision: { errores: (typeof error)[] } };
+    expect(revision.errores[0].regla).toBe("[nombre] es aguda; [nombre] lleva tilde.");
+    expect(revision.errores[0].caso).toBe("tilde en [nombre]");
+  });
+
   it("sin texto guardado, el filtro de siempre", () => {
     expect(anonimizarSesion({ revision: { errores: [{ fragmento: "Ana ven" }] } })).toEqual({ revision: { errores: [{ fragmento: "[nombre] ven" }] } });
     expect(anonimizarSesion({ revision: null, correo: "a@b.pe" })).toEqual({ revision: null, correo: "[correo]" });

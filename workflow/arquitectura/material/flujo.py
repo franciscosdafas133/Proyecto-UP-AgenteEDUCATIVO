@@ -1144,10 +1144,16 @@ def fluir(data: dict):
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
     archivo = isinstance(previo, dict) and bool(previo.get("texto"))
-    if archivo and revision.escribio_otro(usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas"))):
+    if archivo and revision.escribio_otro(usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"],
+                                          lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar"):
         previo, tipo_tarea, archivo = None, None, False   # escribió otro texto: se revisa ese
         del data["prueba"]["revision"]
     previo, corregidos = aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
+    if (archivo and not corregidos and ficha.get("quiere") == "revisar" and not ficha.get("revisar_temas")
+            and revision.es_parrafo(mensaje) and not revision.es_del_archivo(mensaje, previo["texto"])):
+        yield from _directo(SIGO_CON_ARCHIVO, "pedir_tema", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []),
+                            rev={"estado": previo, "nota": ""})
+        return
     # Un archivo llega ya revisado en lo básico. Si pide un tema, o revisarlo otra vez cuando no queda nada, sigue por tema.
     adjunto, pide_mas = None, False
     if archivo and not es_por_tema(previo):
@@ -1373,6 +1379,8 @@ MAX_CASOS = 4
 
 NO_PUDE_REVISAR = "No pude revisar ahora los errores de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
 SIN_MAS_TILDES = "Ya revisé las tildes de {} y no tengo más errores seguros de lo que ya vieron en clase. ¿Quieres que revise otro texto?"
+SIGO_CON_ARCHIVO = ("Sigo con el texto de tu archivo. Si quieres que revise este otro, escribe “Corrige mi párrafo:” "
+                    "y pégalo después.")
 NO_PUDE_TILDES = "No pude revisar ahora las tildes de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
 
 

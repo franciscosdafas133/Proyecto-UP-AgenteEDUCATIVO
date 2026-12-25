@@ -410,24 +410,61 @@ def texto_guardado(usuarios: list[str], previo) -> str | None:
 _DEL_ARCHIVO = re.compile(r"\b(archivo|foto|imagen|documento|adjunt\w*|mand[eé]|envi[eé]|sub[ií]|otra vez|de nuevo|nuevamente)\b", re.I)
 
 
-def _es_otro_texto(mensaje: str, nombra_tema: bool = False) -> bool:
-    """¿Es claramente otro texto? Un mensaje corto, una pregunta o un pedido no lo son: ante la duda, el archivo se queda."""
-    if len(mensaje) < MIN_TEXTO or mensaje.rstrip().endswith("?"):
+def _pedido(mensaje: str):
+    """Lo primero que pide revisar o nombra el archivo, al inicio del mensaje."""
+    return min((m for p in (PIDE_REVISION, _DEL_ARCHIVO) if (m := p.search(mensaje[:160]))), key=lambda m: m.start(), default=None)
+
+
+def es_parrafo(texto: str) -> bool:
+    """Un párrafo pegado sin pedido: dos oraciones o más, con punto final."""
+    texto = texto.strip()
+    return (len(texto) >= MIN_TEXTO_CORTO and bool(re.search(r"[.!?]\s", texto)) and bool(re.search(r"\.[»”\"']?$", texto))
+            and _pedido(texto) is None)
+
+
+def es_del_archivo(texto: str, archivo: str) -> bool:
+    """Lo que escribió es una parte de su archivo, tal cual."""
+    return " ".join(texto.strip("«»“”\"' .\n").split()) in " ".join(archivo.split())
+
+
+def _es_otro_texto(mensaje: str, nombra_tema: bool = False, archivo: str = "") -> bool:
+    """¿Es claramente otro texto? Si hay un pedido, se juzga lo que viene después. Ante la duda, el archivo se queda."""
+    pedido = _pedido(mensaje)
+    if pedido is None:
+        sin_pregunta = re.sub(r"^¿[^?]*\?|[^.?!\n]*\?\s*$", "", mensaje)
+        return not nombra_tema and len(sin_pregunta) >= MIN_TEXTO
+    corte = re.search(r"[:\n]|[.?!]\s", mensaje[pedido.end():])
+    if not corte:
         return False
-    antes, *despues = re.split(r"[:\n]", mensaje, maxsplit=1)
-    if despues and len(despues[0]) > len(antes) and PIDE_REVISION.search(antes):   # «Corrige mi párrafo: Ayer salimos…»
-        return not _DEL_ARCHIVO.search(antes)
-    inicio = mensaje[:160]
-    return not (nombra_tema or PIDE_REVISION.search(inicio) or _DEL_ARCHIVO.search(inicio))
+    fin = pedido.end() + corte.end()
+    resto = mensaje[fin:].strip()
+    if es_del_archivo(resto, archivo):
+        return False
+    # «Corrige mi párrafo:⏎el mercado abre temprano. los vecinos…»: sin mayúscula o sin «:», tiene que ser un párrafo.
+    del_archivo = bool(_DEL_ARCHIVO.search(mensaje[:fin]))
+    if corte[0][-1] in ":\n" and es_parrafo(resto) and not del_archivo:
+        return True
+    if not resto.lstrip("«“\"'¡")[:1].isupper():
+        return False
+    if corte[0] != ":":
+        return _es_otro_texto(resto)
+    # «Revisa mi texto: Las tildes y las comas del segundo párrafo»: nombra un tema o el archivo y no cierra la oración.
+    return len(resto) >= MIN_TEXTO_CORTO and (resto[-1] in ".!?»”\"" or not (nombra_tema or del_archivo))
 
 
-def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool) -> bool:
-    """¿Escribió otro texto después de subir el archivo? Ese lo reemplaza. pide: en este mensaje pide revisar."""
+def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool, archivo: str, juzgado=lambda t: False) -> bool:
+    """¿Escribió otro texto después de subir el archivo? Ese lo reemplaza. pide: en este mensaje pide revisar.
+
+    juzgado: si ese mensaje anterior ya se atendió como revisión y el archivo se quedó, era un pedido.
+    """
     # Node guarda así el mensaje que trajo un archivo; si ya salió del historial, todo lo que queda es posterior.
     desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ")), default=-1)
-    if _es_otro_texto(usuarios[-1], nombra_tema):
+    previos = usuarios[desde + 1:-1][-2:]
+    if _es_otro_texto(usuarios[-1], nombra_tema, archivo):
         return pide or texto_en_revision(usuarios[desde + 1:]) == usuarios[-1]
-    return pide and any(map(_es_otro_texto, usuarios[desde + 1:-1][-2:]))
+    if pide and previos and previos[-1].endswith(":"):   # «Corrige mi párrafo:» en un mensaje y el párrafo en el siguiente
+        return _es_otro_texto(f"{previos[-1]}\n{usuarios[-1]}", nombra_tema, archivo)
+    return pide and any(_es_otro_texto(t, archivo=archivo) for t in previos if not juzgado(t))
 
 
 def nombre_texto(estado: dict) -> str:
@@ -436,6 +473,8 @@ def nombre_texto(estado: dict) -> str:
 
 
 NOTA_PARCIAL = "- El texto es largo y solo se revisó la primera parte. Si aún no se lo dijiste, díselo en una frase."
+NOTA_PARCIAL_ESTRUCTURA = ("- El texto es largo: los errores se buscaron solo en la primera parte, pero la estructura se mira en el texto "
+                           "entero. Si aún no se lo dijiste, díselo en una frase.")
 
 
 def ya_revisado(estado: dict) -> bool:
@@ -679,8 +718,9 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
     todos = visibles(estado, usuarios)
     lineas = ["Revisión verificada del texto del alumno, en los temas que eligió (la hizo el sistema; "
               "no busques otros errores por tu cuenta ni hables de otros temas):"]
-    if estado.get("parcial"):
-        lineas.append(NOTA_PARCIAL)
+    actual = error_actual(estado, usuarios)
+    if estado.get("parcial") and temas_a_detectar(elegidos):   # la estructura sola se revisa con el texto entero
+        lineas.append(NOTA_PARCIAL_ESTRUCTURA if actual is None and pide_estructura(estado) else NOTA_PARCIAL)
     # «No encontré errores de X» solo si en lo que pidió no queda ningún error (si pidió «la puntuación» y hay
     # errores de coma, no se le habla del punto y coma).
     hay_errores = bool(todos)
@@ -715,7 +755,6 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
     if duda_tildes:
         lineas.append("- Acentuación: quedó un caso de tilde diacrítica sin confirmar; no lo señales, "
                       "pero tampoco digas que no hay errores de acentuación.")
-    actual = error_actual(estado, usuarios)
     if actual is None:
         lineas.append("- No quedan errores verificados pendientes en esos temas. No anuncies otros.")
     else:
