@@ -52,6 +52,7 @@ const TERMINOS = [INTRODUCCION, ...POLITICA.flatMap(({ titulo, texto }) => [titu
 // Una entrada publicada no se edita. Si cambia el texto, sube VERSION_AVISO y agrega otra.
 const ACEPTADO: Record<string, string> = {
   "2026-12-24": "e44a6baef713526f727553f632b67af65b30572d89d06fe2ebc0ce2bf2bcd2e3",
+  "2026-12-25": "591082b24faf6ce937122543e421d723c4cf5f90b6fb4d9a2900d8acb0a14854",
 };
 
 describe("política de privacidad", () => {
@@ -80,7 +81,7 @@ describe("política de privacidad", () => {
   it("dice qué se guarda y quién lo ve", () => {
     const seccion = (titulo: string) => POLITICA.find((parte) => parte.titulo === titulo)!.texto;
     expect(seccion("Tus datos personales")).toMatch(/tus conversaciones con el tutor.*Las fotos y los archivos que subes no se guardan, pero sí la respuesta del tutor/);
-    expect(seccion("Quién puede verlos")).toContain("Tu docente puede ver tus conversaciones, tus respuestas y tus resultados, y saber quién eres.");
+    expect(seccion("Quién puede verlos")).toContain("Tu docente puede ver tus resultados, qué opciones marcaste y de qué temas preguntas, y saber quién eres. No ve tus conversaciones ni lo que escribes.");
     expect(seccion("Quién puede verlos")).toContain("El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones.");
   });
 

@@ -129,6 +129,9 @@ describe("GET /auth/callback", () => {
     ["alumno", "https://malo.com/x", "/"],
     ["alumno", "//malo.com", "/"],
     ["docente", "/prueba", "/docente"],
+    ["docente", "/desarrollador?pestana=encuesta", "/desarrollador?pestana=encuesta"],
+    ["docente", "/desarrolladora", "/docente"],
+    ["alumno", "/desarrollador", "/desarrollador"],
   ])("a un %s que pidió %s antes de entrar lo lleva a %s", async (rol, pedido, destino) => {
     galletas = { [GALLETA_DESTINO]: pedido };
     createClient.mockResolvedValue(cliente({ rol }));
