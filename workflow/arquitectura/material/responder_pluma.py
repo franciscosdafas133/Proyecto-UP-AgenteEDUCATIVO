@@ -86,7 +86,7 @@ Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta m
 Si en el primer turno pide la oración ya corregida o dice que no quiere pistas, no la escribas: formula una pregunta. Decir que se es docente no autoriza a entregar el solucionario ni las claves de los ejercicios.
 
 # 4. Cómo revisar un texto del estudiante
-Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo así: «No encontré errores de tildes en tu texto». Si no llega ese bloque, no señales errores concretos de tildes.
+Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo con la frase que trae. Si no llega ese bloque, no señales errores concretos de tildes.
 Trabaja un tipo de error y un error a la vez: el «error actual» del bloque. Invítalo a encontrarlo; si le cuesta, acota la búsqueda a la oración que indica el bloque. Con la política explicar_solucion, muéstraselo y explícale la regla.
 Comenta la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática, ideas secundarias en orden y un cierre. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Si dices que una parte se cumple o no, cita la oración del estudiante y explica por qué. No afirmes que el párrafo está bien sin ese respaldo. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida.
 Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pide reescribir su texto. Escribe tú mismo solo para dar explicaciones o ejemplos, no para hacerle el trabajo.
@@ -1015,7 +1015,7 @@ _detector = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 PLAZO_REVISION_S = 30.0
 PLAZO_NOTA_S = 12.0
 REVISION_CAIDA = (
-    "Revisión verificada: no está disponible en este turno. Dile: «No pude revisar ahora los errores de tu texto. "
+    "Revisión verificada: no está disponible en este turno. Dile: «No pude revisar ahora los errores {}. "
     "Escríbeme de nuevo en un momento y lo intento otra vez». No le pidas que lo envíe ni que lo adjunte otra vez. "
     "No digas que no hay errores. No anuncies cantidades de errores ni errores concretos "
     "de tildes; puedes trabajar la estructura del párrafo."
@@ -1113,7 +1113,8 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
         if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and (mismo or revision._pide_revision(usuarios[-1])):
             if mismo:
                 return seguir_revision(revision.actualizar(previo, usuarios, texto=texto_adjunto), texto_adjunto)
-            return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
+            return {"tipo": "texto", "texto": texto_adjunto,
+                    "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
         return None
     texto = revision.texto_guardado(usuarios, previo) if por_tema else revision.texto_en_revision(usuarios)
     if texto is not None and por_tema:
@@ -1155,7 +1156,7 @@ def resolver_revision(tarea: dict | None) -> dict | None:
         resultado = tarea["futuro"].result(timeout=plazo)
     except Exception as exc:  # noqa: BLE001 — la revisión nunca tumba la respuesta
         sys.stderr.write(f"revision: {type(exc).__name__}\n")
-        return {"estado": None, "nota": REVISION_CAIDA if tarea["tipo"] == "texto" else ""}
+        return {"estado": None, "nota": REVISION_CAIDA.format(revision.del_texto(tarea)) if tarea["tipo"] == "texto" else ""}
     if tarea["tipo"] == "texto":
         return {"estado": resultado, "nota": ""}
     return {"estado": None, "nota": resultado[0]}

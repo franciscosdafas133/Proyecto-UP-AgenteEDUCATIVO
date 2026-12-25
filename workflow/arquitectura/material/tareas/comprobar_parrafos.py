@@ -1210,8 +1210,8 @@ class ReconocerYCerrar(Base):
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
         self.adjuntar(self.ADJUNTO + " " + relleno)
         self.assertIn("solo se revisó la primera parte", self.instrucciones)
-        self.assertIn("la primera parte de tu texto", self.decir("tecnología", ficha("intento"))["texto"])
-        self.assertIn("la primera parte de tu texto", self.pedir_del_archivo("ahora los nexos", ["nexos"])["texto"])
+        self.assertIn("la primera parte del texto de tu archivo", self.decir("tecnología", ficha("intento"))["texto"])
+        self.assertIn("la primera parte del texto de tu archivo", self.pedir_del_archivo("ahora los nexos", ["nexos"])["texto"])
         # La estructura se mira en el texto entero: sola, no se dice que se revisó una parte.
         self.pedir_del_archivo("revisa la estructura", ["estructura"])
         self.assertNotIn("la primera parte", self.notas[-1])
@@ -1324,7 +1324,7 @@ class ReconocerYCerrar(Base):
         fin = self.decir("¿qué es la fotosíntesis?", {**ficha("explicar"), "sigue_tema": False})
         self.assertEqual(fin["politica"], "no_tengo_soporte")
         self.cae_segunda, self.solo_tildes = False, []
-        self.assertIn("Ya revisé las tildes de tu texto", self.decir("ya", ficha("revisar"))["texto"])
+        self.assertIn("Ya revisé las tildes en el texto de tu archivo", self.decir("ya", ficha("revisar"))["texto"])
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[2])], [propuesta(*ERRORES[2])]
         # Si la segunda revisión no confirma nada, el texto queda terminado sin inventar un error.
         self.cae_segunda = True
@@ -1475,6 +1475,144 @@ class ConLaSesionGuardada(Base):
                         self.assertEqual(self.prueba["revision"], archivo)
                         self.assertEqual(self.actual()["correccion"], "son grandes")
                         self.assertEqual(self.decir("son grandes", ficha("intento"))["politica"], "felicitar")
+
+    PEGADO = ("La biologia estudia la vida en el planeta y nos ayuda a entender a los animales. Los alumnos lee poco en casa y por eso no "
+              "conocen a los cientificos mas importantes. En mi colegio la biblioteca abre todos los dias y casi nadie entra a pedir un "
+              "libro para la tarea.")
+    MEDIANO = "La biologia estudia la vida. Los alumnos lee poco en casa y no conocen a los cientificos mas importantes de su pais."
+
+    def test_un_parrafo_sin_pedido_y_luego_revisalo_nunca_se_confunde_con_el_archivo(self):
+        for parrafo in (self.PEGADO, self.MEDIANO):
+            for terminado in (False, True):
+                for dice, temas in (("revísalo", ()), ("revisa las tildes", ("acentuacion",)), ("revisa todo", ("todos",))):
+                    with self.subTest(letras=len(parrafo), terminado=terminado, dice=dice):
+                        archivo = self.subir_dos_errores(terminado)
+                        self.escribir(parrafo, "revisar" if terminado else "otro")   # terminado, el agente conversa y no lo revisa
+                        antes = self.prueba["revision"]
+                        fin = self.decir(dice, ficha("revisar", temas), guion=[llamada("revisar_texto")])
+                        cambio = "revision_aparte" in self.prueba
+                        self.assertEqual(cambio, terminado and parrafo == self.PEGADO)
+                        self.assertTrue(fin["texto"].startswith(AVISO if cambio else "Sigo con el texto de tu archivo."), fin["texto"])
+                        self.assertEqual(self.prueba["revision_aparte" if cambio else "revision"], antes)
+                        # La frase que enseña sí lo cambia, y el archivo vuelve igual.
+                        self.assertTrue(cambio or self.escribir("Corrige mi párrafo: " + parrafo)[1]["texto"].startswith(AVISO))
+                        self.escribir("Sigue con mi archivo")
+                        self.assertEqual(self.prueba["revision"]["texto"], archivo["texto"])
+                        self.assertTrue(terminado or self.prueba["revision"] == antes)
+
+    def test_el_aviso_de_que_sigue_con_el_archivo_no_se_repite(self):
+        self.subir_dos_errores()
+        self.assertTrue(self.escribir(self.MEDIANO)[1]["texto"].startswith("Sigo con"))
+        self.assertFalse(self.escribir("revísalo")[1]["texto"].startswith("Sigo con"))
+        self.assertIn(revision.NOTA_ARCHIVO[:60], self.notas[-1])
+        self.subir_dos_errores()
+        self.escribir(self.MEDIANO, "otro")
+        self.assertFalse(self.escribir("Sigue con mi archivo")[1]["texto"].startswith("Sigo con"))
+
+    def test_con_correcciones_en_medio_la_respuesta_nombra_el_archivo(self):
+        for parrafo in (self.PEGADO, self.MEDIANO):
+            for terminado in (False, True):
+                for dice, temas in (("revísalo", ()), ("revisa las tildes", ("acentuacion",)), ("revisa todo", ("todos",))):
+                    with self.subTest(letras=len(parrafo), terminado=terminado, dice=dice):
+                        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), self.NOMBRE, propuesta(*ERRORES[16])], []
+                        self.subir("", adjunto=self.adjunto("foto"))
+                        if terminado:
+                            for bien in ("tecnología", "dictó", "son grandes"):
+                                self.decir(bien, ficha("intento"))
+                        self.escribir(parrafo, "otro")
+                        for bien in ("tecnología", "dictó"):
+                            self.decir(bien, ficha("intento"), guion=[registro("conversa", ejercicio="ninguno"), {"text": "Dime."}] * terminado)
+                        fin = self.decir(dice, ficha("revisar", temas), guion=[llamada("revisar_texto")] * terminado)
+                        self.assertIn("texto", self.prueba["revision"])
+                        self.assertTrue("el texto de tu archivo" in fin["texto"] or self.notas and revision.NOTA_ARCHIVO[:60] in self.notas[-1],
+                                        fin["texto"])
+                        self.assertNotIn("tu texto", fin["texto"])
+
+    def test_cada_frase_fija_nombra_el_texto_que_reviso(self):
+        archivo, pegado = {"texto": "Hola."}, {}
+        error = {**propuesta(*ERRORES[1]), "estado": "resuelto"}
+        for estado, suyo, ajeno in ((archivo, "texto de tu archivo", "tu texto"), (pegado, "tu texto", "archivo")):
+            for parcial in (False, True):
+                e = {**estado, "parcial": parcial, "fecha": "2027-02-13", "por_tema": True, "errores": [], "detectados": ["acentuacion"]}
+                donde = revision.nombre_texto(e)
+                frases = [flujo.frase_sin_pendientes({**e, **mas}) for mas in (
+                    {"elegidos": ["acentuacion"]}, {"elegidos": ["acentuacion"], "errores": [error]},
+                    {"elegidos": ["acentuacion"], "duda_diacritica": ["mas"]}, {"elegidos": ["todos"], "fecha": "2026-12-01"})]
+                frases += [flujo.felicitar_texto([error], donde=donde), flujo.felicitar_texto([{**error, "tema": None}], donde=donde)]
+                frases += [f.format(revision.del_texto(e)) for f in (flujo.NO_PUDE_REVISAR, flujo.NO_PUDE_TILDES, RP.REVISION_CAIDA)]
+                if estado:   # con «todo», solo el archivo hace falta nombrarlo
+                    frases += [flujo.frase_sin_pendientes({**e, "elegidos": ["todos"]}), flujo.felicitar_texto([error], todos=True, donde=donde)]
+                for frase in frases:
+                    with self.subTest(frase=frase):
+                        self.assertIn(suyo, frase)
+                        self.assertNotIn(ajeno, frase)
+                        self.assertNotRegex(frase, r"\bde el\b|[{}]")
+                for nota in (revision.nota_revision({**e, "elegidos": ["acentuacion"]}, [], "pista", "Hola."),
+                             revision.nota_revision({**e, "por_tema": False}, [], "pista", "Hola.")):
+                    self.assertEqual(revision.NOTA_ARCHIVO in nota, bool(estado))
+                    self.assertIn(f"en {donde}»", nota)
+
+    def test_un_archivo_recien_subido_sin_detector_se_nombra_como_archivo(self):
+        self.propuestas, self.solo_tildes, self.caido = [propuesta(*ERRORES[1])], [], True
+        self.subir("", adjunto=self.adjunto("foto"))
+        self.assertIn("los errores del texto de tu archivo", self.instrucciones)
+        self.assertNotIn("de tu texto", self.decir("ya", ficha("aclarar"))["texto"])
+
+    def test_la_frase_con_una_oracion_corta_tambien_cambia_de_texto(self):
+        for forma in (("Corrige mi párrafo: Los niño juega en el patio.",), ("Corrige mi párrafo:", "Los niño juega en el patio.")):
+            for terminado in (False, True):
+                with self.subTest(forma=forma, terminado=terminado):
+                    self.subir_dos_errores(terminado)
+                    for dice in forma:
+                        fin = self.escribir(dice)[1]
+                    self.assertTrue(fin["texto"].startswith(AVISO), fin["texto"])
+                    self.assertNotIn("texto", self.prueba["revision"])
+
+    def test_pedir_la_revision_nunca_recibe_una_felicitacion(self):
+        """ENTENDER puede leer el párrafo ya corregido como un intento correcto."""
+        bien = "La tecnología ayuda en casa. Las diferencias son grandes."
+        for forma in (("Corrige mi párrafo: " + bien,), ("Corrige mi párrafo:", bien), ("Corrige mi texto:", self.PEGADO),
+                      ("Corrige mi párrafo: " + self.CORTO, "Corrige mi párrafo: " + bien)):
+            with self.subTest(forma=forma):
+                self.subir_dos_errores()
+                for dice in forma[:-1]:
+                    self.escribir(dice)
+                fin = self.decir(forma[-1], {**ficha("intento", corrige=[1, 2]), "respuesta": "correcta", "motivo": "Corregiste los dos"})
+                self.assertEqual(fin["politica"], "pedir_tema")
+                self.assertTrue(fin["texto"].startswith(AVISO), fin["texto"])
+
+    def test_cambiar_o_volver_no_cuenta_como_correccion(self):
+        # El párrafo repite bien lo que en otra parte escribió mal: al mandarlo otra vez no lo ha corregido.
+        parrafo = "Los alumnos lee poco en casa. Los alumnos leen mucho en clase."
+        self.subir_dos_errores()
+        self.propuestas = [propuesta("sujeto", "concordancia", "concordancia", "alumnos lee", "alumnos leen")]
+        self.escribir("Corrige mi párrafo: " + parrafo)
+        self.pedir_tema("la concordancia", "sujeto")
+        self.escribir("Sigue con mi archivo")
+        self.decir("Corrige mi párrafo: " + parrafo, ficha("intento", corrige=[1]))
+        self.assertEqual(self.actual()["correccion"], "alumnos leen")
+        # Y la frase para volver contiene por casualidad la corrección.
+        self.ADJUNTO = "Ella guarda mis archivo de fotos en casa."
+        self.propuestas = [propuesta("sujeto", "concordancia", "concordancia", "mis archivo", "mi archivo")]
+        self.subir("", adjunto=self.adjunto("foto"))
+        self.decir("Sigue con mi archivo", ficha("intento", corrige=[1]))
+        self.assertEqual(self.actual()["correccion"], "mi archivo")
+
+    def test_cuando_un_mensaje_reemplaza_al_archivo(self):
+        """Una prueba por cada regla de revision.escribio_otro."""
+        archivo, pide = "La tecnologia ayuda en casa. Las diferencias es grande.", "Corrige mi párrafo: "
+
+        def otro(*usuarios, archivo=archivo, juzgado=lambda t: False):
+            return revision.escribio_otro(list(usuarios), True, False, archivo, juzgado)
+        viejo = pide + self.PEGADO
+        self.assertTrue(otro(viejo, "revísalo"))
+        for corte in ("[Adjunto: foto]\nrevisa", "Sigue con mi archivo"):          # lo anterior al archivo, o a volver a él, no cuenta
+            self.assertFalse(otro(viejo, corte, "revísalo"), corte)
+            self.assertTrue(otro(corte, viejo, "revísalo"), corte)
+        self.assertFalse(otro("Mira esto que escribí. " + self.PEGADO, "ajá", "dale"))   # no hay un texto que revisar en su lugar
+        self.assertTrue(otro(pide + self.MEDIANO))
+        self.assertFalse(otro(pide + archivo))                                        # copió su propio archivo
+        self.assertFalse(otro(pide, archivo))
 
     def test_ir_y_volver_dos_veces_no_pierde_nada(self):
         archivo = self.subir_dos_errores()

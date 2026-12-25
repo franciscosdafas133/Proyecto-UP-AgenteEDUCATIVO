@@ -388,7 +388,7 @@ def tras_la_frase(usuarios: list[str]) -> str | None:
         texto = texto[frase.end():]
     elif not (len(usuarios) > 1 and (frase := CORRIGE_MI_PARRAFO.fullmatch(usuarios[-2])) and ":" in frase[1]):
         return None
-    return texto if len(texto) >= MIN_TEXTO_CORTO else None
+    return texto if len(texto) >= 20 else None   # la frase ya dice que es un párrafo: basta una oración corta
 
 
 def _anuncia_texto(mensaje: str) -> bool:
@@ -419,12 +419,12 @@ def texto_en_revision(usuarios: list[str]) -> str | None:
     Con la intención conocida (comprension.py) vale cualquier forma de pedirlo y un texto corto;
     sin ella, como antes: un texto de MIN_TEXTO caracteres y un pedido con las palabras de PIDE_REVISION.
     """
-    textos = [i for i, t in enumerate(usuarios) if _es_texto(t)
+    textos = [i for i, t in enumerate(usuarios) if _es_texto(t) or tras_la_frase(usuarios[: i + 1])
               or i and len(t) >= MIN_TEXTO_CORTO and _anuncia_texto(usuarios[i - 1]) and not t.startswith("[Adjunto: ")]
     if not textos:
         return None
     i = textos[-1]
-    contexto = usuarios[max(0, i - 2) : i + 1]
+    contexto = usuarios[max(0, i - 2) : i + 2]   # el pedido puede venir justo después
     if not any(_pide_revision(t) for t in contexto):
         return None
     return usuarios[i]
@@ -512,9 +512,20 @@ def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool, archivo: s
     return pide and any(_es_otro_texto(t, archivo=archivo) for t in previos if not juzgado(t))
 
 
+def del_texto(estado: dict) -> str:
+    """El de un archivo se nombra así siempre: si EDÜKA revisa el que no era, el alumno lo nota."""
+    return "del texto de tu archivo" if estado.get("texto") else "de tu texto"
+
+
 def nombre_texto(estado: dict) -> str:
     """Cómo se le nombra su texto: el detector lee hasta MAX_TEXTO letras."""
-    return "la primera parte de tu texto" if estado.get("parcial") else "tu texto"
+    if estado.get("parcial"):
+        return f"la primera parte {del_texto(estado)}"
+    return "el texto de tu archivo" if estado.get("texto") else "tu texto"
+
+
+NOTA_ARCHIVO = ("- Este texto es el del archivo o la foto que subió, no lo que escribió en el chat. En tu respuesta nómbralo "
+                "«el texto de tu archivo», no «tu texto».")
 
 
 NOTA_PARCIAL = "- El texto es largo y solo se revisó la primera parte. Si aún no se lo dijiste, díselo en una frase."
@@ -704,6 +715,8 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
     if estado.get("por_tema"):
         return _nota_por_tema(estado, usuarios, politica, texto)
     lineas = ["Revisión verificada del texto del alumno (la hizo el sistema; no busques otros errores de tildes por tu cuenta):"]
+    if estado.get("texto"):
+        lineas.append(NOTA_ARCHIVO)
     if estado.get("parcial"):
         lineas.append(NOTA_PARCIAL)
     tipos = list(NOMBRE_TIPO)
@@ -763,6 +776,8 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
     todos = visibles(estado, usuarios)
     lineas = ["Revisión verificada del texto del alumno, en los temas que eligió (la hizo el sistema; "
               "no busques otros errores por tu cuenta ni hables de otros temas):"]
+    if estado.get("texto"):
+        lineas.append(NOTA_ARCHIVO)
     actual = error_actual(estado, usuarios)
     if estado.get("parcial") and temas_a_detectar(elegidos):   # la estructura sola se revisa con el texto entero
         lineas.append(NOTA_PARCIAL_ESTRUCTURA if actual is None and pide_estructura(estado) else NOTA_PARCIAL)

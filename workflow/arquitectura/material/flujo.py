@@ -609,7 +609,7 @@ def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None
     varias = len(reglas) > 1
     practica = (f"practicar {'estas reglas' if varias else 'esta regla'} con un ejercicio" if reglas
                 else "practicar con un ejercicio")
-    otro = "revisar la estructura del párrafo" if estructura else "revisar otro tema de tu texto" if temas else "revisar otro texto"
+    otro = "revisar la estructura del párrafo" if estructura else f"revisar otro tema {'del texto de tu archivo' if 'archivo' in donde else 'de tu texto'}" if temas else "revisar otro texto"
     partes.append(f"¿Quieres {otro}, {practica} o ver otro tema?")
     return " ".join(partes)
 
@@ -1118,7 +1118,7 @@ def fluir(data: dict):
     con_frase = vuelve or (archivo or guardado.get("revision_aparte")) and revision.tras_la_frase(usuarios)
     if data.get("agente_revisar") or con_frase:
         # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar. O escribió la frase.
-        ficha = {**ficha, "quiere": "revisar", "minima": None}
+        ficha = {**ficha, "quiere": "revisar", "minima": None, "respuesta": None}
     # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
     # Elegir qué revisar («las tildes») no es responder un ejercicio.
     if (config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea")
@@ -1151,15 +1151,17 @@ def fluir(data: dict):
     # de ayuda y respuestas del quiz. Si no aplica, no llama al modelo.
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
+    juzgado = lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar"
     cambia = archivo and not vuelve and revision.escribio_otro(
-        usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"],
-        lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar")
+        usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"], juzgado)
     if cambia:   # escribió otro texto: se revisa ese y el archivo queda aparte
         previo, tipo_tarea, archivo = dejar_archivo(guardado, revision.texto_en_revision(usuarios)), None, False
-        ficha = {**ficha, "quiere": "revisar"}
+        ficha = {**ficha, "quiere": "revisar", "respuesta": None}
     previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
-    if (archivo and not corregidos and ficha.get("quiere") == "revisar" and not ficha.get("revisar_temas")
-            and revision.trae_otro_parrafo(mensaje, previo["texto"])):
+    # El párrafo sin atender puede venir en este mensaje o en el anterior («revísalo»).
+    sueltos = ([] if ficha.get("revisar_temas") else [mensaje]) + [t for t in usuarios[-2:-1] if not juzgado(t)]
+    if (archivo and not vuelve and not corregidos and ficha.get("quiere") == "revisar"
+            and any(revision.trae_otro_parrafo(t, previo["texto"]) for t in sueltos)):
         yield from _directo(SIGO_CON_ARCHIVO, "pedir_tema", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []),
                             rev={"estado": previo, "nota": ""})
         return
@@ -1199,7 +1201,7 @@ def fluir(data: dict):
         return
     if adjunto and revision.error_actual(previo, usuarios) is None and ficha.get("quiere") not in OTRA_COSA:
         # Faltaba comprobar las tildes: o sigue sin poderse, o ya se revisaron y no hay más.
-        aviso = NO_PUDE_TILDES if previo.get("diacriticas_pendientes") else SIN_MAS_TILDES.format(revision.nombre_texto(previo))
+        aviso = NO_PUDE_TILDES.format(revision.del_texto(previo)) if previo.get("diacriticas_pendientes") else SIN_MAS_TILDES.format(revision.nombre_texto(previo))
         yield from _directo(_bien(corregidos) + aviso, "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=adjunto)
         return
@@ -1390,14 +1392,14 @@ MAX_BUSQUEDAS_TEMA = 3   # si un tema no tiene respaldo, se prueba con el siguie
 MAX_CASOS = 4
 
 
-NO_PUDE_REVISAR = "No pude revisar ahora los errores de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
-SIN_MAS_TILDES = "Ya revisé las tildes de {} y no tengo más errores seguros de lo que ya vieron en clase. ¿Quieres que revise otro texto?"
+NO_PUDE_REVISAR = "No pude revisar ahora los errores {}. Escríbeme de nuevo en un momento y lo intento otra vez."
+SIN_MAS_TILDES = "Ya revisé las tildes en {} y no tengo más errores seguros de lo que ya vieron en clase. ¿Quieres que revise otro texto?"
 SIGO_CON_ARCHIVO = ("Sigo con el texto de tu archivo. Si quieres que revise este otro, escribe “Corrige mi párrafo:” "
                     "y pégalo después. Si es un pedido sobre tu archivo, dímelo en una sola oración.")
 REVISO_LO_NUEVO = "Ahora reviso lo que acabas de escribir. Si querías seguir con tu archivo, escribe “Sigue con mi archivo”."
 SIN_ARCHIVO = ("No hay un archivo anterior en esta conversación. Si quieres que revise un texto, escribe “Corrige mi párrafo:” "
                "y pégalo después.")
-NO_PUDE_TILDES = "No pude revisar ahora las tildes de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
+NO_PUDE_TILDES = "No pude revisar ahora las tildes {}. Escríbeme de nuevo en un momento y lo intento otra vez."
 
 
 # «revision_aparte» es la última revisión que se dejó. Si la actual es del archivo (tiene «texto»), la de aparte es de un
@@ -1507,8 +1509,8 @@ def frase_sin_pendientes(estado: dict) -> str:
         # Lo no visto se quitó: se dice qué se revisó, no que el texto está libre de errores.
         ya = _lista(revision.nombres_vistos(revision.fecha_de(estado)))
         if not ya:
-            return "Todavía no han visto temas en clase. Si quieres que revise uno en tu texto, dime cuál."
-        parte = f" en {donde}" if estado.get("parcial") else ""
+            return f"Todavía no han visto temas en clase. Si quieres que revise uno en {donde}, dime cuál."
+        parte = f" en {donde}" if donde != "tu texto" else ""
         if duda:
             return (f"Revisé lo que ya vieron en clase ({ya}){parte} y no tengo errores seguros por señalar, aunque no puedo "
                     "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
@@ -1545,7 +1547,7 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     sys.stderr.write(f"flujo nuevo: revision por tema {json.dumps({'elegidos': estado.get('elegidos'), 'errores': len(estado.get('errores') or []), 'visibles': len(errores_del_texto(estado)), 'actual': bool(actual)})}\n")
     if actual is None and revision.sin_buscar(estado):
         aviso = NO_PUDE_TILDES if revision.sin_buscar(estado) == ["acentuacion"] else NO_PUDE_REVISAR
-        yield from _directo(bien + aviso, "pedir_tema", data, messages, inicio,
+        yield from _directo(bien + aviso.format(revision.del_texto(estado)), "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
     if actual is None and not revision.pide_estructura(estado):
