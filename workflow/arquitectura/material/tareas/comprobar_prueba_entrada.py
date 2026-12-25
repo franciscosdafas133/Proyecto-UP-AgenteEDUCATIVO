@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Carga de la prueba de entrada (9.5), con preguntas inventadas, sin red y sin base.
 
-Que las claves no lleguen al SQL, que un archivo mal hecho no pase y que nada quede donde Git lo subiría.
-El SQL que se genera llama a privado.prueba_cargar, que se prueba en supabase/tests/prueba_entrada.sql.
+Que las claves no lleguen al SQL de las preguntas y sí, enteras, al suyo; que un archivo mal hecho no pase y que nada quede
+donde Git lo subiría. El SQL llama a privado.prueba_cargar y a privado.prueba_cargar_claves, que se prueban en
+supabase/tests/prueba_entrada.sql y supabase/tests/diagnostico.sql.
 """
 import contextlib
 import copy
@@ -95,6 +96,28 @@ def comprobar_sql() -> None:
     assert armar(b=forma("B") | {"preguntas": [{**p, "contenido": "otro"} for p in forma("B")["preguntas"]]})[1]
 
 
+def comprobar_claves() -> None:
+    a, b = forma("A"), forma("B")
+    sql = cargar.armar_sql_claves(a, b, "salida")
+    assert sql.startswith("-- CLAVES") and "privado.prueba_cargar_claves(" in sql and "p_momento => 'salida'" in sql
+    assert "privado.prueba_cargar(" not in sql, "el archivo de claves no vuelve a cargar la prueba"
+    formas = json.loads(re.search(r"=> (\$\w+\$)(.*?)\1::jsonb", sql, re.S)[2])
+    publicas = json.loads(re.search(r"p_formas => (\$\w+\$)(.*?)\1::jsonb", armar(a, b)[0], re.S)[2])
+    for x, publica, original in zip(formas, publicas, (a, b), strict=True):
+        assert set(x) == {"forma", "version", "preguntas", "claves"}
+        # Las mismas preguntas que carga el otro archivo: con ellas la base comprueba que las claves son de esa prueba.
+        assert {"forma": x["forma"], "version": x["version"], **x["preguntas"]} == publica
+        assert x["claves"]["parrafo"] == {k: original["parrafo"][k] for k in ("puntos", "errores")}
+        for p, q in zip(x["claves"]["preguntas"], original["preguntas"], strict=True):
+            assert p == {k: q[k] for k in ("id", "unidad", "contenido", "tipo", "puntos", "clave", "porque")}
+    for malas in ((b, a, "entrada"), (cambiada(["preguntas", 0, "clave"], ["z"]), b, "entrada"), (a, b, "otro")):
+        try:
+            cargar.armar_sql_claves(*malas)
+        except cargar.Malo:
+            continue
+        raise AssertionError("pasaron unas claves mal hechas")
+
+
 def comprobar_rechazos() -> None:
     p1 = ["preguntas", 0]
     rechaza("la forma B en el lugar de la A", a=forma("B"))
@@ -164,14 +187,23 @@ def comprobar_archivos() -> None:
 
         r = correr(carpeta)
         assert r.returncode == 0, r.stderr
-        sql = carpeta / "prueba.sql"
+        sql, claves = carpeta / "prueba.sql", carpeta / "prueba-CLAVES.sql"
+        assert claves.stat().st_mode & 0o077 == 0, "otros usuarios pueden leer las claves"
+        assert MARCA in claves.read_text(encoding="utf-8") and MARCA not in sql.read_text(encoding="utf-8")
         assert sql.stat().st_mode & 0o077 == 0, "otros usuarios pueden leer el archivo"
         assert "p_momento => 'entrada'" in sql.read_text(encoding="utf-8")
         codigo = re.search(r"Código del aula: ([A-Z]{4}-\d{3})\.", r.stdout)[1]
         assert codigo not in sql.read_text(encoding="utf-8") and MARCA not in r.stdout + r.stderr
         assert correr(carpeta).returncode == 1, "reemplazó un archivo que ya existía"
 
+        # Si uno de los dos ya existe no queda el otro a medias, y las claves se pueden sacar solas.
         sql.unlink()
+        r = correr(carpeta)
+        assert r.returncode == 1 and "CLAVES" in r.stderr and not sql.exists(), "dejó las preguntas sin sus claves"
+        claves.unlink()
+        r = correr(carpeta, "--solo-claves")
+        assert r.returncode == 0 and claves.exists() and not sql.exists() and "Código del aula" not in r.stdout, r.stderr
+        claves.unlink()
         assert correr(carpeta, "--momento", "salida").returncode == 0
         assert "p_momento => 'salida'" in sql.read_text(encoding="utf-8")
 
@@ -189,13 +221,17 @@ def comprobar_archivos() -> None:
         (repo / "privado").mkdir(parents=True)
         subprocess.run(["git", "init", "-q", repo], check=True)
         r = correr(repo)
-        assert r.returncode == 1 and not (repo / "prueba.sql").exists(), "escribió dentro de un repositorio"
+        assert r.returncode == 1 and not list(repo.glob("*.sql")), "escribió dentro de un repositorio"
+        (repo / ".gitignore").write_text("*.json\nprueba.sql\n")
+        r = correr(repo)
+        assert r.returncode == 1 and not list(repo.glob("*.sql")), "las claves quedaron donde Git las subiría"
         (repo / ".gitignore").write_text("privado/\n")
         assert correr(repo / "privado").returncode == 0, "una carpeta que Git ignora sí sirve"
 
 
 if __name__ == "__main__":
     comprobar_sql()
+    comprobar_claves()
     comprobar_rechazos()
     comprobar_archivos()
-    print("Carga de la prueba de entrada: OK (sin claves, formato, código y archivos)")
+    print("Carga de la prueba de entrada: OK (sin claves, claves aparte, formato, código y archivos)")

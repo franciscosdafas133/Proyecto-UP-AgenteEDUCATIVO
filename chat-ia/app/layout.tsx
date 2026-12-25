@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
+import BotonPruebas from "@/components/pruebas/BotonPruebas";
+import Franja from "@/components/pruebas/Franja";
+import TerminarPrueba from "@/components/pruebas/TerminarPrueba";
+import { modoPrueba } from "@/lib/probador";
 import "./globals.css";
 
 // Fuentes en el repo (subconjunto latin, licencia OFL: ver app/fonts/LICENCIAS.md).
@@ -39,6 +43,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // El middleware pone el nonce de la CSP. Leer headers() vuelve dinámicas todas las páginas.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const prueba = modoPrueba((await cookies()).getAll());
   return (
     <html lang="es" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
@@ -51,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="bg-[#f5f8ff] text-[#00286b] antialiased dark:bg-[#0a1428] dark:text-[#e7f0ff]">
+        {prueba === "terminar" ? <TerminarPrueba /> : prueba === "boton" ? <BotonPruebas /> : prueba && <Franja nombre={prueba.nombre} />}
         {children}
       </body>
     </html>

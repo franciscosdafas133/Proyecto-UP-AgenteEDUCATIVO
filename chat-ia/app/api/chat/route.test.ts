@@ -595,6 +595,42 @@ describe("POST /api/chat", () => {
     expect(turnos.filter((t) => t.rol === "user")).toHaveLength(1);
   });
 
+  // Lo que se intenta guardar de una respuesta, en orden. `faltan` son columnas que la base todavía no tiene.
+  async function respuestasGuardadas(faltan: string[] = []) {
+    const { supabase } = memoriaTurnos();
+    const intentos: Record<string, unknown>[] = [];
+    const insert = async (fila: Record<string, unknown>) => {
+      if (fila.rol !== "assistant") return { error: null };
+      intentos.push(fila);
+      return { error: faltan.some((columna) => columna in fila) ? { code: "PGRST204" } : null };
+    };
+    createClient.mockResolvedValue({ ...supabase, from: (tabla: string) => tabla === "turnos" ? { ...supabase.from(tabla), insert } : supabase.from(tabla) });
+    const { fin } = await finDe(await postChat({ messages: [{ role: "user", content: "¿Qué es un verbo?" }] }));
+    expect(fin).toMatchObject({ estado: "ok", persistencia: "guardada" });
+    return intentos;
+  }
+
+  it("guarda con qué versión de EDÜKA se dio la respuesta", async () => {
+    vi.stubEnv("RENDER_GIT_COMMIT", "0123456789abcdef");
+    vi.stubEnv("PLUMA_FLUJO", "v2");
+    expect(await respuestasGuardadas()).toEqual([expect.objectContaining({ version: "0123456 v2" })]);
+    vi.unstubAllEnvs();
+  });
+
+  it("fuera de Render la versión queda vacía", async () => {
+    vi.stubEnv("RENDER_GIT_COMMIT", undefined);
+    vi.stubEnv("PLUMA_FLUJO", undefined);
+    expect(await respuestasGuardadas()).toEqual([expect.objectContaining({ version: null })]);
+    vi.unstubAllEnvs();
+  });
+
+  it("si la base no tiene la columna version, guarda la respuesta sin ella y sin perder lo demás", async () => {
+    const intentos = await respuestasGuardadas(["version"]);
+    expect(intentos).toHaveLength(2);
+    expect(intentos[1]).not.toHaveProperty("version");
+    expect(intentos[1]).toHaveProperty("pregunta_id");
+  });
+
   it("rechaza un adjunto inválido antes de consultar Supabase", async () => {
     const res = await postChat({
       messages: [{ role: "user", content: "Revisa" }],

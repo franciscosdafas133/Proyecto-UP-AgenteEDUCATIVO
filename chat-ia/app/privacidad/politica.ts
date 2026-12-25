@@ -58,7 +58,7 @@ export const POLITICA: { titulo: string; texto: string }[] = [
   {
     titulo: "Quién puede verlos",
     texto:
-      "Otros alumnos no ven tus datos. Tu docente puede ver tus conversaciones, tus respuestas y tus resultados, y saber quién eres. El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones. Tus respuestas a la encuesta solo las lee el equipo; tu docente recibe totales del grupo.",
+      "Otros alumnos no ven tus datos. Tu docente puede ver tus resultados, qué opciones marcaste y de qué temas preguntas, y saber quién eres. No ve tus conversaciones ni lo que escribes. El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones. Tus respuestas a la encuesta solo las lee el equipo; tu docente recibe totales del grupo.",
   },
   {
     titulo: "Cuánto tiempo los guardamos y tus derechos",
