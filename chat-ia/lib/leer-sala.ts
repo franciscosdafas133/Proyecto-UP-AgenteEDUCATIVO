@@ -61,7 +61,7 @@ export async function paginar<T>(pedirRango: (desde: number, hasta: number) => P
   return { error: false, filas, completo: false, falloParcial: false };
 }
 
-const docenteActual = cache(async () => {
+export const docenteActual = cache(async () => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return user?.id ?? null;

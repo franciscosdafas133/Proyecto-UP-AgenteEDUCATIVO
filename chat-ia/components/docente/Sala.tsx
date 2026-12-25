@@ -9,7 +9,7 @@ import { Identidad } from "@/components/docente/Identidad";
 import { Resumen } from "@/components/docente/Resumen";
 import { SelectorSeccion } from "@/components/docente/SelectorSeccion";
 import FormSalir from "@/components/FormSalir";
-import { cargarAlias, correoDeCodigo, directorioDe, esCodigoAlumno, mostrar } from "@/lib/alias";
+import { cargarAlias, directorioDe, esIdAlumno, presentar } from "@/lib/alias";
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
 import {
@@ -45,8 +45,8 @@ function enlace(ruta: string, base: Parametros, cambios: Parametros) {
   return texto ? `${ruta}?${texto}` : ruta;
 }
 
-function vistaDe(parametros: Parametros, codigoAlumno: string | undefined): Vista {
-  if (codigoAlumno) return "alumno";
+function vistaDe(parametros: Parametros, idAlumno: string | undefined): Vista {
+  if (idAlumno) return "alumno";
   if (parametros.vista === "temas" || parametros.vista === "alumnos" || parametros.vista === "actividad") return parametros.vista;
   return "resumen";
 }
@@ -63,8 +63,8 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
   busqueda: Omit<Parametros, "seccion">;
 }) {
   const parametros: Parametros = { ...busqueda, seccion: seccion ?? undefined };
-  const codigoAlumno = esCodigoAlumno(parametros.alumno) ? parametros.alumno : undefined;
-  const vista = vistaDe(parametros, codigoAlumno);
+  const idAlumno = esIdAlumno(parametros.alumno) ? parametros.alumno : undefined;
+  const vista = vistaDe(parametros, idAlumno);
   const periodo = periodoDe(parametros.periodo);
   // El periodo por omisión (7 días) no va en la dirección.
   const persistentes: Parametros = { seccion: parametros.seccion, periodo: periodo.id === PERIODOS[0].id ? undefined : periodo.id };
@@ -74,19 +74,23 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
     periodo: persistentes.periodo,
   };
   const pestana = vista === "alumno" ? "alumnos" : vista;
+  // Al equipo la cabecera y el título se los pone el marco de /desarrollador.
+  const Barra = usuario ? "header" : "div";
 
   return (
-    <div className={`flex ${usuario ? "h-dvh" : "min-h-dvh"} flex-col bg-[#f5f8ff] text-[#00286b]`} style={{ fontFamily: "var(--font-body)" }}>
-      <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white ${usuario ? "px-6" : "px-4 sm:px-6"} py-3`}>
-        <div className="flex items-center gap-3">
-          {usuario && <AvatarEduka className="h-12 w-12" />}
-          <div>
-            {usuario && <NombreEduka tono="navy" className="h-4" />}
-            <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
-              Sala del docente
-            </h1>
+    <div className={`flex ${usuario ? "h-dvh " : ""}flex-col bg-[#f5f8ff] text-[#00286b]`} style={{ fontFamily: "var(--font-body)" }}>
+      <Barra className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#d4e1f7] bg-white ${usuario ? "px-6" : "px-4 sm:px-6"} py-3`}>
+        {usuario && (
+          <div className="flex items-center gap-3">
+            <AvatarEduka className="h-12 w-12" />
+            <div>
+              <NombreEduka tono="navy" className="h-4" />
+              <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
+                Sala del docente
+              </h1>
+            </div>
           </div>
-        </div>
+        )}
         <nav className={`flex flex-wrap ${usuario ? "rounded-full" : "rounded-3xl"} bg-[#eef3fc] p-1 text-sm font-semibold`} aria-label="Vistas">
           {PESTANAS.map(([clave, nombre]) => (
             <Link
@@ -113,7 +117,7 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
             </FormSalir>
           )}
         </div>
-      </header>
+      </Barra>
 
       {docente && (
         <p role="note" className="bg-[#0e1f45] px-4 py-2.5 text-sm leading-5 text-white sm:px-6">
@@ -129,8 +133,8 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
         <main className="p-8 text-sm text-[#44608f]">
           {secciones.length > 0 ? "Elige una sección para ver lo que ve su docente." : "Todavía no hay secciones creadas."}
         </main>
-      ) : vista === "alumno" && codigoAlumno ? (
-        <VistaAlumno codigo={codigoAlumno} contexto={contexto} />
+      ) : vista === "alumno" && idAlumno ? (
+        <VistaAlumno id={idAlumno} contexto={contexto} />
       ) : (
         <main className="scroll-thin flex-1 overflow-y-auto">
           <div className={`mx-auto max-w-6xl space-y-5 ${usuario ? "px-8" : "px-4 sm:px-8"} py-6`}>
@@ -179,7 +183,7 @@ function TarjetaError({ titulo, nombre }: { titulo: string; nombre: string }) {
 }
 
 function enlaceFicha({ ruta, persistentes }: Contexto) {
-  return (codigo: string) => enlace(ruta, persistentes, { alumno: codigo });
+  return (id: string) => enlace(ruta, persistentes, { alumno: id });
 }
 
 // Lo que comparten Resumen, Temas y errores, Alumnos y Actividad. Una sola lectura por petición.
@@ -372,8 +376,8 @@ function porcentaje(tasa: number | null) {
   return tasa === null ? "—" : `${Math.round(tasa * 100)} %`;
 }
 
-// Ficha de un alumno. Se llega por su código; el correo solo sirve para cruzar los datos y no se muestra.
-async function VistaAlumno({ codigo, contexto }: { codigo: string; contexto: Contexto }) {
+// Ficha de un alumno. Se llega por el id de su cuenta; el correo sirve para cruzar los datos.
+async function VistaAlumno({ id, contexto }: { id: string; contexto: Contexto }) {
   const { ruta, docente, persistentes } = contexto;
   const seccion = persistentes.seccion;
   const conDemo = INCLUIR_DEMO;
@@ -386,7 +390,7 @@ async function VistaAlumno({ codigo, contexto }: { codigo: string; contexto: Con
     ...practicas.filas.map((fila) => fila.alumno),
   ];
   const alias = await cargarAlias(correos, seccion, docente);
-  const correo = correoDeCodigo(alias, codigo);
+  const correo = alias.find((fila) => fila.alumno === id)?.correo;
   const volver = (
     <Link href={enlace(ruta, persistentes, { vista: "alumnos" })} className="text-sm font-semibold text-[#0061ff] hover:underline">← Volver a Alumnos</Link>
   );
@@ -395,12 +399,12 @@ async function VistaAlumno({ codigo, contexto }: { codigo: string; contexto: Con
       <main className="mx-auto w-full max-w-6xl space-y-4 px-8 py-8">
         {volver}
         <p className="rounded-3xl border border-[#d4e1f7] bg-white px-6 py-8 text-sm text-[#44608f]">
-          No hay ningún alumno con el código {codigo} en esta sección.
+          No encontramos a ese alumno en esta sección.
         </p>
       </main>
     );
   }
-  const identidad = mostrar(directorioDe(alias), correo);
+  const identidad = presentar(directorioDe(alias), correo);
   const ficha = fichaSinTexto(armarFicha(turnos.filas, pruebas.filas, correo, { incluirDemo: conDemo, ventanaDias: DIAS_PANEL }));
   const paso = practicas.error ? null : pasoDeAlumno(practicas.filas, correo, conDemo);
   const tiles: [string, string][] = [
@@ -416,7 +420,7 @@ async function VistaAlumno({ codigo, contexto }: { codigo: string; contexto: Con
         {volver}
         <section className="rounded-3xl border border-[#d4e1f7] bg-white p-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>Ficha del alumno</p>
-          <div className="mt-2 text-xl"><Identidad nombre={identidad.nombre} codigo={identidad.codigo} /></div>
+          <div className="mt-2 text-xl"><Identidad {...identidad} /></div>
           <p className="mt-2 text-sm text-[#44608f]">
             Últimos {DIAS_PANEL} días.{ficha.ultimo ? ` Última actividad: ${fechaFicha.format(new Date(ficha.ultimo))}` : " Sin actividad en este periodo."}
           </p>
