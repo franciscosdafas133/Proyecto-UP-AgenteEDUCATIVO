@@ -24,7 +24,34 @@ as $$
   from privado.equipo_cuentas c join auth.users u on u.id = c.user_id;
 $$;
 
+-- La única regla de «sin respaldo»: con política «explicar», el tutor también puede contestar que no está en el material.
+-- Sin «set»: así Postgres la incluye en la consulta. Quien la llama ya fija su search_path.
+create function privado.centro_sin_respaldo(politica text, texto text)
+returns boolean
+language sql immutable
+as $$
+  select coalesce(politica = 'no_tengo_soporte'
+    or texto ~* 'no\s+tengo\s+soporte|ese\s+tema\s+no\s+est[aáÁ]\s+en\s+el\s+material\s+del\s+curso', false);
+$$;
+
+-- equipo_turnos() con esa regla ya aplicada a cada respuesta.
+create function public.centro_turnos(p_ensayos boolean default false, p_sesion uuid default null, p_desde integer default 0)
+returns table (
+  turno_id uuid, sesion_id uuid, alumno integer, ensayo boolean, rol text, texto text, paginas jsonb, creado timestamptz,
+  politica text, valoracion smallint, tipo_error text, detalle text, validado boolean, version text,
+  causa text, nota text, resuelta boolean, sin_respaldo boolean
+)
+language plpgsql security definer set search_path to ''
+as $$
+begin
+  return query
+  select e.*, e.rol = 'assistant' and privado.centro_sin_respaldo(e.politica, e.texto)
+  from public.equipo_turnos(p_ensayos, p_sesion, p_desde) e order by e.creado desc, e.turno_id desc;
+end;
+$$;
+
 -- Todas las cuentas, con o sin actividad, y quien está en la lista de una sección y todavía no entra (sin número).
+-- Los ensayos de una cuenta real no se suman a lo suyo.
 create function public.centro_alumnos()
 returns table (
   alumno integer, ensayo boolean, nombre text, correo text, escribio timestamptz, ultima timestamptz,
@@ -35,21 +62,23 @@ as $$
 begin
   perform privado.equipo_entrar();
   return query
-  with m as (
+  with c as materialized (select * from privado.centro_personas()), m as (
     select s.user_id, max(t.creado) as ultimo, count(distinct s.id) as conversaciones, count(*) as mensajes,
       count(*) filter (where e.tipo_error is not null and e.validado is distinct from false) as errores
-    from public.turnos t join public.sesiones s on s.id = t.sesion_id left join public.etiquetas e on e.turno_id = t.id
-    where t.rol = 'user' group by 1
+    from public.turnos t join public.sesiones s on s.id = t.sesion_id join c using (user_id) left join public.etiquetas e on e.turno_id = t.id
+    where t.rol = 'user' and (c.ensayo or not (s.de_demo or s.de_docente)) group by 1
   ), p as (
-    select x.user_id, max(x.actualizado) as ultimo, count(*) as total from public.practicas x group by 1
+    select x.user_id, max(x.actualizado) as ultimo, count(*) as total from public.practicas x join c using (user_id)
+    where c.ensayo or not (x.de_demo or x.de_docente) group by 1
   ), q as (
-    select x.user_id, max(x.actualizado) as ultimo, count(*) as total from public.quiz_intentos x group by 1
+    select x.user_id, max(x.actualizado) as ultimo, count(*) as total from public.quiz_intentos x join c using (user_id)
+    where c.ensayo or not x.de_prueba group by 1
   ), i as (
-    select x.user_id, max(x.actualizado) as ultimo from public.prueba_intentos x group by 1
+    select x.user_id, max(x.actualizado) as ultimo from public.prueba_intentos x join c using (user_id) where c.ensayo or not x.de_prueba group by 1
   )
   select c.alumno, c.ensayo, c.nombre, c.correo, m.ultimo, greatest(m.ultimo, p.ultimo, q.ultimo, i.ultimo),
     coalesce(m.conversaciones, 0), coalesce(m.mensajes, 0), coalesce(p.total, 0), coalesce(q.total, 0), coalesce(m.errores, 0)
-  from privado.centro_personas() c
+  from c
   left join m using (user_id) left join p using (user_id) left join q using (user_id) left join i using (user_id)
   union all
   select null, exists (select 1 from privado.equipo_correo e where e.correo = l.correo), null, l.correo, null, null, 0, 0, 0, 0, 0
@@ -61,7 +90,7 @@ begin
 end;
 $$;
 
--- Lo pendiente se cuenta en conversaciones, como lo muestra su lista. «Sin respaldo»: la misma regla que sinRespaldo() en la página.
+-- Lo pendiente se cuenta en conversaciones, como lo muestra su lista.
 create function public.centro_inicio(p_ensayos boolean default false)
 returns jsonb
 language plpgsql security definer set search_path to ''
@@ -79,8 +108,7 @@ begin
     select jsonb_build_object(
       'pulgar', count(distinct t.sesion_id) filter (where t.rol = 'user' and t.valoracion = -1),
       'revisar', count(distinct t.sesion_id) filter (where t.rol = 'user' and e.tipo_error is not null and e.validado is null),
-      'respaldo', count(distinct t.sesion_id) filter (where t.rol = 'assistant' and (t.politica = 'no_tengo_soporte'
-        or t.texto ~* 'no\s+tengo\s+soporte|ese\s+tema\s+no\s+est[aáÁ]\s+en\s+el\s+material\s+del\s+curso')),
+      'respaldo', count(distinct t.sesion_id) filter (where t.rol = 'assistant' and privado.centro_sin_respaldo(t.politica, t.texto)),
       'marcas', count(*) filter (where not m.resuelta),
       'ultimos', (
         select coalesce(jsonb_agg(to_jsonb(u) order by u.creado desc, u.turno_id), '[]') from (
@@ -100,17 +128,20 @@ language plpgsql security definer set search_path to ''
 as $$
 declare
   quien uuid;
+  de_ensayo boolean; -- En una cuenta real, sus ensayos no salen: igual que en centro_alumnos().
 begin
   perform privado.equipo_entrar();
-  select a.user_id into quien from privado.equipo_alumnos a where a.numero = p_alumno;
+  select a.user_id, a.ensayo into quien, de_ensayo from privado.equipo_cuentas a where a.numero = p_alumno;
   return (
     select jsonb_build_object(
       'alumno', c.alumno, 'ensayo', c.ensayo, 'nombre', c.nombre, 'correo', c.correo,
       'conversaciones', (
         select coalesce(jsonb_agg(to_jsonb(x) order by x.ultimo desc, x.sesion_id), '[]') from (
           select s.id as sesion_id, max(t.creado) as ultimo, count(*) filter (where t.rol = 'user') as mensajes,
-            left((array_agg(t.texto_anonimizado order by t.creado) filter (where t.rol = 'user'))[1], 300) as primera
-          from public.sesiones s join public.turnos t on t.sesion_id = s.id where s.user_id = quien group by s.id
+            left((array_agg(t.texto_anonimizado order by t.creado) filter (where t.rol = 'user'))[1], 300) as primera,
+            coalesce((array_agg(t.id order by t.creado desc) filter (where t.rol = 'user'))[1], (array_agg(t.id order by t.creado desc))[1]) as ultimo_turno
+          from public.sesiones s join public.turnos t on t.sesion_id = s.id
+          where s.user_id = quien and (de_ensayo or not (s.de_demo or s.de_docente)) group by s.id
         ) x
       ),
       'practicas', (
@@ -120,7 +151,7 @@ begin
               'resultado', v.resultado, 'texto', v.texto_anonimizado) order by v.creado, v.id), '[]')
             from public.practica_eventos v where v.practica_id = p.id
           )) order by p.actualizado desc, p.id), '[]')
-        from public.practicas p where p.user_id = quien
+        from public.practicas p where p.user_id = quien and (de_ensayo or not (p.de_demo or p.de_docente))
       ),
       'quizzes', (
         select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'titulo', q.titulo, 'terminado', q.terminado, 'actualizado', q.actualizado,
@@ -135,28 +166,30 @@ begin
               where d ->> 'id' = v.vista ->> 'id' limit 1
             ) r on true
           )) order by q.actualizado desc, q.id), '[]')
-        from public.quiz_intentos q where q.user_id = quien
+        from public.quiz_intentos q where q.user_id = quien and (de_ensayo or not q.de_prueba)
       ),
       'errores', (
         select coalesce(jsonb_agg(jsonb_build_object('turno_id', t.id, 'sesion_id', t.sesion_id, 'creado', t.creado, 'tipo_error', e.tipo_error,
           'detalle', e.detalle, 'validado', e.validado, 'texto', left(t.texto_anonimizado, 300)) order by t.creado desc, t.id), '[]')
         from public.etiquetas e join public.turnos t on t.id = e.turno_id join public.sesiones s on s.id = t.sesion_id
-        where s.user_id = quien and e.tipo_error is not null
+        where s.user_id = quien and e.tipo_error is not null and (de_ensayo or not (s.de_demo or s.de_docente))
       ),
       'pruebas', (
         select coalesce(jsonb_agg(jsonb_build_object('momento', i.momento, 'empezado', i.empezado, 'entregado', i.entregado,
           'encuesta_entregada', i.encuesta_entregada, 'preguntas', f.encuesta -> 'preguntas',
           'encuesta', case when i.encuesta_entregada is not null then i.encuesta end) order by i.momento), '[]')
-        from public.prueba_intentos i join public.prueba_config f using (momento) where i.user_id = quien
+        from public.prueba_intentos i join public.prueba_config f using (momento)
+        where i.user_id = quien and (de_ensayo or not i.de_prueba)
       ),
       'uso', (
         select coalesce(jsonb_agg(to_jsonb(u) order by u.dia), '[]') from (
           select (x.creado at time zone 'America/Lima')::date as dia, count(*) filter (where x.que = 'm') as mensajes,
             count(*) filter (where x.que = 'p') as practicas, count(*) filter (where x.que = 'q') as quizzes
           from (
-            select 'm' as que, t.creado from public.turnos t join public.sesiones s on s.id = t.sesion_id where s.user_id = quien and t.rol = 'user'
-            union all select 'p', p.creado from public.practicas p where p.user_id = quien
-            union all select 'q', q.creado from public.quiz_intentos q where q.user_id = quien
+            select 'm' as que, t.creado from public.turnos t join public.sesiones s on s.id = t.sesion_id
+              where s.user_id = quien and t.rol = 'user' and (de_ensayo or not (s.de_demo or s.de_docente))
+            union all select 'p', p.creado from public.practicas p where p.user_id = quien and (de_ensayo or not (p.de_demo or p.de_docente))
+            union all select 'q', q.creado from public.quiz_intentos q where q.user_id = quien and (de_ensayo or not q.de_prueba)
           ) x group by 1
         ) u
       ))
@@ -241,6 +274,7 @@ $$;
 
 -- Una huella que cambia cuando hay algo nuevo; no dice qué. La piden cuatro personas cada 15 s durante la clase: de las tablas
 -- que crecen mira solo lo de hoy, por índice. Suma las horas en vez de tomar la última: así cuenta también lo que se confirma tarde.
+-- Son dos, separadas por un espacio: la de los mensajes, que la lista de conversaciones compara sola, y la de lo demás.
 create function public.centro_pulso()
 returns text
 language plpgsql stable security definer set search_path to ''
@@ -251,8 +285,7 @@ begin
   if not privado.es_equipo() then
     raise exception 'no equipo' using errcode = '42501';
   end if;
-  return md5(concat_ws('|', hoy,
-    (select concat(count(*), '/', sum(extract(epoch from t.creado))) from public.turnos t where t.creado >= hoy),
+  return (select md5(concat(count(*), '/', sum(extract(epoch from t.creado)))) from public.turnos t where t.creado >= hoy) || ' ' || md5(concat_ws('|', hoy,
     -- Quien dejó de escribir hace 10 minutos sale de la cuenta de Inicio aunque no llegue nada nuevo.
     (select count(distinct s.user_id) from public.turnos t join public.sesiones s on s.id = t.sesion_id
       where t.creado > now() - interval '10 minutes' and t.rol = 'user'),
@@ -267,11 +300,11 @@ begin
 end;
 $$;
 
-revoke all on function privado.centro_personas() from public, anon, authenticated, service_role;
-revoke all on function public.centro_alumnos(), public.centro_inicio(boolean), public.centro_alumno(integer), public.centro_encuesta(boolean),
+revoke all on function privado.centro_personas(), privado.centro_sin_respaldo(text, text) from public, anon, authenticated, service_role;
+revoke all on function public.centro_turnos(boolean, uuid, integer), public.centro_alumnos(), public.centro_inicio(boolean), public.centro_alumno(integer), public.centro_encuesta(boolean),
   public.centro_marcadas(boolean, boolean, integer, integer), public.centro_marcar(uuid, jsonb, text, text, boolean), public.centro_pulso()
   from public, anon, authenticated, service_role;
-grant execute on function public.centro_alumnos(), public.centro_inicio(boolean), public.centro_alumno(integer), public.centro_encuesta(boolean),
+grant execute on function public.centro_turnos(boolean, uuid, integer), public.centro_alumnos(), public.centro_inicio(boolean), public.centro_alumno(integer), public.centro_encuesta(boolean),
   public.centro_marcadas(boolean, boolean, integer, integer), public.centro_marcar(uuid, jsonb, text, text, boolean), public.centro_pulso()
   to authenticated;
 

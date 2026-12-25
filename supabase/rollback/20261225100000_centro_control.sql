@@ -9,7 +9,8 @@ drop function public.centro_encuesta(boolean);
 drop function public.centro_alumno(integer);
 drop function public.centro_inicio(boolean);
 drop function public.centro_alumnos();
-drop function privado.centro_personas();
+drop function public.centro_turnos(boolean, uuid, integer);
+drop function privado.centro_personas(), privado.centro_sin_respaldo(text, text);
 drop index public.turnos_creado, public.turnos_valorados, public.etiquetas_creado, public.etiquetas_validadas,
   public.practicas_actualizado, public.quiz_intentos_actualizado;
 
