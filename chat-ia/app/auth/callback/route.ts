@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { GALLETA_DESTINO } from "@/lib/ingreso";
 import { redirigir } from "@/lib/redirigir";
+import { lugarDe } from "@/lib/probador";
+import { accesoPruebas, borrarPropia, conLimite, marcarBoton } from "@/lib/probador-servidor";
 import { siguienteSeguro } from "@/lib/siguiente";
 import { correoUp } from "@/lib/correo";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +29,8 @@ export async function GET(request: Request) {
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return redirigir("/login?error=acceso");
+  // Entró otra vez con Google: la sesión que quedó guardada al probar ya no hace falta.
+  await borrarPropia();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return redirigir("/login?error=acceso");
   if (!correoUp(user.email ?? "")) {
@@ -34,14 +38,14 @@ export async function GET(request: Request) {
     if (cierre) console.warn("auth callback: no se pudo cerrar la sesión ajena");
     return redirigir("/login?error=dominio");
   }
-  const { data: perfil } = await supabase
-    .from("perfiles")
-    .select("rol")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  // Sin respuesta sobre el permiso de pruebas, la persona entra igual, sin el botón.
+  const [{ data: perfil }, acceso] = await Promise.all([
+    supabase.from("perfiles").select("rol").eq("user_id", user.id).maybeSingle(),
+    conLimite(accesoPruebas()),
+  ]);
   const pedido = parametros.get("next") ?? (await cookies()).get(GALLETA_DESTINO)?.value ?? null;
   const siguiente = siguienteSeguro(pedido);
-  // Una docente puede ser también del equipo: esa página comprueba el permiso y devuelve al inicio a quien no lo tiene.
-  const destino = perfil?.rol === "docente" && !/^\/desarrollador(?=[?]|$)/.test(siguiente) ? "/docente" : siguiente;
-  return redirigir(destino);
+  await marcarBoton(Boolean(acceso));
+  // Cada página comprueba el permiso y devuelve al inicio a quien no lo tiene.
+  return redirigir(siguiente !== "/" ? siguiente : lugarDe(acceso, perfil?.rol));
 }
