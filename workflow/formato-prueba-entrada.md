@@ -283,7 +283,7 @@ En `/desarrollador/diagnostico`, con una cuenta del equipo.
 
 - **Las 6 de marcar** se corrigen solas.
 - **Las 6 de escribir** son correctas si coinciden con una de las claves. No cuentan los espacios de más, la mayúscula con que empieza la respuesta ni el punto final. Las tildes, las comas y las demás mayúsculas sí. Si no coincide, dice «Por revisar»: decide si está bien. El programa nunca la da por mala.
-- **El párrafo.** Lo claro cuenta solo: «Lo corrigió» si quedó como dice la clave, y «No lo corrigió» si quedó igual y no hay otro cambio en su oración. Si no es claro, dice «Por revisar» y decides tú. Lo demás también se puede cambiar a mano. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
+- **El párrafo.** Lo claro cuenta solo: «Lo corrigió» si quedó como dice la clave y las palabras de al lado siguen bien; «No lo corrigió» si quedó igual y no hay otro cambio en su oración ni en la anterior, o si borró esa parte o escribió otra cosa. Si no es claro, dice «Por revisar» y decides tú. Lo demás también se puede cambiar a mano. En naranja salen los cambios que no eran uno de los errores: puede haber dañado algo que estaba bien. No restan puntos.
 - **Provisional** quiere decir que falta algo por revisar. Mientras tanto, eso no suma ni cuenta como error.
 - Cada decisión guarda quién la tomó y cuándo, y se puede deshacer. Lo que escribió el alumno no cambia nunca.
 
@@ -332,7 +332,7 @@ Son tres archivos JSON en UTF-8: la forma A, la forma B y la encuesta. Todos los
 - `preguntas`: 12 por forma. `tipo` es `opcion` (se marca una) o `texto` (se escribe); en `texto`, `opciones` va en `null`.
 - `texto`: la oración o el fragmento que se lee antes de responder, o `null`.
 - `clave`: en `opcion`, los ids correctos; en `texto`, las respuestas aceptadas. Pon todas las que se te ocurran: lo que no esté aquí lo revisa una persona.
-- `fragmento`: tal como aparece en el párrafo, que llega hasta 4500 caracteres. Lleva palabras enteras, y las suficientes para que no se repita en otra parte: si se repite, el programa puede no saber cuál corrigió. `correccion` es ese mismo pedazo ya corregido.
+- `fragmento`: tal como aparece en el párrafo, que llega hasta 4500 caracteres. Lleva palabras enteras, y las suficientes para que no se repita en otra parte: si se repite, el programa puede no saber cuál corrigió. `correccion` es ese mismo pedazo ya corregido. Si tiene varias, pon primero la más común: con cualquiera de ellas, los errores que el alumno dejó en su oración o en la siguiente quedan por revisar.
 - `id`: empieza con minúscula y lleva minúsculas, números, `-` o `_`. No se repite dentro de la forma. **No pongas la letra de la forma**: el id sí llega al navegador.
 - La forma A y la B deberían tener la misma cantidad de preguntas por contenido y unidad. Si no, la carga avisa.
 

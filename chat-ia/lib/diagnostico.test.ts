@@ -101,6 +101,9 @@ function intento(n: number, letra: string, marcadas: string, escritas: string, s
   };
 }
 
+// Lo que queda por revisar en el párrafo: x8 tiene dos correcciones, y con cualquiera de ellas no se sabe de los que dejó en su oración.
+const DUDOSOS: Record<number, number> = { 11: 2, 29: 1 };
+
 // Treinta entregas. Los dos últimos números se sumaron a mano: los puntos de ahora y a cuánto llega si lo escrito de otra forma está bien.
 const ENTREGAS: [string, string, string, number[], number, number][] = [
   ["A", "bbbbbb", "======", [], 20, 20], ["B", "bbbbbb", "~~~~~~", [], 20, 20],
@@ -108,7 +111,7 @@ const ENTREGAS: [string, string, string, number[], number, number][] = [
   ["A", "aabbbb", "====??", [1, 2], 14, 16], ["B", "aabbbb", "~~~~??", [8], 15, 17],
   ["A", "aaabbb", "===???", [1, 2, 3], 11, 14], ["B", "aaabbb", "======", [1, 2, 3, 4], 13, 13],
   ["A", "aaaabb", "??????", [5], 9, 15], ["B", "aaaabb", "??????", [1, 2, 3, 4, 5, 6, 7], 3, 9],
-  ["A", "aaaaab", "=?=?=?", [6, 7], 10, 13], ["B", "aaaaab", "?=?=?=", [6, 7, 8], 9, 12],
+  ["A", "aaaaab", "=?=?=?", [6, 7], 10, 15], ["B", "aaaaab", "?=?=?=", [6, 7, 8], 9, 12],
   ["A", "aaaaaa", "======", [4], 13, 13], ["B", "aaaaaa", "??????", [1, 2, 3, 4, 5, 6, 8], 1, 7],
   ["A", "bababa", "~=~=~=", [2, 4, 6, 8], 13, 13], ["B", "bababa", "~=~=~?", [1, 3, 5, 7], 12, 13],
   ["A", "bbbaaa", "==????", [3], 12, 16], ["B", "bbbaaa", "==~???", [5], 13, 16],
@@ -117,7 +120,7 @@ const ENTREGAS: [string, string, string, number[], number, number][] = [
   ["A", "bbaabb", "~~~???", [1, 5], 13, 16], ["B", "bbaabb", "~~~~~?", [], 17, 18],
   ["A", "ababab", "?????=", [], 12, 17], ["B", "ababab", "?????~", [1], 11, 16],
   ["A", "baaaaa", "=?????", [1, 2, 3, 4], 6, 11], ["B", "baaaaa", "==????", [5, 6, 7, 8], 7, 11],
-  ["A", "bbbbbb", "?=====", [5, 6], 17, 18], ["B", "bbbbbb", "=====~", [7], 19, 19],
+  ["A", "bbbbbb", "?=====", [5, 6], 17, 19], ["B", "bbbbbb", "=====~", [7], 19, 19],
 ];
 const entregas = ENTREGAS.map(([letra, marcadas, escritas, sinCorregir], i) => intento(i + 1, letra, marcadas, escritas, sinCorregir));
 const corregidas = entregas.map((x) => ({ forma: x.forma, correccion: corregir(x, FORMAS)! }));
@@ -126,8 +129,7 @@ describe("treinta entregas de las dos formas", () => {
   it.each(ENTREGAS.map((fila, i) => [i + 1, fila] as const))("la %i da los puntos sumados a mano", (n, [, , escritas, , puntos, hasta]) => {
     const { correccion } = corregidas[n - 1];
     expect([correccion.puntos, correccion.hasta, correccion.maximo]).toEqual([puntos, hasta, 20]);
-    // Solo lo escrito de otra forma: en estos párrafos todo está claro.
-    expect(correccion.porRevisar).toBe([...escritas].filter((x) => x === "?").length);
+    expect(correccion.porRevisar).toBe([...escritas].filter((x) => x === "?").length + (DUDOSOS[n] ?? 0));
     expect(correccion.otros).toEqual([]);
     expect(correccion.items.filter(({ item, acierto }) => !item.startsWith("parrafo:") && item > "e06" && acierto === false)).toEqual([]);
   });
@@ -166,6 +168,8 @@ describe("el resumen con otros puntos", () => {
     const pruebas = de(intento(1, "A", "aaaaaa", "======", [1, 2, 3, 4]), intento(2, "B", "bbbbbb", "======", []));
     expect(resumir(pruebas)).toMatchObject({ maximo: 20, promedio: 14.44, barras: [0, 0, 1, 0, 1] });
     expect(resumir(pruebas.slice(1))).toMatchObject({ maximo: 16, promedio: 16 });
+    // 13 de 16 es más de cuatro quintos; sobre 20 no llegaría.
+    expect(resumir(de(intento(1, "B", "aaabbb", "======", []))).barras).toEqual([0, 0, 0, 0, 1]);
   });
 
   it("primero lo que más falla, y al final el tema sin nada corregido", () => {
@@ -259,7 +263,7 @@ describe("párrafo", () => {
     ["la segunda corrección aceptada", "La casa que vivo.", "La casa donde vivo.", "casa que vivo", ["casa en la que vivo", "casa donde vivo"], [true, 0]],
     ["otra corrección, que decide una persona", "La casa que vivo.", "La casa cual vivo.", "casa que vivo", ["casa en la que vivo"], [null, 0]],
     ["la coma en otro sitio", "Ayer vino pero no comió.", "Ayer, vino pero no comió.", "vino pero", ["vino, pero"], [null, 1]],
-    ["la coma y además una palabra dañada", "Ayer vino pero no comió.", "Ayer bino, pero no comió.", "vino pero", ["vino, pero"], [true, 1]],
+    ["la coma y además una palabra dañada", "Ayer vino pero no comió.", "Ayer bino, pero no comió.", "vino pero", ["vino, pero"], [null, 1]],
     ["una palabra que se separa", "Hablo sobretodo de ti.", "Hablo sobre todo de ti.", "sobretodo", ["sobre todo"], [true, 0]],
     ["dos palabras que se juntan", "Debe a ver pan.", "Debe haber pan.", "a ver", ["haber"], [true, 0]],
     ["la corrección empieza con el signo", "Vino pero no comió.", "Vino, pero no comió.", "pero", [", pero"], [true, 0]],
@@ -277,7 +281,19 @@ describe("párrafo", () => {
     ["algo que falta al empezar", "Vino Ana.", "Ayer Vino Ana.", "Vino", ["Ayer Vino"], [true, 0]],
     ["el punto que falta al final", "Vino Ana", "Vino Ana.", "Ana", ["Ana."], [true, 0]],
     ["otro signo al final", "Vino Ana", "Vino Ana!", "Ana", ["Ana."], [null, 0]],
-    ["borró todo", "El arbol.", "", "arbol", ["árbol"], [null, 2]],
+    ["borró todo", "El arbol.", "", "arbol", ["árbol"], [false, 2]],
+    ["quitó la coma que sobraba", "Mi hermano mayor, compró pan.", "Mi hermano mayor compró pan.", "mayor, compró", ["mayor compró"], [true, 0]],
+    ["puso otra palabra en lugar de esa coma", "Mi hermano mayor, compró pan.", "Mi hermano mayor y compró pan.", "mayor, compró", ["mayor compró"], [null, 1]],
+    ["quitó lo que sobraba y puso una coma", "Pienso de que vino.", "Pienso, que vino.", "Pienso de que", ["Pienso que"], [null, 1]],
+    ["cambió la palabra de al lado", "Los niños juega.", "El niño juegan.", "juega", ["juegan"], [null, 2]],
+    ["cambió la que sigue a la coma", "Hay flores pero nadie vino.", "Hay flores, porque nadie vino.", "flores pero", ["flores, pero"], [null, 1]],
+    ["agregó una palabra al lado", "Los niños juega.", "Los niños y yo juegan.", "juega", ["juegan"], [null, 1]],
+    ["puso un signo junto a la palabra corregida", "Los niños juega hoy.", "Los niños juegan, hoy.", "juega", ["juegan"], [true, 1]],
+    ["cambió el sujeto en la oración anterior", "Vino mi primo. Trajeron pan.", "Vinieron mis primos. Trajeron pan.", "Trajeron", ["Trajo"], [null, 3]],
+    ["una abreviatura no termina la oración", "Los hijo de la Sra. Díaz juega.", "Los hijo de la Sra. Díaz jugaban.", "Los hijo", ["Los hijos"], [null, 1]],
+    ["unos puntos suspensivos tampoco", "Los hijo... Bueno, juega.", "Los hijo... Bueno, juegan.", "Los hijo", ["Los hijos"], [null, 1]],
+    ["cambió solo el signo que separa las oraciones", "Vino Luis. Ana llegaron.", "Vino Luis, Ana llegaron.", "llegaron", ["llegó"], [null, 1]],
+    ["dejó solo la palabra corregida de su oración", "Todo iba bien. Hubieron flores.", "Todo iba bien. Hubo.", "Hubieron", ["Hubo"], [null, 1]],
   ] as const)("%s", (_, original, escrito, fragmento, correccion, esperado) => {
     expect(uno(original, escrito, fragmento, ...correccion)).toEqual(esperado);
   });
@@ -287,6 +303,27 @@ describe("párrafo", () => {
       ({ id: `x${i}`, contenido: "c", fragmento, correccion }) as ErrorParrafo);
     expect(revisar("El niño juega.", "Los niño juega.", lista).propuestas).toEqual({ x0: null, x1: null });
     expect(revisar("Los niños juega.", "Los niño juega.", lista).propuestas).toEqual({ x0: true, x1: false });
+    // Con varias correcciones, «El niño» también está en la clave, pero entonces «juega» ya estaba bien.
+    const varias = [{ ...lista[0], correccion: ["Los niños", "El niño"] }, lista[1]];
+    expect(revisar("El niño juega.", "Los niño juega.", varias).propuestas).toEqual({ x0: true, x1: null });
+    expect(revisar("El niño juegan.", "Los niño juega.", varias).propuestas).toEqual({ x0: true, x1: null });
+    expect(revisar("Los niños juegan.", "Los niño juega.", varias).propuestas).toEqual({ x0: true, x1: true });
+  });
+
+  describe("claves que quitan algo", () => {
+    const original = "Pienso de que vendra. Mi hermano mayor, compró pan. Los niños juega.";
+    const lista = [["Pienso de que", "Pienso que"], ["vendra", "vendrá"], ["mayor, compró", "mayor compró"], ["juega", "juegan"]].map(([fragmento, correccion], i) =>
+      ({ id: `x${i}`, contenido: "c", fragmento, correccion: [correccion] }));
+
+    it.each([
+      ["x", [false, false, false, false]], ["No sé hacer esto", [false, false, false, false]], ["", [false, false, false, false]],
+      ["Pienso que vendrá.", [true, true, false, false]], ["Mi hermano mayor compró pan.", [false, false, true, false]],
+      // Lo que borró pudo pasar a otra oración.
+      ["Pienso que vendrá con pan mi hermano mayor.", [true, true, null, null]],
+      ["Pienso que vendrá. Mi hermano mayor compró pan. Los niños juegan.", [true, true, true, true]],
+    ])("«%s»", (escrito, esperado) => {
+      expect(Object.values(revisar(escrito, original, lista).propuestas)).toEqual(esperado);
+    });
   });
 
   it("compara un párrafo del tamaño máximo en poco tiempo", () => {

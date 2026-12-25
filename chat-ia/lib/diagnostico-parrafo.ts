@@ -8,10 +8,12 @@ export type Tramo = { tipo: "igual" | "quitado" | "puesto"; texto: string; otro?
 /** `base`: sin tildes ni mayúsculas. Se guarda aquí porque comparar la usa miles de veces por palabra. */
 type Pieza = { texto: string; espacio: string; base: string; palabra: boolean };
 
+const PALABRA = /[\p{L}\p{N}]/u;
+
 /** Palabras y signos sueltos. Los espacios y saltos no cuentan: ninguna corrección del párrafo es solo de espacios. */
 function piezas(texto: string): Pieza[] {
   return [...texto.normalize("NFC").matchAll(/(\s*)([\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}])/gu)]
-    .map(([, espacio, texto]) => ({ texto, espacio, base: sinTildes(texto), palabra: /[\p{L}\p{N}]/u.test(texto) }));
+    .map(([, espacio, texto]) => ({ texto, espacio, base: sinTildes(texto), palabra: PALABRA.test(texto) }));
 }
 
 const sinTildes = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -77,6 +79,10 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
   const explicado = new Set<string>();
   // De eso, lo que quedó tal como dice una clave. Cualquier otro cambio puede haber arreglado un error por otro camino.
   const correcto = new Set<string>();
+  // Y lo que cambió por un error con varias correcciones: según cuál usó, los demás errores pueden dejar de serlo («Los niño juega» → «El niño juega»).
+  const varias = new Set<string>();
+  // Las piezas de los errores que corrigió con una que no es la primera.
+  const alterno = new Set<number>();
 
   const cambioPieza = (i: number) => queda[i]?.texto !== textos[i];
   const dentro = (desde: number, hasta: number) => {
@@ -105,20 +111,41 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
     return null;
   };
 
-  // shortcut: el punto de una abreviatura («Sr. Díaz») también separa oraciones; si un párrafo las trae, conviene una lista.
-  const termina = (i: number) => /^[.!?…]$/.test(textos[i]) && (i + 1 === antes.length || antes[i + 1].espacio !== "");
-  /** Si en la oración de esas piezas, con el signo que la separa de la anterior, cambió algo que no es una corrección de la clave. */
+  /** Solo donde es claro: tras una abreviatura («Sra. Díaz»), unos puntos suspensivos o antes de minúscula, la oración sigue. */
+  const termina = (i: number) => /^[.!?]$/.test(textos[i]) && (i + 1 === antes.length
+    || (antes[i + 1].espacio !== "" && /^[\p{Lu}¿¡«"“]/u.test(textos[i + 1]) && !/^(\p{Lu}.{0,4}|etc|.)$/u.test(textos[i - 1] ?? "")));
+  const empieza = (i: number) => { while (i > 0 && !termina(i - 1)) i -= 1; return i; };
+  const acaba = (i: number) => { while (i < antes.length && !termina(i - 1)) i += 1; return i; };
+
+  /** Si en su oración o en la anterior hay un cambio que pudo arreglarlo de otra forma. */
   const dudosa = (inicio: number, fin: number) => {
-    let desde = inicio;
-    while (desde > 0 && !termina(desde - 1)) desde -= 1;
-    let hasta = fin;
-    while (hasta < antes.length && !termina(hasta - 1)) hasta += 1;
-    if (desde > 0 && cambioPieza(desde - 1) && !correcto.has(`p${desde - 1}`)) return true;
-    for (let i = desde; i <= hasta; i += 1) {
-      if (puesto[i].length > 0 && !correcto.has(`h${i}`)) return true;
-      if (i < hasta && cambioPieza(i) && !correcto.has(`p${i}`)) return true;
+    const ajeno = (clave: string) => !correcto.has(clave) || varias.has(clave);
+    const hasta = acaba(fin);
+    for (let i = empieza(Math.max(0, empieza(inicio) - 1)); i <= hasta; i += 1) {
+      if (puesto[i].length > 0 && ajeno(`h${i}`)) return true;
+      if (i < hasta && cambioPieza(i) && ajeno(`p${i}`)) return true;
     }
     return false;
+  };
+
+  /** Si siguen ahí las demás palabras del fragmento y la más cercana a cada lado de lo corregido, iguales o como dice otra clave. */
+  const rodeado = (inicio: number, fin: number, { a, z, nuevo }: ReturnType<typeof nucleo>) => {
+    const sigue = (desde: number, hasta: number) => antes.slice(desde, hasta).some(({ palabra }, i) => palabra && queda[desde + i]);
+    const [desde, hasta] = [inicio + a, fin - z];
+    let izquierda = desde;
+    while (izquierda > 0 && (izquierda > inicio || (!sigue(izquierda, desde) && !termina(izquierda - 1)))) izquierda -= 1;
+    let derecha = hasta;
+    while (derecha < antes.length && (derecha < fin || (!sigue(hasta, derecha) && !termina(derecha - 1)))) derecha += 1;
+    // Un signo de más o de menos al lado no daña una palabra corregida, pero sí una coma puesta o algo que había que quitar.
+    const importa = ({ palabra }: Pieza) => palabra || !nuevo.some((texto) => PALABRA.test(texto));
+    for (let i = izquierda; i <= derecha; i += 1) {
+      const alLado = (i > izquierda || i === desde) && (i < derecha || i === hasta);
+      if (alLado && !correcto.has(`h${i}`) && puesto[i].some(importa)) return false;
+      if (i === derecha) break;
+      if (cambioPieza(i) && !correcto.has(`p${i}`) && importa(antes[i])) return false;
+      if (alterno.has(i) && (i < inicio || i >= fin)) return false;
+    }
+    return true;
   };
 
   const revisados = errores.map(({ id, fragmento, correccion }) => {
@@ -126,11 +153,16 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
     const correcciones = correccion.map((texto) => piezas(texto).map((pieza) => pieza.texto));
     const nucleos = correcciones.map((c) => nucleo(buscado, c));
     const sitios = lugares(textos, buscado);
+    const usados: { inicio: number; cambio: ReturnType<typeof nucleo> }[] = [];
     const vistos = sitios.map((inicio): boolean | null => {
       const fin = inicio + buscado.length;
       for (const cambio of nucleos) {
         const usado = corregido(inicio, fin, cambio);
-        if (usado) { usado.forEach((clave) => { explicado.add(clave); correcto.add(clave); }); return true; }
+        if (!usado) continue;
+        usado.forEach((clave) => { explicado.add(clave); correcto.add(clave); if (nucleos.length > 1) varias.add(clave); });
+        if (cambio !== nucleos[0]) for (let i = inicio; i < fin; i += 1) alterno.add(i);
+        usados.push({ inicio, cambio });
+        return true;
       }
       const { claves, salida } = dentro(inicio, fin);
       // Los huecos de los lados solo son de este error si su corrección agrega algo ahí.
@@ -143,11 +175,26 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
     // Si el fragmento se repite y no quedó igual en todos sus sitios, no se sabe cuál era el error. Y si la corrección solo
     // cambia espacios, aquí no se nota.
     const claro = vistos.every((visto) => visto === vistos[0]) && !correcciones.some((c) => iguales(c, buscado));
-    return { id, visto: claro ? vistos[0] ?? null : null, sitios, largo: buscado.length };
+    return { id, visto: claro ? vistos[0] ?? null : null, sitios, usados, largo: buscado.length };
   });
-  // «No lo corrigió» se decide al final, cuando ya se sabe qué cambios explica cada error.
-  const propuestas = Object.fromEntries(revisados.map(({ id, visto, sitios, largo }) =>
-    [id, visto === false && sitios.some((inicio) => dudosa(inicio, inicio + largo)) ? null : visto]));
+
+  /** La palabra sigue ahí: igual, salvo tildes o mayúsculas, o como dice una clave. */
+  const conserva = (i: number) => !!queda[i]?.palabra && (queda[i]!.base === antes[i].base || correcto.has(`p${i}`));
+  const indices = antes.map((_, i) => i);
+  /** Borró casi todo o escribió otra cosa. */
+  const perdido = indices.filter(conserva).length < antes.filter(({ palabra }) => palabra).length / 4;
+  const agrego = puesto.some((nuevas, i) => !correcto.has(`h${i}`) && nuevas.some(({ palabra }) => palabra))
+    || indices.some((i) => queda[i]?.palabra && !conserva(i));
+  /** Si de su oración no queda nada que revisar. En un texto de otra cosa, un «el» o un «que» coinciden por casualidad. */
+  const borrada = (inicio: number, fin: number) => (perdido || !agrego)
+    && indices.slice(empieza(inicio), acaba(fin)).filter(conserva).every((i) => perdido && antes[i].base.length <= 3 && (i < inicio || i >= fin));
+
+  // Se decide al final, cuando ya se sabe qué cambios explica cada error.
+  const propuestas = Object.fromEntries(revisados.map(({ id, visto, sitios, usados, largo }) => {
+    if (visto && usados.every(({ inicio, cambio }) => rodeado(inicio, inicio + largo, cambio))) return [id, true];
+    if (visto === false && !sitios.some((inicio) => dudosa(inicio, inicio + largo))) return [id, false];
+    return [id, sitios.length > 0 && sitios.every((inicio) => borrada(inicio, inicio + largo)) ? false : null];
+  }));
 
   const tramos: Tramo[] = [];
   const otros: { antes: string; ahora: string }[] = [];
