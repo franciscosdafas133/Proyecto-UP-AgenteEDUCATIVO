@@ -222,8 +222,19 @@ function corregidoSinNombre(fragmento: string, correccion: string, estado: unkno
  */
 export function anonimizarSesion(estado: object): unknown {
   const guardado = anonimizarDatos(estado, SIN_TERCEROS) as Record<string, unknown>;
-  const { revision } = estado as { revision?: { texto?: unknown; huella?: unknown; errores?: unknown } | null };
-  if (!revision || typeof revision.texto !== "string") return guardado;
+  // «revision_aparte» es la revisión del texto que dejó para seguir con otro.
+  for (const clave of ["revision", "revision_aparte"]) {
+    if (clave in guardado) guardado[clave] = anonimizarRevision((estado as Record<string, unknown>)[clave], guardado[clave]);
+  }
+  return guardado;
+}
+
+function anonimizarRevision(sinFiltrar: unknown, guardada: unknown): unknown {
+  if (!sinFiltrar || typeof sinFiltrar !== "object" || Array.isArray(sinFiltrar)) return guardada;
+  const revision = sinFiltrar as { texto?: unknown; huella?: unknown; errores?: unknown };
+  // La huella no es un dato del alumno: la regex de celular podría partirla.
+  const filtrada = { ...(guardada as object), ...("huella" in revision && { huella: revision.huella }) };
+  if (typeof revision.texto !== "string") return filtrada;
   const original = revision.texto;
   const texto = anonimizar(original);
   // Dónde quedó cada marca en el texto original.
@@ -247,35 +258,31 @@ export function anonimizarSesion(estado: object): unknown {
     return reemplazarTramos(salida, hallados.filter(({ desde }) => /\p{Lu}/u.test(salida[desde]) || !/\p{Lu}/u.test(nombre)), "[nombre]");
   }, frase.normalize("NFC"));
   return {
-    ...guardado,
-    revision: {
-      ...(guardado.revision as object),
-      texto,
-      huella: revision.huella,
-      ...(errores && {
-        errores: errores.map((error, n) => {
-          const filtrado = { ...(guardado.revision as { errores: object[] }).errores[n] } as Record<string, unknown>;
-          for (const campo of ["regla", "caso"]) {
-            if (typeof filtrado[campo] === "string") filtrado[campo] = sinNombres(filtrado[campo]);
-          }
-          const { fragmento, correccion, estado: avance } = (error ?? {}) as Record<string, unknown>;
-          if (typeof fragmento !== "string" || typeof correccion !== "string") return filtrado;
-          if (texto.includes(fragmento)) return { ...filtrado, fragmento, correccion: corregidoSinNombre(fragmento, correccion, avance) };
-          const inicio = original.indexOf(fragmento);
-          if (inicio < 0) return filtrado;
-          let nuevo = fragmento;
-          let corregido = correccion;
-          for (const { desde, hasta, marca } of [...tramos].reverse()) {
-            const a = Math.max(desde - inicio, 0);
-            const b = Math.min(hasta - inicio, fragmento.length);
-            if (a >= b) continue;
-            nuevo = nuevo.slice(0, a) + marca + nuevo.slice(b);
-            corregido = corregido.replace(fragmento.slice(a, b), marca);
-          }
-          return { ...filtrado, fragmento: nuevo, correccion: corregidoSinNombre(nuevo, anonimizar(corregido, SIN_TERCEROS), avance) };
-        }),
+    ...filtrada,
+    texto,
+    ...(errores && {
+      errores: errores.map((error, n) => {
+        const filtrado = { ...(guardada as { errores: object[] }).errores[n] } as Record<string, unknown>;
+        for (const campo of ["regla", "caso"]) {
+          if (typeof filtrado[campo] === "string") filtrado[campo] = sinNombres(filtrado[campo]);
+        }
+        const { fragmento, correccion, estado: avance } = (error ?? {}) as Record<string, unknown>;
+        if (typeof fragmento !== "string" || typeof correccion !== "string") return filtrado;
+        if (texto.includes(fragmento)) return { ...filtrado, fragmento, correccion: corregidoSinNombre(fragmento, correccion, avance) };
+        const inicio = original.indexOf(fragmento);
+        if (inicio < 0) return filtrado;
+        let nuevo = fragmento;
+        let corregido = correccion;
+        for (const { desde, hasta, marca } of [...tramos].reverse()) {
+          const a = Math.max(desde - inicio, 0);
+          const b = Math.min(hasta - inicio, fragmento.length);
+          if (a >= b) continue;
+          nuevo = nuevo.slice(0, a) + marca + nuevo.slice(b);
+          corregido = corregido.replace(fragmento.slice(a, b), marca);
+        }
+        return { ...filtrado, fragmento: nuevo, correccion: corregidoSinNombre(nuevo, anonimizar(corregido, SIN_TERCEROS), avance) };
       }),
-    },
+    }),
   };
 }
 

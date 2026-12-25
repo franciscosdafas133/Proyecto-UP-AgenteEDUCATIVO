@@ -156,7 +156,7 @@ describe("POST /api/chat: historial del navegador (T25)", () => {
 
   it("al regenerar, el motor recibe el texto en revisión pero no el quiz", async () => {
     const revision = { huella: "x", texto: "La tecnologia ayuda." };
-    estadoBase = { estado: { ...ESTADO_BASE.estado, revision }, version: 4 };
+    estadoBase = { estado: { ...ESTADO_BASE.estado, revision, revision_aparte: revision }, version: 4 };
     const res = await postChat({
       sesionId: SESION,
       regenerar: true,
@@ -165,7 +165,7 @@ describe("POST /api/chat: historial del navegador (T25)", () => {
     });
     estadoBase = ESTADO_BASE;
     expect(res.status).toBe(200);
-    expect(entradaMotor().prueba).toEqual({ revision });
+    expect(entradaMotor().prueba).toEqual({ revision, revision_aparte: revision });
   });
 
   it("rechaza un turno de sistema o un último turno del tutor sin tocar el motor", async () => {

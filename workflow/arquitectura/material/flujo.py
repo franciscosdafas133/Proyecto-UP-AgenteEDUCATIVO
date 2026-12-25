@@ -1099,7 +1099,14 @@ def fluir(data: dict):
     sesion = _sesion(data)
     mensaje = usuarios[-1]
     fecha = calendario_curso.fecha_del_turno(data)
-    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    vuelve = bool(revision.SIGUE_CON_ARCHIVO.match(mensaje))
+    if vuelve and not volver_al_archivo(data):
+        yield from _directo(SIN_ARCHIVO, "pedir_tema", data, messages, inicio,
+                            _para_guardar(sesion, {"minima": True, "sigue_tema": True}, mensaje, []))
+        return
+    guardado = data["prueba"] if isinstance(data.get("prueba"), dict) else {}
+    previo = guardado.get("revision")
+    archivo = isinstance(previo, dict) and bool(previo.get("texto"))
     if isinstance(previo, dict):
         previo = {**previo, "fecha": fecha.isoformat()}   # lo visto se decide con la fecha de este mensaje
     # T59: ENTENDER ve la tarea abierta completa (no solo los últimos turnos) y juzga el intento sobre ella.
@@ -1108,8 +1115,9 @@ def fluir(data: dict):
     sesion["clave"] = clave_del_reto(sesion, abre)
 
     ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
-    if data.get("agente_revisar"):
-        # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar.
+    con_frase = vuelve or (archivo or guardado.get("revision_aparte")) and revision.tras_la_frase(usuarios)
+    if data.get("agente_revisar") or con_frase:
+        # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar. O escribió la frase.
         ficha = {**ficha, "quiere": "revisar", "minima": None}
     # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
     # Elegir qué revisar («las tildes») no es responder un ejercicio.
@@ -1143,12 +1151,13 @@ def fluir(data: dict):
     # de ayuda y respuestas del quiz. Si no aplica, no llama al modelo.
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
-    archivo = isinstance(previo, dict) and bool(previo.get("texto"))
-    if archivo and revision.escribio_otro(usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"],
-                                          lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar"):
-        previo, tipo_tarea, archivo = None, None, False   # escribió otro texto: se revisa ese
-        del data["prueba"]["revision"]
-    previo, corregidos = aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
+    cambia = archivo and not vuelve and revision.escribio_otro(
+        usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"],
+        lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar")
+    if cambia:   # escribió otro texto: se revisa ese y el archivo queda aparte
+        previo, tipo_tarea, archivo = dejar_archivo(guardado, revision.texto_en_revision(usuarios)), None, False
+        ficha = {**ficha, "quiere": "revisar"}
+    previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
     if (archivo and not corregidos and ficha.get("quiere") == "revisar" and not ficha.get("revisar_temas")
             and revision.trae_otro_parrafo(mensaje, previo["texto"])):
         yield from _directo(SIGO_CON_ARCHIVO, "pedir_tema", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []),
@@ -1219,6 +1228,9 @@ def fluir(data: dict):
         # Si venció el plazo no hay estado: queda el de antes, con los temas elegidos sin buscar.
         estado = resuelta["estado"] or revision.revisar_hilo(usuarios, previo, None, por_tema=True)
         estado["fecha"] = fecha.isoformat()
+        aparte = not archivo and bool(guardado.get("revision_aparte"))
+        if aparte:
+            estado["escrito"] = revision.texto_en_revision(usuarios)   # al volver al archivo ya puede no estar en el historial
         resuelta = {"estado": estado, "nota": ""}
         if elegir_temas(estado, ficha):
             # Elegir el tema es parte del pedido de revisión, no un intento: no cuenta para dar la solución.
@@ -1226,7 +1238,8 @@ def fluir(data: dict):
         # Con el detector caído, una pregunta de otra cosa se responde como siempre.
         if (ficha.get("quiere") not in OTRA_COSA or not revision.sin_buscar(estado)
                 or revision.error_actual(estado, usuarios) is not None):
-            yield from revisar_por_tema(data, messages, inicio, sesion, ficha, mensaje, resuelta, corregidos, logro)
+            eventos = revisar_por_tema(data, messages, inicio, sesion, ficha, mensaje, resuelta, corregidos, logro)
+            yield from _con_aviso(eventos) if cambia or aparte and estado["huella"] == revision.huella(mensaje) else eventos
             return
 
     if ficha.get("quiere") in ("social", "aclarar"):
@@ -1380,8 +1393,44 @@ MAX_CASOS = 4
 NO_PUDE_REVISAR = "No pude revisar ahora los errores de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
 SIN_MAS_TILDES = "Ya revisé las tildes de {} y no tengo más errores seguros de lo que ya vieron en clase. ¿Quieres que revise otro texto?"
 SIGO_CON_ARCHIVO = ("Sigo con el texto de tu archivo. Si quieres que revise este otro, escribe “Corrige mi párrafo:” "
-                    "y pégalo después.")
+                    "y pégalo después. Si es un pedido sobre tu archivo, dímelo en una sola oración.")
+REVISO_LO_NUEVO = "Ahora reviso lo que acabas de escribir. Si querías seguir con tu archivo, escribe “Sigue con mi archivo”."
+SIN_ARCHIVO = ("No hay un archivo anterior en esta conversación. Si quieres que revise un texto, escribe “Corrige mi párrafo:” "
+               "y pégalo después.")
 NO_PUDE_TILDES = "No pude revisar ahora las tildes de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
+
+
+# «revision_aparte» es la última revisión que se dejó. Si la actual es del archivo (tiene «texto»), la de aparte es de un
+# párrafo escrito en el chat; si no, es la del archivo.
+
+def dejar_archivo(prueba: dict, parrafo: str) -> dict | None:
+    """Guarda aparte la revisión del archivo. Devuelve la del párrafo si es el que se había dejado antes."""
+    dejada, prueba["revision_aparte"] = prueba.get("revision_aparte"), prueba.pop("revision")
+    if not dejada or not revision.mismo_parrafo(dejada["texto"], parrafo):
+        return None
+    prueba["revision"] = {**{k: v for k, v in dejada.items() if k != "texto"}, "huella": revision.huella(parrafo)}
+    return prueba["revision"]
+
+
+def volver_al_archivo(data: dict) -> bool:
+    """«Sigue con mi archivo»: su revisión vuelve tal como estaba y la del párrafo queda aparte. False si no hay archivo."""
+    prueba = data.get("prueba") or {}
+    actual, aparte = prueba.get("revision") or {}, prueba.get("revision_aparte")
+    if actual.get("texto") or not aparte:
+        return bool(actual.get("texto"))
+    prueba["revision"] = prueba.pop("revision_aparte")
+    if actual.get("escrito"):
+        prueba["revision_aparte"] = {**{k: v for k, v in actual.items() if k != "escrito"}, "texto": actual["escrito"]}
+    return True
+
+
+def _con_aviso(eventos):
+    """Las mismas respuestas, con el aviso de que cambió de texto delante."""
+    yield {"tipo": "trozo", "texto": f"{REVISO_LO_NUEVO}\n\n"}
+    for evento in eventos:
+        if evento.get("tipo") in ("reemplazo", "fin"):
+            evento = {**evento, "texto": f"{REVISO_LO_NUEVO}\n\n{evento.get('texto') or ''}"}
+        yield evento
 
 
 def es_por_tema(estado) -> bool:

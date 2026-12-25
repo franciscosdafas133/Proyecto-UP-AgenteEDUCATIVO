@@ -827,6 +827,9 @@ def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str
     if estado.get("archivo"):
         lineas.append("- El texto del archivo o la foto que subió sigue guardado. Si pide revisarlo otra vez, ver su "
                       "estructura o buscar otro tipo de error, llama a revisar_texto; no le pidas que lo suba de nuevo.")
+    if estado.get("aparte"):
+        lineas.append("- El texto del archivo que subió antes sigue guardado. Si quiere volver a él, dile que escriba «Sigue con mi "
+                      "archivo»; no le pidas que lo suba de nuevo.")
     if usados:
         lineas.append("- Páginas del manual del tema que venían trabajando (úsalas si sirven; puedes buscar otras):\n"
                       + _bloque(usados, 1))
@@ -908,7 +911,11 @@ def fluir(data: dict):
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     estado = _estado(data)
-    if _texto_pendiente(data):
+    guardado = data.get("prueba") or {}
+    archivo, aparte = bool((guardado.get("revision") or {}).get("texto")), bool(guardado.get("revision_aparte"))
+    # Las frases que EDÜKA enseña para cambiar de texto las atiende el código, también con el archivo terminado.
+    if (_texto_pendiente(data) or revision.SIGUE_CON_ARCHIVO.match(usuarios[-1])
+            or (archivo or aparte) and revision.tras_la_frase(usuarios)):
         yield from _delegar(data, estado)
         return
 
@@ -916,14 +923,13 @@ def fluir(data: dict):
     for ejercicio in filter(None, [estado["ejercicio"], *estado["pendientes"]]):
         ejercicio["fecha"] = fecha       # lo visto se decide con la fecha de este mensaje
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
-    archivo = bool(((data.get("prueba") or {}).get("revision") or {}).get("texto"))
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
     contenidos = RP.contenidos_api(messages, [], "")
     # El bloque vacío de material que agrega contenidos_api no sirve aquí: las páginas llegan por las notas.
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
         contenidos[-1]["parts"][0]["text"] = texto.split("<<</MATERIAL>>>", 1)[-1].lstrip()
-    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo}, usados)}]})
+    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados)}]})
 
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""

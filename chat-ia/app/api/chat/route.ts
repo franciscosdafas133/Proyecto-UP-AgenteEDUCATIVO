@@ -420,9 +420,10 @@ function estadoDe(prueba: unknown): unknown {
   return prueba;
 }
 
-/** Al regenerar, el motor recibe el texto en revisión (el del archivo no está en ningún otro lado), no el quiz. */
+/** Al regenerar, el motor recibe el texto en revisión y el que quedó aparte (el del archivo no está en ningún otro lado), no el quiz. */
 function soloRevision(estado: unknown): unknown {
-  return estado && typeof estado === "object" && "revision" in estado ? { revision: estado.revision } : null;
+  if (!estado || typeof estado !== "object" || !("revision" in estado)) return null;
+  return { revision: estado.revision, ...("revision_aparte" in estado && { revision_aparte: estado.revision_aparte }) };
 }
 
 function versionDe(prueba: unknown): number | null {

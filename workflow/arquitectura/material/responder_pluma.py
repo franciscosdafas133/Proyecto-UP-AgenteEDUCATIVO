@@ -965,6 +965,7 @@ def _preparar_adjunto_turno(data: dict) -> dict | None:
         prueba, texto = data["prueba"] or {}, str(adjunto.get("texto") or "").strip()
         if texto and not revision.mismo_texto(prueba.get("revision"), texto):
             data["prueba"] = {**prueba, "revision": {"huella": revision.huella(texto), "texto": texto}}
+            data["prueba"].pop("revision_aparte", None)
             quiz.fijar_estado(data["prueba"])
     return adjunto
 

@@ -376,7 +376,37 @@ def _es_texto(mensaje: str) -> bool:
     return conocida == "revision" and _trae_texto(mensaje)
 
 
+# Las dos frases que EDÜKA le enseña a escribir. Valen siempre, diga lo que diga ENTENDER.
+CORRIGE_MI_PARRAFO = re.compile(r"\W*corrige mi p[aá]rrafo(\W*)", re.I)
+SIGUE_CON_ARCHIVO = re.compile(r"\W*(?:sigue con|vuelve a) mi archivo\b", re.I)
+
+
+def tras_la_frase(usuarios: list[str]) -> str | None:
+    """El párrafo que sigue a “Corrige mi párrafo:”, en el mismo mensaje o en el siguiente."""
+    texto = usuarios[-1]
+    if (frase := CORRIGE_MI_PARRAFO.match(texto)) and re.search(r"[:\n]", frase[1]):
+        texto = texto[frase.end():]
+    elif not (len(usuarios) > 1 and (frase := CORRIGE_MI_PARRAFO.fullmatch(usuarios[-2])) and ":" in frase[1]):
+        return None
+    return texto if len(texto) >= MIN_TEXTO_CORTO else None
+
+
+def _anuncia_texto(mensaje: str) -> bool:
+    """«Corrige mi párrafo:» y nada más: el texto viene en el mensaje siguiente."""
+    return mensaje.rstrip("»”\"' ").endswith(":") and _pide_revision(mensaje)
+
+
+def mismo_parrafo(uno: str, otro: str) -> bool:
+    """El mismo párrafo, lo haya mandado con la frase delante o en dos mensajes."""
+    def sin_frase(texto):
+        frase = CORRIGE_MI_PARRAFO.match(texto)
+        return " ".join(texto[frase.end() if frase else 0:].strip("«»“”\"' \n").split())
+    return sin_frase(uno) == sin_frase(otro)
+
+
 def _pide_revision(mensaje: str) -> bool:
+    if CORRIGE_MI_PARRAFO.match(mensaje):
+        return True
     conocida = comprension.quiere(mensaje)
     if conocida is not None:
         return conocida == "revision"
@@ -389,7 +419,8 @@ def texto_en_revision(usuarios: list[str]) -> str | None:
     Con la intención conocida (comprension.py) vale cualquier forma de pedirlo y un texto corto;
     sin ella, como antes: un texto de MIN_TEXTO caracteres y un pedido con las palabras de PIDE_REVISION.
     """
-    textos = [i for i, t in enumerate(usuarios) if _es_texto(t)]
+    textos = [i for i, t in enumerate(usuarios) if _es_texto(t)
+              or i and len(t) >= MIN_TEXTO_CORTO and _anuncia_texto(usuarios[i - 1]) and not t.startswith("[Adjunto: ")]
     if not textos:
         return None
     i = textos[-1]
@@ -431,8 +462,8 @@ def trae_otro_parrafo(mensaje: str, archivo: str) -> bool:
     """Quitados los pedidos, las preguntas y lo que es del archivo, ¿queda un párrafo? Ante la duda, no."""
     quedan = " ".join(o for o in CORTE.split(mensaje) if re.search(r"\.[»”\"']?$", o.strip())
                       and not PIDE_REVISION.search(o) and not re.search(r"p[aá]rrafo", o, re.I) and not es_del_archivo(o, archivo))
-    # shortcut: dos oraciones de menos de 80 letras se confunden con «Es para mañana. Gracias.»; que lo juzgue ENTENDER si hace falta.
-    return len(quedan) >= 2 * MIN_TEXTO_CORTO and es_parrafo(quedan) and not _DEL_ARCHIVO.search(mensaje[:160])
+    # shortcut: dos oraciones de menos de 55 letras se confunden con «Es para mañana. Gracias.»; que lo juzgue ENTENDER si hace falta.
+    return len(quedan) >= 55 and es_parrafo(quedan) and not _DEL_ARCHIVO.search(mensaje[:160])
 
 
 def _es_otro_texto(mensaje: str, nombra_tema: bool = False, archivo: str = "") -> bool:
@@ -448,9 +479,9 @@ def _es_otro_texto(mensaje: str, nombra_tema: bool = False, archivo: str = "") -
     resto = mensaje[fin:].strip()
     if es_del_archivo(resto, archivo):
         return False
-    # «Corrige mi párrafo:⏎el mercado abre temprano. los vecinos…»: sin mayúscula o sin «:», tiene que ser un párrafo.
+    # «Corrige mi texto:⏎el mercado abre temprano. los vecinos…»: sin mayúscula, tiene que ser un párrafo o un texto largo.
     del_archivo = bool(_DEL_ARCHIVO.search(mensaje[:fin]))
-    if corte[0][-1] in ":\n" and es_parrafo(resto) and not del_archivo:
+    if corte[0][-1] in ":\n" and (es_parrafo(resto) or len(resto) >= MIN_TEXTO) and not del_archivo:
         return True
     if not resto.lstrip("«“\"'¡")[:1].isupper():
         return False
@@ -466,11 +497,17 @@ def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool, archivo: s
     juzgado: si ese mensaje anterior ya se atendió como revisión y el archivo se quedó, era un pedido.
     """
     # Node guarda así el mensaje que trajo un archivo; si ya salió del historial, todo lo que queda es posterior.
-    desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ")), default=-1)
-    previos = usuarios[desde + 1:-1][-2:]
+    desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ") or SIGUE_CON_ARCHIVO.match(t)),
+                default=-1)
+    escritos = usuarios[desde + 1:]
+    if texto_en_revision(usuarios) not in escritos:
+        return False   # no habría qué revisar en lugar del archivo
+    if parrafo := tras_la_frase(escritos):
+        return not es_del_archivo(parrafo, archivo)
+    previos = escritos[:-1][-2:]
     if _es_otro_texto(usuarios[-1], nombra_tema, archivo):
-        return pide or texto_en_revision(usuarios[desde + 1:]) == usuarios[-1]
-    if pide and previos and previos[-1].endswith(":"):   # «Corrige mi párrafo:» en un mensaje y el párrafo en el siguiente
+        return pide or texto_en_revision(escritos) == usuarios[-1]
+    if pide and previos and _anuncia_texto(previos[-1]):   # «Corrige mi párrafo:» en un mensaje y el párrafo en el siguiente
         return _es_otro_texto(f"{previos[-1]}\n{usuarios[-1]}", nombra_tema, archivo)
     return pide and any(_es_otro_texto(t, archivo=archivo) for t in previos if not juzgado(t))
 

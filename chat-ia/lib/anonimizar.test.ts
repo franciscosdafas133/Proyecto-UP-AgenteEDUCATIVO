@@ -140,6 +140,15 @@ describe("anonimizarSesion: el texto de una foto o un Word", () => {
     expect(revision.errores[0].caso).toBe("tilde en [nombre]");
   });
 
+  it("la revisión que quedó aparte se limpia con las mismas reglas", () => {
+    const error = { fragmento: "Carranza dictaron", correccion: "Carranza dictó", regla: "Carranza es uno solo.", estado: "pendiente" };
+    const revision = { huella: "ab912345678cdef0", texto: "El profesor Carranza dictaron.", errores: [error] };
+    const sinTexto = { huella: revision.huella, errores: [] };
+    const guardado = anonimizarSesion({ revision: sinTexto, revision_aparte: revision }) as Record<string, unknown>;
+    expect(guardado).toEqual({ revision: sinTexto, revision_aparte: (anonimizarSesion({ revision }) as { revision: unknown }).revision });
+    expect(JSON.stringify(guardado)).not.toContain("Carranza");
+  });
+
   it("sin texto guardado, el filtro de siempre", () => {
     expect(anonimizarSesion({ revision: { errores: [{ fragmento: "Ana ven" }] } })).toEqual({ revision: { errores: [{ fragmento: "[nombre] ven" }] } });
     expect(anonimizarSesion({ revision: null, correo: "a@b.pe" })).toEqual({ revision: null, correo: "[correo]" });
