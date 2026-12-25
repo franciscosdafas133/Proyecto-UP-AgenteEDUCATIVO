@@ -49,8 +49,6 @@ PIDE_REVISION = re.compile(
     r"\b(revis\w*|corrig\w*|corrij\w*|correg\w*|errores?|faltas?|mi\s+(p[aá]rrafo|texto|ensayo|redacci[oó]n))\b",
     re.I,
 )
-ADJUNTA_OTRA_VEZ = ("Para eso necesito tu texto completo y de tu archivo solo guardo las oraciones por corregir. "
-                    "Adjúntalo otra vez y lo vemos.")
 NOMBRE_TIPO = {"tilde": "tildes", "puntuacion": "puntuación", "concordancia": "concordancia"}
 
 SISTEMA_DETECTAR = """Revisas un texto escrito por un estudiante universitario. No le hablas al estudiante.
@@ -396,6 +394,40 @@ def texto_en_revision(usuarios: list[str]) -> str | None:
     return usuarios[i]
 
 
+# ---------- El texto de un archivo o una foto ----------
+# Llega una sola vez y se guarda completo en la revisión de la sesión («texto»). Sin «errores», aún no se ha revisado.
+
+def texto_guardado(usuarios: list[str], previo) -> str | None:
+    """El texto que se revisa: el del archivo guardado o, si no hay, el que escribió en el chat."""
+    return (previo.get("texto") if isinstance(previo, dict) else None) or texto_en_revision(usuarios)
+
+
+_DEL_ARCHIVO = re.compile(r"\b(archivo|foto|imagen|documento|adjunt\w*|mand[eé]|envi[eé]|sub[ií]|otra vez|de nuevo|nuevamente)\b", re.I)
+
+
+def escribio_otro(usuarios: list[str], pide: bool, nombra_tema: bool) -> bool:
+    """¿Escribió otro texto después de subir el archivo? Ese lo reemplaza. pide: en este mensaje pide revisar."""
+    # Node guarda así el mensaje que trajo un archivo; si ya salió del historial, todo lo que queda es posterior.
+    desde = max((i for i, t in enumerate(usuarios[:-1]) if t.startswith("[Adjunto: ")), default=-1)
+    previos = [t for t in usuarios[desde + 1:-1] if not t.rstrip().endswith("?")]   # una pregunta larga no es un texto
+    escrito = texto_en_revision([*previos, usuarios[-1]])
+    if escrito:
+        # Un pedido largo sobre el archivo («intenta de nuevo con las tildes del archivo…») no es otro texto.
+        return _trae_texto(escrito) or escrito == usuarios[-1] and not nombra_tema and not _DEL_ARCHIVO.search(escrito)
+    return pide and any(_es_texto(t) and _trae_texto(t) for t in previos[-2:])
+
+
+def ya_revisado(estado: dict) -> bool:
+    return bool(estado.get("errores")) or "errores" in estado and not sin_buscar(estado)
+
+
+def pasar_a_temas(estado: dict, temas: list[str]) -> dict:
+    """La revisión de un archivo sigue por tema, como la de un texto pegado; lo ya corregido no se vuelve a pedir."""
+    corregidos = {e["fragmento"].casefold(): e["estado"] for e in estado.get("errores") or [] if e.get("estado") != "pendiente"}
+    return {"huella": estado["huella"], "texto": estado["texto"], "errores": [], "por_tema": True, "elegidos": list(temas),
+            "detectados": [], "corregidos": corregidos}
+
+
 def actualizar(estado: dict | None, usuarios: list[str], texto: str | None = None) -> dict | None:
     """Marca como resuelto el error actual si el alumno ya escribió la corrección (misma regla que flujo.py)."""
     if not estado:
@@ -521,19 +553,6 @@ def error_actual(estado: dict, usuarios: list[str]) -> dict | None:
 CORTE = re.compile(r"(?<=[.!?])\s+|\n\s*(?![\sa-záéíóúüñ])")
 
 
-def solo_pendientes(estado: dict, texto: str) -> str:
-    """De un archivo se guardan solo las oraciones con un error o una tilde pendientes; las demás quedan en «.», así cada
-    una conserva su número."""
-    pendientes = [e for e in estado.get("errores") or [] if e.get("estado") == "pendiente"]
-    tramos = [m.span() for e in [*pendientes, *(estado.get("diacriticas_pendientes") or [])]
-              for m in re.finditer(rf"(?<!\w){re.escape(e['fragmento'])}(?!\w)|(?=\W){re.escape(e['fragmento'])}(?!\w)", texto)]
-    oraciones, ini = [], 0
-    for fin, sigue in [*(m.span() for m in CORTE.finditer(texto)), (len(texto), len(texto))]:
-        oraciones.append(texto[ini:fin] if any(a < fin and ini < b for a, b in tramos) else ".")
-        ini = sigue
-    return "\n".join(oraciones)
-
-
 def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
     oraciones = [o.strip() for o in CORTE.split(texto) if o.strip()]
     for n, oracion in enumerate(oraciones, start=1):
@@ -627,10 +646,7 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
     lineas.append("- No anuncies cantidades ni errores que no estén en esta lista.")
     if "fecha" in estado:
         lineas.append(nota_vistos(estado))
-    if texto_explicito is None and estado.get("texto"):
-        lineas.append(f"- Del archivo solo tienes las oraciones por corregir. Si pide algo del texto completo, dile: «{ADJUNTA_OTRA_VEZ}»")
-    else:
-        lineas.append(revision_manual.nota_criterios(texto, usuarios))
+    lineas.append(revision_manual.nota_criterios(texto, usuarios))
     return "\n".join(lineas)
 
 
@@ -744,7 +760,7 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     por_tema (TASK-64): no se detecta nada hasta que el alumno elige los temas; entonces se buscan solo los
     errores de esos temas («detectados» guarda cuáles ya se buscaron: cada tema se busca una vez).
     """
-    texto = texto_en_revision(usuarios)
+    texto = texto_guardado(usuarios, previo) if por_tema else texto_en_revision(usuarios)
     if texto is None:
         return None
     mismo = isinstance(previo, dict) and previo.get("huella") == huella(texto)
@@ -763,7 +779,9 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     if res is not None:  # si falló la 1.ª llamada, los temas quedan sin buscar; si falló la 2.ª, solo acentuación
         nuevos, dudas, pendientes = res
         vistos = {(e.get("tema"), e["fragmento"].casefold()) for e in estado["errores"]}
-        estado["errores"] += [e for e in nuevos if (e["tema"], e["fragmento"].casefold()) not in vistos][:MAX_ERRORES_TEMA]
+        corregidos = estado.get("corregidos") or {}
+        estado["errores"] += [{**e, "estado": corregidos.get(e["fragmento"].casefold(), e["estado"])} for e in nuevos
+                              if (e["tema"], e["fragmento"].casefold()) not in vistos][:MAX_ERRORES_TEMA]
         hechos = [t for t in faltan if not (pendientes and t == "acentuacion")]
         estado["detectados"] = [*estado.get("detectados", []), *hechos]
         _actualizar_dudas(estado, dudas)

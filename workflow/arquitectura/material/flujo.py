@@ -959,7 +959,11 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     usados = materiales if con_material else []
     # PLUMA ve el tipo de cada página; el cierre y la traza usan los pasajes tal cual.
     etiquetados = [{**p, "title": f"{etiqueta(p)} · {p['title']}" if etiqueta(p) else p["title"]} for p in usados]
-    contenidos = RP.contenidos_api(messages, etiquetados, rae)
+    # El texto de un archivo no está en la conversación: para ver su estructura va entero, como cuando lo subió.
+    estado = (rev or {}).get("estado") or {}
+    entero = es_por_tema(estado) and revision.pide_estructura(estado) and not revision.error_actual(estado, []) and estado.get("texto")
+    contenidos = RP.contenidos_api(messages, etiquetados, rae,
+                                   bloque_adjunto=RP.adjuntos.formatear_bloque({"texto": entero}) if entero else "")
     extra = f"Política de este turno: {politica}."
     if politica == "social":
         extra += " " + RP.SOBRE_TI
@@ -1092,8 +1096,6 @@ def fluir(data: dict):
             ficha = {**ficha, **veredicto}
     sys.stderr.write(f"flujo nuevo: ficha {json.dumps({k: ficha.get(k) for k in ('quiere', 'sigue_tema', 'respuesta', 'corrige', 'minima')})}\n")
 
-    # Un archivo llega una sola vez: su texto sigue en la revisión guardada mientras quede algo por corregir.
-    adjunto = {"estado": previo, "nota": ""} if isinstance(previo, dict) and previo.get("texto") else None
     if ficha.get("quiere") == "volcado":
         yield from _directo(RP.FRASE_RECHAZO, "rechazar", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
         return
@@ -1115,28 +1117,30 @@ def fluir(data: dict):
     # de ayuda y respuestas del quiz. Si no aplica, no llama al modelo.
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
-    if adjunto and revision._trae_texto(mensaje) and revision.texto_en_revision(usuarios[-1:]):
-        previo = adjunto = None   # pegó otro texto: se revisa ese
-    previo, corregidos = aplicar_correcciones(
-        previo, ficha, mensaje, previo["texto"] if adjunto else revision.texto_en_revision(usuarios) or "")
-    if adjunto:
-        reintento = RP.seguir_revision(previo, previo["texto"])
-        previo = (RP.resolver_revision(reintento) or {}).get("estado") or previo
-        adjunto = {"estado": previo, "nota": ""}
+    archivo = isinstance(previo, dict) and bool(previo.get("texto"))
+    if archivo and revision.escribio_otro(usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas"))):
+        previo, tipo_tarea, archivo = None, None, False   # escribió otro texto: se revisa ese
+        del data["prueba"]["revision"]
+    previo, corregidos = aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
+    # Un archivo llega ya revisado en lo básico. Si pide un tema, o revisarlo otra vez cuando no queda nada, sigue por tema.
+    adjunto, pide_mas = None, False
+    if archivo and not es_por_tema(previo):
+        queda = corregidos or revision.error_actual(previo, usuarios) or previo.get("diacriticas_pendientes")
+        pide_mas = bool(ficha.get("revisar_temas")) or ficha.get("quiere") == "revisar" and not queda
+        if pide_mas:
+            ficha = {**ficha, "revisar_temas": ficha.get("revisar_temas") or ["todos"]}
+            previo = revision.pasar_a_temas(previo, ficha["revisar_temas"])
+        elif queda:
+            reintento = RP.seguir_revision(previo, previo["texto"])
+            previo = (RP.resolver_revision(reintento) or {}).get("estado") or previo
+            adjunto = {"estado": previo, "nota": ""}
     acierta = ficha.get("respuesta") == "correcta"
     logro = acierta or bool(corregidos)
     # T68/T69: las tildes de su respuesta las vio ENTENDER; quedan solo las que el código comprueba por regla.
     tildes = revision.tildes_de_respuesta(mensaje, ficha.get("tildes") or []) if ficha.get("quiere") == "intento" else []
     if tipo_tarea == "texto":
         tildes = [t for t in tildes if revision.visto(t, fecha) or "acentuacion" in (previo.get("elegidos") or [])]
-    if (isinstance(previo, dict) and not es_por_tema(previo) and ficha.get("quiere") == "revisar"
-            and set(ficha.get("revisar_temas") or []) - TEMAS_DE_ARCHIVO
-            and (adjunto or not revision.texto_en_revision(usuarios))):
-        # La revisión es de un archivo y pide algo que necesita el texto entero, que no se guarda.
-        yield from _directo(revision.ADJUNTA_OTRA_VEZ, "pedir_tema", data, messages, inicio,
-                            _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev={"estado": previo, "nota": ""})
-        return
-    if (tipo_tarea == "texto" and corregidos and not (es_por_tema(previo) and revision.sin_buscar(previo))
+    if (tipo_tarea == "texto" and corregidos and not pide_mas and not (es_por_tema(previo) and revision.sin_buscar(previo))
             and not previo.get("diacriticas_pendientes")
             and not [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente"]):
         # Texto terminado: se felicita sin buscar ni llamar a PLUMA.
@@ -1175,7 +1179,7 @@ def fluir(data: dict):
         # busquen de verdad). Nunca queda atrapado en la pregunta de temas.
         temas = ["todos"]
         ficha = {**ficha, "revisar_temas": ["todos"], "todos_por_defecto": True}
-    tarea_revision = None if adjunto else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
+    tarea_revision = None if archivo and not es_por_tema(previo) else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
     resuelta = adjunto
     if isinstance(tarea_revision, dict) and tarea_revision.get("tipo") == "texto":
         # TASK-64: con un texto en revisión se espera la lista de errores antes de buscar: la búsqueda sale de ella.
@@ -1341,8 +1345,6 @@ MAX_BUSQUEDAS_TEMA = 3   # si un tema no tiene respaldo, se prueba con el siguie
 MAX_CASOS = 4
 
 
-# Lo que ya se buscó al llegar un archivo: tildes, puntuación y concordancia.
-TEMAS_DE_ARCHIVO = {"todos", "acentuacion", "coma", "punto-y-coma", "sujeto", "verbo", "adjetivo", "sustantivo"}
 NO_PUDE_REVISAR = "No pude revisar ahora los errores de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."
 SIN_MAS_TILDES = "Ya revisé las tildes de tu texto y no tengo más errores seguros de lo que ya vieron en clase. ¿Quieres que revise otro texto?"
 NO_PUDE_TILDES = "No pude revisar ahora las tildes de tu texto. Escríbeme de nuevo en un momento y lo intento otra vez."

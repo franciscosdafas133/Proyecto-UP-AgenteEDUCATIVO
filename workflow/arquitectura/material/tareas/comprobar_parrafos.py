@@ -6,6 +6,8 @@ modelo que escribe son dobles; la fecha se fija como en una cuenta de prueba. Lo
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import sys
@@ -889,8 +891,10 @@ class ReconocerYCerrar(Base):
         self.mensajes.append({"role": "user", "content": mensaje})
         fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": True,
                              "adjunto": {"tipo": "texto", "nombre": "tarea.txt", "texto": texto}}))[-1]
+        self.mensajes[-1]["content"] = f"[Adjunto: tarea.txt]\n{mensaje}"   # así lo guarda Node en el historial
         self.mensajes.append({"role": "assistant", "content": fin["texto"]})
         self.prueba = json.loads(json.dumps(fin["prueba"]))
+        return fin
 
     # Las páginas con la regla de cada tipo de error, como las busca flujo.REGLA_DEL_ERROR en el manual.
     REGLAS = {"m:p13": "hiato acentual", "m:p14": "TILDE DIACRÍTICA", "m:p60": "el verbo concuerda en persona y número"}
@@ -912,9 +916,9 @@ class ReconocerYCerrar(Base):
             self.assertEqual(self.actual()["correccion"], "son grandes")
             fin = self.decir(son, ficha("intento"))
             self.assertEqual(fin["politica"], "felicitar")
-            # Lo corregido no queda pendiente y el texto del alumno ya no se guarda.
+            # Lo corregido no queda pendiente y el texto sigue guardado, completo.
             self.assertIsNone(self.actual())
-            self.assertNotIn("texto", self.prueba["revision"])
+            self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
 
     def test_el_texto_del_adjunto_no_se_pierde_en_medio(self):
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[16])], []
@@ -943,62 +947,150 @@ class ReconocerYCerrar(Base):
                 self.assertEqual(self.actual()["correccion"], "son grandes")
                 self.caido = caido
                 self.adjuntar(ejercicio, mensaje, seguir=True)
-                self.assertNotIn("revision", self.prueba)
-                self.assertEqual("adjunte el archivo otra vez" in self.instrucciones, caido)
+                self.assertEqual(self.prueba["revision"]["texto"], ejercicio)
+                self.assertNotIn("son grandes", json.dumps(self.prueba))
+                self.assertEqual("No pude revisar ahora" in self.instrucciones, caido)
                 self.caido = False
+                if caido:
+                    continue
                 self.decir("juegan", guion=[registro("conversa", ejercicio="ninguno"), {"text": "¿Con qué palabra concuerda?"}])
                 self.assertNotIn("son grandes", "".join(self.notas))
+                self.assertEqual(self.prueba["revision"]["texto"], ejercicio)
         # El mismo archivo otra vez no pierde lo avanzado.
         self.adjuntar(self.ADJUNTO)
         self.adjuntar(self.ADJUNTO, "¿Qué te parece?", seguir=True)
         self.assertEqual(self.actual()["correccion"], "son grandes")
 
-    def test_del_archivo_solo_se_guardan_las_oraciones_pendientes(self):
-        texto = ("Mi número es secreto. Hoy leemos mas que antes.\nTítulo privado\nLas diferencias\nes grande en todo caso. "
-                 "Nadie sabe esto. La tecnologia ayuda en casa. Fin reservado")
+    def pedir_del_archivo(self, dice, temas=()):
+        """Sin errores pendientes el turno es del agente, que llama a revisar_texto."""
+        consultas = [temas_manual.tema(t)["tema"] for t in temas if t != "todos"] or ["revisión"]
+        guion = [llamada("revisar_texto")] if config.FLUJO == "agente" and self.actual() is None else []
+        return self.decir(dice, ficha("revisar", temas, dice if temas else None, consultas=consultas), guion=guion)
+
+    def test_el_archivo_sigue_completo_al_terminar_y_despues_se_revisa_la_estructura(self):
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[n]) for n in (1, 2, 16)], [propuesta(*ERRORES[2])]
-        self.cae_segunda = True
-        self.adjuntar(texto)
-        signo = {"errores": [{"fragmento": ", pero", "estado": "pendiente"}]}
-        self.assertEqual(revision.solo_pendientes(signo, "Salió. Vino, pero tarde."), ".\nVino, pero tarde.")
-        limpias = ("secreto", "privado", "Nadie", "reservado")
+        texto = self.ADJUNTO.replace(". Hoy", ".\nHoy") + " Nadie sabe esto."
+        fin = self.adjuntar(texto)
+        self.assertNotIn("Nadie sabe esto", fin["texto"])
+        self.recorrer()
+        self.assertIsNone(self.actual())
+        # Lo que no es del archivo lo atiende el agente, que sabe que el texto sigue ahí.
+        fin = self.decir("hola", guion=[registro("conversa", ejercicio="ninguno"), {"text": "¡Hola! ¿Qué quieres trabajar?"}])
+        self.assertEqual(fin["politica"], "social")
+        self.assertIn("sigue guardado", self.notas[0])
+        antes = self.detecciones
+        self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertIn(json.dumps(texto, ensure_ascii=False)[1:-1], self.notas[-1])   # va entero
+        self.assertIn("Oraciones detectadas: 4", self.notas[-1])
+        self.assertEqual(self.detecciones, antes)
+        # Otro tipo de error y otra revisión, sin volver a subirlo; lo corregido no se vuelve a pedir.
+        self.propuestas = [*self.propuestas, propuesta("nexos", "conector", "otro", "Nadie sabe", "Pero nadie sabe")]
+        self.pedir_del_archivo("ahora revisa los nexos", ["nexos"])
+        self.assertEqual(self.actual()["correccion"], "Pero nadie sabe")
+        self.assertEqual(self.decir("pero nadie sabe", ficha("intento"))["politica"], "felicitar")
+        fin = self.pedir_del_archivo("revisa todo otra vez", ["todos"])
+        self.assertIsNone(self.actual())
+        self.assertEqual(self.prueba["revision"]["texto"], texto)
 
-        def guardado():
-            estado = json.dumps(self.prueba, ensure_ascii=False)
-            self.assertFalse([p for p in limpias if p in estado])
-            return self.prueba["revision"].get("texto")
-        self.assertIn("mas que antes", guardado())                 # una tilde sin comprobar también está pendiente
-        self.assertIn("Las diferencias\nes grande en todo caso.", guardado())
-        self.cae_segunda = False
-        self.decir("tecnología", ficha("intento"))
-        self.assertNotIn("tecnologia", guardado())
-        self.assertIn("Está en la oración 2", self.notas[-1])      # conserva el número que tenía en el archivo
-        self.assertIn(revision.ADJUNTA_OTRA_VEZ, self.notas[-1])
-        self.assertNotIn("Oraciones detectadas", self.notas[-1])
-        # La estructura necesita el texto entero.
-        fin = self.decir("revisa la estructura", ficha("revisar", ["estructura"], "la estructura"))
-        self.assertTrue(fin["texto"].startswith(revision.ADJUNTA_OTRA_VEZ))
-        self.decir("más", ficha("intento"))
-        self.assertNotIn("mas que antes", guardado())
-        self.assertEqual(self.decir("las diferencias son grandes en todo caso", ficha("intento"))["politica"], "felicitar")
-        self.assertIsNone(guardado())
+    def test_revisalo_otra_vez_no_repite_lo_corregido(self):
+        self.fijar("2027-01-08")
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[n]) for n in (1, 2, 16)], [propuesta(*ERRORES[2])]
+        self.adjuntar(self.ADJUNTO)
+        self.recorrer()
+        self.pedir_del_archivo("revísalo otra vez")
+        self.assertIsNone(self.actual())
+        self.assertIn("tecnología", [e["correccion"] for e in revision.visibles(self.prueba["revision"])])
+        # Pregunta por un tema que aún no ven: ahora sí se lo señala.
+        self.pedir_del_archivo("revisa la concordancia", ["sujeto"])
+        self.assertEqual(self.actual()["correccion"], "son grandes")
 
-    def test_el_texto_de_antes_no_reemplaza_al_archivo_y_otro_tema_pendiente_no_cambia_la_felicitacion(self):
+    def test_pide_la_estructura_con_errores_pendientes(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        self.adjuntar(self.ADJUNTO)
+        self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertIn(self.ADJUNTO, self.notas[-1])
+        self.pedir_del_archivo("ahora las tildes", ["acentuacion"])
+        self.assertEqual(self.actual()["correccion"], "tecnología")
+
+    def test_si_la_revision_del_archivo_falla_se_reintenta_con_lo_guardado(self):
+        self.propuestas, self.solo_tildes, self.caido = [propuesta(*ERRORES[1])], [], True
+        self.adjuntar(self.ADJUNTO)
+        self.assertIn("No pude revisar ahora", self.instrucciones)
+        self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+        fin = self.decir("ya", ficha("aclarar"))                    # sigue caído
+        self.assertTrue(fin["texto"].startswith("No pude revisar ahora"), fin["texto"])
+        self.caido = False
+        self.decir("¿y ahora?", ficha("aclarar"))
+        self.assertEqual(self.actual()["correccion"], "tecnología")
+        # Subir de nuevo el mismo archivo tampoco lo da por revisado sin haberlo hecho.
+        self.caido = True
+        self.adjuntar(self.ADJUNTO)
+        self.caido = False
+        self.adjuntar(self.ADJUNTO, seguir=True)
+        self.assertEqual(self.actual()["correccion"], "tecnología")
+
+    def test_el_primer_turno_guarda_el_archivo_aunque_no_pida_revisarlo(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        self.abrir()
+        self.prueba = None                                         # conversación nueva: aún no hay nada guardado
+        self.adjuntar(self.ADJUNTO, "¿Qué te parece?", seguir=True)
+        self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+        self.pedir_del_archivo("revísalo")
+        self.assertEqual(self.actual()["correccion"], "tecnología")
+
+    def test_un_segundo_archivo_o_un_texto_nuevo_reemplaza_al_primero(self):
+        segundo = "Los vecinos es amables con todos los estudiantes. Nada más por hoy."
+        amables = propuesta("sujeto", "concordancia", "concordancia", "es amables", "son amables")
+        largo = "Ayer salimos temprano de casa y caminamos mucho hasta llegar al parque. " * 3
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), amables], []
+        self.adjuntar(self.ADJUNTO)
+        self.recorrer()
+        self.adjuntar(segundo, "Revisa este otro archivo", seguir=True)
+        self.assertEqual(self.actual()["correccion"], "son amables")
+        self.decir("son amables", ficha("intento"))
+        self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertIn(segundo, self.notas[-1])
+        self.assertNotIn("Hoy leemos mas", self.notas[-1] + json.dumps(self.prueba))
+        # Un texto corto pegado sin más también lo reemplaza; una pregunta larga no.
+        self.decir("¿" + largo.strip() + "?", guion=[registro("conversa", ejercicio="ninguno"), {"text": "Dime."}])
+        self.pedir_del_archivo("revísalo otra vez")
+        self.assertEqual(self.prueba["revision"]["texto"], segundo)
+        self.pedir_del_archivo("ahora quiero que mires la estructura de los párrafos, por favor", ["estructura"])
+        self.pedir_del_archivo("revísalo otra vez")
+        self.assertEqual(self.prueba["revision"]["texto"], segundo)
+        self.pedir_del_archivo("La tecnologia ayuda en casa y también en la clase.")
+        self.assertNotIn("texto", self.prueba["revision"])
+        # Y uno que pegó sin pedir nada: «revísalo» habla de ese, no del archivo.
+        self.adjuntar(segundo)
+        self.decir("son amables", ficha("intento"))
+        self.decir(largo, guion=[registro("conversa", ejercicio="ninguno"), {"text": "¿Qué quieres hacer con él?"}])
+        self.pedir_del_archivo("revísalo")
+        self.assertNotIn(segundo, json.dumps(self.prueba, ensure_ascii=False))
+
+    def test_el_flujo_nuevo_tampoco_pierde_el_archivo(self):
+        config.FLUJO = "nuevo"
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        self.adjuntar(self.ADJUNTO)
+        self.recorrer()
+        self.assertEqual(self.decir("gracias", ficha("social"))["politica"], "social")
+        self.assertEqual(self.prueba["revision"]["texto"], self.ADJUNTO)
+        self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertIn(self.ADJUNTO, self.notas[-1])
+
+    def test_el_texto_del_archivo_no_sale_en_los_registros(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1])], []
+        with contextlib.redirect_stderr(io.StringIO()) as registros:
+            self.adjuntar(self.ADJUNTO)
+            self.recorrer()
+            self.pedir_del_archivo("revisa la estructura", ["estructura"])
+        self.assertNotIn("Hoy leemos", registros.getvalue())
+
+    def test_otro_tema_pendiente_no_cambia_la_felicitacion_de_un_parrafo_pegado(self):
         self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[16])], []
         self.pegar(self.PARRAFO_DOS)
         self.pedir_tema("la concordancia", "sujeto")
         self.pedir_tema("mejor las tildes", "acentuacion")
         self.assertIn("Ya no quedan errores de acentuación", self.decir("tecnología", ficha("intento"))["texto"])
-        self.adjuntar(self.ADJUNTO, seguir=True)
-        fin = self.decir("revisa la estructura", ficha("revisar", ["estructura"], "la estructura"))
-        self.assertTrue(fin["texto"].startswith(revision.ADJUNTA_OTRA_VEZ))
-
-        # Terminado el archivo, un párrafo pegado en el chat sí se revisa entero.
-        self.decir("la tecnología", ficha("intento"))
-        self.decir("son grandes", ficha("intento"))
-        self.assertNotIn("texto", self.prueba["revision"])
-        fin = self.decir(GIULIANA, ficha("revisar", ["estructura"], "la estructura"), guion=[llamada("revisar_texto")])
-        self.assertNotIn(revision.ADJUNTA_OTRA_VEZ, fin["texto"])
 
     def test_un_pedido_largo_no_es_otro_texto_y_lo_no_visto_no_se_da_por_limpio(self):
         self.fijar("2027-01-08")

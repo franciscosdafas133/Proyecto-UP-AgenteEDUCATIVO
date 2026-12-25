@@ -960,9 +960,12 @@ def _preparar_adjunto_turno(data: dict) -> dict | None:
     if not isinstance(crudo, dict):
         return None
     adjunto = adjuntos.preparar_adjunto(crudo, transcribir_fn=lambda imagen: foto.transcribir(imagen, pedir))
-    previa = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-    if adjunto and previa and previa.get("huella") != revision.huella(str(adjunto.get("texto") or "").strip()):
-        del data["prueba"]["revision"]   # otro archivo: lo pendiente del anterior ya no es lo que se trabaja
+    if adjunto and "prueba" in data:
+        # El archivo no se guarda, pero sí su texto: el alumno lo sube una sola vez. Uno nuevo reemplaza al anterior.
+        prueba, texto = data["prueba"] or {}, str(adjunto.get("texto") or "").strip()
+        if (prueba.get("revision") or {}).get("huella") != revision.huella(texto):
+            data["prueba"] = {**prueba, "revision": {"huella": revision.huella(texto), "texto": texto}}
+            quiz.fijar_estado(data["prueba"])
     return adjunto
 
 
@@ -1011,7 +1014,8 @@ _detector = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 PLAZO_REVISION_S = 30.0
 PLAZO_NOTA_S = 12.0
 REVISION_CAIDA = (
-    "Revisión verificada: no está disponible en este turno. Dile: «No pude revisar ahora los errores de tu texto». "
+    "Revisión verificada: no está disponible en este turno. Dile: «No pude revisar ahora los errores de tu texto. "
+    "Escríbeme de nuevo en un momento y lo intento otra vez». No le pidas que lo envíe ni que lo adjunte otra vez. "
     "No digas que no hay errores. No anuncies cantidades de errores ni errores concretos "
     "de tildes; puedes trabajar la estructura del párrafo."
 )
@@ -1073,6 +1077,9 @@ def entender_y_buscar(data: dict, messages: list[dict], adjunto: dict | None = N
             buscar(texto)
         resolver_ficha(tarea_ficha)
     tarea = iniciar_revision(messages, previo, adjunto=adjunto)
+    if adjunto and tarea and previo and not revision.ya_revisado(previo):
+        # Si esta revisión falla, queda guardado que falta: se intenta con el siguiente mensaje, sin subir nada.
+        data["prueba"]["revision"] = revision.pasar_a_temas(previo, ["todos"])
     pasajes = pasajes_del_hilo(messages)
     if isinstance(adjunto, dict) and adjunto.get("texto"):
         consulta_extra = f"{ultimo_usuario(messages)}\n{str(adjunto['texto'])[:800]}".strip()
@@ -1101,13 +1108,14 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
         return None
     if isinstance(adjunto, dict):
         texto_adjunto = str(adjunto.get("texto") or "").strip()
-        mismo = isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto)
+        mismo = (isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto)
+                 and revision.ya_revisado(previo))
         if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and (mismo or revision._pide_revision(usuarios[-1])):
             if mismo:
                 return seguir_revision(revision.actualizar(previo, usuarios, texto=texto_adjunto), texto_adjunto)
             return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
         return None
-    texto = revision.texto_en_revision(usuarios)
+    texto = revision.texto_guardado(usuarios, previo) if por_tema else revision.texto_en_revision(usuarios)
     if texto is not None and por_tema:
         # TASK-64: solo los temas que eligió el alumno; sin temas no se llama al modelo.
         if not revision.temas_a_detectar(temas) or (isinstance(previo, dict) and previo.get("huella") == revision.huella(texto)
@@ -1180,10 +1188,6 @@ def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
         revisado = json.loads(json.dumps(rev["estado"]))
         if politica == "explicar_solucion":
             revision.marcar_mostrado(revisado, usuarios)
-        if revision.error_actual(revisado, usuarios) is None and not revisado.get("diacriticas_pendientes"):
-            revisado.pop("texto", None)   # las oraciones de un archivo se guardan solo mientras hacen falta
-        elif revisado.get("texto"):
-            revisado["texto"] = revision.solo_pendientes(revisado, revisado["texto"])
         base["revision"] = revisado
     if fichas:
         base["fichas"] = fichas
@@ -1234,8 +1238,6 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
             extra += "\n" + AVISO_SIN_RAE
         texto_adjunto = str(adjunto.get("texto") or "").strip() or None if isinstance(adjunto, dict) else None
         nota = nota_de_revision(rev, mensajes_usuario(messages), politica, texto_explicito=texto_adjunto)
-        if nota == REVISION_CAIDA and texto_adjunto:
-            nota += " Pídele que adjunte el archivo otra vez en un momento."   # no se guarda: no se puede reintentar solo
         if nota:
             extra = f"{extra}\n\n{nota}"
         ultimos = " ".join(str(m.get("content", "")) for m in messages[-2:])

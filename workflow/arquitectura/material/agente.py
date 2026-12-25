@@ -787,8 +787,8 @@ def _texto_pendiente(data: dict) -> bool:
     """Un texto del alumno con errores pendientes lo sigue revisando el flujo nuevo (revisión por tema)."""
     import flujo
     previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
-    if isinstance(previo, dict) and previo.get("texto"):
-        return True                      # un archivo con algo pendiente: su texto solo está en la revisión guardada
+    if isinstance(previo, dict) and previo.get("texto") and previo.get("diacriticas_pendientes"):
+        return True                      # al archivo le falta comprobar las tildes: se intenta con este mensaje
     if flujo.es_por_tema(previo) and not previo.get("elegidos"):
         return True                      # le preguntó de qué tema revisar y espera la respuesta
     if flujo.es_por_tema(previo) and revision.sin_buscar(previo):
@@ -824,6 +824,9 @@ def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str
         lineas.append(f"- Ejercicios que dejó pendientes al abrir otro: {len(estado['pendientes'])}.")
     if estado["aclaro"]:
         lineas.append("- En tu mensaje anterior le pediste que aclarara: ahora no vuelvas a pedirle aclaración.")
+    if estado.get("archivo"):
+        lineas.append("- El texto del archivo o la foto que subió sigue guardado. Si pide revisarlo otra vez, ver su "
+                      "estructura o buscar otro tipo de error, llama a revisar_texto; no le pidas que lo suba de nuevo.")
     if usados:
         lineas.append("- Páginas del manual del tema que venían trabajando (úsalas si sirven; puedes buscar otras):\n"
                       + _bloque(usados, 1))
@@ -913,13 +916,14 @@ def fluir(data: dict):
     for ejercicio in filter(None, [estado["ejercicio"], *estado["pendientes"]]):
         ejercicio["fecha"] = fecha       # lo visto se decide con la fecha de este mensaje
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
+    archivo = bool(((data.get("prueba") or {}).get("revision") or {}).get("texto"))
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
     contenidos = RP.contenidos_api(messages, [], "")
     # El bloque vacío de material que agrega contenidos_api no sirve aquí: las páginas llegan por las notas.
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
         contenidos[-1]["parts"][0]["text"] = texto.split("<<</MATERIAL>>>", 1)[-1].lstrip()
-    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes}, usados)}]})
+    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo}, usados)}]})
 
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""

@@ -34,7 +34,7 @@ Si los términos cambian, te pediremos que los aceptes otra vez. Si prefieres no
 
 ## Tus datos personales
 
-EDÜKA guarda tu correo, tu nombre y tu sección; tus conversaciones con el tutor; tus respuestas y resultados en las prácticas, los quizzes, las pruebas y las encuestas; los errores que encuentra en tus textos, y registros de cuándo lo usas. Las fotos y los archivos que subes no se guardan, pero sí la respuesta del tutor, que puede citar partes de tu texto, y lo que uses como respuesta. La encuesta incluye preguntas sobre tu descanso y tus nervios en los exámenes; en cada una puedes elegir «Prefiero no responder». Evita escribir datos personales, tuyos o de otras personas: un programa intenta quitarlos de tus conversaciones, pero puede fallar. Tu navegador también guarda una copia de tus conversaciones, que se borra al salir de tu cuenta.
+EDÜKA guarda tu correo, tu nombre y tu sección; tus conversaciones con el tutor; tus respuestas y resultados en las prácticas, los quizzes, las pruebas y las encuestas; los errores que encuentra en tus textos, y registros de cuándo lo usas. Las fotos y los archivos que subes no se guardan, pero sí el texto que contienen, para que EDÜKA pueda seguir corrigiéndolo, y la respuesta del tutor, que puede citar partes de tu texto, y lo que uses como respuesta. La encuesta incluye preguntas sobre tu descanso y tus nervios en los exámenes; en cada una puedes elegir «Prefiero no responder». Evita escribir datos personales, tuyos o de otras personas: un programa intenta quitarlos de tus conversaciones, pero puede fallar. Tu navegador también guarda una copia de tus conversaciones, que se borra al salir de tu cuenta.
 
 ## Para qué los usamos
 
