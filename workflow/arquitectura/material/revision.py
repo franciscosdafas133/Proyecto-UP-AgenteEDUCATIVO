@@ -403,9 +403,9 @@ def actualizar(estado: dict | None, usuarios: list[str], texto: str | None = Non
     ultimo = usuarios[-1] if usuarios else ""
     actual = error_actual(estado, usuarios)
     base = texto_en_revision(usuarios) or "" if texto is None else texto
-    pendientes = [e for e in visibles(estado, usuarios) if e.get("estado") == "pendiente"]
+    lista = visibles(estado, usuarios)
     if actual is not None and len(ultimo) < MIN_TEXTO and flujo.corrige_de_verdad(
-            actual, ultimo, texto=base, otras=pendientes):
+            actual, ultimo, texto=base, otros=lista):
         actual["estado"] = "resuelto"
     return estado
 
@@ -557,7 +557,7 @@ def nota_vistos(estado: dict) -> str:
 
 def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explicito: str | None = None) -> str:
     """Lo que el modelo recibe para redactar. Las cantidades salen solo de aquí."""
-    texto = texto_explicito if texto_explicito is not None else (texto_en_revision(usuarios) or "")
+    texto = texto_explicito if texto_explicito is not None else (estado.get("texto") or texto_en_revision(usuarios) or "")
     if estado.get("por_tema"):
         return _nota_por_tema(estado, usuarios, politica, texto)
     lineas = ["Revisión verificada del texto del alumno (la hizo el sistema; no busques otros errores de tildes por tu cuenta):"]
@@ -695,14 +695,14 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
 def revisar_texto(texto: str, generar_json) -> dict:
     """Revisa un texto explícito (p. ej. extraído de un archivo adjunto) sin exigir palabras clave dentro del texto."""
     errores, dudas, pendientes = _revisar_o_fallar(texto, generar_json)
-    return {"huella": huella(texto), "errores": errores,
+    return {"huella": huella(texto), "texto": texto, "errores": errores,
             **({"duda_diacritica": dudas} if dudas else {}),
             **({"diacriticas_pendientes": pendientes} if pendientes else {})}
 
 
-def reintentar_tildes(previo: dict, texto: str, usuarios: list[str], generar_json) -> dict:
+def reintentar_tildes(previo: dict, texto: str, generar_json) -> dict:
     """Reintenta solo las tildes diacríticas cuando la segunda llamada cayó (adjuntos / flujo clásico)."""
-    estado = actualizar(previo, usuarios, texto=texto)
+    estado = json.loads(json.dumps(previo))
     pendientes = estado.get("diacriticas_pendientes") or []
     res = confirmar_diacriticas(texto, pendientes, generar_json) if pendientes else None
     if res is None:
@@ -728,9 +728,7 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     mismo = isinstance(previo, dict) and previo.get("huella") == huella(texto)
     if not por_tema:
         if mismo:
-            if previo.get("diacriticas_pendientes"):
-                return reintentar_tildes(previo, texto, usuarios, generar_json)
-            return actualizar(previo, usuarios, texto=texto)
+            return reintentar_tildes(actualizar(previo, usuarios, texto=texto), texto, generar_json)
         errores, dudas, pendientes = _revisar_o_fallar(texto, generar_json)
         return {"huella": huella(texto), "errores": errores,
                 **({"duda_diacritica": dudas} if dudas else {}),

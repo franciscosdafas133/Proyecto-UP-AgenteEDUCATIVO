@@ -1079,6 +1079,13 @@ def entender_y_buscar(data: dict, messages: list[dict], adjunto: dict | None = N
     return tarea, pasajes
 
 
+def seguir_revision(estado: dict, texto: str) -> dict:
+    """La misma revisión de antes; si las tildes diacríticas quedaron sin comprobar, se intentan otra vez."""
+    if not estado.get("diacriticas_pendientes"):
+        return {"tipo": "texto", "listo": estado}
+    return {"tipo": "texto", "futuro": _revisor.submit(revision.reintentar_tildes, estado, texto, generar_revision)}
+
+
 def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, por_tema: bool = False,
                      temas=None) -> dict | None:
     """Arranca la revisión (texto largo, E1/E4) o la nota de tildes (respuesta corta, E10) en paralelo.
@@ -1093,9 +1100,7 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
         mismo = isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto)
         if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and (mismo or revision._pide_revision(usuarios[-1])):
             if mismo:
-                if previo.get("diacriticas_pendientes"):
-                    return {"tipo": "texto", "futuro": _revisor.submit(revision.reintentar_tildes, previo, texto_adjunto, usuarios, generar_revision)}
-                return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios, texto=texto_adjunto)}
+                return seguir_revision(revision.actualizar(previo, usuarios, texto=texto_adjunto), texto_adjunto)
             return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
         return None
     texto = revision.texto_en_revision(usuarios)
@@ -1109,9 +1114,7 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
                                                            generar_revision, por_tema=True, temas=temas)}
     if texto is not None:
         if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
-            if previo.get("diacriticas_pendientes"):
-                return {"tipo": "texto", "futuro": _revisor.submit(revision.reintentar_tildes, previo, texto, usuarios, generar_revision)}
-            return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios, texto=texto)}
+            return seguir_revision(revision.actualizar(previo, usuarios, texto=texto), texto)
         return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None,
                                                            generar_revision, por_tema=por_tema)}
     if por_tema:
@@ -1173,6 +1176,8 @@ def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
         revisado = json.loads(json.dumps(rev["estado"]))
         if politica == "explicar_solucion":
             revision.marcar_mostrado(revisado, usuarios)
+        if revision.error_actual(revisado, usuarios) is None and not revisado.get("diacriticas_pendientes"):
+            revisado.pop("texto", None)   # el texto de un archivo se guarda solo mientras hace falta
         base["revision"] = revisado
     if fichas:
         base["fichas"] = fichas

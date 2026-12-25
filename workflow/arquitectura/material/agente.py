@@ -787,6 +787,8 @@ def _texto_pendiente(data: dict) -> bool:
     """Un texto del alumno con errores pendientes lo sigue revisando el flujo nuevo (revisión por tema)."""
     import flujo
     previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    if isinstance(previo, dict) and previo.get("texto"):
+        return True                      # un archivo con algo pendiente: su texto solo está en la revisión guardada
     if flujo.es_por_tema(previo) and not previo.get("elegidos"):
         return True                      # le preguntó de qué tema revisar y espera la respuesta
     if flujo.es_por_tema(previo) and revision.sin_buscar(previo):

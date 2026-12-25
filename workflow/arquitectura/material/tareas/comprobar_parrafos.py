@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import unicodedata
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
@@ -71,6 +72,86 @@ ESPERADO = {
 }
 GIULIANA = ("Revisa mi párrafo: La tecnologia cambió la forma de estudiar. Lo más importante es la manera y técnica que se usa "
             "más que el medio. Ademas, las diferencias entre ambos metodos es grande, segun varios autores.")
+
+
+# (tema, tipo, fragmento, corrección, párrafo), las que cierran siempre, las que cierran solo si ENTENDER las señala y
+# las que no cierran nunca. Salen de la tabla acordada y de las tres auditorías.
+CIERRE = [
+    (("acentuacion", "tilde", "mas", "más", "Hoy leemos mas que antes para preparar la clase."),
+     ["más", "Más.", '"más"', "leemos más", "más, con tilde", "es más, con tilde", "creo que es más", "sería más",
+      "Hoy leemos más que antes.", "ah, es más", "la correcta es más", "el más lleva tilde", "más, porque indica cantidad"], [],
+     ["mas", "no entiendo, explícame más", "dame una pista más", "está en la oración más larga", "¿más?",
+      "Hoy leemos mas que antes", "revísalo una vez más", "más o mas"]),
+    (("acentuacion", "tilde", "si", "sí", "Dijo que si vendría mañana a la reunión del grupo."),
+     ["sí con tilde", "sí vendría", "dijo que sí vendría", "«sí»"], ["es sí"],
+     ["sí", "creo que sí", "sí, creo que sí", "yo digo que sí", "sí, dame una pista", "sí, está bien así", "que sí", "sí, mañana"]),
+    (("acentuacion", "tilde", "se", "sé", "Yo se que la reunión empieza temprano mañana."),
+     ["sé con tilde", "yo sé", "yo sé que la reunión empieza temprano"], ["es sé"],
+     ["ya sé que está mal", "sé que no entiendo", "no sé", "ya lo sé"]),
+    (("acentuacion", "tilde", "que", "qué", "Dime que pasó ayer durante la sesión de estudio."),
+     ['"qué"', "qué pasó"], ["es qué"], ["qué", "que"]),
+    (("acentuacion", "tilde", "tecnologia", "tecnología", "La tecnologia ayuda en casa y en la clase."),
+     ["tecnología", "ok, tecnología", "entonces es tecnología", "se escribe tecnología", "la tecnología ayuda en casa",
+      "no es tecnologia, es tecnología"],
+     ["tecnología lleva tilde en la i", "profe, tecnología lleva tilde en la i", "yo escribiría tecnología"],
+     ["tecnologia", "tecnología o tecnologia", "tecnólogia", "no es tecnología"]),
+    (("sujeto", "concordancia", "es grande", "son grandes", "Las diferencias es grande en este caso concreto."),
+     ["son", "son grandes", "creo que son", "debe decir son", "sería son", "en vez de es, son", "son, en vez de es", "son grandes en lugar de es grande",
+      "son grandes en vez de es grande", "sí, son grandes", "ah, son grandes",
+      "ok, son grandes", "entonces son grandes", "profe, son grandes", "la respuesta es son grandes", "ok, son", "profe, son",
+      "entonces sería son", "las diferencias son grandes", "no es grande, son grandes", "son grandes, no es grande",
+      "está mal es grande, debe ser son grandes"],
+     ["no estoy seguro pero creo que son grandes", "yo pondría son grandes"],
+     ["es", "son chicos", "¿es grande o son grandes?", "¿es o son?", "no son", "son o es", "son grande", "es grandes", "no son grandes",
+      "es grande o son grandes", "son grandes o es grande", "no creo que sea son grandes", "son grandes está mal", "es grande, no son grandes", "no es son grandes",
+      "son diferencias", "las diferencias son caso"]),
+    (("sujeto", "concordancia", "es la causa", "son las causas", "Las lluvias es la causa principal del retraso."),
+     ["son", "son las", "son las causas"], ["profe, yo diría son las causas"], ["es las causas", "la causa", "las causas"]),
+    (("sujeto", "concordancia", "El gente son amables", "La gente es amable", "El gente son amables en este barrio de la ciudad."),
+     ["la gente es amable", "creo que es la gente es amable"], ["mejor queda la gente es amable"],
+     ["la", "la gente", "la gente son amables", "es amable"]),
+    (("sujeto", "concordancia", "Los gente están cansados", "La gente está cansada", "Los gente están cansados de esperar el bus."),
+     ["la gente está cansada"], [], ["la", "la gente", "está cansada"]),
+    (("sujeto", "concordancia", "es el problema", "son los problemas", "Las deudas es el problema que nos preocupa ahora."),
+     ["son", "son los problemas"], [], ["es los problemas", "los problemas"]),
+    (("sujeto", "concordancia", "es amables", "son amables", "Los vecinos es amables con todos los estudiantes."),
+     ["son", "son amables"], ["son amables, es plural"], ["es amable", "no es son amables"]),
+    (("verboides", "otro", "rompió", "se rompió", "El vaso de vidrio rompió contra el piso del patio."),
+     ["se rompió", "el vaso se rompió"], [], ["rompió", "se cayó"]),
+    (("verboides", "otro", "cayendo", "pero cayó", "Corrió hasta la puerta cayendo en la entrada del salón."),
+     ["pero cayó", "corrió hasta la puerta pero cayó"], [], ["no es pero cayó", "cayendo o pero cayó"]),
+    (("sustantivo", "concordancia", "Las problemas", "Los problemas", "Las problemas siguen en la ciudad donde vivimos todos."),
+     ["los", "los problemas", "sería los", "los problemas siguen"], [], ["las problemas", "los temas", "las"]),
+    (("pronombres", "otro", "detrás mío", "detrás de mí", "Se sentó detrás mío durante toda la reunión."),
+     ["detrás de mí", "detras de mi", "sería detrás de mí", "lo correcto es detrás de mí"], ["yo escribiría detrás de mí"],
+     ["detrás de yo", "detrás mío", "detrás", "detrás de", "delante de mí"]),
+    (("verboides", "otro", "cayó y rompió", "cayó y se rompió", "El vaso cayó y rompió contra el piso del patio."),
+     ["cayó y se rompió", "cayo y se rompio", "se rompió", "le falta el se: cayó y se rompió"], ["yo pondría cayó y se rompió"],
+     ["cayó y rompe", "y no sé", "cayó y rompió", "se cayó y rompió", "ya sé"]),
+    (("oracion", "otro", "a grosso modo", "grosso modo", "A veces lo explicó a grosso modo antes de empezar."),
+     ["grosso modo", "sería grosso modo", "debe decir grosso modo", "creo que es grosso modo"], [],
+     ["a grosso modo", "no es grosso modo", "no sé"]),
+    (("nexos", "otro", "Pienso de que", "Pienso que", "Pienso de que vendrá mañana con los apuntes."),
+     ["pienso que", "sería pienso que", "debe decir pienso que", "pienso que vendrá"], [], ["pienso de que", "yo pienso que está bien"]),
+    (("adjetivo", "otro", "más mejor", "mejor", "Este libro es más mejor para repasar el tema."),
+     ["mejor", "sería mejor", "solo mejor", "mejor, sin más"], [], ["más mejor", "es mejor que me expliques", "mejor repasar"]),
+    (("articulo", "otro", "la aula", "el aula", "Salimos porque la aula grande estaba sucia después del examen."),
+     ["el aula", "va el aula", "ah, el aula", "el", "salimos porque el aula grande estaba sucia"], ["yo usaría el aula"], ["la aula", "el salón", "creo que el verbo está mal"]),
+    (("objetos", "otro", "le vi", "la vi", "A María le vi ayer en la plaza del barrio."),
+     ["la vi", "es la vi", "la", "a María la vi ayer"], [], ["le vi", "la respuesta", "creo que la respuesta es correcta"]),
+    (("verbo", "otro", "Habían muchas", "Había muchas", "Habían muchas sillas o mesas en ese salón."),
+     ["habia muchas", "había", "debería ser había", "Había muchas sillas o mesas."], ["yo pondría había muchas"],
+     ["había o muchas", "habían", "había o habían", "había pensado otra cosa"]),
+    (("verbo", "otro", "no habían", "no había", "Ayer no habían suficientes sillas en el patio."),
+     ["no había", "había", "ayer no había suficientes sillas"], [], ["no habían", "no sé"]),
+    (("coma", "puntuacion", "alumnos, leen", "alumnos leen", "Los alumnos, leen mucho todos los días en clase."),
+     ["alumnos leen", "ah, alumnos leen", "Los alumnos leen mucho", "alumnos leen, sin coma"], [],
+     ["Los alumnos, leen mucho", "Los alumnos; leen mucho", "Los alumnos leen, mucho"]),
+    (("coma", "puntuacion", "llovía, sin embargo", "llovía; sin embargo", "Ayer llovía, sin embargo salimos todos a caminar."),
+     ["llovía; sin embargo", "ayer llovía; sin embargo salimos"], ["yo pondría llovía; sin embargo"], ["llovía, sin embargo", "llovía sin embargo", "punto y coma", "ok;"]),
+]
+# Sin «corrige», si ENTENDER leyó otra cosa, las palabras de la corrección no son una respuesta.
+OTRA_COSA = [("mas", "más"), ("la aula", "el aula"), ("más mejor", "mejor")]
 
 
 def propuesta(tema, caso, tipo, fragmento, correccion, *_):
@@ -548,89 +629,15 @@ class ReconocerYCerrar(Base):
         self.assertEqual(self.pedir_tema("revisa esto", tema)["politica"], "pista")
 
     def test_tabla_de_cierre_por_conversacion(self):
-        # Cada fila: (tema, caso, tipo, frag, corr, parrafo, cierran, no_cierran).
-        # Un elemento (texto, True) pasa corrige=[1] (+c); un str pasa ficha("intento") sin corrige.
-        tabla = [
-            ("acentuacion", "más, adverbio", "tilde", "mas", "más",
-             "Hoy leemos mas que antes para preparar la clase.",
-             ["más", "Más.", '"más"', "leemos más", "más, con tilde", "es más, con tilde",
-              ("creo que es más", True), ("sería más", True), "Hoy leemos más que antes."],
-             ["mas", "no entiendo, explícame más", "dame una pista más",
-              "está en la oración más larga", "¿más?", "Hoy leemos mas que antes"]),
-            ("acentuacion", "sí, afirmación", "tilde", "si", "sí",
-             "Dijo que si vendría mañana a la reunión del grupo.",
-             ["sí con tilde", ("es sí", True), "sí vendría", "dijo que sí vendría"],
-             ["sí", "creo que sí", "sí, creo que sí", "yo digo que sí",
-              "sí, dame una pista", "sí, está bien así", "que sí"]),
-            ("acentuacion", "sé, verbo saber", "tilde", "se", "sé",
-             "Yo se que la reunión empieza temprano mañana.",
-             ["sé con tilde", "yo sé", ("es sé", True)],
-             ["ya sé que está mal", "sé que no entiendo", "no sé"]),
-            ("sujeto", "concordancia", "concordancia", "es grande", "son grandes",
-             "Las diferencias es grande en este caso concreto.",
-             ["son", "son grandes", "creo que son", "debe decir son", "sería son", "en vez de es, son"],
-             ["es", "son chicos", "¿es grande o son grandes?", "¿es o son?", "no son", "son o es", "son grande"]),
-            ("sujeto", "concordancia", "concordancia", "es la causa", "son las causas",
-             "Las lluvias es la causa principal del retraso.",
-             ["son", "son las", "son las causas"],
-             ["es las causas", "la causa"]),
-            ("pronombres", "posesivo", "otro", "detrás mío", "detrás de mí",
-             "Se sentó detrás mío durante toda la reunión.",
-             ["detrás de mí", "detras de mi", "sería detrás de mí"],
-             ["detrás de yo", "detrás mío", "detrás", "detrás de"]),
-            ("verboides", "pronominal", "otro", "cayó y rompió", "cayó y se rompió",
-             "El vaso cayó y rompió contra el piso del patio.",
-             ["cayó y se rompió", "cayo y se rompio", "se rompió"],
-             ["cayó y rompe", "y no sé", "cayó y rompió"]),
-            ("oracion", "locución", "otro", "a grosso modo", "grosso modo",
-             "A veces lo explicó a grosso modo antes de empezar.",
-             ["grosso modo", "sería grosso modo", "debe decir grosso modo", "creo que es grosso modo"],
-             ["a grosso modo", "no es grosso modo", "no sé"]),
-            ("nexos", "dequeísmo", "otro", "Pienso de que", "Pienso que",
-             "Pienso de que vendrá mañana con los apuntes.",
-             ["pienso que", "sería pienso que", "debe decir pienso que"],
-             ["pienso de que", "yo pienso que está bien"]),
-            ("adjetivo", "comparativo", "otro", "más mejor", "mejor",
-             "Este libro es más mejor para repasar el tema.",
-             ["mejor", "sería mejor", "solo mejor"],
-             ["más mejor", "es mejor que me expliques"]),
-            # Cinco pares nuevos (correcta y equivocada) con otros errores:
-            ("articulo", "artículo ante a tónica", "otro", "la aula", "el aula",
-             "Limpiamos la aula grande antes de salir del salón.",
-             ["va el aula"],
-             ["creo que el verbo está mal"]),
-            ("verbo", "haber impersonal", "otro", "Habían muchas", "Había muchas",
-             "Habían muchas sillas o mesas en ese salón.",
-             ["habia muchas", "Había muchas sillas o mesas."],
-             ["había o muchas"]),
-            ("coma", "coma entre sujeto y verbo", "puntuacion", "alumnos, leen", "alumnos leen",
-             "Los alumnos, leen mucho todos los días en clase.",
-             ["Los alumnos leen mucho"],
-             ["Los alumnos, leen mucho", "Los alumnos; leen mucho"]),
-            ("acentuacion", "qué interrogativo", "tilde", "que", "qué",
-             "Dime que pasó ayer durante la sesión de estudio.",
-             ['"qué"'],
-             ["qué"]),
-            ("verbo", "haber impersonal con no", "otro", "no habían", "no había",
-             "Ayer no habían suficientes sillas en el patio.",
-             ["no había"],
-             ["no habían"]),
-        ]
-        for tema, caso, tipo, frag, corr, parrafo, cierran, no_cierran in tabla:
-            for item in cierran:
-                resp, con_c = item if isinstance(item, tuple) else (item, False)
-                with self.subTest(error=f"{frag}→{corr}", cierra=resp, c=con_c):
-                    self.abrir_caso(tema, caso, tipo, frag, corr, parrafo)
+        """Cada respuesta va dos veces: con «corrige» y sin él. Solo «senaladas» depende de que ENTENDER la señale."""
+        for (tema, tipo, frag, corr, parrafo), siempre, senaladas, nunca in CIERRE:
+            esperado = [(r, c, True) for r in siempre for c in (False, True)] + [(r, c, False) for r in nunca for c in (False, True)]
+            esperado += [(r, c, c) for r in senaladas for c in (False, True)]
+            for resp, con_c, cierra in esperado:
+                with self.subTest(error=f"{frag}→{corr}", resp=resp, corrige=con_c, cierra=cierra):
+                    self.abrir_caso(tema, "caso", tipo, frag, corr, parrafo)
                     fin = self.decir(resp, ficha("intento", corrige=[1] if con_c else ()))
-                    self.assertEqual(fin["politica"], "felicitar", f"debió cerrar: {resp}")
-                    self.assertIsNone(self.actual(), f"quedó pendiente: {resp}")
-            for item in no_cierran:
-                resp, con_c = item if isinstance(item, tuple) else (item, False)
-                with self.subTest(error=f"{frag}→{corr}", no_cierra=resp, c=con_c):
-                    self.abrir_caso(tema, caso, tipo, frag, corr, parrafo)
-                    fin = self.decir(resp, ficha("intento", corrige=[1] if con_c else ()))
-                    self.assertNotEqual(fin["politica"], "felicitar", f"no debió cerrar: {resp}")
-                    self.assertIsNotNone(self.actual(), f"cerró indebidamente: {resp}")
+                    self.assertEqual((fin["politica"] == "felicitar", self.actual() is None), (cierra, cierra))
 
     def test_dos_errores_a_la_vez_tecnologia_y_mas(self):
         tec = propuesta(*ERRORES[1])
@@ -691,6 +698,12 @@ class ReconocerYCerrar(Base):
         msgs = [{"role": "user", "content": "revisa mi archivo"}, {"role": "user", "content": "revísalo una vez más"}]
         rev = RP.resolver_revision(RP.iniciar_revision(msgs, estado, adjunto={"texto": texto}))
         self.assertEqual(rev["estado"]["errores"][0]["estado"], "pendiente")
+        # Una corrección ya hecha en la misma oración no estorba.
+        dos = {"huella": "x", "errores": [
+            {"tipo": "concordancia", "fragmento": "Las problemas", "correccion": "Los problemas", "estado": "resuelto"},
+            {"tipo": "concordancia", "fragmento": "es grande", "correccion": "son grandes", "estado": "pendiente"}]}
+        res = revision.actualizar(dos, ["Los problemas son grandes"], texto="Las problemas es grande.")
+        self.assertEqual(res["errores"][1]["estado"], "resuelto")
         # Con la corrección real sí lo resuelve.
         res = revision.actualizar(estado, ["revisa mi archivo", "leemos más"], texto=texto)
         self.assertEqual(res["errores"][0]["estado"], "resuelto")
@@ -715,8 +728,121 @@ class ReconocerYCerrar(Base):
 
     def test_se_reconoce_aunque_entender_no_vea_el_intento(self):
         self.concordancia()
-        fin = self.decir("ambos métodos son grandes", ficha("explicar"))
+        self.assertEqual(self.decir("ambos métodos son grandes", ficha("revisar"))["politica"], "felicitar")
+        # Pero si ENTENDER leyó que pide otra cosa y no lo señaló, no se felicita.
+        for (tema, tipo, frag, corr, parrafo), *_ in CIERRE:
+            for quiere in ("aclarar", "explicar", "social", "pista", "solucion") if (frag, corr) in OTRA_COSA else ():
+                with self.subTest(corr=corr, quiere=quiere):
+                    self.abrir_caso(tema, "caso", tipo, frag, corr, parrafo)
+                    self.decir(corr, ficha(quiere))
+                    self.assertIsNotNone(self.actual())
+
+    def test_bordes_de_la_regla(self):
+        self.assertTrue(flujo.corrige_de_verdad(self.ES, "son grandes"))      # sin el texto, vale la corrección sola
+        self.assertFalse(flujo.corrige_de_verdad({**self.ES, "correccion": "…"}, "son grandes", senalado=True))
+        mas = {"tipo": "tilde", "fragmento": "mas", "correccion": "más"}
+        self.assertTrue(flujo.corrige_de_verdad(mas, unicodedata.normalize("NFD", "más")))
+        suelta = {"tipo": "concordancia", "fragmento": "Ellos es", "correccion": "Ellos son amigos"}
+        self.assertFalse(flujo.corrige_de_verdad(suelta, "son"))
+
+    def test_la_oracion_lleva_tambien_lo_ya_resuelto(self):
+        for errores, parrafo, primero, segundo in (
+                ((ERRORES[4], ERRORES[16]), "Las problemas es grande en la ciudad donde vivimos todos.", "los problemas", "Los problemas son grandes"),
+                ((ERRORES[10], ERRORES[8]), "Habían muchas personas y Rosa quedó media cansada ayer.", "había muchas",
+                 "Había muchas personas y Rosa quedó medio cansada ayer"),
+                ((ERRORES[4], ERRORES[16]), "Las problemas es grande en la ciudad donde vivimos todos.",
+                 "los problemas son grandes en la ciudad", "")):
+            with self.subTest(segundo=segundo):
+                self.propuestas = [propuesta(*e) for e in errores]
+                self.pegar("Revisa mi párrafo: " + parrafo)
+                self.pedir_tema("todo", "todos")
+                for e in sorted(errores, key=lambda e: e[4] != self.actual()["correccion"]):
+                    respuesta = {errores[0][4]: primero, errores[1][4]: segundo}[e[4]]
+                    if respuesta:
+                        fin = self.decir(respuesta, ficha("intento"))
+                self.assertEqual(fin["politica"], "felicitar")
+
+    # ---------- Un archivo en un turno y la respuesta en el siguiente ----------
+
+    def adjuntar(self, texto):
+        corpus = {i: {**p, "text": self.REGLAS.get(i, p["text"])} for i, p in CORPUS.items()}
+        RP.indice = lambda: {"corpus": corpus, "version_indice": "prueba"}
+        self.abrir()
+        self.mensajes.append({"role": "user", "content": "Revisa este archivo adjunto."})
+        fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": True,
+                             "adjunto": {"tipo": "texto", "nombre": "tarea.txt", "texto": texto}}))[-1]
+        self.mensajes.append({"role": "assistant", "content": fin["texto"]})
+        self.prueba = json.loads(json.dumps(fin["prueba"]))
+
+    # Las páginas con la regla de cada tipo de error, como las busca flujo.REGLA_DEL_ERROR en el manual.
+    REGLAS = {"m:p13": "hiato acentual", "m:p14": "TILDE DIACRÍTICA", "m:p60": "el verbo concuerda en persona y número"}
+    ADJUNTO = "La tecnologia ayuda en casa. Hoy leemos mas que antes. Las diferencias es grande."
+
+    def test_adjunto_en_un_turno_y_respuestas_en_los_siguientes(self):
+        for tec, mas, son in (("la tecnología", "leemos más", "las diferencias son grandes"),
+                              ("la tecnología ayuda en casa", "más", "son")):
+            self.propuestas, self.solo_tildes = [propuesta(*ERRORES[n]) for n in (1, 2, 16)], [propuesta(*ERRORES[2])]
+            self.adjuntar(self.ADJUNTO)
+            for respuesta, sigue in ((tec, "más"), (mas, "son grandes")):
+                fin = self.decir(respuesta, ficha("intento"))
+                self.assertEqual((fin["politica"], self.actual()["correccion"]), ("pista", sigue))
+                self.assertIn(f"→ <entrada_estudiante>{sigue}<", self.notas[-1])
+                self.assertIn("Está en la oración", self.notas[-1])
+            # Una pregunta en medio no pierde el texto.
+            self.decir("¿qué es el sujeto?", ficha("explicar", consultas=["Sujeto"]))
+            self.assertEqual(self.actual()["correccion"], "son grandes")
+            fin = self.decir(son, ficha("intento"))
+            self.assertEqual(fin["politica"], "felicitar")
+            # Lo corregido no queda pendiente y el texto del alumno ya no se guarda.
+            self.assertIsNone(self.actual())
+            self.assertNotIn("texto", self.prueba["revision"])
+
+    def test_el_texto_del_adjunto_no_se_pierde_en_medio(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[16])], []
+        self.adjuntar(self.ADJUNTO)
+        elegir, flujo.elegir_reto = flujo.elegir_reto, lambda *a: {"id": "x"}
+        texto, flujo.texto_del_reto = flujo.texto_del_reto, lambda item: "Reto"
+        self.addCleanup(setattr, flujo, "elegir_reto", elegir)
+        self.addCleanup(setattr, flujo, "texto_del_reto", texto)
+        self.assertEqual(self.decir("dame el solucionario", ficha("volcado"))["politica"], "rechazar")
+        self.assertEqual(self.actual()["correccion"], "son grandes")
+        seccion = next(s for s in temas_manual.secciones() if flujo.tema_del_reto({"seccion": s}))
+        self.assertIn("Reto", self.decir("quiero practicar", {**ficha("quiz"), "seccion": seccion})["texto"])
+        self.assertEqual(self.actual()["correccion"], "son grandes")
+        # Si pega otro párrafo, se trabaja ese.
+        fin = self.decir(GIULIANA, ficha("revisar"))
+        self.assertEqual(fin["politica"], "pedir_tema")
+        self.assertNotIn("texto", self.prueba["revision"])
+
+    def test_adjunto_con_las_tildes_caidas_se_reintenta_sin_reenviarlo(self):
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[2])], [propuesta(*ERRORES[2])]
+        self.cae_segunda = True
+        self.adjuntar(self.ADJUNTO)
+        # Corrige lo único confirmado con el detector aún caído: se le reconoce y se le avisa que faltan las tildes.
+        fin = self.decir("tecnología", ficha("intento"))
+        self.assertIn("¡Muy bien! Corregiste «tecnología»", fin["texto"])
+        self.assertIn("No pude revisar ahora las tildes", fin["texto"])
+        self.assertNotIn("Ya no quedan errores", fin["texto"])
+        # Se recupera: aparece «más», sin volver a adjuntar.
+        self.cae_segunda = False
+        fin = self.decir("ya", ficha("revisar"))
+        self.assertEqual((fin["politica"], self.actual()["correccion"]), ("pista", "más"))
+        self.assertEqual(self.decir("más", ficha("intento"))["politica"], "felicitar")
+        # Sin nada confirmado: una pregunta se responde y el texto no se pierde; al comprobarlas, lo dice.
+        self.propuestas, self.cae_segunda = [propuesta(*ERRORES[2])], True
+        self.adjuntar(self.ADJUNTO)
+        fin = self.decir("¿qué es la fotosíntesis?", {**ficha("explicar"), "sigue_tema": False})
+        self.assertEqual(fin["politica"], "no_tengo_soporte")
+        self.cae_segunda, self.solo_tildes = False, []
+        self.assertIn("Ya revisé las tildes de tu texto", self.decir("ya", ficha("revisar"))["texto"])
+        self.propuestas, self.solo_tildes = [propuesta(*ERRORES[1]), propuesta(*ERRORES[2])], [propuesta(*ERRORES[2])]
+        # Si la segunda revisión no confirma nada, el texto queda terminado sin inventar un error.
+        self.cae_segunda = True
+        self.adjuntar(self.ADJUNTO)
+        self.cae_segunda, self.solo_tildes = False, []
+        fin = self.decir("tecnología", ficha("intento"))
         self.assertEqual(fin["politica"], "felicitar")
+        self.assertIsNone(self.actual())
 
     def test_elegir_el_tema_no_se_juzga_como_respuesta(self):
         self.veredicto = "correcta"
