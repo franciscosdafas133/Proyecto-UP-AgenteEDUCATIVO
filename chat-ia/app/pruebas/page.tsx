@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -6,9 +7,10 @@ import remarkGfm from "remark-gfm";
 import FormSalir from "@/components/FormSalir";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
 import FormCuenta from "@/components/pruebas/FormCuenta";
+import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
 import { obtenerPerfil } from "@/lib/perfil";
-import { porConversacion, SALA, type Simulado } from "@/lib/probador";
+import { modoPrueba, porConversacion, SALA, type Simulado } from "@/lib/probador";
 import { accesoPruebas, leerHiloSimulado, leerSimulados } from "@/lib/probador-servidor";
 
 export const metadata: Metadata = { title: "Pruebas · EDÜKA" };
@@ -26,6 +28,8 @@ const ENLACE = "inline-flex min-h-11 items-center text-sm font-semibold text-[#0
 
 export default async function Pruebas({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const acceso = await accesoPruebas();
+  // En una cuenta simulada la marca se queda: es de quien prueba, no del alumno.
+  if (acceso === null && modoPrueba((await cookies()).getAll()) === "boton") return <QuitarBoton />;
   if (!acceso) redirect("/");
   const [{ perfil }, alumnos, { aviso, alumno }] = await Promise.all([obtenerPerfil(), leerSimulados(), searchParams]);
   const texto = typeof aviso === "string" ? AVISOS[aviso] : undefined;
@@ -41,8 +45,8 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
             <h1 className="text-xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Pruebas</h1>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <Link href={perfil?.rol === "docente" ? "/docente" : "/"} className={ENLACE}>{perfil?.rol === "docente" ? "Ir a mi sala" : "Ir a EDÜKA"}</Link>
+        <div className="flex items-center gap-2">
+          <Link href={perfil?.rol === "docente" ? "/docente" : "/"} className="inline-flex min-h-11 items-center rounded-full bg-[#0061ff] px-4 text-sm font-semibold text-white transition hover:bg-[#0050d4]">{perfil?.rol === "docente" ? "Volver a mi sala" : "Volver a EDÜKA"}</Link>
           <FormSalir>
             <button type="submit" className="min-h-11 rounded-full border border-[#d4e1f7] px-4 text-sm font-semibold transition hover:border-[#0061ff] hover:text-[#0061ff]">Salir</button>
           </FormSalir>

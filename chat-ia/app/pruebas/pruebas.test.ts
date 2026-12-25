@@ -1,23 +1,33 @@
 // @vitest-environment jsdom
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import BotonPruebas from "@/components/pruebas/BotonPruebas";
 import Franja from "@/components/pruebas/Franja";
+import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
+import { GALLETA_BOTON, GALLETA_FRANJA } from "@/lib/probador";
 
 const abrirSimulado = vi.fn(async (_n: number) => "/");
 const volverAPropia = vi.fn(async () => "/pruebas");
 const reiniciar = vi.fn(async (_c: number | "todos") => true);
-let acceso: string | null = null;
+const marcarBoton = vi.fn(async (_p: boolean) => {});
+let acceso: string | null | undefined = null;
+let rol = "docente";
+let ruta = "/";
+let galletas: { name: string; value: string }[] = [];
 const leerSimulados = vi.fn();
 const leerHiloSimulado = vi.fn();
 vi.mock("@/lib/probador-servidor", () => ({
   abrirSimulado: (n: number) => abrirSimulado(n), volverAPropia: () => volverAPropia(), reiniciar: (c: number | "todos") => reiniciar(c),
-  accesoPruebas: async () => acceso, leerSimulados: () => leerSimulados(), leerHiloSimulado: (n: number) => leerHiloSimulado(n),
+  marcarBoton: (p: boolean) => marcarBoton(p), accesoPruebas: async () => acceso, leerSimulados: () => leerSimulados(), leerHiloSimulado: (n: number) => leerHiloSimulado(n),
 }));
-vi.mock("@/lib/perfil", () => ({ obtenerPerfil: async () => ({ perfil: { rol: "docente" } }) }));
-vi.mock("next/navigation", () => ({ redirect: (a: string) => { throw new Error(`redirige a ${a}`); } }));
+vi.mock("@/lib/perfil", () => ({ obtenerPerfil: async () => ({ perfil: { rol } }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => galletas }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => ruta, redirect: (a: string) => { throw new Error(`redirige a ${a}`); } }));
 
 import { POST as cambiar } from "./cuenta/route";
 import Pruebas from "./page";
@@ -30,6 +40,8 @@ const FUERA = [undefined, "", "7", "-1", "01", "1 ", "3.0", "todas", "00000000-0
 beforeEach(() => {
   vi.clearAllMocks();
   acceso = null;
+  rol = "docente";
+  galletas = [];
   const alumno = { numero: 1, nombre: "Ana Inventada", ultima: "2026-12-24T15:00:00Z", conversaciones: 1, practicas: 2, quizzes: 0, prueba: "entregada" };
   leerSimulados.mockResolvedValue([alumno, { ...alumno, numero: 2, nombre: "Luis Inventado", ultima: null }]);
   leerHiloSimulado.mockResolvedValue([{ sesion_id: "s", turno_id: "t", rol: "user", texto: "¿Qué es una coma?", creado: "2026-12-24T15:00:00Z" }]);
@@ -65,13 +77,32 @@ describe("la página", () => {
     expect(leerSimulados).not.toHaveBeenCalled();
   });
 
+  it("solo quita el botón si la base dice que esa cuenta ya no puede probar", async () => {
+    const sesion = { name: "sb-inventado-auth-token", value: "x" };
+    const boton = { name: GALLETA_BOTON, value: "1" };
+    galletas = [sesion, boton];
+    expect((await Pruebas({ searchParams: Promise.resolve({}) })).type).toBe(QuitarBoton);
+    acceso = undefined;
+    await expect(ver()).rejects.toThrow("redirige a /");
+    acceso = null;
+    galletas = [sesion, boton, { name: GALLETA_FRANJA, value: "Ana" }];
+    await expect(ver()).rejects.toThrow("redirige a /");
+    expect(leerSimulados).not.toHaveBeenCalled();
+  });
+
+  it("el botón para salir dice a dónde lleva", async () => {
+    acceso = "probador";
+    expect(await ver()).toMatch(/href="\/docente"[^>]*>Volver a mi sala</);
+    rol = "alumno";
+    expect(await ver()).toMatch(/href="\/"[^>]*>Volver a EDÜKA</);
+  });
+
   it("muestra qué hizo cada uno, y «Reiniciar todas» solo a un desarrollador", async () => {
     acceso = "probador";
     const html = await ver();
     expect(html).toContain("Ana Inventada");
     expect(html).toContain("1 conversación · 2 prácticas · 0 quizzes");
     expect(html).toContain("Todavía no hizo nada.");
-    expect(html).toContain("Ir a mi sala");
     expect(html).not.toContain("Reiniciar todas");
     acceso = "desarrollador";
     expect(await ver()).toContain("Reiniciar todas las pruebas");
@@ -94,6 +125,23 @@ describe("la página", () => {
     leerSimulados.mockResolvedValueOnce([]);
     expect(await ver()).toContain("Todavía no se eligieron los alumnos simulados");
   });
+});
+
+it("el botón «Modo de pruebas» sale en todas las páginas, menos en /pruebas y en /desarrollador, que ya lo tiene", () => {
+  const con = (donde: string) => { ruta = donde; return renderToStaticMarkup(h(BotonPruebas)); };
+  for (const donde of ["/", "/docente", "/prueba", "/repaso"]) expect(con(donde)).toMatch(/href="\/pruebas"/);
+  for (const donde of ["/pruebas", "/desarrollador", "/desarrollador/docente"]) expect(con(donde)).toBe("");
+});
+
+it("las páginas no preguntan si la cuenta es simulada: solo el layout sabe del modo de pruebas", () => {
+  const raiz = process.cwd();
+  // Las rutas de /api y «Datos de prueba» marcan qué filas son de ensayo; no pintan nada.
+  const aparte = /^(app\/(api|pruebas)\/|app\/auth\/(callback|salir)\/|app\/docente\/datos-prueba\.ts|components\/pruebas\/)|\.test\.tsx?$/;
+  const preguntan = ["app", "components"]
+    .flatMap((carpeta) => (readdirSync(join(raiz, carpeta), { recursive: true }) as string[]).map((archivo) => `${carpeta}/${archivo}`))
+    .filter((archivo) => /\.tsx?$/.test(archivo) && !aparte.test(archivo))
+    .filter((archivo) => /es_demo|simulad|lib\/probador|eduka-(propia|prueba|puede-probar)/i.test(readFileSync(join(raiz, archivo), "utf8")));
+  expect(preguntan).toEqual(["app/layout.tsx"]);
 });
 
 describe("en el navegador", () => {
