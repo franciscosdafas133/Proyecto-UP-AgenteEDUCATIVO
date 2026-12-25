@@ -278,7 +278,7 @@ describe("párrafo", () => {
     ["cambió algo en otra oración", "Los niños juega. Todo bien.", "Los niños juega. Todo mal.", "juega", ["juegan"], [false, 1]],
     ["el punto de un número no separa oraciones", "Los 3.500 niños juega.", "Los 4.500 niños juega.", "juega", ["juegan"], [null, 1]],
     ["la primera palabra", "arbol", "árbol", "arbol", ["árbol"], [true, 0]],
-    ["algo que falta al empezar", "Vino Ana.", "Ayer Vino Ana.", "Vino", ["Ayer Vino"], [true, 0]],
+    ["algo que falta al empezar", "Vino Ana con pan y queso.", "Ayer Vino Ana con pan y queso.", "Vino", ["Ayer Vino"], [true, 0]],
     ["el punto que falta al final", "Vino Ana", "Vino Ana.", "Ana", ["Ana."], [true, 0]],
     ["otro signo al final", "Vino Ana", "Vino Ana!", "Ana", ["Ana."], [null, 0]],
     ["borró todo", "El arbol.", "", "arbol", ["árbol"], [false, 2]],
@@ -323,6 +323,22 @@ describe("párrafo", () => {
       ["Pienso que vendrá. Mi hermano mayor compró pan. Los niños juegan.", [true, true, true, true]],
     ])("«%s»", (escrito, esperado) => {
       expect(Object.values(revisar(escrito, original, lista).propuestas)).toEqual(esperado);
+    });
+  });
+
+  describe("una entrega larga que no se puede seguir palabra por palabra", () => {
+    const [bien, sinTocar] = [parrafo("A", []), Array(8).fill(false)];
+    const [primera, segunda] = bien.split(/(?<=\.) /);
+    it.each([
+      ["reescrita entera, aunque quede bien", "En poco tiempo aquella planta alcanzó gran altura. Sus flores pasaron inadvertidas. Mis amigos se retrasaron y ya no había gente en mi hogar.", Array(8).fill(null)],
+      ["el original y debajo la versión corregida", `${texto}\n\n${bien}`, Array(8).fill(null)],
+      ["la versión corregida y debajo el original", `${bien}\n\n${texto}`, Array(8).fill(null)],
+      ["el original y debajo solo una parte corregida", `${texto}\n\n${primera} ${segunda}`, Array(8).fill(null)],
+      // Solo queda la duda de siempre, en la oración que cortó.
+      ["a medias: copia bien la mitad y se queda ahí", "El árbol creció rápido. Hubo muchas flores, pero nadie las vio. Ana, Luis y Rosa", [true, true, true, true, true, true, null, null]],
+      ["corta y de otra cosa", "No sé hacer esto", sinTocar], ["una letra", "x", sinTocar], ["vacía", "", sinTocar],
+    ])("%s", (_, escrito, esperado) => {
+      expect(Object.values(revisar(escrito).propuestas)).toEqual(esperado);
     });
   });
 

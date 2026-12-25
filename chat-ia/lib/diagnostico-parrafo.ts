@@ -74,7 +74,8 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
 } {
   const antes = piezas(original);
   const textos = antes.map(({ texto }) => texto);
-  const { queda, puesto } = comparar(antes, piezas(escrito));
+  const ahora = piezas(escrito);
+  const { queda, puesto } = comparar(antes, ahora);
   // Lo que ya explica un error: `p3` es la pieza 3 y `h3`, el hueco que la precede.
   const explicado = new Set<string>();
   // De eso, lo que quedó tal como dice una clave. Cualquier otro cambio puede haber arreglado un error por otro camino.
@@ -181,8 +182,13 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
   /** La palabra sigue ahí: igual, salvo tildes o mayúsculas, o como dice una clave. */
   const conserva = (i: number) => !!queda[i]?.palabra && (queda[i]!.base === antes[i].base || correcto.has(`p${i}`));
   const indices = antes.map((_, i) => i);
+  const palabras = antes.filter(({ palabra }) => palabra).length;
   /** Borró casi todo o escribió otra cosa. */
-  const perdido = indices.filter(conserva).length < antes.filter(({ palabra }) => palabra).length / 4;
+  const perdido = indices.filter(conserva).length < palabras / 4;
+  /** Lo reescribió con otras palabras, o pegó su versión junto al original: palabra por palabra no se sabe qué corrigió. */
+  // shortcut: si junto al original pegó una sola oración (1,16 a 1,19 veces el largo), no llega al límite. Corregir sin reescribir da hasta 1,08.
+  const extension = ahora.filter(({ palabra }) => palabra).length / palabras;
+  const ilegible = (perdido && extension >= 0.5) || extension > 1.25;
   const agrego = puesto.some((nuevas, i) => !correcto.has(`h${i}`) && nuevas.some(({ palabra }) => palabra))
     || indices.some((i) => queda[i]?.palabra && !conserva(i));
   /** Si de su oración no queda nada que revisar. En un texto de otra cosa, un «el» o un «que» coinciden por casualidad. */
@@ -191,6 +197,7 @@ export function revisarParrafo(original: string, escrito: string, errores: Error
 
   // Se decide al final, cuando ya se sabe qué cambios explica cada error.
   const propuestas = Object.fromEntries(revisados.map(({ id, visto, sitios, usados, largo }) => {
+    if (ilegible) return [id, null];
     if (visto && usados.every(({ inicio, cambio }) => rodeado(inicio, inicio + largo, cambio))) return [id, true];
     if (visto === false && !sitios.some((inicio) => dudosa(inicio, inicio + largo))) return [id, false];
     return [id, sitios.length > 0 && sitios.every((inicio) => borrada(inicio, inicio + largo)) ? false : null];
