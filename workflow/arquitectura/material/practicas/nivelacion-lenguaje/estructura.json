@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse 'El estudio del universo es crucial por dos razones principales. En primer lugar...'",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "estudio",
@@ -26,6 +27,7 @@
           },
           {
             "texto": "Las oraciones de un párrafo se separan mediante punto y seguido, no por comas.",
+            "tipo": "porque",
             "claves": [
               "oracion",
               "parrafo",
@@ -75,6 +77,7 @@
         "partes": [
           {
             "texto": "Debe escribirse 'La sombra de la Tierra sobre la Luna era siempre redonda. Si la Tierra...'",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "sombra",
@@ -87,6 +90,7 @@
           },
           {
             "texto": "Las oraciones de un párrafo se separan mediante punto y seguido.",
+            "tipo": "porque",
             "claves": [
               "oracion",
               "parrafo",
@@ -138,6 +142,7 @@
         "partes": [
           {
             "texto": "No constituye una oración completa.",
+            "tipo": "respuesta",
             "claves": [
               "constit",
               "complet"
@@ -146,6 +151,7 @@
           },
           {
             "texto": "Carece de autonomía sintáctica porque el verbo está subordinado y todo verbo subordinado debe tener un verbo principal.",
+            "tipo": "porque",
             "claves": [
               "carece",
               "autonom",
@@ -194,6 +200,7 @@
         "partes": [
           {
             "texto": "No constituye una oración completa.",
+            "tipo": "respuesta",
             "claves": [
               "constit",
               "complet"
@@ -202,6 +209,7 @@
           },
           {
             "texto": "No presenta ningún verbo conjugado.",
+            "tipo": "porque",
             "claves": [
               "present",
               "ningun",
@@ -250,6 +258,7 @@
         "partes": [
           {
             "texto": "Se llama 'Idea principal' y presenta una 'oración temática'.",
+            "tipo": "respuesta",
             "claves": [
               "llama",
               "idea",
@@ -261,6 +270,7 @@
           },
           {
             "texto": "Su función es formular de manera clara el tema central del párrafo.",
+            "tipo": "respuesta",
             "claves": [
               "funcion",
               "formula",
@@ -310,6 +320,7 @@
         "partes": [
           {
             "texto": "Se llama 'Cierre'.",
+            "tipo": "respuesta",
             "claves": [
               "llama",
               "cierre"
@@ -318,6 +329,7 @@
           },
           {
             "texto": "Su función es resumir la idea central y concluir el párrafo.",
+            "tipo": "respuesta",
             "claves": [
               "funcion",
               "resumir",
@@ -369,6 +381,7 @@
     "partes": [
       {
         "texto": "Un párrafo desarrolla un solo tema y termina con punto y aparte.",
+        "tipo": "respuesta",
         "claves": [
           "parrafo",
           "desarro",
@@ -381,6 +394,7 @@
       },
       {
         "texto": "Las oraciones internas se separan mediante punto y seguido.",
+        "tipo": "respuesta",
         "claves": [
           "oracion",
           "interna",

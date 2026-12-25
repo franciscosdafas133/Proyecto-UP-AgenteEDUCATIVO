@@ -57,7 +57,9 @@
 }
 .practica-tarjeta textarea:focus { border-color: var(--pluma-accent); outline: none; }
 
-.practica-mensajes { display: grid; gap: 0.5rem; }
+.practica-mensajes { display: grid; gap: 0.5rem; scroll-margin-block: 1rem; }
+/* Con tope: una respuesta larga no puede empujar el comentario fuera de la pantalla. */
+.practica-evaluada { max-height: 6rem; overflow-y: auto; color: var(--pluma-muted); font-size: 0.92rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .practica-msg { padding: 0.6rem 0.85rem; border-radius: 12px; background: var(--pluma-soft); font-size: 0.95rem; line-height: 1.5; }
 .practica-msg.ok { border-left: 4px solid #16a34a; }
 .practica-msg.sigue { border-left: 4px solid var(--pluma-accent); }

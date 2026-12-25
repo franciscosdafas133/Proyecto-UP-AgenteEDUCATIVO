@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Miguel de Unamuno nació en Bilbao y murió en Salamanca».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "miguel",
@@ -26,6 +27,7 @@
           },
           {
             "texto": "Los gerundios no pueden expresar una acción posterior a la del verbo principal.",
+            "tipo": "porque",
             "claves": [
               "gerundi",
               "expresa",
@@ -73,6 +75,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Los jugadores llegaron muy temprano al aeropuerto y se trasladaron luego al estadio».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "jugador",
@@ -85,6 +88,7 @@
           },
           {
             "texto": "El gerundio no puede expresar una acción posterior a la del verbo principal.",
+            "tipo": "porque",
             "claves": [
               "gerundi",
               "expresa",
@@ -135,6 +139,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Ana ha encontrado un cofre que contiene antiguas fotografías».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "encontr",
@@ -147,6 +152,7 @@
           },
           {
             "texto": "Es incorrecto emplear los gerundios como adjetivos o modificadores de sustantivos.",
+            "tipo": "porque",
             "claves": [
               "incorre",
               "emplear",
@@ -195,6 +201,7 @@
         "partes": [
           {
             "texto": "Debe escribirse «Se acaba de publicar un decreto que modifica la tarifa del transporte público».",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "acaba",
@@ -207,6 +214,7 @@
           },
           {
             "texto": "Es incorrecto usar el gerundio como adjetivo para modificar un sustantivo.",
+            "tipo": "porque",
             "claves": [
               "incorre",
               "usar",
@@ -258,6 +266,7 @@
         "partes": [
           {
             "texto": "Es correcto el uso del gerundio «habiendo evaluado».",
+            "tipo": "respuesta",
             "claves": [
               "correct",
               "gerundi",
@@ -268,6 +277,7 @@
           },
           {
             "texto": "Los gerundios pueden expresar una acción anterior a la del verbo principal.",
+            "tipo": "porque",
             "claves": [
               "gerundi",
               "expresa",
@@ -316,6 +326,7 @@
         "partes": [
           {
             "texto": "Es correcto el uso del gerundio «escuchando».",
+            "tipo": "respuesta",
             "claves": [
               "correct",
               "gerundi",
@@ -325,6 +336,7 @@
           },
           {
             "texto": "Los gerundios pueden expresar una acción simultánea a la del verbo principal.",
+            "tipo": "porque",
             "claves": [
               "gerundi",
               "expresa",
@@ -373,6 +385,7 @@
     "partes": [
       {
         "texto": "Un verboide se forma a partir de un verbo pero funciona como otra categoría gramatical.",
+        "tipo": "respuesta",
         "claves": [
           "verboid",
           "forma",
@@ -385,6 +398,7 @@
       },
       {
         "texto": "Un ejemplo es «El dulce cantar de las aves me despierta», donde «cantar» funciona como sustantivo.",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "dulce",

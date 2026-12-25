@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"medio pelada\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "medio",
@@ -23,6 +24,7 @@
           },
           {
             "texto": "El adverbio es invariable y carece de accidentes gramaticales.",
+            "tipo": "porque",
             "claves": [
               "adverbi",
               "invaria",
@@ -71,6 +73,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"medio hambrientos\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "medio",
@@ -80,6 +83,7 @@
           },
           {
             "texto": "El adverbio carece de accidentes gramaticales y no puede tener una terminación que sugiera número.",
+            "tipo": "porque",
             "claves": [
               "adverbi",
               "carece",
@@ -131,6 +135,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"tanto es así\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "tanto"
@@ -139,6 +144,7 @@
           },
           {
             "texto": "Los adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos.",
+            "tipo": "porque",
             "claves": [
               "adverbi",
               "apocopa",
@@ -187,6 +193,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"tan así es\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi"
             ],
@@ -194,6 +201,7 @@
           },
           {
             "texto": "La apócope es obligada antes del adverbio \"así\".",
+            "tipo": "porque",
             "claves": [
               "apocope",
               "obligad",
@@ -241,6 +249,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"Tampoco esa compañía contaba\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "tampoco",
@@ -251,6 +260,7 @@
           },
           {
             "texto": "No se debe emplear el adverbio de afirmación también junto al adverbio de negación no.",
+            "tipo": "porque",
             "claves": [
               "emplear",
               "adverbi",
@@ -300,6 +310,7 @@
         "partes": [
           {
             "texto": "No requiere corrección.",
+            "tipo": "respuesta",
             "claves": [
               "requier",
               "correcc"
@@ -308,6 +319,7 @@
           },
           {
             "texto": "El adverbio \"también\" no está junto al adverbio de negación \"no\" modificando la misma idea.",
+            "tipo": "porque",
             "claves": [
               "adverbi",
               "tambien",
@@ -357,6 +369,7 @@
     "partes": [
       {
         "texto": "El adverbio es invariable y carece de accidentes gramaticales.",
+        "tipo": "respuesta",
         "claves": [
           "adverbi",
           "invaria",
@@ -368,6 +381,7 @@
       },
       {
         "texto": "\"Ellas están muy contentas\".",
+        "tipo": "respuesta",
         "claves": [
           "ellas",
           "estan",
