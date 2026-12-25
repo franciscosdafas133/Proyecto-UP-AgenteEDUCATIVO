@@ -628,6 +628,60 @@ class SinInventar(Base):
         self.assertEqual([e["correccion"] for e in self.prueba["revision"]["errores"]], ["tecnología", "mas"])
         self.assertNotIn("duda_diacritica", self.prueba["revision"])
 
+    def test_tan_asi_es_no_se_senala(self):
+        def quedan(texto, *pares, tipo="otro"):
+            return [(e["fragmento"], e["correccion"]) for e in revision.verificar(
+                texto, [propuesta("adverbio", "apócope", tipo, f, c) for f, c in pares], por_tema=True)]
+        bien = "El examen fue largo, tan así es que nadie terminó. Tan así es que lo repitieron."
+        for fragmento, correccion in [
+                ("tan así es que", "tanto es así que"), ("largo, tan así es", "largo; tanto es así"), ("tan así es", "tan es así"),
+                ("largo, tan", "largo; tan"), ("tan así", "tanto así"), ("así es que", "es así que"), ("largo, tan así es", "largo tan así es"),
+                ("largo, tan así es", "largo y tan así es"), ("Tan así es que", "Tanto es así que")]:
+            self.assertEqual(quedan(bien, (fragmento, correccion)), [], (fragmento, correccion))
+        self.assertEqual(quedan(bien, ("largo, tan así es", "largo; tan así es"), tipo="puntuacion"), [])
+        # Lo que sí está mal se sigue señalando.
+        self.assertEqual(quedan("Fue largo, tan es así que nadie terminó.", ("tan es así", "tanto es así")), [("tan es así", "tanto es así")])
+        self.assertEqual(quedan("Fue largo, tanto así es que nadie terminó.", ("tanto así es", "tan así es")), [("tanto así es", "tan así es")])
+        self.assertEqual(quedan("Fue largo, tan asi es que nadie terminó.", ("asi", "así"), tipo="tilde"), [("asi", "así")])
+        self.assertEqual(quedan("Fue largo tan así es que nadie terminó.", ("largo tan así es", "largo, tanto es así")),
+                         [("largo tan así es", "largo, tan así es")])
+        self.assertEqual(quedan("Fue larga, tan así es, que nadie terminó.", ("tan así es, que", "tanto es así que")),
+                         [("tan así es, que", "tan así es que")])
+        self.assertEqual(quedan("Quedaron medios dormidos, tan así es que callaron.", ("medios dormidos, tan así es", "medio dormidos; tanto es así")),
+                         [("medios dormidos, tan así es", "medio dormidos, tan así es")])
+        # Por la conversación y en un archivo, junto a un error de verdad.
+        texto = "Corrige mi párrafo: La tecnologia ayuda mucho en casa, tan así es que todos la usan. Hoy la clase fue muy corta."
+        self.propuestas = [propuesta(*ERRORES[1]), propuesta("adverbio", "apócope", "otro", "tan así es que", "tanto es así que"),
+                           propuesta("punto-y-coma", "punto y coma", "puntuacion", "casa, tan así es", "casa; tan así es")]
+        self.pegar(texto)
+        self.pedir_tema("todo", "todos")
+        self.assertEqual([e["correccion"] for e in self.prueba["revision"]["errores"]], ["tecnología"])
+        self.assertEqual([e["correccion"] for e in revision.revisar_texto(texto, self.detector)["errores"]], ["tecnología"])
+
+    def test_palabra_mal_formada_no_se_descarta_por_la_tilde(self):
+        def quedan(texto, fragmento, correccion, tema="verbo", tipo="otro"):
+            return [(e["tema"], e["tipo"], e["correccion"]) for e in revision.verificar(
+                texto, [propuesta(tema, "palabra mal formada", tipo, fragmento, correccion)], por_tema=True)]
+        self.assertEqual(quedan("Yo averigúo la hora.", "averigúo", "averiguo"), [("verbo", "otro", "averiguo")])
+        self.assertEqual(quedan("Yo averigúo la hora.", "Yo averigúo", "Yo averiguo"), [("verbo", "otro", "Yo averiguo")])
+        # La que solo tiene una tilde de más o de menos sigue siendo de Acentuación.
+        self.assertEqual(quedan("El exámen fue largo.", "exámen", "examen"), [("acentuacion", "tilde", "examen")])
+        self.assertEqual(quedan("La tecnologia ayuda.", "tecnologia", "tecnología"), [("acentuacion", "tilde", "tecnología")])
+        # Quitarle la tilde a una palabra bien escrita no pasa.
+        self.assertEqual(quedan("El número es par.", "número", "numero"), [])
+        self.assertEqual(quedan("Aún no llega.", "Aún", "Aun"), [])
+        self.assertEqual(quedan("El lívido color.", "lívido", "livido", tipo="tilde"), [])
+
+    def test_el_pedido_dice_en_que_tema_va_cada_clase(self):
+        todo = revision.sistema_por_tema()
+        for clase in revision.CLASES_POR_TEMA.values():
+            self.assertIn(clase, todo)
+        self.assertLessEqual(set(revision.CLASES_POR_TEMA), set(temas_manual.temas_detectables()))
+        solo_verbo = revision.sistema_por_tema(["verbo"])
+        self.assertIn("mal conjugada", solo_verbo)
+        self.assertNotIn("gerundio", solo_verbo)
+        self.assertNotIn("También son errores", revision.sistema_por_tema(["coma"]))
+
     def test_duda_por_fragmento_se_quita_al_confirmarse(self):
         texto = ("Revisa mi párrafo: Hoy leemos mas que antes y dijo que si vendría mañana para repasar los apuntes "
                  "del curso con todos los compañeros antes de entregar el trabajo final de redacción académica en clase.")
