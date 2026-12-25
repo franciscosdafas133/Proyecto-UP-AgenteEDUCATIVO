@@ -4,10 +4,9 @@ import calendario from "./calendario-2027-0.json";
 import { hoy } from "./calendario";
 import { consultas, type Consulta } from "./panel";
 import type { Database, Json } from "./supabase/database.types";
-import { normalizar } from "./temas";
 
 type Funciones = Database["public"]["Functions"];
-export type TurnoEquipo = Funciones["equipo_turnos"]["Returns"][number];
+export type TurnoEquipo = Funciones["centro_turnos"]["Returns"][number];
 export type Marcada = Funciones["centro_marcadas"]["Returns"][number];
 export type FilaEjercicio = Funciones["equipo_practica"]["Returns"][number];
 export type FilaPregunta = Funciones["equipo_quiz"]["Returns"][number];
@@ -22,7 +21,7 @@ export type Inicio = {
 
 export type DetalleAlumno = {
   alumno: number; ensayo: boolean; nombre: string | null; correo: string | null;
-  conversaciones: { sesion_id: string; ultimo: string; mensajes: number; primera: string | null }[];
+  conversaciones: { sesion_id: string; ultimo: string; mensajes: number; primera: string | null; ultimo_turno: string }[];
   practicas: {
     id: string; tema: string; terminado: boolean; actualizado: string;
     eventos: { id: number; fase: string; caso: number; accion: string; nivel: number; resultado: string | null; texto: string | null }[];
@@ -149,18 +148,13 @@ export function armarConversaciones(turnos: TurnoEquipo[]): Conversacion[] {
   return [...sesiones.values()].sort((a, b) => Date.parse(b.ultimo) - Date.parse(a.ultimo));
 }
 
-/** EDÜKA respondió que no tiene respaldo en el material. centro_inicio() cuenta con la misma regla. */
-export function sinRespaldo({ politica, texto }: TurnoEquipo): boolean {
-  return politica === "no_tengo_soporte" || /no tengo soporte|ese tema no esta en el material del curso/.test(normalizar(texto ?? ""));
-}
-
 const respuestaCumple = (respuesta: TurnoEquipo, { version, marcadas }: Filtro) =>
   (!version || (respuesta.version ?? SIN_VERSION) === version) && (!marcadas || respuesta.causa !== null);
 
 function cumple({ pregunta, consulta, respuestas }: Caso, filtro: Filtro): boolean {
   const { senal, error, tema, version, marcadas } = filtro;
   if (senal === "pulgar" && pregunta?.valoracion !== -1) return false;
-  if (senal === "respaldo" && !respuestas.some(sinRespaldo)) return false;
+  if (senal === "respaldo" && !respuestas.some(({ sin_respaldo }) => sin_respaldo)) return false;
   if (senal === "solucion" && !consulta?.sinIntentar) return false;
   if (senal === "revisar" && !(pregunta?.tipo_error && pregunta.validado === null)) return false;
   if (error && pregunta?.tipo_error !== error) return false;
@@ -180,7 +174,7 @@ export function turnoQueCumple({ casos }: Conversacion, filtro: Filtro): string 
   const caso = casos.findLast((item) => cumple(item, filtro));
   if (!caso) return undefined;
   const { senal, error, tema, version, marcadas } = filtro;
-  const respuesta = senal === "respaldo" ? caso.respuestas.findLast(sinRespaldo)
+  const respuesta = senal === "respaldo" ? caso.respuestas.findLast(({ sin_respaldo }) => sin_respaldo)
     : !(senal || error || tema) && (version || marcadas) ? caso.respuestas.findLast((item) => respuestaCumple(item, filtro)) : null;
   return (respuesta ?? caso.pregunta ?? caso.respuestas.at(-1))?.turno_id;
 }

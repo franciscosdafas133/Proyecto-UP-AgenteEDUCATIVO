@@ -5,7 +5,7 @@ import {
 } from "@/components/desarrollador/Vistas";
 import { armarConversaciones, escribieron, filtrar, nombreAlumno, opcionesDeFiltro, POR_PAGINA, SENALES, turnoQueCumple } from "@/lib/desarrollador";
 import {
-  esEquipo, leerAlumnos, leerEncuesta, leerEntregas, leerHiloEquipo, leerInicio, leerMarcadas, leerNombres, leerPractica, leerQuizEquipo, leerTurnosEquipo,
+  esEquipo, leerAlumnos, leerEncuesta, leerEntregas, leerHiloEquipo, leerInicio, leerMarcadas, leerNombres, leerPractica, leerPulsoMensajes, leerQuizEquipo, leerTurnosEquipo,
 } from "@/lib/desarrollador-datos";
 
 const CLAVES = ["pestana", "ensayos", "senal", "error", "tema", "version", "marcadas", "resueltas", "pagina", "quiz", "sesion"] as const;
@@ -58,7 +58,7 @@ async function VistaInicio({ p }: { p: Parametros }) {
             { texto: "con pulgar abajo", total: inicio.pulgar, href: conversaciones("pulgar") },
             { texto: "con errores de la IA por revisar", total: inicio.revisar, href: conversaciones("revisar") },
             { texto: "con respuestas sin respaldo", total: inicio.respaldo, href: conversaciones("respaldo") },
-            { texto: "marcas por corregir", total: inicio.marcas, href: enlace({ pestana: "corregir", ensayos: p.ensayos }) },
+            { texto: inicio.marcas === 1 ? "marca por corregir" : "marcas por corregir", total: inicio.marcas, href: enlace({ pestana: "corregir", ensayos: p.ensayos }) },
           ]} />
         )}
       </Tarjeta>
@@ -89,6 +89,8 @@ function Elegir({ nombre, clave, valor, opciones }: { nombre: string; clave: str
 async function VistaConversaciones({ p }: { p: Parametros }) {
   const { ensayos, senal, error, tema, version, marcadas } = p;
   const filtro = { senal, error, tema, version, marcadas };
+  // Antes que la lista: lo que llegue mientras se lee sale como nuevo.
+  const mensajes = await leerPulsoMensajes();
   const [lectura, nombres] = await Promise.all([leerTurnosEquipo(ensayos === "1"), leerNombres()]);
   const todas = armarConversaciones(lectura.filas);
   const opciones = opcionesDeFiltro(todas);
@@ -124,11 +126,11 @@ async function VistaConversaciones({ p }: { p: Parametros }) {
           </form>
         </details>
         {puestos > 0 && <Link href={enlace({ pestana: "conversaciones", ensayos })} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0061ff] hover:underline">Quitar filtros</Link>}
-        <div className="mt-3">
+        <div className="mt-3" data-mensajes={mensajes}>
           {lectura.error ? <Aviso error texto={ERROR} /> : (
             <>
               {!lectura.completo && <Aviso error texto="No se leyeron todas: faltan las conversaciones más antiguas." />}
-              <p role="status" className="text-sm text-[#44608f]">{lista.length} de {todas.length} conversaciones</p>
+              <p role="status" className="text-sm text-[#44608f]">{lista.length} de {cuantos(todas.length, "conversación", "conversaciones")}</p>
               {visibles.length === 0
                 ? <Aviso texto={todas.length === 0 ? "Todavía no hay conversaciones." : "Ninguna conversación coincide con estos filtros."} />
                 : <ListaConversaciones lista={visibles} nombres={nombres} enlace={(conversacion) =>

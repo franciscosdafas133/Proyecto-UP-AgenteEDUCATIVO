@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 import { Marcar } from "@/components/desarrollador/Marcar";
 import { Revisar } from "@/components/desarrollador/Revisar";
 import {
-  conteo, nombreAlumno, nombreFormato, nombrePaso, respuestasEncuesta, sinRespaldo, totalesEncuesta, usoPorSemana, versionCorta,
+  conteo, nombreAlumno, nombreFormato, nombrePaso, respuestasEncuesta, totalesEncuesta, usoPorSemana, versionCorta,
   type Conversacion, type DetalleAlumno, type FilaEjercicio, type FilaEncuesta, type FilaPregunta, type Inicio, type Marcada, type Nombres, type TurnoEquipo,
 } from "@/lib/desarrollador";
 import { hoy } from "@/lib/calendario";
@@ -92,7 +92,7 @@ export function Cifras({ cifras }: { cifras: { texto: string; total: number | nu
   return (
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {cifras.map(({ texto, total, href }) => (
-        <li key={texto}>
+        <li key={href}>
           <Link href={href} className="block h-full rounded-2xl border border-[#d4e1f7] bg-[#f5f8ff] px-4 py-3 hover:border-[#0061ff]">
             <span className="block text-2xl font-bold tabular-nums">{total ?? "—"}</span>
             <span className="block text-sm leading-5 text-[#44608f]">{texto}</span>
@@ -141,7 +141,7 @@ export function ListaConversaciones({ lista, nombres, enlace }: { lista: Convers
                 {temas.slice(0, 3).map((tema) => <Etiqueta key={tema}>{tema}</Etiqueta>)}
                 {casos.some(({ pregunta }) => pregunta?.valoracion === -1) && <Etiqueta alerta>Pulgar abajo</Etiqueta>}
                 {casos.some(({ pregunta }) => pregunta?.tipo_error && pregunta.validado === null) && <Etiqueta alerta>Error por revisar</Etiqueta>}
-                {respuestas.some(sinRespaldo) && <Etiqueta alerta>Sin respaldo</Etiqueta>}
+                {respuestas.some(({ sin_respaldo }) => sin_respaldo) && <Etiqueta alerta>Sin respaldo</Etiqueta>}
                 {respuestas.some(({ causa, resuelta }) => causa && !resuelta) && <Etiqueta alerta>Por corregir</Etiqueta>}
               </span>
             </Link>
@@ -182,7 +182,7 @@ export function Hilo({ conversacion }: { conversacion: Conversacion }) {
                 {cuando(pregunta.creado)}
                 {consulta && <Etiqueta>{consulta.tema.nombre}</Etiqueta>}
                 {pregunta.valoracion !== null && <Etiqueta alerta={pregunta.valoracion === -1}>{pregunta.valoracion === -1 ? "Pulgar abajo" : "Pulgar arriba"}</Etiqueta>}
-                {respuestas.some(sinRespaldo) && <Etiqueta alerta>Sin respaldo en el manual</Etiqueta>}
+                {respuestas.some(({ sin_respaldo }) => sin_respaldo) && <Etiqueta alerta>Sin respaldo en el manual</Etiqueta>}
                 {consulta?.sinIntentar && <Etiqueta alerta>Pidió la solución sin intentar</Etiqueta>}
               </div>
               {pregunta.tipo_error && (
@@ -339,7 +339,7 @@ export function ResumenConversaciones({ filas }: { filas: DetalleAlumno["convers
     <ul className="divide-y divide-[#eef3fc]">
       {filas.map((fila) => (
         <li key={fila.sesion_id} className="py-2 first:pt-0 last:pb-0">
-          <Link href={`/desarrollador?sesion=${fila.sesion_id}`} className="-mx-2 block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
+          <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.ultimo_turno}`} className="-mx-2 block rounded-xl px-2 py-2 hover:bg-[#f5f8ff]">
             <span className="line-clamp-2 break-words text-sm leading-6">{fila.primera || "Sin texto"}</span>
             <span className="text-xs text-[#44608f]">{cuando(fila.ultimo)} · {cuantos(fila.mensajes, "mensaje", "mensajes")}</span>
           </Link>
@@ -410,7 +410,7 @@ export function QuizzesAlumno({ filas }: { filas: DetalleAlumno["quizzes"] }) {
                   {pregunta.texto && <p className="line-clamp-3 break-words text-[#44608f]">{pregunta.texto}</p>}
                   <p className="break-words"><b>Respondió:</b> {Object.values(pregunta.respuesta ?? {}).filter((valor) => valor.trim()).join(" · ") || "en blanco"}</p>
                   {pregunta.puntos !== null && (
-                    <p className="text-xs text-[#44608f]">{pregunta.pendiente ? "Por corregir" : `${pregunta.puntos} de ${pregunta.maximo} puntos`}</p>
+                    <p className="text-xs text-[#44608f]">{pregunta.pendiente ? "Por corregir" : `${pregunta.puntos} de ${cuantos(pregunta.maximo ?? 0, "punto", "puntos")}`}</p>
                   )}
                 </li>
               ))}

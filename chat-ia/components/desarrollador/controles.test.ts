@@ -221,6 +221,20 @@ describe("Marcar", () => {
     expect([aviso(), contenedor.querySelector("[role=alert]"), sinGuardar()]).toEqual(["Guardado.", null, false]);
   });
 
+  it("al guardar vuelve a pintar la página, salvo que haya algo sin guardar en otro formulario", async () => {
+    marcarMock.mockResolvedValue({ ok: true });
+    const B = "00000000-0000-4000-8000-000000000004";
+    await act(async () => raiz.render(h("div", null, h(Marcar, { turnoId: TURNO, marca: manual }), h(Marcar, { turnoId: B, marca: manual }))));
+    const guardarB = () => act(async () => { [...contenedor.querySelectorAll<HTMLButtonElement>("button[type=submit]")][1].click(); });
+    await escribir("La de A, a medias");
+    await guardarB();
+    expect(marcarMock.mock.calls[0][0].get("turno")).toBe(B);
+    expect([refresh.mock.calls.length, nota()]).toEqual([0, "La de A, a medias"]);
+    await act(async () => { boton("Descartar cambios").click(); });
+    await guardarB();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
   it("si la quitó, también avisa", async () => {
     marcarMock.mockResolvedValueOnce({ ok: false, actual: null });
     await pintar(manual);
@@ -279,6 +293,27 @@ describe("Actualizar", () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
+  it("la lista de conversaciones no se vuelve a pintar sola: avisa si hay otros mensajes y la persona pulsa", async () => {
+    const lista = document.createElement("div");
+    lista.dataset.mensajes = "m1";
+    document.body.append(lista);
+    responde("m1 x");
+    await pasan(16);
+    responde("m1 y");
+    await pasan(16);
+    expect([contenedor.textContent, refresh.mock.calls.length]).toEqual(["Actualizado hace 2 s", 0]);
+    responde("m2 y");
+    await pasan(16);
+    expect(contenedor.textContent).toBe("Actualizado hace 18 sHay mensajes nuevos ·Actualizar");
+    expect(refresh).not.toHaveBeenCalled();
+    refresh.mockImplementation(() => { lista.dataset.mensajes = "m2"; });
+    await act(async () => boton("Actualizar").click());
+    await pasan(1);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(contenedor.textContent).toBe("Actualizado hace 1 s");
+    lista.remove();
+  });
+
   it("si empiezo a escribir mientras llega la respuesta, espera", async () => {
     pedir.mockImplementation(async () => { contenedor.setAttribute("data-sin-guardar", ""); return { ok: true, redirected: false, json: async () => ({ pulso: "x" }) }; });
     await pasan(15);
@@ -305,19 +340,66 @@ describe("Actualizar", () => {
   });
 });
 
+// La lista empieza en 300 px y cada fila mide 80. Se lee con el alumno 12 cortado arriba.
+describe("la lectura no salta", () => {
+  const fila = (n: number) => ({ clave: String(n), nombre: `Alumno ${n}`, correo: null, href: "/x", actividad: "", conteos: null });
+  const TODOS = Array.from({ length: 30 }, (_, i) => i + 1);
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it.each([
+    ["escribe quien está cortado arriba", 1200, 12, 1200],
+    ["escribe otro de los que se ven", 1200, 14, 1200],
+    ["escribe uno de más abajo", 1200, 28, 1280],
+    ["escribe uno de más arriba", 1200, 3, 1200],
+    ["al principio de la página se ve llegar", 0, 28, 0],
+  ])("%s", async (_, desde, escribe, esperado) => {
+    vi.useFakeTimers();
+    let alto = desde;
+    let filas = TODOS;
+    vi.spyOn(window, "scrollY", "get").mockImplementation(() => alto);
+    vi.stubGlobal("scrollBy", (_x: number, y: number) => { alto += y; });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const i = this.tagName === "LI" ? [...this.parentElement!.children].indexOf(this) : -1;
+      return { top: (i < 0 ? 0 : 300 + i * 80) - alto, height: i < 0 ? 2700 : 80 } as DOMRect;
+    });
+    vi.stubGlobal("fetch", async () => ({ ok: true, redirected: false, json: async () => ({ pulso: "m x" }) }));
+    const pintar = () => raiz.render(h("div", null, h(Actualizar), h("main", null, h(Alumnos, { filas: filas.map(fila), ensayos: false, ocultos: false }))));
+    refresh.mockImplementation(pintar);
+    await act(async () => pintar());
+    filas = [escribe, ...TODOS.filter((n) => n !== escribe)];
+    await act(async () => { await vi.advanceTimersByTimeAsync(16_000); });
+    expect(contenedor.querySelector("li")?.textContent).toBe(`Alumno ${escribe}`);
+    expect(alto).toBe(esperado);
+  });
+});
+
 describe("Alumnos", () => {
   it("busca sin tildes ni mayúsculas, y lo escrito sigue al llegar filas nuevas", async () => {
     const fila = (nombre: string) => ({ clave: nombre, nombre, correo: null, href: "/x", actividad: "", conteos: null });
-    const pintar = (...nombres: string[]) => act(async () => raiz.render(h(Alumnos, { filas: nombres.map(fila) })));
+    const pintar = (...nombres: string[]) => act(async () => raiz.render(h(Alumnos, { filas: nombres.map(fila), ensayos: false, ocultos: false })));
     const cuenta = () => contenedor.querySelector("[role=status]")?.textContent;
     await pintar("Ána Inventada", "Beto Ficticio");
-    expect(cuenta()).toBe("2 alumnos");
+    expect(cuenta()).toBe("2 con cuenta");
     await escribir("ANA", "input");
     expect(contenedor.querySelectorAll("li")).toHaveLength(1);
-    expect(cuenta()).toBe("1 de 2 alumnos");
+    expect(cuenta()).toBe("1 de 2 con cuenta");
     await pintar("Ana Dos", "Ána Inventada", "Beto Ficticio");
     expect(contenedor.querySelector("input")?.value).toBe("ANA");
     expect(contenedor.querySelectorAll("li")).toHaveLength(2);
+  });
+
+  it("cuenta aparte a quien todavía no entra, y dice «cuentas» en los ensayos", async () => {
+    const filas = (cuentas: number, faltan: number) => Array.from({ length: cuentas + faltan }, (_, i) =>
+      ({ clave: String(i), nombre: `Alumno ${i}`, correo: null, href: i < cuentas ? "/x" : null, actividad: "", conteos: null }));
+    const cuenta = async (cuentas: number, faltan: number, ensayos = false) => {
+      await act(async () => raiz.render(h(Alumnos, { filas: filas(cuentas, faltan), ensayos, ocultos: false })));
+      return contenedor.querySelector("[role=status]")?.textContent;
+    };
+    expect([await cuenta(3, 2), await cuenta(1, 0), await cuenta(1, 0, true), await cuenta(2, 1, true)])
+      .toEqual(["3 con cuenta · 2 por entrar", "1 con cuenta", "1 cuenta", "2 cuentas · 1 por entrar"]);
+    await cuenta(3, 2);
+    await escribir("4", "input");
+    expect(contenedor.querySelector("[role=status]")?.textContent).toBe("0 de 3 con cuenta · 1 de 2 por entrar");
   });
 });
 

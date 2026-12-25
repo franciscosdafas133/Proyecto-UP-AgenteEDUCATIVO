@@ -34,7 +34,7 @@ export default async function PaginaAlumnos({ searchParams }: { searchParams: Pr
           {!todos ? <Aviso error texto={ERROR} />
             : filas.length === 0 ? <Aviso texto={periodo ? "Nadie escribió en ese tiempo." : "Todavía no hay cuentas."} />
               : (
-                <Alumnos key={String(ocultos)} filas={filas.map((fila, i) => ({
+                <Alumnos key={String(ocultos)} ensayos={ensayos} ocultos={ocultos} filas={filas.map((fila, i) => ({
                   clave: fila.alumno === null ? fila.correo ?? `lista-${i}` : String(fila.alumno),
                   nombre: fila.alumno === null ? fila.correo ?? "Alumno en la lista" : nombreAlumno({ alumno: fila.alumno }, nombres),
                   correo: fila.correo,

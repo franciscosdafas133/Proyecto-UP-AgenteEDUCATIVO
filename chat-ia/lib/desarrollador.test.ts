@@ -42,7 +42,7 @@ const hora = (minutos: number) => new Date(Date.UTC(2026, 11, 20, 15, minutos)).
 function turno(n: number, datos: Partial<TurnoEquipo> = {}): TurnoEquipo {
   return {
     turno_id: id(n), sesion_id: id(900), alumno: 7, ensayo: false, rol: "user", texto: `¿Duda ${n}?`, paginas: null, politica: null,
-    creado: hora(n), valoracion: null, version: null, tipo_error: null, detalle: null, validado: null, causa: null, nota: null, resuelta: null, ...datos,
+    creado: hora(n), valoracion: null, version: null, tipo_error: null, detalle: null, validado: null, causa: null, nota: null, resuelta: null, sin_respaldo: false, ...datos,
   };
 }
 const respuesta = (n: number, a: number, datos: Partial<TurnoEquipo> = {}) =>
@@ -52,7 +52,7 @@ const dos = () => [
   turno(1, { valoracion: -1, tipo_error: "Acentuación", detalle: "falta una tilde" }),
   respuesta(2, 1, { version: "abc1234 v2", causa: "manual", nota: "Cita otra página", resuelta: false }),
   turno(3, { sesion_id: id(901), alumno: 12 }),
-  respuesta(4, 3, { sesion_id: id(901), alumno: 12, politica: "no_tengo_soporte", paginas: { recuperados: [], pregunta_id: id(3) } }),
+  respuesta(4, 3, { sesion_id: id(901), alumno: 12, politica: "explicar", sin_respaldo: true, paginas: { recuperados: [], pregunta_id: id(3) } }),
 ];
 
 const encuesta = (respondieron: number) => ({
@@ -74,12 +74,13 @@ const cuenta = (alumno: number | null, datos: Partial<FilaAlumno> = {}): FilaAlu
 const ahora = () => new Date().toISOString();
 const detalle = {
   alumno: 7, ensayo: false, nombre: "Ana Inventada", correo: "ana@alum.up.edu.pe",
-  conversaciones: [{ sesion_id: id(900), ultimo: hora(4), mensajes: 2, primera: "¿Duda 1?" }],
+  conversaciones: [{ sesion_id: id(900), ultimo: hora(4), mensajes: 2, primera: "¿Duda 1?", ultimo_turno: id(3) }],
   practicas: [{ id: id(800), tema: "acentuacion", terminado: true, actualizado: hora(1), eventos: [{ id: 1, fase: "principal", caso: 0, accion: "responder", nivel: 2, resultado: "para_repasar", texto: "mi respuesta" }] }],
   quizzes: [{ id: id(801), titulo: "Mi quiz", terminado: true, actualizado: hora(1), preguntas: [
     { id: "q1", enunciado: "¿Dónde va?", texto: null, respuesta: { r: "aquí" }, puntos: 1, maximo: 2, pendiente: false },
     { id: "q2", enunciado: "¿Y esta?", texto: null, respuesta: null, puntos: null, maximo: null, pendiente: null }] }],
-  errores: [{ turno_id: id(1), sesion_id: id(900), creado: hora(1), tipo_error: "Acentuación", detalle: "falta", validado: null, texto: "¿Duda 1?" }],
+  errores: [{ turno_id: id(1), sesion_id: id(900), creado: hora(1), tipo_error: "Acentuación", detalle: "falta", validado: null, texto: "¿Duda 1?" },
+    { turno_id: id(3), sesion_id: id(900), creado: hora(1), tipo_error: "Coma", detalle: null, validado: false, texto: "¿Duda 3?" }],
   pruebas: [{ momento: "entrada", empezado: hora(1), entregado: hora(2), encuesta_entregada: hora(3), preguntas: encuesta(1).preguntas, encuesta: { p1: "b" } }],
   uso: [{ dia: "2026-12-20", mensajes: 2, practicas: 1, quizzes: 1 }, { dia: "2027-01-05", mensajes: 3, practicas: 0, quizzes: 0 }],
 };
@@ -92,7 +93,7 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   base = {
     es_equipo: () => true,
-    equipo_turnos: ({ p_sesion }) => dos().filter((fila) => !p_sesion || fila.sesion_id === p_sesion),
+    centro_turnos: ({ p_sesion }) => dos().filter((fila) => !p_sesion || fila.sesion_id === p_sesion),
     centro_encuesta: () => [encuesta(6)],
     centro_alumnos: () => [
       cuenta(7, { nombre: "Ana Inventada", correo: "ana@alum.up.edu.pe", escribio: ahora(), ultima: ahora(), conversaciones: 1, mensajes: 2 }),
@@ -101,7 +102,7 @@ beforeEach(() => {
     centro_inicio: () => ({ pulgar: 3, revisar: 4, respaldo: 5, marcas: 6, ultimos: [{ turno_id: id(1), sesion_id: id(900), alumno: 7, ensayo: false, texto: "¿Duda 1?", creado: hora(1) }] }),
     centro_alumno: () => detalle,
     centro_marcar: () => ({ guardada: true }),
-    centro_pulso: () => "a1b2",
+    centro_pulso: () => "a1 b2",
     equipo_practica: () => [ejercicio],
     equipo_quiz: () => [{ id: "coma-1", tema: "coma", formato: "eleccion", enunciado: "¿Dónde va la coma?", texto: null, intentos: 3, puntos: 4, maximo: 6, omitidos: 1 }],
     equipo_entregas: () => [{ momento: "entrada", alumno: 7 }],
@@ -151,11 +152,11 @@ describe("quién entra a /desarrollador", () => {
   it("el pulso solo responde a quien la base deja, sin guardarse en ningún lado", async () => {
     const { GET } = await import("@/app/api/desarrollador/pulso/route");
     const bien = await GET();
-    expect([bien.status, await bien.json(), bien.headers.get("cache-control")]).toEqual([200, { pulso: "a1b2" }, "no-store"]);
+    expect([bien.status, await bien.json(), bien.headers.get("cache-control")]).toEqual([200, { pulso: "a1 b2" }, "no-store"]);
     falla.add("centro_pulso");
     const mal = await GET();
     expect(mal.status).toBe(403);
-    expect(await mal.text()).not.toContain("a1b2");
+    expect(await mal.text()).not.toContain("a1 b2");
   });
 });
 
@@ -168,9 +169,12 @@ describe("Inicio", () => {
       ["3", "/desarrollador?pestana=conversaciones&senal=pulgar"], ["4", "/desarrollador?pestana=conversaciones&senal=revisar"],
       ["5", "/desarrollador?pestana=conversaciones&senal=respaldo"], ["6", "/desarrollador?pestana=corregir"],
     ]);
+    expect(html).toContain("marcas por corregir");
+    base.centro_inicio = () => ({ pulgar: 0, revisar: 0, respaldo: 0, marcas: 1, ultimos: [] });
+    expect(await pintar({})).toContain(">marca por corregir<");
     expect(html).toContain("Ana Inventada");
     expect(html).toContain(`sesion=${id(900)}#t-${id(1)}`);
-    expect(pedidas.map(([nombre]) => nombre)).not.toContain("equipo_turnos");
+    expect(pedidas.map(([nombre]) => nombre)).not.toContain("centro_turnos");
   });
 
   it("si falla una lectura avisa y no muestra ceros", async () => {
@@ -184,7 +188,7 @@ describe("Inicio", () => {
 describe("Alumnos", () => {
   it("salen todos, también sin actividad y quien no ha entrado; los ensayos aparte", async () => {
     const html = await pintarAlumnos();
-    for (const parte of ["Ana Inventada", "1 conversación · 2 mensajes", "Beto Ficticio", "Sin actividad", "sinentrar@alum.up.edu.pe", "Todavía no entra", ">3 alumnos<"]) expect(html).toContain(parte);
+    for (const parte of ["Ana Inventada", "1 conversación · 2 mensajes", "Beto Ficticio", "Sin actividad", "sinentrar@alum.up.edu.pe", "Todavía no entra", ">2 con cuenta · 1 por entrar<"]) expect(html).toContain(parte);
     expect(html).not.toContain("Equipo Uno");
     expect(await pintarAlumnos({ ensayos: "1" })).toContain("Equipo Uno");
   });
@@ -202,7 +206,7 @@ describe("Alumnos", () => {
     expect(html.match(/Prueba de entrada/g)).toHaveLength(1);
     expect(html).not.toContain("Semana 3");
     for (const parte of ["Ana Inventada", "ana@alum.up.edu.pe", "Antes del curso", "Semana 2", "¿Duda 1?", "Por revisar", "Acentuación",
-      "«mi respuesta»", "para repasar", "Mi quiz", "aquí", "1 de 2 puntos", "en blanco", "¿Usas IA?", "Sin responder"]) expect(html).toContain(parte);
+      "«mi respuesta»", "para repasar", "Mi quiz", "aquí", "1 de 2 puntos", "Errores que detectó la IA (1)", "Descartado", `sesion=${id(900)}#t-${id(3)}`, "en blanco", "¿Usas IA?", "Sin responder"]) expect(html).toContain(parte);
     expect(pedidas).toContainEqual(["centro_alumno", { p_alumno: 7 }]);
   });
 
@@ -229,13 +233,16 @@ describe("nombres ocultos", () => {
       expect(html).not.toMatch(PERSONAL);
       expect(html).toContain("Alumno 07");
     }
+    expect(await pintarAlumnos()).toContain("Buscar por número");
     expect(await pintarAlumnos({ ensayos: "1" })).not.toMatch(PERSONAL);
   });
 
   it("el botón lo recuerda y lo quita, solo para el equipo", async () => {
     const { ocultarNombres } = await import("@/app/desarrollador/acciones");
     const pedir = (ocultar: string) => { const datos = new FormData(); datos.set("ocultar", ocultar); return ocultarNombres(datos); };
-    expect(await pintarMarco()).toContain("Ocultar nombres");
+    const marco = await pintarMarco();
+    expect(marco).toContain("Ocultar nombres");
+    expect(marco).toMatch(/href="\/pruebas"[^>]*>Modo de pruebas</);
     await pedir("1");
     expect(galletas.get("eduka_ocultar_nombres")).toBe("1");
     expect(await pintarMarco()).toContain("Mostrar nombres");
@@ -257,12 +264,13 @@ describe("las pestañas", () => {
     const html = await pintar();
     expect(html.indexOf("Beto Ficticio")).toBeLessThan(html.indexOf("Ana Inventada"));
     expect(html).toContain("2 de 2 conversaciones");
+    expect(html).toContain('data-mensajes="a1"');
     expect(html).not.toMatch(/@|user_id|codigo/);
     expect(html).not.toMatch(/<details[^>]* open/);
     expect(html).not.toMatch(/filtros?</);
     expect(html).not.toMatch(/line-clamp-2[^"]*block|block[^"]*line-clamp-2/);
     expect(html).toMatch(/<select[^>]*class="[^"]*h-11[^"]*appearance-none/);
-    expect(pedidas).toContainEqual(["equipo_turnos", { p_ensayos: false, p_desde: 0 }]);
+    expect(pedidas).toContainEqual(["centro_turnos", { p_ensayos: false, p_desde: 0 }]);
   });
 
   it("«Filtrar» dice cuántos hay puestos", async () => {
@@ -288,7 +296,7 @@ describe("las pestañas", () => {
 
   it("los ensayos se piden aparte", async () => {
     await pintar({ pestana: "conversaciones", ensayos: "1" });
-    expect(pedidas).toContainEqual(["equipo_turnos", { p_ensayos: true, p_desde: 0 }]);
+    expect(pedidas).toContainEqual(["centro_turnos", { p_ensayos: true, p_desde: 0 }]);
   });
 
   it("abre una conversación con sus señales, versión, error por revisar y marca", async () => {
@@ -304,7 +312,7 @@ describe("las pestañas", () => {
 
   it("una dirección con una conversación inválida no llega a la base", async () => {
     expect(await pintar({ sesion: "x" })).toContain("no existe o no tiene mensajes");
-    expect(pedidas.map(([nombre]) => nombre)).not.toContain("equipo_turnos");
+    expect(pedidas.map(([nombre]) => nombre)).not.toContain("centro_turnos");
   });
 
   it("Encuesta muestra los totales, también los de cero, y lo que contestó cada uno", async () => {
@@ -340,7 +348,7 @@ describe("las pestañas", () => {
     expect(html).toMatch(/min-h-11[^>]*>Ver la conversación/);
   });
 
-  it.each([["conversaciones", "equipo_turnos"], ["encuesta", "centro_encuesta"], ["practica", "equipo_practica"], ["corregir", "centro_marcadas"]])(
+  it.each([["conversaciones", "centro_turnos"], ["encuesta", "centro_encuesta"], ["practica", "equipo_practica"], ["corregir", "centro_marcadas"]])(
     "si falla la lectura en «%s» avisa y no dice que está vacío", async (pestana, funcion) => {
       falla.add(funcion);
       const html = await pintar({ pestana });
@@ -360,7 +368,7 @@ describe("las pestañas", () => {
   });
 
   it("lee todos los tramos cuando hay más de mil turnos", async () => {
-    base.equipo_turnos = ({ p_desde }) => Array.from({ length: p_desde === 0 ? 1000 : 1 }, (_, i) => {
+    base.centro_turnos = ({ p_desde }) => Array.from({ length: p_desde === 0 ? 1000 : 1 }, (_, i) => {
       const n = Number(p_desde) + i + 1;
       return turno(n, { sesion_id: id(5000 + n), creado: hora(0) });
     });
@@ -475,7 +483,8 @@ describe("acciones", () => {
       ["centro_marcar", { p_turno: id(2), p_antes: null, p_causa: "tutor", p_nota: "Da la\nsolución", p_resuelta: true }],
       ["centro_marcar", { p_turno: id(2), p_antes: antes, p_causa: null, p_nota: "", p_resuelta: false }],
     ]);
-    expect(revalidar).toHaveBeenCalledWith("/desarrollador");
+    // Si revalidara, la página volvería a pintarse aunque otro formulario tuviera algo sin guardar.
+    expect(revalidar).not.toHaveBeenCalled();
   });
 
   it("si otra persona cambió la marca, no dice que guardó y devuelve la de ahora", async () => {
@@ -501,6 +510,7 @@ describe("acciones", () => {
   it("confirma un error de la IA y avisa si la base no lo permite", async () => {
     const { validarEtiqueta } = await import("@/app/desarrollador/acciones");
     expect(await validarEtiqueta(datos({ turno: id(1), ok: "1" }))).toEqual({ ok: true });
+    expect(revalidar).toHaveBeenCalledWith("/desarrollador");
     expect(pedidas).toEqual([["validar_etiqueta", { p_turno: id(1), p_ok: true }]]);
     falla.add("validar_etiqueta");
     revalidar.mockReset();

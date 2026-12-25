@@ -817,6 +817,10 @@ export type Database = {
         Args: { p_antes: Json; p_causa: string | null; p_nota?: string; p_resuelta?: boolean; p_turno: string }
         Returns: Json
       }
+      centro_turnos: {
+        Args: Database["public"]["Functions"]["equipo_turnos"]["Args"]
+        Returns: (Database["public"]["Functions"]["equipo_turnos"]["Returns"][number] & { sin_respaldo: boolean })[]
+      }
       centro_pulso: { Args: Record<PropertyKey, never>; Returns: string }
       // Solo el servidor: lee, a nombre de la docente ya identificada, lo que hace falta para calcular su sala.
       sala_docente: {

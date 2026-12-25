@@ -147,7 +147,7 @@ select pg_temp.comprobar((select nombre = 'Ana Inventada' and not ensayo and con
   and escribio = now() - interval '1 minute' and ultima = now() from alumnos where correo like 'cc-ana@%'), 'nombre de Google y conteos; un error descartado no cuenta');
 select pg_temp.comprobar((select alumno is not null and nombre is null and ultima is null and mensajes = 0 from alumnos where correo like 'cc-quieta@%'), 'quien no hizo nada también sale; sin nombre en Google no se inventa');
 select pg_temp.comprobar((select conversaciones = 1 and mensajes = 1 and practicas = 0 and quizzes = 0 and errores = 0 and escribio = now() - interval '40 days' from alumnos where correo like 'cc-beto@%')
-  and (select mensajes = 1 from alumnos where correo like 'cc-equipo@%'), 'los ensayos de una cuenta real no se suman a lo suyo; los del equipo sí salen con su cuenta');
+  and (select sum(mensajes) = 2 from alumnos where correo like 'cc-equipo@%' or correo like 'cc-demo@%'), 'los ensayos de una cuenta real no se suman a lo suyo; los de una cuenta de ensayo sí');
 select pg_temp.comprobar((select alumno is null and not ensayo from alumnos where correo like 'cc-no-entra@%'), 'quien está en la lista y no ha entrado sale sin número');
 select pg_temp.comprobar((select array_agg(correo order by correo) from alumnos where ensayo) = array['cc-demo@alum.up.edu.pe', 'cc-docente@alum.up.edu.pe', 'cc-equipo-2@alum.up.edu.pe', 'cc-equipo@alum.up.edu.pe']
   and (select count(*) = 8 from alumnos), 'ensayos señalados y nadie repetido');

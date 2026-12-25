@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 
 const CADA = 15_000;
 const hace = (segundos: number) => segundos < 60 ? `${segundos} s` : `${Math.floor(segundos / 60)} min`;
@@ -9,21 +9,36 @@ const sinGuardar = () => document.querySelector("[data-sin-guardar]") !== null;
 const alto = (elemento: Element) => elemento.getBoundingClientRect().top + window.scrollY;
 
 // Pregunta cada 15 s si hay algo nuevo y solo entonces vuelve a pintar la página. No pregunta con la pestaña oculta
-// ni mientras haya un formulario a medias ([data-sin-guardar]).
+// ni mientras haya un formulario a medias ([data-sin-guardar]). La lista de conversaciones ([data-mensajes]) relee todos
+// los textos: ahí solo avisa, y la persona decide.
 export function Actualizar() {
   const router = useRouter();
   const [refrescando, refrescar] = useTransition();
   const [segundos, setSegundos] = useState(0);
-  const [estado, setEstado] = useState<"bien" | "pausa" | "error">("bien");
-  const ancla = useRef<{ elemento: Element; alto: number } | null>(null);
+  const [estado, setEstado] = useState<"bien" | "pausa" | "error" | "nuevos">("bien");
+  const ultima = useRef(0);
+  const anclas = useRef<{ elemento: Element; alto: number }[]>([]);
+
+  const pintar = useCallback(() => {
+    // Lo que se está leyendo: si entra algo más arriba, se compensa. Al principio de la página no: ahí se ve llegar.
+    const visibles = (selector: string) => [...document.querySelectorAll(selector)].filter((e) => {
+      const { top, height } = e.getBoundingClientRect();
+      return height > 0 && top + height > 0 && top < window.innerHeight;
+    });
+    const filas = visibles("main li");
+    anclas.current = window.scrollY > 0 ? (filas.length ? filas : visibles("main section")).map((elemento) => ({ elemento, alto: alto(elemento) })) : [];
+    refrescar(() => router.refresh());
+  }, [router]);
 
   useEffect(() => {
     // La primera vez no hay con qué comparar y se vuelve a pintar: cubre lo que llegó mientras cargaba la página.
     let visto = "";
-    let ultima = Date.now();
-    let intento = ultima;
+    // Los mensajes que muestra la lista, si ya se sabe que hay otros. Al volver a pintarla dejan de coincidir.
+    let atrasada: string | null = null;
+    let intento = ultima.current = Date.now();
     let ocupado = false;
     let fallo = false;
+    const lista = () => document.querySelector<HTMLElement>("[data-mensajes]")?.dataset.mensajes;
 
     const revisar = async () => {
       ocupado = true;
@@ -35,18 +50,18 @@ export function Actualizar() {
         const { pulso } = await respuesta.json();
         // Alguien pudo empezar a escribir mientras llegaba: se queda para la próxima.
         if (sinGuardar()) return;
-        if (pulso !== visto) {
-          visto = pulso;
-          // Lo que está justo encima de lo que se lee: si entra algo más arriba, se compensa.
-          const elemento = [...document.querySelectorAll("main li, main section")].findLast((e) => {
-            const caja = e.getBoundingClientRect();
-            return caja.height > 0 && caja.top <= 0;
-          });
-          ancla.current = elemento ? { elemento, alto: alto(elemento) } : null;
-          refrescar(() => router.refresh());
-        }
-        ultima = Date.now();
         fallo = false;
+        const mensajes = lista();
+        if (mensajes !== undefined) {
+          if (mensajes !== pulso.split(" ")[0]) {
+            atrasada = mensajes;
+            return;
+          }
+        } else if (pulso !== visto) {
+          visto = pulso;
+          pintar();
+        }
+        ultima.current = Date.now();
       } catch {
         fallo = true;
       } finally {
@@ -58,17 +73,19 @@ export function Actualizar() {
       if (document.hidden) return;
       const pausa = sinGuardar();
       if (!pausa && !ocupado && Date.now() - intento >= CADA) void revisar();
-      setEstado(pausa ? "pausa" : fallo ? "error" : "bien");
-      setSegundos(Math.max(0, Math.round((Date.now() - ultima) / 1000)));
+      setEstado(pausa ? "pausa" : fallo ? "error" : atrasada !== null && lista() === atrasada ? "nuevos" : "bien");
+      setSegundos(Math.max(0, Math.round((Date.now() - ultima.current) / 1000)));
     }, 1000);
     return () => clearInterval(reloj);
-  }, [router]);
+  }, [pintar]);
 
   useLayoutEffect(() => {
-    if (refrescando || !ancla.current) return;
-    const { elemento, alto: antes } = ancla.current;
-    ancla.current = null;
-    if (elemento.isConnected) window.scrollBy(0, alto(elemento) - antes);
+    if (refrescando) return;
+    const saltos = anclas.current.filter(({ elemento }) => elemento.isConnected).map(({ elemento, alto: antes }) => alto(elemento) - antes).sort((a, b) => a - b);
+    anclas.current = [];
+    // Lo que se movió la mayoría: quien acaba de escribir sube al principio de la lista y no se le sigue. Entre dos, el
+    // salto mayor, porque el que sube da uno negativo.
+    if (saltos.length) window.scrollBy(0, saltos[Math.floor(saltos.length / 2)]);
   }, [refrescando]);
 
   return (
@@ -78,6 +95,14 @@ export function Actualizar() {
       <span role="status" className="absolute left-0 top-full px-4 leading-5 sm:px-6">
         {estado === "error" && <b className="text-[#9a3412]">No se pudo actualizar. Se intenta de nuevo.</b>}
         {estado === "pausa" && "En pausa: hay cambios sin guardar."}
+        {/* Al pie de la pantalla, para verlo también a media lista. */}
+        {estado === "nuevos" && (
+          <span className="fixed inset-x-0 bottom-4 z-10 mx-auto flex w-fit items-center rounded-full bg-[#0e1f45] pl-5 pr-2 text-sm text-white shadow-lg">
+            Hay mensajes nuevos ·
+            <button type="button" disabled={refrescando} onClick={() => { ultima.current = Date.now(); pintar(); }}
+              className="min-h-11 px-3 font-semibold underline underline-offset-4 disabled:opacity-60">Actualizar</button>
+          </span>
+        )}
       </span>
     </p>
   );

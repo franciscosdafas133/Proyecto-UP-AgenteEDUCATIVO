@@ -57,18 +57,26 @@ export async function leerInicio(ensayos: boolean): Promise<Inicio | null> {
   return error ? null : data as unknown as Inicio;
 }
 
+/** La parte de los mensajes en centro_pulso(). Undefined si falla la lectura. */
+export async function leerPulsoMensajes(): Promise<string | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("centro_pulso");
+  if (error) console.error("desarrollador pulso", error.code);
+  return error ? undefined : data.split(" ")[0];
+}
+
 // shortcut: se leen hasta 20 000 turnos en cada visita, porque el tema y las señales se calculan aquí a partir del
 // texto. Cuando la página avise que llegó al tope, conviene guardar el tema y las señales en la base.
 export async function leerTurnosEquipo(ensayos: boolean) {
   const supabase = await createClient();
-  const pedir = (desde: number) => supabase.rpc("equipo_turnos", { p_ensayos: ensayos, p_desde: desde });
+  const pedir = (desde: number) => supabase.rpc("centro_turnos", { p_ensayos: ensayos, p_desde: desde });
   return paginar<TurnoEquipo>(pedir, () => pedir(0));
 }
 
 /** Los turnos de una conversación. */
 export async function leerHiloEquipo(sesion: string) {
   const supabase = await createClient();
-  const pedir = (desde: number) => supabase.rpc("equipo_turnos", { p_sesion: sesion, p_desde: desde });
+  const pedir = (desde: number) => supabase.rpc("centro_turnos", { p_sesion: sesion, p_desde: desde });
   return paginar<TurnoEquipo>(pedir, () => pedir(0));
 }
 

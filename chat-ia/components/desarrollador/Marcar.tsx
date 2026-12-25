@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { marcar } from "@/app/desarrollador/acciones";
 import { CAUSAS, MAX_NOTA, type Marca } from "@/lib/desarrollador";
 
@@ -16,6 +17,7 @@ const nombreMarca = ({ causa, resuelta }: Marca) => `${resuelta ? "Resuelto" : "
 
 // Marca una respuesta del tutor «Por corregir», con su causa y una nota, o cambia la marca que ya tiene.
 export function Marcar({ turnoId, marca, conNota = false }: { turnoId: string; marca: Marca | null; conNota?: boolean }) {
+  const router = useRouter();
   const id = useId();
   const [causa, setCausa] = useState(marca?.causa ?? "tutor");
   const [nota, setNota] = useState(marca?.nota ?? "");
@@ -77,6 +79,12 @@ export function Marcar({ turnoId, marca, conNota = false }: { turnoId: string; m
       setAjena(respuesta.actual);
     } else setFase("error");
   };
+
+  // Con otro formulario a medias no se vuelve a pintar: si su marca ya no va en la lista, se perdería lo escrito.
+  // Al terminar con él, Actualizar pone la página al día.
+  useEffect(() => {
+    if ((fase === "guardado" || fase === "quitada") && !document.querySelector("[data-sin-guardar]")) router.refresh();
+  }, [fase, router]);
 
   const secundario = "min-h-11 rounded-xl border border-[#d4e1f7] px-4 font-semibold hover:border-[#0061ff] disabled:opacity-60";
   return (

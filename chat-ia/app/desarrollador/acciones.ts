@@ -56,7 +56,9 @@ export async function marcar(formData: FormData): Promise<{ ok: boolean; actual?
   if (!error && !guardada) {
     return { ok: false, actual: actual ? { causa: actual.causa, nota: actual.nota, resuelta: actual.resuelta } : null };
   }
-  return resultado("marcar", error);
+  // Sin revalidar: Marcar vuelve a pintar la página cuando no queda nada sin guardar.
+  if (error) console.error("desarrollador marcar", error.code);
+  return { ok: !error };
 }
 
 /** Recuerda en este navegador si los nombres van ocultos. */

@@ -22,7 +22,7 @@ export default async function PaginaAlumno({ params }: { params: Promise<{ numer
           <Tarjeta titulo="Prueba de entrada"><PruebasAlumno pruebas={alumno.pruebas} /></Tarjeta>
           <Tarjeta titulo="Uso por semana del curso"><Uso semanas={usoPorSemana(alumno.uso)} /></Tarjeta>
           <Tarjeta titulo={`Conversaciones (${alumno.conversaciones.length})`}><ResumenConversaciones filas={alumno.conversaciones} /></Tarjeta>
-          <Tarjeta titulo={`Errores que detectó la IA (${alumno.errores.length})`}><ErroresAlumno filas={alumno.errores} /></Tarjeta>
+          <Tarjeta titulo={`Errores que detectó la IA (${alumno.errores.filter(({ validado }) => validado !== false).length})`}><ErroresAlumno filas={alumno.errores} /></Tarjeta>
           <Tarjeta titulo={`Prácticas (${alumno.practicas.length})`}><PracticasAlumno filas={alumno.practicas} /></Tarjeta>
           <Tarjeta titulo={`Quizzes (${alumno.quizzes.length})`}><QuizzesAlumno filas={alumno.quizzes} /></Tarjeta>
           <Tarjeta titulo="Encuesta">
