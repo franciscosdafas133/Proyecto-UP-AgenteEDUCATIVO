@@ -169,7 +169,7 @@ export function Resumen({ datos, practica, directorio, enlace, enlaceAlumno }: {
           {resumen.sinSoporte > 0 && (
             <div className="mt-auto flex flex-wrap gap-2 pt-5">
               <Link href={enlace("temas", "vacios")} className={botonClaro}>
-                Ver {resumen.sinSoporte === 1 ? "la pregunta" : `las ${resumen.sinSoporte} preguntas`}
+                Ver por tema y fecha
               </Link>
               <Proximamente className={botonClaro}>Marcar como revisado</Proximamente>
             </div>

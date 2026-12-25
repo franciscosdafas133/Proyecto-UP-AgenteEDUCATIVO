@@ -433,6 +433,7 @@ export type Database = {
           rol: string
           sesion_id: string
           texto_anonimizado: string | null
+          version: string | null
         }
         ComputedFields: never
         Insert: {
@@ -446,6 +447,7 @@ export type Database = {
           rol: string
           sesion_id: string
           texto_anonimizado?: string | null
+          version?: string | null
         }
         Update: {
           creado?: string
@@ -458,6 +460,7 @@ export type Database = {
           rol?: string
           sesion_id?: string
           texto_anonimizado?: string | null
+          version?: string | null
         }
         Relationships: [
           {
@@ -705,6 +708,89 @@ export type Database = {
           valoracion: number | null
           vector: Json | null
         }[]
+      }
+      // Vista del desarrollador (20261224200000): cada función comprueba que quien llama es del equipo y entró con Google.
+      es_equipo: { Args: Record<PropertyKey, never>; Returns: boolean }
+      equipo_turnos: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_sesion?: string }
+        Returns: {
+          alumno: number
+          causa: string | null
+          creado: string
+          detalle: string | null
+          ensayo: boolean
+          nota: string | null
+          paginas: Json
+          politica: string | null
+          resuelta: boolean | null
+          rol: string
+          sesion_id: string
+          texto: string | null
+          tipo_error: string | null
+          turno_id: string
+          validado: boolean | null
+          valoracion: number | null
+          version: string | null
+        }[]
+      }
+      equipo_marcadas: {
+        Args: { p_desde?: number; p_limite?: number }
+        Returns: {
+          alumno: number
+          causa: string
+          creado: string
+          ensayo: boolean
+          nota: string
+          resuelta: boolean
+          sesion_id: string
+          texto: string | null
+          turno_id: string
+          version: string | null
+        }[]
+      }
+      equipo_marcar: {
+        Args: { p_causa: string | null; p_nota?: string; p_resuelta?: boolean; p_turno: string }
+        Returns: undefined
+      }
+      equipo_encuesta: {
+        Args: Record<PropertyKey, never>
+        Returns: { ensayos: number; momento: string; preguntas: Json; respondieron: number; totales: Json | null }[]
+      }
+      equipo_entregas: { Args: { p_ensayos?: boolean }; Returns: { alumno: number; momento: string }[] }
+      equipo_practica: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_limite?: number }
+        Returns: {
+          ayudas: Json
+          banco_id: string
+          detenidos: Json
+          ejercicio: number
+          empezaron: number
+          es_cierre: boolean
+          para_repasar: number
+          pregunta: string | null
+          tema: string
+          terminaron: number
+          vieron_solucion: number
+        }[]
+      }
+      equipo_quiz: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_limite?: number }
+        Returns: {
+          enunciado: string | null
+          formato: string
+          id: string
+          intentos: number
+          maximo: number
+          omitidos: number
+          puntos: number
+          tema: string
+          texto: string | null
+        }[]
+      }
+      // Solo el servidor: lee, a nombre de la docente ya identificada, lo que hace falta para calcular su sala.
+      sala_docente: {
+        Args: { p_dias?: number; p_docente: string; p_que: string; p_seccion?: string }
+        Returns: Json[]
       }
       validar_etiqueta: {
         Args: { p_ok: boolean | null; p_turno: string }
