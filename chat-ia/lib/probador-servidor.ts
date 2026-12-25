@@ -78,7 +78,9 @@ async function sesionPropia(): Promise<{ base: Cliente; sesion: Session } | "ven
   const base = crearCliente<Base>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: { session }, error } = await base.auth.setSession({ access_token: String(tokens?.[0] ?? ""), refresh_token: String(tokens?.[1] ?? "") });
+  const { data: { session }, error } = await base.auth.setSession({ access_token: String(tokens?.[0] ?? ""), refresh_token: String(tokens?.[1] ?? "") })
+    // Un token dañado a mano no siempre llega como error.
+    .catch(() => ({ data: { session: null }, error: null }));
   if (!session) return isAuthRetryableFetchError(error) ? "sin conexion" : "vencida";
   if (guardada && session.refresh_token !== tokens[1]) await guardarPropia(session);
   return { base, sesion: session };

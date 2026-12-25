@@ -46,6 +46,7 @@ vi.mock("@supabase/supabase-js", async (original) => {
       return {
         auth: {
           setSession: async (s: { access_token: string; refresh_token: string }) => {
+            if (s.access_token === "roto") throw new SyntaxError("roto");
             if (!red) return { data: { session: null }, error: new AuthRetryableFetchError("sin red", 0) };
             yo = propias[s.refresh_token] ?? "";
             return yo ? { data: { session: { access_token: yo, refresh_token: `r-${yo}` } }, error: null }
@@ -113,7 +114,7 @@ describe("cambiar de cuenta", () => {
   });
 
   it("una galleta dañada o una sesión vencida pide entrar otra vez y no deja nada abierto", async () => {
-    for (const valor of ["{", "null", "[]", guardada("ajena")]) {
+    for (const valor of ["{", "null", "[]", guardada("ajena"), guardada("roto")]) {
       actual = ALUMNO;
       galletas = { [GALLETA_PROPIA]: valor, [GALLETA_FRANJA]: "Ana Inventada" };
       expect(await volverAPropia()).toBe("/login");
