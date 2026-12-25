@@ -103,7 +103,7 @@ async function pintar(parametros: Record<string, string>) {
   return html;
 }
 
-const texto = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
+const texto = (html: string) => html.replaceAll("<!-- -->", "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 
 describe("sala docente", () => {
   it.each<Record<string, string>>([{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: ID_ANA }, { vista: "conversaciones" }])(

@@ -133,7 +133,7 @@ async function pintar(pagina: "equipo" | "docente", parametros: Parametros) {
   for await (const parte of prelude) html += parte;
   return html.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 }
-const texto = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
+const texto = (html: string) => html.replaceAll("<!-- -->", "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 const cuerpo = (html: string) => html.slice(html.indexOf("<main")).replace(/⟦.*?⟧/g, "");
 
 const PESTANAS: Parametros[] = [{}, { vista: "temas" }, { vista: "alumnos" }, { vista: "actividad" }, { alumno: ID_ANA }];

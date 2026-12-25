@@ -116,7 +116,7 @@ async function dibujar(Pagina: () => unknown) {
   const { prelude } = await prerenderToNodeStream(h(Pagina as () => ReactNode), { onError: (error) => { throw error; } });
   let html = "";
   for await (const parte of prelude) html += parte;
-  return html.replace(/<!--.*?-->/g, "").replaceAll("\u00a0", " ");
+  return html.replaceAll("<!-- -->", "").replaceAll("\u00a0", " ");
 }
 type Parametros = Record<string, string | string[]>;
 async function pintar(parametros: Parametros = { pestana: "conversaciones" }) {

@@ -427,7 +427,7 @@ async function pintar(parametros: Record<string, string> = {}) {
   const { prelude } = await prerenderToNodeStream(h(Pagina), { onError: (error) => { throw error; } });
   let html = "";
   for await (const parte of prelude) html += parte;
-  return html.replace(/<!--.*?-->/g, "");
+  return html.replaceAll("<!-- -->", "");
 }
 
 describe("la página", () => {
