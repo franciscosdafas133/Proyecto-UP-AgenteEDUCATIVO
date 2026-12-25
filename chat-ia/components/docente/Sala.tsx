@@ -91,7 +91,7 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
             </div>
           </div>
         )}
-        <nav className={`flex flex-wrap ${usuario ? "rounded-full" : "rounded-3xl"} bg-[#eef3fc] p-1 text-sm font-semibold`} aria-label="Vistas">
+        <nav className={`flex flex-wrap ${usuario ? "rounded-full" : "rounded-3xl"} bg-[#eef3fc] p-1 text-sm font-semibold`} aria-label={usuario ? "Vistas" : "Vistas de la sala"}>
           {PESTANAS.map(([clave, nombre]) => (
             <Link
               key={clave}

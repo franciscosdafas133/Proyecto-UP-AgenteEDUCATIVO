@@ -142,6 +142,7 @@ describe("la sala docente vista por el equipo", () => {
     expect(texto(cuerpo(equipo)).replaceAll("/desarrollador/docente", "/docente")).toBe(texto(cuerpo(docente)));
     // La docente conserva su salida, su lista, su interruptor y su aviso; la ficha del alumno nunca tuvo los dos últimos.
     expect(docente).toMatch(/^<div class="flex h-dvh flex-col [^>]*><header .*<h1 [^>]*>Sala del docente<\/h1>/);
+    expect(docente).toContain('aria-label="Vistas"');
     expect(docente).toContain('action="/auth/salir"');
     expect(texto(docente)).toContain("|Salir|");
     expect(docente).toContain('"todas":"Todas mis secciones"');
@@ -158,6 +159,7 @@ describe("la sala docente vista por el equipo", () => {
     expect(html).not.toMatch(/Datos de prueba|Aviso semanal|auth\/salir|@|docente-uno|docente-dos/);
     // El marco de /desarrollador ya trae cabecera, título y alto.
     expect(html).not.toMatch(/<header|<h1|h-dvh/);
+    expect(html).toContain('aria-label="Vistas de la sala"');
     const enlaces = [...html.matchAll(/(?:href|action)="([^"#]*)/g)].map(([, ruta]) => ruta);
     expect(enlaces.length).toBeGreaterThan(4);
     for (const ruta of enlaces) expect(ruta).toMatch(/^\/desarrollador\/docente(\?|$)/);
