@@ -23,6 +23,14 @@ export function Marcar({ turnoId, marca }: { turnoId: string; marca: Marca | nul
   const [resuelta, setResuelta] = useState(marca?.resuelta ?? false);
   const [fase, setFase] = useState<keyof typeof AVISO>("reposo");
   const guardando = fase === "guardando";
+  // El título sigue lo último guardado: la página nueva a veces no llega. Si llega otra marca, manda esa.
+  const [guardada, setGuardada] = useState(marca);
+  const servidor = JSON.stringify(marca);
+  const [servidorVisto, setServidorVisto] = useState(servidor);
+  if (servidor !== servidorVisto) {
+    setServidorVisto(servidor);
+    setGuardada(marca);
+  }
 
   const enviar = async (nueva: string) => {
     if (guardando) return;
@@ -40,6 +48,7 @@ export function Marcar({ turnoId, marca }: { turnoId: string; marca: Marca | nul
       ok = false;
     } finally {
       setFase(!ok ? "error" : nueva ? "guardado" : "quitada");
+      if (ok) setGuardada(nueva ? { causa: nueva, nota, resuelta } : null);
       if (ok && !nueva) {
         setNota("");
         setResuelta(false);
@@ -50,7 +59,7 @@ export function Marcar({ turnoId, marca }: { turnoId: string; marca: Marca | nul
   return (
     <details className="rounded-2xl border border-[#d4e1f7] bg-white px-4 py-3 text-sm text-[#00286b]">
       <summary className="cursor-pointer font-semibold text-[#0061ff]">
-        {marca ? `${marca.resuelta ? "Resuelto" : "Por corregir"}: ${CAUSAS[marca.causa] ?? marca.causa}` : "Marcar por corregir"}
+        {guardada ? `${guardada.resuelta ? "Resuelto" : "Por corregir"}: ${CAUSAS[guardada.causa] ?? guardada.causa}` : "Marcar por corregir"}
       </summary>
       <form className="mt-3 space-y-3" onSubmit={(evento: FormEvent) => { evento.preventDefault(); void enviar(causa); }}>
         <div>
@@ -81,7 +90,7 @@ export function Marcar({ turnoId, marca }: { turnoId: string; marca: Marca | nul
           <button type="submit" disabled={guardando} className="min-h-11 rounded-xl bg-[#0061ff] px-4 font-semibold text-white hover:bg-[#0050d4] disabled:opacity-60">
             Guardar
           </button>
-          {marca && (
+          {guardada && (
             <button type="button" disabled={guardando} onClick={() => void enviar("")} className="min-h-11 rounded-xl border border-[#d4e1f7] px-4 font-semibold hover:border-[#0061ff] disabled:opacity-60">
               Quitar la marca
             </button>

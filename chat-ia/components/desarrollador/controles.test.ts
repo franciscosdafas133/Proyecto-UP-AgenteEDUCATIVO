@@ -38,6 +38,12 @@ afterEach(async () => {
 
 const boton = (texto: string) =>
   [...contenedor.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent?.trim() === texto)!;
+const titulo = () => contenedor.querySelector("summary")?.textContent;
+const elegirCausa = (valor: string) => act(async () => {
+  const lista = contenedor.querySelector("select")!;
+  lista.value = valor;
+  lista.dispatchEvent(new Event("change", { bubbles: true }));
+});
 const aviso = () => contenedor.querySelector("[role=status]")?.textContent ?? "";
 
 describe("Marcar", () => {
@@ -80,6 +86,57 @@ describe("Marcar", () => {
     expect(aviso()).toBe("Marca quitada.");
     expect(contenedor.querySelector("textarea")?.value).toBe("");
     expect(contenedor.querySelector<HTMLInputElement>("input[type=checkbox]")?.checked).toBe(false);
+    expect(titulo()).toBe("Marcar por corregir");
+    expect(boton("Quitar la marca")).toBeUndefined();
+  });
+
+  // En estas pruebas no se vuelve a pintar con datos del servidor: la página nueva puede no llegar.
+  it("el título cambia al guardar otra causa, no al elegirla", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: true });
+
+    await act(async () => raiz.render(h(Marcar, { turnoId: TURNO, marca: { causa: "manual", nota: "", resuelta: false } })));
+    await elegirCausa("tutor");
+    expect(titulo()).toBe("Por corregir: Búsqueda en el manual");
+
+    await act(async () => { boton("Guardar").click(); });
+    expect(titulo()).toBe("Por corregir: Instrucciones del tutor");
+  });
+
+  it("al marcar por primera vez aparecen el título y «Quitar la marca»", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: true });
+
+    await act(async () => raiz.render(h(Marcar, { turnoId: TURNO, marca: null })));
+    expect(boton("Quitar la marca")).toBeUndefined();
+    await act(async () => { boton("Guardar").click(); });
+
+    expect(titulo()).toBe("Por corregir: Instrucciones del tutor");
+    expect(boton("Quitar la marca")).toBeDefined();
+  });
+
+  it.each(["Guardar", "Quitar la marca"])("si falla «%s», el título y el botón siguen como estaban", async (accion) => {
+    marcarMock.mockResolvedValueOnce({ ok: false });
+
+    await act(async () => raiz.render(h(Marcar, { turnoId: TURNO, marca: { causa: "manual", nota: "", resuelta: false } })));
+    await elegirCausa("tutor");
+    await act(async () => { boton(accion).click(); });
+
+    expect(titulo()).toBe("Por corregir: Búsqueda en el manual");
+    expect(boton("Quitar la marca")).toBeDefined();
+  });
+
+  it("la página anterior no pisa lo guardado, y una marca distinta del servidor sí", async () => {
+    marcarMock.mockResolvedValueOnce({ ok: true });
+    const pintar = (causa: string) =>
+      act(async () => raiz.render(h(Marcar, { turnoId: TURNO, marca: { causa, nota: "", resuelta: false } })));
+
+    await pintar("manual");
+    await elegirCausa("tutor");
+    await act(async () => { boton("Guardar").click(); });
+    await pintar("manual");
+    expect(titulo()).toBe("Por corregir: Instrucciones del tutor");
+
+    await pintar("pantalla");
+    expect(titulo()).toBe("Por corregir: Pantalla");
   });
 });
 

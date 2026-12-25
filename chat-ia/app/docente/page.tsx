@@ -406,7 +406,7 @@ async function VistaAlumno({ codigo, persistentes }: { codigo: string; persisten
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0061ff]" style={{ fontFamily: "var(--font-display)" }}>Ficha del alumno</p>
           <div className="mt-2 text-xl"><Identidad nombre={identidad.nombre} codigo={identidad.codigo} /></div>
           <p className="mt-2 text-sm text-[#44608f]">
-            Últimos {DIAS_PANEL} días.{ficha.ultimo ? ` Última actividad: ${fechaFicha.format(new Date(ficha.ultimo))}.` : " Sin actividad en este periodo."}
+            Últimos {DIAS_PANEL} días.{ficha.ultimo ? ` Última actividad: ${fechaFicha.format(new Date(ficha.ultimo))}` : " Sin actividad en este periodo."}
           </p>
           {(turnos.error || pruebas.error || practicas.error) && (
             <p role="alert" className="mt-2 text-sm text-[#9a3412]">Parte de los datos no se pudo leer. La ficha puede estar incompleta.</p>

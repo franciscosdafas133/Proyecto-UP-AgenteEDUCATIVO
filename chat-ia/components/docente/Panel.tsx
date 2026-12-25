@@ -410,9 +410,13 @@ export function ComoPidenAyuda({ datos, directorio, enlaceAlumno }: {
                     {ayuda.alumnosSolucion.slice(0, 5).map((fila) => {
                       const identidad = presentar(directorio, fila.alumno);
                       return (
-                        <li key={identidad.codigo || fila.sesionId} className="flex items-center justify-between gap-3">
-                          <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
-                          <span className="shrink-0 tabular-nums text-[#44608f]">{fila.soluciones} soluciones · {fila.pistas} pistas</span>
+                        <li key={identidad.codigo || fila.sesionId} className="flex flex-wrap items-center justify-between gap-x-3">
+                          <div className="min-w-0">
+                            <Identidad nombre={identidad.nombre} codigo={identidad.codigo} href={identidad.codigo ? enlaceAlumno(identidad.codigo) : undefined} />
+                          </div>
+                          <span className="shrink-0 tabular-nums text-[#44608f]">
+                            {fila.soluciones} {fila.soluciones === 1 ? "solución" : "soluciones"} · {fila.pistas} {fila.pistas === 1 ? "pista" : "pistas"}
+                          </span>
                         </li>
                       );
                     })}
