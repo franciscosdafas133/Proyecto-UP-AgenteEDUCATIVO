@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient as crearCliente, isAuthRetryableFetchError, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { GALLETA_FRANJA, GALLETA_PROPIA, SALA, type Simulado, type TurnoSimulado } from "./probador";
+import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA, SALA, type Simulado, type TurnoSimulado } from "./probador";
 import { createClient } from "./supabase/server";
 import { crearServicio } from "./supabase/servicio";
 
@@ -25,10 +25,10 @@ function avisar(que: string, error: { code?: string } | null) {
   return !error;
 }
 
-/** Está en una de las dos listas y esta sesión entró con Google. Si no se puede comprobar, no. */
+/** Está en una de las dos listas y esta sesión entró con Google. null: no puede. undefined: no se pudo comprobar, y tampoco pasa. */
 export async function accesoPruebas() {
   const { data, error } = await (await cliente()).rpc("simulado_acceso");
-  return avisar("acceso", error) ? data : null;
+  return avisar("acceso", error) ? data : undefined;
 }
 
 export async function leerSimulados() {
@@ -58,6 +58,13 @@ export async function borrarPropia() {
   const galletas = await cookies();
   galletas.delete(GALLETA_PROPIA);
   galletas.delete(GALLETA_FRANJA);
+}
+
+/** Deja o quita la marca del botón «Modo de pruebas». */
+export async function marcarBoton(puede: boolean) {
+  const galletas = await cookies();
+  if (puede) galletas.set(GALLETA_BOTON, "1", GALLETA);
+  else galletas.delete(GALLETA_BOTON);
 }
 
 /**
@@ -95,7 +102,10 @@ export async function abrirSimulado(numero: number): Promise<string> {
   if (propia === "sin conexion") return fallo;
 
   const { data, error } = await propia.base.rpc("simulado_cuenta", { p_numero: numero });
-  if (error?.code === "42501") return "/";
+  if (error?.code === "42501") {
+    await marcarBoton(false);
+    return "/";
+  }
   const cuenta = data?.[0];
   if (!avisar("cuenta", error) || !cuenta) return fallo;
 
@@ -133,14 +143,16 @@ async function terminar(): Promise<string> {
   const { error } = await (await createClient()).auth.signOut({ scope: "local" });
   if (!avisar("cerrar", error)) return "/";
   await borrarPropia();
+  await marcarBoton(false);
   return "/login";
 }
 
-/** Quien pulsa «Salir» en una cuenta simulada sale también de la suya. */
+/** Quien pulsa «Salir» en una cuenta simulada sale también de la suya. No queda ninguna galleta de pruebas. */
 export async function cerrarPropia() {
   if ((await cookies()).has(GALLETA_PROPIA)) {
     const propia = await sesionPropia();
     if (typeof propia === "object") await propia.base.auth.signOut({ scope: "local" });
   }
   await borrarPropia();
+  await marcarBoton(false);
 }

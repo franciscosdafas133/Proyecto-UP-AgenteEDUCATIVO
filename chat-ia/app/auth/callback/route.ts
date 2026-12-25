@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { GALLETA_DESTINO } from "@/lib/ingreso";
 import { redirigir } from "@/lib/redirigir";
-import { accesoPruebas, borrarPropia } from "@/lib/probador-servidor";
+import { accesoPruebas, borrarPropia, marcarBoton } from "@/lib/probador-servidor";
 import { siguienteSeguro } from "@/lib/siguiente";
 import { correoUp } from "@/lib/correo";
 import { createClient } from "@/lib/supabase/server";
@@ -44,9 +44,10 @@ export async function GET(request: Request) {
     .maybeSingle();
   const pedido = parametros.get("next") ?? (await cookies()).get(GALLETA_DESTINO)?.value ?? null;
   const siguiente = siguienteSeguro(pedido);
-  const docente = perfil?.rol === "docente";
-  // Una docente puede ser también del equipo: esas páginas comprueban el permiso y devuelven al inicio a quien no lo tiene.
-  if (docente ? /^\/(desarrollador|pruebas)(?=[?]|$)/.test(siguiente) : siguiente !== "/") return redirigir(siguiente);
-  if (await accesoPruebas() === "probador") return redirigir("/pruebas");
-  return redirigir(docente ? "/docente" : "/");
+  const acceso = await accesoPruebas();
+  await marcarBoton(Boolean(acceso));
+  // Cada página comprueba el permiso y devuelve al inicio a quien no lo tiene.
+  if (siguiente !== "/") return redirigir(siguiente);
+  if (acceso === "desarrollador") return redirigir("/desarrollador");
+  return redirigir(perfil?.rol === "docente" ? "/docente" : "/");
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GALLETA_DESTINO } from "@/lib/ingreso";
-import { GALLETA_FRANJA, GALLETA_PROPIA } from "@/lib/probador";
+import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA } from "@/lib/probador";
 
 const createClient = vi.fn();
 let galletas: Record<string, string> = {};
@@ -8,6 +8,10 @@ let galletas: Record<string, string> = {};
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (nombre: string) => nombre in galletas ? { name: nombre, value: galletas[nombre] } : undefined,
+    set: (nombre: string, valor: string, opciones: object) => {
+      expect(opciones).toMatchObject({ httpOnly: true, sameSite: "lax" });
+      galletas[nombre] = valor;
+    },
     delete: (nombre: string) => { delete galletas[nombre]; },
   }),
 }));
@@ -135,9 +139,11 @@ describe("GET /auth/callback", () => {
     ["alumno", "/quiz?id=7", "/quiz?id=7"],
     ["alumno", "https://malo.com/x", "/"],
     ["alumno", "//malo.com", "/"],
-    ["docente", "/prueba", "/docente"],
+    ["docente", "/prueba", "/prueba"],
+    ["docente", "/docente?seccion=b", "/docente?seccion=b"],
+    ["docente", "/", "/docente"],
+    ["docente", "//malo.com", "/docente"],
     ["docente", "/desarrollador?pestana=encuesta", "/desarrollador?pestana=encuesta"],
-    ["docente", "/desarrolladora", "/docente"],
     ["alumno", "/desarrollador", "/desarrollador"],
     ["docente", "/pruebas?alumno=2", "/pruebas?alumno=2"],
   ])("a un %s que pidió %s antes de entrar lo lleva a %s", async (rol, pedido, destino) => {
@@ -148,15 +154,20 @@ describe("GET /auth/callback", () => {
   });
 
   it.each([
-    ["un probador", "alumno", "probador", "/pruebas"],
-    ["la profesora que prueba", "docente", "probador", "/pruebas"],
-    ["un desarrollador", "alumno", "desarrollador", "/"],
-    ["una docente que no prueba", "docente", null, "/docente"],
-    ["quien no se pudo comprobar", "docente", { code: "PGRST202" }, "/docente"],
-  ])("al entrar con Google lleva a %s a su página", async (_quien, rol, acceso, destino) => {
+    ["un probador", "alumno", "probador", "/", true],
+    ["la profesora que prueba", "docente", "probador", "/docente", true],
+    ["un desarrollador", "alumno", "desarrollador", "/desarrollador", true],
+    ["un desarrollador que es docente", "docente", "desarrollador", "/desarrollador", true],
+    ["un alumno", "alumno", null, "/", false],
+    ["una docente que no prueba", "docente", null, "/docente", false],
+    ["quien no se pudo comprobar", "docente", { code: "PGRST202" }, "/docente", false],
+  ])("al entrar con Google lleva a %s a su lugar, con el botón solo si puede probar", async (_quien, rol, acceso, destino, boton) => {
+    // La marca de quien entró antes en este navegador no pasa a la persona nueva.
+    galletas = boton ? {} : { [GALLETA_BOTON]: "1" };
     createClient.mockResolvedValue(cliente({ rol, acceso }));
     const { GET } = await import("./route");
     expect((await GET(new Request("https://pluma.local/auth/callback?code=abc"))).headers.get("location")).toBe(destino);
+    expect(GALLETA_BOTON in galletas).toBe(boton);
   });
 
   it("un probador que pidió otra página va a esa", async () => {
@@ -164,6 +175,7 @@ describe("GET /auth/callback", () => {
     createClient.mockResolvedValue(cliente({ rol: "alumno", acceso: "probador" }));
     const { GET } = await import("./route");
     expect((await GET(new Request("https://pluma.local/auth/callback?code=abc"))).headers.get("location")).toBe("/quiz");
+    expect(GALLETA_BOTON in galletas).toBe(true);
   });
 
   it("borra la sesión que quedó guardada al probar", async () => {

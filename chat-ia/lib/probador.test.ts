@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GALLETA_FRANJA, GALLETA_PROPIA, modoPrueba, porConversacion, SALA } from "./probador";
+import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA, modoPrueba, porConversacion, SALA } from "./probador";
 
 // Supabase inventado: cada sesión es su token, y la base responde según de quién es ese token.
 let galletas: Record<string, string> = {};
@@ -27,7 +27,13 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: {
       getSession: async () => ({ data: { session: actual ? { access_token: actual, refresh_token: `r-${actual}` } : null } }),
       setSession: async (s: { access_token: string }) => { actual = s.access_token; return { error: null }; },
-      signOut: async () => { cerrados.push(actual!); actual = null; return { error: null }; },
+      signOut: async (o?: { scope: string }) => {
+        // Como Supabase: sin red, el cierre en todos los equipos no borra la sesión de este.
+        if (!red && o?.scope !== "local") return { error: new Error("sin red") };
+        cerrados.push(actual!);
+        actual = null;
+        return { error: null };
+      },
       verifyOtp,
     },
   }),
@@ -63,7 +69,8 @@ vi.mock("@supabase/supabase-js", async (original) => {
   };
 });
 
-import { abrirSimulado, cerrarPropia, volverAPropia } from "./probador-servidor";
+import { POST as salir } from "@/app/auth/salir/route";
+import { abrirSimulado, volverAPropia } from "./probador-servidor";
 
 const guardada = (quien: string) => JSON.stringify([quien, `r-${quien}`]);
 
@@ -106,10 +113,13 @@ describe("cambiar de cuenta", () => {
   });
 
   it("a quien se le quitó el permiso mientras probaba no cambia de cuenta, pero vuelve a la suya", async () => {
+    galletas = { [GALLETA_BOTON]: "1" };
     await abrirSimulado(3);
+    expect(galletas).toHaveProperty(GALLETA_BOTON);
     permiso = {};
     expect(await abrirSimulado(0)).toBe("/");
     expect(actual).toBe(ALUMNO);
+    expect(galletas).not.toHaveProperty(GALLETA_BOTON);
     expect(await volverAPropia()).toBe("/pruebas");
   });
 
@@ -157,9 +167,19 @@ describe("cambiar de cuenta", () => {
     expect(actual).toBe("profe");
   });
 
-  it("«Salir» en una cuenta simulada cierra también la propia", async () => {
+  it.each([true, false])("«Salir» en una cuenta simulada cierra también la propia y no deja galletas (con red: %s)", async (conRed) => {
+    galletas = { [GALLETA_BOTON]: "1" };
     await abrirSimulado(3);
-    await cerrarPropia();
+    red = conRed;
+    expect((await salir()).headers.get("location")).toBe("/login");
+    expect(cerrados).toEqual(conRed ? [ALUMNO, "profe"] : [ALUMNO]);
+    expect(actual).toBeNull();
+    expect(galletas).toEqual({});
+  });
+
+  it("«Salir» en la cuenta propia quita la marca del botón", async () => {
+    galletas = { [GALLETA_BOTON]: "1" };
+    await salir();
     expect(cerrados).toEqual(["profe"]);
     expect(galletas).toEqual({});
   });
@@ -172,7 +192,10 @@ describe("la franja", () => {
     ["sin sesión", [], null],
     ["un alumno simulado", [sesion, { name: GALLETA_FRANJA, value: "Ana" }, { name: GALLETA_PROPIA, value: "x" }], { nombre: "Ana" }],
     ["la sala", [sesion, { name: GALLETA_FRANJA, value: SALA }], { nombre: null }],
-    ["después de «Salir»", [{ ...sesion, value: "" }, { name: "sb-inventado-auth-token-code-verifier", value: "x" }, { name: GALLETA_PROPIA, value: "x" }], "terminar"],
+    ["quien puede probar, en su cuenta", [sesion, { name: GALLETA_BOTON, value: "1" }], "boton"],
+    ["quien puede probar, en una simulada", [sesion, { name: GALLETA_BOTON, value: "1" }, { name: GALLETA_FRANJA, value: "Ana" }], { nombre: "Ana" }],
+    ["la marca sin sesión", [{ name: GALLETA_BOTON, value: "1" }], "terminar"],
+    ["una sesión cerrada sin «Salir»", [{ ...sesion, value: "" }, { name: "sb-inventado-auth-token-code-verifier", value: "x" }, { name: GALLETA_PROPIA, value: "x" }], "terminar"],
   ])("%s", (_caso, lista, esperado) => expect(modoPrueba(lista)).toEqual(esperado));
 });
 

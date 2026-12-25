@@ -2,6 +2,8 @@
 body:has(.franja-prueba) { --franja: 5.75rem; padding-top: var(--franja); }
 html:has(.franja-prueba) { scroll-padding-top: 6rem; }
 @media (min-width: 48rem) { body:has(.franja-prueba) { --franja: 3.5rem; } }
+/* La misma barra, más baja, con el botón «Modo de pruebas». */
+body:has(.franja-boton) { --franja: 2.8125rem; }
 
 .franja-prueba { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--franja); }
 body:has(.franja-prueba) :is(.pluma-shell, .prueba-cab) { top: var(--franja); }

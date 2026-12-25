@@ -15,17 +15,23 @@ export type TurnoSimulado = { sesion_id: string; turno_id: string; rol: string; 
 export const GALLETA_PROPIA = "eduka-propia";
 /** Solo es el texto de la franja. */
 export const GALLETA_FRANJA = "eduka-prueba";
+/** Esta persona puede probar: solo pinta el botón «Modo de pruebas». El permiso lo comprueba la base en /pruebas y en cada acción. */
+export const GALLETA_BOTON = "eduka-puede-probar";
 /** Número y texto de la franja para la docente de la sección. */
 export const SALA = "0";
 
 /**
- * Qué pinta el layout, sin consultar la base. null: una cuenta normal. «terminar»: se pulsó «Salir» en una cuenta
- * simulada y todavía queda guardada la sesión propia. Si no, el nombre del alumno, o null en la sala.
+ * Qué pinta el layout, sin consultar la base. null: una cuenta normal. «boton»: la cuenta propia de quien puede probar.
+ * «terminar»: la sesión se cerró sin pasar por «Salir» y todavía quedan galletas de pruebas. Si no, el nombre del alumno
+ * simulado, o null en la sala.
  */
-export function modoPrueba(galletas: { name: string; value: string }[]): null | "terminar" | { nombre: string | null } {
-  const franja = galletas.find(({ name }) => name === GALLETA_FRANJA)?.value;
-  if (!franja && !galletas.some(({ name, value }) => name === GALLETA_PROPIA && value)) return null;
+export function modoPrueba(galletas: { name: string; value: string }[]): null | "boton" | "terminar" | { nombre: string | null } {
+  const valor = (nombre: string) => galletas.find(({ name }) => name === nombre)?.value;
+  const franja = valor(GALLETA_FRANJA);
+  const simulada = franja || valor(GALLETA_PROPIA);
+  if (!simulada && !valor(GALLETA_BOTON)) return null;
   if (!galletas.some(({ name, value }) => value && /^sb-.+-auth-token(\.\d+)?$/.test(name))) return "terminar";
+  if (!simulada) return "boton";
   return { nombre: franja && franja !== SALA ? franja : null };
 }
 
