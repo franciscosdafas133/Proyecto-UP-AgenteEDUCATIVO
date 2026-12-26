@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import json
-import os
-import sys
+import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 CALENDARIO = json.loads((Path(__file__).resolve().parent / "calendario-2027-0.json").read_text(encoding="utf-8"))
 ZONA = ZoneInfo(CALENDARIO["zona_horaria"])
+DESDE_PRUEBA = date(2027, 1, 4)
+HASTA_PRUEBA = date(2027, 2, 18)
+_FECHA_ISO = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 
 
 def hoy(ahora: datetime | None = None) -> date:
@@ -48,14 +50,17 @@ def corregibles(fecha: date) -> set[tuple[str, str]]:
 
 
 def fecha_del_turno(data: dict) -> date:
-    """Hoy en Lima. Solo una cuenta de prueba usa PLUMA_FECHA_PRUEBA (AAAA-MM-DD), que fija el servidor.
+    """Hoy en Lima. Solo una cuenta de prueba usa fecha_prueba (AAAA-MM-DD, del 4/1 al 18/2/2027).
 
-    «cuenta_prueba» la pone la página desde la base, nunca desde lo que manda el navegador. Si no llega, es hoy.
+    «cuenta_prueba» y «fecha_prueba» las fija el servidor web desde la base y su cookie, nunca el navegador.
     """
-    fijada = os.environ.get("PLUMA_FECHA_PRUEBA", "").strip()
-    if fijada and data.get("cuenta_prueba") is True:
-        try:
-            return date.fromisoformat(fijada)
-        except ValueError:
-            sys.stderr.write("calendario: PLUMA_FECHA_PRUEBA no es una fecha AAAA-MM-DD\n")
+    if isinstance(data, dict) and data.get("cuenta_prueba") is True:
+        valor = data.get("fecha_prueba")
+        if isinstance(valor, str) and _FECHA_ISO.fullmatch(valor):
+            try:
+                dia = date.fromisoformat(valor)
+            except ValueError:
+                dia = None
+            if dia is not None and DESDE_PRUEBA <= dia <= HASTA_PRUEBA:
+                return dia
     return hoy()

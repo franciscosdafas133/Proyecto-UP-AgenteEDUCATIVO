@@ -2,6 +2,7 @@ import path from "node:path";
 import { respuestaApagada } from "@/lib/apagado";
 import { anonimizar, anonimizarSesion, SIN_TERCEROS } from "@/lib/anonimizar";
 import { avisoVigente } from "@/lib/aviso";
+import { turnoPrueba, type TurnoPrueba } from "@/lib/fecha-prueba";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
 import { cupoChat, ejecutarPython, mensajeAlumno } from "@/lib/pluma-proceso";
@@ -237,8 +238,9 @@ export async function POST(req: Request) {
       }
     }
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
+    const turnoFecha = await turnoPrueba(perfil);
     const entregar = usarServidor() ? responderServidor : responder;
-    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? paraRegenerar(estadoDe(prueba)) : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
+    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? paraRegenerar(estadoDe(prueba)) : estadoDe(prueba), validado.adjunto, turnoFecha, cabeceras, ndjson, async (respuesta) => {
       // T15: el motor bloqueó el turno (detector o filtro de salida). Sin texto y sin esperar el guardado.
       const intento = intentoDeBloqueo(respuesta.bloqueo, respuesta.bloqueo_categoria);
       if (intento) void registrarIntento({ ...intento, ruta: "chat", usuarioId: user.id }, servicio);
@@ -312,8 +314,18 @@ function adjuntoMotor(adjunto: AdjuntoValido): AdjuntoValido {
   return { ...adjunto, nombre };
 }
 
-function cuerpoMotor(messages: MensajeValido[], prueba: unknown, adjunto: AdjuntoValido | null): string {
-  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto: adjuntoMotor(adjunto) } : { messages, prueba: prueba ?? null });
+function cuerpoMotor(
+  messages: MensajeValido[],
+  prueba: unknown,
+  adjunto: AdjuntoValido | null,
+  turno: TurnoPrueba,
+): string {
+  return JSON.stringify({
+    messages,
+    prueba: prueba ?? null,
+    ...(adjunto ? { adjunto: adjuntoMotor(adjunto) } : {}),
+    ...turno,
+  });
 }
 
 async function responder(
@@ -321,11 +333,12 @@ async function responder(
   signal: AbortSignal,
   prueba: unknown,
   adjunto: AdjuntoValido | null,
+  turno: TurnoPrueba,
   cabeceras: Record<string, string>,
   ndjson: boolean,
   guardar: GuardarRespuesta,
 ) {
-  const salida = await ejecutarPython(RESPONDER, cuerpoMotor(messages, prueba, adjunto), signal);
+  const salida = await ejecutarPython(RESPONDER, cuerpoMotor(messages, prueba, adjunto, turno), signal);
   if (salida.errorArranque) console.error("chat arranque", salida.errorArranque);
   if (signal.aborted) return new Response(null, { status: 499 });
   if (salida.code !== 0 || !salida.stdout.trim()) {
@@ -353,13 +366,14 @@ async function responderServidor(
   signal: AbortSignal,
   prueba: unknown,
   adjunto: AdjuntoValido | null,
+  turno: TurnoPrueba,
   cabeceras: Record<string, string>,
   ndjson: boolean,
   guardar: GuardarRespuesta,
 ) {
   let flujo: Awaited<ReturnType<typeof abrirFlujo>>;
   try {
-    flujo = await abrirFlujo(cuerpoMotor(messages, prueba, adjunto), signal);
+    flujo = await abrirFlujo(cuerpoMotor(messages, prueba, adjunto, turno), signal);
   } catch {
     if (signal.aborted) return new Response(null, { status: 499, headers: cabeceras });
     console.error("chat servidor");

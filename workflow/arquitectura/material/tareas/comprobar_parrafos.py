@@ -313,10 +313,9 @@ class Base(unittest.TestCase):
         for n, valor in self.antes.items():
             setattr(RP, n, valor)
         config.FLUJO, config.PISO, config.JUEZ = self.config
-        os.environ.pop("PLUMA_FECHA_PRUEBA", None)
 
     def fijar(self, dia):
-        os.environ["PLUMA_FECHA_PRUEBA"] = dia
+        self.fecha_prueba = dia
 
     # ---------- Dobles ----------
 
@@ -365,7 +364,10 @@ class Base(unittest.TestCase):
     def decir(self, texto, *fichas, guion=(), cuenta_prueba=True):
         self.fichas, self.guion, self.notas, self.claves = list(fichas), list(guion), [], []
         self.mensajes.append({"role": "user", "content": texto})
-        fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": cuenta_prueba}))[-1]
+        pedido = {"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": cuenta_prueba}
+        if self.fecha_prueba is not None:
+            pedido["fecha_prueba"] = self.fecha_prueba
+        fin = list(RP.fluir(pedido))[-1]
         self.mensajes.append({"role": "assistant", "content": fin["texto"]})
         self.prueba = self.guardar(fin.get("prueba") or {})
         return fin
@@ -450,11 +452,15 @@ class SoloLoVisto(Base):
                 self.assertNotIn(nombre, texto, dia)
 
     def test_antes_de_empezar_el_curso_no_nombra_temas(self):
-        self.fijar("2026-12-28")
-        self.assertIn("Todavía no han visto temas en clase", self.pegar(PARRAFO)["texto"])
-        fin = self.pedir_tema("todo", "todos")
-        self.assertIn("Todavía no han visto temas en clase", fin["texto"])
-        self.assertIsNone(self.actual())
+        hoy_real, calendario_curso.hoy = calendario_curso.hoy, lambda: date(2026, 12, 28)
+        self.fijar(None)
+        try:
+            self.assertIn("Todavía no han visto temas en clase", self.pegar(PARRAFO)["texto"])
+            fin = self.pedir_tema("todo", "todos")
+            self.assertIn("Todavía no han visto temas en clase", fin["texto"])
+            self.assertIsNone(self.actual())
+        finally:
+            calendario_curso.hoy = hoy_real
 
     def test_si_se_quito_algo_dice_que_reviso(self):
         self.fijar("2027-01-05")
@@ -505,9 +511,8 @@ class SoloLoVisto(Base):
                    {"tipo": "puntuacion", "clase": "puntuacion", "fragmento": "a, b", "correccion": "a b", "regla": "", "estado": "pendiente"}]
 
         def tipos(dia, consulta):
-            self.fijar(dia)
             rev = {"estado": {"huella": "x", "errores": errores}}
-            RP.situar_revision(rev, {"cuenta_prueba": True}, [{"role": "user", "content": consulta}])
+            RP.situar_revision(rev, {"cuenta_prueba": True, "fecha_prueba": dia}, [{"role": "user", "content": consulta}])
             return [e["tipo"] for e in revision.visibles(rev["estado"])], revision.nota_revision(rev["estado"], [], "pista", "a, b")
         vistos, nota = tipos("2027-01-05", "revisa mi archivo")
         self.assertEqual(vistos, [])
@@ -528,12 +533,22 @@ class FechaDePrueba(Base):
 
     def test_solo_vale_para_una_cuenta_de_prueba(self):
         fecha = calendario_curso.fecha_del_turno
-        self.assertEqual(fecha({"cuenta_prueba": True}), date(2027, 2, 13))
-        for data in ({}, {"cuenta_prueba": False}, {"cuenta_prueba": "true"}, {"cuenta_prueba": 1},
-                     {"PLUMA_FECHA_PRUEBA": "2027-02-13"}, {"prueba": {"cuenta_prueba": True}}):
+        self.assertEqual(fecha({"cuenta_prueba": True, "fecha_prueba": "2027-02-13"}), date(2027, 2, 13))
+        self.assertEqual(fecha({"cuenta_prueba": True, "fecha_prueba": "2027-01-04"}), date(2027, 1, 4))
+        self.assertEqual(fecha({"cuenta_prueba": True, "fecha_prueba": "2027-02-18"}), date(2027, 2, 18))
+        for data in ({}, {"cuenta_prueba": True}, {"cuenta_prueba": False, "fecha_prueba": "2027-02-13"},
+                     {"cuenta_prueba": "true", "fecha_prueba": "2027-02-13"}, {"cuenta_prueba": 1, "fecha_prueba": "2027-02-13"},
+                     {"PLUMA_FECHA_PRUEBA": "2027-02-13"}, {"prueba": {"cuenta_prueba": True, "fecha_prueba": "2027-02-13"}}):
             self.assertEqual(fecha(data), date(2027, 1, 5), data)
-        self.fijar("13/2/2027")
-        self.assertEqual(fecha({"cuenta_prueba": True}), date(2027, 1, 5))
+        for mala in (None, "", 20270112, ["2027-01-12"], "13/2/2027", "20270112", "2027-1-12", "2027-01-12\n",
+                     " 2027-01-12 ", "2027-01-12T00:00:00Z", "2027-W02-2", "2027-01-32", "2027-01-03", "2027-02-19",
+                     "2026-12-28", "٢٠٢٧-٠١-١٢"):
+            self.assertEqual(fecha({"cuenta_prueba": True, "fecha_prueba": mala}), date(2027, 1, 5), repr(mala))
+        os.environ["PLUMA_FECHA_PRUEBA"] = "2027-02-13"
+        try:
+            self.assertEqual(fecha({"cuenta_prueba": True}), date(2027, 1, 5))
+        finally:
+            os.environ.pop("PLUMA_FECHA_PRUEBA", None)
 
     def test_un_alumno_real_no_cambia_la_fecha_con_su_mensaje_ni_con_lo_guardado(self):
         self.pegar(PARRAFO, cuenta_prueba=False)
@@ -1033,6 +1048,7 @@ class ReconocerYCerrar(Base):
             self.abrir()
         self.mensajes.append({"role": "user", "content": mensaje})
         fin = list(RP.fluir({"messages": self.mensajes, "prueba": self.prueba, "cuenta_prueba": True,
+                             "fecha_prueba": self.fecha_prueba,
                              "adjunto": adjunto or {"tipo": "texto", "nombre": "tarea.txt", "texto": texto}}))[-1]
         self.mensajes[-1]["content"] = f"[Adjunto: tarea.txt]\n{mensaje}"   # así lo guarda Node en el historial
         self.mensajes.append({"role": "assistant", "content": fin["texto"]})
