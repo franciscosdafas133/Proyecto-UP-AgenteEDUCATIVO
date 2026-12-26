@@ -3,9 +3,11 @@
 -- que no esté en la lista de permitidas. Ejecutar con un rol de administración tras las migraciones.
 begin;
 
--- Funciones que anon puede ejecutar a propósito. Hoy ninguna: agregar aquí, con su firma
+-- Funciones que anon puede ejecutar a propósito: agregar aquí, con su firma
 -- exacta (como la muestra regprocedure) y un motivo, solo si de verdad debe ser pública.
 create temp table funciones_anon_permitidas (firma text primary key, motivo text not null);
+insert into funciones_anon_permitidas values
+  ('exigir_inscrito()', 'la API la ejecuta antes de cada pedido con el rol de ese pedido; no devuelve nada');
 
 do $$
 declare
