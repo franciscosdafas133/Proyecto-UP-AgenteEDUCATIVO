@@ -755,6 +755,170 @@ class NotaPorGruposTest(unittest.TestCase):
             self.assertIsNone(e.preparar({**base, "otros_analisis": malo}, "circunstancial"), msg=repr(malo))
 
 
+class SiglasEquivalentesTest(unittest.TestCase):
+    ANALICE = "Analice sintácticamente la siguiente oración."
+
+    def pregunta(self, enunciado=ANALICE):
+        # Oración inventada: 0:Mi 1:primo 2:Hugo 3:pinta 4:cuadros 5:como 6:un 7:maestro.
+        return item_sintaxis(
+            "circunstancial", enunciado, "Mi primo Hugo pinta cuadros como un maestro.",
+            {"limite": "3 S/P", "0": "MD", "1": "N", "2": "MD (Ap.)", "3": "N", "4": "OD", "7": "C"},
+            tramos=[
+                {"sigla": "MD", "inicio": 0, "fin": 0},
+                {"sigla": "N", "inicio": 1, "fin": 1},
+                {"sigla": "MD (Ap.)", "inicio": 2, "fin": 2},
+                {"sigla": "N", "inicio": 3, "fin": 3},
+                {"sigla": "OD", "inicio": 4, "fin": 4},
+                {"sigla": "C", "inicio": 5, "fin": 7},
+            ],
+        )
+
+    def por_grupos(self, item, n_suj, ap, n_pred, md="MD"):
+        return e.comparar(item, {"limite": "3 S/P", "grupos":
+                                 f"0-0:{md};1-1:{n_suj};2-2:{ap};3-3:{n_pred};4-4:OD;5-7:C"})
+
+    def por_palabra(self, item, n_suj, ap, n_pred, md="MD"):
+        return e.comparar(item, {"limite": "3 S/P", "0": md, "1": n_suj, "2": ap, "3": n_pred, "4": "OD", "7": "C"})
+
+    def test_siglas_del_menu_valen_en_las_dos_notas(self):
+        item = self.pregunta()
+        for siglas in (("N", "MD (Ap.)", "N"), ("NS", "Ap.", "NP"), ("N", "MD", "NP")):
+            grupos, palabra = self.por_grupos(item, *siglas), self.por_palabra(item, *siglas)
+            self.assertEqual((grupos["fraccion"], grupos["mal"]), (1.0, []), siglas)
+            self.assertEqual((palabra["fraccion"], palabra["mal"]), (1.0, []), siglas)
+            # Al alumno se le devuelve la sigla que marcó.
+            self.assertEqual(tuple(grupos["grupos"][i]["sigla"] for i in (1, 2, 3)), siglas)
+            self.assertEqual(tuple(palabra["clave"][i] for i in "123"), siglas)
+
+    def test_nucleo_del_otro_lado_y_precision_falsa_estan_mal(self):
+        item = self.pregunta()
+        for siglas, malas in ((("NP", "Ap.", "NS"), ["1", "3"]), (("OD", "MI", "N"), ["1", "2"])):
+            grupos, palabra = self.por_grupos(item, *siglas), self.por_palabra(item, *siglas)
+            self.assertAlmostEqual(grupos["fraccion"], 5 / 7)
+            self.assertEqual(grupos["mal"], [f"{i}-{i}" for i in malas])
+            self.assertAlmostEqual(palabra["fraccion"], 5 / 7)
+            self.assertEqual(palabra["mal"], malas)
+        # «Mi» es modificador directo, pero no aposición.
+        self.assertEqual(self.por_grupos(item, "N", "Ap.", "N", md="Ap.")["mal"], ["0-0"])
+        self.assertEqual(self.por_palabra(item, "N", "Ap.", "N", md="MD (Ap.)")["mal"], ["0"])
+
+    def test_si_la_consigna_pide_la_aposicion_el_md_no_basta(self):
+        item = self.pregunta("Analice sintácticamente la siguiente oración y señale la aposición.")
+        self.assertEqual(self.por_grupos(item, "N", "MD", "N")["mal"], ["2-2"])
+        self.assertEqual(self.por_palabra(item, "N", "MD", "N")["mal"], ["2"])
+        self.assertEqual(self.por_grupos(item, "N", "Ap.", "N")["fraccion"], 1.0)
+        self.assertEqual(self.por_palabra(item, "N", "Ap.", "N")["fraccion"], 1.0)
+
+    def test_equivalencias_en_los_dos_sentidos(self):
+        casos = [
+            # marcada, esperada, en el sujeto, vale
+            ("NS", "N", True, True), ("N", "NS", True, True), ("NS", "N", False, False), ("NP", "N", True, False),
+            ("NP", "N", False, True), ("N", "NP", False, True), ("NS", "NP", True, False),
+            ("Ap.", "MD (Ap.)", True, True), ("MD (Ap.)", "Ap.", True, True), ("MD", "Ap.", True, True),
+            ("MD (Ap.)", "MD", True, False), ("Ap.", "MD", True, False),
+            ("MI", "MI (c.c.)", True, True), ("MI (c.c.)", "MI", True, False), ("MD", "MI (c.c.)", True, False),
+            ("", "N", True, False),
+        ]
+        for marcada, esperada, en_sujeto, vale in casos:
+            self.assertEqual(e.misma_funcion(marcada, esperada, en_sujeto), vale, (marcada, esperada, en_sujeto))
+        self.assertFalse(e.misma_funcion("MI", "MI (c.c.)", True, "Señale la construcción comparativa."))
+        self.assertTrue(e.misma_funcion("MI", "MI (c.c.)", True, "Señale la aposición."))
+
+    def test_clave_escrita_con_las_siglas_del_menu(self):
+        clave = {"limite": "2 S/P", "0": "NS", "1": "Ap.", "2": "NP"}
+        for tramos in (None, [{"sigla": clave[str(i)], "inicio": i, "fin": i} for i in range(3)]):
+            item = item_sintaxis("sujeto", self.ANALICE, "Lima, capital, crece.", clave, tramos=tramos)
+            for n_suj, ap, n_pred in (("N", "MD (Ap.)", "N"), ("NS", "Ap.", "NP")):
+                self.assertEqual(e.comparar(item, {
+                    "limite": "2 S/P", "grupos": f"0-0:{n_suj};1-1:{ap};2-2:{n_pred}"})["fraccion"], 1.0)
+                self.assertEqual(e.comparar(item, {"limite": "2 S/P", "0": n_suj, "1": ap, "2": n_pred})["fraccion"], 1.0)
+
+    def test_unimembre_tacito_y_sujeto_al_medio(self):
+        for limite in ("OU – P", "ST/P"):
+            item = item_sintaxis("sujeto", self.ANALICE, "Llovió ayer.", {"limite": limite, "0": "N"},
+                                 tramos=[{"sigla": "N", "inicio": 0, "fin": 0}])
+            for sigla, nota in (("NP", 1.0), ("NS", 0.5)):
+                self.assertEqual(e.comparar(item, {"limite": limite, "grupos": f"0-0:{sigla}"})["fraccion"], nota)
+                self.assertEqual(e.comparar(item, {"limite": limite, "0": sigla})["fraccion"], nota)
+        # 0:Ayer 1:Eva 2:cantó.
+        cortes = {"limite": "1 P/S", "limite2": "2 S/P"}
+        item = item_sintaxis("sujeto", self.ANALICE, "Ayer Eva cantó.", {**cortes, "0": "C", "1": "N", "2": "N"})
+        self.assertEqual(e.comparar(item, {**cortes, "grupos": "0-0:C;1-1:NS;2-2:NP"})["fraccion"], 1.0)
+        self.assertEqual(e.comparar(item, {**cortes, "0": "C", "1": "NS", "2": "NP"})["fraccion"], 1.0)
+
+    def test_grupo_de_mas_descuenta_igual_con_la_sigla_equivalente(self):
+        item = item_sintaxis(
+            "sujeto", "Reconozca el sujeto, y señale su núcleo y sus respectivos modificadores.",
+            "El viejo roble cayó.", {"limite": "3 S/P", "0": "MD", "2": "N"},
+            tramos=[{"sigla": "MD", "inicio": 0, "fin": 0}, {"sigla": "N", "inicio": 2, "fin": 2}],
+        )
+        for larga, corta in (("N", "NS"), ("MD (Ap.)", "Ap.")):
+            notas = [e.comparar(item, {"limite": "3 S/P", "grupos": f"0-0:MD;1-1:{s};2-2:N"})["grupos"][1]["puntos"]
+                     for s in (larga, corta)]
+            self.assertEqual(notas, [-0.5, -0.5])
+
+    def test_palabra_prefiere_la_sigla_identica(self):
+        # Sin `tramos`: el MD suelto no le quita su lugar a la aposición marcada después.
+        item = item_sintaxis("sujeto", self.ANALICE, "Ana, mi buena amiga limeña, baila.",
+                             {"limite": "5 S/P", "0": "N", "2": "MD (Ap.)", "4": "MD"})
+        res = e.comparar(item, {"limite": "5 S/P", "0": "N", "1": "MD", "3": "Ap."})
+        self.assertAlmostEqual(res["fraccion"], 3 / 4)
+        res = e.comparar(item, {"limite": "5 S/P", "0": "N", "1": "MD", "3": "MD (Ap.)", "4": "MD"})
+        self.assertEqual(res["fraccion"], 1.0)
+        self.assertEqual(res["clave"]["3"], "MD (Ap.)")
+
+
+class ValenAmbiguoYSinTramosTest(unittest.TestCase):
+    def test_preparar_rechaza_valen_que_choca_con_otro_tramo_de_la_misma_funcion(self):
+        # Oración inventada: 0:Eva 1:corre 2:temprano 3:por 4:el 5:parque.
+        def preparar(primero, segundo, sigla="C"):
+            tramos = [{"sigla": "N", "inicio": 0, "fin": 0}, {"sigla": "N", "inicio": 1, "fin": 1}]
+            for s, (inicio, fin, valen) in (("C", primero), (sigla, segundo)):
+                tramos.append({"sigla": s, "inicio": inicio, "fin": fin, **({"valen": valen} if valen else {})})
+            clave = {"limite": "1 S/P", **{str(t["inicio"]): t["sigla"] for t in tramos}}
+            base = {"formato": "sintaxis", "enunciado": "Analice sintácticamente la oración.",
+                    "texto": "Eva corre temprano por el parque."}
+            otro = {"limite": "1 S/P", "tramos": tramos}
+            simple = {**base, "soluciones": [{"limite": "1 S/P", "0": "N"}]}
+            directa = e.preparar({**base, "soluciones": [clave], "tramos": tramos}, "circunstancial")
+            alterna = e.preparar({**simple, "otros_analisis": [otro]}, "circunstancial")
+            self.assertEqual(directa is None, alterna is None)
+            return directa
+
+        self.assertIsNone(preparar((2, 4, [[4, 5]]), (5, 5, [[4, 5]])))
+        self.assertIsNone(preparar((2, 4, [[2, 5]]), (5, 5, None)))
+        self.assertIsNone(preparar((2, 3, [[2, 5]]), (4, 5, None)))
+        self.assertIsNone(preparar((2, 3, None), (4, 5, [[2, 5]])))
+        self.assertIsNone(preparar((2, 3, [[3, 4]]), (4, 5, [[3, 4]])))
+        # La frontera movible sigue valiendo, y otra función no choca.
+        self.assertIsNotNone(preparar((2, 4, [[2, 3]]), (5, 5, [[4, 5]])))
+        self.assertIsNotNone(preparar((2, 4, [[2, 5]]), (5, 5, None), sigla="OD"))
+
+    def test_sin_tramos_los_trozos_en_cadena_no_descuentan(self):
+        # 0:Eva 1:corre 2:temprano 3:por 4:el 5:parque 6:grande.
+        item = item_sintaxis("circunstancial", "Analice sintácticamente la oración.",
+                             "Eva corre temprano por el parque grande.", {"limite": "1 S/P", "0": "N", "1": "N", "6": "C"})
+        nota = lambda c: e.comparar(item, {"limite": "1 S/P", "grupos": f"0-0:NS;1-1:NP;{c}"})  # noqa: E731
+        for cadena in ("3-6:C", "3-4:C;5-5:C;6-6:C", "2-2:C;3-3:C;4-4:C;5-5:C;6-6:C"):
+            self.assertEqual(nota(cadena)["fraccion"], 1.0, cadena)
+        # Un hueco u otra función cortan la cadena.
+        self.assertAlmostEqual(nota("2-2:C;4-5:C;6-6:C")["fraccion"], 3.5 / 4)
+        self.assertAlmostEqual(nota("2-3:C;4-5:OD;6-6:C")["fraccion"], 3 / 4)
+
+    def test_sin_tramos_el_nucleo_es_una_palabra(self):
+        item = item_sintaxis("sujeto", "Analice sintácticamente la oración.", "El viejo roble cayó ayer.",
+                             {"limite": "3 S/P", "2": "N", "3": "N"})
+        for sigla in ("N", "NS"):
+            res = e.comparar(item, {"limite": "3 S/P", "grupos": f"0-2:{sigla};3-3:N"})
+            self.assertAlmostEqual(res["fraccion"], 2.5 / 3)
+            self.assertEqual(res["mal"], ["0-2"])
+        # Con `tramos`, un núcleo de varias palabras vale entero.
+        largo = item_sintaxis("sujeto", "Analice sintácticamente la oración.", "Ana Paz llegó.",
+                              {"limite": "2 S/P", "0": "N", "2": "N"},
+                              tramos=[{"sigla": "N", "inicio": 0, "fin": 1}, {"sigla": "N", "inicio": 2, "fin": 2}])
+        self.assertEqual(e.comparar(largo, {"limite": "2 S/P", "grupos": "0-1:NS;2-2:NP"})["fraccion"], 1.0)
+
+
 class ConsignasBancoTest(unittest.TestCase):
     def test_veinte_consignas_del_banco(self):
         todas = frozenset(e.SIGLAS)

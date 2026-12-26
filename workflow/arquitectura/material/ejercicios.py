@@ -540,16 +540,46 @@ def _valen_validos(valen, inicio: int, fin: int, cortes: list[int], longitud: in
 
 
 _SIGLAS_SET = frozenset(SIGLAS)
+# La aposición es un modificador directo y la construcción comparativa, uno indirecto (manual 2027, p. 95):
+# la función general vale, salvo que la consigna nombre la precisa.
+_FUNCION_GENERAL = {
+    "MD (Ap.)": ("MD", re.compile(r"\baposicion|\bap\.")),
+    "MI (c.c.)": ("MI", re.compile(r"\bconstruccion(?:es)? comparativas?\b|\bc\. ?c\.")),
+}
 
 
-def tramos_validos(tramos, clave: dict, longitud: int, con_clave: bool = True) -> bool:
-    posiciones = sorted(int(k) for k in clave if k.isdecimal()) if con_clave else None
+def misma_funcion(marcada: str, esperada: str, en_sujeto: bool, enunciado: str = "") -> bool:
+    """Si la sigla marcada vale por la esperada, que está en el sujeto o en el predicado."""
+    iguales = {"NS" if en_sujeto else "NP": "N", "Ap.": "MD (Ap.)"}
+    marcada, esperada = iguales.get(marcada, marcada), iguales.get(esperada, esperada)
+    if marcada == esperada:
+        return True
+    general, precisa = _FUNCION_GENERAL.get(esperada, (None, None))
+    return marcada == general and not precisa.search(_sin_marcas(normalizar(enunciado)))
+
+
+def _tramos_ambiguos(tramos: list[dict], sujeto: set[int]) -> bool:
+    """Un corte de `valen` no puede contener otro tramo de la misma función ni ser también un corte suyo."""
+    for t in tramos:
+        for otro in tramos:
+            en_sujeto = otro["inicio"] in sujeto
+            if t is otro or not (misma_funcion(t["sigla"], otro["sigla"], en_sujeto)
+                                 or misma_funcion(otro["sigla"], t["sigla"], en_sujeto)):
+                continue
+            if any(a <= otro["inicio"] and otro["fin"] <= b or [a, b] in otro.get("valen", ())
+                   for a, b in t.get("valen", ())):
+                return True
+    return False
+
+
+def tramos_validos(tramos, clave: dict, longitud: int, segun_siglas: bool = True) -> bool:
+    posiciones = sorted(int(k) for k in clave if k.isdecimal()) if segun_siglas else None
     if not isinstance(tramos, list) or (posiciones is not None and len(tramos) != len(posiciones)):
         return False
     cortes = cortes_sintaxis(clave, longitud)
     anterior = -1
     for i, tramo in enumerate(tramos):
-        if not isinstance(tramo, dict) or (not con_clave and not tramo.keys() <= {"sigla", "inicio", "fin", "valen"}):
+        if not isinstance(tramo, dict) or (not segun_siglas and not tramo.keys() <= {"sigla", "inicio", "fin", "valen"}):
             return False
         sigla, inicio, fin = tramo.get("sigla"), tramo.get("inicio"), tramo.get("fin")
         if type(inicio) is not int or type(fin) is not int or not anterior < inicio <= fin < longitud:
@@ -565,7 +595,7 @@ def tramos_validos(tramos, clave: dict, longitud: int, con_clave: bool = True) -
         if "valen" in tramo and not _valen_validos(tramo["valen"], inicio, fin, cortes, longitud):
             return False
         anterior = fin
-    return True
+    return not _tramos_ambiguos(tramos, _lados_sintaxis(clave, longitud)[0])
 
 
 def _otros_analisis_validos(otros, posibles: dict, longitud: int) -> bool:
@@ -584,7 +614,7 @@ def _otros_analisis_validos(otros, posibles: dict, longitud: int) -> bool:
             inicio_lim, fin_lim = limite.split(), limite2.split()
             if len(inicio_lim) != 2 or inicio_lim[1] != "P/S" or int(inicio_lim[0]) >= int(fin_lim[0]):
                 return False
-        if not tramos_validos(analisis.get("tramos"), analisis, longitud, con_clave=False):
+        if not tramos_validos(analisis.get("tramos"), analisis, longitud, segun_siglas=False):
             return False
     return True
 
@@ -644,7 +674,7 @@ def _parsear_grupos(texto, longitud: int) -> list[tuple[int, int, str]]:
 
 
 def _lados_sintaxis(clave: dict, longitud: int) -> tuple[set[int], set[int]]:
-    partes = clave["limite"].split(" ", 1)
+    partes = clave.get("limite", "").split(" ", 1)
     if len(partes) != 2 or not partes[0].isdecimal():
         return set(), set(range(longitud))
     corte = int(partes[0])
@@ -665,6 +695,7 @@ def _calificar_analisis_sintaxis(
     grupos_alumno: list[tuple[int, int, str]],
     en_sujeto: frozenset[str],
     en_predicado: frozenset[str],
+    enunciado: str,
     explicacion: str,
 ) -> dict:
     cortes = cortes_sintaxis(clave, longitud)
@@ -675,16 +706,20 @@ def _calificar_analisis_sintaxis(
         esperados = [(t["sigla"], [(t["inicio"], t["fin"]), *((a, b) for a, b in t.get("valen", ()))])
                      for t in tramos]
         clave_grupos = ";".join(f"{t['inicio']}-{t['fin']}:{t['sigla']}" for t in tramos)
-        exacto = lambda g, k: g[2] == k[0] and (g[0], g[1]) in k[1]  # noqa: E731
-        mal_cortado = lambda g, k: g[2] == k[0] and any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
-        otra_funcion = lambda g, k: g[2] != k[0] and (g[0], g[1]) in k[1]  # noqa: E731
+        comparte = lambda g, k: any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
+        bien_cortado = lambda g, k: (g[0], g[1]) in k[1]  # noqa: E731
     else:
         posiciones = sorted(int(k) for k in clave if k.isdecimal())
-        esperados = [(clave[str(p)], p) for p in posiciones]
+        esperados = [(clave[str(p)], [(p, p)]) for p in posiciones]
         clave_grupos = ";".join(f"{p}-{p}:{clave[str(p)]}" for p in posiciones)
-        exacto = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
-        mal_cortado = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and cruza(g[0], g[1])  # noqa: E731
-        otra_funcion = lambda g, k: g[2] != k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
+        comparte = lambda g, k: g[0] <= k[1][0][0] <= g[1]  # noqa: E731
+        bien_cortado = lambda g, k: comparte(g, k) and not cruza(g[0], g[1])  # noqa: E731
+    misma = lambda g, k: misma_funcion(g[2], k[0], k[1][0][0] in sujeto, enunciado)  # noqa: E731
+    # Sin `tramos`, un núcleo es una sola palabra: el que abarca más se escribe en `tramos`.
+    nucleo_largo = lambda g, k: tramos is None and k[0] in ("N", "NS", "NP") and g[0] < g[1]  # noqa: E731
+    exacto = lambda g, k: misma(g, k) and bien_cortado(g, k) and not nucleo_largo(g, k)  # noqa: E731
+    mal_cortado = lambda g, k: misma(g, k) and comparte(g, k)  # noqa: E731
+    otra_funcion = lambda g, k: not misma(g, k) and bien_cortado(g, k)  # noqa: E731
 
     usadas: set[int] = set()
     emp_1: dict[int, int] = {}
@@ -699,7 +734,25 @@ def _calificar_analisis_sintaxis(
                     usadas.add(ki)
                     break
 
-    puntuados = {**emp_1, **emp_2}
+    # Trozos que no descuentan: los del grupo que ya puntuó o, sin `tramos`, los pegados a él en cadena.
+    if tramos is not None:
+        trozos = {ai for ai, g in enumerate(grupos_alumno) if any(mal_cortado(g, esperados[ki]) for ki in usadas)}
+    else:
+        trozos = set()
+        for puntuado, ki in {**emp_1, **emp_2}.items():
+            palabra = esperados[ki][1][0][0]
+            for paso in (-1, 1):
+                ai = puntuado + paso
+                while 0 <= ai < len(grupos_alumno):
+                    g = grupos_alumno[ai]
+                    izquierda, derecha = sorted((g, grupos_alumno[ai - paso]))
+                    if (izquierda[1] + 1 != derecha[0] or not misma(g, esperados[ki])
+                            or cruza(min(g[0], palabra), max(g[1], palabra))):
+                        break
+                    trozos.add(ai)
+                    ai += paso
+
+    lados = ((sujeto, en_sujeto, True), (predicado, en_predicado, False))
     puntos_grupos = [0.0] * len(grupos_alumno)
     extras_grupos = 0
     for ai, g in enumerate(grupos_alumno):
@@ -707,18 +760,12 @@ def _calificar_analisis_sintaxis(
             puntos_grupos[ai] = 1.0
         elif ai in emp_2:
             puntos_grupos[ai] = 0.5
-        elif any(otra_funcion(g, k) for k in esperados):
-            puntos_grupos[ai] = 0.0
-        elif (any(mal_cortado(g, esperados[ki]) for ki in usadas) if tramos is not None else any(
-                g[2] == grupos_alumno[ai_p][2]
-                and (g[1] + 1 == grupos_alumno[ai_p][0] or grupos_alumno[ai_p][1] + 1 == g[0])
-                and not cruza(min(g[0], esperados[ki][1]), max(g[1], esperados[ki][1]))
-                for ai_p, ki in puntuados.items())):
+        elif ai in trozos or any(otra_funcion(g, k) for k in esperados):
             puntos_grupos[ai] = 0.0
         else:
-            rango = range(g[0], g[1] + 1)
-            pedida = ((g[2] in en_sujeto and not sujeto.isdisjoint(rango))
-                      or (g[2] in en_predicado and not predicado.isdisjoint(rango)))
+            pedida = any(not lado.isdisjoint(range(g[0], g[1] + 1))
+                         and any(misma_funcion(g[2], sigla, es_sujeto) for sigla in pedidas)
+                         for lado, pedidas, es_sujeto in lados)
             if pedida:
                 puntos_grupos[ai] = -0.5
                 extras_grupos += 1
@@ -787,7 +834,8 @@ def _comparar_sintaxis_grupos(item: dict, respuesta: dict) -> dict:
     resp_limite2 = respuesta["limite2"].strip() if isinstance(respuesta.get("limite2"), str) else ""
     grupos_alumno = _parsear_grupos(respuesta.get("grupos"), longitud)
     en_sujeto, en_predicado = funciones_pedidas(item["enunciado"])
-    comunes = (longitud, resp_limite, resp_limite2, grupos_alumno, en_sujeto, en_predicado, item["explicacion"])
+    comunes = (longitud, resp_limite, resp_limite2, grupos_alumno, en_sujeto, en_predicado,
+               item["enunciado"], item["explicacion"])
 
     opciones = [_calificar_analisis_sintaxis(clave, item.get("tramos"), *comunes) for clave in item["soluciones"]]
     principal = max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
@@ -799,17 +847,19 @@ def _comparar_sintaxis_grupos(item: dict, respuesta: dict) -> dict:
 
 
 def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
-    """Devuelve una clave equivalente en las palabras elegidas por el alumno."""
+    """Devuelve una clave equivalente, en las palabras y con las siglas elegidas por el alumno."""
     posiciones = sorted(int(k) for k in clave if k.isdecimal())
     longitud = len(item["texto"].split())
     cortes = cortes_sintaxis(clave, longitud)
+    sujeto, _ = _lados_sintaxis(clave, longitud)
     tramos = item.get("tramos")
     ajustada = clave.copy()
     usadas = set()
     for i, posicion in enumerate(posiciones):
         campo = str(posicion)
-        sigla = normalizar(clave[campo])
-        if normalizar(respuesta[campo]) == sigla:
+        esperada = (clave[campo], posicion in sujeto, item["enunciado"])
+        if misma_funcion(respuesta[campo], *esperada):
+            ajustada[campo] = respuesta[campo]
             continue  # Las posiciones originales son exclusivas de su propia sigla.
         if tramos:
             inicio, fin = tramos[i]["inicio"], tramos[i]["fin"]
@@ -820,10 +870,11 @@ def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
                 inicio = max(inicio, posiciones[i - 1] + 1)
             if i + 1 < len(posiciones):
                 fin = min(fin, posiciones[i + 1] - 1)
-        # De izquierda a derecha: una misma marca no puntúa en dos construcciones.
-        for palabra in range(inicio, fin + 1):
-            if palabra not in usadas and normalizar(respuesta[str(palabra)]) == sigla:
-                ajustada[str(palabra)] = ajustada.pop(campo)
+        # Primero la sigla idéntica y de izquierda a derecha: una misma marca no puntúa en dos construcciones.
+        for palabra in sorted(range(inicio, fin + 1), key=lambda p: respuesta[str(p)] != esperada[0]):
+            if palabra not in usadas and misma_funcion(respuesta[str(palabra)], *esperada):
+                del ajustada[campo]
+                ajustada[str(palabra)] = respuesta[str(palabra)]
                 usadas.add(palabra)
                 break
     return ajustada
