@@ -1,10 +1,11 @@
 import { respuestaApagada } from "@/lib/apagado";
 import { anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
-import { hoy, proximaEvaluacion } from "@/lib/calendario";
+import { proximaEvaluacion } from "@/lib/calendario";
 import { conTurno, OCUPADA } from "@/lib/cupo";
 import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { reservarRuta } from "@/lib/cupo-ruta";
+import { fechaDelTurno, leerFechaPrueba, turnoPrueba } from "@/lib/fecha-prueba";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { cupoPractica } from "@/lib/practica";
 import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, modoDelPedido, pedidoQuiz, TITULO_SIMULACRO, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
@@ -47,8 +48,17 @@ function subDeToken(token: unknown) {
 }
 
 function leerIntento(servicio: Servicio, usuario: string, id: string) {
-  return servicio.from("quiz_intentos").select("id, titulo, estado, version")
+  return servicio.from("quiz_intentos").select("id, titulo, estado, version, de_prueba")
     .eq("id", id).eq("user_id", usuario).maybeSingle();
+}
+
+async function leerEsDemo(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  try {
+    const { data, error } = await supabase.from("perfiles").select("es_demo").eq("user_id", userId).maybeSingle();
+    return error ? null : data;
+  } catch {
+    return null;
+  }
 }
 
 async function persistir(servicio: Servicio, usuario: string, id: string, version: number, estado: EstadoQuiz) {
@@ -72,8 +82,12 @@ export async function GET() {
   if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
   const servicio = crearServicio();
   if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
-  const { data: abiertos, error: errorAbiertos } = await servicio.from("quiz_intentos").select("id, version, estado")
-    .eq("user_id", user.id).eq("terminado", false).order("actualizado", { ascending: false }).limit(15);
+  const conFecha = Boolean(await leerFechaPrueba());
+  const [{ data: abiertos, error: errorAbiertos }, perfil] = await Promise.all([
+    servicio.from("quiz_intentos").select("id, version, estado")
+      .eq("user_id", user.id).eq("terminado", false).order("actualizado", { ascending: false }).limit(15),
+    conFecha ? leerEsDemo(supabase, user.id) : null,
+  ]);
   if (errorAbiertos) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
   const limite = Date.now() - GRACIA_ENTREGA_MS;
   const cierres = await Promise.all((abiertos ?? []).map(({ id, version, estado }) => {
@@ -87,7 +101,7 @@ export async function GET() {
   const { data, error } = await servicio.from("quiz_intentos").select("id, titulo, terminado, actualizado")
     .eq("user_id", user.id).order("actualizado", { ascending: false }).limit(15);
   if (error) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
-  return json({ intentos: data, proxima: proximaEvaluacion(hoy())?.id ?? null });
+  return json({ intentos: data, proxima: proximaEvaluacion(await fechaDelTurno(perfil))?.id ?? null });
 }
 
 export async function POST(req: Request) {
@@ -136,7 +150,9 @@ export async function POST(req: Request) {
           const estado = estadoQuiz.safeParse(p.estado);
           return estado.success ? estado.data.vistas.map((i) => i.id) : [];
         }) ?? [];
-        const motor = await pedirJSON("/v1/quiz", { ...entrada, modo, temas, anteriores }, req.signal, plazo);
+        const motor = await pedirJSON("/v1/quiz", {
+          ...entrada, modo, temas, anteriores, ...(await turnoPrueba(perfil)),
+        }, req.signal, plazo);
         const datos = armado.safeParse(motor);
         if (!datos.success) return json({ error: avisoArmado(motor) }, 422);
         const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false, pausas: 0 };
@@ -221,11 +237,16 @@ export async function POST(req: Request) {
       // Sin cupo (de la hora o de la instancia) la corrección queda pendiente: «Entregar» la reintenta.
       if (!usarServidor()) return vista();
       return await conTurno(req, cupoPractica.pedir(user.id, req.signal)!, async () => {
-        if (!(await reservarRuta(supabase, "quiz")).ok) return vista();
+        const [reserva, perfil] = await Promise.all([
+          reservarRuta(supabase, "quiz"),
+          intento.de_prueba === false ? null : leerEsDemo(supabase, user.id),
+        ]);
+        if (!reserva.ok) return vista();
         try {
           const motor = corregido.safeParse(await pedirJSON("/v1/quiz", {
             accion: "corregir", secciones: estado.secciones, respuestas: leerRespuestas(intento.id, estado),
             finalizados: estado.resultados?.filter((r) => !r.pendiente) ?? [],
+            ...(await turnoPrueba(perfil)),
           }, req.signal, plazo));
           if (!motor.success) return vista();
           estado.resultados = anonimizarDatos(motor.data.resultados, SIN_TERCEROS) as ResultadoQuiz[];

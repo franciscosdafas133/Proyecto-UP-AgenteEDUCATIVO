@@ -17,6 +17,8 @@ export const GALLETA_PROPIA = "eduka-propia";
 export const GALLETA_FRANJA = "eduka-prueba";
 /** Esta persona puede probar: solo pinta el botón «Modo de pruebas». El permiso lo comprueba la base en /pruebas y en cada acción. */
 export const GALLETA_BOTON = "eduka-puede-probar";
+/** Fecha del curso elegida en /pruebas (AAAA-MM-DD). Solo vale si la cuenta es de demostración según la base. */
+export const GALLETA_FECHA = "eduka-fecha-prueba";
 /** Número y texto de la franja para la docente de la sección. */
 export const SALA = "0";
 

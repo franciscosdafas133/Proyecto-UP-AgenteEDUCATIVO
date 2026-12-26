@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import FormSalir from "@/components/FormSalir";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
+import { ProveedorFecha, SelectorFecha } from "@/components/pruebas/FechaPrueba";
 import FormCuenta from "@/components/pruebas/FormCuenta";
 import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
@@ -32,7 +33,9 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
   // En una cuenta simulada la marca se queda: es de quien prueba, no del alumno.
   if (acceso === null && modoPrueba((await cookies()).getAll()) === "boton") return <QuitarBoton />;
   if (!acceso) redirect("/");
-  const [{ perfil }, alumnos, { aviso, alumno }] = await Promise.all([obtenerPerfil(), leerSimulados(), searchParams]);
+  const [{ perfil }, alumnos, { aviso, alumno }] = await Promise.all([
+    obtenerPerfil(), leerSimulados(), searchParams,
+  ]);
   const texto = typeof aviso === "string" ? AVISOS[aviso] : undefined;
   const lugar = lugarDe(acceso, perfil?.rol);
   const elegido = alumnos?.find(({ numero }) => String(numero) === alumno);
@@ -56,40 +59,45 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
       </header>
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">
         {texto && <p role={aviso === "listo" ? "status" : "alert"} className={`rounded-2xl px-4 py-3 text-sm font-semibold ${aviso === "listo" ? "bg-[#e3f6ea] text-[#14532d]" : "bg-[#fff4f2] text-[#7a1a10]"}`}>{texto}</p>}
-        {elegido ? <Detalle alumno={elegido} /> : (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="max-w-[40rem] text-[15px] leading-7">
-                Entra como un alumno simulado, usa EDÜKA y mira en la sala de la profesora lo que hizo. No son alumnos reales.
-              </p>
-              {Boolean(alumnos?.length) && (
-                <FormCuenta cuenta={SALA} className="min-h-11 rounded-full border border-[#0061ff] bg-white px-5 text-sm font-semibold text-[#0061ff] transition hover:bg-[#eef3fc] disabled:opacity-60">
-                  Ver la sala de la profesora
-                </FormCuenta>
-              )}
-            </div>
-            {!alumnos ? <Vacio texto={ERROR} error /> : alumnos.length === 0
-              ? <Vacio texto="Todavía no se eligieron los alumnos simulados. Avisa a un desarrollador." />
-              : (
-                <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {alumnos.map((uno) => (
-                    <li key={uno.numero} className="rounded-3xl border border-[#d4e1f7] bg-white p-5">
-                      <h2 className="text-lg font-bold">{uno.nombre}</h2>
-                      <Actividad alumno={uno} />
-                      <div className="mt-4 space-y-2">
-                        <FormCuenta cuenta={String(uno.numero)} className={PRINCIPAL}>Entrar como este alumno</FormCuenta>
-                        <Link href={`/pruebas?alumno=${uno.numero}`} className="flex min-h-11 items-center justify-center rounded-full border border-[#d4e1f7] text-sm font-semibold transition hover:border-[#0061ff] hover:text-[#0061ff]">
-                          Leer su conversación
-                        </Link>
-                        <Reiniciar cuenta={String(uno.numero)} nombre={uno.nombre} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            {acceso === "desarrollador" && Boolean(alumnos?.length) && <div className="sm:max-w-sm"><Reiniciar cuenta="todos" /></div>}
-          </>
-        )}
+        <ProveedorFecha>
+          {elegido ? <Detalle alumno={elegido} /> : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="max-w-[40rem] text-[15px] leading-7">
+                  Entra como un alumno simulado, usa EDÜKA y mira en la sala de la profesora lo que hizo. No son alumnos reales.
+                </p>
+                {Boolean(alumnos?.length) && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <SelectorFecha />
+                    <FormCuenta cuenta={SALA} className="min-h-11 rounded-full border border-[#0061ff] bg-white px-5 text-sm font-semibold text-[#0061ff] transition hover:bg-[#eef3fc] disabled:opacity-60">
+                      Ver la sala de la profesora
+                    </FormCuenta>
+                  </div>
+                )}
+              </div>
+              {!alumnos ? <Vacio texto={ERROR} error /> : alumnos.length === 0
+                ? <Vacio texto="Todavía no se eligieron los alumnos simulados. Avisa a un desarrollador." />
+                : (
+                  <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {alumnos.map((uno) => (
+                      <li key={uno.numero} className="rounded-3xl border border-[#d4e1f7] bg-white p-5">
+                        <h2 className="text-lg font-bold">{uno.nombre}</h2>
+                        <Actividad alumno={uno} />
+                        <div className="mt-4 space-y-2">
+                          <FormCuenta cuenta={String(uno.numero)} className={PRINCIPAL}>Entrar como este alumno</FormCuenta>
+                          <Link href={`/pruebas?alumno=${uno.numero}`} className="flex min-h-11 items-center justify-center rounded-full border border-[#d4e1f7] text-sm font-semibold transition hover:border-[#0061ff] hover:text-[#0061ff]">
+                            Leer su conversación
+                          </Link>
+                          <Reiniciar cuenta={String(uno.numero)} nombre={uno.nombre} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              {acceso === "desarrollador" && Boolean(alumnos?.length) && <div className="sm:max-w-sm"><Reiniciar cuenta="todos" /></div>}
+            </>
+          )}
+        </ProveedorFecha>
       </main>
     </div>
   );

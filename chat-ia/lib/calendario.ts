@@ -6,6 +6,21 @@ export type Visto = [tema: string, subtema: string];
 
 export type Evaluacion = { id: string; fecha: string; entra: Visto[] };
 
+export const FECHA_PRUEBA_DESDE = "2027-01-04";
+export const FECHA_PRUEBA_HASTA = "2027-02-18";
+
+const FECHAS_PRUEBA_LISTA: string[] = [];
+for (let ms = Date.parse(FECHA_PRUEBA_DESDE); ms <= Date.parse(FECHA_PRUEBA_HASTA); ms += 86_400_000) {
+  FECHAS_PRUEBA_LISTA.push(new Date(ms).toISOString().slice(0, 10));
+}
+export const FECHAS_PRUEBA: readonly string[] = FECHAS_PRUEBA_LISTA;
+const FECHAS_PRUEBA_VALIDAS = new Set(FECHAS_PRUEBA);
+
+/** Devuelve la fecha (AAAA-MM-DD) si es un día real entre el 4/1 y el 18/2/2027; si no, null. */
+export function fechaPruebaValida(valor: unknown): string | null {
+  return typeof valor === "string" && FECHAS_PRUEBA_VALIDAS.has(valor) ? valor : null;
+}
+
 const FECHA_LIMA = new Intl.DateTimeFormat("en-US", {
   timeZone: calendario.zona_horaria,
   year: "numeric",
