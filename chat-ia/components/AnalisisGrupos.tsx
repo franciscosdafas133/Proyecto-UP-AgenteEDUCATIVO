@@ -82,16 +82,22 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
   const [modo, setModo] = useState<"sujeto" | "grupos">(() => (sujeto ? "grupos" : "sujeto"));
   const [inicioSujeto, setInicioSujeto] = useState<number | null>(null);
   const [inicioGrupo, setInicioGrupo] = useState<number | null>(null);
-  const [tramoPendiente, setTramoPendiente] = useState<{ inicio: number; fin: number } | null>(null);
+  const [tramoPendiente, setTramoPendiente] = useState<GrupoMarcado | null>(null);
   const [aviso, setAviso] = useState({ texto: "", error: false });
   const avisar = (texto: string, error = false) => setAviso({ texto, error });
   const menuRef = useRef<HTMLSelectElement | null>(null);
+  const oracionRef = useRef<HTMLDivElement | null>(null);
+  // Las palabras nunca se desmontan: recogen el foco antes de que desaparezca el control que se tocó.
+  const enfocarPalabra = (indice: number) =>
+    oracionRef.current?.querySelectorAll("button")[indice]?.focus({ preventScroll: true });
+  const primeraPalabra = sujeto?.tipo === "tramo" ? sujeto.inicio : 0;
 
   const modoEfectivo: "sujeto" | "grupos" = sujeto ? modo : "sujeto";
 
+  const eligiendoFuncion = tramoPendiente !== null;
   useEffect(() => {
-    if (tramoPendiente && !ocupado) menuRef.current?.focus();
-  }, [tramoPendiente, ocupado]);
+    if (eligiendoFuncion && !ocupado) menuRef.current?.focus();
+  }, [eligiendoFuncion, ocupado]);
 
   function guardar(nuevoSujeto: Sujeto | null, nuevosGrupos: readonly GrupoMarcado[]): boolean {
     const limites = sujetoALimites(nuevoSujeto, palabras.length);
@@ -110,15 +116,22 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       return;
     }
     const validos = grupos.filter((g) => !cruzaLimite(g.inicio, g.fin, nuevo, palabras.length));
-    const quitados = grupos.length - validos.length;
+    const quitados = grupos.filter((g) => !validos.includes(g))
+      .map((g) => `«${textoTramo(palabras, g.inicio, g.fin)}»`);
     guardar(nuevo, validos);
     setInicioSujeto(null);
     setInicioGrupo(null);
     setTramoPendiente(null);
     setModo("grupos");
-    avisar(quitados > 0
-      ? `Sujeto actualizado. Se ${quitados === 1 ? "quitó 1 grupo que cruzaba" : `quitaron ${quitados} grupos que cruzaban`} el nuevo límite.`
+    avisar(quitados.length > 0
+      ? `Sujeto actualizado. Se ${quitados.length === 1 ? "quitó 1 grupo que cruzaba" : `quitaron ${quitados.length} grupos que cruzaban`} el nuevo límite: ${quitados.join(", ")}.`
       : `Guardado. ${etiquetaSujeto(nuevo, palabras)}.`);
+  }
+
+  function avisoTramoPerdido(): string {
+    if (!tramoPendiente) return "";
+    const falta = tramoPendiente.sigla ? "faltaba tocar «Guardar»" : "faltaba su función";
+    return `No se guardó «${textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}»: ${falta}. `;
   }
 
   function tocarPalabra(indice: number) {
@@ -133,15 +146,10 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       return;
     }
 
-    if (tramoPendiente !== null) {
+    if (inicioGrupo === null) {
       setTramoPendiente(null);
       setInicioGrupo(indice);
-      avisar(`Inicio del grupo: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
-      return;
-    }
-    if (inicioGrupo === null) {
-      setInicioGrupo(indice);
-      avisar(`Inicio del grupo: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
+      avisar(`${avisoTramoPerdido()}Inicio del grupo: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
       return;
     }
     const inicio = Math.min(inicioGrupo, indice);
@@ -155,16 +163,17 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       avisar("Ese grupo pisa otro que ya marcaste.", true);
       return;
     }
-    setTramoPendiente({ inicio, fin });
-    avisar(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función.`);
+    setTramoPendiente({ inicio, fin, sigla: "" });
+    avisar(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función y toca «Guardar».`);
   }
 
-  function asignarFuncionPendiente(sigla: string) {
-    if (ocupado || !tramoPendiente || !sigla) return;
-    const frase = textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin);
-    guardar(sujeto, [...grupos, { ...tramoPendiente, sigla }]);
+  function guardarGrupoNuevo() {
+    if (ocupado || !tramoPendiente?.sigla) return;
+    const { inicio, fin, sigla } = tramoPendiente;
+    guardar(sujeto, [...grupos, tramoPendiente]);
+    enfocarPalabra(inicio);
     setTramoPendiente(null);
-    avisar(`Grupo guardado: «${frase}» (${etiquetaSigla(sigla)}).`);
+    avisar(`Grupo guardado: «${textoTramo(palabras, inicio, fin)}» (${etiquetaSigla(sigla)}).`);
   }
 
   function cambiarFuncionGrupo(indiceGrupo: number, sigla: string) {
@@ -178,20 +187,24 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     if (ocupado || !grupos[indiceGrupo]) return;
     const actual = grupos[indiceGrupo];
     guardar(sujeto, grupos.filter((_, i) => i !== indiceGrupo));
+    enfocarPalabra(actual.inicio);
     avisar(`Grupo quitado: «${textoTramo(palabras, actual.inicio, actual.fin)}».`);
   }
 
   function abrirModoSujeto() {
     if (ocupado) return;
+    enfocarPalabra(primeraPalabra);
     setModo("sujeto");
     setInicioSujeto(null);
     setInicioGrupo(null);
     setTramoPendiente(null);
-    avisar("");
+    avisar(avisoTramoPerdido());
   }
 
   function cancelarSeleccion() {
     if (ocupado) return;
+    const elegida = inicioSujeto ?? inicioGrupo ?? tramoPendiente?.inicio;
+    if (elegida !== undefined) enfocarPalabra(elegida);
     setInicioSujeto(null);
     setInicioGrupo(null);
     setTramoPendiente(null);
@@ -209,12 +222,12 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
         <div className="ag-acciones">
           <button type="button" className="ag-btn" disabled={ocupado}
             aria-pressed={sujeto?.tipo === "tacito"}
-            onClick={() => aplicarSujeto({ tipo: "tacito" })}>Sujeto tácito</button>
+            onClick={() => { enfocarPalabra(0); aplicarSujeto({ tipo: "tacito" }); }}>Sujeto tácito</button>
           <button type="button" className="ag-btn" disabled={ocupado}
             aria-pressed={sujeto?.tipo === "unimembre"}
-            onClick={() => aplicarSujeto({ tipo: "unimembre" })}>Oración unimembre</button>
+            onClick={() => { enfocarPalabra(0); aplicarSujeto({ tipo: "unimembre" }); }}>Oración unimembre</button>
           {sujeto && <button type="button" className="ag-btn" disabled={ocupado}
-            onClick={() => { setModo("grupos"); setInicioSujeto(null); avisar(""); }}>Volver a grupos</button>}
+            onClick={() => { enfocarPalabra(primeraPalabra); setModo("grupos"); setInicioSujeto(null); avisar(""); }}>Volver a grupos</button>}
         </div>
       </> : <>
         <div className="ag-sujeto-resumen">
@@ -228,7 +241,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       </>}
     </div>
 
-    <div className="ag-oracion" role="group" aria-label="Oración para analizar">
+    <div ref={oracionRef} className="ag-oracion" role="group" aria-label="Oración para analizar">
       {palabras.map((palabra, i) => {
         const corte = corteAntes(i, sujeto, palabras.length);
         const marca = grupoDePalabra(i, grupos);
@@ -281,12 +294,14 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
           ref={menuRef}
           id={`ag-nueva-${item.id}`}
           disabled={ocupado}
-          value=""
-          onChange={(e) => asignarFuncionPendiente(e.target.value)}
+          value={tramoPendiente.sigla}
+          onChange={(e) => setTramoPendiente({ ...tramoPendiente, sigla: e.target.value })}
         >
           <option value="">Elige una función…</option>
           {siglas.map((sigla) => <option key={sigla} value={sigla}>{etiquetaSigla(sigla)}</option>)}
         </select>
+        <button type="button" className="ag-btn ag-guardar" disabled={ocupado || !tramoPendiente.sigla}
+          onClick={guardarGrupoNuevo}>Guardar</button>
         <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
       </div>
     </div>}
@@ -335,10 +350,7 @@ export function ResultadoGrupos({ item, respuesta, resultado }: {
   const palabras = palabrasDeOracion(item.texto);
   const sujetoAlumno = limitesASujeto(respuesta?.limite, respuesta?.limite2, palabras.length);
   const limiteMal = resultado.mal.includes("limite") || resultado.mal.includes("limite2");
-  const gruposAlumno = resultado.grupos ?? parsearGrupos(respuesta?.grupos, palabras.length).map((g) => ({
-    ...g,
-    puntos: resultado.mal.includes(`${g.inicio}-${g.fin}`) ? 0 : 1,
-  }));
+  const gruposAlumno = resultado.grupos ?? [];
   const clave = resultado.clave;
   const sujetoClave = clave ? limitesASujeto(clave.limite, clave.limite2, palabras.length) : null;
   const gruposClave = clave ? parsearGrupos(clave.grupos, palabras.length) : [];
@@ -369,7 +381,7 @@ export function ResultadoGrupos({ item, respuesta, resultado }: {
     {clave && <div className="ag-resultado-bloque ag-resultado-correcto">
       <h3>Respuesta correcta</h3>
       <p className="ag-res-sujeto">{etiquetaSujeto(sujetoClave, palabras)}</p>
-      <div className="ag-oracion ag-oracion-lectura" aria-label="Oración con análisis correcto">
+      <div className="ag-oracion ag-oracion-lectura" role="group" aria-label="Oración con análisis correcto">
         {palabras.map((palabra, i) => {
           const corte = corteAntes(i, sujetoClave, palabras.length);
           const marca = grupoDePalabra(i, gruposClave);

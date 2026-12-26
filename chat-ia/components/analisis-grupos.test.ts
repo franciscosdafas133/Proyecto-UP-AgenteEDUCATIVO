@@ -68,6 +68,13 @@ const cambiarSelect = (el: HTMLSelectElement | null, valor: string) => act(async
   el.dispatchEvent(new Event("change", { bubbles: true }));
 });
 
+const boton = (texto: string) => [...contenedor.querySelectorAll("button")].find((b) => b.textContent === texto) ?? null;
+
+const elegirFuncion = async (sigla: string) => {
+  await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), sigla);
+  await clic(boton("Guardar"));
+};
+
 describe("conversión exacta de formato (ida y vuelta)", () => {
   it("convierte sujeto en los tres lugares, una palabra, tácito y unimembre con ida y vuelta exacta", () => {
     const casos: [Sujeto, number, { limite: string; limite2: string }][] = [
@@ -120,7 +127,10 @@ describe("conversión exacta de formato (ida y vuelta)", () => {
 
   it("detecta respuestas antiguas por palabra sin `grupos`", () => {
     expect(esRespuestaAntigua({})).toBe(false);
-    expect(esRespuestaAntigua({ limite: "2 S/P", "0": "", "1": "" })).toBe(false);
+    expect(esRespuestaAntigua({ limite: "", limite2: "", "0": "", "1": "" })).toBe(false);
+    expect(esRespuestaAntigua({ limite: "2 S/P", limite2: "", grupos: "" })).toBe(false);
+    // Borró su última sigla: sigue en la pantalla donde empezó.
+    expect(esRespuestaAntigua({ limite: "2 S/P", "0": "", "1": "" })).toBe(true);
     expect(esRespuestaAntigua({ limite: "2 S/P", "0": "MD", grupos: "" })).toBe(false);
     expect(esRespuestaAntigua({ limite: "2 S/P", "0": "MD" })).toBe(true);
   });
@@ -201,21 +211,21 @@ describe("AnalisisGrupos · interacción completa", () => {
     const opciones = [...menuNuevo!.options].slice(1);
     expect(opciones.map((o) => o.value)).toEqual([...SIGLAS_SINTAXIS]);
     expect(opciones.find((o) => o.value === "OD")?.textContent).toBe("OD · objeto directo");
-    await cambiarSelect(menuNuevo, "C");
+    await elegirFuncion("C");
     await ui.repintar();
     expect(ui.valores().grupos).toBe("0-0:C");
 
     // Armar grupo de varias palabras en orden inverso: "frente a la plaza principal" (9 → 5) → C
     await clic(ui.palabras()[9]);
     await clic(ui.palabras()[5]);
-    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "C");
+    await elegirFuncion("C");
     await ui.repintar();
     expect(ui.valores().grupos).toBe("0-0:C;5-9:C");
 
     // Armar grupo en el sujeto: "el vecino" (1..2) → N
     await clic(ui.palabras()[1]);
     await clic(ui.palabras()[2]);
-    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "N");
+    await elegirFuncion("N");
     await ui.repintar();
     expect(ui.valores().grupos).toBe("0-0:C;1-2:N;5-9:C");
 
@@ -292,7 +302,7 @@ describe("AnalisisGrupos · interacción completa", () => {
 
     await clic(ui.palabras()[7]);
     await clic(ui.palabras()[9]);
-    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "C");
+    await elegirFuncion("C");
     await ui.repintar();
     expect(ui.aviso()).toContain("«la plaza principal»");
     expect(ui.palabras().slice(6).map((p) => p.dataset.grupo)).toEqual([undefined, "inicio", "medio", "fin"]);
@@ -311,7 +321,7 @@ describe("AnalisisGrupos · interacción completa", () => {
     await clic(ui.palabras()[6]);
     await ui.repintar();
     expect(ui.valores()).toEqual({ limite: "7 S/P", limite2: "", grupos: "0-0:C" });
-    expect(ui.aviso()).toContain("Se quitó 1 grupo que cruzaba el nuevo límite.");
+    expect(ui.aviso()).toContain("Se quitó 1 grupo que cruzaba el nuevo límite: «frente a la plaza principal».");
   });
 
   it("avisa en plural si el nuevo sujeto quita varios grupos", async () => {
@@ -322,7 +332,65 @@ describe("AnalisisGrupos · interacción completa", () => {
     await clic(ui.palabras()[6]);
     await ui.repintar();
     expect(ui.valores().grupos).toBe("");
-    expect(ui.aviso()).toContain("Se quitaron 2 grupos que cruzaban el nuevo límite.");
+    expect(ui.aviso()).toContain("Se quitaron 2 grupos que cruzaban el nuevo límite: «el vecino», «frente a la plaza principal».");
+  });
+
+  it("no guarda el grupo nuevo hasta tocar «Guardar», aunque se recorra el menú con las flechas", async () => {
+    const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "4 S/P", limite2: "", grupos: "" });
+    await clic(ui.palabras()[5]);
+    await clic(ui.palabras()[9]);
+    const menu = contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select");
+    expect(boton("Guardar")!.disabled).toBe(true);
+    await cambiarSelect(menu, "N");
+    await cambiarSelect(menu, "C");
+    expect(ui.valores().grupos).toBe("");
+    expect(menu!.value).toBe("C");
+    await clic(boton("Guardar"));
+    expect(ui.valores().grupos).toBe("5-9:C");
+  });
+
+  it("avisa qué tramo se descarta si toca otra palabra o cambia el sujeto con el menú abierto", async () => {
+    const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "4 S/P", limite2: "", grupos: "" });
+    await clic(ui.palabras()[7]);
+    await clic(ui.palabras()[9]);
+    await clic(ui.palabras()[4]);
+    expect(ui.aviso()).toMatch(/^No se guardó «la plaza principal»: faltaba su función\. Inicio del grupo: «saludó»\./);
+    expect(contenedor.querySelector(".ag-menu-funcion")).toBeNull();
+
+    await clic(ui.palabras()[4]);
+    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "N");
+    await clic(boton("Cambiar sujeto"));
+    expect(ui.aviso()).toContain("No se guardó «saludó»: faltaba tocar «Guardar».");
+    expect(ui.valores().grupos).toBe("");
+  });
+
+  it("el foco pasa a una palabra, sin mover la página, cuando desaparece el control tocado", async () => {
+    const enfocar = vi.spyOn(HTMLElement.prototype, "focus");
+    const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "1 P/S", limite2: "4 S/P", grupos: "" });
+    const tocar = async (el: HTMLElement | null, esperada: number) => {
+      el!.focus();
+      await clic(el);
+      await ui.repintar();
+      expect(document.activeElement).toBe(ui.palabras()[esperada]);
+      expect(enfocar).toHaveBeenLastCalledWith({ preventScroll: true });
+    };
+
+    await clic(ui.palabras()[9]);
+    await clic(ui.palabras()[5]);
+    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "C");
+    await tocar(boton("Guardar"), 5);
+    await tocar(boton("Quitar"), 5);
+    await clic(ui.palabras()[7]);
+    await tocar(boton("Cancelar"), 7);
+    await clic(ui.palabras()[8]);
+    await clic(ui.palabras()[9]);
+    await tocar(boton("Cancelar"), 8);
+    await tocar(boton("Cambiar sujeto"), 1);
+    await tocar(boton("Volver a grupos"), 1);
+    await tocar(boton("Cambiar sujeto"), 1);
+    await tocar(boton("Sujeto tácito"), 0);
+    await tocar(boton("Cambiar sujeto"), 0);
+    await tocar(boton("Oración unimembre"), 0);
   });
 
   it("tolera `grupos` mal escrito y desactiva todo cuando `ocupado` es true", async () => {
@@ -369,6 +437,22 @@ describe("compatibilidad en RespuestaQuiz", () => {
     })));
     expect(contenedor.querySelector(".quiz-palabras")).not.toBeNull();
     expect(contenedor.querySelector(".ag-raiz")).toBeNull();
+  });
+
+  it("una selección a medias no pasa a la pregunta siguiente", async () => {
+    const pintar = (pregunta: ItemQuiz) => act(async () => raiz.render(h(RespuestaQuiz, {
+      item: pregunta,
+      valores: { limite: "3 S/P", limite2: "", grupos: "" },
+      ocupado: false,
+      elegir: vi.fn(),
+    })));
+    await pintar(item);
+    await clic(contenedor.querySelectorAll(".ag-palabra")[3]);
+    expect(contenedor.querySelector(".ag-inicio")).not.toBeNull();
+    await pintar(crearItemSintaxis("La niña pequeña canta bien", "sint-2"));
+    expect(contenedor.querySelector(".ag-inicio")).toBeNull();
+    expect(boton("Cancelar")).toBeNull();
+    expect(contenedor.querySelector("[role='status']")!.textContent).toBe("");
   });
 
   it("muestra la pantalla por grupos en preguntas nuevas o que ya traen `grupos`", async () => {
@@ -425,5 +509,20 @@ describe("ResultadoGrupos", () => {
     expect(bloques[1].textContent).toContain("Respuesta correcta");
     expect(bloques[1].textContent).toContain("«frente a la plaza»");
     expect(bloques[1].textContent).toContain(etiquetaSigla("C"));
+  });
+
+  it("marca ✗ en el sujeto si falla un límite y no da por bueno un grupo que el corrector no calificó", async () => {
+    const item = crearItemSintaxis("Ayer Juan saludó");
+    for (const mal of ["limite", "limite2"]) {
+      await act(async () => raiz.render(h(ResultadoGrupos, {
+        item,
+        respuesta: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C" },
+        resultado: {
+          id: item.id, tema: "sujeto", formato: "sintaxis", puntos: 0, maximo: 1, tipoError: "Análisis sintáctico",
+          fraccion: 0, mal: [mal], faltas: [], explicacion: "",
+        },
+      })));
+      expect([...contenedor.querySelectorAll(".ag-estado")].map((e) => e.textContent)).toEqual(["✗ Incorrecto"]);
+    }
   });
 });

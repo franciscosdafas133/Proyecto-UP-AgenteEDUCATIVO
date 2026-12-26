@@ -53,10 +53,10 @@ export function etiquetaSigla(sigla: string): string {
   return nombre ? `${sigla} · ${nombre}` : sigla;
 }
 
-/** True solo si el intento fue respondido antes en la pantalla por palabra y no trae `grupos`. */
+/** True si el intento empezó en la pantalla por palabra: la nueva guarda `grupos` junto con el límite, la de antes no. */
 export function esRespuestaAntigua(valores: Record<string, string>): boolean {
   return !("grupos" in valores)
-    && Object.entries(valores).some(([k, v]) => /^\d+$/.test(k) && v.trim() !== "");
+    && Object.entries(valores).some(([k, v]) => /^(\d+|limite)$/.test(k) && v.trim() !== "");
 }
 
 export function sujetoALimites(
