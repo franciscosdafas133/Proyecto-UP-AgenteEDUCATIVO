@@ -415,6 +415,11 @@
   color: #ffffff;
 }
 
+.ag-estado[data-estado="no-pedido"] {
+  background: #475569;
+  color: #ffffff;
+}
+
 .ag-res-linea[data-estado="bien"] {
   border-left: 4px solid #15803d;
 }
@@ -425,6 +430,10 @@
 
 .ag-res-linea[data-estado="mal"] {
   border-left: 4px double #b91c1c;
+}
+
+.ag-res-linea[data-estado="no-pedido"] {
+  border-left: 4px dotted #64748b;
 }
 
 .dark .ag-estado[data-estado="bien"] {
@@ -442,6 +451,11 @@
   color: #fee2e2;
 }
 
+.dark .ag-estado[data-estado="no-pedido"] {
+  background: #3f4b5f;
+  color: #f1f5f9;
+}
+
 .dark .ag-res-linea[data-estado="bien"] {
   border-left-color: #4ade80;
 }
@@ -452,6 +466,10 @@
 
 .dark .ag-res-linea[data-estado="mal"] {
   border-left-color: #f87171;
+}
+
+.dark .ag-res-linea[data-estado="no-pedido"] {
+  border-left-color: #94a3b8;
 }
 
 @media (max-width: 40rem), (pointer: coarse) {
