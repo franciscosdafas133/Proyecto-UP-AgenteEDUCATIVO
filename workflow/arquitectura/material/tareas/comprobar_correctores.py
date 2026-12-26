@@ -59,7 +59,7 @@ TEXTO_FOTO = (
     "También ayuda a comparar argumentos de distintas fuentes. "
     "Por eso, leer con atención cierra el trabajo universitario con más claridad."
 )
-CIERRE = "Por eso, leer con atención cierra el trabajo universitario con más claridad."
+SECUNDARIA = "En primer lugar, amplía el vocabulario académico."
 CORPUS = {f"p{n}": {"page": n, "title": f"P{n}", "text": f"texto {n}"} for n in range(1, 300)}
 
 
@@ -202,7 +202,7 @@ class Correctores(unittest.TestCase):
         }, efecto)
 
     def test_foto(self):
-        obs = lambda **k: {"fragmento": CIERRE, "pregunta": "¿Resume la idea?", "criterio": "cierre",  # noqa: E731
+        obs = lambda **k: {"fragmento": SECUNDARIA, "pregunta": "¿Desarrolla la idea principal?", "criterio": "secundarias",  # noqa: E731
                            "pagina": 7, "tema": "estructura", **k}
 
         def generar(crudo):
@@ -217,10 +217,11 @@ class Correctores(unittest.TestCase):
                 salida = foto.revisar(TEXTO_FOTO, "estructura", generar(crudo), CORPUS)
             except ValueError:
                 return False
-            return salida["cumple"] is False and salida["errores"][0]["fragmento"] == CIERRE
+            return salida["cumple"] is False and salida["errores"][0]["fragmento"] == SECUNDARIA
 
         self.revisar("foto.revision", {"cumple": False, "observaciones": [obs()]}, False, {
             "criterio inventado": {"cumple": False, "observaciones": [obs(criterio="estilo")]},
+            "criterio cierre": {"cumple": False, "observaciones": [obs(criterio="cierre")]},
             "página como texto": {"cumple": False, "observaciones": [obs(pagina="7")]},
             "cumple como \"false\"": {"cumple": "false", "observaciones": [obs()]},
             "con corrección": {"cumple": False, "observaciones": [obs(correccion="Texto reescrito.")]},

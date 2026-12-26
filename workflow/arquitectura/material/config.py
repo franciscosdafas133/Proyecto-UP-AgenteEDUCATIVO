@@ -35,7 +35,7 @@ MODELO_LLM = os.environ.get("PLUMA_MODELO_LLM", "gpt-5.6-luna" if _OPENAI else "
 # Paso 1: la ficha es corta y va antes de responder.
 MODELO_FICHA = os.environ.get("PLUMA_MODELO_FICHA", "gpt-5.6-luna" if _OPENAI else "gemini-3.5-flash-lite")
 UMBRAL_SINONIMIA = float(os.environ.get("PLUMA_UMBRAL_SINONIMIA", "0.95"))
-INDICE_VERSION = os.environ.get("PLUMA_INDICE_VERSION", "2026-12-18-openai")
+INDICE_VERSION = os.environ.get("PLUMA_INDICE_VERSION", "2027-0-openai")
 # dpr | grafo. La fase 2 lo deja en dpr si D1 elige la opción (c).
 CAMINO = os.environ.get("PLUMA_CAMINO", "dpr")
 # Prefijo Instruct/Query de HippoRAG: sirve a Gemini; OpenAI no tiene instrucción aparte

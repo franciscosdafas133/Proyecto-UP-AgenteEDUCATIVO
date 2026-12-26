@@ -1,0 +1,8 @@
+[
+  {
+    "pagina": 7,
+    "texto_literal": "que presenten tres partes:",
+    "texto_corregido": "que presenten estas partes:",
+    "motivo": "El manual anuncia tres partes para el párrafo analizante, pero solo lista dos (idea principal e ideas secundarias)."
+  }
+]
