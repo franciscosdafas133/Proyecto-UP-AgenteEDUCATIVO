@@ -29,6 +29,7 @@ select pg_temp.comprobar(public.reservar_uso_ruta('foto'), 'segunda foto');
 select pg_temp.comprobar(public.reservar_uso_ruta('foto'), 'tercera foto');
 select pg_temp.comprobar(not public.reservar_uso_ruta('foto'), 'la cuarta foto supera el tope');
 select pg_temp.comprobar(public.reservar_uso_ruta('quiz'), 'el cupo del quiz es aparte');
+select pg_temp.comprobar(public.reservar_uso_ruta('sugerencia'), 'el cupo de sugerencia es aparte');
 
 do $$
 begin
