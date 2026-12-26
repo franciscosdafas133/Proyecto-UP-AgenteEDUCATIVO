@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Inicio as DatosInicio } from "@/lib/inicio";
 import { temaPorId, type Tema } from "@/lib/temas";
+import Ciclo from "./Ciclo";
 import { AvatarEduka, LogoUpHorizontal } from "./Marca";
 
 // Sin el prefijo «chat-ia:», que se borra al salir: la guía se abre sola una vez, no en cada ingreso.
@@ -53,14 +54,10 @@ export default function Inicio({ usuarioId, datos, listo, onPick, onPracticar, o
         [`Quiz de «${tema.nombre}»`, () => onQuiz(tema.id)],
       ]
     : [["Practicar un tema paso a paso, con preguntas guiadas", () => onPracticar("elegir")]];
-  const filas: [string, string[]][] = datos ? [
-    ["Hoy", datos.hoy],
-    ["Próxima evaluación", datos.evaluacion ? [datos.evaluacion] : []],
-    ["Esta semana", datos.semana],
-  ] : [];
 
   return (
     <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
+      {datos && <Ciclo fecha={datos.fecha} />}
       <div className="pluma-welcome-intro">
         <span className="pluma-welcome-icon"><AvatarEduka /></span>
         <div className="pluma-welcome-copy">
@@ -73,19 +70,6 @@ export default function Inicio({ usuarioId, datos, listo, onPick, onPracticar, o
           </div>
         </div>
       </div>
-      {datos && (
-        <section className="pluma-semana" aria-labelledby="pluma-semana-titulo">
-          <h3 id="pluma-semana-titulo">{datos.titulo}</h3>
-          <dl>
-            {filas.filter(([, valores]) => valores.length).map(([nombre, valores]) => (
-              <div key={nombre}>
-                <dt>{nombre}</dt>
-                {valores.map((valor) => <dd key={valor}>{valor}</dd>)}
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
       <details ref={guia} className="pluma-guia">
         <summary>¿Qué puedes hacer en EDÜKA?</summary>
         <ul>
