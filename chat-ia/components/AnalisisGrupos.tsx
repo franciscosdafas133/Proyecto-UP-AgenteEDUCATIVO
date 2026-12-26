@@ -82,14 +82,16 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
   const [modo, setModo] = useState<"sujeto" | "grupos">(() => (sujeto ? "grupos" : "sujeto"));
   const [inicioSujeto, setInicioSujeto] = useState<number | null>(null);
   const [inicioGrupo, setInicioGrupo] = useState<number | null>(null);
-  const [tramoPendiente, setTramoPendiente] = useState<Pick<GrupoMarcado, "inicio" | "fin"> | null>(null);
+  // Tramo del menú de función. Sigue abierto después de guardar: el teclado escribe la sigla letra por letra (N, P → NP)
+  // y cada letra cambia el valor. Al salir no se cierra solo, para que los botones de abajo no se muevan bajo el dedo.
+  const [tramoAbierto, setTramoAbierto] = useState<Pick<GrupoMarcado, "inicio" | "fin"> | null>(null);
+  const idxAbierto = grupos.findIndex((g) => g.inicio === tramoAbierto?.inicio && g.fin === tramoAbierto.fin);
+  const tramoPendiente = idxAbierto < 0 ? tramoAbierto : null;
+  const listados = grupos.filter((_, i) => i !== idxAbierto);
   const [aviso, setAviso] = useState({ texto: "", error: false });
   const avisar = (texto: string, error = false) => setAviso({ texto, error });
   const menuRef = useRef<HTMLSelectElement | null>(null);
   const oracionRef = useRef<HTMLDivElement | null>(null);
-  // Primera palabra del grupo recién guardado: su menú de la lista toma el foco al aparecer. Con las flechas de Windows,
-  // que cambian el valor sin abrir el menú, se sigue cambiando ese mismo grupo.
-  const recienGuardado = useRef<number | null>(null);
   // Las palabras nunca se desmontan: recogen el foco antes de que desaparezca el control que se tocó.
   const enfocarPalabra = (indice: number) =>
     oracionRef.current?.querySelectorAll("button")[indice]?.focus({ preventScroll: true });
@@ -124,7 +126,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     guardar(nuevo, validos);
     setInicioSujeto(null);
     setInicioGrupo(null);
-    setTramoPendiente(null);
+    setTramoAbierto(null);
     setModo("grupos");
     avisar(quitados.length > 0
       ? `Sujeto actualizado. Se ${quitados.length === 1 ? "quitó 1 grupo que cruzaba" : `quitaron ${quitados.length} grupos que cruzaban`} el nuevo límite: ${quitados.join(", ")}.`
@@ -149,7 +151,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     }
 
     if (inicioGrupo === null) {
-      setTramoPendiente(null);
+      setTramoAbierto(null);
       setInicioGrupo(indice);
       avisar(`${avisoTramoPerdido()}Inicio del grupo: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
       return;
@@ -165,7 +167,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       avisar("Ese grupo pisa otro que ya marcaste.", true);
       return;
     }
-    setTramoPendiente({ inicio, fin });
+    setTramoAbierto({ inicio, fin });
     avisar(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función.`);
   }
 
@@ -173,8 +175,6 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     if (ocupado || !sigla || !tramoPendiente) return;
     const { inicio, fin } = tramoPendiente;
     guardar(sujeto, [...grupos, { inicio, fin, sigla }]);
-    recienGuardado.current = inicio;
-    setTramoPendiente(null);
     avisar(`Grupo guardado: «${textoTramo(palabras, inicio, fin)}» (${etiquetaSigla(sigla)}).`);
   }
 
@@ -189,6 +189,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     if (ocupado || !grupos[indiceGrupo]) return;
     const actual = grupos[indiceGrupo];
     guardar(sujeto, grupos.filter((_, i) => i !== indiceGrupo));
+    if (indiceGrupo === idxAbierto) setTramoAbierto(null);
     enfocarPalabra(actual.inicio);
     avisar(`Grupo quitado: «${textoTramo(palabras, actual.inicio, actual.fin)}».`);
   }
@@ -199,17 +200,17 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     setModo("sujeto");
     setInicioSujeto(null);
     setInicioGrupo(null);
-    setTramoPendiente(null);
+    setTramoAbierto(null);
     avisar(avisoTramoPerdido());
   }
 
   function cancelarSeleccion() {
     if (ocupado) return;
-    const elegida = inicioSujeto ?? inicioGrupo ?? tramoPendiente?.inicio;
+    const elegida = inicioSujeto ?? inicioGrupo ?? tramoAbierto?.inicio;
     if (elegida !== undefined) enfocarPalabra(elegida);
     setInicioSujeto(null);
     setInicioGrupo(null);
-    setTramoPendiente(null);
+    setTramoAbierto(null);
     avisar("");
   }
 
@@ -287,22 +288,26 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
 
     <LeyendaCortes sujeto={sujeto} total={palabras.length} />
 
-    {tramoPendiente && <div className="ag-menu-funcion">
+    {tramoAbierto && <div className="ag-menu-funcion">
       <label className="ag-menu-label" htmlFor={`ag-nueva-${item.id}`}>
-        Función de «{textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}»
+        Función de «{textoTramo(palabras, tramoAbierto.inicio, tramoAbierto.fin)}»
       </label>
       <div className="ag-menu-controles">
         <select
           ref={menuRef}
           id={`ag-nueva-${item.id}`}
           disabled={ocupado}
-          value=""
-          onChange={(e) => guardarGrupoNuevo(e.target.value)}
+          value={grupos[idxAbierto]?.sigla ?? ""}
+          onChange={(e) => (tramoPendiente ? guardarGrupoNuevo(e.target.value) : cambiarFuncionGrupo(idxAbierto, e.target.value))}
         >
-          <option value="">Elige una función…</option>
+          <option value="" disabled>Elige una función…</option>
           {siglas.map((sigla) => <option key={sigla} value={sigla}>{etiquetaSigla(sigla)}</option>)}
         </select>
-        <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
+        {tramoPendiente
+          ? <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
+          : <button type="button" className="ag-btn" disabled={ocupado}
+            aria-label={`Quitar grupo «${textoTramo(palabras, tramoAbierto.inicio, tramoAbierto.fin)}»`}
+            onClick={() => quitarGrupo(idxAbierto)}>Quitar</button>}
       </div>
     </div>}
 
@@ -313,19 +318,15 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
     </div>}
 
-    {grupos.length > 0 && <div className="ag-lista-bloque">
-      <p className="ag-lista-titulo">Tus grupos ({grupos.length})</p>
+    {listados.length > 0 && <div className="ag-lista-bloque">
+      <p className="ag-lista-titulo">{idxAbierto < 0 ? "Tus grupos" : "Tus otros grupos"} ({listados.length})</p>
       <ul className="ag-lista">
-        {grupos.map((grupo, idx) => {
+        {listados.map((grupo) => {
+          const idx = grupos.indexOf(grupo);
           const frase = textoTramo(palabras, grupo.inicio, grupo.fin);
           return <li className="ag-lista-item" key={`${grupo.inicio}-${grupo.fin}`}>
             <span className="ag-lista-frase">«{frase}»</span>
             <select
-              ref={(menu) => {
-                if (!menu || recienGuardado.current !== grupo.inicio) return;
-                recienGuardado.current = null;
-                menu.focus({ preventScroll: true });
-              }}
               aria-label={`Función de «${frase}»`}
               disabled={ocupado}
               value={grupo.sigla}

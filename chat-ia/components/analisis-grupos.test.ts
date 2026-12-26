@@ -227,7 +227,17 @@ describe("AnalisisGrupos · interacción completa", () => {
     await ui.repintar();
     expect(ui.valores().grupos).toBe("0-0:C;1-2:N;5-9:C");
 
-    // Cambiar la función del grupo "el vecino" de N a MD
+    // Con el menú de "el vecino" abierto, la lista cambia el grupo que nombra y no el de su posición
+    const ultimo = contenedor.querySelector<HTMLSelectElement>('select[aria-label="Función de «frente a la plaza principal»"]');
+    await cambiarSelect(ultimo, "OD");
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("0-0:C;1-2:N;5-9:OD");
+    await cambiarSelect(ultimo, "C");
+    await ui.repintar();
+
+    // Cambiar en la lista la función del grupo "el vecino" de N a MD; el menú abierto pasa a "saludó", sin función
+    await clic(ui.palabras()[4]);
+    await clic(ui.palabras()[4]);
     const selectCambio = contenedor.querySelector<HTMLSelectElement>('select[aria-label="Función de «el vecino»"]');
     expect(selectCambio).not.toBeNull();
     expect([...selectCambio!.options].map((o) => o.value)).toEqual([...SIGLAS_SINTAXIS]);
@@ -333,26 +343,78 @@ describe("AnalisisGrupos · interacción completa", () => {
     expect(ui.aviso()).toContain("Se quitaron 2 grupos que cruzaban el nuevo límite: «el vecino», «frente a la plaza principal».");
   });
 
-  it("guarda el grupo al elegir su función, sin botón, y su menú de la lista toma el foco sin mover la página", async () => {
-    const enfocar = vi.spyOn(HTMLElement.prototype, "focus");
-    const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "4 S/P", limite2: "", grupos: "" });
+  const menuAbierto = () => contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select");
+  const enLista = () => [...contenedor.querySelectorAll(".ag-lista-frase")].map((f) => f.textContent);
+
+  it("guarda el grupo al elegir su función y el mismo menú, con el foco, lo sigue cambiando hasta tocar otra palabra", async () => {
+    const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "4 S/P", limite2: "", grupos: "0-0:C" });
     await clic(ui.palabras()[5]);
     await clic(ui.palabras()[9]);
-    expect(boton("Guardar")).toBeNull();
-    expect(ui.valores().grupos).toBe("");
-    await elegirFuncion("N");
-    expect(ui.valores().grupos).toBe("5-9:N");
-    await ui.repintar();
-    expect(contenedor.querySelector(".ag-menu-funcion")).toBeNull();
-    expect(ui.aviso()).toBe("Grupo guardado: «frente a la plaza principal» (N · núcleo).");
-    const menu = contenedor.querySelector('select[aria-label="Función de «frente a la plaza principal»"]');
+    const menu = menuAbierto()!;
     expect(document.activeElement).toBe(menu);
-    expect(enfocar).toHaveBeenLastCalledWith({ preventScroll: true });
+    expect(boton("Guardar")).toBeNull();
+    expect(ui.valores().grupos).toBe("0-0:C");
+    for (const [sigla, aviso] of [["N", "Grupo guardado"], ["NP", "Función cambiada"]]) { // las teclas N y P
+      await cambiarSelect(menu, sigla);
+      await ui.repintar();
+      expect(ui.valores().grupos).toBe(`0-0:C;5-9:${sigla}`);
+      expect(ui.aviso()).toBe(`${aviso}: «frente a la plaza principal» (${etiquetaSigla(sigla)}).`);
+      expect(menuAbierto()).toBe(menu);
+      expect(document.activeElement).toBe(menu);
+      expect(menu.value).toBe(sigla);
+    }
+    expect(enLista()).toEqual(["«Ayer»"]);
+    expect(contenedor.querySelector(".ag-lista-titulo")!.textContent).toBe("Tus otros grupos (1)");
 
-    // Solo al guardar: volver a pintar la lista no le quita el foco a lo que se toque después.
+    // Salir del menú no mueve nada ni le devuelve el foco.
     ui.palabras()[0].focus();
     await ui.repintar();
+    expect(menuAbierto()).toBe(menu);
     expect(document.activeElement).toBe(ui.palabras()[0]);
+
+    await clic(ui.palabras()[4]);
+    expect(menuAbierto()).toBeNull();
+    expect(ui.aviso()).toMatch(/^Inicio del grupo/);
+    expect(enLista()).toEqual(["«Ayer»", "«frente a la plaza principal»"]);
+    expect(contenedor.querySelector(".ag-lista-titulo")!.textContent).toBe("Tus grupos (2)");
+    expect(ui.valores().grupos).toBe("0-0:C;5-9:NP");
+  });
+
+  it("quitar el grupo, cambiar el sujeto o Escape con el menú abierto lo cierran sin dejar ni revivir grupos", async () => {
+    const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "4 S/P", limite2: "", grupos: "" });
+    const armar = async () => {
+      await clic(ui.palabras()[5]);
+      await clic(ui.palabras()[9]);
+      await elegirFuncion("C");
+      await ui.repintar();
+      expect(ui.valores().grupos).toBe("5-9:C");
+    };
+
+    await armar();
+    await clic(contenedor.querySelector('button[aria-label="Quitar grupo «frente a la plaza principal»"]'));
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("");
+    expect(menuAbierto()).toBeNull();
+    expect(contenedor.querySelector(".ag-marcada, .ag-pendiente")).toBeNull();
+
+    await armar();
+    await act(async () => { menuAbierto()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect(menuAbierto()).toBeNull();
+    expect(enLista()).toEqual(["«frente a la plaza principal»"]);
+    expect(document.activeElement).toBe(ui.palabras()[5]);
+    await clic(boton("Quitar"));
+    await ui.repintar();
+
+    await armar();
+    await clic(boton("Cambiar sujeto"));
+    expect(ui.aviso()).toBe("");
+    expect(menuAbierto()).toBeNull();
+    await clic(ui.palabras()[0]);
+    await clic(ui.palabras()[6]);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "7 S/P", limite2: "", grupos: "" });
+    expect(menuAbierto()).toBeNull();
+    expect(contenedor.querySelector(".ag-marcada, .ag-pendiente")).toBeNull();
   });
 
   it("avisa qué tramo se descarta si toca otra palabra o cambia el sujeto con el menú abierto", async () => {
