@@ -548,14 +548,38 @@ _FUNCION_GENERAL = {
 }
 
 
-def misma_funcion(marcada: str, esperada: str, en_sujeto: bool, enunciado: str = "") -> bool:
-    """Si la sigla marcada vale por la esperada, que está en el sujeto o en el predicado."""
+# Estas palabras son un MD por sí mismas: marcadas solas no señalan la aposición que encabezan.
+_DETERMINANTES = frozenset("""el la lo los las un una unos unas mi mis tu tus su sus nuestro nuestra nuestros nuestras
+    este esta estos estas ese esa esos esas aquel aquella aquellos aquellas""".split())
+
+
+def funcion_exacta(marcada: str, esperada: str, en_sujeto: bool) -> bool:
+    """Si las dos siglas nombran la misma función, que está en el sujeto o en el predicado."""
     iguales = {"NS" if en_sujeto else "NP": "N", "Ap.": "MD (Ap.)"}
-    marcada, esperada = iguales.get(marcada, marcada), iguales.get(esperada, esperada)
-    if marcada == esperada:
+    return iguales.get(marcada, marcada) == iguales.get(esperada, esperada)
+
+
+def misma_funcion(marcada: str, esperada: str, en_sujeto: bool, enunciado: str = "") -> bool:
+    """Como `funcion_exacta`, y además la función general vale por la precisa si nombra al grupo entero."""
+    if funcion_exacta(marcada, esperada, en_sujeto):
         return True
-    general, precisa = _FUNCION_GENERAL.get(esperada, (None, None))
+    general, precisa = _FUNCION_GENERAL.get("MD (Ap.)" if esperada == "Ap." else esperada, (None, None))
     return marcada == general and not precisa.search(_sin_marcas(normalizar(enunciado)))
+
+
+def _es_md_propio(texto: str, palabra: int, sigla: str) -> bool:
+    return sigla == "MD" and normalizar(texto.split()[palabra]) in _DETERMINANTES
+
+
+def _zona_sin_tramos(posiciones: list[int], i: int, cortes: list[int]) -> tuple[int, int]:
+    """Primera y última palabra que puede abarcar una función de la que solo se conoce la palabra clave."""
+    inicio = max(c for c in cortes if c <= posiciones[i])
+    fin = min(c for c in cortes if c > posiciones[i]) - 1
+    if i:
+        inicio = max(inicio, posiciones[i - 1] + 1)
+    if i + 1 < len(posiciones):
+        fin = min(fin, posiciones[i + 1] - 1)
+    return inicio, fin
 
 
 def _tramos_ambiguos(tramos: list[dict], sujeto: set[int]) -> bool:
@@ -695,8 +719,7 @@ def _calificar_analisis_sintaxis(
     grupos_alumno: list[tuple[int, int, str]],
     en_sujeto: frozenset[str],
     en_predicado: frozenset[str],
-    enunciado: str,
-    explicacion: str,
+    item: dict,
 ) -> dict:
     cortes = cortes_sintaxis(clave, longitud)
     sujeto, predicado = _lados_sintaxis(clave, longitud)
@@ -714,17 +737,33 @@ def _calificar_analisis_sintaxis(
         clave_grupos = ";".join(f"{p}-{p}:{clave[str(p)]}" for p in posiciones)
         comparte = lambda g, k: g[0] <= k[1][0][0] <= g[1]  # noqa: E731
         bien_cortado = lambda g, k: comparte(g, k) and not cruza(g[0], g[1])  # noqa: E731
-    misma = lambda g, k: misma_funcion(g[2], k[0], k[1][0][0] in sujeto, enunciado)  # noqa: E731
+    misma = lambda g, k: funcion_exacta(g[2], k[0], k[1][0][0] in sujeto)  # noqa: E731
+    es_nucleo = lambda k: k[0] in ("N", "NS", "NP")  # noqa: E731
     # Sin `tramos`, un núcleo es una sola palabra: el que abarca más se escribe en `tramos`.
-    nucleo_largo = lambda g, k: tramos is None and k[0] in ("N", "NS", "NP") and g[0] < g[1]  # noqa: E731
+    nucleo_largo = lambda g, k: tramos is None and es_nucleo(k) and g[0] < g[1]  # noqa: E731
     exacto = lambda g, k: misma(g, k) and bien_cortado(g, k) and not nucleo_largo(g, k)  # noqa: E731
     mal_cortado = lambda g, k: misma(g, k) and comparte(g, k)  # noqa: E731
     otra_funcion = lambda g, k: not misma(g, k) and bien_cortado(g, k)  # noqa: E731
 
+    def general(g, k) -> bool:
+        """La función general vale solo si nombra al grupo entero, no a una palabra de adentro."""
+        if (misma(g, k) or not bien_cortado(g, k)
+                or not misma_funcion(g[2], k[0], k[1][0][0] in sujeto, item["enunciado"])):
+            return False
+        if tramos is not None:
+            return True
+        inicio, fin = _zona_sin_tramos(posiciones, esperados.index(k), cortes)
+        if not inicio <= g[0] <= g[1] <= fin or g[0] == g[1] and _es_md_propio(item["texto"], g[0], g[2]):
+            return False
+        # Otro grupo de la misma zona sin función en la clave es un análisis por dentro.
+        return not any(otro != g and otro[0] <= fin and inicio <= otro[1] and ai not in emp_1
+                       and not any(otro[0] <= p <= otro[1] for p in posiciones)
+                       for ai, otro in enumerate(grupos_alumno))
+
     usadas: set[int] = set()
     emp_1: dict[int, int] = {}
     emp_2: dict[int, int] = {}
-    for destino, regla in ((emp_1, exacto), (emp_2, mal_cortado)):
+    for destino, regla in ((emp_1, exacto), (emp_1, general), (emp_2, mal_cortado)):
         for ai, g in enumerate(grupos_alumno):
             if ai in emp_1:
                 continue
@@ -735,11 +774,14 @@ def _calificar_analisis_sintaxis(
                     break
 
     # Trozos que no descuentan: los del grupo que ya puntuó o, sin `tramos`, los pegados a él en cadena.
+    # El núcleo sin `tramos` es una sola palabra y no tiene trozos.
     if tramos is not None:
         trozos = {ai for ai, g in enumerate(grupos_alumno) if any(mal_cortado(g, esperados[ki]) for ki in usadas)}
     else:
         trozos = set()
         for puntuado, ki in {**emp_1, **emp_2}.items():
+            if es_nucleo(esperados[ki]):
+                continue
             palabra = esperados[ki][1][0][0]
             for paso in (-1, 1):
                 ai = puntuado + paso
@@ -820,7 +862,7 @@ def _calificar_analisis_sintaxis(
         "mal": mal,
         "faltas": [],
         "clave": clave_salida,
-        "explicacion": explicacion,
+        "explicacion": item["explicacion"],
         "revisar": [],
         "aportes": aportes,
         "extras": extras,
@@ -834,8 +876,7 @@ def _comparar_sintaxis_grupos(item: dict, respuesta: dict) -> dict:
     resp_limite2 = respuesta["limite2"].strip() if isinstance(respuesta.get("limite2"), str) else ""
     grupos_alumno = _parsear_grupos(respuesta.get("grupos"), longitud)
     en_sujeto, en_predicado = funciones_pedidas(item["enunciado"])
-    comunes = (longitud, resp_limite, resp_limite2, grupos_alumno, en_sujeto, en_predicado,
-               item["enunciado"], item["explicacion"])
+    comunes = (longitud, resp_limite, resp_limite2, grupos_alumno, en_sujeto, en_predicado, item)
 
     opciones = [_calificar_analisis_sintaxis(clave, item.get("tramos"), *comunes) for clave in item["soluciones"]]
     principal = max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
@@ -855,28 +896,30 @@ def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
     tramos = item.get("tramos")
     ajustada = clave.copy()
     usadas = set()
+    pendientes = []
     for i, posicion in enumerate(posiciones):
         campo = str(posicion)
-        esperada = (clave[campo], posicion in sujeto, item["enunciado"])
-        if misma_funcion(respuesta[campo], *esperada):
-            ajustada[campo] = respuesta[campo]
-            continue  # Las posiciones originales son exclusivas de su propia sigla.
-        if tramos:
-            inicio, fin = tramos[i]["inicio"], tramos[i]["fin"]
-        else:
-            inicio = max(c for c in cortes if c <= posicion)
-            fin = min(c for c in cortes if c > posicion) - 1
-            if i:
-                inicio = max(inicio, posiciones[i - 1] + 1)
-            if i + 1 < len(posiciones):
-                fin = min(fin, posiciones[i + 1] - 1)
-        # Primero la sigla idéntica y de izquierda a derecha: una misma marca no puntúa en dos construcciones.
-        for palabra in sorted(range(inicio, fin + 1), key=lambda p: respuesta[str(p)] != esperada[0]):
-            if palabra not in usadas and misma_funcion(respuesta[str(palabra)], *esperada):
+        inicio, fin = (tramos[i]["inicio"], tramos[i]["fin"]) if tramos else _zona_sin_tramos(posiciones, i, cortes)
+        # Las posiciones originales son exclusivas de su propia sigla. Después, de izquierda a derecha:
+        # una misma marca no puntúa en dos construcciones.
+        for palabra in (posicion, *range(inicio, fin + 1)):
+            if palabra not in usadas and funcion_exacta(respuesta[str(palabra)], clave[campo], posicion in sujeto):
                 del ajustada[campo]
                 ajustada[str(palabra)] = respuesta[str(palabra)]
                 usadas.add(palabra)
                 break
+        else:
+            pendientes.append((posicion, inicio, fin))
+    # Al final, la función general: solo si es la única marca del grupo. Quien lo analizó por dentro no vio el grupo.
+    for posicion, inicio, fin in pendientes:
+        marcas = [p for p in range(inicio, fin + 1) if p not in usadas and respuesta[str(p)]]
+        if len(marcas) != 1 or not tramos and marcas != [posicion]:
+            continue
+        marca = respuesta[str(marcas[0])]
+        if (misma_funcion(marca, clave[str(posicion)], posicion in sujeto, item["enunciado"])
+                and not _es_md_propio(item["texto"], marcas[0], marca)):
+            del ajustada[str(posicion)]
+            ajustada[str(marcas[0])] = marca
     return ajustada
 
 

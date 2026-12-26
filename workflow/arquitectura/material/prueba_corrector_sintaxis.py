@@ -867,6 +867,65 @@ class SiglasEquivalentesTest(unittest.TestCase):
         self.assertEqual(res["fraccion"], 1.0)
         self.assertEqual(res["clave"]["3"], "MD (Ap.)")
 
+    def aposicion(self, tramos=True, valen=None, enunciado=ANALICE):
+        # Oración inventada: 0:Nora, 1:la 2:jefa 3:de 4:la 5:imprenta, 6:cantaba 7:bien.
+        t = [{"sigla": "N", "inicio": 0, "fin": 0}, {"sigla": "MD (Ap.)", "inicio": 1, "fin": 5},
+             {"sigla": "N", "inicio": 6, "fin": 6}, {"sigla": "C", "inicio": 7, "fin": 7}]
+        if valen:
+            t[1]["valen"] = valen
+        return item_sintaxis("sujeto", enunciado, "Nora, la jefa de la imprenta, cantaba bien.",
+                             {"limite": "6 S/P", "0": "N", "2": "MD (Ap.)", "6": "N", "7": "C"},
+                             tramos=t if tramos else None)
+
+    def test_md_por_palabra_no_vale_si_el_tramo_se_analizo_por_dentro(self):
+        fijas = {"limite": "6 S/P", "0": "N", "6": "N", "7": "C"}
+        for tramos in (True, False):
+            item = self.aposicion(tramos)
+            for marcas in ({"1": "MD", "2": "N", "3": "MI"}, {"1": "MD", "2": "NS"}, {"2": "MD", "3": "MI"},
+                           {"1": "MD", "2": "MD"}, {"1": "MD"}, {"4": "MD"}, {"2": "MI"}, {"2": "N"}):
+                res = e.comparar(item, {**fijas, **marcas})
+                self.assertEqual((res["fraccion"], res["mal"]), (4 / 5, ["2"]), (tramos, marcas))
+            self.assertEqual(e.comparar(item, {**fijas, "2": "MD"})["fraccion"], 1.0)
+            # La sigla exacta vale aunque además analice por dentro.
+            for ap in ("Ap.", "MD (Ap.)"):
+                res = e.comparar(item, {**fijas, "1": "MD", "3": ap, "5": "N"})
+                self.assertEqual(res["fraccion"], 1.0)
+                self.assertEqual(res["clave"]["3"], ap)
+        # Con `tramos` se sabe que «imprenta» es del grupo; sin ellos, solo se conoce la palabra clave.
+        self.assertEqual(e.comparar(self.aposicion(), {**fijas, "5": "MD"})["fraccion"], 1.0)
+        self.assertEqual(e.comparar(self.aposicion(False), {**fijas, "5": "MD"})["fraccion"], 4 / 5)
+
+    def test_md_por_grupos_solo_vale_con_el_grupo_entero(self):
+        def puntos(item, grupos):
+            res = e.comparar(item, {"limite": "6 S/P", "grupos": f"0-0:N;{grupos};6-6:N;7-7:C"})
+            return res["fraccion"], [g["puntos"] for g in res["grupos"][1:-2]]
+
+        con, sin = self.aposicion(), self.aposicion(False)
+        for item in (con, sin):
+            self.assertEqual(puntos(item, "1-5:MD"), (1.0, [1.0]))
+            self.assertEqual(puntos(item, "1-1:MD;2-2:N;3-5:MI"),
+                             (0.6, [-0.5, -0.5 if item is con else 0.0, -0.5]))
+            # Ni mal cortado ni trozo: descuenta como cualquier grupo de más.
+            self.assertEqual(puntos(item, "1-1:MD"), (0.7, [-0.5]))
+            self.assertEqual(puntos(item, "1-1:MD;2-5:Ap.")[1], [-0.5, 0.5 if item is con else 1.0])
+        self.assertEqual(puntos(con, "2-5:MD"), (0.7, [-0.5]))
+        self.assertEqual(puntos(self.aposicion(valen=[[2, 5]]), "2-5:MD"), (1.0, [1.0]))
+        self.assertEqual(puntos(sin, "1-1:MD;2-5:MD")[1], [-0.5, 0.0])
+        # La sigla exacta conserva el medio punto y sus trozos.
+        self.assertEqual(puntos(con, "1-2:Ap.;3-5:MD (Ap.)")[1], [0.5, 0.0])
+        pide = self.aposicion(enunciado="Analice sintácticamente la oración y señale la aposición.")
+        self.assertEqual(puntos(pide, "1-5:MD")[1], [0.0])
+
+    def test_sin_tramos_la_general_no_choca_con_las_funciones_vecinas(self):
+        # Oración inventada: 0:Nora, 1:jefa 2:nuestra, 3:como 4:pocas, 5:cantaba.
+        clave = {"limite": "5 S/P", "0": "N", "1": "MD (Ap.)", "4": "MI (c.c.)", "5": "N"}
+        item = item_sintaxis("sujeto", self.ANALICE, "Nora, jefa nuestra, como pocas, cantaba.", clave)
+        self.assertEqual(e.comparar(item, {**clave, "1": "MD", "4": "MI"})["fraccion"], 1.0)
+        nota = lambda g: e.comparar(item, {"limite": "5 S/P", "grupos": g})["fraccion"]  # noqa: E731
+        self.assertEqual(nota("0-0:N;1-2:MD;3-4:MI;5-5:N"), 1.0)
+        # Un MD que se traga la función vecina no nombra a la aposición.
+        self.assertEqual(nota("0-0:N;1-4:MD;5-5:N"), 3 / 5)
+
 
 class ValenAmbiguoYSinTramosTest(unittest.TestCase):
     def test_preparar_rechaza_valen_que_choca_con_otro_tramo_de_la_misma_funcion(self):
@@ -912,6 +971,10 @@ class ValenAmbiguoYSinTramosTest(unittest.TestCase):
             res = e.comparar(item, {"limite": "3 S/P", "grupos": f"0-2:{sigla};3-3:N"})
             self.assertAlmostEqual(res["fraccion"], 2.5 / 3)
             self.assertEqual(res["mal"], ["0-2"])
+            # Partir el núcleo no rinde más que marcarlo entero.
+            partido = e.comparar(item, {"limite": "3 S/P", "grupos": f"0-0:{sigla};1-1:{sigla};2-2:{sigla};3-3:N"})
+            self.assertEqual([g["puntos"] for g in partido["grupos"]], [-0.5, -0.5, 1.0, 1.0])
+            self.assertLess(partido["fraccion"], res["fraccion"])
         # Con `tramos`, un núcleo de varias palabras vale entero.
         largo = item_sintaxis("sujeto", "Analice sintácticamente la oración.", "Ana Paz llegó.",
                               {"limite": "2 S/P", "0": "N", "2": "N"},
