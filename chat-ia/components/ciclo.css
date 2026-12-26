@@ -1,0 +1,121 @@
+/* Avance del ciclo: usa las variables de pluma.css (claro y oscuro). */
+.ciclo {
+  --ciclo-hoy: var(--pluma-hero);
+  --ciclo-hoy-tinta: var(--pluma-hero-ink);
+  margin-bottom: 0.75rem;
+  padding: 0.9rem 0.5rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 14px;
+  background: var(--pluma-surface);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* En oscuro, el azul del encabezado casi no se distingue de la tarjeta. */
+.dark .ciclo { --ciclo-hoy: var(--pluma-accent); --ciclo-hoy-tinta: var(--pluma-on-accent); }
+
+.ciclo strong { font-weight: 600; }
+/* Dos clases: dentro del inicio, los h2 llevan el estilo del recuadro grande. */
+.ciclo .ciclo-titulo {
+  font-family: var(--pluma-font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+}
+.ciclo-rango { color: var(--pluma-muted); font-size: 0.82rem; }
+
+.ciclo-ruta {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 36rem;
+  margin: 0.9rem auto 0.6rem;
+}
+.ciclo-ruta li { position: relative; }
+.ciclo-ruta li + li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--pluma-line);
+}
+.ciclo-ruta [data-estado="terminada"] + li::before { background: var(--pluma-accent); }
+.ciclo-punto {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
+  border: 2px solid var(--pluma-line);
+  border-radius: 50%;
+  background: var(--pluma-surface);
+  color: var(--pluma-muted);
+  font-weight: 600;
+}
+.ciclo-ruta [data-estado="terminada"] .ciclo-punto {
+  border-color: var(--pluma-accent);
+  background: var(--pluma-accent);
+  color: var(--pluma-on-accent);
+}
+.ciclo-ruta [data-estado="actual"] .ciclo-punto {
+  border-color: var(--pluma-hero);
+  background: var(--pluma-hero);
+  color: var(--pluma-hero-ink);
+  box-shadow: 0 0 0 4px var(--pluma-highlight);
+}
+.ciclo-prueba {
+  display: block;
+  margin: 0.45rem -0.25rem 0;
+  color: var(--pluma-muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.ciclo-prueba + .ciclo-prueba { margin-top: 0.1rem; }
+.ciclo-ruta [data-estado="actual"] .ciclo-prueba { color: var(--pluma-ink); font-weight: 600; }
+
+.ciclo-abrir { min-height: 44px; margin-top: 0.25rem; padding-inline: 0.75rem; color: var(--pluma-accent-ink); font-weight: 600; }
+
+.ciclo-dias {
+  display: grid;
+  grid-template-columns: 1.5rem repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+.ciclo-dias > span { color: var(--pluma-muted); font-size: 0.75rem; }
+.ciclo-dias button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--pluma-line);
+  border-radius: 9px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.ciclo-dias small { max-width: 100%; font-size: 0.68rem; }
+.ciclo-dias [data-estado="pasado"], .ciclo-leyenda [data-estado="pasado"]::before { background: var(--pluma-soft); }
+.ciclo-dias [data-estado="pasado"] { font-weight: 400; }
+.ciclo-dias [data-sin-clase] { color: var(--pluma-muted); text-decoration: line-through; }
+.ciclo-dias [data-evaluacion], .ciclo-leyenda [data-evaluacion]::before { border: 2px solid var(--pluma-accent); }
+.ciclo-dias [data-estado="hoy"], .ciclo-leyenda [data-estado="hoy"]::before { background: var(--ciclo-hoy); color: var(--ciclo-hoy-tinta); }
+/* El día elegido lleva un anillo separado del borde, que ya marca las evaluaciones. */
+.ciclo-dias [aria-pressed="true"] { box-shadow: 0 0 0 1px var(--pluma-surface), 0 0 0 3px var(--pluma-ink); }
+
+.ciclo-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.7rem; margin-block: 0.7rem; color: var(--pluma-muted); font-size: 0.75rem; }
+.ciclo-leyenda span { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ciclo-leyenda span::before { content: ""; width: 12px; height: 12px; border: 1px solid var(--pluma-line); border-radius: 4px; }
+
+.ciclo-detalle { max-width: 28rem; margin-inline: auto; padding: 0.65rem; border-radius: 10px; background: var(--pluma-soft); }
+.ciclo-detalle strong { display: block; }
+.ciclo-detalle strong::first-letter { text-transform: uppercase; }
