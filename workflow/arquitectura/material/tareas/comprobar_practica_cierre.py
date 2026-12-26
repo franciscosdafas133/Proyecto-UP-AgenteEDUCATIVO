@@ -8,6 +8,7 @@ veredicto, qué pasa si no llega y que una práctica empezada antes del cambio s
 import copy
 import itertools
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -88,9 +89,119 @@ def prueba_una_parte():
     assert responde(banco, "amigos", juez([False, True], "correcta"), estado)[2]["rama"] == "completa"
     banco, estado, item = en("verboides")
     estado, dicho, evento = responde(banco, "gerundio de posterioridad", juez([False, True], "incompleta"), estado)
-    assert evento["rama"] == "parcial" and dicho == "Vas bien, falta una parte: la respuesta a la pregunta.", dicho
+    assert evento["rama"] == "parcial" and dicho == "Ya tienes el porqué. Te falta: la respuesta a la pregunta.", dicho
     _, dicho, _ = responde(banco, "no sé", None, estado)
-    assert dicho.endswith("Te falta: la respuesta a la pregunta."), dicho
+    assert dicho == "Ya tienes el porqué. Te falta: la respuesta a la pregunta.", dicho
+    _, dicho, _ = responde(banco, "muriendo", juez([False, False], "incorrecta"), estado)
+    assert dicho.startswith("Todavía no, pero ya tienes el porqué. Te doy una pista."), dicho
+    # Con parte de la respuesta y el porqué, se repite solo la respuesta que dio.
+    banco, estado, item = en("sujeto", 1)
+    _, dicho, _ = responde(banco, "x", juez([True, False, True], "incorrecta"), estado)
+    assert dicho.startswith(f"Todavía no, pero ya tienes: {item['partes'][0]['texto'].rstrip('.')}, y el porqué. "), dicho
+
+
+def formas(texto):
+    return {c.strip("«»\"“”'").strip(" .-").casefold() for c in s.FORMA_CITADA.findall(texto)}
+
+
+# Ayudas 1 y 2 que muestran la forma pedida. Las de nexos, en otro ejemplo; las de acentuacion la dan («mí»): por corregir.
+PISTA_CON_LA_FORMA = {"acentuacion 3 comprobacion", "nexos 1 comprobacion", "nexos 3 principal"}
+
+
+def regalo(item, logradas, dicho):
+    """Lo que el comentario no debe traer: el texto del porqué o de una respuesta que falta, o la forma que se pide."""
+    dicho = dicho.casefold()
+    dichas = " ".join(p["texto"] for p, ok in zip(item["partes"], logradas) if ok and p["tipo"] != "porque")
+    visto = f"{item['pregunta']} {item['reformulacion']} {dichas}".casefold()
+    for parte, ok in zip(item["partes"], logradas):
+        entera = parte["texto"].rstrip(".").casefold()
+        if (parte["tipo"] == "porque" or not ok) and entera not in visto and entera in dicho:
+            return entera
+    for forma in set().union(*(formas(p["texto"]) for p, ok in zip(item["partes"], logradas) if p["tipo"] != "porque" and not ok)):
+        if forma and forma not in visto and re.search(rf"(?<!\w){re.escape(forma)}(?!\w)", dicho):
+            return forma
+    return None
+
+
+def prueba_ningun_comentario_regala_ni_niega():
+    """Todos los ejercicios, con cada combinación de lo ya logrado, lo logrado ahora y el veredicto."""
+    comentarios = 0
+    for donde, banco, inicio, item in ejercicios():
+        cierre, total = inicio["fase"] == "cierre", len(item["partes"])
+        errores = [None, item["errores"][0]["id"]]
+        combinaciones = list(itertools.product([True, False], repeat=total))
+        for previas in combinaciones:
+            if not s._faltan(item, previas, cierre):
+                continue
+            for avance in ({}, {"nivel": 2, "parcial": 1, "alt": True, "errores": {"e1": 1}, "mejor": total}):
+                estado = {**inicio, **avance, "logradas": list(previas)}
+                pasos = [(partes, veredicto, error) for partes in combinaciones for veredicto in VEREDICTOS for error in errores]
+                for caso in [None, *pasos]:
+                    if caso is None:
+                        partes, veredicto, error = (False,) * total, None, None
+                        final, vista, _ = s.paso(banco, estado, "no_se")
+                    else:
+                        partes, veredicto, error = caso
+                        final, vista, _ = s.paso(banco, estado, "responder", "x", generar_json=juez(list(partes), veredicto, error))
+                    aqui = (donde, previas, avance, caso)
+                    dicho = " ".join(m["texto"] for m in vista["mensajes"])
+                    comentarios += 1
+                    logradas = [a or b for a, b in zip(previas, partes)] if veredicto != "no_evaluable" else previas
+                    completa = not s._faltan(item, logradas, cierre)
+                    porques = [ok for p, ok in zip(item["partes"], logradas) if p["tipo"] == "porque"]
+                    if "el motivo no es el que diste" in dicho:
+                        assert veredicto == "incorrecta" and porques and not any(porques), (aqui, dicho)
+                    if final["listo"]:
+                        continue
+                    sin_pista = dicho.replace("si no sabes cómo empezar", "")  # aviso fijo; «si no» es la respuesta de nexos 1
+                    for pista in item["mini"] if donde in PISTA_CON_LA_FORMA else []:
+                        sin_pista = sin_pista.replace(pista, "")
+                    assert not regalo(item, final["logradas"], sin_pista), (aqui, dicho)
+                    if cierre:
+                        continue
+                    assert error or not completa, (aqui, "negó el acierto", dicho)
+                    if not completa:
+                        assert final["logradas"] == list(logradas), (aqui, "olvidó una parte")
+                    if TODAVIA in dicho.lower():
+                        for parte, ok in zip(item["partes"], final["logradas"]):
+                            nombre = "el porqué" if parte["tipo"] == "porque" else parte["texto"].rstrip(".")
+                            assert not ok or nombre in dicho, (aqui, "negó una parte", dicho)
+    assert comentarios > 10_000, comentarios
+
+
+def prueba_completa_la_parte_que_faltaba_con_otro_motivo():
+    banco, estado, item = en("sujeto", 1)
+    estado, _, _ = responde(banco, "negocios sin licencia", juez([True, False, False], "incompleta"), estado)
+    texto = "indirecto, porque va al final"
+    final, dicho, evento = responde(banco, texto, juez([False, True, False], "incorrecta"), estado)
+    assert final["listo"] and (evento["rama"], evento["resultado"]) == ("otro_motivo", "construida"), evento
+    assert dicho.startswith("Tu respuesta es correcta, pero el motivo no es el que diste.") and item["idea"] in dicho, dicho
+    assert texto not in final["ideas"][-1]["texto"]
+    # El error frecuente marcado no completa el ejercicio, ni en este mensaje ni en el siguiente.
+    final, _, evento = responde(banco, texto, juez([False, True, False], "incorrecta", "e1"), estado)
+    assert evento["rama"] == "error" and not final["listo"] and final["logradas"] == [True, False, False]
+    # Si ya había dado el porqué, o el ejercicio no lo tiene, no se le objeta un motivo.
+    banco, estado, _ = en("verboides")
+    estado, _, _ = responde(banco, "posterioridad", juez([False, True], "incompleta"), estado)
+    assert responde(banco, "y murió", juez([True, False], "incorrecta"), estado)[1].startswith("Correcto. ")
+    banco, estado, _ = en("objetos", 2)
+    assert responde(banco, "directo e indirecto", juez([True, True], "incorrecta"), estado)[1].startswith("Correcto. ")
+
+
+def prueba_copiar_la_ayuda_4():
+    """Se compara con la respuesta que el alumno vio, también si la idea está oculta y la respuesta es corta."""
+    nunca = juez([], "correcta")  # si llegara al juez, su salida no serviría y la rama sería «no_evaluable»
+    for donde, banco, estado, _ in ejercicios():
+        if estado["fase"] == "cierre":
+            continue
+        for oculta in (False, True):
+            banco = copy.deepcopy(banco)
+            item = s.item_actual(banco, estado)
+            item["ocultar_idea"] = oculta
+            abierta = {**estado, "nivel": 4, "reescribir": True}
+            vista = s.armar_vista(banco, abierta, [], None)["ayuda"]["texto"]
+            for copia in (vista, re.sub(r"[«»\"'.]", "", vista)):
+                assert responde(banco, copia, nunca, abierta)[2]["rama"] == "copia", (donde, oculta, copia)
 
 
 def prueba_una_respuesta_vaga_recibe_la_reformulacion():
@@ -134,15 +245,17 @@ def prueba_incompleta_con_todo_logrado_cierra():
 def prueba_todavia_no_reconoce_lo_logrado():
     banco, estado, _ = en("circunstancial")
     _, dicho, _ = responde(banco, "temprano, de modo", juez([True, False], "incorrecta"), estado)
-    assert dicho.startswith("Todavía no, pero esto ya lo tienes: El complemento circunstancial es 'temprano'. Te doy"), dicho
+    assert dicho.startswith("Todavía no, pero ya tienes: El complemento circunstancial es 'temprano'. Te doy"), dicho
 
 
 def prueba_idea_por_corregir_no_se_muestra():
     """Tarea 5.1: mientras la idea tenga un error de contenido, no sale al acertar, en la ayuda 4 ni para repasar."""
-    ocultas = [donde for donde, _, _, item in ejercicios() if item.get("ocultar_idea")]
-    assert ocultas == ["letras 2 comprobacion", "pronombres 3 comprobacion"], ocultas
+    assert not [donde for donde, _, _, item in ejercicios() if item.get("ocultar_idea")]  # las dos que había ya se corrigieron
     for tema, caso in (("letras", 1), ("pronombres", 2)):
-        banco, estado, item = en(tema, caso, "comprobacion")
+        banco = copy.deepcopy(BANCOS[tema])
+        estado = {**s.nuevo_estado(), "caso": caso, "fase": "comprobacion"}
+        item = s.item_actual(banco, estado)
+        item["ocultar_idea"] = True
         vistas = [s.paso(banco, estado, "responder", "bien", generar_json=juez([True] * len(item["partes"]), "correcta"))[1]]
         for _ in range(4):
             estado, vista, _ = s.paso(banco, estado, "ayuda")
@@ -198,11 +311,11 @@ def prueba_todavia_no_solo_con_incorrecta():
                 assert (TODAVIA in dicho.lower()) == (veredicto == "incorrecta" and not acierta), (donde, veredicto, dicho)
 
 
-def prueba_una_incorrecta_no_deja_resuelto_el_ejercicio():
-    """Lo logrado en varios mensajes se suma, pero una respuesta incorrecta no completa lo que faltaba."""
+def prueba_el_error_frecuente_no_deja_resuelto_el_ejercicio():
+    """Lo logrado en varios mensajes se suma, pero un error frecuente no completa lo que faltaba."""
     banco, estado, _ = en("sujeto")
     estado, _, _ = responde(banco, "buenos amigos", juez([True, False], "incompleta"), estado)
-    estado, _, evento = responde(banco, "los fines de semana, núcleo amigos", juez([False, True], "incorrecta"), estado)
+    estado, _, evento = responde(banco, "los fines de semana, núcleo amigos", juez([False, True], "incorrecta", "e1"), estado)
     assert evento["rama"] == "error"
     assert responde(banco, "algo", juez([False, False], "incompleta"), estado)[2]["rama"] == "parcial"
 

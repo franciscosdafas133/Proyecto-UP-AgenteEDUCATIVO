@@ -229,7 +229,7 @@
               "confusi",
               "fonetic"
             ],
-            "repregunta": "¿Se escribe con s el verbo rechazar o el sustantivo retención?"
+            "repregunta": "¿Con qué letra se escriben el verbo del que viene «recha_ó» y los sustantivos que vienen de «contener» y «obtener»?"
           }
         ],
         "pista": "Fíjate en la conjugación del verbo rechazar y en cómo se transforma el verbo retener al convertirse en sustantivo.",
@@ -239,7 +239,6 @@
           "Se escribe 'rechazó' con z y 'retensión' con s porque proviene de retener."
         ],
         "correcta": 0,
-        "ocultar_idea": true,
         "idea": "«Rechazó» debe escribirse con z porque proviene de «rechazar», y «retención», con c, como «contención» y «obtención», que también derivan de verbos terminados en -tener.",
         "frase": "2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender.",
         "pagina": 128,

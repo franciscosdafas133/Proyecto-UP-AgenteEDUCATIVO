@@ -214,7 +214,7 @@
             "pregunta": "¿La despedida y la firma son una sola parte del correo o dos?"
           }
         ],
-        "hueco": "La fórmula de despedida lleva una ___ al final y se separa de la firma con una línea vacía.",
+        "hueco": "La fórmula de despedida lleva una ___ al final, y entre ella y la firma se deja un ___.",
         "errores": [
           {
             "id": "e1",
