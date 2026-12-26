@@ -1,0 +1,370 @@
+// @vitest-environment jsdom
+
+import { act, createElement as h } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  esRespuestaAntigua,
+  etiquetaSigla,
+  limitesASujeto,
+  parsearGrupos,
+  serializarGrupos,
+  SIGLAS_SINTAXIS,
+  sujetoALimites,
+  type Sujeto,
+} from "@/lib/analisis-grupos";
+import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
+import AnalisisGrupos, { ResultadoGrupos } from "./AnalisisGrupos";
+import RespuestaQuiz from "./RespuestaQuiz";
+
+function crearItemSintaxis(texto: string, id = "sint-1"): ItemQuiz {
+  const palabras = texto.trim().split(/\s+/);
+  const limites = [
+    ...Array.from({ length: Math.max(0, palabras.length - 1) }, (_, i) => [`${i + 1} S/P`, `${i + 1} P/S`]).flat(),
+    "ST/P",
+    "OU – P",
+  ];
+  const posteriores = Array.from({ length: Math.max(0, palabras.length - 1) }, (_, i) => `${i + 1} S/P`);
+  return {
+    id,
+    tema: "sujeto",
+    formato: "sintaxis",
+    enunciado: "Analice sintácticamente la oración.",
+    texto,
+    campos: [
+      { id: "limite", etiqueta: "Límite entre sujeto y predicado", opciones: limites },
+      { id: "limite2", etiqueta: "Vuelta al predicado", opciones: posteriores },
+      ...palabras.map((p, i) => ({ id: String(i), etiqueta: p, opciones: [...SIGLAS_SINTAXIS] })),
+    ],
+  };
+}
+
+let contenedor: HTMLDivElement;
+let raiz: Root;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  contenedor = document.createElement("div");
+  document.body.append(contenedor);
+  raiz = createRoot(contenedor);
+});
+
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  contenedor.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const clic = (el: Element | null) => act(async () => {
+  if (!el) throw new Error("Elemento no encontrado");
+  (el as HTMLElement).click();
+});
+
+const cambiarSelect = (el: HTMLSelectElement | null, valor: string) => act(async () => {
+  if (!el) throw new Error("Select no encontrado");
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(el, valor);
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+describe("conversión exacta de formato (ida y vuelta)", () => {
+  it("convierte sujeto en los tres lugares, una palabra, tácito y unimembre con ida y vuelta exacta", () => {
+    const casos: [Sujeto, number, { limite: string; limite2: string }][] = [
+      [{ tipo: "tramo", inicio: 0, fin: 2 }, 7, { limite: "3 S/P", limite2: "" }],
+      [{ tipo: "tramo", inicio: 0, fin: 0 }, 4, { limite: "1 S/P", limite2: "" }],
+      [{ tipo: "tramo", inicio: 4, fin: 6 }, 7, { limite: "4 P/S", limite2: "" }],
+      [{ tipo: "tramo", inicio: 6, fin: 6 }, 7, { limite: "6 P/S", limite2: "" }],
+      [{ tipo: "tramo", inicio: 2, fin: 4 }, 7, { limite: "2 P/S", limite2: "5 S/P" }],
+      [{ tipo: "tramo", inicio: 3, fin: 3 }, 7, { limite: "3 P/S", limite2: "4 S/P" }],
+      [{ tipo: "tacito" }, 7, { limite: "ST/P", limite2: "" }],
+      [{ tipo: "unimembre" }, 7, { limite: "OU – P", limite2: "" }],
+    ];
+    for (const [sujeto, total, esperado] of casos) {
+      const limites = sujetoALimites(sujeto, total);
+      expect(limites).toEqual(esperado);
+      expect(limitesASujeto(limites!.limite, limites!.limite2, total)).toEqual(sujeto);
+    }
+    // Toda la oración no puede ser sujeto.
+    expect(sujetoALimites({ tipo: "tramo", inicio: 0, fin: 3 }, 4)).toBeNull();
+  });
+
+  it("serializa y lee grupos en orden exacto e ignora trozos mal escritos sin romperse", () => {
+    const grupos = [
+      { inicio: 4, fin: 8, sigla: "C" },
+      { inicio: 0, fin: 0, sigla: "MD (Ap.)" },
+      { inicio: 3, fin: 3, sigla: "N" },
+    ];
+    const texto = serializarGrupos(grupos);
+    expect(texto).toBe("0-0:MD (Ap.);3-3:N;4-8:C");
+    expect(parsearGrupos(texto, 9, SIGLAS_SINTAXIS)).toEqual([
+      { inicio: 0, fin: 0, sigla: "MD (Ap.)" },
+      { inicio: 3, fin: 3, sigla: "N" },
+      { inicio: 4, fin: 8, sigla: "C" },
+    ]);
+
+    // Trozos basura, invertidos, fuera de rango, sigla inventada y superposición.
+    const malEscrito = "basura;5-2:N;0-99:OD;1-2:INVENTADA;0-1:MD;1-2:N;3-4:MI (c.c.)";
+    expect(parsearGrupos(malEscrito, 6, SIGLAS_SINTAXIS)).toEqual([
+      { inicio: 0, fin: 1, sigla: "MD" },
+      { inicio: 3, fin: 4, sigla: "MI (c.c.)" },
+    ]);
+  });
+
+  it("detecta respuestas antiguas por palabra sin `grupos`", () => {
+    expect(esRespuestaAntigua({})).toBe(false);
+    expect(esRespuestaAntigua({ limite: "2 S/P", "0": "", "1": "" })).toBe(false);
+    expect(esRespuestaAntigua({ limite: "2 S/P", "0": "MD", grupos: "" })).toBe(false);
+    expect(esRespuestaAntigua({ limite: "2 S/P", "0": "MD" })).toBe(true);
+  });
+});
+
+describe("AnalisisGrupos · interacción completa", () => {
+  const ORACION = "Ayer el vecino amable saludó frente a la plaza principal";
+  //               0    1  2      3      4      5      6 7  8     9
+
+  async function montarControlado(item: ItemQuiz, inicial: Record<string, string> = {}) {
+    let estado = { ...inicial };
+    const pintar = () => act(async () => raiz.render(h(AnalisisGrupos, {
+      item,
+      valores: estado,
+      ocupado: false,
+      elegir: (id: string, valor: string) => {
+        estado = { ...estado, [id]: valor };
+      },
+    })));
+    await pintar();
+    return {
+      valores: () => estado,
+      repintar: pintar,
+      palabras: () => [...contenedor.querySelectorAll<HTMLButtonElement>(".ag-oracion button.ag-palabra")],
+      aviso: () => contenedor.querySelector("[role='status']")?.textContent ?? "",
+    };
+  }
+
+  it("marca sujeto al inicio, al final, en el medio, de una palabra, tácito y unimembre, guardando `grupos` aunque esté vacío", async () => {
+    const item = crearItemSintaxis(ORACION);
+    const ui = await montarControlado(item);
+
+    // 1) Sujeto al inicio (0..3)
+    await clic(ui.palabras()[0]);
+    await clic(ui.palabras()[3]);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "4 S/P", limite2: "", grupos: "" });
+    expect(contenedor.textContent).toContain("S/P");
+
+    // 2) Cambiar a sujeto en el medio (1..3)
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic(ui.palabras()[3]); // orden inverso también vale
+    await clic(ui.palabras()[1]);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "1 P/S", limite2: "4 S/P", grupos: "" });
+    expect([...contenedor.querySelectorAll(".ag-corte")].map((c) => c.textContent)).toEqual(["P/S", "S/P"]);
+
+    // 3) Cambiar a sujeto al final de una sola palabra (9..9: dos toques en la misma)
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic(ui.palabras()[9]);
+    await clic(ui.palabras()[9]);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "9 P/S", limite2: "", grupos: "" });
+
+    // 4) Sujeto tácito
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Sujeto tácito")!);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "ST/P", limite2: "", grupos: "" });
+
+    // 5) Oración unimembre
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Oración unimembre")!);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "OU – P", limite2: "", grupos: "" });
+  });
+
+  it("arma, cambia y borra grupos de una y varias palabras en cualquier orden, con el menú completo y fijo", async () => {
+    const item = crearItemSintaxis(ORACION);
+    const ui = await montarControlado(item, { limite: "1 P/S", limite2: "4 S/P", grupos: "" });
+
+    // Armar grupo de una sola palabra: "Ayer" (0..0) → C
+    await clic(ui.palabras()[0]);
+    await clic(ui.palabras()[0]);
+    const menuNuevo = contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select");
+    expect(menuNuevo).not.toBeNull();
+    // Menú completo en el mismo orden, con sigla y nombre ("OD · objeto directo").
+    const opciones = [...menuNuevo!.options].slice(1);
+    expect(opciones.map((o) => o.value)).toEqual([...SIGLAS_SINTAXIS]);
+    expect(opciones.find((o) => o.value === "OD")?.textContent).toBe("OD · objeto directo");
+    await cambiarSelect(menuNuevo, "C");
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("0-0:C");
+
+    // Armar grupo de varias palabras en orden inverso: "frente a la plaza principal" (9 → 5) → C
+    await clic(ui.palabras()[9]);
+    await clic(ui.palabras()[5]);
+    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "C");
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("0-0:C;5-9:C");
+
+    // Armar grupo en el sujeto: "el vecino" (1..2) → N
+    await clic(ui.palabras()[1]);
+    await clic(ui.palabras()[2]);
+    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "N");
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("0-0:C;1-2:N;5-9:C");
+
+    // Cambiar la función del grupo "el vecino" de N a MD
+    const selectCambio = contenedor.querySelector<HTMLSelectElement>('select[aria-label="Función de «el vecino»"]');
+    expect(selectCambio).not.toBeNull();
+    expect([...selectCambio!.options].map((o) => o.value)).toEqual([...SIGLAS_SINTAXIS]);
+    await cambiarSelect(selectCambio, "MD");
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("0-0:C;1-2:MD;5-9:C");
+
+    // Borrar un grupo con un toque
+    await clic(contenedor.querySelector('button[aria-label="Quitar grupo «Ayer»"]'));
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("1-2:MD;5-9:C");
+  });
+
+  it("avisa con role='status' y no pierde nada si un grupo pisa otro o cruza entre sujeto y predicado", async () => {
+    const item = crearItemSintaxis(ORACION);
+    const ui = await montarControlado(item, { limite: "1 P/S", limite2: "4 S/P", grupos: "5-9:C" });
+
+    // Cruza del predicado (0) al sujeto (2)
+    await clic(ui.palabras()[0]);
+    await clic(ui.palabras()[2]);
+    expect(ui.aviso()).toMatch(/sujeto y el predicado/i);
+    expect(ui.valores().grupos).toBe("5-9:C");
+    expect(contenedor.querySelector(".ag-menu-funcion")).toBeNull();
+
+    // Cruza del sujeto (3) al predicado (4)
+    await clic(ui.palabras()[3]);
+    await clic(ui.palabras()[4]);
+    expect(ui.aviso()).toMatch(/sujeto y el predicado/i);
+    expect(ui.valores().grupos).toBe("5-9:C");
+
+    // Pisa el grupo existente 5-9 (intentando 4..6)
+    await clic(ui.palabras()[4]);
+    await clic(ui.palabras()[6]);
+    expect(ui.aviso()).toMatch(/pisa otro/i);
+    expect(ui.valores().grupos).toBe("5-9:C");
+    expect(contenedor.querySelector(".ag-menu-funcion")).toBeNull();
+
+    // Toda la oración no puede ser sujeto.
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic(ui.palabras()[0]);
+    await clic(ui.palabras()[9]);
+    expect(ui.aviso()).toMatch(/toda la oración/i);
+    expect(ui.valores().limite).toBe("1 P/S");
+  });
+
+  it("al cambiar el sujeto conserva los grupos válidos y quita solo los que cruzan el nuevo límite", async () => {
+    const item = crearItemSintaxis(ORACION);
+    const ui = await montarControlado(item, { limite: "1 P/S", limite2: "4 S/P", grupos: "0-0:C;5-9:C" });
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic(ui.palabras()[0]);
+    await clic(ui.palabras()[6]);
+    await ui.repintar();
+    expect(ui.valores()).toEqual({ limite: "7 S/P", limite2: "", grupos: "0-0:C" });
+    expect(ui.aviso()).toMatch(/quitó 1 grupo/i);
+  });
+
+  it("tolera `grupos` mal escrito y desactiva todo cuando `ocupado` es true", async () => {
+    const item = crearItemSintaxis(ORACION);
+    const elegir = vi.fn();
+    await act(async () => raiz.render(h(AnalisisGrupos, {
+      item,
+      valores: { limite: "4 S/P", limite2: "", grupos: "esto-no-sirve;99-100:OD;5-9:C" },
+      ocupado: true,
+      elegir,
+    })));
+    expect(contenedor.textContent).toContain("frente a la plaza principal");
+    const controles = [...contenedor.querySelectorAll<HTMLButtonElement | HTMLSelectElement>("button, select")];
+    expect(controles.length).toBeGreaterThan(0);
+    expect(controles.every((c) => c.disabled)).toBe(true);
+    await clic(controles[0]);
+    expect(elegir).not.toHaveBeenCalled();
+  });
+
+  it("maneja oraciones de 60 palabras con botones reales y vuelve al mismo estado al recargar", async () => {
+    const larga = Array.from({ length: 60 }, (_, i) => `palabra${i + 1}`).join(" ");
+    const item = crearItemSintaxis(larga, "larga-60");
+    await act(async () => raiz.render(h(AnalisisGrupos, {
+      item,
+      valores: { limite: "10 S/P", limite2: "", grupos: "0-2:MD;55-59:C" },
+      ocupado: false,
+      elegir: vi.fn(),
+    })));
+    expect(contenedor.querySelectorAll(".ag-oracion button.ag-palabra")).toHaveLength(60);
+    expect(contenedor.querySelectorAll(".ag-lista-item")).toHaveLength(2);
+    expect(contenedor.textContent).toContain("Sujeto: «palabra1 palabra2 palabra3");
+  });
+});
+
+describe("compatibilidad en RespuestaQuiz", () => {
+  const item = crearItemSintaxis("El perro grande ladra fuerte");
+
+  it("muestra la pantalla anterior si la respuesta tiene siglas por palabra y no trae `grupos`", async () => {
+    await act(async () => raiz.render(h(RespuestaQuiz, {
+      item,
+      valores: { limite: "3 S/P", "0": "MD", "1": "N" },
+      ocupado: false,
+      elegir: vi.fn(),
+    })));
+    expect(contenedor.querySelector(".quiz-palabras")).not.toBeNull();
+    expect(contenedor.querySelector(".ag-raiz")).toBeNull();
+  });
+
+  it("muestra la pantalla por grupos en preguntas nuevas o que ya traen `grupos`", async () => {
+    await act(async () => raiz.render(h(RespuestaQuiz, {
+      item,
+      valores: {},
+      ocupado: false,
+      elegir: vi.fn(),
+    })));
+    expect(contenedor.querySelector(".ag-raiz")).not.toBeNull();
+    expect(contenedor.querySelector(".quiz-palabras")).toBeNull();
+  });
+});
+
+describe("ResultadoGrupos", () => {
+  it("muestra los tres estados (✓, a medias y ✗) y debajo los grupos correctos", async () => {
+    const item = crearItemSintaxis("Ayer Juan saludó frente a la plaza");
+    const resultado: ResultadoQuiz = {
+      id: item.id,
+      tema: "sujeto",
+      formato: "sintaxis",
+      puntos: 0.5,
+      maximo: 1,
+      tipoError: "Análisis sintáctico",
+      fraccion: 0.5,
+      mal: ["4-6", "2-2"],
+      faltas: [],
+      clave: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C;1-1:N;2-2:N;3-6:C" },
+      explicacion: "El circunstancial empieza en «frente».",
+      grupos: [
+        { inicio: 0, fin: 0, sigla: "C", puntos: 1 },
+        { inicio: 4, fin: 6, sigla: "C", puntos: 0.5 },
+        { inicio: 2, fin: 2, sigla: "OD", puntos: 0 },
+        { inicio: 1, fin: 1, sigla: "PO", puntos: -0.5 },
+      ],
+    };
+
+    await act(async () => raiz.render(h(ResultadoGrupos, {
+      item,
+      respuesta: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C;1-1:PO;2-2:OD;4-6:C" },
+      resultado,
+    })));
+
+    const estados = [...contenedor.querySelectorAll(".ag-res-lista .ag-estado")].map((e) => e.textContent);
+    expect(estados).toContain("✓ Correcto");
+    expect(estados).toContain("~ A medias");
+    expect(estados.filter((t) => t === "✗ Incorrecto")).toHaveLength(2);
+
+    const bloques = contenedor.querySelectorAll(".ag-resultado-bloque");
+    expect(bloques).toHaveLength(2);
+    expect(bloques[0].textContent).toContain("Tu análisis");
+    expect(bloques[1].textContent).toContain("Respuesta correcta");
+    expect(bloques[1].textContent).toContain("«frente a la plaza»");
+    expect(bloques[1].textContent).toContain(etiquetaSigla("C"));
+  });
+});

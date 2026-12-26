@@ -1,0 +1,387 @@
+"use client";
+
+import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  cruzaLimite,
+  enSujeto,
+  estadoDePuntos,
+  etiquetaSigla,
+  etiquetaSujeto,
+  limitesASujeto,
+  palabrasDeOracion,
+  parsearGrupos,
+  pisaOtroGrupo,
+  serializarGrupos,
+  siglasDeItem,
+  sujetoALimites,
+  textoTramo,
+  type EstadoGrupo,
+  type GrupoMarcado,
+  type Sujeto,
+} from "@/lib/analisis-grupos";
+import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
+import "./analisis-grupos.css";
+
+const ETIQUETA_ESTADO: Record<EstadoGrupo, string> = {
+  bien: "✓ Correcto",
+  medias: "~ A medias",
+  mal: "✗ Incorrecto",
+};
+
+function corteAntes(indice: number, sujeto: Sujeto | null, totalPalabras: number): string | null {
+  if (!sujeto) return null;
+  if (indice === 0 && sujeto.tipo === "tacito") return "ST/P";
+  if (indice === 0 && sujeto.tipo === "unimembre") return "OU – P";
+  if (sujeto.tipo !== "tramo") return null;
+  if (sujeto.inicio > 0 && indice === sujeto.inicio) return "P/S";
+  if (sujeto.fin + 1 < totalPalabras && indice === sujeto.fin + 1) return "S/P";
+  return null;
+}
+
+function posicionEnGrupo(indice: number, grupo: GrupoMarcado): "unico" | "inicio" | "medio" | "fin" {
+  if (grupo.inicio === grupo.fin) return "unico";
+  if (indice === grupo.inicio) return "inicio";
+  if (indice === grupo.fin) return "fin";
+  return "medio";
+}
+
+function grupoDePalabra(indice: number, grupos: readonly GrupoMarcado[]): { grupo: GrupoMarcado; orden: number } | null {
+  for (let i = 0; i < grupos.length; i += 1) {
+    if (indice >= grupos[i].inicio && indice <= grupos[i].fin) {
+      return { grupo: grupos[i], orden: i };
+    }
+  }
+  return null;
+}
+
+export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
+  item: ItemQuiz;
+  valores: Record<string, string>;
+  elegir: (id: string, valor: string) => void;
+  ocupado: boolean;
+}) {
+  const palabras = palabrasDeOracion(item.texto);
+  const siglas = siglasDeItem(item);
+  const sujeto = limitesASujeto(valores.limite, valores.limite2, palabras.length);
+  const grupos = parsearGrupos(valores.grupos, palabras.length, siglas);
+
+  const [modo, setModo] = useState<"sujeto" | "grupos">(() => (sujeto ? "grupos" : "sujeto"));
+  const [inicioSujeto, setInicioSujeto] = useState<number | null>(null);
+  const [inicioGrupo, setInicioGrupo] = useState<number | null>(null);
+  const [tramoPendiente, setTramoPendiente] = useState<{ inicio: number; fin: number } | null>(null);
+  const [aviso, setAviso] = useState("");
+  const menuRef = useRef<HTMLSelectElement | null>(null);
+
+  const modoEfectivo: "sujeto" | "grupos" = sujeto ? modo : "sujeto";
+
+  useEffect(() => {
+    if (tramoPendiente && !ocupado) menuRef.current?.focus();
+  }, [tramoPendiente, ocupado]);
+
+  function guardar(nuevoSujeto: Sujeto | null, nuevosGrupos: readonly GrupoMarcado[]): boolean {
+    const limites = sujetoALimites(nuevoSujeto, palabras.length);
+    if (!limites) return false;
+    elegir("limite", limites.limite);
+    elegir("limite2", limites.limite2);
+    elegir("grupos", serializarGrupos(nuevosGrupos));
+    return true;
+  }
+
+  function aplicarSujeto(nuevo: Sujeto) {
+    if (ocupado) return;
+    if (!sujetoALimites(nuevo, palabras.length)) {
+      setInicioSujeto(null);
+      setAviso("El sujeto no puede ser toda la oración. Deja al menos una palabra para el predicado o elige «Oración unimembre».");
+      return;
+    }
+    const validos = grupos.filter((g) => !cruzaLimite(g.inicio, g.fin, nuevo, palabras.length));
+    const quitados = grupos.length - validos.length;
+    guardar(nuevo, validos);
+    setInicioSujeto(null);
+    setInicioGrupo(null);
+    setTramoPendiente(null);
+    setModo("grupos");
+    setAviso(quitados > 0
+      ? `Sujeto actualizado. Se ${quitados === 1 ? "quitó 1 grupo" : `quitaron ${quitados} grupos`} que cruzaba el nuevo límite.`
+      : `Sujeto guardado: ${etiquetaSujeto(nuevo, palabras)}.`);
+  }
+
+  function tocarPalabra(indice: number) {
+    if (ocupado) return;
+    if (modoEfectivo === "sujeto") {
+      if (inicioSujeto === null) {
+        setInicioSujeto(indice);
+        setAviso(`Primera palabra del sujeto: «${palabras[indice]}». Toca la última palabra (o la misma si es una sola).`);
+        return;
+      }
+      aplicarSujeto({ tipo: "tramo", inicio: Math.min(inicioSujeto, indice), fin: Math.max(inicioSujeto, indice) });
+      return;
+    }
+
+    if (tramoPendiente !== null) {
+      setTramoPendiente(null);
+      setInicioGrupo(indice);
+      setAviso(`Inicio del grupo: «${palabras[indice]}». Toca la última palabra (o la misma si es una sola).`);
+      return;
+    }
+    if (inicioGrupo === null) {
+      setInicioGrupo(indice);
+      setAviso(`Inicio del grupo: «${palabras[indice]}». Toca la última palabra (o la misma si es una sola).`);
+      return;
+    }
+    const inicio = Math.min(inicioGrupo, indice);
+    const fin = Math.max(inicioGrupo, indice);
+    setInicioGrupo(null);
+    if (cruzaLimite(inicio, fin, sujeto, palabras.length)) {
+      setAviso("Un grupo no puede cruzar entre el sujeto y el predicado.");
+      return;
+    }
+    if (pisaOtroGrupo(inicio, fin, grupos)) {
+      setAviso("Ese grupo pisa otro que ya marcaste.");
+      return;
+    }
+    setTramoPendiente({ inicio, fin });
+    setAviso(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función.`);
+  }
+
+  function asignarFuncionPendiente(sigla: string) {
+    if (ocupado || !tramoPendiente || !sigla) return;
+    const frase = textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin);
+    guardar(sujeto, [...grupos, { ...tramoPendiente, sigla }]);
+    setTramoPendiente(null);
+    setAviso(`Grupo guardado: «${frase}» (${etiquetaSigla(sigla)}).`);
+  }
+
+  function cambiarFuncionGrupo(indiceGrupo: number, sigla: string) {
+    if (ocupado || !sigla || !grupos[indiceGrupo]) return;
+    const actual = grupos[indiceGrupo];
+    guardar(sujeto, grupos.map((g, i) => (i === indiceGrupo ? { ...g, sigla } : g)));
+    setAviso(`Función cambiada: «${textoTramo(palabras, actual.inicio, actual.fin)}» (${etiquetaSigla(sigla)}).`);
+  }
+
+  function quitarGrupo(indiceGrupo: number) {
+    if (ocupado || !grupos[indiceGrupo]) return;
+    const actual = grupos[indiceGrupo];
+    guardar(sujeto, grupos.filter((_, i) => i !== indiceGrupo));
+    setAviso(`Grupo quitado: «${textoTramo(palabras, actual.inicio, actual.fin)}».`);
+  }
+
+  function abrirModoSujeto() {
+    if (ocupado) return;
+    setModo("sujeto");
+    setInicioSujeto(null);
+    setInicioGrupo(null);
+    setTramoPendiente(null);
+    setAviso("");
+  }
+
+  function cancelarSeleccion() {
+    if (ocupado) return;
+    setInicioSujeto(null);
+    setInicioGrupo(null);
+    setTramoPendiente(null);
+    setAviso("");
+  }
+
+  return <div className="ag-raiz" onKeyDown={(e) => { if (e.key === "Escape") cancelarSeleccion(); }}>
+    <div className="ag-barra">
+      {modoEfectivo === "sujeto" ? <>
+        <p className="ag-ayuda">
+          <strong>Paso 1 · Sujeto:</strong>{" "}
+          {inicioSujeto === null
+            ? "toca su primera y su última palabra (dos veces si es una sola), o elige una opción."
+            : `empezaste en «${palabras[inicioSujeto]}». Toca la última palabra del sujeto.`}
+        </p>
+        <div className="ag-acciones">
+          <button type="button" className="ag-btn" disabled={ocupado}
+            aria-pressed={sujeto?.tipo === "tacito"}
+            onClick={() => aplicarSujeto({ tipo: "tacito" })}>Sujeto tácito</button>
+          <button type="button" className="ag-btn" disabled={ocupado}
+            aria-pressed={sujeto?.tipo === "unimembre"}
+            onClick={() => aplicarSujeto({ tipo: "unimembre" })}>Oración unimembre</button>
+          {inicioSujeto !== null && <button type="button" className="ag-btn" disabled={ocupado}
+            onClick={cancelarSeleccion}>Cancelar</button>}
+          {sujeto && <button type="button" className="ag-btn" disabled={ocupado}
+            onClick={() => { setModo("grupos"); setInicioSujeto(null); setAviso(""); }}>Volver a grupos</button>}
+        </div>
+      </> : <>
+        <div className="ag-sujeto-resumen">
+          <span className="ag-sujeto-texto">{etiquetaSujeto(sujeto, palabras)}</span>
+          <button type="button" className="ag-btn" disabled={ocupado} onClick={abrirModoSujeto}>Cambiar sujeto</button>
+        </div>
+        <p className="ag-ayuda">
+          <strong>Paso 2 · Grupos:</strong>{" "}
+          {tramoPendiente
+            ? `elige la función para «${textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}».`
+            : inicioGrupo === null
+              ? "toca la primera y la última palabra de un grupo (en cualquier orden)."
+              : `empezaste en «${palabras[inicioGrupo]}». Toca la última palabra del grupo.`}
+        </p>
+        {inicioGrupo !== null && <div className="ag-acciones">
+          <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
+        </div>}
+      </>}
+    </div>
+
+    <div className="ag-oracion" role="group" aria-label="Oración para analizar">
+      {palabras.map((palabra, i) => {
+        const corte = corteAntes(i, sujeto, palabras.length);
+        const marca = grupoDePalabra(i, grupos);
+        const esInicio = (modoEfectivo === "sujeto" && inicioSujeto === i)
+          || (modoEfectivo === "grupos" && inicioGrupo === i);
+        const esPendiente = modoEfectivo === "grupos" && tramoPendiente !== null
+          && i >= tramoPendiente.inicio && i <= tramoPendiente.fin;
+        const zona = sujeto ? (enSujeto(i, sujeto) ? "sujeto" : "predicado") : "";
+        const descripcion = [
+          palabra,
+          `palabra ${i + 1}`,
+          zona,
+          marca ? `grupo ${etiquetaSigla(marca.grupo.sigla)}` : "",
+        ].filter(Boolean).join(", ");
+
+        return <Fragment key={i}>
+          {corte && <span className="ag-corte" aria-hidden="true">{corte}</span>}
+          <button
+            type="button"
+            disabled={ocupado}
+            aria-pressed={esInicio || esPendiente}
+            aria-label={descripcion}
+            data-zona={zona || undefined}
+            data-grupo={marca ? posicionEnGrupo(i, marca.grupo) : undefined}
+            data-grupo-par={marca ? String(marca.orden % 2) : undefined}
+            className={[
+              "ag-palabra",
+              esInicio && "ag-inicio",
+              esPendiente && "ag-pendiente",
+              marca && "ag-marcada",
+            ].filter(Boolean).join(" ")}
+            onClick={() => tocarPalabra(i)}
+          >
+            <span className="ag-palabra-texto">{palabra}</span>
+            {marca && i === marca.grupo.inicio && <span className="ag-palabra-sigla" aria-hidden="true">{marca.grupo.sigla}</span>}
+          </button>
+        </Fragment>;
+      })}
+    </div>
+
+    {tramoPendiente && <div className="ag-menu-funcion">
+      <label className="ag-menu-label" htmlFor={`ag-nueva-${item.id}`}>
+        Función de «{textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}»
+      </label>
+      <div className="ag-menu-controles">
+        <select
+          ref={menuRef}
+          id={`ag-nueva-${item.id}`}
+          disabled={ocupado}
+          value=""
+          onChange={(e) => asignarFuncionPendiente(e.target.value)}
+        >
+          <option value="">Elige una función…</option>
+          {siglas.map((sigla) => <option key={sigla} value={sigla}>{etiquetaSigla(sigla)}</option>)}
+        </select>
+        <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
+      </div>
+    </div>}
+
+    <p className="ag-aviso" role="status" aria-live="polite">{aviso}</p>
+
+    {grupos.length > 0 && <div className="ag-lista-bloque">
+      <p className="ag-lista-titulo">Tus grupos ({grupos.length})</p>
+      <ul className="ag-lista">
+        {grupos.map((grupo, idx) => {
+          const frase = textoTramo(palabras, grupo.inicio, grupo.fin);
+          return <li className="ag-lista-item" key={`${grupo.inicio}-${grupo.fin}`}>
+            <span className="ag-lista-frase">«{frase}»</span>
+            <select
+              aria-label={`Función de «${frase}»`}
+              disabled={ocupado}
+              value={grupo.sigla}
+              onChange={(e) => cambiarFuncionGrupo(idx, e.target.value)}
+            >
+              {siglas.map((sigla) => <option key={sigla} value={sigla}>{etiquetaSigla(sigla)}</option>)}
+            </select>
+            <button
+              type="button"
+              className="ag-btn ag-quitar"
+              disabled={ocupado}
+              aria-label={`Quitar grupo «${frase}»`}
+              onClick={() => quitarGrupo(idx)}
+            >Quitar</button>
+          </li>;
+        })}
+      </ul>
+    </div>}
+  </div>;
+}
+
+export function ResultadoGrupos({ item, respuesta, resultado }: {
+  item: ItemQuiz;
+  respuesta: Record<string, string> | undefined;
+  resultado: ResultadoQuiz;
+}) {
+  const palabras = palabrasDeOracion(item.texto);
+  const sujetoAlumno = limitesASujeto(respuesta?.limite, respuesta?.limite2, palabras.length);
+  const limiteMal = resultado.mal.includes("limite") || resultado.mal.includes("limite2");
+  const gruposAlumno = resultado.grupos ?? parsearGrupos(respuesta?.grupos, palabras.length).map((g) => ({
+    ...g,
+    puntos: resultado.mal.includes(`${g.inicio}-${g.fin}`) ? 0 : 1,
+  }));
+  const clave = resultado.clave;
+  const sujetoClave = clave ? limitesASujeto(clave.limite, clave.limite2, palabras.length) : null;
+  const gruposClave = clave ? parsearGrupos(clave.grupos, palabras.length) : [];
+
+  return <div className="ag-resultado">
+    <div className="ag-resultado-bloque">
+      <h3>Tu análisis</h3>
+      <div className="ag-res-linea">
+        <span className="ag-estado" data-estado={limiteMal ? "mal" : "bien"}>
+          {limiteMal ? ETIQUETA_ESTADO.mal : ETIQUETA_ESTADO.bien}
+        </span>
+        <span className="ag-res-texto">{etiquetaSujeto(sujetoAlumno, palabras)}</span>
+      </div>
+      {gruposAlumno.length > 0 ? <ul className="ag-res-lista">
+        {gruposAlumno.map((grupo, idx) => {
+          const estado = estadoDePuntos(grupo.puntos);
+          const frase = textoTramo(palabras, grupo.inicio, grupo.fin);
+          return <li className="ag-res-linea" data-estado={estado} key={`${grupo.inicio}-${grupo.fin}-${idx}`}>
+            <span className="ag-estado" data-estado={estado}>{ETIQUETA_ESTADO[estado]}</span>
+            <span className="ag-res-texto">
+              <strong>«{frase}»</strong> · {etiquetaSigla(grupo.sigla)}
+            </span>
+          </li>;
+        })}
+      </ul> : <p className="ag-vacio">No marcaste grupos.</p>}
+    </div>
+
+    {clave && <div className="ag-resultado-bloque ag-resultado-correcto">
+      <h3>Respuesta correcta</h3>
+      <p className="ag-res-sujeto">{etiquetaSujeto(sujetoClave, palabras)}</p>
+      <div className="ag-oracion ag-oracion-lectura" aria-label="Oración con análisis correcto">
+        {palabras.map((palabra, i) => {
+          const corte = corteAntes(i, sujetoClave, palabras.length);
+          const marca = grupoDePalabra(i, gruposClave);
+          const zona = sujetoClave ? (enSujeto(i, sujetoClave) ? "sujeto" : "predicado") : "";
+          return <Fragment key={i}>
+            {corte && <span className="ag-corte" aria-hidden="true">{corte}</span>}
+            <span
+              className={["ag-palabra", "ag-palabra-lectura", marca && "ag-marcada"].filter(Boolean).join(" ")}
+              data-zona={zona || undefined}
+              data-grupo={marca ? posicionEnGrupo(i, marca.grupo) : undefined}
+              data-grupo-par={marca ? String(marca.orden % 2) : undefined}
+            >
+              <span className="ag-palabra-texto">{palabra}</span>
+              {marca && i === marca.grupo.inicio && <span className="ag-palabra-sigla">{marca.grupo.sigla}</span>}
+            </span>
+          </Fragment>;
+        })}
+      </div>
+      {gruposClave.length > 0 && <ul className="ag-res-lista">
+        {gruposClave.map((grupo) => <li className="ag-res-linea ag-res-clave-item" key={`${grupo.inicio}-${grupo.fin}`}>
+          <span className="ag-res-texto">
+            <strong>«{textoTramo(palabras, grupo.inicio, grupo.fin)}»</strong> · {etiquetaSigla(grupo.sigla)}
+          </span>
+        </li>)}
+      </ul>}
+    </div>}
+  </div>;
+}

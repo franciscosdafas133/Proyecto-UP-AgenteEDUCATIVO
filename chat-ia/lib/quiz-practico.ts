@@ -60,11 +60,18 @@ const itemPrivado = item.passthrough();
 const secciones = z.array(z.object({
   titulo: z.string(), puntos: z.number().positive(), items: z.array(itemPrivado).min(1),
 })).min(1).max(8);
+const grupoResultado = z.object({
+  inicio: z.number().int().min(0),
+  fin: z.number().int().min(0),
+  sigla: z.string(),
+  puntos: z.number(),
+});
 const resultado = z.object({
   id: z.string(), tema: z.string(), formato, puntos: z.number(), maximo: z.number(), tipoError: z.string(),
   fraccion: z.number(), mal: z.array(z.string()),
   faltas: z.array(z.object({ escrita: z.string(), correcta: z.string() })),
   clave: respuesta.optional(), explicacion: z.string(),
+  grupos: z.array(grupoResultado).optional(),
   pendiente: z.enum(["alternativas", "redaccion"]).optional(),
 });
 
@@ -125,16 +132,20 @@ export function aceptaRespuestas(estado: EstadoQuiz, ahora: number): boolean {
 }
 
 export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz): RespuestasQuiz {
-  return Object.fromEntries(estado.vistas.map((item) => [
-    item.id,
-    Object.fromEntries(item.campos.map((campo) => {
-      const valores = recibidas[item.id] ?? {};
+  return Object.fromEntries(estado.vistas.map((item) => {
+    const valores = recibidas[item.id] ?? {};
+    const limpias = Object.fromEntries(item.campos.map((campo) => {
       const texto = (valores[campo.id] ?? "").trim();
       if (campo.id === "limite2" && (!valores.limite?.endsWith(" P/S")
         || Number(texto.split(" ")[0]) <= Number(valores.limite.split(" ")[0]))) return [campo.id, ""];
       return [campo.id, campo.opciones.length && !campo.opciones.includes(texto) ? "" : texto];
-    })),
-  ]));
+    }));
+    // En la pantalla por grupos, `grupos` viaja aunque esté vacío para que el corrector sepa el formato.
+    if (item.formato === "sintaxis" && "grupos" in valores) {
+      limpias.grupos = (valores.grupos ?? "").trim();
+    }
+    return [item.id, limpias];
+  }));
 }
 
 export type AperturaQuiz = { pedido: string; id?: string };

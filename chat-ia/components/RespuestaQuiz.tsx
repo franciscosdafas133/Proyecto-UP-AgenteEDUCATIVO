@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { esRespuestaAntigua } from "@/lib/analisis-grupos";
 import type { ItemQuiz } from "@/lib/quiz-practico";
 import { buscarEnSopa, filasSopa, palabraEnTramo, palabrasDeValor, tramoSopa, type Celda } from "@/lib/quiz-sopa";
+import AnalisisGrupos from "./AnalisisGrupos";
 
 export function ImagenQuiz({ item }: { item: ItemQuiz }) {
   if (!item.imagen?.src) return null;
@@ -110,6 +112,9 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
   };
 
   if (item.formato === "sintaxis") {
+    if (!esRespuestaAntigua(valores)) {
+      return <AnalisisGrupos key={item.id} item={item} valores={valores} elegir={elegir} ocupado={ocupado} />;
+    }
     return <>
       <label className="quiz-campo">Límite entre sujeto y predicado {selector("limite")}</label>
       {valores.limite?.endsWith(" P/S") && <label className="quiz-campo">Vuelta al predicado (si corresponde)

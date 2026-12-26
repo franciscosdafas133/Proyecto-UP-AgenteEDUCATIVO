@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armado, avisoArmado, desfaseServidor, enlaceQuiz, MAX_ITEMS_RESPUESTAS, modoDelPedido, modoQuiz, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz, simulacros } from "./quiz-practico";
+import { armado, avisoArmado, corregido, desfaseServidor, enlaceQuiz, estadoQuiz, limpiarRespuestas, MAX_ITEMS_RESPUESTAS, modoDelPedido, modoQuiz, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz, simulacros, type EstadoQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -152,5 +152,81 @@ describe("topes de las respuestas", () => {
     expect(pedido({ i1: Object.fromEntries(Array.from({ length: 401 }, (_, i) => [String(i), "x"])) }).success).toBe(false);
     const largos = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`i${i}`, { respuesta: "a".repeat(5000) }]));
     expect(pedido(largos).success).toBe(false);
+  });
+});
+
+describe("esquema y limpieza de grupos en análisis sintáctico", () => {
+  const resultadoConGrupos = {
+    id: "s1",
+    tema: "sujeto",
+    formato: "sintaxis" as const,
+    puntos: 0.75,
+    maximo: 1,
+    tipoError: "Análisis sintáctico",
+    fraccion: 0.75,
+    mal: ["4-7"],
+    faltas: [],
+    clave: { limite: "2 S/P", grupos: "0-0:MD;1-1:N;3-7:C" },
+    explicacion: "Análisis por grupos.",
+    grupos: [
+      { inicio: 0, fin: 0, sigla: "MD", puntos: 1 },
+      { inicio: 1, fin: 1, sigla: "N", puntos: 1 },
+      { inicio: 4, fin: 7, sigla: "C", puntos: 0.5 },
+      { inicio: 2, fin: 2, sigla: "PO", puntos: -0.5 },
+    ],
+  };
+
+  it("conserva `grupos` en `corregido` y `estadoQuiz`, y lo acepta ausente en intentos anteriores", () => {
+    const ok = corregido.safeParse({ ok: true, resultados: [resultadoConGrupos] });
+    expect(ok.success).toBe(true);
+    if (ok.success) expect(ok.data.resultados[0].grupos).toEqual(resultadoConGrupos.grupos);
+
+    const sinGrupos = { ...resultadoConGrupos };
+    delete (sinGrupos as Partial<typeof resultadoConGrupos>).grupos;
+    const viejo = corregido.safeParse({ ok: true, resultados: [sinGrupos] });
+    expect(viejo.success).toBe(true);
+    if (viejo.success) expect(viejo.data.resultados[0].grupos).toBeUndefined();
+
+    const estado = estadoQuiz.safeParse({
+      secciones: [{ titulo: "Sintaxis", puntos: 1, items: [{ id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra." }] }],
+      tiempos: [10, 5, 1],
+      vistas: [{ id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra.", campos: [] }],
+      respuestas: { s1: { limite: "2 S/P", limite2: "", grupos: "0-0:MD" } },
+      posicion: 0, restante: 0, finaliza: null,
+      resultados: [resultadoConGrupos],
+      entregado: true,
+    });
+    expect(estado.success).toBe(true);
+    if (estado.success) expect(estado.data.resultados?.[0].grupos).toEqual(resultadoConGrupos.grupos);
+  });
+
+  it("limpiarRespuestas conserva `grupos` (incluso vacío) solo cuando viene en la respuesta", () => {
+    const estado: EstadoQuiz = {
+      secciones: [{ titulo: "Sintaxis", puntos: 1, items: [{ id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra." }] }],
+      tiempos: [10, 5, 1],
+      vistas: [{
+        id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra.",
+        campos: [
+          { id: "limite", etiqueta: "Límite", opciones: ["1 S/P", "2 S/P", "1 P/S", "2 P/S", "ST/P", "OU – P"] },
+          { id: "limite2", etiqueta: "Vuelta", opciones: ["1 S/P", "2 S/P"] },
+          { id: "0", etiqueta: "El", opciones: ["MD", "N"] },
+          { id: "1", etiqueta: "perro", opciones: ["MD", "N"] },
+          { id: "2", etiqueta: "ladra.", opciones: ["MD", "N"] },
+        ],
+      }],
+      respuestas: {}, posicion: 0, restante: 60_000, finaliza: Date.now() + 60_000,
+      resultados: null, entregado: false, pausas: 0,
+    };
+
+    const conGrupos = limpiarRespuestas(estado, { s1: { limite: "2 S/P", limite2: "", grupos: "0-0:MD;1-1:N" } });
+    expect(conGrupos.s1.grupos).toBe("0-0:MD;1-1:N");
+
+    const conGruposVacio = limpiarRespuestas(estado, { s1: { limite: "ST/P", limite2: "", grupos: "" } });
+    expect("grupos" in conGruposVacio.s1).toBe(true);
+    expect(conGruposVacio.s1.grupos).toBe("");
+
+    const intentoViejo = limpiarRespuestas(estado, { s1: { limite: "2 S/P", "0": "MD", "1": "N" } });
+    expect("grupos" in intentoViejo.s1).toBe(false);
+    expect(intentoViejo.s1["0"]).toBe("MD");
   });
 });
