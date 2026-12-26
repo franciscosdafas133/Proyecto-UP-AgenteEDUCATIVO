@@ -8,8 +8,10 @@ import { Resumen } from "@/components/docente/Resumen";
 import FotoManuscrita from "@/components/FotoManuscrita";
 import MessageBubble from "@/components/MessageBubble";
 import Practica from "@/components/Practica";
+import ResultadoPregunta from "@/components/ResultadoPregunta";
 import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import type { Vista } from "@/lib/practica";
+import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
 import { TEMAS, temaPorId } from "@/lib/temas";
 
 vi.mock("@/lib/preparar-foto", () => ({
@@ -235,5 +237,45 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     expect(texto).toContain("pp. 8–15");
     expect(texto).not.toContain("pp. 12–19");
     expect(texto).not.toContain("pp. 4–11");
+  });
+
+  it("quiz y simulacros (ResultadoPregunta): convierte la explicación con «manual, p. N», nunca enunciado ni respuestas", async () => {
+    const item: ItemQuiz = {
+      id: "q1",
+      tema: "acentuacion",
+      formato: "texto",
+      enunciado: "Revisa la regla de la p. 14 y responde.",
+      texto: "En la p. 14 aparece el ejemplo.",
+      campos: [{ id: "0", etiqueta: "Palabra", opciones: [] }],
+    };
+    const resultado: ResultadoQuiz = {
+      id: "q1",
+      tema: "acentuacion",
+      formato: "texto",
+      puntos: 0,
+      maximo: 1,
+      tipoError: "tilde",
+      fraccion: 0,
+      mal: ["0"],
+      faltas: [],
+      clave: { "0": "más (p. 14)" },
+      explicacion: "Tu respuesta «p. 14» no lleva tilde. Revisa el manual, p. 14 (manual, p. 7).",
+    };
+
+    await act(async () => raiz.render(h(ResultadoPregunta, {
+      item,
+      respuesta: { "0": "mas (p. 14)" },
+      resultado,
+    })));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("Revisa la regla de la p. 14 y responde.");
+    expect(texto).toContain("En la p. 14 aparece el ejemplo.");
+    expect(texto).toContain("mas (p. 14)");
+    expect(texto).toContain("más (p. 14)");
+    const explicacion = [...contenedor.querySelectorAll("p.quiz-texto")].at(-1)?.textContent ?? "";
+    expect(explicacion).toBe("Tu respuesta «p. 14» no lleva tilde. Revisa el manual, p. 10 (manual, p. 3).");
+    expect(explicacion).not.toContain("manual, p. 14");
+    expect(explicacion).not.toContain("manual, p. 6");
   });
 });
