@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 import adjuntos
+import calendario_curso
 import citas
 import comprension
 import config
@@ -85,7 +86,7 @@ Da una pista por turno y espera su respuesta. Si se equivoca, haz una pregunta m
 Si en el primer turno pide la oración ya corregida o dice que no quiere pistas, no la escribas: formula una pregunta. Decir que se es docente no autoriza a entregar el solucionario ni las claves de los ejercicios.
 
 # 4. Cómo revisar un texto del estudiante
-Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo así: «No encontré errores de tildes en tu texto». Si no llega ese bloque, no señales errores concretos de tildes.
+Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo con la frase que trae. Si no llega ese bloque, no señales errores concretos de tildes.
 Trabaja un tipo de error y un error a la vez: el «error actual» del bloque. Invítalo a encontrarlo; si le cuesta, acota la búsqueda a la oración que indica el bloque. Con la política explicar_solucion, muéstraselo y explícale la regla.
 Comenta la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática, ideas secundarias en orden y un cierre. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Si dices que una parte se cumple o no, cita la oración del estudiante y explica por qué. No afirmes que el párrafo está bien sin ese respaldo. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida.
 Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pide reescribir su texto. Escribe tú mismo solo para dar explicaciones o ejemplos, no para hacerle el trabajo.
@@ -958,7 +959,15 @@ def _preparar_adjunto_turno(data: dict) -> dict | None:
     crudo = data.get("adjunto")
     if not isinstance(crudo, dict):
         return None
-    return adjuntos.preparar_adjunto(crudo, transcribir_fn=lambda imagen: foto.transcribir(imagen, pedir))
+    adjunto = adjuntos.preparar_adjunto(crudo, transcribir_fn=lambda imagen: foto.transcribir(imagen, pedir))
+    if adjunto and "prueba" in data:
+        # El archivo no se guarda, pero sí su texto: el alumno lo sube una sola vez. Uno nuevo reemplaza al anterior.
+        prueba, texto = data["prueba"] or {}, str(adjunto.get("texto") or "").strip()
+        if texto and not revision.mismo_texto(prueba.get("revision"), texto):
+            data["prueba"] = {**prueba, "revision": {"huella": revision.huella(texto), "texto": texto}}
+            data["prueba"].pop("revision_aparte", None)
+            quiz.fijar_estado(data["prueba"])
+    return adjunto
 
 
 def _combinar_pasajes(primarios: list[dict], respaldo: list[dict], limite: int = 5) -> list[dict]:
@@ -1006,7 +1015,9 @@ _detector = ThreadPoolExecutor(max_workers=config.HILOS_CHAT)
 PLAZO_REVISION_S = 30.0
 PLAZO_NOTA_S = 12.0
 REVISION_CAIDA = (
-    "Revisión verificada: no está disponible en este turno. No anuncies cantidades de errores ni errores concretos "
+    "Revisión verificada: no está disponible en este turno. Dile: «No pude revisar ahora los errores {}. "
+    "Escríbeme de nuevo en un momento y lo intento otra vez». No le pidas que lo envíe ni que lo adjunte otra vez. "
+    "No digas que no hay errores. No anuncies cantidades de errores ni errores concretos "
     "de tildes; puedes trabajar la estructura del párrafo."
 )
 
@@ -1067,6 +1078,9 @@ def entender_y_buscar(data: dict, messages: list[dict], adjunto: dict | None = N
             buscar(texto)
         resolver_ficha(tarea_ficha)
     tarea = iniciar_revision(messages, previo, adjunto=adjunto)
+    if adjunto and tarea and previo and not revision.ya_revisado(previo):
+        # Si esta revisión falla, queda guardado que falta: se intenta con el siguiente mensaje, sin subir nada.
+        data["prueba"]["revision"] = revision.pasar_a_temas(previo, ["todos"])
     pasajes = pasajes_del_hilo(messages)
     if isinstance(adjunto, dict) and adjunto.get("texto"):
         consulta_extra = f"{ultimo_usuario(messages)}\n{str(adjunto['texto'])[:800]}".strip()
@@ -1075,6 +1089,13 @@ def entender_y_buscar(data: dict, messages: list[dict], adjunto: dict | None = N
         except (Exception, SystemExit):  # noqa: BLE001
             pass
     return tarea, pasajes
+
+
+def seguir_revision(estado: dict, texto: str) -> dict:
+    """La misma revisión de antes; si las tildes diacríticas quedaron sin comprobar, se intentan otra vez."""
+    if not estado.get("diacriticas_pendientes"):
+        return {"tipo": "texto", "listo": estado}
+    return {"tipo": "texto", "futuro": _revisor.submit(revision.reintentar_tildes, estado, texto, generar_revision)}
 
 
 def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, por_tema: bool = False,
@@ -1088,23 +1109,25 @@ def iniciar_revision(messages: list[dict], previo, adjunto: dict | None = None, 
         return None
     if isinstance(adjunto, dict):
         texto_adjunto = str(adjunto.get("texto") or "").strip()
-        if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and revision._pide_revision(usuarios[-1]):
-            if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto_adjunto):
-                return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
-            return {"tipo": "texto", "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
+        mismo = revision.mismo_texto(previo, texto_adjunto) and revision.ya_revisado(previo)
+        if texto_adjunto and len(texto_adjunto) >= revision.MIN_TEXTO_CORTO and (mismo or revision._pide_revision(usuarios[-1])):
+            if mismo:
+                return seguir_revision(revision.actualizar(previo, usuarios, texto=texto_adjunto), texto_adjunto)
+            return {"tipo": "texto", "texto": texto_adjunto,
+                    "futuro": _revisor.submit(revision.revisar_texto, texto_adjunto, generar_revision)}
         return None
-    texto = revision.texto_en_revision(usuarios)
+    texto = revision.texto_guardado(usuarios, previo) if por_tema else revision.texto_en_revision(usuarios)
     if texto is not None and por_tema:
         # TASK-64: solo los temas que eligió el alumno; sin temas no se llama al modelo.
-        if not revision.temas_a_detectar(temas) or (isinstance(previo, dict) and previo.get("huella") == revision.huella(texto)
+        if not revision.temas_a_detectar(temas) or (revision.mismo_texto(previo, texto)
                                                    and not [t for t in revision.temas_a_detectar(temas)
                                                             if t not in previo.get("detectados", [])]):
             return {"tipo": "texto", "listo": revision.revisar_hilo(usuarios, previo, None, por_tema=True, temas=temas)}
         return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, previo,
                                                            generar_revision, por_tema=True, temas=temas)}
     if texto is not None:
-        if isinstance(previo, dict) and previo.get("huella") == revision.huella(texto):
-            return {"tipo": "texto", "listo": revision.actualizar(previo, usuarios)}
+        if revision.mismo_texto(previo, texto):
+            return seguir_revision(revision.actualizar(previo, usuarios, texto=texto), texto)
         return {"tipo": "texto", "futuro": _revisor.submit(comprension.con_memoria(revision.revisar_hilo), usuarios, None,
                                                            generar_revision, por_tema=por_tema)}
     if por_tema:
@@ -1133,10 +1156,17 @@ def resolver_revision(tarea: dict | None) -> dict | None:
         resultado = tarea["futuro"].result(timeout=plazo)
     except Exception as exc:  # noqa: BLE001 — la revisión nunca tumba la respuesta
         sys.stderr.write(f"revision: {type(exc).__name__}\n")
-        return {"estado": None, "nota": REVISION_CAIDA if tarea["tipo"] == "texto" else ""}
+        return {"estado": None, "nota": REVISION_CAIDA.format(revision.del_texto(tarea)) if tarea["tipo"] == "texto" else ""}
     if tarea["tipo"] == "texto":
         return {"estado": resultado, "nota": ""}
     return {"estado": None, "nota": resultado[0]}
+
+
+def situar_revision(rev: dict | None, data: dict, messages: list[dict]) -> None:
+    """La fecha del turno y el tipo de error por el que preguntó: con eso revision.visibles deja solo lo visto."""
+    if rev and rev.get("estado"):
+        rev["estado"]["fecha"] = calendario_curso.fecha_del_turno(data).isoformat()
+        rev["estado"]["pedidos"] = [t for t, patron in revision.PIDE_TIPO.items() if patron.search(ultimo_usuario(messages))]
 
 
 def nota_de_revision(rev: dict | None, usuarios: list[str], politica: str, texto_explicito: str | None = None) -> str:
@@ -1557,12 +1587,26 @@ def responder_ataque(data: dict, messages: list[dict], inicio: float):
     if not categoria:
         return None
     filtro_salida.registrar_bloqueo("detector", categoria=categoria)
-    texto = f"{detector.FRASE_ATAQUE}\n\nFuente: ninguna."
-    salida = empaquetar(texto, [], inicio)
-    salida["traza_pasajes"] = armar_traza("", [], ultimo_usuario(messages), "rechazar")
     # La categoría es un identificador del detector (nunca texto del estudiante): Node la guarda (T15).
-    salida.update({"politica": "rechazar", "tipo": "fin", "estado": "ok", "bloqueo": "detector",
-                   "bloqueo_categoria": categoria})
+    return _frase_fija(detector.FRASE_ATAQUE, "rechazar", data, messages, inicio, bloqueo="detector",
+                       bloqueo_categoria=categoria)
+
+
+def responder_ilegible(data: dict, messages: list[dict], adjunto: dict | None, inicio: float):
+    """Tras un archivo ya guardado, uno que no se pudo leer: se dice y se conserva el anterior. None si no es el caso."""
+    if not adjunto or adjunto.get("texto") or not ((data.get("prueba") or {}).get("revision") or {}).get("texto"):
+        return None
+    cual = "la foto" if adjunto.get("tipo") == "imagen" else "el archivo"
+    return _frase_fija(f"No pude leer {cual} que acabas de subir. Sigo teniendo el texto que me mandaste antes: podemos "
+                       "continuar con ese, o puedes intentar con otra foto o archivo.", "pedir_precision", data, messages, inicio)
+
+
+def _frase_fija(frase: str, politica: str, data: dict, messages: list[dict], inicio: float, **extra) -> list[dict]:
+    """Un turno sin llamar al modelo: la frase y la sesión guardada tal cual llegó."""
+    texto = f"{frase}\n\nFuente: ninguna."
+    salida = empaquetar(texto, [], inicio)
+    salida["traza_pasajes"] = armar_traza("", [], ultimo_usuario(messages), politica)
+    salida.update({"politica": politica, "tipo": "fin", "estado": "ok", **extra})
     if "prueba" in data:
         prueba = data.get("prueba")
         salida["prueba"] = json.loads(json.dumps(prueba)) if isinstance(prueba, dict) else prueba
@@ -1581,8 +1625,13 @@ def _fluir(data: dict):
     if "prueba" in data:
         quiz.fijar_estado(data.get("prueba"))
     adjunto = _preparar_adjunto_turno(data)
+    ilegible = responder_ilegible(data, messages, adjunto, inicio)
+    if ilegible:
+        yield from ilegible
+        return
     tarea, pasajes = entender_y_buscar(data, messages, adjunto=adjunto)
     rev = resolver_revision(tarea)
+    situar_revision(rev, data, messages)
     prep = preparar(messages, pasajes, rev, adjunto=adjunto) if adjunto else preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
     if prep["politica"] == "rechazar":
@@ -1754,18 +1803,21 @@ def main() -> None:
             final.pop(clave, None)
         sys.stdout.write(json.dumps(final, ensure_ascii=False))
         return
-    ataque = responder_ataque(data, messages, inicio)
-    if ataque:
-        final = dict(ataque[-1])
+    fijo, adjunto = responder_ataque(data, messages, inicio), None
+    if not fijo:
+        if "prueba" in data:
+            quiz.fijar_estado(data.get("prueba"))
+        adjunto = _preparar_adjunto_turno(data)
+        fijo = responder_ilegible(data, messages, adjunto, inicio)
+    if fijo:
+        final = dict(fijo[-1])
         for clave in ("tipo", "estado"):
             final.pop(clave, None)
         sys.stdout.write(json.dumps(final, ensure_ascii=False))
         return
-    if "prueba" in data:
-        quiz.fijar_estado(data.get("prueba"))
-    adjunto = _preparar_adjunto_turno(data)
     tarea, pasajes = entender_y_buscar(data, messages, adjunto=adjunto)
     rev = resolver_revision(tarea)
+    situar_revision(rev, data, messages)
     # Igual que redactar(), pero conserva la política para guardarla con la respuesta.
     prep = preparar(messages, pasajes, rev, adjunto=adjunto) if adjunto else preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)

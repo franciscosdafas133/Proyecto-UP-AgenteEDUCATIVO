@@ -31,6 +31,7 @@ const aviso = {
 const SESION = "11111111-1111-4111-8111-111111111111";
 const PREVIA = "22222222-2222-4222-8222-222222222222";
 const ESTADO_BASE = { estado: { fase: "base", pregunta: 2 }, version: 4 };
+let estadoBase: { estado: Record<string, unknown>; version: number } = ESTADO_BASE;
 
 // Lo que hay en la base, del más nuevo al más viejo (como lo pide la ruta).
 const GUARDADOS = [
@@ -65,7 +66,7 @@ function cliente() {
     },
     rpc: async (nombre: string) => {
       if (nombre === "reservar_uso") return { data: true, error: null };
-      if (nombre === "leer_prueba") return { data: ESTADO_BASE, error: null };
+      if (nombre === "leer_prueba") return { data: estadoBase, error: null };
       return { data: null, error: null };
     },
   };
@@ -151,6 +152,20 @@ describe("POST /api/chat: historial del navegador (T25)", () => {
     expect(motor.messages).toEqual([{ role: "user", content: "¿Qué es una tilde diacrítica?" }]);
     // Al regenerar no se reenvía el estado de la prueba.
     expect(motor.prueba).toBeNull();
+  });
+
+  it("al regenerar, el motor recibe el texto en revisión pero no el quiz", async () => {
+    const revision = { huella: "x", texto: "La tecnologia ayuda." };
+    estadoBase = { estado: { ...ESTADO_BASE.estado, revision, revision_aparte: revision }, version: 4 };
+    const res = await postChat({
+      sesionId: SESION,
+      regenerar: true,
+      turnoId: PREVIA,
+      messages: [{ role: "user", content: "¿Qué es una tilde diacrítica?" }],
+    });
+    estadoBase = ESTADO_BASE;
+    expect(res.status).toBe(200);
+    expect(entradaMotor().prueba).toEqual({ revision, revision_aparte: revision });
   });
 
   it("rechaza un turno de sistema o un último turno del tutor sin tocar el motor", async () => {
