@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { palabrasDeOracion, parsearGrupos, serializarGrupos, siglasDeItem } from "./analisis-grupos";
 import calendario from "./calendario-2027-0.json";
 import { normalizar } from "./temas";
 
@@ -9,6 +10,8 @@ const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones
 export const MAX_CAMPOS_ITEM = 400;
 export const MAX_ITEMS_RESPUESTAS = 40;
 export const MAX_TEXTO_RESPUESTAS = 100_000;
+// El corrector ignora un `grupos` más largo.
+const MAX_TEXTO_GRUPOS = 2000;
 const cuantas = (valor: object) => Object.keys(valor).length;
 const respuesta = z.record(z.string().max(20), z.string().max(5000))
   .refine((valor) => cuantas(valor) <= MAX_CAMPOS_ITEM, "Demasiados campos.");
@@ -60,11 +63,18 @@ const itemPrivado = item.passthrough();
 const secciones = z.array(z.object({
   titulo: z.string(), puntos: z.number().positive(), items: z.array(itemPrivado).min(1),
 })).min(1).max(8);
+const grupoResultado = z.object({
+  inicio: z.number().int().min(0),
+  fin: z.number().int().min(0),
+  sigla: z.string(),
+  puntos: z.number(),
+});
 const resultado = z.object({
   id: z.string(), tema: z.string(), formato, puntos: z.number(), maximo: z.number(), tipoError: z.string(),
   fraccion: z.number(), mal: z.array(z.string()),
   faltas: z.array(z.object({ escrita: z.string(), correcta: z.string() })),
   clave: respuesta.optional(), explicacion: z.string(),
+  grupos: z.array(grupoResultado).optional(),
   pendiente: z.enum(["alternativas", "redaccion"]).optional(),
 });
 
@@ -125,16 +135,22 @@ export function aceptaRespuestas(estado: EstadoQuiz, ahora: number): boolean {
 }
 
 export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz): RespuestasQuiz {
-  return Object.fromEntries(estado.vistas.map((item) => [
-    item.id,
-    Object.fromEntries(item.campos.map((campo) => {
-      const valores = recibidas[item.id] ?? {};
+  return Object.fromEntries(estado.vistas.map((item) => {
+    const valores = recibidas[item.id] ?? {};
+    const limpias = Object.fromEntries(item.campos.map((campo) => {
       const texto = (valores[campo.id] ?? "").trim();
       if (campo.id === "limite2" && (!valores.limite?.endsWith(" P/S")
         || Number(texto.split(" ")[0]) <= Number(valores.limite.split(" ")[0]))) return [campo.id, ""];
       return [campo.id, campo.opciones.length && !campo.opciones.includes(texto) ? "" : texto];
-    })),
-  ]));
+    }));
+    // En la pantalla por grupos, `grupos` viaja aunque esté vacío para que el corrector sepa el formato.
+    if (item.formato === "sintaxis" && "grupos" in valores) {
+      const texto = valores.grupos ?? "";
+      limpias.grupos = texto.length > MAX_TEXTO_GRUPOS ? ""
+        : serializarGrupos(parsearGrupos(texto, palabrasDeOracion(item.texto).length, siglasDeItem(item)));
+    }
+    return [item.id, limpias];
+  }));
 }
 
 export type AperturaQuiz = { pedido: string; id?: string };

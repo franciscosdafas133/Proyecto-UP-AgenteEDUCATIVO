@@ -550,7 +550,8 @@ _FUNCION_GENERAL = {
 
 # Estas palabras son un MD por sí mismas: marcadas solas no señalan la aposición que encabezan.
 _DETERMINANTES = frozenset("""el la lo los las un una unos unas mi mis tu tus su sus nuestro nuestra nuestros nuestras
-    este esta estos estas ese esa esos esas aquel aquella aquellos aquellas""".split())
+    este esta estos estas ese esa esos esas aquel aquella aquellos aquellas cada algún alguno alguna algunos algunas
+    ningún ninguno ninguna ningunos ningunas otro otra otros otras cuyo cuya cuyos cuyas""".split())
 
 
 def funcion_exacta(marcada: str, esperada: str, en_sujeto: bool) -> bool:
@@ -728,12 +729,14 @@ def _calificar_analisis_sintaxis(
     if tramos is not None:
         esperados = [(t["sigla"], [(t["inicio"], t["fin"]), *((a, b) for a, b in t.get("valen", ()))])
                      for t in tramos]
+        zonas = [k[1] for k in esperados]
         clave_grupos = ";".join(f"{t['inicio']}-{t['fin']}:{t['sigla']}" for t in tramos)
         comparte = lambda g, k: any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
         bien_cortado = lambda g, k: (g[0], g[1]) in k[1]  # noqa: E731
     else:
         posiciones = sorted(int(k) for k in clave if k.isdecimal())
         esperados = [(clave[str(p)], [(p, p)]) for p in posiciones]
+        zonas = [[_zona_sin_tramos(posiciones, i, cortes)] for i in range(len(posiciones))]
         clave_grupos = ";".join(f"{p}-{p}:{clave[str(p)]}" for p in posiciones)
         comparte = lambda g, k: g[0] <= k[1][0][0] <= g[1]  # noqa: E731
         bien_cortado = lambda g, k: comparte(g, k) and not cruza(g[0], g[1])  # noqa: E731
@@ -752,13 +755,18 @@ def _calificar_analisis_sintaxis(
             return False
         if tramos is not None:
             return True
-        inicio, fin = _zona_sin_tramos(posiciones, esperados.index(k), cortes)
+        [(inicio, fin)] = zonas[esperados.index(k)]
         if not inicio <= g[0] <= g[1] <= fin or g[0] == g[1] and _es_md_propio(item["texto"], g[0], g[2]):
             return False
         # Otro grupo de la misma zona sin función en la clave es un análisis por dentro.
-        return not any(otro != g and otro[0] <= fin and inicio <= otro[1] and ai not in emp_1
-                       and not any(otro[0] <= p <= otro[1] for p in posiciones)
-                       for ai, otro in enumerate(grupos_alumno))
+        return not any(otro[0] <= fin and inicio <= otro[1] and not any(otro[0] <= p <= otro[1] for p in posiciones)
+                       for otro in grupos_alumno)
+
+    def general_mal_cortada(g) -> bool:
+        """Casi acierta: no gana puntos, pero tampoco queda por debajo de quien no marcó el grupo."""
+        return any(not misma(g, k) and misma_funcion(g[2], k[0], k[1][0][0] in sujeto)
+                   and any(g[0] <= fin and inicio <= g[1] for inicio, fin in zona)
+                   for k, zona in zip(esperados, zonas))
 
     usadas: set[int] = set()
     emp_1: dict[int, int] = {}
@@ -802,7 +810,7 @@ def _calificar_analisis_sintaxis(
             puntos_grupos[ai] = 1.0
         elif ai in emp_2:
             puntos_grupos[ai] = 0.5
-        elif ai in trozos or any(otra_funcion(g, k) for k in esperados):
+        elif ai in trozos or any(otra_funcion(g, k) for k in esperados) or general_mal_cortada(g):
             puntos_grupos[ai] = 0.0
         else:
             pedida = any(not lado.isdisjoint(range(g[0], g[1] + 1))
@@ -1085,7 +1093,9 @@ def _respuestas_simultaneas(item: dict, respuesta: dict[str, str]) -> list[dict]
 def comparar(item: dict, respuesta: dict[str, str]) -> dict:
     if item["formato"] == "sopa":
         return _comparar_sopa(item, str(respuesta.get("0") or ""))
-    if item["formato"] == "sintaxis" and isinstance(respuesta, dict) and "grupos" in respuesta:
+    # Una pregunta sin tocar no trae `grupos`, pero su resultado también se muestra por grupos.
+    if item["formato"] == "sintaxis" and isinstance(respuesta, dict) and (
+            "grupos" in respuesta or not any(str(v or "").strip() for v in respuesta.values())):
         return _comparar_sintaxis_grupos(item, respuesta)
     respuesta = {c["id"]: respuesta.get(c["id"], "").strip() for c in campos(item)}
     if item["formato"] in ESCRITOS:

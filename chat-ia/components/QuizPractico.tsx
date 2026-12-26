@@ -5,6 +5,7 @@ import { faltaAviso } from "@/lib/aviso-cliente";
 import { desfaseServidor, modoDelPedido, restanteQuiz, simulacros, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { TEMAS, temaPorId } from "@/lib/temas";
+import { ResultadoGrupos } from "./AnalisisGrupos";
 import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
 import FotoManuscrita from "./FotoManuscrita";
 import { BotonSugerencia } from "./Sugerencia";
@@ -509,15 +510,19 @@ function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrad
       }
       return <article className="practica-tarjeta" key={resultado.id}>
         {cabecera}
-        {resultado.mal.length > 0 && <ul>{resultado.mal.map((id) => <li key={id}>
-          {etiqueta(id)} · {respuesta(id, vista.respuestas[item.id]?.[id] ?? "") || "Sin respuesta"}
-        </li>)}</ul>}
-        {resultado.faltas.length > 0 && <ul>{resultado.faltas.map((falta, i) => <li key={i}>
-          {falta.escrita} → {falta.correcta}
-        </li>)}</ul>}
-        {resultado.clave && <div><h3>Respuesta correcta</h3><ul>
-          {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
-        </ul></div>}
+        {item.formato === "sintaxis" && resultado.grupos
+          ? <ResultadoGrupos item={item} respuesta={vista.respuestas[item.id]} resultado={resultado} />
+          : <>
+          {resultado.mal.length > 0 && <ul>{resultado.mal.map((id) => <li key={id}>
+            {etiqueta(id)} · {respuesta(id, vista.respuestas[item.id]?.[id] ?? "") || "Sin respuesta"}
+          </li>)}</ul>}
+          {resultado.faltas.length > 0 && <ul>{resultado.faltas.map((falta, i) => <li key={i}>
+            {falta.escrita} → {falta.correcta}
+          </li>)}</ul>}
+          {resultado.clave && <div><h3>Respuesta correcta</h3><ul>
+            {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
+          </ul></div>}
+        </>}
         {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
         <SugerenciaPregunta
           quizId={vista.id}

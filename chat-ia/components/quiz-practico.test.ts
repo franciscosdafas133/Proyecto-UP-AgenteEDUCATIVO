@@ -3,6 +3,7 @@
 import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { corregido, estadoQuiz, vistaQuiz } from "@/lib/quiz-practico";
 import QuizPractico from "./QuizPractico";
 
 let contenedor: HTMLDivElement;
@@ -437,4 +438,156 @@ it("si el tiempo vence mientras se envía la sugerencia, limpia el borrador al g
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos` y los demás como antes", async () => {
+  // Salidas de `quiz_practico.corregir` sobre oraciones inventadas.
+  const comun = { tema: "predicado", formato: "sintaxis", maximo: 1, tipoError: "Categorías gramaticales", faltas: [] };
+  const { resultados } = corregido.parse({ ok: true, resultados: [
+    { ...comun, id: "medio", puntos: 4 / 7, fraccion: 4 / 7, mal: ["3-3", "4-6", "7-8"],
+      clave: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C;1-1:N;2-2:N;3-3:OD;4-8:C" }, explicacion: "Explicación de medio.",
+      grupos: [{ inicio: 0, fin: 0, sigla: "C", puntos: 1 }, { inicio: 1, fin: 1, sigla: "N", puntos: 1 },
+        { inicio: 3, fin: 3, sigla: "OI", puntos: 0 }, { inicio: 4, fin: 6, sigla: "C", puntos: 0.5 },
+        { inicio: 7, fin: 8, sigla: "PO", puntos: -0.5 }] },
+    { ...comun, id: "vacio", puntos: 0, fraccion: 0, mal: ["limite"],
+      clave: { limite: "2 S/P", grupos: "0-0:MD;1-1:N;2-2:N;4-4:C" }, explicacion: "Explicación de vacio.", grupos: [] },
+    { ...comun, id: "solo-limite", puntos: 0.5, fraccion: 0.5, mal: ["0-0"], pendiente: "alternativas",
+      clave: { limite: "OU – P", grupos: "" }, explicacion: "Explicación de solo-limite.",
+      grupos: [{ inicio: 0, fin: 0, sigla: "N", puntos: -0.5 }] },
+    { ...comun, id: "viejo", puntos: 2 / 3, fraccion: 2 / 3, mal: ["1"],
+      clave: { limite: "ST/P", 0: "N", 1: "C" }, explicacion: "Explicación de viejo." },
+  ] });
+  const siglas = ["N", "OD", "C"];
+  const vistas = Object.entries({
+    medio: "Ayer Lucía compró flores frente a la plaza principal.", vacio: "Mis primos viajaron a Tarma.",
+    "solo-limite": "Llovió toda la noche.", viejo: "Llegó tarde.",
+  }).map(([id, texto]) => ({
+    id, tema: "predicado", formato: "sintaxis", enunciado: `Analice ${id}.`, texto,
+    campos: [{ id: "limite", etiqueta: "Límite entre sujeto y predicado", opciones: ["ST/P", "OU – P"] },
+      ...texto.split(" ").map((palabra, i) => ({ id: String(i), etiqueta: palabra, opciones: siglas }))],
+  }));
+  // Lo guardado en la base pasa por el esquema antes de volver al navegador.
+  const estado = estadoQuiz.parse(JSON.parse(JSON.stringify({
+    secciones: [{ titulo: "Sintaxis", puntos: 4, items: vistas }], vistas, tiempos: [10, 15, 20],
+    respuestas: {
+      medio: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C;1-1:N;3-3:OI;4-6:C;7-8:PO" },
+      vacio: { limite: "", limite2: "" }, // Pregunta sin tocar: la respuesta no trae `grupos`, el resultado sí.
+      "solo-limite": { limite: "OU – P", limite2: "", grupos: "0-0:N" },
+      viejo: { limite: "ST/P", limite2: "", 0: "N", 1: "OD" },
+    },
+    posicion: 0, restante: 0, finaliza: null, resultados, entregado: true,
+  })));
+  const id = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f11";
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(vistaQuiz(id, "Quiz de sintaxis", 2, estado))));
+  await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: id, onSalir: vi.fn() })));
+
+  const [medio, vacio, soloLimite, viejo] = [...contenedor.querySelectorAll(".practica-tarjeta")].slice(1);
+  for (const [i, tarjeta] of [medio, vacio, soloLimite, viejo].entries()) {
+    expect(tarjeta.querySelector("h2")!.textContent).toBe(vistas[i].enunciado);
+    expect(tarjeta.querySelector(".practica-fase")!.textContent).toContain(" / 1");
+    expect(tarjeta.textContent).toContain(resultados[i].explicacion);
+    expect(tarjeta.textContent).toContain("¿Ves un error en esta pregunta?");
+    expect([...tarjeta.querySelectorAll("h3")].filter((t) => t.textContent === "Respuesta correcta")).toHaveLength(1);
+  }
+
+  const filas = (tarjeta: Element) => [...tarjeta.querySelectorAll(".ag-resultado-bloque:first-child .ag-res-linea")]
+    .map((f) => f.textContent);
+  expect(filas(medio)).toEqual([
+    "✓ CorrectoSujeto: «Lucía»", "✓ Correcto«Ayer» · C · circunstancia", "✓ Correcto«Lucía» · N · núcleo",
+    "✗ Incorrecto«flores» · OI · objeto indirecto", "~ A medias«frente a la» · C · circunstancia",
+    "✗ Incorrecto«plaza principal» · PO · predicativo objetivo",
+  ]);
+  expect(medio.querySelector(".ag-resultado-correcto")!.textContent).toContain("«frente a la plaza principal» · C · circunstancia");
+  expect(medio.textContent).not.toContain("Sin respuesta");
+
+  expect(filas(vacio)).toEqual(["✗ IncorrectoNo marcaste el sujeto."]);
+  expect(vacio.textContent).toContain("No marcaste grupos.");
+  expect(vacio.querySelector(".ag-resultado-correcto")!.textContent).toContain("Sujeto: «Mis primos»");
+
+  expect(soloLimite.textContent).toContain("La revisión de otras respuestas quedó pendiente.");
+  expect(soloLimite.querySelector(".ag-resultado-correcto")!.textContent).toContain("Oración unimembre");
+  expect(soloLimite.querySelector(".ag-resultado-correcto .ag-res-lista")).toBeNull();
+
+  expect(viejo.querySelector(".ag-resultado")).toBeNull();
+  expect([...viejo.querySelectorAll("li")].map((li) => li.textContent?.split(" · ")[0]))
+    .toEqual(["tarde.", "Llegó", "tarde.", "Límite entre sujeto y predicado"]);
+});
+
+const ID_SINTAXIS = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f12";
+
+/** Abre un quiz de dos preguntas de sintaxis con el sujeto ya marcado y anota cada envío que no es borrador. */
+async function abrirSintaxis(restante = 600_000, posicion = 0) {
+  const envios: { accion: string; respuestas: Record<string, Record<string, string>> }[] = [];
+  const texto = "Lucía compró flores rojas ayer.";
+  const vistas = ["uno", "dos"].map((id) => ({
+    id, tema: "predicado", formato: "sintaxis", enunciado: `Analice ${id}.`, texto,
+    campos: [{ id: "limite", etiqueta: "Límite", opciones: ["1 S/P"] },
+      ...texto.split(" ").map((palabra, i) => ({ id: String(i), etiqueta: palabra, opciones: ["N", "OD", "C"] }))],
+  }));
+  let estado = estadoQuiz.parse({
+    secciones: [{ titulo: "Sintaxis", puntos: 2, items: vistas }], vistas, tiempos: [10, 15, 20],
+    respuestas: { [vistas[posicion].id]: { limite: "1 S/P", limite2: "", grupos: "" } },
+    posicion, restante, finaliza: Date.now() + restante, resultados: null,
+  });
+  let version = 1;
+  vi.stubGlobal("fetch", vi.fn(async (_: string, opciones: RequestInit = {}) => {
+    if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+    const cuerpo = JSON.parse(String(opciones.body));
+    if (cuerpo.accion !== "abrir") {
+      version += 1;
+      if (cuerpo.accion !== "borrador") envios.push(cuerpo);
+      estado = { ...estado, respuestas: cuerpo.respuestas, posicion: cuerpo.posicion, entregado: cuerpo.accion === "entregar",
+        finaliza: cuerpo.accion === "pausar" ? null : estado.finaliza };
+    }
+    return Response.json(vistaQuiz(ID_SINTAXIS, "Quiz de sintaxis", version, estado));
+  }));
+  await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: ID_SINTAXIS, onSalir: vi.fn() })));
+  return envios;
+}
+
+const pulsar = (texto: string) => act(async () =>
+  [...contenedor.querySelectorAll("button")].find((b) => b.textContent === texto)!.click());
+const tocarPalabra = (i: number) => act(async () =>
+  contenedor.querySelectorAll<HTMLButtonElement>("button.ag-palabra")[i].click());
+/** Cambia el menú que tiene el foco, como las flechas del teclado en Windows. */
+const cambiarEnfocado = (valor: string) => act(async () => {
+  const menu = document.activeElement as HTMLSelectElement;
+  expect(menu.tagName).toBe("SELECT");
+  menu.value = valor;
+  menu.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+it.each([
+  ["Siguiente", "guardar", () => pulsar("Siguiente")],
+  ["Anterior", "guardar", () => pulsar("Anterior")],
+  ["Pausar", "pausar", () => pulsar("Pausar")],
+  ["Entregar", "entregar", async () => { await pulsar("Entregar"); await pulsar("Confirmar entrega"); }],
+  ["fin del tiempo", "entregar", () => act(async () => { await vi.advanceTimersByTimeAsync(1_000); })],
+] as const)("tras elegir la función, %s envía el grupo sin otro paso", async (nombre, accion, seguir) => {
+  vi.useFakeTimers();
+  try {
+    const envios = await abrirSintaxis(nombre === "fin del tiempo" ? 300 : undefined, nombre === "Anterior" ? 1 : 0);
+    await tocarPalabra(2);
+    await tocarPalabra(3);
+    await cambiarEnfocado("OD");
+    expect(envios).toEqual([]);
+    await seguir();
+    expect(envios.map((e) => [e.accion, e.respuestas[nombre === "Anterior" ? "dos" : "uno"].grupos])).toEqual([[accion, "2-3:OD"]]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("cambiar varias veces seguidas la función deja un solo grupo con el último valor", async () => {
+  const envios = await abrirSintaxis();
+  await tocarPalabra(4);
+  await tocarPalabra(4);
+  const menu = document.activeElement;
+  for (const sigla of ["N", "OD", "C"]) {
+    await cambiarEnfocado(sigla);
+    expect(document.activeElement).toBe(menu);
+  }
+  expect(contenedor.querySelectorAll(".ag-palabra-sigla")).toHaveLength(1);
+  await pulsar("Siguiente");
+  expect(envios[0].respuestas.uno.grupos).toBe("4-4:C");
 });
