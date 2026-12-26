@@ -282,7 +282,7 @@
             "pregunta": "¿Cuál es el objetivo o función de esta primera oración?"
           }
         ],
-        "hueco": "En este tipo de párrafo deductivo, la parte inicial que abre el texto y plantea el asunto central se denomina ___.",
+        "hueco": "En un párrafo analizante, la primera parte se denomina ___, incluye una ___ y sirve para ___.",
         "errores": [
           {
             "id": "e1",
@@ -295,7 +295,7 @@
               "ejemplo",
               "tema"
             ],
-            "repregunta": "Revisa la lista de tres partes del párrafo analizante en el pasaje. ¿Aparece el término 'Introducción' o se usa otro nombre?"
+            "repregunta": "Revisa la lista de partes del párrafo analizante en el pasaje. ¿Aparece el término 'Introducción' o se usa otro nombre?"
           }
         ],
         "pista": "Revisa la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE' en el tercer pasaje.",
@@ -308,69 +308,70 @@
         "idea": "Se llama 'Idea principal' y debe presentar una 'oración temática' cuya función es formular de manera clara el tema central del párrafo.",
         "frase": "Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo.",
         "pagina": 7,
-        "pasaje": "…cipal del primer párrafo? ¿Cómo podemos resumirla en una oración? ¿Cuál es la idea principal del segundo párrafo? ¿Cómo podemos resumirla en una oración? III. ESTRUCTURA DE PÁRRAFO ANALIZANTE En este curso, deberán redactar párrafos analizantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…",
+        "pasaje": "…• Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. 3",
         "mini": [
           "Cuando lees el titular de una noticia, ¿qué función cumple respecto al resto del texto que vas a leer?",
-          "¿Qué nombre recibe esa afirmación inicial que resume el mensaje central y que luego se va a desarrollar en el resto del párrafo?"
+          "En la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE', ¿cómo se llama la primera parte y qué papel cumple su primera oración?"
         ]
       },
       "comprobacion": {
-        "pregunta": "En la estructura de un párrafo analizante, ¿cómo se llama la última parte, qué oración la compone y cuál es su función?",
-        "reformulacion": "¿Cómo se llama la última oración de un párrafo analizante y qué debe hacer?",
+        "pregunta": "En la estructura de un párrafo analizante, ¿cómo se llama la segunda parte y cuál es la función de las oraciones que la componen?",
+        "reformulacion": "¿Qué nombre reciben las oraciones que siguen a la idea principal en un párrafo analizante y qué deben hacer?",
         "partes": [
           {
-            "texto": "Se llama 'Cierre'.",
+            "texto": "Se llama 'Ideas secundarias'.",
             "tipo": "respuesta",
             "claves": [
               "llama",
-              "cierre"
+              "ideas",
+              "secunda"
             ],
-            "pregunta": "¿Qué nombre recibe la última parte del párrafo analizante?"
+            "pregunta": "¿Qué nombre recibe la parte del párrafo que sigue a la idea principal?"
           },
           {
-            "texto": "Su función es resumir la idea central y concluir el párrafo.",
+            "texto": "Su función es exponer ordenadamente cada una de las ideas que desarrollen la idea principal.",
             "tipo": "respuesta",
             "claves": [
               "funcion",
-              "resumir",
-              "idea",
-              "central",
-              "conclui",
-              "parrafo"
+              "exponer",
+              "ordenad",
+              "ideas",
+              "desarro",
+              "princip"
             ],
-            "pregunta": "¿Qué debe hacer esta última oración con respecto al contenido del párrafo?"
+            "pregunta": "¿Qué deben hacer estas oraciones con respecto a la idea principal?"
           }
         ],
-        "hueco": "La parte final que recapitula lo expuesto y da fin al párrafo analizante se conoce como oración de ___.",
+        "hueco": "En un párrafo analizante, la segunda parte se llama ___ y sus oraciones sirven para ___ la idea principal.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Se llama 'Idea secundaria final' y sirve para agregar un último dato o ejemplo.",
+            "texto": "Se llaman 'Oraciones de conclusión' y sirven para resumir el párrafo sin desarrollar nada nuevo.",
             "claves": [
-              "llama",
-              "idea",
-              "secunda",
-              "final",
-              "sirve",
-              "agregar"
+              "llaman",
+              "oracion",
+              "conclus",
+              "sirven",
+              "resumir",
+              "parrafo"
             ],
-            "repregunta": "Si la última oración debe cerrar el texto resumiendo lo expuesto, ¿se considera una idea secundaria o tiene otra denominación y función según el esquema de tres partes?"
+            "repregunta": "El texto no habla de resumir el párrafo en esa parte. ¿Qué nombre le da a las oraciones que siguen a la idea principal y qué relación guardan con ella?"
           }
         ],
-        "pista": "Busca el tercer elemento de la lista en la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE'.",
+        "pista": "Busca el segundo elemento de la lista en la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE'.",
         "opciones": [
-          "Se llama 'Cierre' y su función es resumir la idea central y concluir el párrafo.",
-          "Se llama 'Conclusión' y su función es presentar una nueva idea que no se haya mencionado antes.",
-          "Se llama 'Idea secundaria 3' y su función es dar un ejemplo final para cerrar el tema."
+          "Se llama 'Ideas secundarias' y su función es exponer ordenadamente cada una de las ideas que desarrollen la idea principal.",
+          "Se llama 'Oraciones de conclusión' y su función es resumir el tema central del párrafo.",
+          "Se llama 'Oraciones temáticas' y su función es presentar un tema distinto en cada oración."
         ],
         "correcta": 0,
-        "idea": "Se llama 'Cierre' y consiste en una oración que debe resumir la idea central y concluir el párrafo.",
-        "frase": "Cierre: la última oración debe resumir la idea central y concluir el párrafo.",
+        "idea": "Se llama 'Ideas secundarias' y consiste en las siguientes oraciones, que deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal.",
+        "frase": "Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal.",
         "pagina": 7,
-        "pasaje": "…zantes de cinco o seis oraciones que presenten tres partes: • Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. • Cierre: la última oración debe resumir la idea central y concluir el párrafo. 3…",
+        "pasaje": "…• Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. 3",
         "mini": [
-          "Cuando terminas de contar una anécdota larga, ¿cómo llamas a esa última frase con la que pones el punto final?",
-          "En la estructura de este tipo de párrafo, ¿qué nombre recibe la sección final que se encarga de dar por terminado el tema?"
+          "Después de leer el titular de una noticia, ¿qué papel cumplen los párrafos que vienen a continuación?",
+          "En la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE', revisa la segunda viñeta: ¿cómo se denomina esa parte y qué papel cumplen sus oraciones respecto de la primera?"
         ]
       }
     }

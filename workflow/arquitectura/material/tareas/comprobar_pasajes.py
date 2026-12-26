@@ -13,7 +13,7 @@ def main() -> None:
     for row in rows:
         assert row["title"].strip()
         assert row["text"].strip()
-        assert row["source_id"].startswith("material-nivelacion-2026-1#p")
+        assert row["source_id"].startswith("material-nivelacion-2027-0#p")
         assert isinstance(row["page"], int)
     print(f"{len(rows)} pasajes con title text source_id")
 
