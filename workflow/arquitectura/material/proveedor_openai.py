@@ -281,7 +281,7 @@ def _post(url: str, pedido: dict, reintentos: int, plazo: float | None = None):
             estado, respuesta = _abrir(url, datos, cabeceras, config.PLAZO_CONEXION_S, max(restante, 0.1))
             if estado < 400:
                 respuesta.reintento = intento > 0
-                if intento:
+                if intento:  # OpenAI aceptó el reintento; si luego falla la lectura, sale además su línea de fallo
                     _registrar("recuperado", modelo, tipo, True)
                 return respuesta
             with respuesta:
@@ -295,7 +295,9 @@ def _post(url: str, pedido: dict, reintentos: int, plazo: float | None = None):
         if not esperas:
             gastado = time.monotonic() - inicio
         if estado in _REINTENTABLES and tipo != "saldo" and intento < len(pausas):
-            pausa = max(pausas[intento], respuesta.pausa)
+            # Si OpenAI pidió esperar más, la espera siguiente se acorta para no perder un intento que cabía.
+            propia = min(pausas[intento], cupo - gastado) if esperas else pausas[intento]
+            pausa = max(propia, respuesta.pausa)
             if gastado + pausa <= cupo:
                 time.sleep(pausa)
                 gastado += pausa

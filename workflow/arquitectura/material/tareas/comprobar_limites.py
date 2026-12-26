@@ -202,6 +202,37 @@ class Limites(unittest.TestCase):
         self.assertEqual(PO.embedir(["hola"], MODELO, 0), [[1.0]])
         self.assertEqual((len(LLAMADAS), self.esperas), (3, [4, 8]))
 
+    def test_retry_after_no_quita_un_intento_que_cabia(self):
+        for primera, segunda, esperas in (("5", "5", [5, 7]), ("5", None, [5, 7]), ("10", None, [10, 2])):
+            with self.subTest(primera=primera, segunda=segunda):
+                self.setUp()
+                otra = falla(429, Retry_After=segunda) if segunda else falla(429)
+                GUION[:] = [falla(429, Retry_After=primera), otra, EMBED]
+                self.assertEqual(PO.embedir(["hola"], MODELO, 0), [[1.0]])
+                self.assertEqual((len(LLAMADAS), self.esperas), (3, esperas))
+        self.setUp()
+        GUION[:] = [falla(429, Retry_After="10")] * 2   # dos de 10 s no caben en los 12 de siempre
+        self.cae("limite", "si", 2, PO.embedir, ["hola"], MODELO, 0)
+
+    def test_la_espera_es_al_azar(self):
+        with mock.patch.object(PO.random, "uniform", return_value=0.77) as azar:
+            self.completar(falla(429), BIEN)
+        azar.assert_called_once_with(0.5, 1.5)
+        self.assertEqual(self.esperas, [0.77])
+
+    def test_fallo_al_leer_despues_de_un_reintento(self):
+        GUION[:] = [falla(429), (200, {}, "no es json")]
+        with self.assertRaises(error_proveedor.ErrorProveedor):
+            PO.completar(CUERPO, MODELO)
+        self.assertEqual(self.err.getvalue().splitlines()[-1], f"openai: fallo modelo={MODELO} tipo=otro reintento=si")
+
+    def test_json_roto_en_el_stream_y_embeddings_incompletos(self):
+        GUION[:] = [(200, {}, "data: {roto\n\n")]
+        self.cae("otro", "no", 1, lambda: list(PO.stream(CUERPO, MODELO)))
+        self.setUp()
+        GUION[:] = [(200, {}, json.dumps({"data": []}))]
+        self.cae("otro", "no", 1, PO.embedir, ["hola"], MODELO, 0)
+
     def test_stream_reintenta_antes_del_texto(self):
         GUION[:] = [falla(429), SSE_BIEN]
         self.assertEqual([p.get("text") for p in PO.stream(CUERPO, MODELO)], ["Ho", None])
