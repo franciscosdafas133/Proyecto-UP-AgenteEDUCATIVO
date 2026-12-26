@@ -318,7 +318,7 @@ body:has(.pluma-shell) {
 }
 .pluma-welcome-intro p { margin-top: 0.75rem; color: var(--pluma-hero-muted); font-size: 0.95rem; }
 
-.pluma-guia, .pluma-semana {
+.pluma-guia {
   margin-top: 0.75rem;
   padding: 0.35rem 1rem;
   border: 1px solid var(--pluma-line);
@@ -329,12 +329,6 @@ body:has(.pluma-shell) {
 }
 .pluma-guia summary { min-height: 44px; padding-block: 0.75rem; font-weight: 600; cursor: pointer; }
 .pluma-guia ul { display: grid; gap: 0.4rem; padding-bottom: 0.65rem; }
-.pluma-semana { padding-block: 0.85rem; }
-.pluma-semana h3 { font-family: var(--pluma-font-display); font-size: 1.1rem; font-weight: 700; }
-.pluma-semana dl { display: grid; gap: 0.45rem; margin-top: 0.45rem; }
-.pluma-semana dt { color: var(--pluma-muted); font-size: 0.8rem; font-weight: 600; }
-.pluma-semana dd { display: inline; }
-.pluma-semana dd:not(:last-child)::after { content: " · "; color: var(--pluma-muted); }
 
 .pluma-suggestions {
   display: grid;

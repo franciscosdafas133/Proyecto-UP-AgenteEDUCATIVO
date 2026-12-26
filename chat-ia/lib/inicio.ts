@@ -1,4 +1,4 @@
-// Lo que muestra el inicio según el calendario del curso. Corre en el servidor: la fecha nunca es la del teléfono.
+// Lo que muestra el inicio según el calendario del curso. La fecha la da siempre el servidor, nunca el teléfono.
 import calendario from "./calendario-2027-0.json";
 import { proximaEvaluacion } from "./calendario";
 
@@ -52,9 +52,10 @@ const EVALUACIONES: Record<string, string> = {
   parcial: "Examen parcial",
   final: "Examen final",
 };
+export const nombreEvaluacion = (id: string) => EVALUACIONES[id] ?? id;
 
 const FECHA = new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-const enPalabras = (fecha: string) => FECHA.format(new Date(fecha)).replace(",", "");
+export const enPalabras = (fecha: string) => FECHA.format(new Date(fecha)).replace(",", "");
 
 type Contenido = { tema: string; subtema: string; clases: string[]; tarea?: boolean };
 const contenidos: Contenido[] = calendario.contenidos;
@@ -75,7 +76,7 @@ export function inicioDe(fecha: string): Inicio {
   const { semanas } = calendario;
   const semana = semanas.find(({ desde, hasta }) => desde <= fecha && fecha <= hasta);
   const proxima = proximaEvaluacion(fecha);
-  const evaluacion = proxima && (EVALUACIONES[proxima.id] ?? proxima.id);
+  const evaluacion = proxima && nombreEvaluacion(proxima.id);
 
   let hoy: string[] = [];
   if (semana) {
