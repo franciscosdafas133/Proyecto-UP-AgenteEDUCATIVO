@@ -77,11 +77,13 @@
         "reformulacion": "¿Cuál es la corrección para «encima suyo» en esa oración?",
         "partes": [
           {
-            "texto": "Debe escribirse «encima de sí».",
+            "texto": "Debe escribirse «encima de sí»; también vale «encima de él».",
             "tipo": "respuesta",
             "claves": [
               "escribi",
-              "encima"
+              "encima",
+              "tambien",
+              "vale"
             ],
             "pregunta": "¿Cómo se escribe correctamente la expresión para referirse a la tercera persona en esa frase?"
           }
@@ -90,14 +92,15 @@
         "errores": [
           {
             "id": "e1",
-            "texto": "Debe escribirse «encima de él» porque se refiere al empleado.",
+            "texto": "Es correcto «encima suyo» porque indica de quién es el lugar.",
             "claves": [
-              "escribi",
+              "correct",
               "encima",
-              "refiere",
-              "emplead"
+              "suyo",
+              "quien",
+              "lugar"
             ],
-            "repregunta": "Si el sujeto es «el empleado» (tercera persona), ¿cuál es el pronombre personal terminal reflexivo adecuado que concuerda con él?"
+            "repregunta": "¿Puede un posesivo modificar a un adverbio como «encima»?"
           }
         ],
         "pista": "Identifica el adverbio «encima» y busca el pronombre personal terminal de tercera persona que corresponda al sujeto.",
@@ -107,7 +110,7 @@
           "Debe dejarse como «encima suyo» porque es un uso correcto que funciona como adjetivo."
         ],
         "correcta": 1,
-        "idea": "Debe escribirse «encima de sí» porque los posesivos no pueden modificar a un adverbio, requiriendo una preposición y un pronombre personal terminal de tercera persona.",
+        "idea": "Debe escribirse «encima de sí» porque los posesivos no pueden modificar a un adverbio, requiriendo una preposición y un pronombre personal terminal de tercera persona. También vale «encima de él».",
         "frase": "En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓",
         "pagina": 45,
         "pasaje": "IV. NORMATIVA a) Los pronombres posesivos solo poseen función adjetiva o sustantiva. En ese sentido, es incorrecto que modifiquen a un adverbio, ya que ello significaría que su función es adverbial. En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error…",

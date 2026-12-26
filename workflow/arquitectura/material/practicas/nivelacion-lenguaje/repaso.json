@@ -13,13 +13,15 @@
         "reformulacion": "¿Qué errores de gramática y vocabulario hay en «media lenta» y «onceavo lugar» y cómo se escriben correctamente?",
         "partes": [
           {
-            "texto": "Debe escribirse «medio lenta» y «undécimo».",
+            "texto": "Debe escribirse «medio lenta» y «undécimo» (también «decimoprimero» o «décimo primero»).",
             "tipo": "respuesta",
             "claves": [
               "escribi",
               "medio",
               "lenta",
-              "undecim"
+              "undecim",
+              "tambien",
+              "decimop"
             ],
             "pregunta": "¿Cuáles son las formas correctas de escribir ambas palabras en esta oración?"
           },
@@ -84,7 +86,7 @@
           "Debe ser «medio lenta» porque es adjetivo, y «onceavo» porque los ordinales terminan en -avo."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse «medio lenta» porque «medio» funciona como un adverbio invariable ante un adjetivo, y «undécimo» porque para indicar orden se deben usar ordinales y no partitivos.",
+        "idea": "Debe escribirse «medio lenta» porque «medio» funciona como un adverbio invariable ante un adjetivo, y «undécimo» porque para indicar orden se deben usar ordinales y no partitivos. También valen «decimoprimero» y «décimo primero».",
         "frase": "La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella.",
         "pagina": 148,
         "pasaje": "…que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. Tomó la fatal decisión de dirigirse a lo profundo de la selva con escacez de recursos. II. La exhuberancia de la selv…",

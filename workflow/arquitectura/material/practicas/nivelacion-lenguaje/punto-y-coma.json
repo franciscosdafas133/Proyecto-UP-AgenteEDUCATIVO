@@ -71,7 +71,7 @@
         "reformulacion": "¿Qué signo de puntuación falta en «Hoy no pude completar mis obligaciones mañana tendré que continuar trabajando» y por qué?",
         "partes": [
           {
-            "texto": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando».",
+            "texto": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando»; también valen los dos puntos.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
@@ -81,20 +81,23 @@
               "manana",
               "tendre"
             ],
-            "pregunta": "¿Cómo se escribe la oración con el signo correcto?"
+            "pregunta": "¿Cómo se escribe la oración con un signo correcto?"
           },
           {
-            "texto": "Son dos proposiciones coordinadas por yuxtaposición.",
+            "texto": "Son dos proposiciones coordinadas por yuxtaposición, o la segunda es consecuencia de la primera.",
             "tipo": "porque",
             "claves": [
               "proposi",
               "coordin",
-              "yuxtapo"
+              "yuxtapo",
+              "segunda",
+              "consecu",
+              "primera"
             ],
             "pregunta": "¿Qué relación hay entre las dos partes de la oración?"
           }
         ],
-        "hueco": "Cuando unes dos ideas completas y muy relacionadas en una sola frase sin usar un enlace como «y» o «pero», debes separarlas con un ___.",
+        "hueco": "Cuando unes dos ideas completas y muy relacionadas en una sola frase sin usar un enlace como «y» o «pero», no basta una coma: debes separarlas con ___.",
         "errores": [
           {
             "id": "e1",
@@ -113,7 +116,7 @@
           "Se escribe «Hoy no pude completar mis obligaciones: mañana tendré que continuar trabajando» porque la segunda parte es una cita."
         ],
         "correcta": 1,
-        "idea": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando» porque une dos proposiciones por yuxtaposición.",
+        "idea": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando» porque une dos proposiciones por yuxtaposición. También se admiten los dos puntos, porque la segunda proposición es consecuencia de la primera.",
         "frase": "En estos casos, el punto y coma se puede reemplazar por un punto, formando así dos oraciones",
         "pagina": 85,
         "pasaje": "PUNTUACIÓN II USOS DEL PUNTO Y COMA 1. Coordinación de proposiciones por yuxtaposición He terminado lo urgente; mañana haré lo demás. En estos casos, el punto y coma se puede reemplazar por un punto, formando así dos oraciones: He terminado lo urgente. Mañana haré lo demás. Es incorrecto emplear coma para coordinar las proposiciones: He terminado lo urgente, mañana haré lo demás. ✗ 2. Enumeración compleja Los tres éramos humanistas: Juan estudió Historia; Renzo, Filosofía; y yo, Literatura. Chile limita con tres países: al norte, Perú; al noreste, Bolivia; al este, Argentina. 3. Conjunción adversativa o consecutiva compuesta Trabajamos mucho; sin embargo, el resultado no fue el esperado. Trabajamos mucho, mas el resultado no fue el esperado. La situación es crítica, conque necesitamos tu ayuda. La situación es crítica; en consecuencia, necesitamos tu ayuda. La situación es crítica, de mo…",

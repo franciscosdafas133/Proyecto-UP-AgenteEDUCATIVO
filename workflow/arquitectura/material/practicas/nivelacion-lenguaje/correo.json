@@ -9,7 +9,7 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "En el saludo \"Estimado profesor Jimenez,\" se ha cometido un error de puntuación. ¿Cómo debe escribirse este saludo en un correo formal y qué signo debe cerrarlo?",
+        "pregunta": "En el saludo \"Estimado profesor Jimenez,\" hay un error de puntuación y falta una tilde. ¿Cómo debe escribirse este saludo en un correo formal y qué signo debe cerrarlo?",
         "reformulacion": "¿Qué signo debe ir al final del saludo \"Estimado profesor Jimenez\" en un correo formal?",
         "partes": [
           {
@@ -214,7 +214,7 @@
             "pregunta": "¿La despedida y la firma son una sola parte del correo o dos?"
           }
         ],
-        "hueco": "La fórmula de despedida debe separarse del nombre del remitente mediante una ___ y un salto de línea.",
+        "hueco": "La fórmula de despedida lleva una ___ al final y se separa de la firma con una línea vacía.",
         "errores": [
           {
             "id": "e1",
@@ -308,7 +308,7 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "Un correo empieza así: \"Profe me acabo de dar cuenta que tengo un examen medico...\". Identifique el error de léxico en el saludo y proponga la corrección formal correspondiente.",
+        "pregunta": "Un correo a un profesor empieza así: \"Profe me acabo de dar cuenta que tengo un examen medico...\". Identifique el error de léxico en el saludo y proponga la corrección formal correspondiente.",
         "reformulacion": "¿Cómo debe corregirse el saludo \"Profe\" para que sea adecuado a un correo formal?",
         "partes": [
           {

@@ -16,7 +16,7 @@ import auditar_bancos
 import socratico as s
 
 NO_SE_VE = re.compile(
-    r"\bd?el (texto|material)\b(?! (de|sobre)\b)|\b(según|en|a) los textos\b|\bpasajes?\b|\bsecci[oó]n\b|\bincisos?\b|\bviñetas?\b"
+    r"\bd?el (texto|material)\b(?! de\b)|\b(según|en|a) los textos\b|\bpasajes?\b|\bsecci(ón|on|ones)\b|\bincisos?\b|\bviñetas?\b"
     r"|\bnota al pie\b|\bla nota\b|\bla tabla\b|\bconsideraciones\b|\bnormativa\b|\bcorchetes\b|\bpáginas?\b"
     r"|\blista de (palabras|elementos|excepciones|errores|ejercicios|partes)\b|\bdestacad[ao]s?\b"
     r"|\bejercicio \d|\b(ejercicio|caso|pregunta|oración) anterior\b|\b(aplica|aplicando) las? mismas? reglas?\b",
@@ -24,6 +24,26 @@ NO_SE_VE = re.compile(
 )
 # Expresiones con las mismas palabras que no remiten a nada.
 SE_ENTIENDE = ("resto del texto que vas a leer", "el cuerpo del texto")
+
+# El porqué no dice el signo ni la letra que se pide: «Ya tienes: …» lo mostraría.
+DA_EL_SIGNO = re.compile(
+    r"\b(coloca[rn]?|usan?|emplean?|llega|llevan?|requiere|mediante|con) (la |el |los |una )?(comas?|punto|dos puntos)\b"
+    r"|\b(con|llevan?) [a-zñ]\b", re.I)
+TEMAS_DE_SIGNO = {"coma", "correo", "estructura", "letras", "punto-y-coma"}
+
+# Reglas falsas ya corregidas y respuestas válidas que se castigaban: (tema, caso, campo, lo que no vuelve).
+NO_VUELVE = (
+    ("letras", "caso 2 principal", "hueco", "querer siempre"),
+    ("letras", "caso 2 comprobacion", "idea", r"-ter\b"),
+    ("letras", "caso 3 principal", "hueco", "-er o -ir"),
+    ("letras", "caso 3 comprobacion", "hueco", "formas del verbo elegir|-gi-"),
+    ("sustantivo", "caso 2 principal", "hueco", "agudas terminadas en vocal"),
+    ("sustantivo", "caso 2 comprobacion", "hueco", "hacia atrás"),
+    ("circunstancial", "caso 2 comprobacion", "errores", "resuelve la guía"),
+    ("punto-y-coma", "caso 1 comprobacion", "errores", "dos puntos"),
+    ("punto-y-coma", "caso 2 principal", "errores", "punto y coma"),
+    ("pronombres", "caso 1 comprobacion", "errores", "encima de él"),
+)
 
 
 def visibles(item):
@@ -55,15 +75,19 @@ def regala(item):
 
 def main():
     for malo in ("¿Qué dice la nota al pie?", "En el ejercicio 4 se lee", "la expresión destacada", "según el texto",
-                 "Revisa la sección II", "En la lista de palabras, ¿cómo…?", "las reglas del texto"):
+                 "Revisa la sección II", "En la lista de palabras, ¿cómo…?", "las reglas del texto",
+                 "¿Qué dice el texto sobre la coma?", "al inicio de las secciones"):
         assert remite(malo), malo
     for bueno in ("En la oración del ejercicio", "la lista de los sujetos", "describe el material de la caja"):
         assert not remite(bueno), bueno
+    for malo in ("Se coloca coma porque es un vocativo.", "La fórmula de saludo requiere dos puntos de vocativo.",
+                 "Se separan mediante punto y seguido.", "Se usa el punto y coma para coordinar.", "«Rechazó» lleva z."):
+        assert DA_EL_SIGNO.search(malo), malo
     porque = {"pregunta": "¿Cómo se corrige «que sus»?", "reformulacion": "", "partes": [
         {"tipo": "respuesta", "texto": "Debe escribirse «cuyos»."}, {"tipo": "porque", "texto": "Los relativos cuyo y cuyos son posesivos."}]}
     assert regala(porque) == ["cuyos"]
 
-    fallas, ejercicios = [], 0
+    fallas, ejercicios, fijados = [], 0, 0
     for ruta in sorted((s.BANCOS / "nivelacion-lenguaje").glob("*.json")):
         if ruta.stem == "lecturas":
             continue
@@ -71,10 +95,18 @@ def main():
             ejercicios += donde != "cierre"
             fallas += [f"{ruta.stem} {donde}: remite a algo que no se ve: {t}" for t in visibles(item) if remite(t)]
             fallas += [f"{ruta.stem} {donde}: el porqué regala «{f}»" for f in regala(item)]
+            fallas += [f"{ruta.stem} {donde}: el porqué da el signo: {p['texto']}" for p in item["partes"]
+                       if ruta.stem in TEMAS_DE_SIGNO and donde != "cierre" and p["tipo"] == "porque" and DA_EL_SIGNO.search(p["texto"])]
+            for tema, caso, campo, malo in NO_VUELVE:
+                if (tema, caso) == (ruta.stem, donde):
+                    fijados += 1
+                    if re.search(malo, json.dumps(item[campo], ensure_ascii=False)):
+                        fallas.append(f"{tema} {caso}: vuelve a «{campo}» lo ya corregido: {malo}")
             fallas += [f"{ruta.stem} {donde}: claves de otro texto: {x['texto']}" for x in item["partes"] + item["errores"]
                        if x["claves"] != s.claves_de(x["texto"])]
             fallas += [f"{ruta.stem} {donde}: {p}" for p in s.problemas_item(item, con_pistas=donde != "cierre")]
     assert ejercicios == 120, ejercicios
+    assert fijados == len(NO_VUELVE), fijados
     assert not fallas, "\n".join(fallas)
     print("comprobar_practicas_corregidas: ok")
 

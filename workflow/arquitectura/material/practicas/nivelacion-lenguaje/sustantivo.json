@@ -131,8 +131,8 @@
     },
     {
       "principal": {
-        "pregunta": "Escribe el plural de «caracter» y «menu» y explica la regla o excepción que se aplica a cada uno.",
-        "reformulacion": "¿Cómo se escriben en plural «caracter» y «menu» y por qué?",
+        "pregunta": "Escribe el plural de «carácter» y «menú» y explica la regla o excepción que se aplica a cada uno.",
+        "reformulacion": "¿Cómo se escriben en plural «carácter» y «menú» y por qué?",
         "partes": [
           {
             "texto": "Los plurales son «caracteres» y «menús».",
@@ -190,8 +190,8 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "Escribe el plural de «especimen» y «cafe» y explica la regla o excepción de cada uno.",
-        "reformulacion": "¿Cuáles son los plurales de «especimen» y «cafe» y cuál es su justificación?",
+        "pregunta": "Escribe el plural de «espécimen» y «café» y explica la regla o excepción de cada uno.",
+        "reformulacion": "¿Cuáles son los plurales de «espécimen» y «café» y cuál es su justificación?",
         "partes": [
           {
             "texto": "Los plurales son «especímenes» y «cafés».",
@@ -244,14 +244,14 @@
         "pasaje": "…ÚMERO: pluralización de sustantivos a) Si termina en vocal no acentuada, se agrega -s al sustantivo: casa > casas vidrio > vidrios espíritu > espíritus ferri > ferris b) Si termina en vocal acentuada o en consonante, se agrega -es al sustantivo: israelí > israelíes papel > papeles álbum > álbumes * Excepciones: papás, sofás, cafés, corsés, mamás, tés, pies, chalés, menús c) Las palabras terminadas en -i o -u tónicas tienden a admitir las dos variantes del plural: maní > manís, maníes gurú > gurús, gurúes bisturí > bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un mon…",
         "mini": [
           "¿Qué ocurre con la sílaba que lleva la fuerza de voz cuando pasas la palabra «régimen» al plural?",
-          "Al pronunciar en voz alta el plural de «especimen» y de «cafe», ¿en qué sílabas sientes ahora el golpe de voz?"
+          "Al pronunciar en voz alta el plural de «espécimen» y de «café», ¿en qué sílabas sientes ahora el golpe de voz?"
         ]
       }
     },
     {
       "principal": {
-        "pregunta": "Escribe el plural de «crisis» y «frances» y explica cómo se forma el plural en cada caso.",
-        "reformulacion": "¿Cómo se pluralizan «crisis» y «frances» y qué regla se aplica a cada una?",
+        "pregunta": "Escribe el plural de «crisis» y «francés» y explica cómo se forma el plural en cada caso.",
+        "reformulacion": "¿Cómo se pluralizan «crisis» y «francés» y qué regla se aplica a cada una?",
         "partes": [
           {
             "texto": "El plural de «crisis» es «las crisis» (o mediante modificador) y el de «francés» es «franceses».",
@@ -311,8 +311,8 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "Escribe el plural de «torax» y «tos» y explica la regla que se aplica a cada uno.",
-        "reformulacion": "¿Cómo se forman los plurales de «torax» y «tos» y por qué?",
+        "pregunta": "Escribe el plural de «tórax» y «tos» y explica la regla que se aplica a cada uno.",
+        "reformulacion": "¿Cómo se forman los plurales de «tórax» y «tos» y por qué?",
         "partes": [
           {
             "texto": "El plural de «tórax» se indica con el modificador (ej. «los tórax») y el de «tos» es «toses».",

@@ -123,14 +123,15 @@
         "reformulacion": "¿Cómo debe escribirse correctamente 'Ana con un amigo estudian' y cuál es el error en el uso de 'con'?",
         "partes": [
           {
-            "texto": "Debe escribirse 'Ana y un amigo estudian'; también vale 'Ana estudia con un amigo'.",
+            "texto": "Debe escribirse 'Ana y un amigo estudian'; también vale, con el verbo en singular, 'Ana estudia con un amigo' o 'Ana con un amigo estudia'.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
               "amigo",
               "estudia",
               "tambien",
-              "vale"
+              "vale",
+              "verbo"
             ],
             "pregunta": "¿Cómo se escribe la oración de forma correcta?"
           },
@@ -148,7 +149,7 @@
             "pregunta": "¿Por qué no se puede usar la preposición 'con' en esa posición del sujeto?"
           }
         ],
-        "hueco": "Para que el verbo en plural «estudian» sea correcto, necesitamos unir a los dos personajes con la conjunción copulativa «___» en lugar de la preposición «con».",
+        "hueco": "Si se mantiene «estudian», en plural, hay que unir a los dos personajes con la conjunción copulativa «___» en lugar de la preposición «con».",
         "errores": [
           {
             "id": "e1",
@@ -159,7 +160,7 @@
               "conjunc",
               "sujeto"
             ],
-            "repregunta": "Si 'con' no equivale a 'y', ¿quién es el sujeto de 'estudian'?"
+            "repregunta": "¿'Con' suma a otra persona al sujeto o indica en compañía de quién se hace algo?"
           }
         ],
         "pista": "Piense si la preposición 'con' puede unir a dos personas como lo hace 'y'.",
@@ -169,7 +170,7 @@
           "Debe escribirse 'Ana estudian con un amigo' porque el verbo siempre debe ir en plural."
         ],
         "correcta": 1,
-        "idea": "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo. También es correcto 'Ana estudia con un amigo', donde 'con un amigo' es circunstancia de compañía.",
+        "idea": "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo. Con el verbo en singular, también es correcto 'Ana estudia con un amigo' o 'Ana con un amigo estudia', donde 'con un amigo' es circunstancia de compañía.",
         "frase": "Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo.",
         "pagina": 110,
         "pasaje": "…sforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…",
@@ -183,7 +184,7 @@
         "reformulacion": "¿Cómo se escribe correctamente 'El profesor con el alumno resuelven la guía'?",
         "partes": [
           {
-            "texto": "Debe escribirse 'El profesor y el alumno resuelven la guía'; también vale, con el verbo en singular, 'El profesor con el alumno resuelve la guía'.",
+            "texto": "Debe escribirse 'El profesor y el alumno resuelven la guía'; también vale, con el verbo en singular, 'El profesor resuelve la guía con el alumno' o 'El profesor con el alumno resuelve la guía'.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
@@ -217,7 +218,7 @@
               "persona",
               "sujeto"
             ],
-            "repregunta": "Si 'con' no equivale a 'y', ¿quién es el sujeto de 'resuelven'?"
+            "repregunta": "¿'Con' suma a otra persona al sujeto o indica en compañía de quién se hace algo?"
           }
         ],
         "pista": "Piense qué palabra une a dos personas en un mismo sujeto y qué pasa con el verbo si se mantiene 'con'.",
