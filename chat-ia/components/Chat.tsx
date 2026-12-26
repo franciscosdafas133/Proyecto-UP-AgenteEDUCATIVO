@@ -328,10 +328,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       if (activeIdRef.current === convId) setError(texto);
     };
     // Al recargar o cerrar, esta pestaña deja de esperar: la pregunta queda lista para reintentar.
-    const alSalir = () => updateConv(convId, (c) => ({
-      ...c,
-      messages: c.messages.filter((m) => m.id !== assistant.id || m.content),
-    }));
+    // Si el navegador guarda la página en memoria (persisted), la respuesta todavía puede llegar.
+    const alSalir = (e: PageTransitionEvent) => { if (!e.persisted) marcarIncompleta(convId, assistant.id); };
     window.addEventListener("pagehide", alSalir);
     let recibida = false;
 
@@ -876,7 +874,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 {practica === "elegir" ? (
-                  <SelectorTema onElegir={setPractica} onCerrar={() => setPractica(null)} />
+                  <SelectorTema fecha={inicio?.fecha} onElegir={setPractica} onCerrar={() => setPractica(null)} />
                 ) : (
                   <Practica key={practica.id} tema={practica} onSalir={() => setPractica(null)} onOtro={() => setPractica("elegir")}
                     onQuiz={(pedido) => abrirQuiz({ pedido })} onContexto={setContextoPractica} />

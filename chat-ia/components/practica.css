@@ -320,7 +320,7 @@
 }
 .practica-opciones button:hover:not(:disabled), .practica-opciones button[aria-pressed="true"] { border-color: var(--pluma-accent); }
 
-.practica-construido h3, .practica-bloque h3 {
+.practica-construido h3, .practica-bloque :is(h3, h4) {
   margin-bottom: 0.45rem;
   font-family: var(--pluma-font-display);
   font-size: 0.85rem;
@@ -343,6 +343,8 @@
 .practica-etiqueta[data-estado="comprobada"] { background: #15803d; color: #fff; }
 .practica-etiqueta[data-estado="con_material"], .practica-etiqueta[data-estado="para_repasar"] { background: #b45309; color: #fff; }
 
+.practica-grupo { font-family: var(--pluma-font-display); font-size: 1.15rem; font-weight: 700; }
+.practica-bloque + .practica-grupo { margin-top: 1rem; }
 .practica-temas { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .practica-temas button {
   padding: 0.5rem 0.9rem;
