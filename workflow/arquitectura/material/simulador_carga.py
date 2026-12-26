@@ -54,7 +54,7 @@ def en_json(nombre: str, pedido: dict) -> dict:
         # siguiente también pasa por el juez.
         return {"partes": [i > 0 for i in range(propiedades["partes"]["minItems"])], "veredicto": "incompleta", "error": None}
     if nombre == "redaccion":
-        return {"criterios": [{"puntaje": p, "observacion": "Revisa este punto."} for p in (1, 0.5, 1)]}
+        return {"motivo": "", "fuera_de_tema": False, "criterios": [{"puntaje": p, "observacion": "Revisa este punto."} for p in (1, 0.5, 1)]}
     raise ValueError(f"esquema sin respuesta simulada: {nombre}")
 
 

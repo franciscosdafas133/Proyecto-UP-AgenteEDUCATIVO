@@ -60,6 +60,9 @@ ANALOGIA = _objeto({
 })
 
 REDACCION = _objeto({
+    # El motivo va primero: el modelo dice de qué trata el texto antes de decidir si es de otro tema.
+    "motivo": _texto(1500),
+    "fuera_de_tema": {"type": "boolean"},
     "criterios": {
         "type": "array", "minItems": 3, "maxItems": 3,
         "items": _objeto({"puntaje": {"type": "number", "enum": [0, 0.5, 1]}, "observacion": _texto(1500)}),
