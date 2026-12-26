@@ -1,24 +1,32 @@
 // @vitest-environment jsdom
 
-import { act, createElement as h } from "react";
+import { act, cloneElement, createElement as h, isValidElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Pruebas from "@/app/pruebas/page";
 import Repaso from "@/app/repaso/page";
 import { Hilo, PorCorregir } from "@/components/desarrollador/Vistas";
+import { Alumno as AlumnoDiagnostico } from "@/components/diagnostico/Vistas";
 import { TemasYErrores } from "@/components/docente/Panel";
 import { Resumen } from "@/components/docente/Resumen";
 import FotoManuscrita from "@/components/FotoManuscrita";
 import MessageBubble from "@/components/MessageBubble";
 import Practica from "@/components/Practica";
 import ResultadoPregunta from "@/components/ResultadoPregunta";
+import { corregir, type FormaPrueba, type Intento } from "@/lib/diagnostico";
 import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import type { Vista } from "@/lib/practica";
+import type { Simulado, TurnoSimulado } from "@/lib/probador";
 import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
 import type { DatosRepaso } from "@/lib/repaso";
 import { TEMAS, temaPorId } from "@/lib/temas";
 
 const mocksRepaso = vi.hoisted(() => ({
   datos: null as DatosRepaso | null,
+}));
+const mocksPruebas = vi.hoisted(() => ({
+  simulados: [] as Simulado[],
+  turnos: [] as TurnoSimulado[],
 }));
 
 vi.mock("@/lib/preparar-foto", () => ({
@@ -28,7 +36,15 @@ vi.mock("@/lib/preparar-foto", () => ({
 
 vi.mock("@/components/desarrollador/Marcar", () => ({ Marcar: () => null }));
 vi.mock("@/components/desarrollador/Revisar", () => ({ Revisar: () => null }));
+vi.mock("@/components/diagnostico/Decidir", () => ({ Decidir: () => null }));
 vi.mock("@/components/Sugerencia", () => ({ BotonSugerencia: () => null }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [] }) }));
+vi.mock("next/navigation", () => ({ redirect: (a: string) => { throw new Error(`redirige a ${a}`); } }));
+vi.mock("@/lib/probador-servidor", () => ({
+  accesoPruebas: async () => "probador",
+  leerSimulados: async () => mocksPruebas.simulados,
+  leerHiloSimulado: async () => mocksPruebas.turnos,
+}));
 vi.mock("@/lib/perfil", () => ({
   obtenerPerfil: async () => ({ user: { id: "u1" }, perfil: { rol: "alumno", aviso_version: 99 } }),
 }));
@@ -41,6 +57,16 @@ vi.mock("@/lib/repaso", async (importOriginal) => {
 
 let contenedor: HTMLDivElement;
 let raiz: Root;
+
+async function resolverServidor(nodo: ReactNode): Promise<ReactNode> {
+  if (Array.isArray(nodo)) return Promise.all(nodo.map(resolverServidor));
+  if (!isValidElement(nodo)) return nodo;
+  if (typeof nodo.type === "function" && nodo.type.constructor.name === "AsyncFunction") {
+    return resolverServidor(await (nodo.type as (p: unknown) => Promise<ReactNode>)(nodo.props));
+  }
+  const props = nodo.props as { children?: ReactNode };
+  return props.children === undefined ? nodo : cloneElement(nodo, undefined, await resolverServidor(props.children));
+}
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -407,5 +433,94 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     expect(texto).not.toContain("Ver manual, p. 7");
     expect(texto).not.toContain("Repaso en p. 145");
     expect(texto).not.toContain("Tilde diacrítica (p. 6)");
+  });
+
+  it("pruebas (/pruebas): convierte solo los turnos de EDÜKA al leer la conversación, nunca los del alumno", async () => {
+    mocksPruebas.simulados = [{
+      numero: 1, nombre: "Ana Inventada", ultima: "2026-12-24T15:00:00Z",
+      conversaciones: 1, practicas: 0, quizzes: 0, prueba: "sin empezar",
+    }];
+    mocksPruebas.turnos = [
+      {
+        sesion_id: "s1", turno_id: "t2", rol: "assistant", creado: "2026-12-24T15:00:05Z",
+        texto: "Revisa el párrafo (p. 7) y la tilde diacrítica (p. 14).\n\nFuente: material del curso (p. 14).",
+      },
+      {
+        sesion_id: "s1", turno_id: "t1", rol: "user", creado: "2026-12-24T15:00:00Z",
+        texto: "¿Qué dice la página 14 y la p. 7?",
+      },
+    ];
+
+    const vista = await resolverServidor(await Pruebas({ searchParams: Promise.resolve({ alumno: "1" }) }));
+    await act(async () => raiz.render(vista));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("¿Qué dice la página 14 y la p. 7?");
+    expect(texto).toContain("Revisa el párrafo (p. 3) y la tilde diacrítica (p. 10).");
+    expect(texto).toContain("Fuente: material del curso (p. 10).");
+    expect(texto).not.toContain("(p. 7)");
+    expect(texto).not.toContain("(p. 14)");
+    expect(texto).not.toContain("(p. 6)");
+  });
+
+  it("diagnóstico (diagnostico/Vistas): convierte clave.porque, nunca consigna, respuesta ni clave", async () => {
+    const forma: FormaPrueba = {
+      forma: "A",
+      version: "1",
+      contenido: {
+        instrucciones: "",
+        preguntas: [{
+          id: "q1",
+          tipo: "texto",
+          consigna: "Según la p. 14, corrige la palabra.",
+          texto: "En la p. 14 aparece el ejemplo.",
+          opciones: null,
+        }],
+        parrafo: { id: "p1", consigna: "Corrige el párrafo.", texto: "Texto sin cambios." },
+      },
+      claves: {
+        preguntas: [{
+          id: "q1",
+          unidad: 1,
+          contenido: "acentuacion",
+          tipo: "texto",
+          puntos: 1,
+          clave: ["más (p. 14)"],
+          porque: "Regla de tilde diacrítica (manual, p. 14), párrafo (p. 7) y repaso (p. 145).",
+        }],
+        parrafo: { puntos: 1, errores: [{ id: "e1", contenido: "acentuacion", fragmento: "Texto", correccion: ["Texto"] }] },
+      },
+    };
+    const intento: Intento = {
+      id: "i1",
+      forma: "A",
+      version: "1",
+      respuestas: { preguntas: { q1: "mas (p. 14)" }, parrafo: "Texto sin cambios." },
+      posicion: 2,
+      empezado: "2026-12-20T10:00:00Z",
+      actualizado: "2026-12-20T10:05:00Z",
+      entregado: "2026-12-20T10:05:00Z",
+      decisiones: [],
+    };
+    const correccion = corregir(intento, [forma]);
+
+    await act(async () => raiz.render(h(AlumnoDiagnostico, {
+      prueba: {
+        persona: { etiqueta: "Alumno 1", correo: null, inscrito: true, ingreso: true, ensayo: false, intento },
+        correccion,
+      },
+      formas: [forma],
+    })));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("Según la p. 14, corrige la palabra.");
+    expect(texto).toContain("En la p. 14 aparece el ejemplo.");
+    expect(texto).toContain("mas (p. 14)");
+    expect(texto).toContain("más (p. 14)");
+    expect(texto).toContain("Regla de tilde diacrítica (manual, p. 10), párrafo (p. 3) y repaso (p. 141).");
+    expect(texto).not.toContain("manual, p. 14");
+    expect(texto).not.toContain("(p. 7)");
+    expect(texto).not.toContain("(p. 145)");
+    expect(texto).not.toContain("manual, p. 6");
   });
 });

@@ -11,6 +11,7 @@ import FormCuenta from "@/components/pruebas/FormCuenta";
 import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
 import { obtenerPerfil } from "@/lib/perfil";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { lugarDe, modoPrueba, porConversacion, SALA, type Simulado } from "@/lib/probador";
 import { accesoPruebas, leerHiloSimulado, leerSimulados } from "@/lib/probador-servidor";
 
@@ -142,7 +143,7 @@ async function Detalle({ alumno }: { alumno: Simulado }) {
             <div key={turno_id} className={`max-w-[44rem] rounded-3xl px-4 py-4 sm:px-5 ${rol === "user" ? "border border-[#d4e1f7] bg-white" : "bg-[#0e1f45] text-white"}`}>
               <p className={`text-xs font-semibold ${rol === "user" ? "text-[#0061ff]" : "text-[#67e7ff]"}`}>{rol === "user" ? alumno.nombre : "EDÜKA"}</p>
               <div className="prose-chat mt-2 overflow-x-auto text-[15px] leading-7">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{texto || "Sin texto"}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{texto ? (rol === "user" ? texto : paginasImpresasEnTexto(texto)) : "Sin texto"}</ReactMarkdown>
               </div>
             </div>
           ))}
