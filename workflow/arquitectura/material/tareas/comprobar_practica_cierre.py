@@ -104,10 +104,6 @@ def formas(texto):
     return {c.strip("«»\"“”'").strip(" .-").casefold() for c in s.FORMA_CITADA.findall(texto)}
 
 
-# Ayudas 1 y 2 que muestran la forma pedida. Las de nexos, en otro ejemplo; las de acentuacion la dan («mí»): por corregir.
-PISTA_CON_LA_FORMA = {"acentuacion 3 comprobacion", "nexos 1 comprobacion", "nexos 3 principal"}
-
-
 def regalo(item, logradas, dicho):
     """Lo que el comentario no debe traer: el texto del porqué o de una respuesta que falta, o la forma que se pide."""
     dicho = dicho.casefold()
@@ -154,8 +150,6 @@ def prueba_ningun_comentario_regala_ni_niega():
                     if final["listo"]:
                         continue
                     sin_pista = dicho.replace("si no sabes cómo empezar", "")  # aviso fijo; «si no» es la respuesta de nexos 1
-                    for pista in item["mini"] if donde in PISTA_CON_LA_FORMA else []:
-                        sin_pista = sin_pista.replace(pista, "")
                     assert not regalo(item, final["logradas"], sin_pista), (aqui, dicho)
                     if cierre:
                         continue
