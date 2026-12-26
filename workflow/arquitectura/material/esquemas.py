@@ -110,6 +110,20 @@ def detectar_tema(temas) -> dict:
     })
 
 
+def respaldo(pasajes) -> dict:
+    """respaldo.citar (T11): por cada error, el pasaje del manual y la oración que dice su regla (o null)."""
+    return _objeto({
+        "reglas": {
+            "type": "array", "maxItems": 30,
+            "items": _objeto({
+                "n": {"type": "integer"},
+                "pasaje": _uno_de(list(pasajes), nulo=True),
+                "cita": {"type": ["string", "null"], "maxLength": 600},
+            }),
+        },
+    })
+
+
 def foto_temas(temas) -> dict:
     """foto.revisar: hasta tres ids de tema del curso."""
     return _objeto({"temas": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(temas)}}})
@@ -160,6 +174,8 @@ def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
         "corrige": {"type": "array", "maxItems": 20, "items": {"type": "integer"}},
         "revisar_temas": {"type": "array", "maxItems": MAX_REVISAR_TEMAS, "items": {"type": "string", "enum": sorted(temas_revision)}},
         "revisar_dice": {"type": ["string", "null"], "maxLength": 120},
+        # T11: lo que el alumno pide revisar y no es un tema del manual (no se cambia por el tema más parecido).
+        "revisar_fuera": {"type": ["string", "null"], "maxLength": 120},
         "falta": {"type": ["string", "null"], "maxLength": 300},
         "avanza": {"type": "boolean"},
         "tildes": {"type": "array", "maxItems": 6,

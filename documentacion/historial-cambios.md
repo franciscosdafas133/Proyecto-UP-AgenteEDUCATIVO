@@ -14,12 +14,13 @@ Reglas del registro:
 | Rama desplegada | `produccion-enero` |
 | Flujo del tutor | `agente` (lo fija el `Dockerfile`; una variable `PLUMA_FLUJO` en Render manda sobre él) |
 | Proveedor e índice | OpenAI (`PLUMA_PROVEEDOR=openai`), índice `2027-0-openai` (`text-embedding-3-large`) |
-| Último respaldo | `respaldo/produccion-enero-2026-12-23` → `3902c7b` (flujo «nuevo») |
+| Último respaldo | `respaldo/produccion-enero-2026-12-26` → `31014f5` (antes de la revisión de párrafos T9-T12) |
 
 ## Cambios en `produccion-enero`
 
 | Fecha | PR | Merge | Qué cambió | Dónde está explicado | Fuera de git |
 |---|---|---|---|---|---|
+| 26/12/2026 | #101 | (este PR) | **Revisión de párrafos (T9-T12):** solo se explica un error si el manual trae su regla (cita textual comprobada por el código; sin cita no se marca), también en los casos de un ejercicio; cada error con su tema verdadero y sin tope de temas; la guardia revisa la pista de un texto; lo pedido que no es tema del manual se le dice al alumno; las pp. 127-130 (letras) pasan a ejercicio en el índice; el respaldo va en paralelo (turno de pista 15-18 s en vez de 21-31 s). | `documentacion/ia-decide/tareas.md` (T9-T12) | Ninguno. `PLUMA_GUARDIA_REVISION=0` en Render apaga la guardia de la pista |
 | 26/12/2026 | #93 | `ee35ea0` | Práctica corregida y que no regala la respuesta, temas por lo visto en clase, mensajes del chat, reintento ante límites de OpenAI, reenviar confirmación, y acceso solo para inscritos (apagado). | PR #93, `workflow/borrar-datos.md` | Migraciones `20261226210000_borrar_datos.sql` y `20261227110000_solo_inscritos.sql` en Supabase |
 | 26/12/2026 | #92 | `083bfdc` | Redacciones del quiz: criterios propios de cada ejercicio y solo lo visto en clase. | PR #92 | — |
 | 26/12/2026 | #91 | `6afd184` | Inicio: avance del ciclo. | PR #91 | — |

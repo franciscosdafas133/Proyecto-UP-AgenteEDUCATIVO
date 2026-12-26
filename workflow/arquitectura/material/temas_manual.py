@@ -21,12 +21,19 @@ _SUBTITULO = re.compile(
     r"\b[IVX]{1,4}\.\s+([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ0-9 ,;:()/«»\-]{3,90}?)(?=\s{2,}|\s+[A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]|$)"
 )
 # Primera página de ejercicios de un tema: el título EJERCICIOS o una consigna numerada («II. Reconozca…»).
-_EJERCICIO = re.compile(
-    r"EJERCICIO|\b[IVX]{1,4}\.\s+(?:En (?:las|los|el|la) siguientes?\b|(?:Analice|Reconozca|Añada|Identifique|Complete|"
-    r"Redacte|Escriba|Corrija|Subraye|Indique|Transforme|Convierta|Señale|Clasifique|Separe|Coloque|Lea|Responda|Explique|"
-    r"Elabore|Marque|Determine|Reemplace|Sustituya|Utilice|Use|Construya|Ordene|Relacione|Emplee|Escoja|Elija|Encierre|"
-    r"Divida|Justifique|Precise|Mencione|Defina|Reescriba|Puntúe)\b)"
+# Verbos con que empieza la consigna de un ejercicio del manual (también los usa respaldo.py: una consigna no es una regla).
+VERBOS_CONSIGNA = (
+    "Analice|Reconozca|Añada|Identifique|Complete|Redacte|Escriba|Corrija|Subraye|Indique|Transforme|Convierta|Señale|"
+    "Clasifique|Separe|Coloque|Lea|Responda|Explique|Elabore|Marque|Determine|Reemplace|Sustituya|Utilice|Use|Construya|"
+    "Ordene|Relacione|Emplee|Escoja|Elija|Encierre|Divida|Justifique|Precise|Mencione|Defina|Reescriba|Puntúe"
 )
+# T11: la consigna puede ir tras un título corto («I. Corrección. Añada b o v…», capítulo de letras, pp. 127-130).
+_TITULO = r"(?:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\.\s+)?"
+_EJERCICIO = re.compile(
+    rf"EJERCICIO|\b[IVX]{{1,4}}\.\s+{_TITULO}(?:En (?:las|los|el|la) siguientes?\b|(?:{VERBOS_CONSIGNA})\b)"
+)
+# Un texto que empieza como consigna («Añada b o v a…», «II. Corrija…»).
+CONSIGNA = re.compile(rf"^\W*(?:[IVX]{{1,4}}\.\s+)?{_TITULO}(?:{VERBOS_CONSIGNA})\b")
 # Del CONTENIDO del manual: las lecturas del anexo «Textos» no están en ejercicios.TEMAS.
 _EXTRA = [{"id": "textos", "nombre": "Textos (lecturas del anexo)", "bloque": "Texto", "desde": 134, "hasta": 144}]
 

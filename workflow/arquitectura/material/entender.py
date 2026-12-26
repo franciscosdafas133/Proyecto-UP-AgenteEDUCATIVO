@@ -89,8 +89,9 @@ Campos:
 - "avanza": solo si "respuesta" es "parcial": true si en ESTE mensaje dejó resuelta de verdad una parte que antes no estaba resuelta (corrigió bien el primero de dos errores, o dio el porqué que faltaba); false si solo se acercó, entendió la idea sin corregir, repite lo que ya había logrado o no resuelve nada nuevo. Si no es "parcial", false.
 - "tildes": solo si "quiere" es "intento": las palabras del mensaje del estudiante a las que les falta o les sobra una tilde, copiadas como las escribió, con su forma correcta ({{"palabra": "ultimo", "correcta": "último"}}). Revisa todas las palabras, aunque la respuesta sea correcta. Si no hay o no es un intento, [].
 - "corrige": si la tarea abierta es un texto con errores numerados, los números de los errores que el estudiante corrige en ESTE mensaje, aunque no sea el error que EDÜKA estaba trabajando. Basta con que escriba la palabra que cambia: «son» corrige «es grande → son grandes». Si su palabra no arregla el error, no lo pongas. Si no corrige ninguno, [].
-- "revisar_temas": solo si el estudiante NOMBRA con sus palabras qué tipo de errores quiere que le revisen (al pedir la revisión o respondiendo a EDÜKA): esos temas, con estos códigos: {temas_manual.texto_temas_revision()}; "todos" si pide revisar todo («todo», «todos los errores»). Ejemplos: «las tildes» → ["acentuacion"]; «la puntuación» → ["coma", "punto-y-coma"]; «comas y tildes» → ["coma", "acentuacion"]; «párrafo analizante y acentuación» → ["estructura", "acentuacion"]; «los verbos» → ["verbo"]; «la concordancia» → ["sujeto", "verbo", "adjetivo"]. NO adivines el tema por los errores que veas en el texto ni por el tema del texto: «corrige mi párrafo», «revisa mi texto», «dime qué está mal» no nombran ningún tema → [].
+- "revisar_temas": solo si el estudiante NOMBRA con sus palabras qué tipo de errores quiere que le revisen (al pedir la revisión o respondiendo a EDÜKA): esos temas, con estos códigos: {temas_manual.texto_temas_revision()}; "todos" si pide revisar todo («todo», «todos los errores»). Ejemplos: «las tildes» → ["acentuacion"]; «la puntuación» → ["coma", "punto-y-coma"]; «comas y tildes» → ["coma", "acentuacion"]; «párrafo analizante y acentuación» → ["estructura", "acentuacion"]; «los verbos» → ["verbo"]; «la concordancia» → ["sujeto", "verbo", "adjetivo"]; «la ortografía» → ["acentuacion", "letras"]. Pon solo temas de esa lista que el estudiante nombró, por su nombre o con otra palabra que nombre ese mismo tema («tildes» es acentuación; «b/v» es ortografía de letras). NO adivines el tema por los errores que veas en el texto ni por el tema del texto: «corrige mi párrafo», «revisa mi texto», «dime qué está mal» no nombran ningún tema → [].
 - "revisar_dice": las palabras exactas del mensaje con que el estudiante nombró esos temas («las tildes», «la puntuación»), copiadas tal cual. null si "revisar_temas" es [].
+- "revisar_fuera": si el estudiante pide revisar algo que NO es uno de esos temas de la lista (un tipo de error o un aspecto que el manual no tiene como tema, por ejemplo «la cohesión» o «el estilo»), esas palabras copiadas tal cual del mensaje. No lo cambies por el tema más parecido de la lista ni lo pongas en "revisar_temas". Si no, null.
 Responde solo el JSON."""
 
 
@@ -122,7 +123,7 @@ def pedido(messages: list[dict], tema_abierto: str | None, tarea: str = "", manu
 def minima(mensaje: str) -> dict:
     """Ficha cuando la llamada 1 falla o tarda: se busca con el mensaje tal cual y PLUMA lee."""
     return {"quiere": None, "sigue_tema": False, "tema": None, "seccion": None, "consultas": [mensaje],
-            "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "falta": None,
+            "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "revisar_fuera": None, "falta": None,
             "avanza": False, "tildes": [], "analisis": None, "minima": True}
 
 
@@ -150,6 +151,10 @@ def validar(crudo, mensaje: str) -> dict | None:
     dice = " ".join(str(crudo.get("revisar_dice") or "").split()).casefold()
     if not dice or dice not in " ".join(mensaje.split()).casefold():
         revisar = []
+    # T11: lo pedido que no es un tema del manual, solo si son palabras del mensaje.
+    fuera = " ".join(str(crudo.get("revisar_fuera") or "").split())[:80]
+    if not fuera or fuera.casefold() not in " ".join(mensaje.split()).casefold():
+        fuera = None
     falta = " ".join(str(crudo.get("falta") or "").split())[:MAX_MOTIVO] if respuesta == "parcial" else ""
     avanza = respuesta == "parcial" and crudo.get("avanza") is True
     tildes = [{"palabra": str(t.get("palabra") or "").strip(), "correcta": str(t.get("correcta") or "").strip()}
@@ -166,6 +171,7 @@ def validar(crudo, mensaje: str) -> dict | None:
         "motivo": motivo or None,
         "corrige": corrige,
         "revisar_temas": revisar,
+        "revisar_fuera": fuera,
         "falta": falta or None,
         "avanza": avanza,
         "tildes": [t for t in tildes if t["palabra"] and t["correcta"]][:6],

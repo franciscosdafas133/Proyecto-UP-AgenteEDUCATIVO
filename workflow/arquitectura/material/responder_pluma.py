@@ -1753,6 +1753,45 @@ def _fluir(data: dict):
     yield from responder_turno(prep, data, messages, pasajes, rev, inicio, politica)
 
 
+def _completa(prep: dict) -> tuple[str, str | None]:
+    """La respuesta entera de hablar_flujo, sin mostrarla todavía. Cada redacción tiene su plazo (T22)."""
+    crudo, motivo = "", None
+    limite = time.perf_counter() + config.PLAZO_TURNO_S
+    trozos = hablar_flujo(prep, 0.3)
+    for evento in trozos:
+        if time.perf_counter() > limite:
+            trozos.close()
+            sys.stderr.write("flujo: plazo del turno vencido\n")
+            raise error_proveedor.ErrorProveedor("plazo del turno vencido")
+        if "crudo" in evento:
+            crudo, motivo = evento["crudo"], evento.get("motivo")
+    return crudo, motivo
+
+
+def con_guardia(prep: dict) -> tuple[str, str | None]:
+    """T9: la guardia revisa la respuesta antes de que salga; si frena, se rehace (2 veces) y si no, la de respaldo.
+
+    prep["guardia_salida"] = {revisar(texto visible) → (frena, qué), nota(qué) → aviso para rehacer, respaldo}.
+    """
+    guardia = prep["guardia_salida"]
+    crudo, motivo = _completa(prep)
+    frena, que = guardia["revisar"](texto_visible(crudo, prep["usados"]))
+    for _ in range(2):
+        if not frena:
+            return crudo, motivo
+        sys.stderr.write(f"flujo: la guardia frenó la pista del texto ({que[:80]}); se rehace\n")
+        otra = {**prep, "instrucciones_turno": "",
+                "contenidos": [*con_instrucciones(prep["contenidos"], prep.get("instrucciones_turno") or ""),
+                               {"role": "model", "parts": [{"text": crudo}]},
+                               {"role": ROL_SERVIDOR, "parts": [{"text": guardia["nota"](que)}]}]}
+        crudo, motivo = _completa(otra)
+        frena, que = guardia["revisar"](texto_visible(crudo, prep["usados"]))
+    if frena:
+        sys.stderr.write("flujo: la guardia frenó tres veces; sale la pista de respaldo\n")
+        return guardia["respaldo"], "STOP"
+    return crudo, motivo
+
+
 def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[dict], rev, inicio: float,
                    politica: str, sesion_extra: dict | None = None):
     """PLUMA por streaming, cierre y paquete final. Lo comparten el flujo de main y el nuevo."""
@@ -1762,6 +1801,10 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     corte_explicito = False
     if sin_flujo(prep):
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3, prep.get("instrucciones_turno") or "")
+    elif prep.get("guardia_salida"):
+        # T9: la pista de un texto del alumno espera entera; la guardia la revisa antes de mostrarla.
+        crudo, motivo = con_guardia(prep)
+        corte_explicito = motivo != "STOP"
     else:
         crudo = ""
         # T12/T13: el texto acumulado se revisa en cada trozo y los últimos caracteres esperan al siguiente.
