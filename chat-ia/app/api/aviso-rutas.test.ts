@@ -45,9 +45,15 @@ const casos = [
       method: "POST", headers: { "Content-Type": "image/jpeg" }, body: new Uint8Array([0xff, 0xd8, 0xff, 0xe0]),
     })),
   },
+  {
+    ruta: "sugerencias",
+    llamar: async () => (await import("./sugerencias/route")).POST(pedido("sugerencias", {
+      pantalla: "chat", texto: "Sugerencia de prueba",
+    })),
+  },
 ];
 
-describe("aviso en práctica, quiz y foto", () => {
+describe("aviso en práctica, quiz, foto y sugerencias", () => {
   beforeEach(() => {
     pedirJSON.mockReset();
     crearServicio.mockReset();
