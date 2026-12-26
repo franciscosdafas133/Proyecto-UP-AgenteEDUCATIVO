@@ -11,7 +11,7 @@ declare
   otra text := (
     select split_part(c, '=', 2) from pg_db_role_setting s, unnest(s.setconfig) c
     where s.setrole = 'authenticator'::regrole and s.setdatabase in (0, (select oid from pg_database where datname = current_database()))
-      and c like 'pgrst.db_pre_request=%' and c <> 'pgrst.db_pre_request=public.exigir_inscrito' limit 1
+      and c like 'pgrst.db_pre_request=%' and split_part(c, '=', 2) not in ('', 'public.exigir_inscrito') limit 1
   );
 begin
   if otra is not null then
@@ -59,26 +59,33 @@ as $$
 declare
   -- También los blancos que deja copiar de una hoja de cálculo: tabulador, espacio duro y espacio invisible.
   blancos constant text := U&'[\\s\00A0\200B]';
+  claims jsonb;
   correos text[];
 begin
   -- El rol del pedido: aquí dentro current_user es el dueño de la función.
   if current_setting('role') <> 'authenticated' or (select a.solo_inscritos from privado.acceso a) is not true then
     return;
   end if;
-  -- Solo el correo que comprobó Google, como en privado.es_equipo().
-  correos := array(
-    select lower(regexp_replace(i.identity_data ->> 'email', blancos, '', 'g')) from auth.identities i
-    where i.user_id = auth.uid() and i.provider = 'google'
-  );
-  if exists (
-    select 1 from (
+  -- La lista exige haber entrado con Google, igual que privado.es_equipo(): la sesión y todos sus correos de Google.
+  claims := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
+  if claims -> 'amr' @> '[{"method": "oauth"}]'
+    and claims -> 'app_metadata' -> 'providers' @> '["google"]'
+    and claims -> 'app_metadata' -> 'providers' <@ '["google", "email"]' then
+    correos := array(
+      select case when i.identity_data ->> 'email_verified' is distinct from 'false'
+        then lower(regexp_replace(i.identity_data ->> 'email', blancos, '', 'g')) end
+      from auth.identities i where i.user_id = auth.uid() and i.provider = 'google'
+    );
+  end if;
+  if (cardinality(correos) > 0 and not exists (
+    select unnest(correos) except select lower(regexp_replace(l.correo, blancos, '', 'g')) from (
       select m.correo from public.matriculas m
       union all select d.email from privado.docentes_correo d
       union all select e.correo from privado.equipo_correo e
       union all select b.correo from privado.probador_correo b
       union all select unnest(c.ensayo_correos) from public.prueba_config c
-    ) l where lower(regexp_replace(l.correo, blancos, '', 'g')) = any (correos)
-  ) or exists (select 1 from public.perfiles p where p.user_id = auth.uid() and (p.es_demo or p.rol = 'docente'))
+    ) l where l.correo is not null
+  )) or exists (select 1 from public.perfiles p where p.user_id = auth.uid() and p.es_demo)
     or not exists (select 1 from privado.inscritos) then
     return;
   end if;
