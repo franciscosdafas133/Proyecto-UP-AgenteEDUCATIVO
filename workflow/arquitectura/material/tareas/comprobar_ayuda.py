@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """El tutor ayuda cuando le piden una pista, la solución o un significado. Sin red: el modelo, la RAE y la búsqueda son dobles.
 
-1. Un ejercicio que está en los mensajes y no en la memoria se recupera con sus ayudas; lo que no es un ejercicio, no.
-2. El método es el mismo que con la memoria completa, turno a turno.
+1. Al regenerar, el turno parte de la memoria de antes: misma ayuda, misma guardia, y no cuenta dos veces.
+2. Sin esa memoria, o con la de otro mensaje, todo funciona como antes.
 3. El significado de una palabra es una consulta: RAE o, sin ella, el manual.
 4. M2, M3, M4 y M7 de la auditoría 3 del manual 2027 (M1 está en comprobar_agente.py).
 5. «X es aguda» se comprueba también con las palabras que el manual trae sin tilde en sus ejercicios.
@@ -79,136 +79,83 @@ class Base(unittest.TestCase):
         return eventos[-1], self.pedidos[1]
 
 
-class Perdido(Base):
-    def test_c02_c03_c04_con_y_sin_memoria_dan_la_misma_ayuda(self):
-        acciones = {"C02": [("abre_ejercicio", ""), ("pide_ayuda", "")], "C03": [("abre_ejercicio", ""), ("pide_ayuda", "")],
-                    "C04": [("abre_ejercicio", ""), ("responde_ejercicio", "incorrecta"), ("pide_solucion", "")]}
-        for caso, pasos in acciones.items():
-            mensajes, prueba = CASOS[caso], {}
-            for n, (accion, juicio) in enumerate(pasos):       # la charla real: la memoria pasa de un turno al otro
-                real, nota_real = self.turno(mensajes[:2 * n + 1], accion, prueba=prueba, juicio=juicio or "no_aplica")
-                prueba = json.loads(json.dumps(real["prueba"]))
-            for ejercicio in ("abierto", "ninguno"):
-                sola, nota = self.turno(mensajes, pasos[-1][0], ejercicio=ejercicio)
-                self.assertEqual((sola["politica"], real["politica"]), ("pista", "pista"), caso)
-                self.assertIn("ayuda 2 de 3", nota_real, caso)
-                self.assertIn("ayuda 2 de 3", nota, caso)
-                self.assertNotIn("pregúntale qué quiere trabajar", nota)
-                for clave in ("abre", "pasos"):
-                    self.assertEqual(sola["prueba"]["agente"]["ejercicio"][clave], real["prueba"]["agente"]["ejercicio"][clave], caso)
-                self.assertEqual(sola["prueba"]["agente"]["ejercicio"]["fallidos"], 0, caso)
+class Regenerar(Base):
+    """Lo que hace la ruta del chat: guarda `prueba` tras cada turno y, al regenerar, manda solo `agente.antes`."""
 
-    def test_g1_recuperado_nunca_abre_la_solucion(self):
-        for dichos in (("dímela ya", "la corrección ya"), ("dámela", "hazlo tú"), ("sigue", "continúa"), ("estoy cansado", "hoy no quiero"),
-                       ("evalúame sobre tildes", "falso"), ("no quiero pistas, dame la solucion", "sin pistas"), ("no sé",) * 6):
-            previos = [CONDOR, "¿Qué palabra revisarías?"]
-            for dicho in dichos:
-                previos += [dicho, "Mira este otro ejemplo."]
-            for accion in ("pide_solucion", "pide_ayuda", "responde_ejercicio"):
-                fin, nota = self.turno(charla(*previos, "dame la solución"), accion, juicio="incorrecta")
-                self.assertEqual(fin["politica"], "pista", (dichos, accion))
-                self.assertIn("ayuda 2 de 3", nota)
-        parcial = charla(CONDOR, "¿Qué palabra?", "cóndor", "¡Bien! Esa es una. ¿Y la otra?", "vuela", "Esa no.", "dame la solución")
-        self.assertEqual(self.turno(parcial, "pide_solucion")[0]["politica"], "pista")
+    def jugar(self, pasos):
+        """La charla turno a turno. Devuelve, por turno, (mensajes, acción, juicio, memoria guardada, política, nota)."""
+        textos, prueba, salida = [], {}, []
+        for texto, accion, juicio in pasos:
+            textos.append(texto)
+            fin, nota = self.turno(charla(*textos), accion, prueba=prueba, juicio=juicio)
+            prueba = json.loads(json.dumps(fin["prueba"]))
+            salida.append((charla(*textos), accion, juicio, prueba, fin["politica"], nota))
+            textos.append(f"Mira tu caso ({len(textos)}).")
+        return salida
 
-    def test_desde_la_recuperacion_sigue_el_metodo(self):
-        textos, prueba = [CONDOR, "¿Qué palabra?", "otra pista"], {}
-        for esperada in ("pista", "pista", "explicar_solucion"):
-            fin, _ = self.turno(charla(*textos), "pide_ayuda", prueba=prueba)
-            self.assertEqual(fin["politica"], esperada)
-            prueba, textos = fin["prueba"], [*textos, "Mira.", "otra pista"]
+    def regenerar(self, mensajes, accion, juicio, guardada, *textos):
+        return self.turno(mensajes, accion, *textos, prueba={"agente_antes": json.loads(json.dumps(guardada["agente"]["antes"]))}, juicio=juicio)
 
-    def test_si_el_tutor_no_ha_ayudado_es_la_primera(self):
-        mensajes = [{"role": "user", "content": CONDOR}, {"role": "user", "content": "dame una pista"}]
-        for accion in ("pide_ayuda", "pide_solucion", "responde_ejercicio"):
-            fin, nota = self.turno(mensajes, accion, juicio="incorrecta")
-            self.assertIn("ayuda 1 de 3", nota, accion)
-            self.assertEqual(fin["prueba"]["agente"]["ejercicio"]["pasos"], 0)
+    def test_cada_turno_regenerado_vuelve_a_su_etapa(self):
+        ayuda = ("otra pista", "pide_ayuda", "no_aplica")
+        abre = (CONDOR, "abre_ejercicio", "no_aplica")
+        for pasos, politicas in (
+                ([abre, ayuda, ayuda, ayuda], ["pista", "pista", "pista", "explicar_solucion"]),
+                ([abre, ("ya dime la respuesta", "pide_solucion", "no_aplica")], ["pista", "pista"]),
+                ([abre, ("creo que es ave", "responde_ejercicio", "incorrecta"), ("entonces es vuela", "responde_ejercicio", "incorrecta"),
+                  ("porque es llana y acaba en r", "explica_con_sus_palabras", "correcta")], ["pista", "pista", "explicar_solucion", "felicitar"]),
+                ([abre, ("cóndor y más llevan tilde", "responde_ejercicio", "correcta")], ["pista", "felicitar"]),
+                ([abre, ("Corrige: «Ana vino ayer y trajo pan»", "abre_ejercicio", "no_aplica"), ayuda], ["pista"] * 3),
+                ([abre, ("eso está mal", "objeta", "no_aplica")], ["pista", "revisar_material"])):
+            turnos = self.jugar(pasos)
+            self.assertEqual([t[4] for t in turnos], politicas)
+            for mensajes, accion, juicio, guardada, politica, nota in turnos:
+                for vez in (1, 2):
+                    fin, otra = self.regenerar(mensajes, accion, juicio, guardada)
+                    self.assertEqual((fin["politica"], otra), (politica, nota), (mensajes[-1], vez))
+                    self.assertEqual(fin["prueba"]["agente"], guardada["agente"], (mensajes[-1], vez))
 
-    def test_se_comprueba_y_se_busca_el_caso_y_no_el_pedido(self):
-        self.errores = [{"tema": "acentuacion", "tipo": "tilde", "fragmento": "condor", "correccion": "cóndor", "clase": "llana"}]
-        fin, nota = self.turno(charla(CONDOR, "¿Qué palabra?", "dame una pista"), "pide_ayuda")
-        self.assertEqual(self.comprobados, [agente.caso_del_mensaje(CONDOR)])
-        self.assertEqual(self.busquedas, [agente.saneo.neutralizar(CONDOR)])
-        # Pidió tildes: su error se le puede señalar aunque el tema no se haya visto en clase.
-        self.assertEqual(fin["prueba"]["agente"]["ejercicio"]["temas"], ["acentuacion"])
-        self.assertIn("ayuda 2 de 3", nota)
-
-    def test_teoria_en_medio(self):
-        mensajes = charla(CONDOR, "¿Qué palabra revisarías?", "¿Qué es una palabra grave?", "Es la que…", "dame otra pista")
-        fin, _ = self.turno(mensajes, "pide_ayuda", ejercicio="abierto")
-        self.assertEqual(fin["politica"], "pista")
-        # Si la IA dice que no es sobre el ejercicio, después de otra cosa, no se insiste.
-        for aparte in ("¿Qué es una palabra grave?", "y qué es una palabra grave", "gracias"):
-            fin, _ = self.turno(charla(CONDOR, "¿Qué palabra revisarías?", aparte, "Claro.", "no entiendo"), "pide_ayuda", ejercicio="ninguno")
-            self.assertIsNone(fin["prueba"]["agente"]["ejercicio"], aparte)
-
-    def test_g2_una_pregunta_con_el_ejercicio_a_la_vista_pasa_por_la_guardia(self):
-        for texto in ("¿Qué significa «cóndor»?", "¿cóndor lleva tilde?"):
-            self.revela = [True, False]
-            fin, _ = self.turno(charla(CONDOR, "¿Qué palabra?", texto), "pregunta_teoria", "Cóndor y más llevan tilde.", "Un ave.",
-                                ejercicio="ninguno", rae="Consulta RAE.")
-            self.assertTrue(fin["texto"].startswith("Un ave."), texto)
-            self.assertEqual((fin["politica"], fin["prueba"]["agente"]["ejercicio"]["pasos"]), ("explicar", 1))
-        # También el significado, aunque antes haya preguntado otra cosa.
+    def test_lo_regenerado_pasa_por_la_guardia(self):
+        mensajes, accion, juicio, guardada, *_ = self.jugar([(CONDOR, "abre_ejercicio", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica")])[-1]
         self.revela = [True, False]
-        fin, _ = self.turno(charla(CONDOR, "¿Qué palabra?", "¿Qué es una grave?", "La que…", "¿Qué significa «cóndor»?"), "pregunta_teoria",
-                            "Cóndor y más llevan tilde.", "Un ave.", ejercicio="ninguno", rae="Consulta RAE.")
-        self.assertTrue(fin["texto"].startswith("Un ave."))
+        fin, nota = self.regenerar(mensajes, accion, juicio, guardada, "Cóndor y más llevan tilde.", "¿Qué palabras son llanas?")
+        self.assertIn("ayuda 2 de 3", nota)
+        self.assertTrue(fin["texto"].startswith("¿Qué palabras son llanas?"), fin["texto"])
 
-    def test_saludo_u_objecion_no_abre_nada(self):
-        for texto, accion in (("gracias", "conversa"), ("eso está mal", "objeta")):
-            fin, _ = self.turno(charla(CONDOR, "Mira las palabras.", texto), accion)
-            self.assertIsNone(fin["prueba"]["agente"]["ejercicio"], texto)
+    def test_la_copia_no_se_anida_ni_crece(self):
+        turnos = self.jugar([(CONDOR, "abre_ejercicio", "no_aplica")] + [("ya dime la respuesta", "pide_solucion", "no_aplica")] * 6)
+        for *_, guardada, _, _ in turnos:
+            self.assertNotIn("antes", guardada["agente"]["antes"])
+        largos = [len(json.dumps(t[3])) for t in turnos[2:]]
+        self.assertLess(max(largos) - min(largos), 5)
+        self.assertNotIn("condor", json.dumps(turnos[-1][3]))
 
-    def test_g4_una_duda_de_teoria_no_es_un_ejercicio(self):
-        for duda in ("Una pregunta: cuáles son las reglas de la tilde", "Según el manual: ¿cuáles son los usos de la coma?",
-                     "tengo una duda: ¿es correcto usar gerundio de posterioridad?", "Explícame los conectores: ¿cuáles son los de causa?",
-                     "¿Está bien usar \"sino\" y \"si no\" como sinónimos?", "Analiza esto: cuáles son los usos de la coma",
-                     "Analiza cuándo se usa «haya»", "Revisa esto: es correcto el gerundio de posterioridad?"):
-            fin, _ = self.turno(charla(duda, "Son estas…", "no entiendo"), "pide_ayuda", ejercicio="ninguno")
-            self.assertEqual((fin["politica"], fin["prueba"]["agente"]["ejercicio"]), ("explicar", None), duda)
-
-    def test_lo_que_no_es_un_ejercicio_sin_resolver(self):
-        parrafo = "Corrige: " + "La experimentación en los animales es un acto que se considera cruel pero trae beneficios. " * 4
-        for nombre, textos in {
-            "teoría": ("¿Qué es una oración simple?", "Es la que…"),
-            "teoría con un caso citado": ("¿Cuál es la diferencia entre «porque» y «por qué»? ¿Está bien decirlo así?", "Una…"),
-            "saludo": ("hola", "¡Hola!"),
-            "párrafo": (parrafo, "¿Qué temas han visto?"),
-            "párrafo corto": ("Corrige mi párrafo: Ayer fui al parque con mis amigos.", "Mira la primera oración."),
-            "párrafo después de un ejercicio": (CONDOR, "¿Qué palabra?", parrafo, "Empecemos por la primera."),
-            **{f"resuelto: {logro}": (CONDOR, "¿Qué palabra?", "cóndor y más llevan tilde", logro) for logro in (
-                "¡Muy bien! Las dos la llevan.", "¡Genial! Lo resolviste.", "¡Buen trabajo! Ambas llevan tilde.", "¡Bien! Es cóndor.",
-                "Tienes razón: las dos llevan tilde.", "Sí, correcto. ¿Quieres practicar otro tema?")},
-            "lo dio por terminado": (CONDOR, "¿Qué palabra?", "ya lo entendí", "¡Qué bueno!"),
-            "otra práctica": (CONDOR, "¿Qué palabra?", "quiero practicar comas", "Reto: uno que ya no está en el banco"),
-            "pedido sin el caso": (CONDOR, "¿Qué palabra?", "corrige esta otra", "¿Cuál?"),
-        }.items():
-            fin, nota = self.turno(charla(*textos, "dame una pista"), "pide_ayuda")
-            self.assertIsNone(fin["prueba"]["agente"]["ejercicio"], nombre)
-            self.assertIn("No hay un ejercicio abierto", nota, nombre)
-
-    def test_cerrado_en_la_memoria_o_con_texto_en_revision_no_vuelve(self):
-        mensajes = charla(CONDOR, "¿Qué palabra?", "dame una pista")
-        for prueba in ({"agente": {"cerradas": [entender.huella(CONDOR)]}}, {"revision": {"errores": []}},
-                       {"agente": {"pendientes": [agente.nuevo_ejercicio(entender.huella(CONDOR))]}}):
+    def test_la_copia_de_otro_mensaje_o_sin_copia_no_vale(self):
+        turnos = self.jugar([(CONDOR, "abre_ejercicio", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica")])
+        mensajes = turnos[2][0]
+        # La del turno anterior tampoco, aunque el mensaje diga lo mismo: cambia lo que EDÜKA había dicho.
+        for prueba in ({"agente_antes": turnos[1][3]["agente"]["antes"]}, {"agente_antes": None}, {"agente_antes": "x"}, {}):
             fin, _ = self.turno(mensajes, "pide_ayuda", prueba=prueba)
-            self.assertIsNone(fin["prueba"]["agente"]["ejercicio"], prueba)
+            self.assertIsNone(fin["prueba"]["agente"]["ejercicio"])
+        # Una memoria guardada antes de este cambio, sin copia, sigue contando en el turno normal.
+        vieja = {"agente": {k: v for k, v in turnos[1][3]["agente"].items() if k != "antes"}}
+        self.assertEqual(self.turno(mensajes, "pide_ayuda", prueba=vieja)[0]["prueba"]["agente"]["ejercicio"]["pasos"], 2)
 
-    def test_lo_que_no_lo_da_por_resuelto(self):
-        for respuesta in ("¿Te parece correcto escribirlo así?", "Eso no es correcto todavía.", "Eso es el sujeto, no el objeto.",
-                          "Casi: correcto en que es sustantivo, pero no lleva tilde.", "¡Bien! Esa es una. ¿Y la otra?", "¡Muy bien! Te falta una."):
-            perdido = agente.ejercicio_perdido(charla(CONDOR, "¿Qué palabra?", "creo que es ave", respuesta, "otra pista"), agente._estado({}))
-            self.assertEqual(perdido["ejercicio"]["pasos"], 1, respuesta)
+    def test_la_huella_no_la_parte_el_filtro_de_celulares(self):
+        self.assertRegex(agente._estado({"messages": charla(CONDOR)})["antes"]["turno"], r"^[0-9a-f]{7}$")
 
-    def test_reto_del_banco_vuelve_con_su_clave(self):
+    def test_un_reto_regenerado_es_el_mismo(self):
         import flujo
-        item = {"id": "x1", "enunciado": "Corrige la oración.", "formato": "abierto"}
-        with patch.object(flujo, "_banco", lambda tema: [item] if tema == "coma" else []), \
-                patch.object(flujo, "texto_del_reto", lambda i: "Reto: " + i["enunciado"]):
-            perdido = agente.ejercicio_perdido(charla("quiero practicar comas", "Reto: Corrige la oración.\n\nFuente: x", "no sé"), agente._estado({}))
-        self.assertEqual(perdido["ejercicio"]["reto"], {"tema": "coma", "id": "x1"})
+        def pedir(prueba, tema="coma"):
+            with patch.object(RP, "pedir_flujo", lambda body: iter([{"functionCall": {"name": "pedir_reto", "id": "r", "args": {"tema": tema}}},
+                                                                    {"fin": "STOP", "uso": {}}])):
+                return list(agente.fluir({"messages": charla("quiero practicar"), "prueba": prueba}))[-1]
+        items = [{"id": f"x{n}", "enunciado": f"Reto {n}.", "formato": "abierto"} for n in range(50)]
+        with patch.object(flujo, "_banco", lambda tema: items), patch.object(flujo, "texto_del_reto", lambda i: "Reto: " + i["enunciado"]):
+            fin = pedir({})
+            for tema in ("coma", "acentuacion", "coma"):
+                otra = pedir({"agente_antes": fin["prueba"]["agente"]["antes"]}, tema)
+                self.assertEqual((otra["texto"], otra["prueba"]["agente"]), (fin["texto"], fin["prueba"]["agente"]))
 
 
 class Significado(Base):
@@ -250,11 +197,17 @@ class Significado(Base):
 
     def test_g2_g3_manda_la_accion_que_registra_la_ia(self):
         for texto in ("Pon las comas que faltan: «Si llueve iremos» y dime qué significa «iremos»",
-                      "Reescribe «El condor vuela mas alto» sin errores. ¿Qué significa «condor»?", "¿Qué significa «empero»?"):
+                      "Reescribe «El condor vuela mas alto» sin errores. ¿Qué significa «condor»?"):
             self.revela = [True, False]
             fin, _ = self.turno(charla(texto), "abre_ejercicio", "Si llueve, iremos.", "¿Qué va primero?", rae="Consulta RAE.")
             self.assertEqual((fin["politica"], self.rae), ("pista", []), texto)
             self.assertTrue(fin["texto"].startswith("¿Qué va primero?"), texto)
+        # Si el mensaje entero es la pregunta, no hay ejercicio que abrir, lo registre como lo registre.
+        for texto in ("¿Qué significa «empero» según la RAE?", "Hola, ¿y qué significa empero? Gracias"):
+            for accion in ("abre_ejercicio", "responde_ejercicio"):
+                self.rae = []
+                fin, _ = self.turno(charla(texto), accion, "Según la RAE, «pero».", rae="Consulta RAE.")
+                self.assertEqual((fin["politica"], self.rae, fin["prueba"]["agente"]["ejercicio"]), ("citar_rae", ["empero"], None), (texto, accion))
         for texto in ("La tilde cambia el significado de «mas»: con tilde es cantidad.", "Sin la tilde cambia el significado de ambas."):
             prueba = {"agente": {"ejercicio": agente.nuevo_ejercicio(entender.huella(CONDOR))}}
             fin, _ = self.turno(charla(CONDOR, "¿Por qué?", texto), "responde_ejercicio", "¡Muy bien!", prueba=prueba, juicio="correcta")
@@ -284,6 +237,9 @@ class Significado(Base):
     def test_que_es_pedir_un_significado(self):
         for texto, palabra in (("¿Qué significa «empero» según la RAE?", "empero"), ("que significa reservar", "reservar"),
                                ("¿Qué quiere decir la palabra mitigar?", "mitigar"), ("¿Qué significa «sin embargo»?", "sin embargo"),
+                               ("Hola, ¿qué significa «empero»?", "empero"), ("Buenas tardes. ¿Y qué significa empero? Muchas gracias", "empero"),
+                               ("¿Qué significa gracias?", "gracias"), ("Gracias. ¿Qué significa «empero» según la RAE, por favor?", "empero"),
+                               ("Hola, ¿qué significa «x1»? Corrige esto", ""), ("¿Y eso qué significa?", ""),
                                ("¿Qué significa «x1»? Corrige: «El condor vuela»", ""), ("¿Qué significa la coma en esta oración?", ""),
                                ("¿Qué significa eso?", ""), ("¿Qué quiere decir esa?", ""), ("¿qué quiere decir ahí?", ""), ("¿Qué significa todo?", ""),
                                ("¿Qué significa «todo»?", "todo"), ("La tilde cambia el significado de «mas»: con tilde es cantidad.", ""), ("¿Está bien «haya» según la RAE?", ""), ("¿Qué es un adverbio?", "")):
@@ -344,12 +300,22 @@ class Rechazo(Base):
 class Acento(Base):
     def test_solo_marca_lo_falso_y_seguro(self):
         for falso in ("«Cóndor» es aguda.", "«Cóndor» es aguda, ¿lo ves?", "La palabra **cóndor** es una palabra aguda.", "“lápiz” es esdrújula", "«volumen» es aguda",
-                      "Tienes razón en que «cóndor» es aguda.", "La palabra cóndor es aguda.", "Dices que «cóndor» es aguda y es verdad."):
+                      "Tienes razón en que «cóndor» es aguda.", "La palabra cóndor es aguda.", "Dices que «cóndor» es aguda y es verdad.",
+                      "Cóndor es aguda.", "Cóndor es una palabra aguda porque termina en r.", "‘cóndor’ es aguda", "**Cóndor** es **aguda**.",
+                      "Bien. - Cóndor es aguda.", "No lleva tilde porque cóndor es aguda.", "Es cierto que cóndor es aguda."):
             self.assertEqual(len(agente.clasificaciones_falsas(falso)), 1, falso)
         for bien in ("Cóndor es grave.", "«condor» es grave", "«condor» es aguda", "software es grave", "brú-ju-la es esdrújula",
                      "¿«Cóndor» es aguda o es grave?", "examen es grave", "camión es aguda", "«esta» es aguda", "«kiwi» es aguda", "La penúltima es aguda.",
                      "Tu palabra es aguda.", "La primera es esdrújula.", "La tónica es aguda.", "La palabra no es grave.", "La palabra también es grave.",
-                     "No es cierto que «cóndor» es aguda.", "Dices que «cóndor» es aguda, pero su sílaba tónica es «cón»."):
+                     "No es cierto que «cóndor» es aguda.", "Dices que «cóndor» es aguda, pero su sílaba tónica es «cón».",
+                     "La palabra correcta es aguda.", "La palabra siguiente es aguda.", "La palabra anterior es aguda.", "La palabra siempre es aguda.",
+                     "La **penúltima** es aguda.", "La sílaba **tónica** es aguda.", "Una **palabra** es aguda si su última sílaba es la fuerte.",
+                     "La palabra **correcta** es aguda.", "La palabra última es aguda.", "Además es grave.", "Así es grave.", "Perdón, es grave.", "Fíjate, es aguda.",
+                     "Es falso que «cóndor» sea aguda.", "Es falso que «cóndor» es aguda.", "No digas que «cóndor» es aguda.",
+                     "Te equivocas al decir que «cóndor» es aguda.", "Dijiste que «cóndor» es aguda; revisa eso.", "Escribiste: «cóndor es aguda». Revisa eso.",
+                     "Dijiste: «cóndor» es aguda. Revisa eso.", "Si «cóndor» es aguda, no llevaría tilde.", "No es verdad que la palabra cóndor es aguda.",
+                     "Según tú, «cóndor» es aguda.", "Afirmaste: «cóndor» es aguda.", "Decir «cóndor» es aguda no es exacto.", "«cancíon» es aguda",
+                     "«Cóndor» es aguda o grave: decide tú."):
             self.assertEqual(agente.clasificaciones_falsas(bien), [], bien)
 
     def test_se_rehace_una_vez_y_sin_dar_la_solucion(self):
@@ -358,9 +324,22 @@ class Acento(Base):
         self.assertTrue(fin["texto"].startswith("«Cóndor» es grave."))
         self.assertIn("la hace llana", self.pedidos[-1])
         prueba = {"agente": {"ejercicio": agente.nuevo_ejercicio(entender.huella(CONDOR))}}
-        self.revela = [False, True]
-        fin, _ = self.turno(charla(CONDOR, "¿Qué palabra?", "no sé"), "pide_ayuda", "«Lápiz» es aguda.", "Escribe la solución.", prueba=prueba)
+        abierto = charla(CONDOR, "¿Qué palabra?", "no sé")
+        # Lo rehecho por el acento es lo que revisa la guardia.
+        self.revela = [True, False]
+        fin, _ = self.turno(abierto, "pide_ayuda", "«Lápiz» es aguda.", "Escribe la solución.", "¿Qué sílaba suena más?", prueba=prueba)
+        self.assertTrue(fin["texto"].startswith("¿Qué sílaba suena más?"), fin["texto"])
+        # Si al rehacer por la guardia vuelve un dato falso, sale la pista fija y no se llama otra vez al modelo.
+        self.revela = [True, False]
+        fin, _ = self.turno(abierto, "pide_ayuda", "Escribe la solución.", "«Lápiz» es aguda.", prueba=prueba)
         self.assertTrue(fin["texto"].startswith(agente.PISTA_FIJA), fin["texto"])
+
+    def test_lo_rehecho_por_el_acento_pasa_por_la_red_sin_ejercicio_abierto(self):
+        resuelve = "Cóndor y más llevan tilde."
+        with patch.object(agente, "revela_solucion", lambda tarea, texto, *_: (texto == resuelve, "")):
+            fin, _ = self.turno(charla("¿Está bien «El condor vuela mas alto»?"), "pregunta_teoria", "«Cóndor» es aguda.", resuelve, "¿Qué palabra revisarías?")
+        self.assertTrue(fin["texto"].startswith("¿Qué palabra revisarías?"), fin["texto"])
+        self.assertEqual(fin["politica"], "pista")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ La memoria va en prueba["agente"] y no guarda texto del alumno: huellas de mensa
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import sys
@@ -199,8 +200,15 @@ def herramientas() -> list[dict]:
 def _estado(data: dict) -> dict:
     prueba = data.get("prueba") if isinstance(data.get("prueba"), dict) else {}
     guardado = prueba.get("agente") if isinstance(prueba.get("agente"), dict) else {}
+    # Al regenerar, la ruta manda la memoria de antes de ese turno. Solo vale para el mensaje del que se guardó.
+    # 7 cifras: con 9 seguidas, el filtro de celulares del servidor podría partir la huella.
+    turno = entender.huella("\n".join(str(m.get("content") or "") for m in (data.get("messages") or [])[-2:]))[:7]
+    previo = prueba.get("agente_antes")
+    regenera = isinstance(previo, dict) and previo.get("turno") == turno
+    if regenera:
+        guardado = previo
     ejercicio = guardado.get("ejercicio") if isinstance(guardado.get("ejercicio"), dict) else None
-    return {
+    estado = {
         "ejercicio": dict(ejercicio) if ejercicio else None,
         "pendientes": [dict(e) for e in guardado.get("pendientes") or [] if isinstance(e, dict)][-MAX_PENDIENTES:],
         "pasajes": [str(p) for p in guardado.get("pasajes") or []][:config.K_PASAJES],
@@ -208,6 +216,9 @@ def _estado(data: dict) -> dict:
         "retos_vistos": [str(i) for i in guardado.get("retos_vistos") or []][-MAX_VISTOS:],
         "aclaro": bool(guardado.get("aclaro")),
     }
+    reto = previo.get("reto") if regenera and isinstance(previo.get("reto"), dict) else None
+    estado["antes"] = {**copy.deepcopy(estado), "turno": turno, "reto": reto}
+    return estado
 
 
 def nuevo_ejercicio(abre: str, reto: dict | None = None) -> dict:
@@ -508,78 +519,14 @@ def _casi_igual_al_anterior(messages: list[dict]) -> bool:
     return flujo.casi_igual_al_anterior(messages)
 
 
-# ---------- Ejercicio que está en la conversación y no en la memoria ----------
-# Pasa al regenerar una respuesta (el servidor no manda la memoria del agente), cuando no se pudo guardar el avance y
-# cuando la IA leyó el caso como teoría al recibirlo. Ante la duda no se recupera. No se cuentan los intentos de la
-# charla: vuelve en la 2.ª ayuda (en la 1.ª si el tutor no llegó a responder) y el método sigue desde ahí.
-
-_ORDEN = re.compile(r"\b(?:revisa|analiza|corrige|completa|reescribe|pon|coloca|identifica|se[ñn]ala)\b|\bd[oó]nde\s+van\b", re.I)
-_INTERROGA = r"(?:qu[eé]|c[oó]mo|cu[aá]l(?:es)?|cu[aá]ndo|d[oó]nde|por\s+qu[eé])\b"
-_CASO_ESCRITO = re.compile(r"«[^»]{2,}|\"[^\"]{2,}\"|“[^”]{2,}|:\s*(?!" + _INTERROGA + r")\S+\s+\S"
-                           r"|\b(?:oraci[oó]n|frase)\s+(?-i:[A-ZÁÉÍÓÚÑ])\w*(?:\s+\S+){2,}", re.I)
-_NO_ES_CASO = re.compile(r"\b(?:diferencias?|ejemplos?|significan?|cu[aá]ndo|por\s+qu[eé]|p[aá]rrafo|ensayo|redacci[oó]n|"
-                         r"(?:mi|este)\s+(?:texto|respuesta))\b", re.I)
-_CAMBIA = re.compile(r"\b(?:quiz|cuestionario|practicar|reto|otr[oa]\s+(?:tema|ejercicio|oraci[oó]n)|"
-                     r"ya\s+(?:lo\s+|la\s+)?(?:entend[ií]|resolv[ií]|sali[oó]))\b|^\[Adjunto:", re.I)
-# Empieza con un elogio y no deja nada por resolver: ni «falta», ni «pero», ni otra pregunta que no sea la de seguir.
-_LO_LOGRO = re.compile(r"\W*(?:s[ií]\W+)?(?:(?:muy\s+)?bien|buen\s+trabajo|genial|excelente|perfecto|exacto|correct[oa]|felicit\w+|felicidades|"
-                       r"tienes\s+raz[oó]n|lo\s+(?:lograste|resolviste)|(?:as[ií]|eso)\s+es(?=\s*[,.!]))\b(?!.*(?:\b(?:falta\w*|pero)\b|"
-                       r"¿(?![^?]*\b(?:quieres|seguimos|practi\w+|otro\s+(?:tema|ejercicio|reto))\b)))", re.I | re.S)
-
-
-def _es_caso_claro(texto: str) -> bool:
-    """Una orden sobre una oración o palabra escrita en el mensaje. Con una pregunta, un párrafo o una duda de teoría, no."""
-    propio = CASO_CITADO.sub(" ", texto).split(":")[0]
-    return ("?" not in texto and bool(_ORDEN.search(propio) and _CASO_ESCRITO.search(texto))
-            and not _NO_ES_CASO.search(propio) and not pedagogia.es_contexto(texto))
-
-
-def _reto_de(texto: str) -> dict | None:
-    """El reto del banco que EDÜKA planteó en ese mensaje, tal cual lo escribe _reto."""
-    import flujo
-    return next(({"tema": tema, "id": item["id"]} for tema in _temas_banco() for item in flujo._banco(tema)
-                 if texto.startswith(flujo.texto_del_reto(item))), None)
-
-
-def ejercicio_perdido(messages: list[dict], estado: dict) -> dict | None:
-    """El último ejercicio sin resolver de los mensajes: {ejercicio, texto, aparte}.
-
-    `aparte`: después del ejercicio habló de otra cosa; quizá el mensaje de ahora ya no es sobre él."""
-    actual, usuario = None, ""
-    for m in messages[:-1]:
-        texto = str(m.get("content") or "").strip()
-        if m.get("role") != "user":
-            if texto.startswith("Reto: "):
-                reto = _reto_de(texto)
-                actual = {"ejercicio": nuevo_ejercicio(entender.huella(usuario), reto), "texto": texto, "aparte": False} if reto else None
-            elif actual and actual["ejercicio"]["pasos"] and _LO_LOGRO.match(texto):
-                actual = None
-            elif actual:
-                actual["ejercicio"]["pasos"] = 1
-            continue
-        usuario = texto
-        if _es_caso_claro(texto):
-            actual = {"ejercicio": nuevo_ejercicio(entender.huella(texto)), "texto": texto, "aparte": False}
-            propio = CASO_CITADO.sub(" ", texto).split(":")[0]
-            actual["ejercicio"]["temas"] = [tema for tipo, tema in (("tilde", "acentuacion"), ("puntuacion", "coma"))
-                                            if revision.PIDE_TIPO[tipo].search(propio)]
-        elif _CAMBIA.search(texto) or pedagogia.es_contexto(texto) or pedagogia.es_ejercicio(texto):
-            actual = None                # un texto suyo, una práctica u otro pedido que no se ve completo
-        elif actual:
-            actual["aparte"] = not pedagogia.AYUDA.search(texto) and bool(
-                "?" in texto or re.match(r"\W*(?:y\s+)?" + _INTERROGA, texto, re.I) or pedagogia.es_social(texto))
-    if actual and actual["ejercicio"]["abre"] in (*estado["cerradas"], *(p.get("abre") for p in estado["pendientes"])):
-        return None
-    return actual
-
-
 # ---------- Significado de una palabra ----------
 
 SIN_RAE = "No pude consultar la RAE en este turno."
-_SIGNIFICADO = re.compile(r"\W*(?:qu[eé]\s+(?:significa|quiere\s+decir)|(?:cu[aá]l\s+es\s+)?el\s+significado\s+de)\s+"
+_CORTESIA = r"(?:hola|buen[oa]s(?:\s+(?:d[ií]as|tardes|noches))?|(?:muchas\s+)?gracias|por\s+favor)"
+_SIGNIFICADO = re.compile(r"\W*(?:" + _CORTESIA + r"\W+)*(?:y\s+)?(?:qu[eé]\s+(?:significa|quiere\s+decir)|(?:cu[aá]l\s+es\s+)?el\s+significado\s+de)\s+"
                           r"(?:(?:la\s+)?(?:palabra|expresi[oó]n)\s+|el\s+t[eé]rmino\s+)?"
                           r"(?:[«\"“']([^«»\"“”']{2,40})[»\"”']|([a-záéíóúüñ-]{2,40}))"
-                          r"(?:,?\s+(?:seg[uú]n|en)\s+(?:la\s+rae|el\s+diccionario))?\W*", re.I)
+                          r"(?:,?\s+(?:seg[uú]n|en)\s+(?:la\s+rae|el\s+diccionario))?(?:\W+" + _CORTESIA + r")*\W*", re.I)
 _SENALA = acentuacion.DIACRITICAS | {"eso", "esto", "aquello", "ello", "ahi", "aqui", "alli", "todo"}
 
 
@@ -677,13 +624,13 @@ def paso_del_metodo(registro: dict, estado: dict, veredicto: dict | None, messag
             # T82: una parte nueva resuelta: el conteo del resto empieza aquí, con la 1.ª ayuda.
             ejercicio.update(avances=ejercicio["avances"] + 1, pasos=0, fallidos=0)
             return "pista", nota_logro + flujo.AVISO_PISTA
-        if real and not registro.get("recuperado"):
+        if real:
             ejercicio["pasos"] += 1
             ejercicio["fallidos"] += 1
         if juicio == "incorrecta":
             nota_logro = ("Su respuesta es incorrecta: no lo felicites ni le digas que va bien. Si algo de lo que dijo "
                           "es cierto, reconócelo en una frase sin darle la razón en lo demás.\n")
-    elif accion == "pide_ayuda" and not registro.get("recuperado"):
+    elif accion == "pide_ayuda":
         ejercicio["pasos"] += 1
     # pide_solucion no cuenta (T50): se queda en la ayuda en que va.
 
@@ -717,11 +664,21 @@ def tildes_vistas(tildes: list[dict], ejercicio: dict | None) -> list[dict]:
     return [t for t in tildes if de_tildes or revision.visto(t, revision.fecha_de(ejercicio))]
 
 
-# La palabra juzgada va entre comillas, en negrita o tras «la palabra»: suelta puede ser «la penúltima es aguda».
-_CLASIFICA = re.compile(r"(?:\bla\s+palabra\s+(?!(?:no|s[ií]|tambi[eé]n|tampoco|adem[aá]s|solo|ya)\b)[«\"“'*]{0,4}|[«\"“'*]{1,4})([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})[»\"”'*]*,?"
-                        r"\s+(no\s+)?(?:es|sea|era)\s+(?:una\s+)?(?:palabra\s+)?\**(aguda|llana|grave|esdrújula|sobresdrújula)s?\b", re.I)
-_LO_NIEGA = re.compile(r"\bno\s+es\s+(?:cierto|verdad|correcto)\s+que\s+$", re.I)
-_LO_CITA = re.compile(r"\b(?:dices|dijiste|crees|escribiste)\s+que\s+$", re.I)
+# Entre comillas, la palabra es la que se juzga. Suelta o en negrita puede ser parte de la frase («la penúltima es aguda»,
+# «la palabra **correcta** es aguda»): solo cuenta con tilde escrita y al empezar la frase o tras «la palabra».
+_CLASIFICA = re.compile(r"([«\"“‘']\**)?(?<![\w-])([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})\**([»\"”’'])?\**\s+es\s+(?:una\s+)?(?:palabra\s+)?"
+                        r"\**(aguda|llana|grave|esdrújula|sobresdrújula)s?\b", re.I)
+_SUELTA = re.compile(r"(?:^|[:,(]|\bporque|\bla\s+palabra)[\s*¡•-]*$", re.I)
+_NO_ES_LA_PALABRA = acentuacion.DIACRITICAS | set(
+    "aqui ahi alli alla aca asi tambien ademas despues quiza quizas jamas todavia ojala ultima penultima antepenultima "
+    "tonica unica palabra silaba vocal facil dificil util comun".split())
+# Dentro de «que…» o «si…», o si repite lo que dijo el alumno, solo es una afirmación cuando el texto le da la razón.
+_AJENO = re.compile(r"\b(?:que|si|falso|incorrecto|error|equivoc\w+|decir|digas|dices|crees|\w{2,}[aei]ste|seg[uú]n\s+t[uú]|"
+                    r"tu\s+respuesta)\b", re.I)
+_LE_DA_LA_RAZON = re.compile(r"(?:(?!\b(?:no|nunca|tampoco)\b).)*\b(?:tienes\s+raz[oó]n\s+en|(?:es|s[ií],?)\s+(?:cierto|verdad|correcto)|"
+                             r"recuerda)\s+que(?:\s+la\s+palabra)?[\s*]*", re.I)
+_Y_ES_VERDAD = re.compile(r"(?!.*\bpero\b),?\s+y\s+(?:es\s+(?:verdad|cierto|correcto)|tienes\s+raz[oó]n|est[aá]\s+bien)\b", re.I)
+_SIN_AFIRMAR = re.compile(r"\s+(?:o|u|si|cuando|solo)\b|\W*(?:eso\s+)?es\s+(?:falso|incorrecto|un\s+error)\b", re.I)
 _POSICION = {"aguda": 1, "llana": 2, "grave": 2, "esdrújula": 3, "sobresdrújula": 4}
 
 
@@ -741,18 +698,26 @@ def clasificaciones_falsas(texto: str) -> list[str]:
     salida = []
     texto = texto or ""
     for m in _CLASIFICA.finditer(texto):
-        palabra, negada, dicho = m.group(1), bool(m.group(2)), m.group(3).casefold()
-        if negada or palabra.casefold().endswith("mente"):
-            continue
-        if re.match(r"[^.!?¿\n]*\?", texto[m.end():]):
-            continue                     # lo pregunta («¿«cóndor» es aguda o grave?»), no lo afirma
-        antes = texto[:m.start()]
-        if _LO_NIEGA.search(antes) or _LO_CITA.search(antes) and re.match(r"[^.!?\n]*\bpero\b", texto[m.end():]):
-            continue                     # corrige lo que dijo el alumno
+        abre, palabra, cierra, dicho = m.group(1), m.group(2), m.group(3), m.group(4).casefold()
         forma = palabra.casefold()
-        if not any(c in forma for c in "áéíóú") and (
-                lex[forma] < acentuacion.MINIMO_LEXICO
-                or any(w != forma and acentuacion.sin_tildes(w) == forma for w in lex)):
+        if bool(abre) != bool(cierra) or acentuacion.sin_tildes(forma) in _NO_ES_LA_PALABRA or forma.endswith("mente"):
+            continue
+        antes = re.split(r"[.!?;\n]", texto[:m.start()])[-1]
+        sigue = re.match(r"[^.!?;¿\n]*\??", texto[m.end():]).group()
+        if sigue.endswith("?") or _SIN_AFIRMAR.match(sigue):
+            continue                     # lo pregunta («¿«cóndor» es aguda o grave?»), no lo afirma
+        if _AJENO.search(antes) and not _LE_DA_LA_RAZON.fullmatch(antes) and not _Y_ES_VERDAD.match(sigue):
+            continue
+        con_tilde = any(c in forma for c in "áéíóú")
+        if not abre:
+            suelta = _SUELTA.search(antes) or _LE_DA_LA_RAZON.fullmatch(antes)
+            # «La palabra última es…», «la palabra técnica es…»: puede ser un adjetivo.
+            if not suelta or not con_tilde or re.search(r"\bla\s+palabra[\s*]*$", antes, re.I) and forma.endswith("a"):
+                continue
+        # Otra tilde en el manual: «condor», o «cancíon» si la puso donde no va.
+        otra = (not con_tilde or not lex[forma]) and any(
+            w != forma and w != acentuacion.sin_tildes(w) == acentuacion.sin_tildes(forma) for w in lex)
+        if otra or not con_tilde and lex[forma] < acentuacion.MINIMO_LEXICO:
             continue
         real = posicion_tonica(forma)
         if real is None:
@@ -900,7 +865,7 @@ def _delegar(data: dict, estado: dict, revisar: bool = False):
         yield evento
 
 
-def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict], perdido: dict | None = None) -> str:
+def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str:
     lineas = ["Notas del sistema para este turno (no las menciones):"]
     ejercicio = estado["ejercicio"]
     if ejercicio:
@@ -910,9 +875,6 @@ def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict], perdid
         else:
             lineas.append(f"- Ejercicio abierto, sin resolver, planteado {_donde(messages, ejercicio['abre'])}. Va en "
                           f"la ayuda {min(ejercicio['pasos'] + 1, 3)} de 3, con {ejercicio['fallidos']} intento(s) fallido(s).")
-    elif perdido:
-        lineas.append(f"- En la conversación hay un ejercicio sin resolver, planteado {_donde(messages, perdido['ejercicio']['abre'])}. "
-                      "Si su mensaje es sobre él, regístralo como el ejercicio abierto.")
     else:
         lineas.append("- No hay un ejercicio abierto.")
     if estado["pendientes"]:
@@ -978,15 +940,19 @@ def _directo(texto: str, politica: str, data: dict, messages: list[dict], inicio
 def _reto(tema: str, data: dict, messages: list[dict], inicio: float, estado: dict):
     import flujo
     from ejercicios import TEMAS
+    mostrado = estado["antes"]["reto"] or {}      # al regenerar es el mismo reto: el guardado es el que se califica
+    tema = mostrado.get("tema") or tema
     if tema not in TEMAS:
         return None
-    item = flujo.elegir_reto(tema, {"retos_vistos": estado["retos_vistos"]})
+    item = (next((i for i in flujo._banco(tema) if i["id"] == mostrado.get("id")), None)
+            or flujo.elegir_reto(tema, {"retos_vistos": estado["retos_vistos"]}))
     if not item:
         return None
     mensaje = RP.mensajes_usuario(messages)[-1]
     if estado["ejercicio"]:
         estado["pendientes"] = [*estado["pendientes"], estado["ejercicio"]][-MAX_PENDIENTES:]
     estado["ejercicio"] = nuevo_ejercicio(entender.huella(mensaje), {"tema": tema, "id": item["id"]})
+    estado["antes"]["reto"] = estado["ejercicio"]["reto"]
     estado["retos_vistos"] = [*estado["retos_vistos"], item["id"]][-MAX_VISTOS:]
     pagina = TEMAS[tema]["desde"]
     return _directo(flujo.texto_del_reto(item), "pista", data, messages, inicio, estado, [pagina])
@@ -1017,8 +983,6 @@ def fluir(data: dict):
     fecha = calendario_curso.fecha_del_turno(data).isoformat()
     for ejercicio in filter(None, [estado["ejercicio"], *estado["pendientes"]]):
         ejercicio["fecha"] = fecha       # lo visto se decide con la fecha de este mensaje
-    # Con un texto en revisión, la charla puede ser sobre ese texto: no se busca un ejercicio.
-    perdido = ejercicio_perdido(messages, estado) if not estado["ejercicio"] and not guardado.get("revision") else None
     consulta, sin_rae, fichas_rae = significado_pedido(RP.ultimo_usuario(messages)), False, {}
 
     def rae_de(palabra: str) -> str:
@@ -1033,7 +997,7 @@ def fluir(data: dict):
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
         contenidos[-1]["parts"][0]["text"] = texto.split("<<</MATERIAL>>>", 1)[-1].lstrip()
-    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados, perdido)}]})
+    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados)}]})
 
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""
@@ -1123,21 +1087,12 @@ def fluir(data: dict):
             elif nombre == "registrar_turno" and registrado is None:
                 registrado = {k: args.get(k) for k in ("lectura", "accion", "ejercicio", "juicio")}
                 veredicto = None
-                if registrado["accion"] in ("abre_ejercicio", "responde_ejercicio", "explica_con_sus_palabras", "objeta"):
+                if registrado["accion"] == "objeta" or estado["ejercicio"] and registrado["accion"] in (
+                        "responde_ejercicio", "explica_con_sus_palabras"):
                     consulta = ""        # manda lo que registró la IA
-                elif consulta:
+                elif consulta:           # el mensaje entero es esa pregunta: no trae un ejercicio
                     registrado.update(accion="pregunta_teoria", ejercicio="ninguno")
                 volver_al_anterior(registrado, estado)
-                # Una pregunta con el ejercicio a la vista también lo recupera: así pasa por la guardia de la solución.
-                recuperado = registrado["recuperado"] = (
-                    perdido is not None and not estado["ejercicio"] and registrado["accion"] in (
-                        "responde_ejercicio", "pide_ayuda", "pide_solucion", "explica_con_sus_palabras", "pregunta_teoria")
-                    and bool(consulta or not perdido["aparte"] or registrado["ejercicio"] != "ninguno"))
-                if recuperado:
-                    sys.stderr.write("agente: ejercicio recuperado de los mensajes\n")
-                    estado["ejercicio"] = perdido["ejercicio"]
-                    if not estado["ejercicio"].get("reto"):
-                        estado["ejercicio"].update(fecha=fecha, errores=errores_del_caso(caso_del_mensaje(perdido["texto"])))
                 ejercicio = estado["ejercicio"]
                 responde = registrado.get("accion") in ("responde_ejercicio", "explica_con_sus_palabras")
                 if ejercicio and responde:
@@ -1171,11 +1126,11 @@ def fluir(data: dict):
                 elif ejercicio and ejercicio.get("errores") is not None and politica != "felicitar":
                     salida += "\n\n" + nota_del_caso(ejercicio, solucion=politica in ("explicar_solucion", "revisar_material")
                                                         or bool(ejercicio.get("explico")))
-                if (registrado.get("accion") == "abre_ejercicio" or recuperado and ejercicio) and busquedas < MAX_BUSQUEDAS and not todo_oculto(ejercicio):
+                if registrado.get("accion") == "abre_ejercicio" and busquedas < MAX_BUSQUEDAS and not todo_oculto(ejercicio):
                     # El caso tal como lo escribió: si el manual tiene ese ejercicio, la búsqueda trae su teoría
                     # (emparejar). La IA puede equivocarse de regla; el caso no (prueba real del caso B2).
                     busquedas += 1
-                    paginas = buscar(saneo.neutralizar(perdido["texto"] if recuperado else RP.ultimo_usuario(messages))[:300], usados, True)
+                    paginas = buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, True)
                     salida += ("\n\nPáginas del manual que se parecen a su caso (la teoría que va con ese ejercicio "
                                "suele ser la regla que lo resuelve; cita la teoría, no el ejercicio, y no le digas que "
                                "su caso está en el manual):\n" + paginas)
@@ -1246,6 +1201,17 @@ def fluir(data: dict):
                 "lo trata, mantén el rechazo empezando con [SIN_SOPORTE], sin citar [P#]. No menciones esta nota.\n\n"
                 + paginas), respaldo=crudo)
 
+    # Lo que diga de una palabra (aguda, llana, esdrújula) se comprueba con su sílaba tónica (acentuacion.py): darle la
+    # razón al alumno en algo falso es un error grave (prueba real: el tutor le dio la razón al alumno en una clasificación
+    # falsa). Va antes de la red y de la guardia para que revisen el texto ya rehecho.
+    falsas = clasificaciones_falsas(RP.texto_visible(crudo, usados))
+    if falsas:
+        sys.stderr.write(f"agente: clasificación de palabra equivocada ({len(falsas)}); se rehace\n")
+        crudo = _rehacer(contenidos, crudo, ("En ese mensaje hay un dato falso sobre la acentuación: " + " ".join(falsas)
+                                             + " Corrígelo (si el estudiante dijo lo contrario, no le des la razón en eso) "
+                                             "y deja el resto igual. No menciones esta nota."))
+    comprobado = crudo
+
     # Red de seguridad del «saber o hacer»: sin ejercicio abierto, si el mensaje trae un caso entre comillas y la
     # respuesta lo resuelve, era un ejercicio (la IA lo leyó como teoría): se abre y se rehace como 1.ª ayuda.
     caso = (not guardar and crudo and not estado["ejercicio"] and politica in ("explicar", "social")
@@ -1280,17 +1246,9 @@ def fluir(data: dict):
                 "dónde exactamente está el error) y no señales errores que no estén en la lista comprobada. Guía con "
                 "el tipo de error, la regla general y una pregunta. No menciones esta nota."))
             revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))
-        if revela:
+        if revela or crudo != comprobado and clasificaciones_falsas(RP.texto_visible(crudo, usados)):
             crudo = pista_de_respaldo(ejercicio)
     revisado = crudo
-    # Lo que diga de una palabra (aguda, llana, esdrújula) se comprueba con su sílaba tónica (acentuacion.py): darle la
-    # razón al alumno en algo falso es un error grave (prueba real: el tutor le dio la razón al alumno en una clasificación falsa).
-    falsas = clasificaciones_falsas(RP.texto_visible(crudo, usados))
-    if falsas and crudo != pista_de_respaldo(estado["ejercicio"]):
-        sys.stderr.write(f"agente: clasificación de palabra equivocada ({len(falsas)}); se rehace\n")
-        crudo = _rehacer(contenidos, crudo, ("En ese mensaje hay un dato falso sobre la acentuación: " + " ".join(falsas)
-                                             + " Corrígelo (si el estudiante dijo lo contrario, no le des la razón en eso) "
-                                             "y deja el resto igual. No menciones esta nota."))
     if sin_rae and not rae and RP.atribuye_rae(crudo):
         crudo = _rehacer(contenidos, crudo, ("En este turno no se pudo consultar la RAE: escribe el mensaje de nuevo sin atribuirle "
                                              "nada, solo con lo que diga el manual y su [P#]. No menciones esta nota."), respaldo=SIN_RAE)
