@@ -7,6 +7,7 @@ import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
 import FotoManuscrita from "./FotoManuscrita";
+import { BotonSugerencia } from "./Sugerencia";
 import "./pluma.css";
 import "./practica.css";
 import "./quiz.css";
@@ -35,61 +36,36 @@ function PreparandoQuiz() {
     <small>{segundos} s</small>
   </div>;
 }
-function DiagnosticoPregunta({ quizId, item }: { quizId: string; item: ItemQuiz }) {
-  const [estadoCopia, setEstadoCopia] = useState<"copiado" | "error" | null>(null);
-  const fuente = item.fuente;
-  const temaNombre = temaPorId(item.tema)?.nombre ?? item.tema;
-  const resumen = [
-    `Quiz: ${quizId}`,
-    `Pregunta: ${item.id}`,
-    `Tema: ${item.tema} (${temaNombre})`,
-    `Formato: ${item.formato}`,
-    ...(fuente ? [`Fuente: ${fuente}`] : []),
-    `Enunciado: ${item.enunciado}`,
-    `Campos: ${item.campos.map((c) => c.etiqueta).join(" | ")}`,
-  ].join("\n");
+type BorradorSugerencia = { texto: string; solicitudId: string | null };
+const BORRADOR_VACIO: BorradorSugerencia = { texto: "", solicitudId: null };
 
-  useEffect(() => {
-    if (estadoCopia !== "copiado") return;
-    const id = window.setTimeout(() => setEstadoCopia(null), 2000);
-    return () => window.clearTimeout(id);
-  }, [estadoCopia]);
-
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(resumen);
-      setEstadoCopia("copiado");
-    } catch {
-      setEstadoCopia("error");
-    }
-  }
-
-  return <details className="quiz-diagnostico">
-    <summary>¿Ves un error en esta pregunta?</summary>
-    <div className="quiz-diagnostico-cuerpo">
-      <p>Comparte estos datos con el equipo docente para revisar el enunciado o la clave del banco:</p>
-      <dl className="quiz-diagnostico-datos">
-        <div><dt>ID</dt><dd><code>{item.id}</code></dd></div>
-        <div><dt>Tema</dt><dd>{temaNombre} (<code>{item.tema}</code>)</dd></div>
-        <div><dt>Formato</dt><dd><code>{item.formato}</code></dd></div>
-        {fuente && <div><dt>Fuente</dt><dd>{fuente}</dd></div>}
-      </dl>
-      <button type="button" className="practica-btn" onClick={() => void copiar()}>
-        {estadoCopia === "copiado" ? "Datos copiados" : "Copiar datos de diagnóstico"}
-      </button>
-      {estadoCopia === "error" && <>
-        <p role="alert" className="practica-msg aviso">No se pudo acceder al portapapeles. Copia este resumen manualmente:</p>
-        <pre className="quiz-diagnostico-resumen">{resumen}</pre>
-      </>}
-    </div>
-  </details>;
+function SugerenciaPregunta({ quizId, item, borrador, onBorrador }: {
+  quizId: string;
+  item: ItemQuiz;
+  borrador: BorradorSugerencia;
+  onBorrador: (texto: string, solicitudId: string | null) => void;
+}) {
+  return <div className="quiz-sugerencia">
+    <BotonSugerencia
+      contexto={{ pantalla: "quiz", quizId, preguntaId: item.id, tema: item.tema }}
+      etiqueta="¿Ves un error en esta pregunta?"
+      variante="secundario"
+      borrador={borrador.texto}
+      solicitudId={borrador.solicitudId}
+      onBorrador={onBorrador}
+    />
+  </div>;
 }
 
 type Accion = "guardar" | "pausar" | "entregar";
 const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
-export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar }: {
-  pedido: string; idInicial?: string; onSalir: () => void; guardarAlCerrar?: Ref<() => void>;
+export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar, onContexto }: {
+  pedido: string;
+  idInicial?: string;
+  onSalir: () => void;
+  guardarAlCerrar?: Ref<() => void>;
+  onContexto?: (ctx: { quizId?: string; preguntaId?: string; tema?: string }) => void;
 }) {
   const [modo, setModo] = useState(modoDelPedido(pedido));
   const [temas, setTemas] = useState<string[]>([]);
@@ -109,6 +85,29 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const [puesto, setPuesto] = useState<number | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [avisoSalida, setAvisoSalida] = useState(false);
+  // Conserva borradores por pregunta para recuperarlos en Resultados si vence el tiempo.
+  const [borradoresSugerencia, setBorradoresSugerencia] = useState<Record<string, BorradorSugerencia>>({});
+  const borradorSugerenciaDe = (quizId: string, preguntaId: string) =>
+    borradoresSugerencia[`${quizId}:${preguntaId}`] ?? BORRADOR_VACIO;
+  const guardarBorradorSugerencia = (
+    quizId: string,
+    preguntaId: string,
+    texto: string,
+    solicitudId: string | null,
+  ) => {
+    const clave = `${quizId}:${preguntaId}`;
+    setBorradoresSugerencia((prev) => {
+      if (!texto) {
+        // Si trae id, es un envío confirmado: no borra lo que el alumno cambió después.
+        if (!(clave in prev) || (solicitudId && prev[clave].solicitudId !== solicitudId)) return prev;
+        const { [clave]: _omit, ...resto } = prev;
+        return resto;
+      }
+      const previo = prev[clave];
+      if (previo?.texto === texto && previo.solicitudId === solicitudId) return prev;
+      return { ...prev, [clave]: { texto, solicitudId } };
+    });
+  };
   const bloqueo = useRef(false);
   const autorreloj = useRef<number | null>(null);
   const cargado = useRef(false);
@@ -124,6 +123,19 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const posicion = vista?.posicion ?? 0;
   const actual = preguntas[posicion];
   const restante = restanteQuiz(vista, ahora, desfase);
+  const quizIdActual = vista?.id;
+  const preguntaIdActual = vista?.finaliza && !vista.resultados && !vista.entregado ? actual?.item.id : undefined;
+  const temaActual = preguntaIdActual ? actual?.item.tema : undefined;
+
+  useEffect(() => {
+    onContexto?.({
+      ...(quizIdActual ? { quizId: quizIdActual } : {}),
+      ...(preguntaIdActual ? { preguntaId: preguntaIdActual } : {}),
+      ...(temaActual ? { tema: temaActual } : {}),
+    });
+  }, [onContexto, quizIdActual, preguntaIdActual, temaActual]);
+
+  useEffect(() => () => { onContexto?.({}); }, [onContexto]);
 
   function encolar<T>(tarea: () => Promise<T>): Promise<T> {
     const corre = colaRef.current.then(tarea, tarea);
@@ -232,6 +244,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   function otroQuiz() {
     setVista(null);
     setRespuestas({});
+    setBorradoresSugerencia({});
     setError("");
     setConfirmar(false);
     cargarHistorial();
@@ -369,7 +382,9 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
         </article>}
         {errorHistorial && <p className="practica-sub">No se pudo cargar el historial.</p>}
       </> : vista.resultados ? <Resultados vista={vista} onOtro={otroQuiz} ocupado={ocupado}
-        onReintentar={() => responder("entregar")} /> : vista.entregado ? (
+        onReintentar={() => responder("entregar")}
+        borradorDe={(preguntaId) => borradorSugerenciaDe(vista.id, preguntaId)}
+        onBorrador={(preguntaId, texto, solicitudId) => guardarBorradorSugerencia(vista.id, preguntaId, texto, solicitudId)} /> : vista.entregado ? (
         <article className="practica-tarjeta"><h2>Quiz entregado</h2>
           <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
@@ -426,14 +441,25 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
               {ocupado && restante <= 0 ? "Corrigiendo…" : "Entregar"}
             </button>
           </div>}
-          <DiagnosticoPregunta key={actual.item.id} quizId={vista.id} item={actual.item} />
+          <SugerenciaPregunta
+            key={actual.item.id}
+            quizId={vista.id}
+            item={actual.item}
+            borrador={borradorSugerenciaDe(vista.id, actual.item.id)}
+            onBorrador={(texto, solicitudId) => guardarBorradorSugerencia(vista.id, actual.item.id, texto, solicitudId)}
+          />
         </article>
       )}
   </section>;
 }
 
-function Resultados({ vista, onOtro, onReintentar, ocupado }: {
-  vista: VistaQuiz; onOtro: () => void; onReintentar: () => void; ocupado: boolean;
+function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrador }: {
+  vista: VistaQuiz;
+  onOtro: () => void;
+  onReintentar: () => void;
+  ocupado: boolean;
+  borradorDe: (preguntaId: string) => BorradorSugerencia;
+  onBorrador: (preguntaId: string, texto: string, solicitudId: string | null) => void;
 }) {
   const resultados = vista.resultados ?? [];
   const cuenta = resultados.filter((r) => r.pendiente !== "redaccion");
@@ -473,7 +499,12 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
           {sobran.length > 0 && <p>Marcaste de más: {lista(sobran)}</p>}
           <div><h3>Respuesta correcta</h3><p>{lista([...clave])}</p></div>
           {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-          <DiagnosticoPregunta quizId={vista.id} item={item} />
+          <SugerenciaPregunta
+            quizId={vista.id}
+            item={item}
+            borrador={borradorDe(item.id)}
+            onBorrador={(texto, solicitudId) => onBorrador(item.id, texto, solicitudId)}
+          />
         </article>;
       }
       return <article className="practica-tarjeta" key={resultado.id}>
@@ -488,7 +519,12 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
           {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
         </ul></div>}
         {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-        <DiagnosticoPregunta quizId={vista.id} item={item} />
+        <SugerenciaPregunta
+          quizId={vista.id}
+          item={item}
+          borrador={borradorDe(item.id)}
+          onBorrador={(texto, solicitudId) => onBorrador(item.id, texto, solicitudId)}
+        />
       </article>;
     })}
   </>;
