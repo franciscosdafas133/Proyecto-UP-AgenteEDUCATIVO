@@ -24,27 +24,26 @@
             "pregunta": "¿Cuáles son las formas correctas de escribir ambas palabras en esta oración?"
           },
           {
-            "texto": "«medio» es un adverbio invariable cuando modifica a un adjetivo.",
+            "texto": "La primera palabra modifica a un adjetivo: es un adverbio, y los adverbios no varían.",
             "tipo": "porque",
             "claves": [
-              "medio",
-              "adverbi",
-              "invaria",
+              "primera",
               "modific",
-              "adjetiv"
+              "adjetiv",
+              "adverbi",
+              "adverbi",
+              "varian"
             ],
-            "pregunta": "¿Qué categoría gramatical tiene «medio» en este contexto y cómo afecta esto a su flexión?"
+            "pregunta": "¿Qué clase de palabra modifica a un adjetivo y cómo afecta eso a su forma?"
           },
           {
-            "texto": "«undécimo» es el ordinal correcto para indicar orden, mientras que «onceavo» es un partitivo.",
+            "texto": "Para indicar orden se usa un ordinal, no un partitivo.",
             "tipo": "porque",
             "claves": [
-              "undecim",
-              "ordinal",
-              "correct",
               "indicar",
               "orden",
-              "mientra"
+              "ordinal",
+              "partiti"
             ],
             "pregunta": "¿Qué diferencia hay entre un ordinal y un partitivo al indicar una posición en una carrera?"
           }
@@ -107,10 +106,10 @@
               "loca",
               "vigesim"
             ],
-            "pregunta": "¿Cuáles son las formas corregas de corregir ambas palabras?"
+            "pregunta": "¿Cuáles son las formas correctas de ambas palabras?"
           }
         ],
-        "hueco": "Al igual que en el caso anterior, el modificador del adjetivo permanece invariable y el piso requiere un ordinal, por lo que debemos escribir ___.",
+        "hueco": "El modificador del adjetivo permanece invariable y el piso requiere un ordinal, por lo que debemos escribir ___.",
         "errores": [
           {
             "id": "e1",
@@ -126,7 +125,7 @@
             "repregunta": "¿Cambia de forma el adverbio «medio» según el género del adjetivo al que acompaña?"
           }
         ],
-        "pista": "Aplica las mismas reglas de invariabilidad del adverbio y el uso de ordinales en lugar de partitivos para los pisos.",
+        "pista": "Piensa si un adverbio cambia de género y qué numeral indica el orden de los pisos.",
         "opciones": [
           "Debe escribirse «medio loca» y «vigésimo».",
           "Debe escribirse «media loca» y «veinteavo».",
@@ -168,15 +167,14 @@
             "pregunta": "¿Qué tipo de verbo es «caber» según su conjugación?"
           },
           {
-            "texto": "La conjugación correcta en pretérito perfecto simple es «cupo».",
+            "texto": "Debe ir en pretérito indefinido, en tercera persona del singular.",
             "tipo": "porque",
             "claves": [
-              "conjuga",
-              "correct",
               "preteri",
-              "perfect",
-              "simple",
-              "cupo"
+              "indefin",
+              "tercera",
+              "persona",
+              "singula"
             ],
             "pregunta": "¿En qué tiempo y persona verbal se debe conjugar para que tenga sentido en la oración?"
           }
@@ -204,7 +202,7 @@
           "Debe escribirse «cabía» porque es el pretérito imperfecto que corresponde."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse «cupo» porque el verbo «caber» es irregular y su conjugación en pretérito perfecto simple de tercera persona es «cupo».",
+        "idea": "Debe escribirse «cupo» porque el verbo «caber» es irregular y esa es su forma de tercera persona del singular en pretérito indefinido.",
         "frase": "Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron.",
         "pagina": 153,
         "pasaje": "…os desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 149…",

@@ -64,7 +64,7 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "En la oración «El guardián nos reportará ante las autoridades sino nos vamos», ¿cómo debe escribirse la penúltima palabra y por qué?",
+        "pregunta": "En la oración «El guardián nos reportará ante las autoridades sino nos vamos», ¿cómo debe escribirse «sino» y por qué?",
         "reformulacion": "¿Cómo se escribe la palabra «sino» en «El guardián nos reportará... sino nos vamos» y cuál es su justificación?",
         "partes": [
           {
@@ -138,14 +138,15 @@
             "pregunta": "¿Cómo queda la oración corregida?"
           },
           {
-            "texto": "Se debe a un error de dequeísmo, ya que se inserta incorrectamente la preposición «de».",
+            "texto": "Es un error de dequeísmo: se añadió una preposición que el verbo «decir» no exige.",
             "tipo": "porque",
             "claves": [
               "error",
               "dequeis",
-              "inserta",
-              "incorre",
-              "preposi"
+              "anadio",
+              "preposi",
+              "verbo",
+              "decir"
             ],
             "pregunta": "¿Cómo se llama el error de usar la preposición «de» antes de «que» cuando no es necesaria?"
           }
@@ -197,14 +198,14 @@
             "pregunta": "¿Cómo se escribe la oración de forma correcta?"
           },
           {
-            "texto": "Es un error de queísmo porque se omitió la preposición «de» requerida por la expresión «darse cuenta».",
+            "texto": "Es un error de queísmo: se omitió la preposición que exige la expresión «darse cuenta».",
             "tipo": "porque",
             "claves": [
               "error",
               "queismo",
               "omitio",
               "preposi",
-              "requeri",
+              "exige",
               "expresi"
             ],
             "pregunta": "¿Qué preposición exige la frase «darse cuenta» antes de introducir la subordinada?"
@@ -264,7 +265,7 @@
               "constit",
               "coctel"
             ],
-            "pregunta": "¿Qué indica la norma sobre el uso de «a base de» entre corchetes?"
+            "pregunta": "¿Qué papel tiene el pisco acholado en el coctel?"
           }
         ],
         "hueco": "Cuando nos referimos a los ingredientes principales de una mezcla o comida, como en «un jarabe hecho ___ plantas», usamos la preposición «a» seguida del sustantivo «base» y la preposición «de».",
@@ -283,7 +284,7 @@
             "repregunta": "Si «con base en» significa «basado en», ¿el pisco es la base teórica o el ingrediente físico del coctel?"
           }
         ],
-        "pista": "Revisa la tabla de normativa de locuciones preposicionales y busca cuál se usa específicamente para un 'elemento constitutivo'.",
+        "pista": "Piensa si el pisco es un ingrediente del coctel o aquello en lo que se apoya una idea.",
         "opciones": [
           "Debe cambiarse por «con base en» porque es la locución estándar para cualquier preparación.",
           "Debe corregirse por «a base de» porque el pisco es el elemento constitutivo del coctel.",
@@ -310,7 +311,7 @@
               "escribi",
               "base"
             ],
-            "pregunta": "¿Qué locuciones correctas equivalen a 'basado en' según la normativa?"
+            "pregunta": "¿Qué locuciones correctas equivalen a 'basado en'?"
           },
           {
             "texto": "Porque los resultados de la encuesta no son un elemento constitutivo, sino el fundamento o apoyo de la decisión.",
@@ -326,7 +327,7 @@
             "pregunta": "¿Por qué no se puede usar «a base de» para referirse a los resultados de una encuesta?"
           }
         ],
-        "hueco": "Si el significado equivale a 'fundándose en' o 'apoyándose en', la locución correcta que utiliza la preposición 'con' o el sustantivo 'sobre' es ___.",
+        "hueco": "Si el significado equivale a 'fundándose en' o 'apoyándose en', la locución correcta, que empieza con la preposición 'con' o 'sobre', es ___.",
         "errores": [
           {
             "id": "e1",
@@ -359,7 +360,7 @@
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus propias palabras la diferencia entre una conjunción y una preposición según sus definiciones en el texto, y escribe un ejemplo original donde uses una conjunción coordinante copulativa y una preposición.",
+    "pregunta": "Explica con tus propias palabras la diferencia entre una conjunción y una preposición, y escribe un ejemplo original donde uses una conjunción coordinante copulativa y una preposición.",
     "reformulacion": "¿Cómo se diferencian las conjunciones de las preposiciones en su forma de unir elementos y cómo se ejemplifican?",
     "partes": [
       {
@@ -402,10 +403,10 @@
           "jerarqu",
           "sintact"
         ],
-        "repregunta": "¿Qué dice el texto sobre las preposiciones y la jerarquía de las palabras que vinculan?"
+        "repregunta": "En «casa de madera», ¿las palabras que une «de» tienen la misma jerarquía?"
       }
     ],
-    "pista": "Revisa las definiciones de nexos, conjunciones y preposiciones al inicio de las secciones correspondientes.",
+    "pista": "Piensa si cada nexo une elementos de la misma clase o función, o de distinta.",
     "opciones": [
       "Las conjunciones unen elementos de la misma clase o función y las preposiciones unen elementos de distinta clase; por ejemplo: «María y Juan corren hacia el parque».",
       "Las conjunciones y las preposiciones hacen exactamente lo mismo, solo cambian de nombre; por ejemplo: «Ella o yo iremos con él».",

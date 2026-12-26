@@ -221,8 +221,8 @@
     }
   ],
   "cierre": {
-    "pregunta": "Explique qué es una proposición según el texto y escriba un ejemplo original.",
-    "reformulacion": "¿Cómo define el texto una proposición y qué ejemplo podría dar?",
+    "pregunta": "Explique qué es una proposición y escriba un ejemplo original.",
+    "reformulacion": "¿Cómo definiría una proposición y qué ejemplo podría dar?",
     "partes": [
       {
         "texto": "Es una unidad de sentido sin autonomía sintáctica.",

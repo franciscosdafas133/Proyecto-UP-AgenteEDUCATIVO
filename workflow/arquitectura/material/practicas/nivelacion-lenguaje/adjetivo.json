@@ -50,7 +50,7 @@
             "repregunta": "Si el adjetivo se coloca después de ambos sustantivos, ¿debe concordar solo con uno o con los dos?"
           }
         ],
-        "pista": "Revisa la regla de concordancia en la sección I cuando el adjetivo va después de los sustantivos.",
+        "pista": "Piensa con cuántos sustantivos debe concordar un adjetivo que va después de ellos.",
         "opciones": [
           "Debe escribirse «viejos» porque al calificar a dos sustantivos que van antes, el adjetivo debe concordar con ellos en género y número.",
           "Debe escribirse «vieja» porque el adjetivo siempre concuerda con el sustantivo más cercano.",
@@ -108,7 +108,7 @@
             "repregunta": "Cuando el adjetivo se coloca antes de los sustantivos, ¿sigue concordando con todos o cambia la regla?"
           }
         ],
-        "pista": "Busca en la sección I la regla de concordancia para cuando el adjetivo se coloca antes de los sustantivos.",
+        "pista": "Piensa con cuál de los sustantivos concuerda un adjetivo que va antes de ellos.",
         "opciones": [
           "Debe escribirse «viejos» porque califica a dos elementos a la vez.",
           "Debe escribirse «vieja» porque al ir antes de los sustantivos solo concuerda con el primero, que es revista.",
@@ -166,7 +166,7 @@
             "repregunta": "Aunque describa una característica, ¿los adjetivos se unen al sustantivo con o sin preposición?"
           }
         ],
-        "pista": "Revisa en la sección I la diferencia entre un adjetivo directo y un sintagma preposicional.",
+        "pista": "Fíjate en si «de metal» se une al sustantivo directamente o con una preposición.",
         "opciones": [
           "Sí es un adjetivo porque cumple la función de calificar a la caja.",
           "No es un adjetivo porque es un sintagma preposicional que modifica de forma indirecta usando una preposición.",
@@ -220,7 +220,7 @@
             "repregunta": "Cuando un sustantivo modifica directamente a otro sustantivo, ¿se convierte en adjetivo o recibe otro nombre?"
           }
         ],
-        "pista": "Busca en la sección I los ejemplos de sustantivos que modifican directamente a otros sustantivos.",
+        "pista": "Piensa qué clase de palabra es «basura» y si puede modificar directamente a otro sustantivo.",
         "opciones": [
           "No es un adjetivo, sino un sustantivo que modifica directamente a otro y por eso está en aposición.",
           "Sí es un adjetivo calificativo porque nos dice una característica del contrato.",
@@ -281,7 +281,7 @@
             "repregunta": "Según la clasificación de numerales, ¿los terminados en -avo indican orden o división en partes?"
           }
         ],
-        "pista": "Consulta en la sección II la diferencia entre los adjetivos ordinales y los partitivos.",
+        "pista": "Piensa si la frase indica un puesto en una serie o una parte de algo dividido.",
         "opciones": [
           "Debe escribirse «doce» porque es un numeral cardinal que indica un número fijo.",
           "Debe escribirse «duodécimo» porque se necesita un adjetivo ordinal para indicar orden, no uno partitivo.",
@@ -325,7 +325,7 @@
             "pregunta": "¿Qué indica el numeral en esta frase y a qué clase pertenece?"
           }
         ],
-        "hueco": "Dado que se expresa una división en partes iguales, el uso del numeral partitivo «doceava» en esta oración ___ es correcto.",
+        "hueco": "Como se expresa una división en partes iguales y no un puesto, «doceava» es un numeral ___.",
         "errores": [
           {
             "id": "e1",
@@ -358,7 +358,7 @@
     }
   ],
   "cierre": {
-    "pregunta": "Explique con sus propias palabras qué es un adjetivo según el texto, por qué se dice que es dependiente y proponga un ejemplo original donde se muestre esta dependencia.",
+    "pregunta": "Explique con sus propias palabras qué es un adjetivo y por qué se dice que es dependiente, y proponga un ejemplo original donde se muestre esta dependencia.",
     "reformulacion": "¿Qué es un adjetivo, por qué depende de otra palabra y cuál es su ejemplo?",
     "partes": [
       {
@@ -372,7 +372,7 @@
           "concept",
           "dependi"
         ],
-        "pregunta": "¿Cómo define el texto al adjetivo?"
+        "pregunta": "¿Qué es un adjetivo?"
       },
       {
         "texto": "Su dependencia consiste en que modifica a un sustantivo y asume sus accidentes de género y número.",
@@ -403,7 +403,7 @@
         "repregunta": "Si el adjetivo asume el género y número del sustantivo, ¿es realmente independiente o depende de él?"
       }
     ],
-    "pista": "Revisa el primer párrafo de la sección I (Definición) para entender la relación entre el adjetivo y el sustantivo.",
+    "pista": "Piensa a qué palabra acompaña el adjetivo y qué toma de ella.",
     "opciones": [
       "Es una palabra que define cosas de forma independiente sin importar el género.",
       "Es una palabra que designa objetos de forma dependiente porque modifica a un sustantivo y adopta su género y número, por ejemplo, «perro ruidoso».",
