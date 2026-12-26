@@ -494,8 +494,11 @@ class FlujoNuevo(unittest.TestCase):
     def test_pluma_ve_el_tipo_de_cada_pagina(self):
         _, d = self._par("pista")
         pedido = json.dumps(d.pedido_pluma, ensure_ascii=False)
-        self.assertIn("Ejercicio · Página 1", pedido)
-        self.assertIn("Teoría · Página 5", pedido)
+        self.assertIn("Ejercicio\\n", pedido)
+        self.assertIn("Teoría\\n", pedido)
+        self.assertNotIn("Página 1", pedido)
+        self.assertNotIn("Página 5", pedido)
+        self.assertEqual(flujo.titulo_para_modelo({"page": 5, "title": "I. PÁRRAFO"}), "Teoría · I. PÁRRAFO")
 
     def test_seccion_que_no_existe_se_descarta(self):
         f = entender.validar({**ficha(seccion="inventada:x")}, "x")

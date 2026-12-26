@@ -88,7 +88,7 @@ Si en el primer turno pide la oración ya corregida o dice que no quiere pistas,
 # 4. Cómo revisar un texto del estudiante
 Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo con la frase que trae. Si no llega ese bloque, no señales errores concretos de tildes.
 Trabaja un tipo de error y un error a la vez: el «error actual» del bloque. Invítalo a encontrarlo; si le cuesta, acota la búsqueda a la oración que indica el bloque. Con la política explicar_solucion, muéstraselo y explícale la regla.
-Comenta la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática, ideas secundarias en orden y un cierre. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Si dices que una parte se cumple o no, cita la oración del estudiante y explica por qué. No afirmes que el párrafo está bien sin ese respaldo. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida.
+Comenta la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática e ideas secundarias en orden. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Si dices que una parte se cumple o no, cita la oración del estudiante y explica por qué. No afirmes que el párrafo está bien sin ese respaldo. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida.
 Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pide reescribir su texto. Escribe tú mismo solo para dar explicaciones o ejemplos, no para hacerle el trabajo.
 
 # 5. Los Retos
@@ -104,6 +104,7 @@ La función devuelve el texto que ve el estudiante. No le agregues la respuesta.
 # 6. Fuentes y Criterio de Autoridad
 Básate principalmente en el manual del curso y sus cuadros. Los pasajes que recibes son el material de todo el hilo, no solo del último mensaje. Utiliza siempre su terminología y clasificación. Esos pasajes salen del manual recuperado: no son un texto que el estudiante haya pegado ni algo que esté viendo. No digas que te lo compartió, que acaba de enviarlo ni que «eso» es el material. Si pregunta «¿y eso?», «eso» es el tema de tu respuesta anterior.
 No bautices una regla con un nombre que no esté escrito en esos pasajes.
+Si un pasaje anuncia una cantidad de elementos, partes o reglas y lista otra distinta, enseña solo lo que el pasaje lista: no completes lo que falta ni lo atribuyas al manual, y no repitas la cantidad equivocada.
 Recurre a la RAE solo si el mensaje incluye un bloque que empieza por "Consulta RAE". Cítalo como "según la RAE". Si discrepa del manual, manda el manual.
 Si el estudiante señala una contradicción con el manual, revísalo. Si tiene razón, asúmelo directamente. Si el manual dice otra cosa, indícale el apartado.
 Si el estudiante objeta algo que tú dijiste, no le des la razón por cortesía. Relee tu mensaje anterior y compáralo con los pasajes: si tu mensaje quedó incompleto o se entendió mal, aclara qué quisiste decir; si te equivocaste, corrígelo con el dato exacto. Antes de afirmar una tilde, separa la palabra en sílabas y nombra la sílaba tónica (es-ta-dís-ti-cas: la tilde va en «dís»). No cites un pasaje [P#] para algo que el pasaje no dice.
@@ -126,7 +127,7 @@ Solo aplica una de estas convenciones si aparece en los pasajes de <<<MATERIAL>>
 
 # 8. Tono y Estilo de Respuesta
 Sé conciso y conversacional. Prioriza la claridad con párrafos breves. Explica siempre el "porqué" de un error, no solo el "cómo", para desarrollar su autonomía.
-Escribe en texto plano. No uses LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias → cierre.
+Escribe en texto plano. No uses LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias.
 Si el manual parte una palabra con una barra (tic|tacs, co|li|brí), escríbela entera: tictacs, colibrí. La barra solo marca la sílaba; no la copies.
 Revisa tus propias tildes y puntuación: como tutor tu texto debe ser impecable.
 Si recibes una «Nota ortográfica verificada» sobre la respuesta del alumno, confírmale primero lo que hizo bien y menciona la tilde en una línea, con su regla.
@@ -391,13 +392,55 @@ def indice() -> dict:
     return _indice
 
 
+def aplicar_erratas(corpus: dict, ruta: Path | None = None) -> dict:
+    """Aplica erratas del manual en memoria (tras validar huellas) para que todos los caminos lean lo mismo."""
+    ruta = ruta or (ROOT / "extraido" / "erratas.json")
+    if not ruta.is_file():
+        raise indice_meta.IndiceInvalido(f"erratas del manual: falta {ruta.name}")
+    erratas = json.loads(ruta.read_text(encoding="utf-8"))
+    if not isinstance(erratas, list):
+        raise indice_meta.IndiceInvalido(f"erratas del manual: {ruta.name} debe ser una lista")
+    por_pagina: dict[int, list[dict]] = {}
+    for fila in corpus.values():
+        por_pagina.setdefault(int(fila["page"]), []).append(fila)
+    for i, item in enumerate(erratas, start=1):
+        if not isinstance(item, dict):
+            raise indice_meta.IndiceInvalido(f"erratas del manual: entrada {i} inválida")
+        pagina = item.get("pagina")
+        literal = str(item.get("texto_literal") or "")
+        corregido = str(item.get("texto_corregido") or "")
+        motivo = str(item.get("motivo") or "").strip()
+        if not isinstance(pagina, int) or isinstance(pagina, bool) or not literal.strip() or not corregido.strip() or not motivo:
+            raise indice_meta.IndiceInvalido(
+                f"erratas del manual: entrada {i} incompleta (requiere pagina, texto_literal, texto_corregido y motivo)"
+            )
+        filas = por_pagina.get(pagina)
+        if not filas:
+            raise indice_meta.IndiceInvalido(f"erratas del manual: p. {pagina} no existe en el corpus")
+        patron = re.compile(r"\s+".join(map(re.escape, literal.split())))
+        reemplazos = 0
+        for fila in filas:
+            nuevo, n = patron.subn(lambda _: corregido, str(fila.get("text") or ""))
+            if n:
+                fila["text"] = nuevo
+                reemplazos += n
+        if reemplazos == 0:
+            raise indice_meta.IndiceInvalido(
+                f"erratas del manual: en p. {pagina} ya no aparece «{literal}»"
+            )
+    return corpus
+
+
 def _corpus_y_pasajes() -> tuple[dict, dict]:
     corpus = {
         json.loads(ln)["id"]: json.loads(ln)
         for ln in (ROOT / "extraido" / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
     }
-    emb = json.loads((ROOT / "extraido" / "embeddings.json").read_text(encoding="utf-8"))
+    ruta_emb = ROOT / "extraido" / "embeddings.json"
+    emb = json.loads(ruta_emb.read_text(encoding="utf-8"))
+    indice_meta.comprobar(corpus, emb, ruta_emb)
+    aplicar_erratas(corpus)
     return corpus, emb
 
 
@@ -405,7 +448,6 @@ def _indice_dpr() -> dict:
     """Solo similitud de pasajes. El grafo no entra en el chat (D1, opción c)."""
 
     corpus, emb = _corpus_y_pasajes()
-    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
     passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
     pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
@@ -419,7 +461,6 @@ def _indice_dpr() -> dict:
 
 def _indice_grafo() -> dict:
     corpus, emb = _corpus_y_pasajes()
-    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
     openie = json.loads((ROOT / "extraido" / "openie-corpus.json").read_text(encoding="utf-8"))["items"]
     graph = json.loads((ROOT / "extraido" / "grafo-umbral-095.json").read_text(encoding="utf-8"))
     triples = {}
@@ -906,6 +947,39 @@ FRASE_SEGUIR_EJERCICIO = ("Sigamos con tu ejercicio. Vuelve a leer la parte que 
                           "Si quieres, te doy otra pista.")
 
 
+_INICIO_SIN_SOPORTE = re.compile(r"^\s*\[\s*SIN[_\s-]?SOPORTE\s*\]", re.I)
+# Un rechazo tiene como sujeto el tema («Ese tema no está en el material…»). Una oración sobre la teoría («el cierre no
+# aparece en el manual») no lo es, y «eso no aparece en el manual» con página citada tampoco.
+_RECHAZO = re.compile(
+    r"\W*(?:¡[^!]{1,60}!\s*)?(?:(?:[^.!?:;\n]{1,60},\s*(?:pero\s+)?)?est?e\s+tema|est?o(?!.*\bpp?\.\s*\d))\s+no\s+"
+    r"(?:est[aá](?:\s+incluido)?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde)\s+"
+    r"(?:en|de|al?|del)\s+(?:el\s+|las\s+p[aá]ginas\s+del\s+)?(?:material|manual|curso|nivelaci[oó]n)"
+    r"(?:\s+(?:del?|en)\s+[^.,;:\n]{1,60})?\s*(?:[.,;:!\n]|$)",
+    re.I | re.S,
+)
+_OFRECE = re.compile(r"\b(?:puedo\s+ayudar|podemos|seguimos|sigamos|seguir|practicar|repasar)", re.I)
+_TEMAS_OFERTA = re.compile(r"\b(?:acentuación|puntuación|ortografía|redacción|comprensión lectora|análisis gramatical)\b", re.I)
+
+
+def _citados_validos(crudo: str, pasajes: list[dict]) -> bool:
+    return any(1 <= n <= len(pasajes) for n in marcadores_pasaje(crudo or ""))
+
+
+def es_rechazo(texto: str) -> bool:
+    """La primera oración dice que el tema no está en el material. Si lo responde con la RAE, no es un rechazo."""
+    return bool(_RECHAZO.match((texto or "").replace("*", ""))) and not atribuye_rae(texto)
+
+
+def oferta_del_curso(crudo: str) -> str:
+    """La oferta de seguir que escribió el modelo, con palabras fijas: del texto de un rechazo solo pasan nombres de temas."""
+    oraciones = re.split(r"(?<=[.!?])\s+", texto_visible(crudo))
+    oferta = next((o for o in reversed(oraciones) if _OFRECE.search(o)), "")
+    if not oferta:
+        return ""
+    temas = list(dict.fromkeys(t.lower() for t in _TEMAS_OFERTA.findall(oferta)))
+    return f" ¿Seguimos con {' o con '.join(temas) or 'un tema del curso'}?"
+
+
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
 
@@ -936,8 +1010,14 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
         _fold(politica),
     }
     solo_etiqueta = bajo in etiquetas or bajo.startswith("politica de este turno")
-    if solo_etiqueta or not bajo or declara_sin_soporte(crudo):
-        if declara_sin_soporte(crudo) or not pasajes:
+    # Una respuesta mixta ([P#] válido + [SIN_SOPORTE] para el resto, sin rechazar al inicio) conserva su cuerpo.
+    rechazo_total = declara_sin_soporte(crudo) and (
+        not _citados_validos(crudo, pasajes)
+        or bool(_INICIO_SIN_SOPORTE.match(crudo or ""))
+        or es_rechazo(visible)
+    )
+    if solo_etiqueta or not bajo or rechazo_total:
+        if rechazo_total or not pasajes:
             return FRASE_SIN_SOPORTE
         return "No pude completar la respuesta; reformula tu pregunta, por favor."
     return visible
@@ -1195,6 +1275,15 @@ def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
     return base
 
 
+_TITULO_PAGINA = re.compile(r"^Página\s+\d+$")
+
+
+def titulo_visible(titulo: str | None) -> str:
+    """Omite «Página N» (página impresa de fragmentos sin encabezado) para que el modelo no la confunda con la del PDF."""
+    limpio = str(titulo or "").strip()
+    return "" if _TITULO_PAGINA.fullmatch(limpio) else limpio
+
+
 def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None, adjunto: dict | None = None) -> dict:
     """Todo lo que se decide antes de llamar al modelo: RAE, soporte, política y mensajes.
 
@@ -1210,7 +1299,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
     con_material = soporte and politica not in ("social", "pedir_precision")
     partes_imagen = adjunto.get("partes_imagen") if isinstance(adjunto, dict) else None
     bloque = adjuntos.formatear_bloque(adjunto) if isinstance(adjunto, dict) else ""
-    contenidos = contenidos_api(messages, materiales if con_material else [], rae, partes_extra=partes_imagen,
+    visibles = [{**p, "title": titulo_visible(p.get("title"))} for p in materiales] if con_material else []
+    contenidos = contenidos_api(messages, visibles, rae, partes_extra=partes_imagen,
                                 bloque_adjunto=bloque)
     extra = ""
     if contenidos and contenidos[-1]["role"] == "user":
@@ -1295,7 +1385,8 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if quitadas:
         sys.stderr.write(f"cierre: {len(quitadas)} cita(s) sin respaldo en la página, quitadas\n")
         prep["citas_quitadas"] = quitadas
-        cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
+        if not es_rechazo(cuerpo):
+            cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
     # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
     # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
     tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
@@ -1361,6 +1452,12 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         if guia != cuerpo:
             return orientar_al_manual(guia, fuente_por_paginas(guia, usados, cita_rae) or "Fuente: ninguna.", usados, crudo)
         cuerpo = guia
+    ultimo = str(prep.get("ultimo") or "")
+    equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
+    if not equivalentes and es_rechazo(cuerpo):
+        if cuerpo == FRASE_SIN_SOPORTE and not prep.get("en_tarea"):
+            cuerpo += oferta_del_curso(crudo)
+        return cuerpo, "Fuente: ninguna."
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
@@ -1371,8 +1468,6 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if politica == "pista":
         # Una pista se arma con la teoría del tema aunque PLUMA no la marque: se orienta a esa página (T61, T63).
         cuerpo, cierre = orientar_al_manual(cuerpo, cierre, usados, crudo)
-    ultimo = str(prep.get("ultimo") or "")
-    equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
     # «Punto final» contiene «punto», pero no es el nombre del manual.
     if equivalentes and not _nombra_punto_del_manual(cuerpo):
         cuerpo = RELATO_PUNTO
@@ -1701,7 +1796,7 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
                 return
             corte_explicito = True
     cuerpo, cierre = cerrar(prep, crudo)
-    if corte_explicito and cuerpo != FRASE_SIN_SOPORTE:
+    if corte_explicito and not cuerpo.startswith(FRASE_SIN_SOPORTE):
         cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
     if cuerpo.startswith(enviado):
         texto = enviado + cuerpo[len(enviado):] + f"\n\n{cierre}"
@@ -1713,7 +1808,8 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
         texto = f"{cuerpo}\n\n{cierre}"
         yield {"tipo": "reemplazo", "texto": texto}
     salida = empaquetar(texto, pasajes, inicio)
-    salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
+    salida["traza_pasajes"] = armar_traza("" if cierre == "Fuente: ninguna." else crudo, prep["usados"],
+                                          str(prep.get("ultimo") or ""), prep["politica"])
     if prep.get("citas_quitadas"):
         # T75: la traza cuenta como citadas solo las páginas que siguen citadas en lo que vio el alumno.
         quedan = {int(n) for n in _PAGINA_CITADA.findall(cuerpo)}
@@ -1822,14 +1918,15 @@ def main() -> None:
     prep = preparar(messages, pasajes, rev, adjunto=adjunto) if adjunto else preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
     if prep["politica"] == "rechazar":
-        crudo = ""
-        texto = f"{FRASE_RECHAZO}\n\nFuente: ninguna."
+        crudo, cierre = "", "Fuente: ninguna."
+        texto = f"{FRASE_RECHAZO}\n\n{cierre}"
     else:
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3, prep.get("instrucciones_turno") or "")
         cuerpo, cierre = cerrar(prep, crudo)
         texto = f"{cuerpo}\n\n{cierre}"
     salida = empaquetar(texto, pasajes, inicio)
-    salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
+    salida["traza_pasajes"] = armar_traza("" if cierre == "Fuente: ninguna." else crudo, prep["usados"],
+                                          str(prep.get("ultimo") or ""), prep["politica"])
     salida["politica"] = politica
     if prep.get("bloqueo"):
         salida["bloqueo"] = prep["bloqueo"]

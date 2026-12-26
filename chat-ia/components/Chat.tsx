@@ -23,6 +23,8 @@ import Inicio from "./Inicio";
 import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
+import { BotonSugerencia } from "./Sugerencia";
+import type { ContextoSugerencia } from "@/lib/sugerencias";
 import { AvatarEduka, NombreEduka } from "./Marca";
 import { MenuIcon, MoonIcon, SunIcon } from "./icons";
 import "./pluma.css";
@@ -59,6 +61,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
+  const [contextoQuiz, setContextoQuiz] = useState<{ quizId?: string; preguntaId?: string; tema?: string }>({});
+  const [contextoPractica, setContextoPractica] = useState<{ practicaId?: string }>({});
   const [preparandoAdjunto, setPreparandoAdjunto] = useState(false);
   const [focoAdjuntar, setFocoAdjuntar] = useState(0);
   // Adjuntos procesados en sesión (por solicitudId) para reintentar/regenerar sin guardar base64 en localStorage.
@@ -770,6 +774,12 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const isStreaming = streamingId !== null;
+  const ultimoTurnoId = [...messages].reverse().find((m) => m.turnoId)?.turnoId;
+  const contextoSugerencia: ContextoSugerencia = quiz
+    ? { pantalla: "quiz", ...contextoQuiz }
+    : practica
+      ? { pantalla: "practica", ...contextoPractica, ...(practica !== "elegir" ? { tema: practica.id } : {}) }
+      : { pantalla: "chat", ...(ultimoTurnoId ? { turnoId: ultimoTurnoId } : {}) };
 
   return (
     <div className="pluma-shell">
@@ -796,6 +806,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             <button type="button" className="pluma-exit" onClick={() => { stop(); practicar("elegir"); }}
               title="Practica un tema con preguntas guiadas">Practicar</button>
             <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>
+            <BotonSugerencia contexto={contextoSugerencia} variante="cabecera" />
             <button type="button" className="pluma-icon-button" onClick={toggleTheme}
               aria-label={dark ? "Activar modo claro" : "Activar modo oscuro"}
               title={dark ? "Modo claro" : "Modo oscuro"}>
@@ -824,7 +835,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)}
-                  guardarAlCerrar={guardarQuiz} />
+                  guardarAlCerrar={guardarQuiz} onContexto={setContextoQuiz} />
               </div>
             </div>
           ) : practica ? (
@@ -834,7 +845,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
                   <SelectorTema onElegir={setPractica} onCerrar={() => setPractica(null)} />
                 ) : (
                   <Practica key={practica.id} tema={practica} onSalir={() => setPractica(null)} onOtro={() => setPractica("elegir")}
-                    onQuiz={(pedido) => abrirQuiz({ pedido })} />
+                    onQuiz={(pedido) => abrirQuiz({ pedido })} onContexto={setContextoPractica} />
                 )}
               </div>
             </div>
