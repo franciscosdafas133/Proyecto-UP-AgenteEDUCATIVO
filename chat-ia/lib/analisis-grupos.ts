@@ -11,7 +11,7 @@ export type GrupoMarcado = {
   sigla: string;
 };
 
-export type EstadoGrupo = "bien" | "medias" | "mal" | "no-pedido";
+export type EstadoGrupo = "bien" | "medias" | "mal";
 
 /** Mismo orden que `SIGLAS` en el banco para no dar pistas según la pregunta. */
 export const SIGLAS_SINTAXIS = [

@@ -22,7 +22,7 @@ import {
 import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
 import "./analisis-grupos.css";
 
-const ETIQUETA_ESTADO: Record<EstadoGrupo, string> = {
+const ETIQUETA_ESTADO: Record<EstadoGrupo | "no-pedido", string> = {
   bien: "✓ Correcto",
   medias: "~ A medias",
   mal: "✗ Incorrecto",
