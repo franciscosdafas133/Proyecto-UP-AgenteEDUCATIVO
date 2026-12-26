@@ -618,7 +618,8 @@ function servidorQuiz(restante = 600_000) {
     campos: [{ id: "c", etiqueta: "Respuesta", opciones: [] }],
   }));
   const s = {
-    envios: [] as Envio[], turnos: [] as ("red" | 409 | 502 | Promise<void>)[], enCurso: 0, maximo: 0, version: 1,
+    envios: [] as Envio[], turnos: [] as ("red" | "perdida" | 409 | 502 | Promise<void>)[], enCurso: 0, maximo: 0, version: 1,
+    aperturas: 0, lecturasCaidas: 0,
     estado: estadoQuiz.parse({
       secciones: [{ titulo: "Coma", puntos: 5, items: vistas }], vistas, tiempos: [10, 15, 20], respuestas: {},
       posicion: 0, restante, finaliza: Date.now() + restante, resultados: null,
@@ -627,11 +628,17 @@ function servidorQuiz(restante = 600_000) {
   vi.stubGlobal("fetch", vi.fn(async (_: string, opciones: RequestInit = {}) => {
     if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
     const cuerpo = JSON.parse(String(opciones.body));
-    if (cuerpo.accion !== "abrir") {
+    if (cuerpo.accion === "abrir") {
+      s.aperturas += 1;
+      if (s.aperturas > 1 && s.lecturasCaidas-- > 0) throw new TypeError("Failed to fetch");
+    } else if (cuerpo.accion === "reanudar") {
+      s.version += 1;
+      s.estado = { ...s.estado, finaliza: Date.now() + restante };
+    } else {
       s.envios.push(cuerpo);
       s.maximo = Math.max(s.maximo, ++s.enCurso);
+      const turno = s.turnos.shift();
       try {
-        const turno = s.turnos.shift();
         if (turno === "red") throw new TypeError("Failed to fetch");
         if (typeof turno === "number") return Response.json({ error: `Error ${turno}.` }, { status: turno });
         await turno;
@@ -642,6 +649,8 @@ function servidorQuiz(restante = 600_000) {
       s.version += 1;
       s.estado = { ...s.estado, respuestas: limpiarRespuestas(s.estado, cuerpo.respuestas), posicion: cuerpo.posicion,
         entregado: cuerpo.accion === "entregar", finaliza: cuerpo.accion === "borrador" ? s.estado.finaliza : null };
+      // El servidor guardó, pero la respuesta no llegó.
+      if (turno === "perdida") throw new TypeError("Failed to fetch");
     }
     return Response.json(vistaQuiz(ID_CINCO, "Quiz de coma", s.version, s.estado));
   }));
@@ -784,6 +793,139 @@ describe("cambio de pregunta al instante", () => {
     expect(s.envios).toHaveLength(2);
     expect(contenedor.textContent).toContain("Error 409.");
     expect(contenedor.textContent).not.toContain(AVISO);
+  });
+
+  it.each(["escribir", "Siguiente", "Entregar"])("si se perdió la respuesta de un borrador guardado, «%s» sigue sin avisar ni perder nada", async (paso) => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida", "red"];
+    await montar();
+    // Con espacios: el servidor los recorta y aun así es el mismo envío.
+    await escribir(" uno ");
+    await pulsar("Siguiente");
+    expect(contenedor.textContent).toContain(AVISO);
+    await escribir("dos");
+    if (paso === "Siguiente") await pulsar("Siguiente");
+    if (paso === "Entregar") {
+      s.turnos = [];
+      await pulsar("Entregar");
+      await pulsar("Confirmar entrega");
+      expect(contenedor.textContent).toContain("Quiz entregado");
+    }
+    // El segundo envío también falla, pero sin llegar: se compara con todos los perdidos.
+    await pasar(10_000);
+    expect(s.estado).toMatchObject({ posicion: paso === "Siguiente" ? 2 : 1, entregado: paso === "Entregar",
+      respuestas: { p1: { c: "uno" }, p2: { c: "dos" } } });
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+    expect(avisaAlCerrar()).toBe(false);
+    expect(s.aperturas).toBe(2);
+    expect(s.maximo).toBe(1);
+  });
+
+  it("lo que se escribe durante la recuperación también se guarda", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida"];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await escribir("dos");
+    const lento = pendiente();
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (ruta: string, opciones: RequestInit) => {
+      if (String(opciones.body).includes("abrir")) await lento.promesa;
+      return real(ruta, opciones);
+    }));
+    await pasar(2_100);
+    await escribir("dos y más");
+    await lento.soltar();
+    expect(s.envios).toHaveLength(3);
+    expect(s.estado.respuestas.p2.c).toBe("dos y más");
+    expect(avisaAlCerrar()).toBe(false);
+  });
+
+  it("si se perdió la respuesta de Pausar, muestra la pausa sin repetirla y lo escrito después se guarda al reanudar", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida"];
+    await montar();
+    await pulsar("Pausar");
+    expect(contenedor.querySelector("[role=alert]")).not.toBeNull();
+    await escribir("después");
+    await pasar(1_000);
+    expect(contenedor.textContent).toContain("Quiz en pausa");
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+    expect(s.envios.map((e) => e.accion)).toEqual(["pausar", "borrador"]);
+    await pulsar("Reanudar");
+    expect(campoRespuesta().value).toBe("después");
+    await pasar(1_000);
+    expect(s.estado.respuestas.p1.c).toBe("después");
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+  });
+
+  it.each(["Pausar", "Entregar"])("si se perdió la respuesta de %s, pulsarlo otra vez muestra ese estado y no lo repite", async (boton) => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida"];
+    await montar();
+    await pulsar(boton);
+    if (boton === "Entregar") await pulsar("Confirmar entrega");
+    await pulsar(boton === "Entregar" ? "Confirmar entrega" : boton);
+    expect(contenedor.textContent).toContain(boton === "Entregar" ? "Quiz entregado" : "Quiz en pausa");
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(2);
+    expect(s.version).toBe(2);
+  });
+
+  it.each([
+    ["otra respuesta, sin llegar la nuestra", "red" as const, { posicion: 1, respuestas: { p1: { c: "otra pestaña" } } }],
+    ["otra posición, sin llegar la nuestra", "red" as const, { posicion: 4, respuestas: { p1: { c: "uno" } } }],
+    ["una pausa, sin llegar la nuestra", "red" as const, { posicion: 1, respuestas: { p1: { c: "uno" } }, finaliza: null }],
+    ["otra respuesta, después de la nuestra", "perdida" as const, { respuestas: { p1: { c: "otra pestaña" } } }],
+    ["una pausa, después de la nuestra", "perdida" as const, { finaliza: null }],
+  ])("un cambio de otra pestaña (%s) tras un fallo de red se avisa y no se pisa", async (_, turno, cambio) => {
+    const s = servidorQuiz();
+    s.turnos = [turno];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    s.estado = { ...s.estado, ...cambio } as typeof s.estado;
+    s.version += 1;
+    const ajeno = structuredClone(s.estado);
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(2);
+    expect(s.estado).toEqual(ajeno);
+    expect(contenedor.textContent).toContain("Este quiz cambió en otra pestaña.");
+    expect(contenedor.textContent).not.toContain(AVISO);
+    expect(s.aperturas).toBe(2);
+  });
+
+  it("si la lectura también falla, sigue el reintento con espera hasta guardar", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida"];
+    s.lecturasCaidas = 1;
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await escribir("dos");
+    await pasar(2_100);
+    expect(contenedor.textContent).toContain(AVISO);
+    expect(s.envios).toHaveLength(2);
+    await pasar(3_700);
+    expect(s.envios).toHaveLength(2);
+    await pasar(400);
+    expect(s.estado.respuestas.p2.c).toBe("dos");
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+  });
+
+  it("si al repetir vuelve a cambiar, avisa y no da vueltas", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida", Promise.resolve(), 409];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await escribir("dos");
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(3);
+    expect(s.aperturas).toBe(2);
+    expect(contenedor.textContent).toContain("Error 409.");
   });
 
   it("al vencer el tiempo entrega todo y no vuelve a reintentar, aunque la entrega falle", async () => {
