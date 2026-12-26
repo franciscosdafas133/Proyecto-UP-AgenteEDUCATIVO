@@ -208,16 +208,16 @@ describe("cambiar de cuenta", () => {
     expect(actual).toBe("profe");
   });
 
-  it.each([true, false])("«Salir» en una cuenta simulada la cierra y borra las tres galletas (con red: %s)", async (conRed) => {
+  it.each([true, false])("«Salir» en una cuenta simulada la cierra y borra las cuatro galletas (con red: %s)", async (conRed) => {
     galletas = { [GALLETA_BOTON]: "1" };
-    await abrirSimulado(3);
+    await abrirSimulado(3, "2027-01-12");
     red = conRed;
     const respuesta = await salir();
     expect([respuesta.status, respuesta.headers.get("location")]).toEqual([303, "/login"]);
     expect(cerrados).toEqual([ALUMNO]);
     expect(actual).toBeNull();
     // Mismos path, HttpOnly y SameSite que al crearlas. Expires no puede faltar: Next descarta un Max-Age=0 al juntar galletas.
-    expect(respuesta.headers.getSetCookie()).toEqual([GALLETA_PROPIA, GALLETA_FRANJA, GALLETA_BOTON]
+    expect(respuesta.headers.getSetCookie()).toEqual([GALLETA_PROPIA, GALLETA_FRANJA, GALLETA_BOTON, GALLETA_FECHA]
       .map((nombre) => `${nombre}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; SameSite=lax`));
   });
 

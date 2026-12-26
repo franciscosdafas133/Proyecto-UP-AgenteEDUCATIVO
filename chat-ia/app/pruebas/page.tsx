@@ -10,7 +10,6 @@ import { ProveedorFecha, SelectorFecha } from "@/components/pruebas/FechaPrueba"
 import FormCuenta from "@/components/pruebas/FormCuenta";
 import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
-import { leerFechaPrueba } from "@/lib/fecha-prueba";
 import { obtenerPerfil } from "@/lib/perfil";
 import { lugarDe, modoPrueba, porConversacion, SALA, type Simulado } from "@/lib/probador";
 import { accesoPruebas, leerHiloSimulado, leerSimulados } from "@/lib/probador-servidor";
@@ -34,8 +33,8 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
   // En una cuenta simulada la marca se queda: es de quien prueba, no del alumno.
   if (acceso === null && modoPrueba((await cookies()).getAll()) === "boton") return <QuitarBoton />;
   if (!acceso) redirect("/");
-  const [{ perfil }, alumnos, { aviso, alumno }, fechaActual] = await Promise.all([
-    obtenerPerfil(), leerSimulados(), searchParams, leerFechaPrueba(),
+  const [{ perfil }, alumnos, { aviso, alumno }] = await Promise.all([
+    obtenerPerfil(), leerSimulados(), searchParams,
   ]);
   const texto = typeof aviso === "string" ? AVISOS[aviso] : undefined;
   const lugar = lugarDe(acceso, perfil?.rol);
@@ -60,7 +59,7 @@ export default async function Pruebas({ searchParams }: { searchParams: Promise<
       </header>
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8">
         {texto && <p role={aviso === "listo" ? "status" : "alert"} className={`rounded-2xl px-4 py-3 text-sm font-semibold ${aviso === "listo" ? "bg-[#e3f6ea] text-[#14532d]" : "bg-[#fff4f2] text-[#7a1a10]"}`}>{texto}</p>}
-        <ProveedorFecha inicial={fechaActual ?? ""}>
+        <ProveedorFecha>
           {elegido ? <Detalle alumno={elegido} /> : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-4">

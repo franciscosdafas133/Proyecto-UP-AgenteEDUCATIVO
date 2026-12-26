@@ -12,8 +12,8 @@ const etiqueta = (dia: string) => {
 const ContextoFecha = createContext<{ fecha: string; setFecha: (dia: string) => void } | null>(null);
 
 /** Comparte la fecha elegida en /pruebas con los formularios que abren una cuenta simulada. */
-export function ProveedorFecha({ inicial = "", children }: { inicial?: string; children: ReactNode }) {
-  const [fecha, setFecha] = useState(inicial);
+export function ProveedorFecha({ children }: { children: ReactNode }) {
+  const [fecha, setFecha] = useState("");
   return <ContextoFecha.Provider value={{ fecha, setFecha }}>{children}</ContextoFecha.Provider>;
 }
 
