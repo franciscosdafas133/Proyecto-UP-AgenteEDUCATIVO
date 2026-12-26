@@ -137,6 +137,32 @@ class NotaPorGruposTest(unittest.TestCase):
         self.assertEqual(res["fraccion"], 1.0)
         self.assertEqual(res["mal"], ["2-2", "3-3", "4-4"])
         self.assertEqual([g["puntos"] for g in res["grupos"][2:]], [0.0, 0.0, 0.0])
+        self.assertEqual([g.get("noPedido") for g in res["grupos"]], [None, None, True, True, True])
+
+    def test_solo_lo_que_la_consigna_no_pide_lleva_la_marca(self):
+        # 3-7 es C en la clave. Ninguno de estos grupos suma, pero su motivo es otro.
+        for grupos in ("3-7:OD", "3-7:PS",  # función equivocada en un grupo que sí se pedía
+                       "3-4:C;5-7:C",  # el otro trozo de un grupo ya puntuado
+                       "3-3:OD",  # pedida y de más: descuenta
+                       "3-3:NS"):  # el núcleo del sujeto se pide, pero no está en el predicado
+            res = e.comparar(self.item, {"limite": "2 S/P", "grupos": f"0-0:MD;1-1:N;2-2:N;{grupos}"})
+            self.assertLessEqual(res["grupos"][-1]["puntos"], 0, grupos)
+            self.assertFalse([g for g in res["grupos"] if "noPedido" in g], grupos)
+        # El núcleo del predicado no se pide si la consigna solo pregunta por el sujeto.
+        solo_sujeto = item_sintaxis(
+            "sujeto", "Separe sujeto y predicado y marque el núcleo del sujeto.", "Los atletas entrenan temprano.",
+            {"limite": "2 S/P", "1": "N"}, tramos=[{"sigla": "N", "inicio": 1, "fin": 1}])
+        res = e.comparar(solo_sujeto, {"limite": "2 S/P", "grupos": "1-1:N;2-2:NP;3-3:NS"})
+        self.assertEqual([g.get("noPedido") for g in res["grupos"]], [None, True, None])
+
+    def test_funcion_general_mal_cortada_no_es_no_pedida(self):
+        # 0:Mi 1:prima 2:la 3:doctora 4:canta. «MD» nombra en general a la aposición, pero no la abarca entera.
+        item = item_sintaxis(
+            "sujeto", "Marque los objetos directos.", "Mi prima, la doctora, canta.",
+            {"limite": "4 S/P", "1": "N", "2": "MD (Ap.)"},
+            tramos=[{"sigla": "N", "inicio": 1, "fin": 1}, {"sigla": "MD (Ap.)", "inicio": 2, "fin": 3}])
+        res = e.comparar(item, {"limite": "4 S/P", "grupos": "1-1:N;3-3:MD;4-4:MD"})
+        self.assertEqual([(g["puntos"], g.get("noPedido")) for g in res["grupos"]], [(1.0, None), (0.0, None), (0.0, True)])
 
     def test_fila_7_limite2_sobrante_cuenta_como_un_grupo_de_mas(self):
         # limite2 cuando la clave no lo tiene resta 0,5 y comparte el tope de -1 por oración.
@@ -365,6 +391,8 @@ class NotaPorGruposTest(unittest.TestCase):
         res = e.comparar(item, {"limite": "2 S/P", "grupos": "1-1:N;2-2:OD;3-3:C"})
         self.assertEqual(res["fraccion"], 1.0)
         self.assertEqual([g["puntos"] for g in res["grupos"]], [1.0, 0.0, 0.0])
+        # Si no se sabe qué pide, tampoco se dice que algo no se pedía.
+        self.assertFalse([g for g in res["grupos"] if "noPedido" in g])
 
     def test_sujeto_solo_descuenta_modificadores_dentro_del_sujeto(self):
         item = item_sintaxis(

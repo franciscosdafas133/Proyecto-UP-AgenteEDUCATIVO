@@ -803,6 +803,9 @@ def _calificar_analisis_sintaxis(
                     ai += paso
 
     lados = ((sujeto, en_sujeto, True), (predicado, en_predicado, False))
+    # NS y NP dicen de qué lado son: en el lado contrario, el núcleo pedido está mal puesto.
+    nucleos_pedidos = {nucleo for nucleo, pedidas in (("NS", en_sujeto), ("NP", en_predicado)) if "N" in pedidas}
+    no_pedidos: set[int] = set()
     puntos_grupos = [0.0] * len(grupos_alumno)
     extras_grupos = 0
     for ai, g in enumerate(grupos_alumno):
@@ -819,6 +822,8 @@ def _calificar_analisis_sintaxis(
             if pedida:
                 puntos_grupos[ai] = -0.5
                 extras_grupos += 1
+            elif (en_sujeto or en_predicado) and g[2] not in nucleos_pedidos:
+                no_pedidos.add(ai)
 
     mal: list[str] = []
     aportes: dict[str, float] = {}
@@ -846,8 +851,9 @@ def _calificar_analisis_sintaxis(
 
     grupos_salida = []
     puntos_positivos = 0.0
-    for (gi, gf, gsig), pts in zip(grupos_alumno, puntos_grupos):
-        grupos_salida.append({"inicio": gi, "fin": gf, "sigla": gsig, "puntos": pts})
+    for ai, ((gi, gf, gsig), pts) in enumerate(zip(grupos_alumno, puntos_grupos)):
+        grupos_salida.append({"inicio": gi, "fin": gf, "sigla": gsig, "puntos": pts,
+                              **({"noPedido": True} if ai in no_pedidos else {})})
         etiqueta = f"{gi}-{gf}"
         aportes[etiqueta] = pts
         if pts > 0:

@@ -578,6 +578,24 @@ describe("ResultadoGrupos", () => {
     expect(bloques[1].textContent).toContain(etiquetaSigla("C"));
   });
 
+  it("dice «No se pedía» solo en el grupo marcado; un resultado anterior, sin la marca, sigue en ✗", async () => {
+    const item = crearItemSintaxis("Ayer Juan saludó");
+    const estados = async (extra: { noPedido?: boolean }) => {
+      await act(async () => raiz.render(h(ResultadoGrupos, {
+        item,
+        respuesta: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C;2-2:N" },
+        resultado: {
+          id: item.id, tema: "sujeto", formato: "sintaxis", puntos: 1, maximo: 1, tipoError: "Análisis sintáctico",
+          fraccion: 1, mal: ["0-0", "2-2"], faltas: [], explicacion: "",
+          grupos: [{ inicio: 0, fin: 0, sigla: "C", puntos: 0, ...extra }, { inicio: 2, fin: 2, sigla: "N", puntos: 0 }],
+        },
+      })));
+      return [...contenedor.querySelectorAll(".ag-res-lista .ag-estado")].map((e) => e.textContent);
+    };
+    expect(await estados({ noPedido: true })).toEqual(["No se pedía", "✗ Incorrecto"]);
+    expect(await estados({})).toEqual(["✗ Incorrecto", "✗ Incorrecto"]);
+  });
+
   it("marca ✗ en el sujeto si falla un límite y no da por bueno un grupo que el corrector no calificó", async () => {
     const item = crearItemSintaxis("Ayer Juan saludó");
     for (const mal of ["limite", "limite2"]) {
