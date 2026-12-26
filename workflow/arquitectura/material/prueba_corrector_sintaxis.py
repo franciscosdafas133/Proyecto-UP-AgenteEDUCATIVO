@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pruebas de la calificación de sintaxis por grupos de palabras."""
 
+import time
 import unittest
 
 import ejercicios as e
@@ -257,6 +258,30 @@ class NotaPorGruposTest(unittest.TestCase):
         self.assertEqual(mixto["fraccion"], 1.0)
         self.assertEqual(len(mixto["grupos"]), 4)
 
+    def test_parsear_grupos_no_falla_ni_tarda_con_entradas_adversas(self):
+        # Número de 4500 cifras (superaría el límite de int() de Python sin acotar dígitos ni largo).
+        enorme = "9" * 4500 + "-0:N"
+        self.assertEqual(e._parsear_grupos(enorme, 8), [])
+        self.assertEqual(e._parsear_grupos("9" * 1000 + "-0:N", 8), [])
+        self.assertEqual(e.comparar(self.item, {"limite": "2 S/P", "grupos": enorme})["grupos"], [])
+
+        # Textos que disparaban retroceso cúbico en regex y textos de más de 2000 caracteres.
+        for lento in (
+            "0-0:" + " " * 2400 + "a" + " " * 2400 + "\nb",
+            "0-0:" + " " * 900 + "a" + " " * 900 + "\nb",
+        ):
+            t0 = time.monotonic()
+            self.assertEqual(e._parsear_grupos(lento, 8), [])
+            self.assertLess(time.monotonic() - t0, 1.0)
+
+        # Si supera 2000 caracteres se ignora entero, incluso con prefijo válido.
+        self.assertEqual(e._parsear_grupos("0-0:MD;" + "x" * 2000, 8), [])
+
+        # Valores que no son texto y espacios pegados a la sigla.
+        for no_texto in (None, 42, [], {}, object()):
+            self.assertEqual(e._parsear_grupos(no_texto, 8), [])
+        self.assertEqual(e._parsear_grupos("0-0: MD;1-1:N ", 8), [(1, 1, "N")])
+
     def test_preguntas_sin_tramos_y_sin_funciones(self):
         # Sin funciones en la clave (sujeto tácito): solo cuentan los límites.
         sin_func = item_sintaxis(
@@ -298,6 +323,37 @@ class NotaPorGruposTest(unittest.TestCase):
         self.assertAlmostEqual(otra_funcion["fraccion"], 4.0 / 5)
         self.assertEqual(otra_funcion["grupos"][-1]["puntos"], 0.0)
 
+        # Partir un grupo en dos trozos pegados del mismo lado del límite y con la misma función no descuenta.
+        partido_izq = e.comparar(sin_tramos, {"limite": "2 S/P", "grupos": "0-0:MD;1-1:N;2-2:N;3-4:C;5-6:C"})
+        self.assertEqual(partido_izq["fraccion"], 1.0)
+        self.assertEqual(partido_izq["grupos"][-2:], [
+            {"inicio": 3, "fin": 4, "sigla": "C", "puntos": 0.0},
+            {"inicio": 5, "fin": 6, "sigla": "C", "puntos": 1.0},
+        ])
+        partido_der = e.comparar(sin_tramos, {"limite": "2 S/P", "grupos": "0-0:MD;1-1:N;2-2:N;3-5:C;6-6:C"})
+        self.assertEqual(partido_der["fraccion"], 1.0)
+        self.assertEqual(partido_der["grupos"][-1]["puntos"], 0.0)
+
+        # Si no está pegado, o si es de otra función, sí descuenta.
+        separado = e.comparar(sin_tramos, {"limite": "2 S/P", "grupos": "0-0:MD;1-1:N;2-2:N;3-3:C;5-6:C"})
+        self.assertAlmostEqual(separado["fraccion"], 4.5 / 5)
+        self.assertEqual(separado["grupos"][3]["puntos"], -0.5)
+
+        distinta_func = e.comparar(sin_tramos, {"limite": "2 S/P", "grupos": "0-0:MD;1-1:N;2-2:N;3-4:OD;5-6:C"})
+        self.assertAlmostEqual(distinta_func["fraccion"], 4.5 / 5)
+        self.assertEqual(distinta_func["grupos"][3]["puntos"], -0.5)
+
+        # Pegado al grupo que puntuó pero al otro lado del límite sí descuenta.
+        otro_lado = item_sintaxis(
+            "circunstancial",
+            self.enunciado_c,
+            "La niña camina frente a la plaza.",
+            {"limite": "2 S/P", "0": "MD", "2": "N"},
+        )
+        cruzado = e.comparar(otro_lado, {"limite": "2 S/P", "grupos": "0-0:MD;1-1:N;2-2:N"})
+        self.assertAlmostEqual(cruzado["fraccion"], 2.5 / 3)
+        self.assertEqual(cruzado["grupos"][1]["puntos"], -0.5)
+
     def test_consigna_no_entendida_no_descuenta_extras(self):
         item = item_sintaxis(
             "sujeto",
@@ -328,6 +384,74 @@ class NotaPorGruposTest(unittest.TestCase):
         en_sujeto = e.comparar(item, {"limite": "3 S/P", "grupos": "0-0:MD;1-1:MI;2-2:N"})
         self.assertAlmostEqual(en_sujeto["fraccion"], 2.5 / 3)
         self.assertEqual(en_sujeto["grupos"][1]["puntos"], -0.5)
+
+    def test_sujeto_con_predicado_primero_y_con_limite2(self):
+        consigna = (
+            "Reconozca el sujeto de la siguiente oración, y señale su núcleo y sus respectivos modificadores. "
+            "Indique cuando el sujeto sea tácito o la oración sea unimembre."
+        )
+        # P/S sin limite2 · 0:Corrieron 1:muy 2:rápido 3:los 4:perros 5:y 6:gatos.
+        ps = item_sintaxis(
+            "sujeto",
+            consigna,
+            "Corrieron muy rápido los perros y gatos.",
+            {"limite": "3 P/S", "3": "MD", "4": "N", "6": "N"},
+            tramos=[
+                {"sigla": "MD", "inicio": 3, "fin": 3},
+                {"sigla": "N", "inicio": 4, "fin": 4},
+                {"sigla": "N", "inicio": 6, "fin": 6},
+            ],
+        )
+        # N y MD de más en el predicado (0..2) no descuentan; MD de más en el sujeto (5) sí descuenta.
+        ps_pred = e.comparar(ps, {"limite": "3 P/S", "grupos": "0-0:N;1-1:MD;3-3:MD;4-4:N;6-6:N"})
+        self.assertEqual(ps_pred["fraccion"], 1.0)
+        self.assertEqual([g["puntos"] for g in ps_pred["grupos"][:2]], [0.0, 0.0])
+        ps_suj = e.comparar(ps, {"limite": "3 P/S", "grupos": "3-3:MD;4-4:N;5-5:MD;6-6:N"})
+        self.assertAlmostEqual(ps_suj["fraccion"], 3.5 / 4)
+        self.assertEqual(ps_suj["grupos"][2]["puntos"], -0.5)
+
+        # P/S con limite2 · 0:Ayer 1:corrieron 2:los 3:perros 4:y 5:gatos 6:por 7:el 8:parque.
+        ps_lim2 = item_sintaxis(
+            "sujeto",
+            consigna,
+            "Ayer corrieron los perros y gatos por el parque.",
+            {"limite": "2 P/S", "limite2": "6 S/P", "2": "MD", "3": "N", "5": "N"},
+            tramos=[
+                {"sigla": "MD", "inicio": 2, "fin": 2},
+                {"sigla": "N", "inicio": 3, "fin": 3},
+                {"sigla": "N", "inicio": 5, "fin": 5},
+            ],
+        )
+        cortes = {"limite": "2 P/S", "limite2": "6 S/P"}
+        # N y MD de más en el primer tramo del predicado (0..1) y tras limite2 (6..8) no descuentan.
+        antes = e.comparar(ps_lim2, {**cortes, "grupos": "0-0:MD;1-1:N;2-2:MD;3-3:N;5-5:N"})
+        self.assertEqual(antes["fraccion"], 1.0)
+        despues = e.comparar(ps_lim2, {**cortes, "grupos": "2-2:MD;3-3:N;5-5:N;6-6:N;7-7:MD"})
+        self.assertEqual(despues["fraccion"], 1.0)
+        self.assertEqual([g["puntos"] for g in despues["grupos"][-2:]], [0.0, 0.0])
+        # MD de más dentro del sujeto (2..5) sí descuenta.
+        en_suj = e.comparar(ps_lim2, {**cortes, "grupos": "2-2:MD;3-3:N;4-4:MD;5-5:N"})
+        self.assertAlmostEqual(en_suj["fraccion"], 4.5 / 5)
+        self.assertEqual(en_suj["grupos"][2]["puntos"], -0.5)
+
+    def test_nucleo_del_sujeto_solo_descuenta_n_dentro_del_sujeto(self):
+        consigna = "Separe sujeto y predicado y marque el núcleo del sujeto."
+        self.assertEqual(e.funciones_pedidas(consigna), (frozenset({"N"}), frozenset()))
+        item = item_sintaxis(
+            "sujeto",
+            consigna,
+            "Los atletas entrenan temprano.",
+            {"limite": "2 S/P", "1": "N"},
+            tramos=[{"sigla": "N", "inicio": 1, "fin": 1}],
+        )
+        # MD de más en el sujeto y N de más en el predicado no descuentan.
+        sin_descuento = e.comparar(item, {"limite": "2 S/P", "grupos": "0-0:MD;1-1:N;2-2:N"})
+        self.assertEqual(sin_descuento["fraccion"], 1.0)
+        self.assertEqual([g["puntos"] for g in sin_descuento["grupos"]], [0.0, 1.0, 0.0])
+        # N de más dentro del sujeto sí descuenta -0,5.
+        con_descuento = e.comparar(item, {"limite": "2 S/P", "grupos": "0-0:N;1-1:N"})
+        self.assertAlmostEqual(con_descuento["fraccion"], 1.5 / 2)
+        self.assertEqual(con_descuento["grupos"][0]["puntos"], -0.5)
 
     def test_valen_validacion_en_preparar_y_oculto_en_publico(self):
         base = {

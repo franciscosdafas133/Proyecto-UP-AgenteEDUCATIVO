@@ -539,17 +539,26 @@ def _valen_validos(valen, inicio: int, fin: int, cortes: list[int], longitud: in
     return True
 
 
-def tramos_validos(tramos, clave: dict, longitud: int) -> bool:
-    posiciones = sorted(int(k) for k in clave if k.isdecimal())
-    if not isinstance(tramos, list) or len(tramos) != len(posiciones):
+_SIGLAS_SET = frozenset(SIGLAS)
+
+
+def tramos_validos(tramos, clave: dict, longitud: int, con_clave: bool = True) -> bool:
+    posiciones = sorted(int(k) for k in clave if k.isdecimal()) if con_clave else None
+    if not isinstance(tramos, list) or (posiciones is not None and len(tramos) != len(posiciones)):
         return False
     cortes = cortes_sintaxis(clave, longitud)
     anterior = -1
-    for posicion, tramo in zip(posiciones, tramos):
-        if not isinstance(tramo, dict) or tramo.get("sigla") != clave[str(posicion)]:
+    for i, tramo in enumerate(tramos):
+        if not isinstance(tramo, dict) or (not con_clave and not tramo.keys() <= {"sigla", "inicio", "fin", "valen"}):
             return False
-        inicio, fin = tramo.get("inicio"), tramo.get("fin")
-        if type(inicio) is not int or type(fin) is not int or not anterior < inicio <= posicion <= fin < longitud:
+        sigla, inicio, fin = tramo.get("sigla"), tramo.get("inicio"), tramo.get("fin")
+        if type(inicio) is not int or type(fin) is not int or not anterior < inicio <= fin < longitud:
+            return False
+        if posiciones is not None:
+            posicion = posiciones[i]
+            if sigla != clave[str(posicion)] or not inicio <= posicion <= fin:
+                return False
+        elif not isinstance(sigla, str) or sigla not in _SIGLAS_SET:
             return False
         if any(inicio < corte <= fin for corte in cortes):
             return False
@@ -575,31 +584,14 @@ def _otros_analisis_validos(otros, posibles: dict, longitud: int) -> bool:
             inicio_lim, fin_lim = limite.split(), limite2.split()
             if len(inicio_lim) != 2 or inicio_lim[1] != "P/S" or int(inicio_lim[0]) >= int(fin_lim[0]):
                 return False
-        tramos = analisis.get("tramos")
-        if not isinstance(tramos, list):
+        if not tramos_validos(analisis.get("tramos"), analisis, longitud, con_clave=False):
             return False
-        cortes = cortes_sintaxis(analisis, longitud)
-        anterior = -1
-        for tramo in tramos:
-            if not isinstance(tramo, dict) or not tramo.keys() <= {"sigla", "inicio", "fin", "valen"}:
-                return False
-            sigla = tramo.get("sigla")
-            if not isinstance(sigla, str) or sigla not in _SIGLAS_SET:
-                return False
-            inicio, fin = tramo.get("inicio"), tramo.get("fin")
-            if type(inicio) is not int or type(fin) is not int or not anterior < inicio <= fin < longitud:
-                return False
-            if any(inicio < corte <= fin for corte in cortes):
-                return False
-            if "valen" in tramo and not _valen_validos(tramo["valen"], inicio, fin, cortes, longitud):
-                return False
-            anterior = fin
     return True
 
 
-_SIGLAS_SET = frozenset(SIGLAS)
 _FUNCIONES_SUJETO = frozenset({"MD", "MD (Ap.)", "MI", "MI (c.c.)", "N"})
-_TROZO_GRUPO = re.compile(r"\s*([0-9]+)\s*-\s*([0-9]+)\s*:\s*(.+?)\s*")
+_MAX_GRUPOS = 2000
+_TROZO_GRUPO = re.compile(r"([0-9]{1,2})-([0-9]{1,2}):(.+)")
 
 
 def funciones_pedidas(enunciado: str) -> tuple[frozenset[str], frozenset[str]]:
@@ -632,12 +624,12 @@ def funciones_pedidas(enunciado: str) -> tuple[frozenset[str], frozenset[str]]:
 
 
 def _parsear_grupos(texto, longitud: int) -> list[tuple[int, int, str]]:
-    if not isinstance(texto, str) or not texto.strip():
+    if not isinstance(texto, str) or len(texto) > _MAX_GRUPOS or not texto.strip():
         return []
     grupos: list[tuple[int, int, str]] = []
     ocupadas: set[int] = set()
     for trozo in texto.split(";"):
-        m = _TROZO_GRUPO.fullmatch(trozo)
+        m = _TROZO_GRUPO.fullmatch(trozo.strip())
         if not m:
             continue
         inicio, fin, sigla = int(m[1]), int(m[2]), m[3]
@@ -664,25 +656,6 @@ def _lados_sintaxis(clave: dict, longitud: int) -> tuple[set[int], set[int]]:
     return set(range(corte, longitud)), set(range(0, corte))
 
 
-def _emparejar_maximo(aristas: list[list[int]]) -> dict[int, int]:
-    """Emparejamiento máximo alumno → clave (Kuhn), determinista sobre alumnos ordenados."""
-    clave_a_alumno: dict[int, int] = {}
-
-    def aumentar(alumno: int, vistos: set[int]) -> bool:
-        for k in aristas[alumno]:
-            if k in vistos:
-                continue
-            vistos.add(k)
-            if k not in clave_a_alumno or aumentar(clave_a_alumno[k], vistos):
-                clave_a_alumno[k] = alumno
-                return True
-        return False
-
-    for alumno in range(len(aristas)):
-        aumentar(alumno, set())
-    return {alumno: k for k, alumno in clave_a_alumno.items()}
-
-
 def _calificar_analisis_sintaxis(
     clave: dict,
     tramos: list[dict] | None,
@@ -703,10 +676,8 @@ def _calificar_analisis_sintaxis(
                      for t in tramos]
         clave_grupos = ";".join(f"{t['inicio']}-{t['fin']}:{t['sigla']}" for t in tramos)
         exacto = lambda g, k: g[2] == k[0] and (g[0], g[1]) in k[1]  # noqa: E731
-        solapa = lambda g, k: any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
-        mal_cortado = lambda g, k: g[2] == k[0] and solapa(g, k)  # noqa: E731
+        mal_cortado = lambda g, k: g[2] == k[0] and any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
         otra_funcion = lambda g, k: g[2] != k[0] and (g[0], g[1]) in k[1]  # noqa: E731
-        dentro_puntuado = lambda g, k: g[2] == k[0] and solapa(g, k)  # noqa: E731
     else:
         posiciones = sorted(int(k) for k in clave if k.isdecimal())
         esperados = [(clave[str(p)], p) for p in posiciones]
@@ -714,16 +685,21 @@ def _calificar_analisis_sintaxis(
         exacto = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
         mal_cortado = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and cruza(g[0], g[1])  # noqa: E731
         otra_funcion = lambda g, k: g[2] != k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
-        dentro_puntuado = lambda g, k: False  # noqa: E731
 
-    emp_1 = _emparejar_maximo([[ki for ki, k in enumerate(esperados) if exacto(g, k)] for g in grupos_alumno])
-    usadas = set(emp_1.values())
-    emp_2 = _emparejar_maximo([
-        [] if ai in emp_1 else [ki for ki, k in enumerate(esperados) if ki not in usadas and mal_cortado(g, k)]
-        for ai, g in enumerate(grupos_alumno)
-    ])
-    puntuadas = usadas | set(emp_2.values())
+    usadas: set[int] = set()
+    emp_1: dict[int, int] = {}
+    emp_2: dict[int, int] = {}
+    for destino, regla in ((emp_1, exacto), (emp_2, mal_cortado)):
+        for ai, g in enumerate(grupos_alumno):
+            if ai in emp_1:
+                continue
+            for ki, k in enumerate(esperados):
+                if ki not in usadas and regla(g, k):
+                    destino[ai] = ki
+                    usadas.add(ki)
+                    break
 
+    puntuados = {**emp_1, **emp_2}
     puntos_grupos = [0.0] * len(grupos_alumno)
     extras_grupos = 0
     for ai, g in enumerate(grupos_alumno):
@@ -733,7 +709,11 @@ def _calificar_analisis_sintaxis(
             puntos_grupos[ai] = 0.5
         elif any(otra_funcion(g, k) for k in esperados):
             puntos_grupos[ai] = 0.0
-        elif any(dentro_puntuado(g, esperados[ki]) for ki in puntuadas):
+        elif (any(mal_cortado(g, esperados[ki]) for ki in usadas) if tramos is not None else any(
+                g[2] == grupos_alumno[ai_p][2]
+                and (g[1] + 1 == grupos_alumno[ai_p][0] or grupos_alumno[ai_p][1] + 1 == g[0])
+                and not cruza(min(g[0], esperados[ki][1]), max(g[1], esperados[ki][1]))
+                for ai_p, ki in puntuados.items())):
             puntos_grupos[ai] = 0.0
         else:
             rango = range(g[0], g[1] + 1)
@@ -815,7 +795,7 @@ def _comparar_sintaxis_grupos(item: dict, respuesta: dict) -> dict:
     if not otros:
         return principal
     alternativos = [_calificar_analisis_sintaxis(otro, otro["tramos"], *comunes) for otro in otros]
-    return max([principal, *alternativos], key=lambda r: round(r["fraccion"], 9))
+    return max([principal, *alternativos], key=lambda r: r["fraccion"])
 
 
 def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
