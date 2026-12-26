@@ -51,7 +51,7 @@
             "repregunta": "¿El pueblo descubrió un secreto o se sublevó, y escuchó a un instrumento de madera o a un poeta?"
           }
         ],
-        "pista": "Piensa en la diferencia entre sublevarse (rebelarse) y descubrir algo (revelar), y entre un instrumento para golpear (bate) y un poeta (vate).",
+        "pista": "Piensa en la diferencia entre sublevarse y descubrir algo, y entre un instrumento para golpear y un poeta.",
         "opciones": [
           "Se debe elegir 'rebeló' con b porque significa sublevarse, y 'vate' con v porque se refiere a un poeta.",
           "Se debe elegir 'reveló' con v porque el pueblo se muestra, y 'bate' con b porque el poeta bate las palabras.",
@@ -170,10 +170,10 @@
               "analisa",
               "pensar"
             ],
-            "repregunta": "¿El verbo querer cambia a z en el pasado, y el verbo analizar mantiene la s de análisis?"
+            "repregunta": "¿«Querer» y «hacer» se escriben con la misma letra en el pasado? ¿Con qué letra se escribe el verbo que significa «hacer un análisis»?"
           }
         ],
-        "pista": "Recuerda la conjugación en pasado del verbo querer y cómo cambia la terminación de los verbos que terminan en -izar.",
+        "pista": "Recuerda el pasado del verbo «querer» y con qué terminación se forma el verbo que significa «hacer un análisis».",
         "opciones": [
           "Se escribe 'quiso' con s porque viene de querer, y 'analizado' con z porque viene del verbo analizar.",
           "Se escribe 'quizo' con z por analogía con hizo, y 'analisado' con s porque viene de análisis.",
@@ -186,7 +186,7 @@
         "pasaje": "C/S/Z/X I. Corrección. Añada c, s, z o x a las palabras incompletas de las siguientes oraciones. 1. El candidato qui_o que su informe fuera anali_ado ortodo_amente sin retra_o. 2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender. 3. Pese a la e_ten_ión y fertilidad de sus tierras, en esa oca_ión hubo mucha esca_e_. 4. El auda_ guerrero sentía un go_e casi la_ivo cuando observaba el oca_o del sol. 5. El terrateniente tuvo compa_ión con los velo_es ladrones que atrave_aron la propiedad. 6. La ilu_ión del director era ser fiel a la cru_ifi_ión de Jesús a travé_ de esa e_ena. 7. Su adi_ión descontrolada oca_ionaba mucha tri_te_a y era una atra_ión para la prensa. 8. Mantener un ra_go serio y refle_ivo es ne_e_ario para actuar con destre_a. 9. Durante la tran_i_ión, es e_en_ial evitar tomar de_i_iones no_ivas para los jue_es. 10. La idio_incra_ia del j…",
         "mini": [
           "Si dices \"él puso la mesa\", ¿con qué letra escribes ese verbo en pasado? ¿Qué pasa con la conjugación de otros verbos que no tienen ni \"g\" ni \"j\" en su infinitivo, como \"querer\"?",
-          "Piensa en la palabra \"análisis\". ¿Qué letra tiene en su última sílaba y qué pasa con esa letra cuando transformamos el sustantivo en un verbo terminado en \"-izar\"?"
+          "¿Qué verbo significa «hacer un análisis»? ¿En qué terminación acaba y con qué letra se escribe esa terminación?"
         ]
       },
       "comprobacion": {
@@ -229,31 +229,30 @@
               "confusi",
               "fonetic"
             ],
-            "repregunta": "¿Se escribe con s el verbo rechazar o el sustantivo retención?"
+            "repregunta": "¿Con qué letra se escribe el verbo del que viene «recha_ó»? ¿Y los sustantivos que vienen de «contener» y «obtener»?"
           }
         ],
-        "pista": "Fíjate en la conjugación del verbo rechazar y en cómo se transforma el verbo retener al convertirse en sustantivo.",
+        "pista": "Piensa de qué verbo viene cada palabra y si conserva su letra.",
         "opciones": [
           "Se escribe 'rechazó' con z por el verbo rechazar, y 'retención' con c por derivar de retener.",
           "Se escribe 'rechasó' con s y 'retensión' con s porque ambas palabras tienen sonido de s.",
           "Se escribe 'rechazó' con z y 'retensión' con s porque proviene de retener."
         ],
         "correcta": 0,
-        "ocultar_idea": true,
         "idea": "«Rechazó» debe escribirse con z porque proviene de «rechazar», y «retención», con c, como «contención» y «obtención», que también derivan de verbos terminados en -tener.",
         "frase": "2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender.",
         "pagina": 128,
         "pasaje": "C/S/Z/X I. Corrección. Añada c, s, z o x a las palabras incompletas de las siguientes oraciones. 1. El candidato qui_o que su informe fuera anali_ado ortodo_amente sin retra_o. 2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender. 3. Pese a la e_ten_ión y fertilidad de sus tierras, en esa oca_ión hubo mucha esca_e_. 4. El auda_ guerrero sentía un go_e casi la_ivo cuando observaba el oca_o del sol. 5. El terrateniente tuvo compa_ión con los velo_es ladrones que atrave_aron la propiedad. 6. La ilu_ión del director era ser fiel a la cru_ifi_ión de Jesús a travé_ de esa e_ena. 7. Su adi_ión descontrolada oca_ionaba mucha tri_te_a y era una atra_ión para la prensa. 8. Mantener un ra_go serio y refle_ivo es ne_e_ario para actuar con destre_a. 9. Durante la tran_i_ión, es e_en_ial evitar tomar de_i_iones no_ivas para los jue_es. 10. La idio_incra_ia del j…",
         "mini": [
           "Si de la palabra \"atento\" pasamos a \"atención\", ¿qué letra usamos para ese sonido? ¿Qué pasa cuando transformas \"retener\" en un sustantivo similar?",
-          "¿Cómo se escribe el verbo de origen \"rechazar\" y qué letra mantiene esa raíz al conjugarse en pasado?"
+          "¿De qué verbo viene «recha_ó»? ¿Cambia su letra al conjugarlo en pasado?"
         ]
       }
     },
     {
       "principal": {
         "pregunta": "En la oración 'Aunque había sido te_ida con seda de manera homo_énea, la blusa cru_ía con el roce', ¿con qué letras deben completarse 'te_ida', 'homo_énea' y 'cru_ía' y por qué?",
-        "reformulacion": "¿Cómo se escriben las palabras que significan hecha tejido, uniforme y hacer ruido al doblarse en esa oración?",
+        "reformulacion": "¿Cómo se escriben las palabras que significan fabricada con hilos, uniforme y hacía ruido en esa oración?",
         "partes": [
           {
             "texto": "Debe escribirse «tejida», «homogénea» y «crujía».",
@@ -355,10 +354,10 @@
               "directa",
               "infinit"
             ],
-            "repregunta": "¿La terminación -aje se escribe con g, y la primera persona de elegir mantiene la g?"
+            "repregunta": "¿Qué regla siguen los nombres que terminan como «olea_e»? Si escribes «eligo», ¿suena igual que al decir esa forma en voz alta?"
           }
         ],
-        "pista": "Piensa en la regla de las palabras que terminan en -aje y en cómo cambia la g por j en la conjugación del verbo elegir para mantener el sonido.",
+        "pista": "Piensa en la regla de los nombres que terminan como «olea_e» y en qué letra mantiene el sonido de «elegir» en la forma «yo».",
         "opciones": [
           "Se escribe 'oleaje' y 'elijo' con j, y 'región' y 'agito' con g.",
           "Se escribe 'oleage' con g, 'eligo' con g, 'región' con g y 'agito' con g.",

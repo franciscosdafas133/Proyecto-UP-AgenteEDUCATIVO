@@ -43,7 +43,7 @@
             "pregunta": "¿Cuál es la regla de acentuación para este tipo de palabras?"
           }
         ],
-        "hueco": "Dado que la sílaba tónica es la penúltima y la palabra termina en 'r', se clasifica como llana y debe llevar tilde, por lo que se escribe ___.",
+        "hueco": "La sílaba tónica es la penúltima y la palabra termina en -r; según la regla de las palabras graves, se escribe ___.",
         "errores": [
           {
             "id": "e1",
@@ -54,7 +54,7 @@
               "termina",
               "consona"
             ],
-            "repregunta": "¿Las palabras graves que terminan en consonantes distintas a -n o -s llevan tilde?"
+            "repregunta": "¿Qué regla siguen las palabras graves que terminan en consonante? ¿Cuáles son las excepciones?"
           }
         ],
         "pista": "Fíjate en la penúltima sílaba de la palabra y en la letra con la que termina.",
@@ -349,7 +349,7 @@
             "pregunta": "¿Qué clase de palabra es cada una?"
           }
         ],
-        "hueco": "Como la bebida se distingue del pronombre con tilde, el pronombre de segunda persona nunca la lleva, y el pronombre personal de primera persona sí la requiere, las formas correctas son ___.",
+        "hueco": "La tilde diacrítica distingue palabras que se escriben igual, pero cumplen funciones distintas; según lo que hace cada una en esta oración, las tres se escriben ___.",
         "errores": [
           {
             "id": "e1",
@@ -376,8 +376,8 @@
         "pagina": 14,
         "pasaje": "…que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el joven que vino que conjunciones Me dijo que no vendría. peor que antes Estuvo grita que grita. 1 El pronombre personal ti no lleva tilde diacrítica. 10…",
         "mini": [
-          "Si comparas el pronombre \"mí\" con el pronombre \"ti\", ¿existe alguna otra palabra \"ti\" en español que signifique algo distinto y con la que se pueda confundir?",
-          "¿Por qué crees que el pronombre \"mí\" necesita tilde para diferenciarse de su posesivo, mientras que para \"ti\" no existe esa duplicidad de funciones?"
+          "De las tres palabras, ¿cuál no se puede confundir con ninguna otra que se escriba igual?",
+          "«Mi» puede acompañar a un sustantivo, como en «mi casa», o nombrar a quien habla. ¿Qué hace en esta oración?"
         ]
       }
     }

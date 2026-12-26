@@ -48,7 +48,7 @@
               "cena",
               "sustant"
             ],
-            "repregunta": "¿La acción de \"conocer\" recae sobre \"la cena\" o sobre las \"personas\"?"
+            "repregunta": "¿\"La cena\" es lo que conocimos o indica cuándo ocurrió?"
           }
         ],
         "pista": "Piensa si «muchas personas interesantes» se refiere a cosas o a seres animados.",
@@ -122,7 +122,7 @@
         "pasaje": "…a, los, las —los cuales, por lo demás, funcionan como OD—: Sergio S/P las compró. OD N Sergio S/P lo quiere. OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos directos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea. Ella S/P lo golpea. OD N OD N Los objetos directos no pronominales no suelen llevar preposición cuando se refieren a objetos inanimados (cosas, conceptos). No obstante, cuando aluden a seres animados (personas, animales, personificaciones), suelen estar encabezados por la preposición a: ST/P Vimos la montaña ayer. ST/P La vimos ayer. N OD OD N ST/P Vimos a la gata ayer. ST/P La vimos ayer. N OD OD N Cuando encabeza una oración, el objeto directo puede aparecer duplicado, como pronombre personal objetivo, y como sustantivo, sintagma sustantivo o sintagma infinitivo: ST/P Las dificultades recientes las resolveré discretament…",
         "mini": [
           "Si comparas \"Saludé a mi vecina\" con \"Pinté la pared\", ¿por qué la pared no necesita esa letra antes de su nombre?",
-          "Al mirar la palabra \"montaña\" en tu ejercicio, ¿qué características tiene este elemento que lo diferencian de un ser humano o un animal?"
+          "En tu ejercicio, ¿qué es lo que vimos? ¿Es un ser animado o una cosa?"
         ]
       }
     },
@@ -181,7 +181,7 @@
         "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
         "mini": [
           "Si dices \"Le di un regalo a Juan\" y luego \"Compré un regalo para Juan\", ¿en cuál de las dos frases puedes quitar el nombre de Juan y dejar solo el pronombre \"le\" sin que suene raro?",
-          "En la oración del ejercicio, ¿qué preposición introduce a \"María\" y cómo se diferencia de la que suele acompañar al pronombre \"le\"?"
+          "En la oración, busca un pronombre: ¿a quién señala? ¿Con qué preposición empieza el grupo donde está María?"
         ]
       },
       "comprobacion": {
@@ -236,7 +236,7 @@
         "pasaje": "…s, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
         "mini": [
           "Si alguien te dice \"Le entregué el paquete a Luis\", ¿con qué letra empieza el grupo de palabras que indica quién recibe el paquete?",
-          "En la frase \"Sergio compró flores a María\", ¿qué preposición específica se está usando antes de \"María\"?"
+          "En tu ejercicio, ¿quién recibe las flores y con qué preposición empieza esa parte de la oración?"
         ]
       }
     },
@@ -253,7 +253,7 @@
               "objeto",
               "directo"
             ],
-            "pregunta": "¿Qué función tiene \"te\" cuando la acción de mirar recae directamente sobre la persona?"
+            "pregunta": "En \"Ella te miraba siempre con disgusto\", ¿qué pronombre de tercera persona pondrías en lugar de \"te\" y qué función tiene?"
           },
           {
             "texto": "En la segunda oración, \"te\" es objeto indirecto.",
@@ -263,7 +263,7 @@
               "objeto",
               "indirec"
             ],
-            "pregunta": "¿Qué función tiene \"te\" cuando la acción recae sobre \"los zapatos\" y señala para quién se realiza?"
+            "pregunta": "En \"Ella te miraba los zapatos\", ¿qué pronombre de tercera persona pondrías en lugar de \"te\" y qué función tiene?"
           }
         ],
         "hueco": "Si pasamos la primera oración a tercera persona femenina, decimos «Ella la miraba», lo que prueba que en ese caso «te» funciona como objeto ___.",

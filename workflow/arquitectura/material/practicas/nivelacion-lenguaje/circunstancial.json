@@ -32,7 +32,7 @@
             "pregunta": "¿Qué circunstancia semántica expresa esa palabra respecto al verbo?"
           }
         ],
-        "hueco": "Si le preguntas al verbo «¿cuándo parte?», la palabra que responde a esa pregunta sobre el momento es «___».",
+        "hueco": "Si le preguntas al verbo «¿cuándo parte?», la palabra que responde es «___».",
         "errores": [
           {
             "id": "e1",
@@ -59,7 +59,7 @@
         "pasaje": "…del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma prepos…",
         "mini": [
           "Si te digo \"Nos vemos mañana\", ¿qué pregunta le harías a esa última palabra para saber qué información te está dando sobre nuestro encuentro?",
-          "En la oración del tren, ¿a qué tipo de circunstancia responde la palabra \"temprano\"?"
+          "En la oración del tren, ¿qué palabra añade una circunstancia al verbo y a qué pregunta responde: cómo, cuándo, dónde…?"
         ]
       },
       "comprobacion": {
@@ -86,7 +86,7 @@
             "pregunta": "¿Qué tipo de circunstancia semántica expresa esa palabra?"
           }
         ],
-        "hueco": "Si le preguntas al verbo «¿dónde habían viajado?», la palabra que indica ese espacio o distancia es «___».",
+        "hueco": "Si le preguntas al verbo «¿dónde habían viajado?», la palabra que responde es «___».",
         "errores": [
           {
             "id": "e1",
@@ -97,7 +97,7 @@
               "tipo",
               "tiempo"
             ],
-            "repregunta": "¿Es 'habían' un verbo auxiliar o indica una circunstancia de espacio?"
+            "repregunta": "¿'Habían' añade una circunstancia o forma parte del verbo?"
           }
         ],
         "pista": "Busque la palabra que señala el espacio o la ubicación respecto al verbo.",
@@ -113,7 +113,7 @@
         "pasaje": "…guna circunstancia semántica —locativa, temporal, modal, cuantitativa, entre otras— respecto del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un…",
         "mini": [
           "Si alguien te dice \"Mi gato se escondió allá\", ¿qué te está indicando esa última palabra sobre la acción de esconderse?",
-          "En la frase sobre el viaje, ¿qué tipo de información nos aporta la palabra \"lejos\"?"
+          "En la oración sobre el viaje, ¿qué palabra añade una circunstancia al verbo y a qué pregunta responde: cómo, cuándo, dónde…?"
         ]
       }
     },
@@ -292,7 +292,7 @@
         "pasaje": "…/P Constrúyelo sin cemento. N C Eso S/P se cocina con harina. N C • finalidad: ST/P Lo hace con el objetivo de estar contento. N C Nosotros S/P te lo habíamos ocultado para tu provecho. N C • causa: Por mera curiosidad, P/S algunos S/P entraron a la casa. C N Él S/P ha muerto de tuberculosis. N C • medio: Los directores S/P coordinaban vía correo electrónico. N C ST/P Me entero a través de mis vecinos de todos los chismes. N C • destinatario: Ella S/P trabaja para un ciego. N C ST/P Le comprará un regalo para su tía. N C • concesión: ST/P Jugamos el partido a pesar del mal clima. N C Pese a la crisis, P/S la empresa S/P ha registrado ganancias. C N • duda, posibilidad o deseo: Quizás P/S Juan S/P haya logrado su cometido. C N ST/P Ojalá vinieras más frecuentemente a vernos. C N • afirmación: ST/P Sí lo haremos. C N Tú S/P nos decías eso también. N C • negación: Muchas personas S/P no sup…",
         "mini": [
           "Si te digo \"Te enviaré la invitación por WhatsApp\", ¿qué representa esa aplicación para la acción de enviar?",
-          "En la oración de los directores, ¿qué tipo de recurso o canal representa \"vía correo electrónico\" para la acción de coordinar?"
+          "En la oración de los directores, ¿qué parte le añade una circunstancia al verbo «coordinaban» y a qué pregunta responde?"
         ]
       },
       "comprobacion": {
@@ -316,7 +316,7 @@
               "tipo",
               "instrum"
             ],
-            "pregunta": "¿Qué tipo de circunstancia semántica expresa el uso de un utensilio como la sartén?"
+            "pregunta": "¿Qué tipo de circunstancia expresa esa frase?"
           }
         ],
         "hueco": "Si preguntamos «¿con qué objeto o utensilio se realiza la acción de cocinar?», la frase que señala ese objeto es «___».",
@@ -346,7 +346,7 @@
         "pasaje": "…mos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…",
         "mini": [
           "Si dices \"Corté el papel con las tijeras\", ¿qué son las tijeras para la acción de cortar?",
-          "En la frase sobre cocinar, ¿qué relación física tiene la sartén con el acto de cocinar?"
+          "En la oración sobre cocinar, ¿qué parte le añade una circunstancia al verbo? ¿Indica de qué está hecha la comida, dónde se prepara o con qué se prepara?"
         ]
       }
     }

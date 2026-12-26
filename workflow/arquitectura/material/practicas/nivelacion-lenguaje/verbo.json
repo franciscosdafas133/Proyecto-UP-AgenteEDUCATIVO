@@ -161,7 +161,7 @@
             "pregunta": "¿Cómo se divide internamente el participio?"
           }
         ],
-        "hueco": "Cuando un verbo se conjuga usando el verbo auxiliar 'haber' acompañado de otra palabra en participio, decimos que tiene una estructura ___.",
+        "hueco": "«Has trabajado» es una forma ___: la primera palabra es el verbo ___ y la segunda, el ___.",
         "errores": [
           {
             "id": "e1",
@@ -232,7 +232,7 @@
             "pregunta": "¿Cómo se descompone el participio?"
           }
         ],
-        "hueco": "A diferencia de las formas que constan de un solo vocablo, las que se apoyan en un auxiliar como 'había' se clasifican como ___.",
+        "hueco": "«Había partido» es una forma ___: la primera palabra es el verbo ___ y la segunda, el ___.",
         "errores": [
           {
             "id": "e1",
@@ -244,7 +244,7 @@
               "verbo",
               "princip"
             ],
-            "repregunta": "Si la estructura tiene el verbo haber más un participio, ¿es una forma de una palabra o de dos?"
+            "repregunta": "¿Cuántas palabras forman la expresión? ¿Cuál de ellas dice de qué acción se trata?"
           }
         ],
         "pista": "Fíjate en la presencia del verbo auxiliar haber y el participio del verbo principal.",
@@ -260,7 +260,7 @@
         "pasaje": "…XEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia) (verbo auxiliar) (de participio) forma simple forma compuesta una palabra dos palabras: haber + participio (verbo auxiliar) (del verbo principal) III. ACCIDENTES El…",
         "mini": [
           "Si alguien dice \"había cantado\", ¿qué nombre recibe la forma verbal \"cantado\" dentro de esa estructura?",
-          "En la expresión \"había partido\", ¿qué término gramatical define el papel de \"partido\" junto al auxiliar?"
+          "En «había partido», ¿qué papel cumple cada una de las dos palabras?"
         ]
       }
     },
@@ -321,7 +321,7 @@
         "pasaje": "IX. Corrija los errores de conjugación verbal en las siguientes oraciones. 1. Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto. 2. Yo atestigúo que él es una persona huraña que siempre se aisla del resto. 3. El agente de viajes dedució que tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cum…",
         "mini": [
           "Si alguien dice \"yo sabo la respuesta\" en lugar de \"yo sé\", ¿qué tipo de fallo está cometiendo al aplicar las reglas del verbo?",
-          "¿Qué tienen en común los fenómenos que ocurren al decir \"obtenimos\" y \"rehaceremos\" en lugar de las formas adecuadas?"
+          "Busca los verbos que derivan de «tener» y «hacer»: ¿se conjugan como ellos?"
         ]
       },
       "comprobacion": {
@@ -351,7 +351,7 @@
             "pregunta": "¿Cuál es la razón del cambio?"
           }
         ],
-        "hueco": "Como el verbo 'satisfacer' se conjuga exactamente igual que 'hacer' (él hizo), la forma correcta para el primero es ___ y, dado que la segunda persona del pretérito nunca termina en 's', la forma para el segundo es ___.",
+        "hueco": "Como el verbo 'satisfacer' se conjuga exactamente igual que 'hacer' (él hizo), la forma correcta para el primero es ___ y, dado que la segunda persona del singular del pretérito nunca termina en 's', la forma para el segundo es ___.",
         "errores": [
           {
             "id": "e1",
@@ -379,7 +379,7 @@
         "pasaje": "…tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cumplido los objetivos antes de que se adecue el reglamento. 12. Vacearon su maleta y retuvieron los insumos que le di para que produciera su licor. 13. Si Roberto fuese…",
         "mini": [
           "Si un niño dice \"yo poní el juguete ahí\", ¿cómo describirías el tropiezo que ha tenido con la conjugación?",
-          "¿Qué clase de anomalías o desviaciones representan las palabras \"satisfació\" y \"entregastes\" respecto a la norma del idioma?"
+          "Revisa los verbos de la oración: ¿cuál se conjuga como «hacer» y cuál tiene una terminación que no corresponde a «tú»?"
         ]
       }
     }
