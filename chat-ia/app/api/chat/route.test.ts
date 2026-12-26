@@ -534,6 +534,51 @@ describe("POST /api/chat", () => {
     expect(turnos.find((t) => t.id === preguntaId)?.valoracion).toBeNull();
   });
 
+  it("guarda el avance y al regenerar manda solo la memoria de antes de ese turno, sin guardar otra vez", async () => {
+    const { supabase, turnos } = memoriaTurnos();
+    const antes = { turno: "a12345b", ejercicio: { abre: "0f", pasos: 1, errores: [{ fragmento: "correo@example.com" }] }, pendientes: [], cerradas: [] };
+    const despues = { ejercicio: { abre: "0f", pasos: 2 }, antes };
+    const servicio = { from: supabase.from, rpc: vi.fn(async (_nombre: string, _datos: { p_estado: unknown }) => ({ data: true, error: null })) };
+    const rpcAlumno = supabase.rpc;
+    createClient.mockResolvedValue({
+      ...supabase,
+      rpc: async (nombre: string) => nombre === "leer_prueba"
+        ? { data: servicio.rpc.mock.calls.length ? { estado: servicio.rpc.mock.calls[0][1].p_estado, version: 1 } : null, error: null }
+        : rpcAlumno(nombre),
+    });
+    crearServicio.mockReturnValue(servicio);
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "Una ayuda", prueba: { preguntas: [1], agente: despues } }), stderr: "" });
+    turnos.unshift({ id: "q0", rol: "user", texto_anonimizado: "Revisa mi oración" }, { id: "r0", rol: "assistant", texto_anonimizado: "¿Qué ves?" });
+    turnos.reverse();
+    const cuerpo = {
+      messages: [{ role: "user", content: "otra pista" }],
+      sesionId: "22222222-2222-4222-8222-222222222222",
+      solicitudId: "11111111-1111-4111-8111-111111111111",
+    };
+    await (await postChat(cuerpo)).text();
+    await (await postChat({ ...cuerpo, turnoId: cuerpo.solicitudId, regenerar: true })).text();
+    await (await postChat({ ...cuerpo, turnoId: cuerpo.solicitudId, regenerar: true })).text();
+    const [normal, ...otras] = ejecutarPython.mock.calls.map((llamada) => JSON.parse(llamada[1] as string));
+    expect(otras).toHaveLength(2);
+    for (const otra of otras) {
+      // Los mismos dos últimos mensajes: de ahí sale la huella con la que el motor acepta la copia.
+      expect(otra.messages.slice(-2)).toEqual(normal.messages.slice(-2));
+      expect(otra.messages.slice(-2)).toHaveLength(2);
+      expect(otra.prueba).toEqual({ agente_antes: { ...antes, ejercicio: { ...antes.ejercicio, errores: [{ fragmento: "[correo]" }] } } });
+    }
+    expect(servicio.rpc).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ agente: { ejercicio: { pasos: 2 } } }, { agente: null }, { preguntas: [1] }])("al regenerar con un avance sin copia no manda nada: %j", async (estado) => {
+    const { supabase, turnos } = memoriaTurnos();
+    const turnoId = "11111111-1111-4111-8111-111111111111";
+    turnos.unshift({ id: turnoId, rol: "user", texto_anonimizado: "otra pista" });
+    createClient.mockResolvedValue({ ...supabase, rpc: async (nombre: string) => ({ data: nombre === "leer_prueba" ? { estado, version: 1 } : true, error: null }) });
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "ok" }), stderr: "" });
+    await (await postChat({ messages: [{ role: "user", content: "otra pista" }], sesionId: "22222222-2222-4222-8222-222222222222", turnoId, regenerar: true })).text();
+    expect(JSON.parse(ejecutarPython.mock.calls[0][1] as string).prueba).toBeNull();
+  });
+
   it("si falla la regeneración conserva la valoración previa del turno del alumno", async () => {
     const { supabase, turnos } = memoriaTurnos();
     const preguntaId = "11111111-1111-4111-8111-111111111111";

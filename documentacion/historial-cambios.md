@@ -20,6 +20,14 @@ Reglas del registro:
 
 | Fecha | PR | Merge | Qué cambió | Dónde está explicado | Fuera de git |
 |---|---|---|---|---|---|
+| 26/12/2026 | #93 | `ee35ea0` | Práctica corregida y que no regala la respuesta, temas por lo visto en clase, mensajes del chat, reintento ante límites de OpenAI, reenviar confirmación, y acceso solo para inscritos (apagado). | PR #93, `workflow/borrar-datos.md` | Migraciones `20261226210000_borrar_datos.sql` y `20261227110000_solo_inscritos.sql` en Supabase |
+| 26/12/2026 | #92 | `083bfdc` | Redacciones del quiz: criterios propios de cada ejercicio y solo lo visto en clase. | PR #92 | — |
+| 26/12/2026 | #91 | `6afd184` | Inicio: avance del ciclo. | PR #91 | — |
+| 26/12/2026 | #90 | `60b2825` | Sintaxis: nota más justa por función. | PR #90 | — |
+| 26/12/2026 | #89 | `7f82694` | Botón de sugerencias en chat, quiz y práctica. | PR #89 | Migración de sugerencias en Supabase |
+| 26/12/2026 | #88 | `77df3ad` | El tutor usa el manual 2027-0. | PR #88 | Secret File `pluma_indice_url` en Render y secreto `PLUMA_INDICE_URL` en GitHub |
+| 26/12/2026 | #87 | `a986dc8` | Chat: menos esperas a la base antes de responder. | PR #87 | — |
+| 25/12/2026 | #86 | `45080eb` | Quiz: guardado más rápido y redacciones corregidas en paralelo. | PR #86 | — |
 | 25/12/2026 | #85 | `74a8762` | Corrección de párrafos: solo lo visto en clase según el calendario, menos avisos falsos y más errores encontrados. | `workflow/fichas/2026-12-24-parrafos.md` | — |
 | 24/12/2026 | #84 | `bd92b30` | Tanda D (cierre del PR 2): vista del desarrollador, nombres en la sala docente, centro de control, diagnóstico y modo de pruebas. | PR #84 (`integracion/tanda-d`) | — |
 | 24/12/2026 | #83 | `a4fa5d4` | Tanda C: práctica socrática, simulacros, inicio en celular y archivos del índice del manual 2027-0. | PR #83, `workflow/formato-indice.md` | — |
