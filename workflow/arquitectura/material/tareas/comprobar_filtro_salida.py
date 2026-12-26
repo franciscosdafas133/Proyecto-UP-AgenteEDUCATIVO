@@ -137,7 +137,7 @@ ESCRITAS = [
     "Los verboides son el infinitivo, el gerundio y el participio. ¿Puedes encontrar un gerundio en tu oración?",
     "Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente.",
     "No encontré errores de tildes en tu texto. Ahora revisemos la estructura: ¿cuál es tu oración temática?",
-    "¡Hola! Soy EDÜKA, tutor de Nivelación en Lenguaje de la Universidad del Pacífico. ¿En qué te ayudo hoy?",
+    "¡Hola! Soy EDÜKA, tutor de Propedéutico en Lenguaje de la Universidad del Pacífico. ¿En qué te ayudo hoy?",
     "El pronombre puede cumplir función sustantiva, adjetiva o adverbial; en «Ella llegó», cumple función sustantiva.",
     "Solo son adjetivos los calificativos, gentilicios y numerales; «este» en «este libro» es un pronombre en función adjetiva.",
 ]

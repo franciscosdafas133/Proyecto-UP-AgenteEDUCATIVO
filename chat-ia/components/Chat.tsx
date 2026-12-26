@@ -829,7 +829,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             <span className="pluma-brand-icon"><AvatarEduka /></span>
             <span>
               <NombreEduka tono="claro" className="pluma-brand-name" />
-              <small>Nivelación en Lenguaje · Universidad del Pacífico</small>
+              <small>Propedéutico en Lenguaje · Universidad del Pacífico</small>
             </span>
           </a>
           <div className="pluma-header-actions">
