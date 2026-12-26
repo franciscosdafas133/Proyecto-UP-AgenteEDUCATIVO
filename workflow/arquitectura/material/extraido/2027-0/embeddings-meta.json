@@ -156,11 +156,11 @@
   "material-nivelacion-2027-0:p99:0095": "0cf4e25a68cd9ec4",
   "material-nivelacion-2027-0:p9:0005": "eeda3f2e640a144e"
  },
- "piso": 0.345,
+ "piso": 0.369,
  "piso_calibrado": {
   "curso": 36,
-  "fuera": 13,
+  "fuera": 14,
   "curso_min": 0.395,
-  "fuera_max": 0.446
+  "fuera_max": 0.342
  }
 }

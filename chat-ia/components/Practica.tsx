@@ -47,8 +47,12 @@ export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) =>
   );
 }
 
-export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
-  tema: Tema; onSalir: () => void; onOtro: () => void; onQuiz: (pedido: string) => void;
+export default function Practica({ tema, onSalir, onOtro, onQuiz, onContexto }: {
+  tema: Tema;
+  onSalir: () => void;
+  onOtro: () => void;
+  onQuiz: (pedido: string) => void;
+  onContexto?: (ctx: { practicaId?: string }) => void;
 }) {
   const [vista, setVista] = useState<Vista | null>(null);
   const intento = useRef<{ practicaId: string; version: number } | null>(null);
@@ -108,6 +112,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       if (!data) return;
       if (!data.vista) throw new Error("EDÜKA no pudo responder. Inténtalo otra vez.");
       intento.current = { practicaId: data.practicaId, version: data.version };
+      onContexto?.({ practicaId: data.practicaId });
       pendiente.current = null;
       setConflicto(false);
       const previa = anterior.current;
@@ -126,7 +131,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       bloqueo.current = false;
       setCargando(null);
     }
-  }, [tema.id]);
+  }, [onContexto, tema.id]);
+
+  useEffect(() => () => { onContexto?.({}); }, [onContexto]);
 
   useEffect(() => {
     const paso = vuelta.paso;

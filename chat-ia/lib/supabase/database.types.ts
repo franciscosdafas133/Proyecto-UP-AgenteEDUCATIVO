@@ -543,6 +543,38 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["alias_alumno"]["Insert"]>
         Relationships: []
       }
+      sugerencias: {
+        Row: {
+          id: string
+          creado: string
+          user_id: string
+          pantalla: string
+          texto: string
+          turno_id: string | null
+          quiz_id: string | null
+          pregunta_id: string | null
+          practica_id: string | null
+          tema: string | null
+          solicitud_clave: string | null
+          de_demo: boolean
+        }
+        Insert: {
+          id?: string
+          creado?: string
+          user_id: string
+          pantalla: string
+          texto: string
+          turno_id?: string | null
+          quiz_id?: string | null
+          pregunta_id?: string | null
+          practica_id?: string | null
+          tema?: string | null
+          solicitud_clave?: string | null
+          de_demo?: boolean
+        }
+        Update: Partial<Database["public"]["Tables"]["sugerencias"]["Insert"]>
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -52,38 +52,10 @@
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
 }
 .quiz-marcar button:focus-visible { outline: 2px solid var(--pluma-accent); outline-offset: 2px; }
-.quiz-diagnostico {
+.quiz-sugerencia {
   margin-top: 1rem;
   padding-top: .75rem;
   border-top: 1px solid var(--pluma-line);
-  font-size: .88rem;
-  color: var(--pluma-muted);
-}
-.quiz-diagnostico summary { cursor: pointer; user-select: none; }
-.quiz-diagnostico summary:hover { color: var(--pluma-ink); }
-.quiz-diagnostico-cuerpo { display: grid; gap: .6rem; margin-top: .6rem; }
-.quiz-diagnostico-cuerpo p { margin: 0; }
-.quiz-diagnostico-datos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: .35rem .75rem;
-  margin: 0;
-}
-.quiz-diagnostico-datos div { display: flex; gap: .35rem; align-items: baseline; }
-.quiz-diagnostico-datos dt { font-weight: 600; color: var(--pluma-ink); }
-.quiz-diagnostico-datos dd { margin: 0; word-break: break-word; }
-.quiz-diagnostico-cuerpo .practica-btn { width: fit-content; }
-.quiz-diagnostico-resumen {
-  margin: 0;
-  padding: .6rem .75rem;
-  border: 1px solid var(--pluma-line);
-  border-radius: 10px;
-  background: var(--pluma-bg);
-  color: var(--pluma-ink);
-  font-size: .8rem;
-  white-space: pre-wrap;
-  word-break: break-word;
-  user-select: all;
 }
 
 /* Sopa de letras: cuadrícula de botones; la primera letra elegida y las palabras halladas se resaltan. */
@@ -108,6 +80,4 @@
 
 @media (max-width: 40rem), (pointer: coarse) {
   .quiz-modo, .quiz-temas label { min-height: 44px; align-items: center; }
-  .quiz-diagnostico { padding-top: .25rem; }
-  .quiz-diagnostico summary { min-height: 44px; padding-block: .75rem; }
 }

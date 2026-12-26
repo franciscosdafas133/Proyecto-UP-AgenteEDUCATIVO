@@ -1,24 +1,18 @@
 {
-  "version": "2026-12-18-openai",
-  "nota": "Índice text-embedding-3-large (3072 dims, 194 pasajes) para el flujo con OpenAI. Los binarios no van en git: embeddings.json se sube al bucket en indice/2026-12-18-openai/. Los binarios no van en git. embeddings-parcial.jsonl se borró: duplicaba embeddings.json. El PDF deja de versionarse por el tope de 5 MB; DEC-07 permitía versionarlo.",
-  "archivos": [
-    {
-      "ruta": "embeddings.json",
-      "sha256": "ce2425a72d76433d9ecfbc8ffae48ba579301c9247ff14b4f15a91bcb97448f0",
-      "bytes": 12337669,
-      "obligatorio": true
-    },
-    {
-      "ruta": "embeddings-parcial.jsonl",
-      "sha256": "7b7bf632a58636da901650ebefb604df9f1494ea8dc8e2fac22e5c60a3936425",
-      "bytes": 36085068,
-      "obligatorio": false
-    },
-    {
-      "ruta": "material-nivelacion-2026-1.pdf",
-      "sha256": "7b2256bca445c5c0b475bb23cc6bc81ef1859c1ae8b74893fa81fb19f95c2789",
-      "bytes": 9757596,
-      "obligatorio": false
-    }
-  ]
+ "version": "2027-0-openai",
+ "nota": "Índice del manual 2027-0: text-embedding-3-large (3072 dims, 152 fragmentos). embeddings.json y el PDF no van en git.",
+ "archivos": [
+  {
+   "ruta": "embeddings.json",
+   "sha256": "5bfaa004b664fae0ba797a10825f5e5a8cadea7bdcf305e856aef5d4208fbb05",
+   "bytes": 10474428,
+   "obligatorio": true
+  },
+  {
+   "ruta": "0. Propedéutico en Lenguaje 2027-0 material (2).pdf",
+   "sha256": "2f6be83a1ce3190514e7f6d27c70bd399680323cb7960e82b6dbe9ba2e562774",
+   "bytes": 7360318,
+   "obligatorio": false
+  }
+ ]
 }

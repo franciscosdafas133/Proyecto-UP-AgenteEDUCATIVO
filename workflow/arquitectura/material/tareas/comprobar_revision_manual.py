@@ -27,7 +27,7 @@ CLAVE += "\n" + "\n".join(f"{i}. pieza-{i}" for i in range(1, 10))
 REESCRITO = "Texto reescrito que no debe aparecer."
 CORPUS = {
     "p7": {"page": 7, "title": "Párrafo", "text": "párrafo analizante de cinco o seis oraciones"},
-    "p8": {"page": 8, "title": "Ejemplo", "text": "idea principal ideas secundarias cierre"},
+    "p8": {"page": 8, "title": "Ejemplo", "text": "idea principal ideas secundarias"},
     "p12": {"page": 12, "title": "Acentuación", "text": "agudas llanas esdrújulas"},
     "p13": {"page": 13, "title": "Hiato", "text": "hiato acentual"},
     "p14": {"page": 14, "title": "Diacrítica", "text": "tilde diacrítica"},
@@ -58,7 +58,7 @@ def generar_modelo(sistema, pedido):
         "observaciones": [{
             "fragmento": "La lectura",
             "pregunta": "¿Lo cambio todo?",
-            "criterio": "cierre",
+            "criterio": "secundarias",
             "pagina": 99,
             "tema": "estructura",
         }],
@@ -304,20 +304,21 @@ def prueba_parrafo_en_chat() -> None:
 
 def prueba_observacion_con_reescritura() -> None:
     """Una correccion distinta del fragmento no borra el hallazgo ni llega al alumno."""
-    cierre = revision_manual.oraciones(TEXTO_OK)[-1]
+    assert not revision_manual.criterio_valido("cierre", 7)
+    secundaria = revision_manual.oraciones(TEXTO_OK)[-1]
     cruda = {
-        "fragmento": cierre,
-        "pregunta": "¿La última oración resume la idea central?",
+        "fragmento": secundaria,
+        "pregunta": "¿Esta idea desarrolla la idea principal en orden?",
         "correccion": REESCRITO,
-        "criterio": "cierre",
+        "criterio": "secundarias",
         "pagina": 7,
         "tipo": "Párrafo y oración",
         "tema": "estructura",
     }
     filtradas = revision_manual.filtrar_observaciones([cruda], TEXTO_OK, {7, 8, 12, 13, 14})
     assert len(filtradas) == 1, filtradas
-    assert filtradas[0]["fragmento"] == cierre
-    assert filtradas[0]["criterio"] == "cierre" and filtradas[0]["pagina"] == 7
+    assert filtradas[0]["fragmento"] == secundaria
+    assert filtradas[0]["criterio"] == "secundarias" and filtradas[0]["pagina"] == 7
     assert "?" in filtradas[0]["pregunta"]
     assert "correccion" not in filtradas[0]
     assert REESCRITO not in json.dumps(filtradas)
@@ -333,8 +334,8 @@ def prueba_observacion_con_reescritura() -> None:
 
     salida = foto.revisar(TEXTO_OK, "estructura", generar, CORPUS)
     assert salida["cumple"] is False, salida
-    assert [o["criterio"] for o in salida["errores"]] == ["cierre"]
-    assert salida["errores"][0]["fragmento"] == cierre
+    assert [o["criterio"] for o in salida["errores"]] == ["secundarias"]
+    assert salida["errores"][0]["fragmento"] == secundaria
     assert "correccion" not in salida["errores"][0]
     assert "correccion" not in json.dumps(salida)
     assert REESCRITO not in json.dumps(salida)

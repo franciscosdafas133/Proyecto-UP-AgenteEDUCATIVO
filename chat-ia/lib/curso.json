@@ -1,7 +1,7 @@
 {
   "id": "nivelacion-lenguaje",
   "nombre": "Nivelación en Lenguaje",
-  "material": "material-nivelacion-2026-1",
+  "material": "material-nivelacion-2027-0",
   "nota": "Temas del manual con sus rangos de páginas. Un curso nuevo trae su propio archivo con esta forma; el panel, el repaso y la práctica socrática solo dependen de ella.",
   "temas": [
     {
@@ -264,7 +264,7 @@
       "nombre": "Lecturas",
       "bloque": "Texto",
       "desde": 134,
-      "hasta": 156,
+      "hasta": 144,
       "claves": [
         "lectura",
         "comprension"
@@ -274,8 +274,8 @@
       "id": "repaso",
       "nombre": "Ejercicios de repaso",
       "bloque": "Repaso",
-      "desde": 157,
-      "hasta": 167,
+      "desde": 145,
+      "hasta": 156,
       "claves": [
         "repaso"
       ]

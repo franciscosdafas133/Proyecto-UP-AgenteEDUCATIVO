@@ -175,7 +175,9 @@ class RevisionPorTema(unittest.TestCase):
         self.assertIn("Error actual (trabaja solo este): Acentuación (tilde en palabra aguda)", pedido)
         self.assertIn("Regla: Las palabras agudas llevan tilde", pedido)
         self.assertIn("La palabra es aguda (su sílaba fuerte es la última) y termina en vocal.", pedido)
-        self.assertIn("Página 12", pedido)
+        self.assertIn("pagina=12", pedido)
+        self.assertIn("texto 12", pedido)
+        self.assertNotIn("Página 12", pedido)
         self.assertIn("p. 12", segundo["texto"])
         estado = segundo["prueba"]["revision"]
         self.assertEqual(estado["elegidos"], ["acentuacion"])

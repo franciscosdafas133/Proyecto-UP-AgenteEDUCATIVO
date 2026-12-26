@@ -241,7 +241,7 @@ def probar_programas() -> None:
             for esperado, mutar in (
                 ("entre_5", lambda m: m["filas"][0].update(paginas=[999, 998, 997, 996, 995], primera=False)),
                 ("primera", lambda m: m["filas"][0].update(paginas=[999, *m["filas"][0]["paginas"][:4]])),
-                ("pasa", lambda m: m["filas_fuera"][0].update(parecido=round(m["piso"] + 0.05, 4), pasa=False)),
+                ("pasa", lambda m: m["filas_fuera"][0].update(pasa=not m["filas_fuera"][0]["pasa"])),
             ):
                 falsa = json.loads(buena)
                 mutar(falsa)
@@ -249,6 +249,9 @@ def probar_programas() -> None:
                 assert esperado in falla(AssertionError, validar, carpeta, True)
             ruta_med.write_text(buena, encoding="utf-8")
             (carpeta / "embeddings.json").rename(carpeta / "embeddings.json.bak")
+            pedidos.clear()
+            callado(MI.recalcular_piso, carpeta)
+            assert not pedidos, "recalcular_piso no debe llamar a OpenAI"
             validar(carpeta, piso=True)
             (carpeta / "embeddings.json.bak").rename(carpeta / "embeddings.json")
             pedidos.clear()
@@ -293,15 +296,14 @@ def validar(carpeta: Path, piso: bool = False) -> dict | None:
         return None
     medicion = json.loads((carpeta / "eval" / "medicion.json").read_text(encoding="utf-8"))
     assert medicion["embeddings_sha256"] == meta["embeddings_sha256"] == entrada["sha256"], "la medición es de otro índice"
-    assert medicion["piso"] == meta["piso"]
-    assert abs(medicion["piso"] - (min(f["parecido"] for f in medicion["filas"]) - 0.05)) < 0.001
+    assert medicion["piso"] == meta["piso"] == MI.calcular_piso(medicion["filas"], medicion["filas_fuera"])[0]
     dentro, fuera = MI.preguntas(carpeta)
     assert [{k: f[k] for k in ("id", "pregunta", "soporte")} for f in medicion["filas"]] == dentro, "la medición es de otras preguntas"
     assert [f["pregunta"] for f in medicion["filas_fuera"]] == fuera + MI.FUERA_MEDIR, "la medición es de otras preguntas de fuera"
     for f in medicion["filas"]:
         oro = {corpus[s]["page"] for s in f["soporte"]}
         paginas = f["paginas"]
-        assert paginas and len(paginas) <= config.K_PASAJES and len(set(paginas)) == len(paginas), f["id"]
+        assert paginas and len(paginas) <= 5 and len(set(paginas)) == len(paginas), f["id"]
         assert f["entre_5"] is bool(oro & set(paginas)), f"entre_5 no coincide en {f['id']}"
         assert f["primera"] is (paginas[0] in oro), f"primera no coincide en {f['id']}"
     for f in medicion["filas_fuera"]:

@@ -401,8 +401,10 @@ Responde solo JSON: {"casos":[{"principal":{...},"comprobacion":{...}}],"cierre"
 
 
 def pasajes_tema(corpus: dict, desde: int, hasta: int, tope: int = 16000) -> list[dict]:
+    import responder_pluma as rp
+
     dentro = [
-        {"page": int(v["page"]), "title": v.get("title") or "", "text": str(v.get("text") or "")}
+        {"page": int(v["page"]), "title": rp.titulo_visible(v.get("title")), "text": str(v.get("text") or "")}
         for v in corpus.values()
         if desde <= int(v.get("page") or 0) <= hasta
     ]
