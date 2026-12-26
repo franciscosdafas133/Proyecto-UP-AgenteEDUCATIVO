@@ -440,7 +440,7 @@ it("si el tiempo vence mientras se envía la sugerencia, limpia el borrador al g
   }
 });
 
-it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos` y los demás como antes", async () => {
+it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos` y los demás por campo", async () => {
   // Salidas de `quiz_practico.corregir` sobre oraciones inventadas.
   const comun = { tema: "predicado", formato: "sintaxis", maximo: 1, tipoError: "Categorías gramaticales", faltas: [] };
   const { resultados } = corregido.parse({ ok: true, resultados: [
@@ -487,7 +487,7 @@ it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos`
     expect(tarjeta.querySelector(".practica-fase")!.textContent).toContain(" / 1");
     expect(tarjeta.textContent).toContain(resultados[i].explicacion);
     expect(tarjeta.textContent).toContain("¿Ves un error en esta pregunta?");
-    expect([...tarjeta.querySelectorAll("h3")].filter((t) => t.textContent === "Respuesta correcta")).toHaveLength(1);
+    expect(tarjeta.textContent).toContain("Respuesta correcta");
   }
 
   const filas = (tarjeta: Element) => [...tarjeta.querySelectorAll(".ag-resultado-bloque:first-child .ag-res-linea")]
@@ -509,8 +509,10 @@ it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos`
   expect(soloLimite.querySelector(".ag-resultado-correcto .ag-res-lista")).toBeNull();
 
   expect(viejo.querySelector(".ag-resultado")).toBeNull();
-  expect([...viejo.querySelectorAll("li")].map((li) => li.textContent?.split(" · ")[0]))
-    .toEqual(["tarde.", "Llegó", "tarde.", "Límite entre sujeto y predicado"]);
+  expect([...viejo.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
+    "✓ CorrectoLímite entre sujeto y predicadoSujeto tácito (ST/P)", "✓ CorrectoLlegóN", "✗ Incorrectotarde.ODRespuesta correcta: C"]);
+  expect([medio, vacio, soloLimite, viejo].map((t) => t.querySelector(".rp-estado")?.textContent))
+    .toEqual(["~ A medias", "– Sin respuesta", undefined, "~ A medias"]);
 });
 
 const ID_SINTAXIS = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f12";

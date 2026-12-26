@@ -4,9 +4,9 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { desfaseServidor, limpiarRespuestas, modoDelPedido, restanteQuiz, simulacros, type EstadoQuiz, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
 import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
-import { TEMAS, temaPorId } from "@/lib/temas";
-import { ResultadoGrupos } from "./AnalisisGrupos";
-import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
+import { TEMAS } from "@/lib/temas";
+import RespuestaQuiz from "./RespuestaQuiz";
+import ResultadoPregunta, { numero } from "./ResultadoPregunta";
 import FotoManuscrita from "./FotoManuscrita";
 import { BotonSugerencia } from "./Sugerencia";
 import "./pluma.css";
@@ -62,7 +62,6 @@ type Accion = "guardar" | "pausar" | "entregar";
 type Envio = { accion: Accion | "borrador"; id: string; respuestas: RespuestasQuiz; posicion: number; version: number };
 const ESPERA_REINTENTO_MS = 2_000;
 const ESPERA_MAXIMA_MS = 30_000;
-const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
 export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar, onContexto }: {
   pedido: string;
@@ -632,60 +631,14 @@ function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrad
     </article>
     {resultados.map((resultado) => {
       const item = items.get(resultado.id)!;
-      const etiqueta = (id: string) => item.campos.find((c) => c.id === id)?.etiqueta ?? id;
-      const respuesta = (id: string, valor: string) =>
-        !valor ? "" : (id === "limite" || id === "limite2" || item.campos.find((c) => c.id === id)?.opciones.length)
-          ? etiquetaOpcion(item, valor) : valor;
-      const cabecera = <>
-        <p className="practica-fase">{temaPorId(resultado.tema)?.nombre} · {numero.format(resultado.puntos)} / {numero.format(resultado.maximo)}</p>
-        <h2>{item.enunciado}</h2>
-        <ImagenQuiz item={item} />
-        {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
-        {resultado.pendiente === "redaccion" && <p>Esta redacción todavía no tiene corrección.</p>}
-        {resultado.pendiente === "alternativas" && <p>Esta nota es la corrección por clave. La revisión de otras respuestas quedó pendiente.</p>}
-      </>;
-      if (item.formato === "marcar") {
-        const clave = new Set(Object.keys(resultado.clave ?? {}));
-        const sobran = resultado.mal.filter((id) => !clave.has(id));
-        const faltan = resultado.mal.filter((id) => clave.has(id));
-        const lista = (ids: string[]) => ids.map(etiqueta).join(", ");
-        return <article className="practica-tarjeta" key={resultado.id}>
-          {cabecera}
-          {faltan.length > 0 && <p>Faltó marcar: {lista(faltan)}</p>}
-          {sobran.length > 0 && <p>Marcaste de más: {lista(sobran)}</p>}
-          <div><h3>Respuesta correcta</h3><p>{lista([...clave])}</p></div>
-          {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-          <SugerenciaPregunta
-            quizId={vista.id}
-            item={item}
-            borrador={borradorDe(item.id)}
-            onBorrador={(texto, solicitudId) => onBorrador(item.id, texto, solicitudId)}
-          />
-        </article>;
-      }
-      return <article className="practica-tarjeta" key={resultado.id}>
-        {cabecera}
-        {item.formato === "sintaxis" && resultado.grupos
-          ? <ResultadoGrupos item={item} respuesta={vista.respuestas[item.id]} resultado={resultado} />
-          : <>
-          {resultado.mal.length > 0 && <ul>{resultado.mal.map((id) => <li key={id}>
-            {etiqueta(id)} · {respuesta(id, vista.respuestas[item.id]?.[id] ?? "") || "Sin respuesta"}
-          </li>)}</ul>}
-          {resultado.faltas.length > 0 && <ul>{resultado.faltas.map((falta, i) => <li key={i}>
-            {falta.escrita} → {falta.correcta}
-          </li>)}</ul>}
-          {resultado.clave && <div><h3>Respuesta correcta</h3><ul>
-            {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
-          </ul></div>}
-        </>}
-        {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
+      return <ResultadoPregunta key={resultado.id} item={item} respuesta={vista.respuestas[item.id]} resultado={resultado}>
         <SugerenciaPregunta
           quizId={vista.id}
           item={item}
           borrador={borradorDe(item.id)}
           onBorrador={(texto, solicitudId) => onBorrador(item.id, texto, solicitudId)}
         />
-      </article>;
+      </ResultadoPregunta>;
     })}
   </>;
 }
