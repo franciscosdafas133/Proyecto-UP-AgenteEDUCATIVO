@@ -522,7 +522,7 @@ def _casi_igual_al_anterior(messages: list[dict]) -> bool:
 # ---------- Significado de una palabra ----------
 
 SIN_RAE = "No pude consultar la RAE en este turno."
-_CORTESIA = r"(?:hola|buen[oa]s(?:\s+(?:d[ií]as|tardes|noches))?|(?:muchas\s+)?gracias|por\s+favor)"
+_CORTESIA = r"(?:hola|profe(?:sora?)?|buen(?:[oa]s)?(?:\s+(?:d[ií]as?|tardes|noches))?|(?:muchas\s+)?gracias|por\s+favor)"
 _SIGNIFICADO = re.compile(r"\W*(?:" + _CORTESIA + r"\W+)*(?:y\s+)?(?:qu[eé]\s+(?:significa|quiere\s+decir)|(?:cu[aá]l\s+es\s+)?el\s+significado\s+de)\s+"
                           r"(?:(?:la\s+)?(?:palabra|expresi[oó]n)\s+|el\s+t[eé]rmino\s+)?"
                           r"(?:[«\"“']([^«»\"“”']{2,40})[»\"”']|([a-záéíóúüñ-]{2,40}))"
@@ -672,13 +672,14 @@ _SUELTA = re.compile(r"(?:^|[:,(]|\bporque|\bla\s+palabra)[\s*¡•-]*$", re.I)
 _NO_ES_LA_PALABRA = acentuacion.DIACRITICAS | set(
     "aqui ahi alli alla aca asi tambien ademas despues quiza quizas jamas todavia ojala ultima penultima antepenultima "
     "tonica unica palabra silaba vocal facil dificil util comun".split())
-# Dentro de «que…» o «si…», o si repite lo que dijo el alumno, solo es una afirmación cuando el texto le da la razón.
-_AJENO = re.compile(r"\b(?:que|si|falso|incorrecto|error|equivoc\w+|decir|digas|dices|crees|\w{2,}[aei]ste|seg[uú]n\s+t[uú]|"
-                    r"tu\s+respuesta)\b", re.I)
+# Lo niega, es una condición, es una opción o repite lo que dijo el alumno: no es una afirmación del tutor.
+_AJENO = re.compile(r"^[\s¡\"«]*si\s+(?!te\s+fijas)|^\s*[a-e]\)|\b(?:falso|incorrecto|no\s+es\s+exacto|equivoc\w+|(?<!quiere )decir|digas|"
+                    r"no\s+es\s+(?:cierto|verdad|correcto)|(?<!como )(?:dices|crees|dijiste|escribiste|afirmaste)|seg[uú]n\s+t[uú])\b", re.I)
 _LE_DA_LA_RAZON = re.compile(r"(?:(?!\b(?:no|nunca|tampoco)\b).)*\b(?:tienes\s+raz[oó]n\s+en|(?:es|s[ií],?)\s+(?:cierto|verdad|correcto)|"
                              r"recuerda)\s+que(?:\s+la\s+palabra)?[\s*]*", re.I)
 _Y_ES_VERDAD = re.compile(r"(?!.*\bpero\b),?\s+y\s+(?:es\s+(?:verdad|cierto|correcto)|tienes\s+raz[oó]n|est[aá]\s+bien)\b", re.I)
-_SIN_AFIRMAR = re.compile(r"\s+(?:o|u|si|cuando|solo)\b|\W*(?:eso\s+)?es\s+(?:falso|incorrecto|un\s+error)\b", re.I)
+_SIN_AFIRMAR = re.compile(r"\s+(?:o|u|si|cuando|solo)\b|\W*(?:(?:eso\s+)?(?:es\s+)?(?:falso|incorrecto|un\s+error)|"
+                           r"(?:eso\s+)?no\s+es\s+(?:cierto|verdad|correct[oa]|exact[oa]))\b", re.I)
 _POSICION = {"aguda": 1, "llana": 2, "grave": 2, "esdrújula": 3, "sobresdrújula": 4}
 
 

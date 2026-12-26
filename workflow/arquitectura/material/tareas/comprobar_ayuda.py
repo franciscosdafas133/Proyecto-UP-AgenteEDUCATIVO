@@ -238,7 +238,7 @@ class Significado(Base):
         for texto, palabra in (("¿Qué significa «empero» según la RAE?", "empero"), ("que significa reservar", "reservar"),
                                ("¿Qué quiere decir la palabra mitigar?", "mitigar"), ("¿Qué significa «sin embargo»?", "sin embargo"),
                                ("Hola, ¿qué significa «empero»?", "empero"), ("Buenas tardes. ¿Y qué significa empero? Muchas gracias", "empero"),
-                               ("¿Qué significa gracias?", "gracias"), ("Gracias. ¿Qué significa «empero» según la RAE, por favor?", "empero"),
+                               ("¿Qué significa gracias?", "gracias"), ("Profe, ¿qué significa empero?", "empero"), ("Buen día, ¿qué significa «empero»?", "empero"), ("Gracias. ¿Qué significa «empero» según la RAE, por favor?", "empero"),
                                ("Hola, ¿qué significa «x1»? Corrige esto", ""), ("¿Y eso qué significa?", ""),
                                ("¿Qué significa «x1»? Corrige: «El condor vuela»", ""), ("¿Qué significa la coma en esta oración?", ""),
                                ("¿Qué significa eso?", ""), ("¿Qué quiere decir esa?", ""), ("¿qué quiere decir ahí?", ""), ("¿Qué significa todo?", ""),
@@ -302,7 +302,17 @@ class Acento(Base):
         for falso in ("«Cóndor» es aguda.", "«Cóndor» es aguda, ¿lo ves?", "La palabra **cóndor** es una palabra aguda.", "“lápiz” es esdrújula", "«volumen» es aguda",
                       "Tienes razón en que «cóndor» es aguda.", "La palabra cóndor es aguda.", "Dices que «cóndor» es aguda y es verdad.",
                       "Cóndor es aguda.", "Cóndor es una palabra aguda porque termina en r.", "‘cóndor’ es aguda", "**Cóndor** es **aguda**.",
-                      "Bien. - Cóndor es aguda.", "No lleva tilde porque cóndor es aguda.", "Es cierto que cóndor es aguda."):
+                      "Bien. - Cóndor es aguda.", "No lleva tilde porque cóndor es aguda.", "Es cierto que cóndor es aguda.",
+                      "Tu respuesta es correcta: «cóndor» es aguda.",
+                      "Tu respuesta es correcta: la palabra «cóndor» es aguda porque su última sílaba es la fuerte.",
+                      "¡Muy bien! Acertaste: «cóndor» es aguda.", "Como dijiste, «cóndor» es aguda.", "Bien, identificaste que «cóndor» es aguda.",
+                      "¡Exacto! Lograste ver que «cóndor» es aguda.", "Muy bien: reconociste que «cóndor» es una palabra aguda.",
+                      "Así es, como señalaste, «cóndor» es aguda.", "Tienes razón: «cóndor» es aguda.", "Sí, «cóndor» es aguda, como dijiste.",
+                      "Es importante que notes que «cóndor» es aguda.", "Fíjate en que «cóndor» es aguda.",
+                      "Esto significa que «cóndor» es aguda.", "«Lápiz» lleva tilde, ya que «lápiz» es aguda.",
+                      "No lleva tilde, puesto que «cóndor» es aguda.", "La sílaba que suena más fuerte es la última: «cóndor» es aguda.",
+                      "El error está en la tilde: «cóndor» es aguda.", "Si te fijas, «cóndor» es aguda.", "No hay error: «cóndor» es aguda.",
+                      "Eso quiere decir que «cóndor» es aguda.", "Como termina en r, «cóndor» es aguda."):
             self.assertEqual(len(agente.clasificaciones_falsas(falso)), 1, falso)
         for bien in ("Cóndor es grave.", "«condor» es grave", "«condor» es aguda", "software es grave", "brú-ju-la es esdrújula",
                      "¿«Cóndor» es aguda o es grave?", "examen es grave", "camión es aguda", "«esta» es aguda", "«kiwi» es aguda", "La penúltima es aguda.",
@@ -315,7 +325,8 @@ class Acento(Base):
                      "Te equivocas al decir que «cóndor» es aguda.", "Dijiste que «cóndor» es aguda; revisa eso.", "Escribiste: «cóndor es aguda». Revisa eso.",
                      "Dijiste: «cóndor» es aguda. Revisa eso.", "Si «cóndor» es aguda, no llevaría tilde.", "No es verdad que la palabra cóndor es aguda.",
                      "Según tú, «cóndor» es aguda.", "Afirmaste: «cóndor» es aguda.", "Decir «cóndor» es aguda no es exacto.", "«cancíon» es aguda",
-                     "«Cóndor» es aguda o grave: decide tú."):
+                     "«Cóndor» es aguda o grave: decide tú.", "Tu afirmación («cóndor» es aguda) no es correcta.",
+                     "«Cóndor» es aguda: falso.", "a) «cóndor» es aguda"):
             self.assertEqual(agente.clasificaciones_falsas(bien), [], bien)
 
     def test_se_rehace_una_vez_y_sin_dar_la_solucion(self):
