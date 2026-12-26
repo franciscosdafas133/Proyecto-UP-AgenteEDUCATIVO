@@ -40,7 +40,7 @@ as $$
     -- La huella no se puede unir a una cuenta desde la base.
     ('public.intentos_seguridad', '$3', null, false),
     ('privado.equipo_alumnos', 'x.user_id = any($1)', null, false),
-    ('privado.simulado_cuentas', 'x.user_id = any($1)', null, false),
+    ('privado.simulado_cuentas', 'x.user_id = any($1)', null, true),
     ('public.alias_alumno', 'lower(btrim(x.correo)) = any($2)', null, false),
     ('public.matriculas', 'x.user_id = any($1) or lower(btrim(x.correo)) = any($2)', null, false),
     ('public.perfiles', 'x.user_id = any($1)', null, false),
@@ -71,7 +71,8 @@ language sql stable set search_path to ''
 as $$
   with lista as (
     select lower(btrim(d.email)) as correo from privado.docentes_correo d
-    union select p.correo from privado.probadores p
+    union select e.correo from privado.equipo_correo e
+    union select p.correo from privado.probador_correo p
   ), cuentas as (
     select c.user_id from privado.borrado_correos() c join lista l on l.correo = c.correo
     union select p.user_id from public.perfiles p where p.rol = 'docente'
