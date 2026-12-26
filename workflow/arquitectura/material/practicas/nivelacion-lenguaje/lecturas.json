@@ -4,378 +4,388 @@
     "id": "lecturas",
     "nombre": "Lecturas",
     "desde": 134,
-    "hasta": 156
+    "hasta": 144
   },
   "casos": [
     {
       "principal": {
-        "pregunta": "Según el Texto 1, ¿por qué razones adoptó la Iglesia cristiana el modelo aristotélico-ptolemaico del universo?",
-        "reformulacion": "¿Qué motivos tuvo la Iglesia para aceptar el modelo de Aristóteles y Ptolomeo?",
+        "pregunta": "Según el Texto 1, ¿qué carencias del sistema de numeración romana dificultaron las operaciones aritméticas complejas y favorecieron la adopción del sistema indoarábigo?",
+        "reformulacion": "¿Qué dos elementos le faltaban al sistema romano para hacer cálculos complejos como multiplicar o dividir?",
         "partes": [
           {
-            "texto": "Estaba de acuerdo con las Escrituras.",
+            "texto": "La ausencia del número cero.",
             "tipo": "respuesta",
             "claves": [
-              "estaba",
-              "acuerdo",
-              "escritu"
+              "ausenci",
+              "cero"
             ],
-            "pregunta": "¿Con qué textos sagrados coincidía este modelo?"
+            "pregunta": "¿Qué número fundamental para el cálculo faltaba en el sistema romano?"
           },
           {
-            "texto": "Dejaba espacio fuera de las estrellas para el cielo y el infierno.",
+            "texto": "La ausencia del valor posicional.",
             "tipo": "respuesta",
             "claves": [
-              "dejaba",
-              "espacio",
-              "fuera",
-              "estrell",
-              "cielo",
-              "infiern"
+              "valor",
+              "posicio"
             ],
-            "pregunta": "¿Qué ventaja espacial ofrecía este modelo para la teología cristiana?"
+            "pregunta": "¿Qué principio según el cual un símbolo cambia de valor por su ubicación no tenía el sistema romano?"
           }
         ],
-        "hueco": "La Iglesia adoptó este modelo porque encajaba perfectamente con lo que decían sus propios li___.",
+        "hueco": "Para calcular con facilidad, el sistema indoarábigo incorporó dos recursos que el sistema romano no poseía: el número ___ y el ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Porque Nicolás Copérnico lo propuso primero.",
+            "texto": "Que solo tenía siete letras y no se podían repetir más de tres veces.",
             "claves": [
-              "nicolas",
-              "coperni",
-              "propuso",
-              "primero"
+              "siete",
+              "letras",
+              "repetir",
+              "tres",
+              "veces"
             ],
-            "repregunta": "¿Quién propuso un modelo diferente en 1514?"
+            "repregunta": "El texto señala dos carencias específicas desde el punto de vista matemático que dificultan multiplicar y dividir. ¿Qué dice la segunda oración del segundo párrafo de la página 135?"
           }
         ],
-        "pista": "Revisa el primer párrafo de la página 134, justo antes de que se mencione a Nicolás Copérnico.",
+        "pista": "Revisa el segundo párrafo de la página 135, donde se explican las limitaciones matemáticas del sistema romano.",
         "opciones": [
-          "Estaba de acuerdo con las Escrituras y dejaba un gran espacio fuera de las estrellas para el cielo y el infierno.",
-          "Fue propuesto por un cura polaco llamado Nicolás Copérnico para evitar el miedo a la Iglesia.",
-          "Demostraba científicamente que la Tierra era estacionaria y que el movimiento circular era perfecto."
+          "La ausencia del número cero y del valor posicional, que dificultaban operaciones aritméticas complejas como la multiplicación o la división.",
+          "La regla que impide repetir un mismo símbolo más de tres veces seguidas y el uso de letras del alfabeto latino.",
+          "El hecho de que solo se difundiera por Europa y no se conociera en el mundo islámico ni en la India."
         ],
         "correcta": 0,
-        "idea": "La Iglesia lo adoptó porque estaba de acuerdo con las Escrituras y porque dejaba un gran espacio fuera de las estrellas para el cielo y el infierno.",
-        "frase": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno.",
-        "pagina": 134,
-        "pasaje": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno. Un modelo más simple, sin embargo, fue propuesto, en 1514, por un cura polaco, Nicolás Copérnico. (Al principio, quizás por miedo a ser t",
+        "idea": "La ausencia del número cero y del valor posicional dificultó las operaciones aritméticas complejas, como la multiplicación o la división, y favoreció la adopción del sistema indoarábigo.",
+        "frase": "La ausencia del número cero y del valor posicional dificulta la realización de operaciones aritméticas complejas, como la multiplicación o la división. Estas dificultades favorecieron la adopción del sistema de numeración indoarábigo, desarrollado originalmente en la India y difundido posteriormente por el mundo islámico hasta llegar a Europa durante la Edad Media.",
+        "pagina": 135,
+        "pasaje": "A pesar de su importancia histórica, el sistema de numeración romana presenta limitaciones desde el punto de vista matemático. La ausencia del número cero y del valor posicional dificulta la realización de operaciones aritméticas complejas, como la multiplicación o la división. Estas dificultades favorecieron la adopción del sistema de numeración indoarábigo, desarrollado originalmente en la India y difundido posteriormente por el mundo islámico hasta llegar a Europa durante la Edad Media.",
         "mini": [
-          "Si una nueva ley civil se ajustara perfectamente a la Constitución de un país, ¿dirías que se adoptó porque se opone a ella o por qué otra relación con ese texto sagrado del Estado?",
-          "¿Qué relación encuentra la Iglesia entre el modelo de universo que elige y los textos sagrados de su propia doctrina según el autor?"
+          "Cuando escribes «105» y «501» con los mismos dígitos, ¿por qué representan cantidades tan distintas y qué papel cumple el dígito del medio en el primero?",
+          "En el segundo párrafo de la página 135, ¿qué dos ausencias matemáticas señala el autor como causa de que se prefiriera el sistema indoarábigo?"
         ]
       },
       "comprobacion": {
-        "pregunta": "Según el Texto 1, ¿qué se ubicaba en la enorme cantidad de espacio que quedaba fuera de la esfera de las estrellas fijas?",
-        "reformulacion": "¿Qué destinos religiosos cabían en el espacio exterior según el modelo adoptado por la Iglesia?",
+        "pregunta": "Según el Texto 1, ¿qué función conservan principalmente los números romanos en la actualidad?",
+        "reformulacion": "¿Para qué tipo de función se siguen utilizando hoy los números romanos?",
         "partes": [
           {
-            "texto": "El cielo y el infierno.",
+            "texto": "Una función principalmente convencional y simbólica.",
             "tipo": "respuesta",
             "claves": [
-              "cielo",
-              "infiern"
+              "conven",
+              "simbol"
             ],
-            "pregunta": "¿Qué dos lugares de la doctrina cristiana se colocaban allí?"
+            "pregunta": "¿Qué dos adjetivos usa el texto para describir la función actual de los números romanos?"
           }
         ],
-        "hueco": "Fuera de los límites del mundo físico visible, la doctrina cristiana situaba los dos destinos finales de las almas humanas tras la muerte: el ___ y el ___.",
+        "hueco": "Aunque ya no se usan para hacer cuentas cotidianas, hoy los números romanos cumplen sobre todo una función ___ y ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Las órbitas circulares de los planetas.",
+            "texto": "Una función principalmente matemática para realizar multiplicaciones.",
             "claves": [
-              "orbitas",
-              "circula",
-              "planeta"
+              "matemat",
+              "multipl",
+              "calculo"
             ],
-            "repregunta": "¿Dónde se movían los planetas según Aristóteles?"
+            "repregunta": "¿Con qué sistema se reemplazaron los números romanos para hacer operaciones matemáticas?"
           }
         ],
-        "pista": "Busca al inicio de la página 134 el beneficio teológico del modelo.",
+        "pista": "Lee las primeras líneas del tercer párrafo de la página 135, justo después de que se menciona su reemplazo matemático.",
         "opciones": [
-          "El cielo y el infierno.",
-          "Las órbitas de los planetas y el Sol.",
-          "La Tierra estacionaria."
+          "Conservan una función principalmente convencional y simbólica, por ejemplo en siglos, capítulos y nombres de reyes.",
+          "Conservan una función principalmente aritmética para hacer cálculos complejos en la escuela.",
+          "Desaparecieron por completo tras la difusión del sistema indoarábigo durante la Edad Media."
         ],
         "correcta": 0,
-        "idea": "En ese espacio se ubicaban el cielo y el infierno.",
-        "frase": "presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno.",
-        "pagina": 134,
-        "pasaje": "Fue adoptado por la Iglesia cristiana como la imagen del universo que estaba de acuerdo con las Escrituras, y que, además, presentaba la gran ventaja de dejar, fuera de la esfera de las estrellas fijas, una enorme cantidad de espacio para el cielo y el infierno. Un modelo más simple, sin embargo, fue propuesto, en 1514, por un cura polaco, Nicolás Copérnico. (Al principio, quizás por miedo a ser t",
+        "idea": "En la actualidad, los números romanos conservan una función principalmente convencional y simbólica.",
+        "frase": "En la actualidad, los números romanos conservan una función principalmente convencional y simbólica.",
+        "pagina": 135,
+        "pasaje": "Sin embargo, el reemplazo del sistema romano para las operaciones matemáticas no significó su desaparición. En la actualidad, los números romanos conservan una función principalmente convencional y simbólica. Es frecuente encontrarlos en la numeración de los siglos, como siglo XXI; en la denominación de congresos, asambleas y eventos académicos; en la organización de capítulos, tomos y volúmenes de libros; en los nombres de reyes, emperadores y pontífices, como Felipe VI o Juan Pablo II;",
         "mini": [
-          "Si en una cosmología se habla del destino de las almas buenas y malas, ¿cuáles son esos dos lugares opuestos que suelen mencionarse en la teología cristiana?",
-          "Según el inicio de la página 134, ¿para qué dos destinos espirituales quedaba un espacio enorme fuera de las estrellas?"
+          "Si ves un reloj de pared antiguo o el nombre «Felipe VI», ¿estás haciendo sumas y restas con esos símbolos o siguiendo una tradición para nombrar y ordenar?",
+          "Revisa el tercer párrafo de la página 135: ¿cómo califica el autor la función que mantienen hoy estos números?"
         ]
       }
     },
     {
       "principal": {
-        "pregunta": "Según el Texto 11, ¿por qué se afirma que, desde una perspectiva biológica, nada es antinatural?",
-        "reformulacion": "¿Por qué biológicamente no existe lo antinatural?",
+        "pregunta": "Según el Texto 2, ¿qué diferencia hay entre emitir una opinión «a priori» y formular una conclusión «a posteriori»?",
+        "reformulacion": "¿En qué momento respecto a la información o evidencia se emite un juicio «a priori» frente a uno «a posteriori»?",
         "partes": [
           {
-            "texto": "Todo lo que es posible es natural.",
+            "texto": "Una opinión «a priori» se emite antes de conocer toda la información disponible.",
             "tipo": "respuesta",
             "claves": [
-              "todo",
-              "posible",
-              "natural"
+              "antes",
+              "conocer",
+              "informa",
+              "disponi"
             ],
-            "pregunta": "¿Cómo se define lo que es posible desde la biología?"
+            "pregunta": "¿Cuándo se emite una opinión «a priori» respecto de la información?"
           },
           {
-            "texto": "Un comportamiento contra las leyes de la naturaleza no puede existir.",
-            "tipo": "porque",
+            "texto": "Una conclusión «a posteriori» se formula después de analizar las evidencias.",
+            "tipo": "respuesta",
             "claves": [
-              "comport",
-              "contra",
-              "leyes",
-              "natural",
-              "existir"
+              "despues",
+              "analiza",
+              "evidenc"
             ],
-            "pregunta": "¿Qué ocurre con un comportamiento que realmente viole las leyes naturales?"
+            "pregunta": "¿Cuándo se formula una conclusión «a posteriori» respecto de las evidencias?"
           }
         ],
-        "hueco": "Desde el punto de vista de la biología, si una conducta o fenómeno llega a ocurrir en el mundo real, significa que la propia biología lo permite; por lo tanto, cualquier cosa viable en la realidad resulta ser ___.",
+        "hueco": "Un juicio formulado sin haber revisado aún los datos ocurre ___, mientras que el que se saca tras examinar las pruebas ocurre ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Porque la cultura prohíbe lo que es natural.",
+            "texto": "«A priori» significa después de revisar las pruebas y «a posteriori» significa antes.",
             "claves": [
-              "cultura",
-              "prohibe",
-              "natural"
+              "priori",
+              "despues",
+              "pruebas",
+              "posteri",
+              "antes"
             ],
-            "repregunta": "¿Qué es lo que la cultura suele aducir que prohíbe?"
+            "repregunta": "Piensa en el parecido con palabras del español como «previo» y «posterior». ¿Cuál corresponde a lo que ocurre antes y cuál a lo que ocurre después?"
           }
         ],
-        "pista": "Revisa el primer párrafo del Texto 11 en la página 145.",
+        "pista": "Revisa el quinto párrafo de la página 137, dedicado a los latinismos relacionados con la forma de razonar.",
         "opciones": [
-          "Porque todo lo que es posible es, por definición, natural, y lo que va contra las leyes de la naturaleza no puede existir.",
-          "Porque la cultura solo prohíbe los comportamientos que nuestros antepasados vermiformes realizaban.",
-          "Porque los órganos como la boca o las alas solo deben usarse para su función evolutiva original."
+          "«A priori» es antes de conocer toda la información disponible y «a posteriori» es después de analizar las evidencias.",
+          "«A priori» es después de comprobar las evidencias y «a posteriori» es antes de investigar el tema.",
+          "Ambas expresiones significan lo mismo y se usan solo para nombrar títulos universitarios."
         ],
         "correcta": 0,
-        "idea": "Porque todo lo que es posible es, por definición, natural, y un comportamiento que vaya contra las leyes de la naturaleza simplemente no puede existir.",
-        "frase": "Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición.",
-        "pagina": 145,
-        "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni",
+        "idea": "Una opinión «a priori» se emite antes de conocer toda la información disponible, mientras que una conclusión «a posteriori» se formula después de analizar las evidencias.",
+        "frase": "Si alguien emite una opinión a priori, lo hace antes de conocer toda la información disponible. En cambio, una conclusión a posteriori se formula después de analizar las evidencias.",
+        "pagina": 137,
+        "pasaje": "También existen latinismos relacionados con la forma de razonar. Si alguien emite una opinión a priori, lo hace antes de conocer toda la información disponible. En cambio, una conclusión a posteriori se formula después de analizar las evidencias. Estas expresiones son frecuentes en textos científicos y filosóficos, ya que distinguen dos maneras distintas de llegar al conocimiento.",
         "mini": [
-          "Si la gravedad te permite saltar pero no volar, ¿dirías que saltar es algo inviable o que entra dentro de lo que la física permite?",
-          "¿Qué condición debe cumplir cualquier comportamiento o fenómeno en el planeta para que la biología lo considere dentro de sus leyes?"
+          "Si juzgas una película solo por su afiche sin haberla visto, ¿estás opinando antes o después de tener toda la experiencia?",
+          "En el párrafo sobre los latinismos para razonar en la página 137, ¿qué momento temporal distingue a la primera expresión de la segunda?"
         ]
       },
       "comprobacion": {
-        "pregunta": "Según el Texto 11, ¿por qué un comportamiento verdaderamente antinatural no necesitaría de una prohibición?",
-        "reformulacion": "¿Por qué no hace falta prohibir algo que sea realmente antinatural?",
+        "pregunta": "Según el Texto 2, ¿cuándo se dice que un profesor ofrece una explicación «grosso modo»?",
+        "reformulacion": "¿Qué significa explicar un tema «grosso modo» según el texto?",
         "partes": [
           {
-            "texto": "Porque simplemente no puede existir.",
+            "texto": "Cuando presenta una visión general de un tema sin entrar en todos los detalles.",
             "tipo": "respuesta",
             "claves": [
-              "simplem",
-              "existir"
+              "vision",
+              "general",
+              "tema",
+              "entrar",
+              "detalle"
             ],
-            "pregunta": "¿Qué viabilidad real tiene un comportamiento que va contra las leyes naturales?"
+            "pregunta": "¿Qué grado de detalle tiene una explicación de ese tipo?"
           }
         ],
-        "hueco": "Si una ley física impide que los humanos volemos por nosotros mismos, no hace falta prohibir el vuelo humano porque es algo que resulta físicamente ___.",
+        "hueco": "Cuando alguien resume un asunto a grandes rasgos, sin detenerse en cada pormenor, ofrece una explicación ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Porque la cultura ya lo permite de forma natural.",
+            "texto": "Cuando analiza cada detalle técnico paso a paso en el lugar de los hechos.",
             "claves": [
-              "cultura",
-              "permite",
-              "forma",
-              "natural"
+              "tecnico",
+              "paso",
+              "lugar",
+              "hechos"
             ],
-            "repregunta": "¿La cultura permite o prohíbe lo que considera antinatural?"
+            "repregunta": "¿El texto dice que «grosso modo» entra en todos los detalles o que da una mirada panorámica?"
           }
         ],
-        "pista": "Fíjate en las últimas líneas del primer párrafo del Texto 11.",
+        "pista": "Revisa las primeras líneas de la página 138, justo después del ejemplo sobre arqueología.",
         "opciones": [
-          "Porque simplemente no puede existir al ir contra las leyes de la naturaleza.",
-          "Porque la cultura se encarga de regularlo mediante leyes sociales.",
-          "Porque los chimpancés y otros animales ya lo realizan de forma habitual."
+          "Cuando presenta una visión general de un tema sin entrar en todos los detalles.",
+          "Cuando defiende que la situación actual no debe modificarse bajo ningún motivo.",
+          "Cuando examina un objeto en el mismo lugar donde fue hallado, sin llevarlo a un laboratorio."
         ],
         "correcta": 0,
-        "idea": "No necesitaría prohibición porque simplemente no puede existir al ir contra las leyes de la naturaleza.",
-        "frase": "Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición.",
-        "pagina": 145,
-        "pasaje": "TEXTO 11 NATURAL Y ANTINATURAL Yuval Noah Harari10 La cultura tiende a aducir que solo prohíbe lo que es antinatural. Pero, desde una perspectiva biológica, nada es antinatural. Todo lo que es posible es, por definición, también natural. Un comportamiento verdaderamente antinatural, que vaya contra las leyes de la naturaleza, simplemente no puede existir, de modo que no necesitaría prohibición. Ni",
+        "idea": "Un profesor ofrece una explicación «grosso modo» cuando presenta una visión general de un tema sin entrar en todos los detalles.",
+        "frase": "Un profesor puede ofrecer una explicación grosso modo cuando presenta una visión general de un tema sin entrar en todos los detalles.",
+        "pagina": 138,
+        "pasaje": "lugar donde fue hallado, sin trasladarlo a un laboratorio. Un profesor puede ofrecer una explicación grosso modo cuando presenta una visión general de un tema sin entrar en todos los detalles. Asimismo, una persona puede defender el statu quo si considera que la situación actual no debe modificarse.",
         "mini": [
-          "¿Por qué no existe una ley que prohíba a los seres humanos atravesar paredes de concreto? ¿Qué pasa con la viabilidad de esa acción en el mundo real?",
-          "En las últimas líneas del primer párrafo, ¿qué se dice sobre la posibilidad de que ocurra o se realice un comportamiento que va contra las leyes naturales?"
+          "Si le cuentas a un amigo de qué trata una novela de quinientas páginas en tres frases, ¿le estás dando cada detalle o una mirada panorámica?",
+          "Revisa el inicio de la página 138: ¿cómo describe el autor la explicación que ofrece el profesor con esa expresión latina?"
         ]
       }
     },
     {
       "principal": {
-        "pregunta": "Según el Texto 19, ¿cuál es el error gramatical específico que cometen los alumnos en los enunciados (A) y (B)?",
-        "reformulacion": "¿Qué elemento fundamental les falta a las oraciones (A) y (B) escritas por los estudiantes?",
+        "pregunta": "Según el Texto 3, ¿qué exige la escritura histórica más allá de ordenar acontecimientos por fechas?",
+        "reformulacion": "¿Por qué la narración cronológica no es solo una lista de fechas y qué otras tres tareas debe cumplir el historiador?",
         "partes": [
           {
-            "texto": "La omisión del verbo principal.",
+            "texto": "Seleccionar los hechos relevantes.",
             "tipo": "respuesta",
             "claves": [
-              "omision",
-              "verbo",
-              "princip"
+              "selecci",
+              "hechos",
+              "relevan"
             ],
-            "pregunta": "¿Qué tipo de verbo se ha dejado de escribir en esos enunciados?"
+            "pregunta": "¿Qué debe hacer primero el historiador con los hechos disponibles?"
+          },
+          {
+            "texto": "Establecer relaciones entre ellos y explicar su significado dentro de un contexto determinado.",
+            "tipo": "respuesta",
+            "claves": [
+              "relacio",
+              "explica",
+              "signifi",
+              "context"
+            ],
+            "pregunta": "¿Qué debe hacer después con esos hechos para que el texto histórico tenga sentido?"
           }
         ],
-        "hueco": "En una oración completa, la acción que realiza el sujeto debe estar expresada de forma directa; si solo usamos palabras subordinadas, lo que falta en la estructura es el ___.",
+        "hueco": "Más que una lista de fechas, escribir historia obliga a escoger lo importante, conectar los sucesos y aclarar su ___ dentro de un ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "El uso excesivo de proposiciones subordinadas adjetivas.",
+            "texto": "Responder únicamente qué ocurrió primero y qué sucedió después.",
             "claves": [
-              "excesiv",
-              "proposi",
-              "subordi",
-              "adjetiv"
+              "unicame",
+              "primero",
+              "despues",
+              "enumera"
             ],
-            "repregunta": "¿Qué error causaba dificultad de comprensión en los ejemplos de los cóndores y el profesor, pero no es el error señalado para (A) y (B)?"
+            "repregunta": "¿El texto afirma que el historiador se limita a ordenar qué pasó primero y después, o pide algo más?"
           }
         ],
-        "pista": "Lee el inicio del último párrafo de la página 156, justo antes de que se presenten los ejemplos (A), (B) y (C).",
+        "pista": "Consulta el segundo párrafo de la página 140, justo después de la advertencia sobre no confundir la cronología con una enumeración.",
         "opciones": [
-          "La omisión del verbo principal en las oraciones que redactan.",
-          "El uso continuo de proposiciones subordinadas adjetivas que dificultan la comprensión.",
-          "La falta de concordancia entre el sujeto y el verbo de la oración."
+          "Exige seleccionar los hechos relevantes, establecer relaciones entre ellos y explicar su significado dentro de un contexto determinado.",
+          "Exige únicamente enumerar todas las fechas posibles en orden estrictamente ascendente.",
+          "Exige evitar cualquier interpretación de las fuentes para presentar solo una lista de datos."
         ],
         "correcta": 0,
-        "idea": "El error es la omisión del verbo principal en las oraciones que redactan.",
-        "frase": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan.",
-        "pagina": 156,
-        "pasaje": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan. Es común encontrar enunciados como los siguientes: (A) Como si fuera el Mundial el que los uniera. (B) El elefante africano que es cazado por el marfil de sus cuernos. (C) El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guat",
+        "idea": "La escritura histórica exige seleccionar los hechos relevantes, establecer relaciones entre ellos y explicar su significado dentro de un contexto determinado.",
+        "frase": "Sin embargo, la narración cronológica no debe entenderse como una simple enumeración de acontecimientos ordenados por fechas. La escritura histórica exige seleccionar los hechos relevantes, establecer relaciones entre ellos y explicar su significado dentro de un contexto determinado.",
+        "pagina": 140,
+        "pasaje": "Sin embargo, la narración cronológica no debe entenderse como una simple enumeración de acontecimientos ordenados por fechas. La escritura histórica exige seleccionar los hechos relevantes, establecer relaciones entre ellos y explicar su significado dentro de un contexto determinado. Por consiguiente, el historiador no se limita a responder qué ocurrió primero y qué sucedió después, sino que procura explicar por qué se produjeron determinados acontecimientos y de qué manera contribuyeron a transformar una sociedad.",
         "mini": [
-          "Si preparas una sopa pero olvidas echarle agua, ¿cómo describirías esa acción de dejar fuera un ingrediente indispensable?",
-          "Revisa el último párrafo de la página 156. ¿Qué elemento obligatorio de la oración dice el texto que los alumnos dejaron fuera o no incluyeron?"
+          "Si cuentas la historia de tu familia solo diciendo «en 1990 nací, en 1996 entré al colegio, en 2008 terminé», ¿qué le falta a ese relato para que alguien entienda por qué esos momentos importaron?",
+          "Revisa el segundo párrafo de la página 140: ¿qué tres acciones concretas pide el autor además de poner los hechos en orden?"
         ]
       },
       "comprobacion": {
-        "pregunta": "En el enunciado (C) del Texto 19: 'El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guatemala', ¿cuál es el verbo principal?",
-        "reformulacion": "¿Qué verbo funciona como el núcleo principal de todo el enunciado (C)?",
+        "pregunta": "Según el Texto 4, ¿en qué dos criterios principales basó Javier Pulgar Vidal su clasificación de las ocho regiones naturales del Perú?",
+        "reformulacion": "¿Qué dos factores usó el geógrafo Javier Pulgar Vidal en 1940 para dividir el Perú en ocho regiones?",
         "partes": [
           {
-            "texto": "No tiene verbo principal.",
+            "texto": "En la altitud.",
             "tipo": "respuesta",
             "claves": [
-              "verbo",
-              "princip"
+              "altitud"
             ],
-            "pregunta": "¿Qué verbo principal se puede identificar en la oración?"
+            "pregunta": "¿Qué factor relacionado con la altura sobre el nivel del mar tomó en cuenta?"
           },
           {
-            "texto": "Los verbos 'habita' y 'es' están subordinados.",
-            "tipo": "porque",
+            "texto": "En las condiciones ecológicas.",
+            "tipo": "respuesta",
             "claves": [
-              "verbos",
-              "habita",
-              "estan",
-              "subordi"
+              "condici",
+              "ecologi"
             ],
-            "pregunta": "¿Qué función cumplen los verbos que sí aparecen en el enunciado?"
+            "pregunta": "¿Qué otro conjunto de características naturales y del entorno consideró?"
           }
         ],
-        "hueco": "Si quitamos las aclaraciones entre comas y los conectores como 'donde', nos queda una frase que ___.",
+        "hueco": "A diferencia de la división tradicional en Costa, Sierra y Selva, la clasificación de 1940 se apoya principalmente en la ___ y en las ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "El verbo principal es 'habita'.",
+            "texto": "Únicamente en la cercanía al océano Pacífico y en el idioma de los habitantes.",
             "claves": [
-              "verbo",
-              "princip",
-              "habita"
+              "oceano",
+              "pacific",
+              "idioma",
+              "lengua"
             ],
-            "repregunta": "¿A qué palabra subordinante acompaña el verbo 'habita' en 'que habita'?"
+            "repregunta": "Revisa el segundo párrafo de la página 141. ¿Qué dos criterios técnicos menciona explícitamente para sustentar las ocho regiones?"
           }
         ],
-        "pista": "Recuerda que el enunciado (C) se presenta como un ejemplo del mismo error que (A) y (B).",
+        "pista": "Lee la segunda oración del segundo párrafo de la página 141.",
         "opciones": [
-          "No tiene ningún verbo principal, ya que se ha omitido y los verbos 'habita' y 'es' están subordinados.",
-          "El verbo principal es 'habita' porque indica la acción que realiza el jaguar.",
-          "El verbo principal es 'es' porque define la ubicación geográfica actual."
+          "Se basó principalmente en la altitud y en las condiciones ecológicas del territorio.",
+          "Se basó principalmente en las fronteras políticas y en la cantidad de población de cada ciudad.",
+          "Se basó únicamente en la división antigua en Costa, Sierra y Selva."
         ],
         "correcta": 0,
-        "idea": "No hay ningún verbo principal en ese enunciado porque se ha omitido, y los verbos presentes ('habita', 'es') están subordinados.",
-        "frase": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan.",
-        "pagina": 156,
-        "pasaje": "Otro error en que incurren los alumnos es la omisión del verbo principal en las oraciones que redactan. Es común encontrar enunciados como los siguientes: (A) Como si fuera el Mundial el que los uniera. (B) El elefante africano que es cazado por el marfil de sus cuernos. (C) El jaguar, que habita en las selvas americanas, en los pueblos de los antiguos mayas y aztecas, donde ahora es México y Guat",
+        "idea": "Javier Pulgar Vidal basó su clasificación de las ocho regiones naturales principalmente en la altitud y en las condiciones ecológicas.",
+        "frase": "Sin embargo, fue el geógrafo peruano Javier Pulgar Vidal quien, en 1940, propuso una clasificación más detallada, basada principalmente en la altitud y en las condiciones ecológicas.",
+        "pagina": 141,
+        "pasaje": "La división tradicional del territorio peruano surge de las características geográficas que los habitantes identificaron desde tiempos antiguos. Sin embargo, fue el geógrafo peruano Javier Pulgar Vidal quien, en 1940, propuso una clasificación más detallada, basada principalmente en la altitud y en las condiciones ecológicas. Su propuesta comprende ocho regiones naturales: Chala, Yunga, Quechua, Suni, Puna, Janca, Rupa-Rupa y Omagua.",
         "mini": [
-          "En la frase 'El perro, que ladra mucho cuando pasa el cartero', ¿dónde está la acción principal que realiza el perro o qué le falta a esa idea para estar completa?",
-          "Si quitas las partes que empiezan con 'que' y 'donde' en el fragmento sobre el jaguar, ¿qué acción nos queda que realice el sujeto?"
+          "Si subes una montaña desde la playa hasta la nieve, notas que el aire, las plantas y el clima van cambiando. ¿Qué medida física varía al subir y cómo se llaman las condiciones de vida propias de cada piso?",
+          "En el segundo párrafo de la página 141, ¿qué dos criterios nombra el texto para la propuesta de 1940?"
         ]
       }
     }
   ],
   "cierre": {
-    "pregunta": "Según el Texto 19, ¿cuál es la contradicción o problema común que experimentan los profesores respecto a la enseñanza del análisis de oraciones y la capacidad de redacción de los alumnos?",
-    "reformulacion": "¿Qué desconexión encuentran los docentes entre saber analizar oraciones y saber escribir?",
+    "pregunta": "Según el Texto 5, ¿en qué consiste realmente aprender los prefijos griegos y latinos y qué estrategia conviene aplicar al leer una palabra desconocida?",
+    "reformulacion": "¿Para qué sirve entrenar esta forma de lectura con prefijos en lugar de memorizar una lista cerrada?",
     "partes": [
       {
-        "texto": "Los alumnos aprenden a analizar correctamente oraciones.",
+        "texto": "Consiste en entrenar una forma de leer, no en memorizar una lista cerrada.",
         "tipo": "respuesta",
         "claves": [
-          "alumnos",
-          "aprende",
-          "analiza",
-          "correct",
-          "oracion"
+          "entrena",
+          "forma",
+          "leer",
+          "memoriz",
+          "lista",
+          "cerrada"
         ],
-        "pregunta": "¿Qué habilidad técnica sí logran desarrollar los alumnos en clase?"
+        "pregunta": "¿Qué actitud propone el autor frente a la memorización de una lista cerrada?"
       },
       {
-        "texto": "Mantienen su incapacidad de redactar textos bien formados.",
+        "texto": "Conviene preguntarse si empieza con alguno de estos elementos y qué relación de sentido aporta a la raíz.",
         "tipo": "respuesta",
         "claves": [
-          "mantien",
-          "incapac",
-          "redacta",
-          "textos",
-          "bien",
-          "formado"
+          "pregunt",
+          "empieza",
+          "element",
+          "relacio",
+          "sentido",
+          "raiz"
         ],
-        "pregunta": "¿Qué dificultad persiste a pesar de saber analizar oraciones?"
+        "pregunta": "¿Qué dos preguntas debemos hacernos cuando aparece una palabra nueva?"
       }
     ],
-    "hueco": "Aunque los alumnos aprenden a ___ oraciones, mantienen su ___ de redactar textos bien formados.",
+    "hueco": "Aprender estos prefijos permite ___ una forma de leer fijándose en qué relación de sentido aporta cada pieza a la ___.",
     "errores": [
       {
         "id": "e1",
-        "texto": "Que la morfosintaxis no debe enseñarse en los colegios.",
+        "texto": "Consiste en memorizar de memoria todos los prefijos y buscar cada palabra en el diccionario.",
         "claves": [
-          "morfosi",
-          "ensenar",
-          "colegio"
+          "memoriz",
+          "todos",
+          "diccion"
         ],
-        "repregunta": "¿El texto afirma que no debe enseñarse o cuestiona cómo se refleja en la redacción?"
+        "repregunta": "¿El texto recomienda memorizar una lista cerrada o propone otra forma de abordar las palabras desconocidas?"
       }
     ],
-    "pista": "Revisa el primer párrafo de la página 155.",
+    "pista": "Revisa el último párrafo del Texto 5 en la página 144.",
     "opciones": [
-      "Los alumnos aprenden a analizar correctamente oraciones dadas, pero mantienen su incapacidad de redactar un texto con oraciones bien formadas.",
-      "Los profesores consideran que no se debe enseñar morfosintaxis porque es una pérdida de tiempo.",
-      "Los alumnos redactan perfectamente pero fallan al momento de analizar las oraciones en clase."
+      "Consiste en entrenar una forma de leer: ante una palabra desconocida, preguntarse si empieza con un prefijo y qué relación de sentido aporta a la raíz.",
+      "Consiste en memorizar una lista cerrada de prefijos para no volver a abrir un diccionario.",
+      "Consiste en distinguir si cada palabra viene del griego o del latín sin prestar atención a su significado."
     ],
     "correcta": 0,
-    "idea": "Los alumnos aprenden a analizar correctamente oraciones dadas, pero mantienen su incapacidad de redactar un texto con oraciones bien formadas.",
-    "frase": "Creemos que la experiencia común de un profesor de colegio, e incluso la de uno universitario, es que los alumnos aprenden a analizar correctamente oraciones dadas y, sin embargo, mantienen su incapacidad de redactar un texto que contenga oraciones bien formadas.",
-    "pagina": 155,
-    "pasaje": "Creemos que la experiencia común de un profesor de colegio, e incluso la de uno universitario, es que los alumnos aprenden a analizar correctamente oraciones dadas y, sin embargo, mantienen su incapacidad de redactar un texto que contenga oraciones bien formadas. Al redactar un texto, el alumno debe ser capaz no solo de construir oraciones gramaticalmente correctas (que respeten la concordancia, c"
+    "idea": "Aprender los prefijos consiste en entrenar una forma de leer: ante una palabra desconocida, preguntarse si empieza con alguno de estos elementos y qué relación de sentido aporta a la raíz.",
+    "frase": "Aprenderlos no consiste en memorizar una lista cerrada, sino en entrenar una forma de leer: cada vez que aparece una palabra desconocida, conviene preguntarse si empieza con alguno de estos elementos y qué relación de sentido podría estar aportando a la raíz que lo acompaña.",
+    "pagina": 144,
+    "pasaje": "Estos diez prefijos no agotan el sistema, pero constituyen una muestra amplia y frecuente que puede reconocerse en textos de casi cualquier disciplina, desde la medicina hasta la historia. Aprenderlos no consiste en memorizar una lista cerrada, sino en entrenar una forma de leer: cada vez que aparece una palabra desconocida, conviene preguntarse si empieza con alguno de estos elementos y qué relación de sentido podría estar aportando a la raíz que lo acompaña. Esta estrategia, simple en apariencia, es una de las herramientas más eficaces para ampliar el vocabulario académico sin depender exclusivamente del diccionario,"
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-05",
+    "generado": "2026-12-26",
     "modelo": "gemini-3.5-flash"
   },
   "mini": {
-    "fecha": "2026-12-08",
+    "fecha": "2026-12-26",
     "revisadas": false,
     "con_mini": 6,
     "items": 6,

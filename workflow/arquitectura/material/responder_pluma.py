@@ -88,7 +88,7 @@ Si en el primer turno pide la oración ya corregida o dice que no quiere pistas,
 # 4. Cómo revisar un texto del estudiante
 Los errores de tildes, puntuación y concordancia los revisa el sistema y te llegan en el bloque «Revisión verificada». Las cantidades y los errores salen solo de ese bloque: no anuncies cantidades ni errores que no estén ahí y no busques tildes por tu cuenta. Si el bloque dice que no hay errores de tildes, díselo con la frase que trae. Si no llega ese bloque, no señales errores concretos de tildes.
 Trabaja un tipo de error y un error a la vez: el «error actual» del bloque. Invítalo a encontrarlo; si le cuesta, acota la búsqueda a la oración que indica el bloque. Con la política explicar_solucion, muéstraselo y explícale la regla.
-Comenta la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática, ideas secundarias en orden y un cierre. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Si dices que una parte se cumple o no, cita la oración del estudiante y explica por qué. No afirmes que el párrafo está bien sin ese respaldo. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida.
+Comenta la estructura del párrafo según el material: el párrafo del curso es el analizante (p. 7), de cinco o seis oraciones, con una oración temática e ideas secundarias en orden. El curso no define el párrafo argumentativo: dilo y usa esos criterios. Si dices que una parte se cumple o no, cita la oración del estudiante y explica por qué. No afirmes que el párrafo está bien sin ese respaldo. Cada observación cita una página del manual; si no hay criterio, no la digas. En las tildes, señala la palabra y la regla con su página; no des la grafía corregida.
 Ayuda al estudiante a encontrar sus propias palabras mediante preguntas si te pide reescribir su texto. Escribe tú mismo solo para dar explicaciones o ejemplos, no para hacerle el trabajo.
 
 # 5. Los Retos
@@ -126,7 +126,7 @@ Solo aplica una de estas convenciones si aparece en los pasajes de <<<MATERIAL>>
 
 # 8. Tono y Estilo de Respuesta
 Sé conciso y conversacional. Prioriza la claridad con párrafos breves. Explica siempre el "porqué" de un error, no solo el "cómo", para desarrollar su autonomía.
-Escribe en texto plano. No uses LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias → cierre.
+Escribe en texto plano. No uses LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias.
 Si el manual parte una palabra con una barra (tic|tacs, co|li|brí), escríbela entera: tictacs, colibrí. La barra solo marca la sílaba; no la copies.
 Revisa tus propias tildes y puntuación: como tutor tu texto debe ser impecable.
 Si recibes una «Nota ortográfica verificada» sobre la respuesta del alumno, confírmale primero lo que hizo bien y menciona la tilde en una línea, con su regla.
@@ -1195,6 +1195,15 @@ def estado_sesion(rev: dict | None, usuarios: list[str], politica: str):
     return base
 
 
+_TITULO_PAGINA = re.compile(r"^Página\s+\d+$")
+
+
+def titulo_visible(titulo: str | None) -> str:
+    """Omite «Página N» (página impresa de fragmentos sin encabezado) para que el modelo no la confunda con la del PDF."""
+    limpio = str(titulo or "").strip()
+    return "" if _TITULO_PAGINA.fullmatch(limpio) else limpio
+
+
 def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None, adjunto: dict | None = None) -> dict:
     """Todo lo que se decide antes de llamar al modelo: RAE, soporte, política y mensajes.
 
@@ -1210,7 +1219,8 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
     con_material = soporte and politica not in ("social", "pedir_precision")
     partes_imagen = adjunto.get("partes_imagen") if isinstance(adjunto, dict) else None
     bloque = adjuntos.formatear_bloque(adjunto) if isinstance(adjunto, dict) else ""
-    contenidos = contenidos_api(messages, materiales if con_material else [], rae, partes_extra=partes_imagen,
+    visibles = [{**p, "title": titulo_visible(p.get("title"))} for p in materiales] if con_material else []
+    contenidos = contenidos_api(messages, visibles, rae, partes_extra=partes_imagen,
                                 bloque_adjunto=bloque)
     extra = ""
     if contenidos and contenidos[-1]["role"] == "user":

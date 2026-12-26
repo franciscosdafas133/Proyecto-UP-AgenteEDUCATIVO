@@ -669,7 +669,7 @@
   "bloque": "Texto",
   "paginas": [
    134,
-   156
+   144
   ],
   "secciones": [
    {
@@ -689,19 +689,7 @@
    "141": "lectura",
    "142": "lectura",
    "143": "lectura",
-   "144": "lectura",
-   "145": "lectura",
-   "146": "lectura",
-   "147": "lectura",
-   "148": "lectura",
-   "149": "lectura",
-   "150": "lectura",
-   "151": "lectura",
-   "152": "lectura",
-   "153": "lectura",
-   "154": "lectura",
-   "155": "lectura",
-   "156": "lectura"
+   "144": "lectura"
   }
  },
  {
@@ -709,93 +697,94 @@
   "tema": "Ejercicios de repaso",
   "bloque": "Repaso",
   "paginas": [
-   157,
-   167
+   145,
+   156
   ],
   "secciones": [
    {
     "id": "repaso:acentuacion",
     "nombre": "Acentuación",
-    "pagina": 157
+    "pagina": 145
    },
    {
     "id": "repaso:sustantivo-y-adjetivo",
     "nombre": "Sustantivo y adjetivo",
-    "pagina": 157
+    "pagina": 145
    },
    {
     "id": "repaso:adverbio",
     "nombre": "Adverbio",
-    "pagina": 158
+    "pagina": 146
    },
    {
     "id": "repaso:articulo",
     "nombre": "Artículo",
-    "pagina": 159
+    "pagina": 147
    },
    {
     "id": "repaso:sustantivo-adjetivo-articulo-adverbio",
     "nombre": "Sustantivo, adjetivo, artículo, adverbio",
-    "pagina": 159
+    "pagina": 147
    },
    {
     "id": "repaso:normativa",
     "nombre": "Normativa",
-    "pagina": 160
+    "pagina": 148
    },
    {
     "id": "repaso:ortografia",
     "nombre": "Ortografía",
-    "pagina": 160
+    "pagina": 148
    },
    {
     "id": "repaso:pronombre",
     "nombre": "Pronombre",
-    "pagina": 161
+    "pagina": 149
    },
    {
     "id": "repaso:verbo",
     "nombre": "Verbo",
-    "pagina": 162
+    "pagina": 150
    },
    {
     "id": "repaso:verboides",
     "nombre": "Verboides",
-    "pagina": 163
+    "pagina": 151
    },
    {
     "id": "repaso:conjunciones",
     "nombre": "Conjunciones",
-    "pagina": 164
+    "pagina": 152
    },
    {
     "id": "repaso:preposiciones",
     "nombre": "Preposiciones",
-    "pagina": 164
+    "pagina": 152
    },
    {
     "id": "repaso:puntuacion",
     "nombre": "Puntuación",
-    "pagina": 166
+    "pagina": 154
    },
    {
     "id": "repaso:oracion-y-proposicion",
     "nombre": "Oración y proposición",
-    "pagina": 166
+    "pagina": 154
    }
   ],
   "tipos": {
-   "157": "repaso",
-   "158": "repaso",
-   "159": "repaso",
-   "160": "repaso",
-   "161": "repaso",
-   "162": "repaso",
-   "163": "repaso",
-   "164": "repaso",
-   "165": "repaso",
-   "166": "repaso",
-   "167": "repaso"
+   "145": "repaso",
+   "146": "repaso",
+   "147": "repaso",
+   "148": "repaso",
+   "149": "repaso",
+   "150": "repaso",
+   "151": "repaso",
+   "152": "repaso",
+   "153": "repaso",
+   "154": "repaso",
+   "155": "repaso",
+   "156": "repaso"
   }
  }
 ]

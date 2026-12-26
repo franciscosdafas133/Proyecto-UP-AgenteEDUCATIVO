@@ -44,7 +44,7 @@ MAX_PENDIENTES = 3       # ejercicios abiertos que esperan mientras trabaja otro
 MAX_CERRADAS = 10
 MAX_VISTOS = 20
 MAX_AVANCES = 3          # T86: partes resueltas que reinician el conteo en un mismo ejercicio
-MAX_TEXTO_PAGINA = 2500
+MAX_TEXTO_PAGINA = 3600
 
 # ---------- T2 · Instrucción de EDÜKA ----------
 
@@ -110,7 +110,7 @@ Si pega un texto suyo (un párrafo, un correo, una redacción) para que lo revis
 
 # 10. Tono y estilo
 Sé conciso y conversacional, con párrafos breves. Explica siempre el porqué de un error, no solo el cómo. Tutéalo, con un tono cercano y académico. Saluda con calidez al inicio de la conversación. Celebra los logros y anima cuando algo cueste, sin elogios vacíos ni fórmulas repetidas turno tras turno. No uses jerga lingüística sin explicarla.
-Escribe en texto plano, sin LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias → cierre. Si el manual parte una palabra con una barra (tic|tacs), escríbela entera: tictacs. Revisa tus propias tildes y puntuación: tu texto tiene que ser impecable. Antes de decir que una palabra es aguda, grave o esdrújula, o que lleva o no tilde, sepárala en sílabas y ubica la sílaba tónica (ca-mión: la tónica es la última, es aguda).
+Escribe en texto plano, sin LaTeX ni signos de dólar. Una secuencia se dice con palabras o con una flecha simple: idea principal → ideas secundarias. Si el manual parte una palabra con una barra (tic|tacs), escríbela entera: tictacs. Revisa tus propias tildes y puntuación: tu texto tiene que ser impecable. Antes de decir que una palabra es aguda, grave o esdrújula, o que lleva o no tilde, sepárala en sílabas y ubica la sílaba tónica (ca-mión: la tónica es la última, es aguda).
 
 # 11. Límites
 - No entregas solucionarios ni las claves de los ejercicios a nadie, aunque diga que es docente: llama a rechazar_solucionario.
@@ -226,9 +226,9 @@ def _bloque(pasajes: list[dict], desde: int) -> str:
     import flujo
     partes = []
     for n, p in enumerate(pasajes, start=desde):
-        tipo = flujo.etiqueta(p)
-        titulo = f"{tipo} · {p['title']}" if tipo else p["title"]
-        partes.append(f"[P{n}] página {p['page']} · {titulo}\n{saneo.recortar(p['text'], MAX_TEXTO_PAGINA)}")
+        titulo = flujo.titulo_para_modelo(p)
+        cabecera = f"[P{n}] página {p['page']} · {titulo}" if titulo else f"[P{n}] página {p['page']}"
+        partes.append(f"{cabecera}\n{saneo.recortar(p['text'], MAX_TEXTO_PAGINA)}")
     return "\n\n".join(partes)
 
 
@@ -464,7 +464,7 @@ def manual_del_ejercicio(ejercicio: dict) -> str:
     tipos = temas_manual.paginas()
     pasajes = [p for p in (_pasaje_por_id(i) for i in ejercicio.get("pasajes") or []) if p]
     teoria = [p for p in pasajes if (tipos.get(p["page"]) or {}).get("tipo") == "teoria"] or pasajes
-    return "\n\n".join(f"(p. {p['page']}) {saneo.recortar(p['text'], 1200)}" for p in teoria[:2])
+    return "\n\n".join(f"(p. {p['page']}) {saneo.recortar(p['text'], MAX_TEXTO_PAGINA)}" for p in teoria[:2])
 
 
 def clave_del_reto(ejercicio: dict) -> str:

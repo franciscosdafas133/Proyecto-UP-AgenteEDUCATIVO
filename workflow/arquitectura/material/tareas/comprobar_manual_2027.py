@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Comprueba que el tutor usa el manual 2027-0 completo, sin red.
+
+Verifica:
+- índice activo en extraido/ (152 fragmentos, páginas 5–156, versión 2027-0-openai, piso 0,369);
+- corpus viejo resguardado en extraido/2026-1/;
+- curso.json, temas-manual.json y simulador_carga.py alineados al manual 2027-0;
+- límites de texto por página que no recortan ninguna página del manual;
+- título «Página N» oculto al modelo;
+- sin menciones al «cierre» del párrafo analizante;
+- prácticas (lecturas, repaso, estructura) y variantes-coloquial.json sostenidas en el manual 2027-0.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+os.environ["PLUMA_SIN_RED"] = "1"
+ROOT = Path(__file__).resolve().parent.parent
+REPO = ROOT.parent.parent.parent
+sys.path.insert(0, str(ROOT))
+
+import agente  # noqa: E402
+import config  # noqa: E402
+import flujo  # noqa: E402
+import indice_meta as im  # noqa: E402
+import medir_indice as MI  # noqa: E402
+import responder_pluma as RP  # noqa: E402
+import revision_manual  # noqa: E402
+import simulador_carga  # noqa: E402
+import socratico  # noqa: E402
+import temas_manual  # noqa: E402
+
+EXTRAIDO = ROOT / "extraido"
+PRACTICAS = ROOT / "practicas" / "nivelacion-lenguaje"
+
+
+def _norm(texto: str) -> str:
+    return " ".join(texto.split())
+
+
+def _items_banco(banco: dict) -> list[dict]:
+    items = []
+    for caso in banco["casos"]:
+        items.append(caso["principal"])
+        items.append(caso["comprobacion"])
+    items.append(banco["cierre"])
+    return items
+
+
+def probar_indice_y_config() -> dict[int, dict]:
+    assert config.INDICE_VERSION == "2027-0-openai", config.INDICE_VERSION
+    corpus = [json.loads(ln) for ln in (EXTRAIDO / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    pasajes = [json.loads(ln) for ln in (EXTRAIDO / "pasajes.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    corpus_2027 = [json.loads(ln) for ln in (EXTRAIDO / "2027-0" / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert corpus == pasajes == corpus_2027
+    assert len(corpus) == 152
+    assert [f["page"] for f in corpus] == list(range(5, 157))
+    assert max(f["page"] for f in corpus) == 156
+
+    viejo = [json.loads(ln) for ln in (EXTRAIDO / "2026-1" / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(viejo) == 194
+
+    manifiesto = json.loads((EXTRAIDO / "manifiesto-indice.json").read_text(encoding="utf-8"))
+    assert manifiesto == json.loads((EXTRAIDO / "2027-0" / "manifiesto-indice.json").read_text(encoding="utf-8"))
+    assert manifiesto["version"] == "2027-0-openai"
+    entrada = next(a for a in manifiesto["archivos"] if a["ruta"] == "embeddings.json")
+    assert entrada["sha256"].startswith("5bfaa004")
+
+    meta = json.loads((EXTRAIDO / im.META).read_text(encoding="utf-8"))
+    assert meta == json.loads((EXTRAIDO / "2027-0" / im.META).read_text(encoding="utf-8"))
+    medicion = json.loads((EXTRAIDO / "2027-0" / "eval" / "medicion.json").read_text(encoding="utf-8"))
+    piso_esperado, _, _ = MI.calcular_piso(medicion["filas"], medicion["filas_fuera"])
+    assert meta["piso"] == medicion["piso"] == piso_esperado == 0.369, (meta["piso"], medicion["piso"], piso_esperado)
+    assert medicion["cumple"] is True
+
+    curso = json.loads((REPO / "chat-ia" / "lib" / "curso.json").read_text(encoding="utf-8"))
+    assert curso["material"] == "material-nivelacion-2027-0"
+    por_tema = {t["id"]: t for t in curso["temas"]}
+    assert (por_tema["lecturas"]["desde"], por_tema["lecturas"]["hasta"]) == (134, 144)
+    assert (por_tema["repaso"]["desde"], por_tema["repaso"]["hasta"]) == (145, 156)
+    assert max(t["hasta"] for t in curso["temas"]) == 156
+
+    temas_guardados = json.loads((EXTRAIDO / "temas-manual.json").read_text(encoding="utf-8"))
+    assert temas_guardados == temas_manual.construir(), "temas-manual.json desactualizado"
+    assert max(t["paginas"][1] for t in temas_guardados) == 156
+    assert simulador_carga.PASAJE in {f["id"] for f in corpus}
+    return {f["page"]: f for f in corpus}
+
+
+def probar_limites_y_titulos(por_pagina: dict[int, dict]) -> None:
+    mas_larga = max(por_pagina.values(), key=lambda f: len(f["text"]))
+    assert agente.MAX_TEXTO_PAGINA >= 3600 and agente.MAX_TEXTO_PAGINA > len(mas_larga["text"])
+    assert flujo.MAX_TEXTO_MANUAL >= 3600 and flujo.MAX_TEXTO_MANUAL > len(mas_larga["text"])
+
+    esperado_texto = _norm(mas_larga["text"])
+    bloque = agente._bloque([mas_larga], 1)
+    assert esperado_texto in bloque, "agente._bloque recortó la página más larga"
+
+    previo = RP.indice
+    try:
+        RP.indice = lambda: {"corpus": {mas_larga["id"]: mas_larga}}
+        assert esperado_texto in agente.manual_del_ejercicio({"pasajes": [mas_larga["id"]]})
+        assert esperado_texto in flujo.manual_de_la_tarea({"pasajes": [{"id": mas_larga["id"], "score": 0.9}]}, "ejercicio")
+    finally:
+        RP.indice = previo
+
+    assert RP.titulo_visible("Página 5") == ""
+    assert RP.titulo_visible("Página 22") == ""
+    assert RP.titulo_visible("I. PÁRRAFO") == "I. PÁRRAFO"
+
+    sin_encabezado = por_pagina[9]
+    assert sin_encabezado["title"] == "Página 5"
+    assert "Página 5" not in flujo.titulo_para_modelo(sin_encabezado)
+    bloque_sin = agente._bloque([sin_encabezado], 1)
+    assert "Página 5" not in bloque_sin and "[P1] página 9" in bloque_sin
+
+    con_encabezado = por_pagina[7]
+    assert con_encabezado["title"] in flujo.titulo_para_modelo(con_encabezado)
+    assert con_encabezado["title"] in agente._bloque([con_encabezado], 1)
+
+    prep = RP.preparar(
+        [{"role": "user", "content": "¿Qué dice la página 9?"}],
+        [{"passage_id": sin_encabezado["id"], "page": 9, "title": "Página 5", "text": sin_encabezado["text"], "score": 0.9}],
+    )
+    assert "Página 5" not in json.dumps(prep["contenidos"], ensure_ascii=False)
+
+
+def probar_sin_cierre() -> None:
+    assert "cierre" not in {c["id"] for c in revision_manual.CRITERIOS}
+    assert not revision_manual.criterio_valido("cierre", 7)
+    assert len(revision_manual.rubrica_redaccion()) == 3
+    parrafo = (
+        "La lectura constante mejora la redacción universitaria. "
+        "En primer lugar, amplía el vocabulario académico. "
+        "Además, facilita la organización de las ideas. "
+        "También permite comparar argumentos distintos. "
+        "Por último, ayuda a revisar la claridad del texto."
+    )
+    textos = [
+        " ".join(revision_manual.rubrica_redaccion()),
+        revision_manual.porque_cumple(parrafo),
+        revision_manual.instruccion_revision(),
+        revision_manual.nota_criterios(parrafo, ["revisa mi párrafo"]),
+        RP.PLUMA,
+        agente.AGENTE,
+    ]
+    for texto in textos:
+        assert not re.search(r"\bcierre\b|cierra el p[aá]rrafo", texto, re.I), texto[:160]
+
+
+def probar_practicas_y_variantes(por_pagina: dict[int, dict]) -> None:
+    for nombre, esperado_rango in (("lecturas", (134, 144)), ("repaso", (145, 156)), ("estructura", (5, 11))):
+        banco = json.loads((PRACTICAS / f"{nombre}.json").read_text(encoding="utf-8"))
+        assert (banco["tema"]["desde"], banco["tema"]["hasta"]) == esperado_rango, nombre
+        for item in _items_banco(banco):
+            pag = item["pagina"]
+            assert esperado_rango[0] <= pag <= esperado_rango[1], (nombre, pag)
+            assert pag in por_pagina, (nombre, pag)
+            assert _norm(item["frase"]) in _norm(por_pagina[pag]["text"]), (nombre, pag, item["frase"])
+            assert socratico.problemas_item(item) == [], (nombre, socratico.problemas_item(item))
+
+    lecturas_txt = (PRACTICAS / "lecturas.json").read_text(encoding="utf-8")
+    for prohibido in ("Copérnico", "Harari", "Texto 11", "Texto 19", "página 145", "página 155", "página 156"):
+        assert prohibido not in lecturas_txt, prohibido
+
+    repaso_txt = (PRACTICAS / "repaso.json").read_text(encoding="utf-8")
+    assert '"pagina": 160' not in repaso_txt and '"pagina": 165' not in repaso_txt and "161…" not in repaso_txt
+
+    estructura = json.loads((PRACTICAS / "estructura.json").read_text(encoding="utf-8"))
+    for item in _items_banco(estructura):
+        crudo = json.dumps(item, ensure_ascii=False).casefold()
+        assert "cierre" not in crudo and "tres partes" not in crudo, item["pregunta"]
+
+    variantes = json.loads((EXTRAIDO / "eval" / "variantes-coloquial.json").read_text(encoding="utf-8"))["items"]
+    dentro, _ = MI.preguntas(EXTRAIDO / "2027-0")
+    assert [v["id"] for v in variantes] == [q["id"] for q in dentro]
+    assert "E17" not in {v["id"] for v in variantes}
+    for v in variantes:
+        q = v["q"].casefold()
+        assert "tres partes" not in q and "cierre" not in q, v
+
+
+def main() -> None:
+    por_pagina = probar_indice_y_config()
+    probar_limites_y_titulos(por_pagina)
+    probar_sin_cierre()
+    probar_practicas_y_variantes(por_pagina)
+    print("manual 2027-0: índice (152 págs., piso 0.369), límites (3600), sin «Página N», sin cierre, prácticas y variantes ok")
+
+
+if __name__ == "__main__":
+    main()

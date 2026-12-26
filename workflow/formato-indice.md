@@ -1,6 +1,6 @@
 # Índice del manual 2027-0
 
-El índice nuevo está en `workflow/arquitectura/material/extraido/2027-0/`. El tutor todavía usa el anterior, en `extraido/`. Ponerlo en uso es la ficha «manual-2027»; al final está su lista de cambios.
+El índice del manual 2027-0 está en uso en `workflow/arquitectura/material/extraido/`. Su copia de construcción se conserva en `extraido/2027-0/` (la usa `comprobar_indice_2027.py`), y el corpus anterior (194 fragmentos) se guarda en `extraido/2026-1/` para las pruebas de experimentos viejos.
 
 En este documento, `M` es `workflow/arquitectura/material`.
 
@@ -16,6 +16,7 @@ Desde `M`, con Python 3.12 y numpy:
 | 3. Calcular los embeddings | `python3 construir_indice.py calcular` | sí, 10 llamadas |
 | Ver el costo de medir | `python3 medir_indice.py --estimar` | no |
 | 4. Medir | `python3 medir_indice.py` | sí, 1 llamada |
+| Recalcular solo el piso | `python3 medir_indice.py --piso` | no |
 | Comprobar | `python3 tareas/comprobar_indice_2027.py` | no |
 
 - El paso 1 pide `pypdf` 7.4.2, en un entorno aparte. No es una dependencia del proyecto.
@@ -38,7 +39,7 @@ Desde `M`, con Python 3.12 y numpy:
 
 **Reglas para partir.** **Una página, un fragmento:** cada página con número impreso (5 a 156) es un solo fragmento con todo su texto limpio (`construir_indice.limpiar`), en su orden y con sus saltos de línea. Son 152 fragmentos; la página más larga tiene 539 palabras (3396 caracteres), por debajo del tope de 8000 caracteres al codificar. Un fragmento nunca mezcla páginas ni parte tablas, consignas o ejemplos. El título es un encabezado real de la página (prioriza un encabezado de sección en mayúsculas con numeral romano que introduzca contenido en la página, o el encabezado inicial) sin números de nota al pie pegados, o «Página N» (impresa). Como el título entra en `indice_meta.texto_pasaje`, cualquier cambio de título obliga a recalcular vectores y volver a medir.
 
-**Medición.** Pendiente de recalcular sobre los 152 fragmentos con `construir_indice.py calcular` (10 llamadas, ~77 600 tokens, hasta 0,0101 USD) y `medir_indice.py` (1 llamada, ~1000 tokens, hasta 0,0001 USD). Las 41 preguntas de control deben hallar su página entre las 5 primeras (como máximo 1 fallo). De las 15 de fuera, la excepción aceptada el 24/12 para «¿cómo se conjuga to be en inglés?» (`FUERA_CONOCIDAS` en `medir_indice.py`) se sigue midiendo y mostrando, pero no hace fallar; cualquier otra de fuera sobre el piso sí.
+**Medición.** Calculada sobre los 152 fragmentos con `text-embedding-3-large` (3072 dimensiones; `embeddings.json` huella `5bfaa004…`). Las 41 preguntas de control hallan su página entre las 5 primeras (33 en primer lugar; máximo 1 fallo permitido). El `piso` (0,369) se calcula como el punto medio entre la pregunta del curso más baja (0,3954) y la de fuera no conocida más alta (0,3423), desde `eval/medicion.json` sin llamar a OpenAI (`medir_indice.py --piso`). De las 15 de fuera, la excepción aceptada el 24/12 para «¿cómo se conjuga to be en inglés?» (`FUERA_CONOCIDAS` en `medir_indice.py`, 0,4464) se sigue midiendo y mostrando, pero no hace fallar; cualquier otra de fuera sobre el piso sí.
 
 ## Páginas: 2026 → 2027
 
