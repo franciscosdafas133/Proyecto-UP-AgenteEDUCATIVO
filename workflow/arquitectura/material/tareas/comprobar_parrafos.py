@@ -34,6 +34,7 @@ import error_proveedor  # noqa: E402
 import esquemas  # noqa: E402
 import flujo  # noqa: E402
 import responder_pluma as RP  # noqa: E402
+import respaldo  # noqa: E402
 import revision  # noqa: E402
 import temas_manual  # noqa: E402
 
@@ -78,6 +79,15 @@ ESPERADO = {
     "2027-01-30": HASTA_30,
     "2027-02-13": [*HASTA_30, "grosso modo", "son grandes", "la vi", "desde mi", "llegaron cansados", "se venden casas"],
 }
+# T11 (documentacion/ia-decide/tareas.md): solo se marca un error si el manual trae su regla. El capítulo de letras
+# (pp. 127-130) solo tiene ejercicios: esos errores se ven, pero no se marcan.
+SIN_REGLA = [e[4] for e in ERRORES if e[0] == "letras"]
+
+
+def con_regla(correcciones: list[str]) -> list[str]:
+    return [c for c in correcciones if c not in SIN_REGLA]
+
+
 GIULIANA = ("Revisa mi párrafo: La tecnologia cambió la forma de estudiar. Lo más importante es la manera y técnica que se usa "
             "más que el medio. Ademas, las diferencias entre ambos metodos es grande, segun varios autores.")
 
@@ -279,7 +289,7 @@ def propuesta(tema, caso, tipo, fragmento, correccion, *_):
 def ficha(quiere="revisar", temas=(), dice=None, corrige=(), consultas=("revisión",)):
     return {"analisis": "", "quiere": quiere, "sigue_tema": True, "tema": None, "seccion": None, "consultas": list(consultas),
             "palabra": None, "respuesta": None, "motivo": None, "corrige": list(corrige), "revisar_temas": list(temas),
-            "revisar_dice": dice, "falta": None, "avanza": False, "tildes": []}
+            "revisar_dice": dice, "revisar_fuera": None, "falta": None, "avanza": False, "tildes": []}
 
 
 def llamada(nombre, **args):
@@ -320,13 +330,27 @@ class Base(unittest.TestCase):
     # ---------- Dobles ----------
 
     def recuperar(self, consulta, k=5):
-        """La búsqueda del tema trae su teoría; cualquier otra, nada parecido."""
+        """La búsqueda del tema trae su teoría; cualquier otra, nada parecido.
+
+        T11: la búsqueda de la regla de un error (su caso y su regla, respaldo.consulta) trae la teoría de su tema.
+        """
         tema = max((t for t in temas_manual._temas() if consulta.startswith(t["tema"])), key=lambda t: len(t["tema"]), default=None)
+        if tema is None:
+            id_tema = "acentuacion" if "tilde" in consulta.casefold() else next(
+                (e["tema"] for e in self.propuestas if e.get("caso") and e["caso"] in consulta), None)
+            tema = temas_manual.tema(id_tema) if id_tema else None
         desde, score = (tema["paginas"][0], 0.7) if tema else (1, 0.1)
-        return [{"passage_id": f"m:p{n}", "page": n, "title": f"Página {n}", "text": "teoría", "score": score}
-                for n in range(desde, desde + 2)]
+        return [{"passage_id": f"m:p{n}", "page": n, "title": f"Página {n}", "text": f"teoría de la regla de la página {n}",
+                 "score": score} for n in range(desde, desde + 2)]
 
     def detector(self, sistema, usuario, esquema=None):
+        if sistema == respaldo.SISTEMA:
+            # T11: la cita del manual de cada error (no es una detección): cita el primer pasaje que llegó.
+            import re
+            refs = re.findall(r"^\[(P\d+)\] \(p\. \d+\) (.*)$", usuario, re.M)
+            n = len(re.findall(r"^\d+\. ", usuario.split("<<<ERRORES>>>")[-1], re.M))
+            ref, texto = refs[0] if refs else (None, None)
+            return json.dumps({"reglas": [{"n": i, "pasaje": ref, "cita": texto} for i in range(1, n + 1)]}, ensure_ascii=False)
         self.detecciones += 1
         if self.caido or (self.cae_segunda and sistema == revision.SISTEMA_TILDES):
             raise error_proveedor.ErrorProveedor("HTTP 503")
@@ -404,7 +428,7 @@ class SoloLoVisto(Base):
                 for e in ocultos:
                     self.assertFalse(any(f"→ <entrada_estudiante>{e[4]}<" in n for n in self.notas), f"{dia}: {e[4]}")
                 vistos, fin = self.recorrer()
-                self.assertCountEqual(vistos, esperado)
+                self.assertCountEqual(vistos, con_regla(esperado))
                 self.assertEqual(fin["politica"], "felicitar")
                 self.assertNotIn("Ya no quedan errores", fin["texto"])   # quedan los de lo no visto
                 self.assertIn("la estructura del párrafo", fin["texto"])  # se vio el 4/1: también es «todo»
@@ -417,7 +441,7 @@ class SoloLoVisto(Base):
         self.assertEqual(len(revision.visibles(self.prueba["revision"])), 1)
         self.fijar("2027-01-08")
         self.decir("sigue revisando todo", ficha("revisar", ["todos"], "todo"))
-        self.assertEqual(len(revision.visibles(self.prueba["revision"])), len(SEMANA_1))
+        self.assertEqual(len(revision.visibles(self.prueba["revision"])), len(con_regla(SEMANA_1)))
         self.assertEqual(self.detecciones, antes)
 
     def test_un_texto_terminado_no_se_reabre_solo_al_dia_siguiente(self):
@@ -875,7 +899,9 @@ class SinInventar(Base):
     def test_mas_en_un_caso_entre_comillas(self):
         falsa = propuesta("acentuacion", "mas, conjunción", "tilde", "más", "mas")
         respuestas = [[propuesta(*ERRORES[1]), falsa], [propuesta(*ERRORES[1])]]
-        RP.generar_revision = lambda *a, **k: json.dumps({"errores": respuestas.pop()})
+        # T11: la llamada de la cita del manual la contesta el doble de siempre; las detecciones, la lista de la prueba.
+        RP.generar_revision = lambda s, u, esquema=None: (self.detector(s, u) if s == respaldo.SISTEMA
+                                                          else json.dumps({"errores": respuestas.pop()}))
         self.assertEqual([e["correccion"] for e in agente.errores_del_caso("La tecnologia es más útil")], ["tecnología"])
         respuestas = [[falsa], [falsa]]
         self.assertEqual([e["correccion"] for e in agente.errores_del_caso("La tecnologia es más útil")], ["mas"])

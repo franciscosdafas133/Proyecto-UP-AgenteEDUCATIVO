@@ -1369,7 +1369,11 @@ def clave_del_reto(sesion: dict, abre: str | None) -> str:
 #    Solo quedan los errores con teoría de su tema entre lo hallado: el modelo lo ve Y el manual lo respalda.
 # 4. PLUMA guía el error actual con esas páginas, un error a la vez, con el método de siempre.
 
-PREGUNTA_TEMA = "Ya tengo tu texto. ¿Qué tipo de errores quieres que revisemos?"
+PREGUNTA_LISTA = "¿Qué tipo de errores quieres que revisemos?"
+PREGUNTA_TEMA = f"Ya tengo tu texto. {PREGUNTA_LISTA}"
+# T11: lo que el alumno pide y no es un tema del manual se le dice y no se revisa.
+AVISO_FUERA = ("El estudiante también pidió revisar {fuera}, que no es un tema del manual del curso: díselo en una "
+               "frase al empezar (no lo revises ni lo expliques) y sigue con el error actual.")
 MAX_PREGUNTAS_TEMA = 2   # T93: después de dos preguntas de temas sin respuesta, se revisa todo
 AVISO_TODOS = ("El estudiante no eligió un tema de revisión después de dos preguntas: revisas todo lo que ya vieron en clase. "
                "Díselo en una frase al empezar («Revisemos lo que ya vieron en clase, uno por uno.») y sigue con el error actual.")
@@ -1391,7 +1395,7 @@ def preguntas_de_tema(messages: list[dict]) -> int:
     for m in reversed(messages[:-1]):
         if m.get("role") != "assistant":
             continue
-        if not str(m.get("content") or "").startswith(PREGUNTA_TEMA[:40]):
+        if PREGUNTA_LISTA not in str(m.get("content") or ""):
             break
         n += 1
     return n
@@ -1479,41 +1483,44 @@ def buscar_una(consulta: str) -> list[dict]:
     return hallados
 
 
-def consulta_del_tema(estado: dict, id_tema: str) -> str:
-    """El tema del manual más los casos de sus errores pendientes: «Acentuación: tilde en hiato; …»."""
-    info = temas_manual.tema(id_tema) or {"tema": id_tema}
-    casos = [e.get("caso") for e in estado.get("errores") or []
-             if e.get("tema") == id_tema and e.get("estado") == "pendiente" and e.get("respaldo") != "no"]
-    casos = [c for c in dict.fromkeys(casos) if c][:MAX_CASOS]
-    return f"{info['tema']}: {'; '.join(casos)}" if casos else info["tema"]
-
-
 def respaldar(estado: dict) -> list[dict]:
-    """Busca la teoría del tema del error actual y marca sus errores con respaldo «si» (y su página) o «no».
+    """T11: cada error de los temas elegidos se explica solo con una cita del manual que dice su regla.
 
-    Devuelve los pasajes del tema hallados (teoría primero) para PLUMA.
+    La primera vez (o con temas nuevos) se citan todos los pendientes sin respaldo en una llamada (respaldo.citar):
+    así la lista que se le muestra al alumno queda fija desde el principio. Devuelve los pasajes citados para PLUMA,
+    el del error actual primero.
     """
+    import respaldo
+    sin_mirar = [e for e in revision.visibles(estado) if e.get("estado") == "pendiente" and not e.get("respaldo")]
+    if sin_mirar:
+        respaldo.citar(sin_mirar, lambda consulta: buscar_una(consulta)[:config.K_PASAJES], RP.generar_revision)
     actual = revision.error_actual(estado, [])
-    if actual is None:
+    if actual is None or not actual.get("pasaje_id"):
         return []
-    id_tema = actual["tema"]
-    info = temas_manual.tema(id_tema)
-    hallados = buscar_una(consulta_del_tema(estado, id_tema))[:config.K_PASAJES]
-    minimo = piso()
-    tipos = temas_manual.paginas()
-    desde, hasta = info["paginas"] if info else (0, -1)
-    del_tema = [p for p in hallados if desde <= p["page"] <= hasta and (minimo is None or p["score"] >= minimo)]
-    teoria = [p for p in del_tema if (tipos.get(p["page"]) or {}).get("tipo") == "teoria"]
-    for error in estado.get("errores") or []:
-        if error.get("tema") == id_tema and error.get("estado") == "pendiente":
-            error["respaldo"] = "si" if teoria else "no"
-            if teoria:
-                error["pagina"] = teoria[0]["page"]
-    return [*teoria, *[p for p in del_tema if p not in teoria]] if teoria else []
+    corpus = RP.indice()["corpus"]
+    ids = [actual["pasaje_id"], *[e["pasaje_id"] for e in revision.visibles(estado)
+                                  if e.get("tema") == actual.get("tema") and e.get("pasaje_id")]]
+    return [_pasaje(corpus[pid], 1.0) for pid in dict.fromkeys(ids) if pid in corpus][:config.K_PASAJES]
+
+
+def frase_fuera(fuera: str | None) -> str:
+    """T11: lo que el alumno pidió y no es un tema del manual se le dice, sin cambiarlo por otro tema."""
+    if not fuera or filtro_salida.detectar(fuera):
+        return ""
+    limpio = fuera.strip(' «»"')
+    return f"«{limpio}» no es un tema del manual del curso, así que no puedo revisarlo."
 
 
 def frase_sin_pendientes(estado: dict) -> str:
     duda, donde = revision.duda_diacritica_activa(estado), revision.nombre_texto(estado)
+    # T11: errores que el modelo vio pero cuya regla no está en el manual: se dice que existen, no se explican.
+    pedidos = estado.get("elegidos") or []
+    sin_regla = [e for e in estado.get("errores") or [] if e.get("respaldo") == "no"
+                 and ("todos" in pedidos or e.get("tema") in pedidos)]
+    aparte = ""
+    if sin_regla:
+        aparte = (" Vi un punto más que el manual del curso no explica, así que no lo marco." if len(sin_regla) == 1 else
+                  f" Vi {len(sin_regla)} puntos más que el manual del curso no explica, así que no los marco.")
     if "todos" in (estado.get("elegidos") or []):
         # Lo no visto se quitó: se dice qué se revisó, no que el texto está libre de errores.
         ya = _lista(revision.nombres_vistos(revision.fecha_de(estado)))
@@ -1522,15 +1529,18 @@ def frase_sin_pendientes(estado: dict) -> str:
         parte = f" en {donde}" if donde != "tu texto" else ""
         if duda:
             return (f"Revisé lo que ya vieron en clase ({ya}){parte} y no tengo errores seguros por señalar, aunque no puedo "
-                    "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
+                    f"asegurar que no haya ninguno.{aparte} ¿Quieres que revise otro tema?")
         quedan = "ya no quedan errores" if errores_del_texto(estado) else "no encontré errores"
-        return f"Revisé lo que ya vieron en clase ({ya}){parte} y {quedan} de eso. ¿Quieres que revise otro tema?"
+        return f"Revisé lo que ya vieron en clase ({ya}){parte} y {quedan} de eso.{aparte} ¿Quieres que revise otro tema?"
     elegidos = [t for t in estado.get("elegidos") or [] if t not in temas_manual.SIN_FRAGMENTO]
     if duda:
         return (f"Revisé {_nombres(elegidos)} en {donde} y no tengo errores seguros por señalar, aunque no puedo "
-                "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
+                f"asegurar que no haya ninguno.{aparte} ¿Quieres que revise otro tema?")
     if errores_del_texto(estado):
-        return f"Ya no quedan errores de {_nombres(elegidos)} en {donde}. ¿Quieres que revise otro tema?"
+        return f"Ya no quedan errores de {_nombres(elegidos)} en {donde}.{aparte} ¿Quieres que revise otro tema?"
+    if sin_regla:
+        return (f"No encontré errores de {_nombres(elegidos)} que el manual del curso explique.{aparte} "
+                "¿Quieres que revise otro tema?")
     return f"No encontré errores de {_nombres(elegidos)} en {donde}. ¿Quieres que revise otro tema?"
 
 
@@ -1539,8 +1549,12 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     estado = rev["estado"]
     usuarios = RP.mensajes_usuario(messages)
     todos = bool(ficha.get("todos_por_defecto"))
+    fuera = frase_fuera(ficha.get("revisar_fuera"))
     if not estado.get("elegidos"):
-        yield from _directo(pregunta_de_tema(revision.fecha_de(estado)), "pedir_tema", data, messages, inicio,
+        pregunta = pregunta_de_tema(revision.fecha_de(estado))
+        if fuera:
+            pregunta = f"{fuera} {pregunta.split('Ya tengo tu texto. ', 1)[-1]}"
+        yield from _directo(pregunta, "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
     # Lo que corrigió en este mensaje se le reconoce también cuando el turno sale con una frase fija.
@@ -1584,7 +1598,11 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     nota = nota_de_tarea(ficha, corregidos)
     if todos:
         nota = (nota + "\n" if nota else "") + AVISO_TODOS
+    if fuera:
+        nota = (nota + "\n" if nota else "") + AVISO_FUERA.format(fuera=saneo.citar(ficha.get("revisar_fuera"), 120))
     prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota)
+    if actual is not None and politica == "pista" and config.GUARDIA_REVISION:
+        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje)
     for evento in RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                      sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro)):
         if evento.get("tipo") == "fin" and actual is not None and str(evento.get("texto") or "").startswith(RP.FRASE_SIN_SOPORTE):
@@ -1592,6 +1610,29 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
             yield from sin_respaldo_de_pluma(evento, estado, actual)
             return
         yield evento
+
+
+def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str) -> dict:
+    """T9: la guardia de T5 (agente.revela_solucion) para la pista de un texto del alumno.
+
+    Recibe los errores pendientes de los temas elegidos, con su corrección: son todos los que se pueden señalar.
+    """
+    import agente
+    actual = revision.error_actual(estado, usuarios)
+    pendientes = [e for e in errores_del_texto(estado) if e.get("estado") == "pendiente"]
+    texto = revision.texto_en_revision(usuarios) or ""
+    # T12: la nota de PLUMA pide dar el tipo de error, la regla del manual, el dato y la oración: la guardia no lo frena.
+    tarea = (f"Texto del estudiante en revisión (lo corrige él, un error a la vez; ahora se trabaja uno de "
+             f"{revision.nombre_error(actual).lower()}):\n{saneo.citar(texto, revision.MAX_TEXTO)}\n"
+             "En esta pista EDÜKA sí puede decir el tipo de error, la regla del manual con su página, el dato exacto que "
+             "calculó el sistema (por ejemplo, que la palabra es aguda y termina en «s», o que hay un hiato) y citar la "
+             "oración donde está el error tal como la escribió el estudiante. Eso no revela la solución. Sí la revela "
+             "nombrar o señalar la palabra o el fragmento con error, o escribir la corrección.")
+    clave = agente.texto_de_errores(pendientes, solucion=True)
+    del_tema = [e for e in pendientes if e.get("tema") == actual.get("tema")]
+    return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
+            "nota": agente.nota_rehacer,
+            "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual]})}
 
 
 def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):

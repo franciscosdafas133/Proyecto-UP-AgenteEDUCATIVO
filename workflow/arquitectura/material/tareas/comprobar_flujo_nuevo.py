@@ -57,7 +57,7 @@ class Doble:
 def ficha(quiere="explicar", sigue=False, consultas=("definición de oración simple",), palabra=None,
           tema="oración simple", seccion=None, respuesta=None, motivo=None, corrige=()):
     return {"quiere": quiere, "sigue_tema": sigue, "tema": tema, "seccion": seccion, "consultas": list(consultas),
-            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige), "revisar_temas": [], "revisar_dice": None, "analisis": "", "falta": None, "avanza": False, "tildes": []}
+            "palabra": palabra, "respuesta": respuesta, "motivo": motivo, "corrige": list(corrige), "revisar_temas": [], "revisar_dice": None, "revisar_fuera": None, "analisis": "", "falta": None, "avanza": False, "tildes": []}
 
 
 class FlujoNuevo(unittest.TestCase):
