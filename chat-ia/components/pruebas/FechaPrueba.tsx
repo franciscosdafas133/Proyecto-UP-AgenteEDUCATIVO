@@ -26,19 +26,24 @@ export function SelectorFecha() {
   const ctx = useContext(ContextoFecha);
   if (!ctx) return null;
   return (
-    <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+    <label className="flex max-w-full flex-wrap items-center gap-2 text-sm font-semibold">
       <span>Fecha del curso</span>
-      <select
-        name="fecha"
-        value={ctx.fecha}
-        onChange={(e) => ctx.setFecha(e.target.value)}
-        className="min-h-11 max-w-full rounded-full border border-[#d4e1f7] bg-white px-4 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] focus:border-[#0061ff] focus:outline-none"
-      >
-        <option value="">Hoy (fecha real)</option>
-        {FECHAS_PRUEBA.map((dia) => (
-          <option key={dia} value={dia}>{etiqueta(dia)}</option>
-        ))}
-      </select>
+      <span className="relative max-w-full">
+        <select
+          name="fecha"
+          value={ctx.fecha}
+          onChange={(e) => ctx.setFecha(e.target.value)}
+          className="h-11 w-full appearance-none rounded-full border border-[#d4e1f7] bg-white pl-4 pr-10 text-sm font-semibold text-[#00286b] transition hover:border-[#0061ff] focus:border-[#0061ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0061ff]"
+        >
+          <option value="">Hoy (fecha real)</option>
+          {FECHAS_PRUEBA.map((dia) => (
+            <option key={dia} value={dia}>{etiqueta(dia)}</option>
+          ))}
+        </select>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#44608f]">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
     </label>
   );
 }
