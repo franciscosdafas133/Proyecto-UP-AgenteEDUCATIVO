@@ -1,0 +1,239 @@
+// @vitest-environment jsdom
+
+import { act, createElement as h } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Hilo, PorCorregir } from "@/components/desarrollador/Vistas";
+import { Resumen } from "@/components/docente/Resumen";
+import FotoManuscrita from "@/components/FotoManuscrita";
+import MessageBubble from "@/components/MessageBubble";
+import Practica from "@/components/Practica";
+import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
+import type { Vista } from "@/lib/practica";
+import { TEMAS, temaPorId } from "@/lib/temas";
+
+vi.mock("@/lib/preparar-foto", () => ({
+  TIPOS_FOTO: "image/jpeg",
+  prepararFoto: async (archivo: File) => archivo,
+}));
+
+vi.mock("@/components/desarrollador/Marcar", () => ({ Marcar: () => null }));
+vi.mock("@/components/desarrollador/Revisar", () => ({ Revisar: () => null }));
+
+let contenedor: HTMLDivElement;
+let raiz: Root;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  contenedor = document.createElement("div");
+  document.body.append(contenedor);
+  raiz = createRoot(contenedor);
+});
+
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  contenedor.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("página impresa en todas las pantallas (sin doble conversión)", () => {
+  it("chat (MessageBubble): convierte respuestas de EDÜKA al pintar y copiar, nunca al alumno", async () => {
+    const escribir = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: escribir }, configurable: true });
+
+    const contenido =
+      "El párrafo analizante (p. 7) y la tilde diacrítica (p. 14) están en pp. 12–19. "
+      + "Escribiste «página 14» y citaste (Vargas Llosa, 2010, p. 45).\n\nFuente: material del curso (p. 7, p. 14).";
+
+    await act(async () => raiz.render(h(MessageBubble, {
+      message: { id: "a1", role: "assistant", content: contenido, createdAt: 1 },
+    })));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("(p. 3)");
+    expect(texto).toContain("(p. 10)");
+    expect(texto).toContain("pp. 8–15");
+    expect(texto).toContain("«página 14»");
+    expect(texto).toContain("(Vargas Llosa, 2010, p. 45)");
+    expect(texto).not.toContain("(p. 7)");
+    expect(texto).not.toContain("(p. 14)");
+    expect(texto).not.toContain("pp. 12–19");
+    // Sin doble conversión (14 → 10, nunca 6).
+    expect(texto).not.toContain("(p. 6)");
+
+    const copiar = contenedor.querySelector<HTMLButtonElement>('button[aria-label="Copiar respuesta"]')!;
+    await act(async () => copiar.click());
+    expect(escribir).toHaveBeenCalledWith(
+      "El párrafo analizante (p. 3) y la tilde diacrítica (p. 10) están en pp. 8–15. "
+      + "Escribiste «página 14» y citaste (Vargas Llosa, 2010, p. 45).",
+    );
+
+    // Mensaje del alumno intacto.
+    await act(async () => raiz.render(h(MessageBubble, {
+      message: { id: "u1", role: "user", content: "No entiendo la p. 14 ni la página 11", createdAt: 2 },
+    })));
+    expect(contenedor.textContent).toContain("No entiendo la p. 14 ni la página 11");
+
+    // Streaming: número incompleto al final no se muestra ni cambia luego.
+    await act(async () => raiz.render(h(MessageBubble, {
+      message: { id: "s1", role: "assistant", content: "La regla está en (p. 14", createdAt: 3 },
+      streaming: true,
+    })));
+    const streamTexto = contenedor.querySelector(".prose-chat")?.textContent ?? "";
+    expect(streamTexto).toContain("La regla está en (p.");
+    expect(streamTexto).not.toContain("14");
+    expect(streamTexto).not.toContain("10");
+  });
+
+  it("práctica paso a paso (Practica): muestra la página impresa en la cita y en la ayuda final", async () => {
+    const vista: Vista = {
+      fase: "principal",
+      tema: "Acentuación",
+      caso: 1,
+      total: 3,
+      pregunta: "¿Lleva tilde «más»?",
+      nivel: 4,
+      niveles: [1, 2, 3, 4],
+      ayuda: { nivel: 4, tipo: "respuesta", texto: "«Más» de cantidad lleva tilde.", pagina: 14 },
+      cita: { texto: "El párrafo analizante abre con la oración temática.", pagina: 7 },
+      mensajes: [],
+      ideas: [],
+      acciones: ["responder", "saltar"],
+    };
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ practicaId: null }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ practicaId: "p1", version: 1, vista }), { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+
+    await act(async () => raiz.render(h(Practica, {
+      tema: TEMAS[1],
+      onSalir: vi.fn(),
+      onOtro: vi.fn(),
+      onQuiz: vi.fn(),
+    })));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("Material del curso, p. 3");
+    expect(texto).toContain("La respuesta, p. 10");
+    expect(texto).not.toContain("p. 7");
+    expect(texto).not.toContain("p. 14");
+    expect(texto).not.toContain("p. 6");
+  });
+
+  it("foto manuscrita (FotoManuscrita): convierte comentario, página y pregunta, pero nunca el fragmento del alumno", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ legible: true, id: "f1", token: "t1", texto: "En la página 14 escribí mas." }))
+      .mockResolvedValueOnce(Response.json({
+        ok: true,
+        cumple: false,
+        comentario: "Lo evalúo con los criterios del párrafo analizante (p. 7).",
+        errores: [{
+          tipo: "Acentuación",
+          tema: "acentuacion",
+          fragmento: "En la página 14 escribí mas.",
+          pregunta: "Revisa la tilde diacrítica (p. 14).",
+          pagina: 14,
+        }],
+      }));
+    vi.stubGlobal("fetch", fetch);
+
+    const archivo = new File(["img"], "hoja.jpg", { type: "image/jpeg" });
+    await act(async () => raiz.render(h(FotoManuscrita, {
+      archivoInicial: archivo,
+      consultaInicial: "Revisa mi párrafo",
+    })));
+
+    const confirmar = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("Sí, es lo que escribí"))!;
+    await act(async () => confirmar.click());
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("(p. 3)");
+    expect(texto).toContain("· p. 10");
+    expect(texto).toContain("Revisa la tilde diacrítica (p. 10).");
+    expect(texto).toContain("En la página 14 escribí mas.");
+    expect(texto).not.toContain("(p. 7)");
+    expect(texto).not.toContain("· p. 14");
+    expect(texto).not.toContain("· p. 6");
+  });
+
+  it("centro de control (Vistas): convierte burbujas de EDÜKA y PorCorregir (incluye Fuente:), no al alumno", async () => {
+    const pregunta = {
+      turno_id: "t1", sesion_id: "s1", alumno: 1, ensayo: false, rol: "user",
+      texto: "¿Qué dice la página 14?", creado: "2026-12-20T10:00:00Z",
+      politica: null, valoracion: null, tipo_error: null, detalle: null, validado: null,
+      version: null, sin_respaldo: false, causa: null, nota: null, resuelta: null, paginas: null,
+    };
+    const respuesta = {
+      ...pregunta, turno_id: "t2", rol: "assistant",
+      texto: "Tilde diacrítica (p. 14).\n\nFuente: material del curso (p. 14).",
+      politica: "explicar", version: "abc123",
+    };
+
+    await act(async () => raiz.render(h("div", null,
+      h(Hilo, {
+        conversacion: {
+          sesionId: "s1", alumno: 1, ensayo: false, ultimo: respuesta.creado,
+          casos: [{ pregunta, respuestas: [respuesta] }],
+        },
+      }),
+      h(PorCorregir, {
+        filas: [{
+          turno_id: "t3", sesion_id: "s2", alumno: 2, ensayo: false,
+          texto: "Repaso del manual (p. 145).", creado: "2026-12-20T11:00:00Z",
+          version: "abc123", causa: "manual", nota: "", resuelta: false,
+        }],
+        nombres: new Map(),
+      }),
+    )));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("¿Qué dice la página 14?");
+    expect(texto).toContain("Tilde diacrítica (p. 10).");
+    expect(texto).toContain("Fuente: material del curso (p. 10).");
+    expect(texto).toContain("Repaso del manual (p. 141).");
+    expect(texto).not.toContain("(p. 14)");
+    expect(texto).not.toContain("(p. 145)");
+    expect(texto).not.toContain("(p. 6)");
+  });
+
+  it("sala docente (Resumen y armarPanel): ubica el tema por PDF y pinta páginas impresas", async () => {
+    const ahora = new Date("2026-12-20T15:00:00Z");
+    const turnos: FilaTurno[] = [
+      { sesion_id: "s1", alumno: "a@up.edu.pe", de_demo: false, rol: "user", texto: "¿Cuándo lleva tilde más?", paginas: null, creado: "2026-12-19T10:00:00Z" },
+      { sesion_id: "s1", alumno: "a@up.edu.pe", de_demo: false, rol: "assistant", texto: "Regla (p. 14).\n\nFuente: material del curso (p. 14).", paginas: [{ page: 14 }], creado: "2026-12-19T10:00:05Z" },
+    ];
+    const pruebas: FilaPrueba[] = [{
+      sesion_id: "s1", alumno: "a@up.edu.pe", de_demo: false, actualizado: "2026-12-19T10:05:00Z",
+      estado: {
+        tema: "tildes",
+        indice: 3,
+        aciertos: 1,
+        preguntas: [
+          { enunciado: "¿Tilde en «más»?", opciones: { A: "Sí", B: "No" }, correcta: "A", elegida: "B", por_que: "Diacrítica (p. 14)." },
+          { enunciado: "¿Tilde en «té»?", opciones: { A: "Sí", B: "No" }, correcta: "A", elegida: "B", por_que: "Diacrítica (p. 14)." },
+          { enunciado: "¿Tilde en «él»?", opciones: { A: "Sí", B: "No" }, correcta: "A", elegida: "A", por_que: "Diacrítica (p. 14)." },
+        ],
+      },
+    }];
+
+    const datos = armarPanel(turnos, pruebas, { ahora });
+    // El panel sigue ubicando Acentuación con la página del PDF (14).
+    expect(datos.temas[0].tema.id).toBe(temaPorId("acentuacion")!.id);
+    expect(datos.acciones[0].texto).toContain("pp. 8–15");
+    expect(datos.acciones[0].texto).not.toContain("pp. 12–19");
+
+    await act(async () => raiz.render(h(Resumen, {
+      datos,
+      practica: null,
+      directorio: {},
+      enlace: (v) => `/docente?vista=${v}`,
+      enlaceAlumno: (id) => `/docente?alumno=${id}`,
+    })));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("pp. 8–15");
+    expect(texto).not.toContain("pp. 12–19");
+    expect(texto).not.toContain("pp. 4–11");
+  });
+});

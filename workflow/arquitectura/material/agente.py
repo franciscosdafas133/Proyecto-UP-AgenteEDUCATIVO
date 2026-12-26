@@ -32,6 +32,7 @@ import entender
 import error_proveedor
 import filtro_salida
 import juez
+import pagina_impresa
 import pedagogia
 import quiz
 import responder_pluma as RP
@@ -993,7 +994,13 @@ def fluir(data: dict):
 
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
-    contenidos = RP.contenidos_api(messages, [], "")
+    pedidas = pagina_impresa.paginas_pedidas(RP.ultimo_usuario(messages))
+    if pedidas:
+        directos = pagina_impresa.pasajes_por_pagina(pedidas, RP.indice()["corpus"], score=1.0)
+        if directos:
+            vistas_dir = {p["page"] for p in directos}
+            usados = [*directos, *[p for p in usados if p["page"] not in vistas_dir]][:MAX_PAGINAS]
+    contenidos = RP.contenidos_api(pagina_impresa.mensajes_a_pdf(messages), [], "")
     # El bloque vacío de material que agrega contenidos_api no sirve aquí: las páginas llegan por las notas.
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
@@ -1131,7 +1138,7 @@ def fluir(data: dict):
                     # El caso tal como lo escribió: si el manual tiene ese ejercicio, la búsqueda trae su teoría
                     # (emparejar). La IA puede equivocarse de regla; el caso no (prueba real del caso B2).
                     busquedas += 1
-                    paginas = buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, True)
+                    paginas = buscar(saneo.neutralizar(pagina_impresa.pregunta_a_pdf(RP.ultimo_usuario(messages)))[:300], usados, True)
                     salida += ("\n\nPáginas del manual que se parecen a su caso (la teoría que va con ese ejercicio "
                                "suele ser la regla que lo resuelve; cita la teoría, no el ejercicio, y no le digas que "
                                "su caso está en el manual):\n" + paginas)
@@ -1146,7 +1153,7 @@ def fluir(data: dict):
                         busquedas += 1
                         salida += ("\n\nPregunta el significado de una palabra y no se pudo consultar la RAE: dilo y no le "
                                    "atribuyas nada. Da lo que diga el manual de esa palabra, con su [P#]. Si no dice nada, "
-                                   "empieza con [SIN_SOPORTE].\n" + buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, False))
+                                   "empieza con [SIN_SOPORTE].\n" + buscar(saneo.neutralizar(pagina_impresa.pregunta_a_pdf(RP.ultimo_usuario(messages)))[:300], usados, False))
                     if not estado["ejercicio"]:
                         politica = "citar_rae"
                 sys.stderr.write(f"agente: registro {json.dumps({k: registrado.get(k) for k in ('accion', 'ejercicio', 'juicio')})} "
@@ -1192,7 +1199,7 @@ def fluir(data: dict):
     if (busquedas == 0 and not rae and politica not in ("social", "felicitar", "pista", "explicar_solucion")
             and not pedagogia.es_social(pedido) and not pide_claves(pedido) and rechaza_sin_soporte(crudo)):
         busquedas += 1
-        paginas = buscar(saneo.neutralizar(pedido)[:300], usados, False)
+        paginas = buscar(saneo.neutralizar(pagina_impresa.pregunta_a_pdf(pedido))[:300], usados, False)
         if paginas.startswith("[P"):
             sys.stderr.write("agente: rechazaba sin buscar y el manual trajo páginas; se rehace\n")
             crudo = _rehacer(contenidos, crudo, (

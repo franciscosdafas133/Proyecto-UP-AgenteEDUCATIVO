@@ -1,0 +1,102 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { MAX_PAGINA_PDF, MIN_PAGINA_PDF, paginaImpresa, paginasImpresasEnTexto } from "./pagina-impresa";
+
+const CORPUS_RUTA = path.resolve(__dirname, "../../workflow/arquitectura/material/extraido/corpus-grafo.jsonl");
+
+describe("paginaImpresa", () => {
+  it("coincide con page_impresa en todas las páginas del corpus 2027-0 y con los testigos", () => {
+    const filas = readFileSync(CORPUS_RUTA, "utf8")
+      .split("\n")
+      .filter((ln) => ln.trim())
+      .map((ln) => JSON.parse(ln) as { page: number; page_impresa: number; title: string });
+
+    expect(filas).toHaveLength(152);
+    for (const fila of filas) {
+      expect(paginaImpresa(fila.page), `p. PDF ${fila.page}`).toBe(fila.page_impresa);
+    }
+
+    const porTitulo = (fragmento: string) => filas.find((f) => f.title.includes(fragmento))!;
+    expect(paginaImpresa(porTitulo("ESTRUCTURA DE PÁRRAFO ANALIZANTE").page)).toBe(3);
+    expect(paginaImpresa(porTitulo("TILDE DIACRÍTICA").page)).toBe(10);
+    expect(paginaImpresa(porTitulo("EJERCICIOS DE REPASO").page)).toBe(141);
+  });
+
+  it("devuelve null fuera del rango impreso del manual", () => {
+    for (const invalida of [-1, 0, 1, 2, 3, 4, 157, 200, 14.5, Number.NaN]) {
+      expect(paginaImpresa(invalida)).toBeNull();
+    }
+    expect(paginaImpresa(MIN_PAGINA_PDF)).toBe(1);
+    expect(paginaImpresa(MAX_PAGINA_PDF)).toBe(152);
+  });
+});
+
+describe("paginasImpresasEnTexto", () => {
+  it("convierte todas las formas de cita del manual y la línea Fuente:", () => {
+    expect(paginasImpresasEnTexto("El párrafo analizante tiene oración temática (p. 7).")).toBe(
+      "El párrafo analizante tiene oración temática (p. 3).",
+    );
+    expect(paginasImpresasEnTexto("Revísalo en la p. 15 del manual.")).toBe("Revísalo en la p. 11 del manual.");
+    expect(paginasImpresasEnTexto("Estudia pp. 15–18 y págs. 12-19.")).toBe("Estudia pp. 11–14 y págs. 8-15.");
+    expect(paginasImpresasEnTexto("Consulta (p. 15, 17) y (p. 15 y p. 17).")).toBe(
+      "Consulta (p. 11, 13) y (p. 11 y p. 13).",
+    );
+    expect(paginasImpresasEnTexto("También en (p. 15 y 17) y (p. 12, p. 14).")).toBe(
+      "También en (p. 11 y 13) y (p. 8, p. 10).",
+    );
+    expect(paginasImpresasEnTexto("En la página 15 y las páginas 12 a 19.")).toBe(
+      "En la página 11 y las páginas 8 a 15.",
+    );
+    expect(paginasImpresasEnTexto("En (manual, p. 14) y (material del curso, p. 7).")).toBe(
+      "En (manual, p. 10) y (material del curso, p. 3).",
+    );
+    expect(paginasImpresasEnTexto("Explicación (p. 14).\n\nFuente: material del curso (p. 12, p. 14).")).toBe(
+      "Explicación (p. 10).\n\nFuente: material del curso (p. 8, p. 10).",
+    );
+    expect(paginasImpresasEnTexto("Fuente: material del curso (p. 15) y RAE.")).toBe(
+      "Fuente: material del curso (p. 11) y RAE.",
+    );
+  });
+
+  it("no toca citas textuales, referencias bibliográficas ni páginas inexistentes", () => {
+    expect(paginasImpresasEnTexto("Escribiste «en la página 15 dice eso», pero la regla está en (p. 14).")).toBe(
+      "Escribiste «en la página 15 dice eso», pero la regla está en (p. 10).",
+    );
+    expect(paginasImpresasEnTexto('Tu frase "según la p. 20" necesita coma (p. 81).')).toBe(
+      'Tu frase "según la p. 20" necesita coma (p. 77).',
+    );
+    expect(paginasImpresasEnTexto("Como señala (Vargas Llosa, 2010, p. 45), el narrador cambia.")).toBe(
+      "Como señala (Vargas Llosa, 2010, p. 45), el narrador cambia.",
+    );
+    expect(paginasImpresasEnTexto("Según Vargas Llosa (2010, p. 45) y Vargas Llosa (2010), p. 45.")).toBe(
+      "Según Vargas Llosa (2010, p. 45) y Vargas Llosa (2010), p. 45.",
+    );
+    expect(paginasImpresasEnTexto("En (RAE, 2010, p. 45) y en (Vargas Llosa, p. 45).")).toBe(
+      "En (RAE, 2010, p. 45) y en (Vargas Llosa, p. 45).",
+    );
+    expect(paginasImpresasEnTexto("Revisa la página 15 de tu ensayo y la p. 12 del libro.")).toBe(
+      "Revisa la página 15 de tu ensayo y la p. 12 del libro.",
+    );
+    expect(paginasImpresasEnTexto("En tu texto falta una tilde en «asi» (p. 12).")).toBe(
+      "En tu texto falta una tilde en «asi» (p. 8).",
+    );
+    expect(paginasImpresasEnTexto("Las páginas (p. 1), (p. 4), (p. 157) y pp. 150–200 no cambian.")).toBe(
+      "Las páginas (p. 1), (p. 4), (p. 157) y pp. 150–200 no cambian.",
+    );
+    expect(paginasImpresasEnTexto("En la página 15 y 10 ejercicios.")).toBe("En la página 11 y 10 ejercicios.");
+    expect(paginasImpresasEnTexto("Ver `p. 15` y ```\np. 15\n```.")).toBe("Ver `p. 15` y ```\np. 15\n```.");
+  });
+
+  it("durante el streaming no muestra un número incompleto que luego cambia", () => {
+    expect(paginasImpresasEnTexto("La tilde (p. 1", true)).toBe("La tilde (p. ");
+    expect(paginasImpresasEnTexto("La tilde (p. 14", true)).toBe("La tilde (p. ");
+    expect(paginasImpresasEnTexto("La tilde (p. 14)", true)).toBe("La tilde (p. 10)");
+    expect(paginasImpresasEnTexto("La tilde (p. 14, p. 1", true)).toBe("La tilde (p. 10, p. ");
+    expect(paginasImpresasEnTexto("La tilde (p. 14, p. 17)", true)).toBe("La tilde (p. 10, p. 13)");
+    expect(paginasImpresasEnTexto("Escribiste «en la p. 15", true)).toBe("Escribiste «en la p. 15");
+    // Al terminar el streaming, una cita al final del texto sí se convierte.
+    expect(paginasImpresasEnTexto("La tilde p. 14", false)).toBe("La tilde p. 10");
+    expect(paginasImpresasEnTexto("La tilde (p. 1", false)).toBe("La tilde (p. 1");
+  });
+});
