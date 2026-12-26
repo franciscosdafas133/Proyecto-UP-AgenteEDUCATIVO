@@ -2,8 +2,8 @@
 
 import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { corregido, estadoQuiz, vistaQuiz } from "@/lib/quiz-practico";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { corregido, estadoQuiz, limpiarRespuestas, vistaQuiz } from "@/lib/quiz-practico";
 import QuizPractico from "./QuizPractico";
 
 let contenedor: HTMLDivElement;
@@ -515,7 +515,7 @@ it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos`
 
 const ID_SINTAXIS = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f12";
 
-/** Abre un quiz de dos preguntas de sintaxis con el sujeto ya marcado y anota cada envío que no es borrador. */
+/** Abre un quiz de dos preguntas de sintaxis con el sujeto ya marcado y anota cada envío. */
 async function abrirSintaxis(restante = 600_000, posicion = 0) {
   const envios: { accion: string; respuestas: Record<string, Record<string, string>> }[] = [];
   const texto = "Lucía compró flores rojas ayer.";
@@ -535,7 +535,7 @@ async function abrirSintaxis(restante = 600_000, posicion = 0) {
     const cuerpo = JSON.parse(String(opciones.body));
     if (cuerpo.accion !== "abrir") {
       version += 1;
-      if (cuerpo.accion !== "borrador") envios.push(cuerpo);
+      envios.push(cuerpo);
       estado = { ...estado, respuestas: cuerpo.respuestas, posicion: cuerpo.posicion, entregado: cuerpo.accion === "entregar",
         finaliza: cuerpo.accion === "pausar" ? null : estado.finaliza };
     }
@@ -558,8 +558,8 @@ const cambiarEnfocado = (valor: string) => act(async () => {
 });
 
 it.each([
-  ["Siguiente", "guardar", () => pulsar("Siguiente")],
-  ["Anterior", "guardar", () => pulsar("Anterior")],
+  ["Siguiente", "borrador", () => pulsar("Siguiente")],
+  ["Anterior", "borrador", () => pulsar("Anterior")],
   ["Pausar", "pausar", () => pulsar("Pausar")],
   ["Entregar", "entregar", async () => { await pulsar("Entregar"); await pulsar("Confirmar entrega"); }],
   ["fin del tiempo", "entregar", () => act(async () => { await vi.advanceTimersByTimeAsync(1_000); })],
@@ -572,7 +572,8 @@ it.each([
     await cambiarEnfocado("OD");
     expect(envios).toEqual([]);
     await seguir();
-    expect(envios.map((e) => [e.accion, e.respuestas[nombre === "Anterior" ? "dos" : "uno"].grupos])).toEqual([[accion, "2-3:OD"]]);
+    const ultimo = envios.at(-1)!;
+    expect([ultimo.accion, ultimo.respuestas[nombre === "Anterior" ? "dos" : "uno"].grupos]).toEqual([accion, "2-3:OD"]);
   } finally {
     vi.useRealTimers();
   }
@@ -590,4 +591,260 @@ it("cambiar varias veces seguidas la función deja un solo grupo con el último 
   expect(contenedor.querySelectorAll(".ag-palabra-sigla")).toHaveLength(1);
   await pulsar("Siguiente");
   expect(envios[0].respuestas.uno.grupos).toBe("4-4:C");
+});
+
+it("al cambiar de pregunta con el menú de función abierto, el grupo se queda en su pregunta", async () => {
+  const envios = await abrirSintaxis();
+  await tocarPalabra(2);
+  await tocarPalabra(3);
+  await cambiarEnfocado("OD");
+  await pulsar("Siguiente");
+  expect(contenedor.textContent).toContain("Analice dos.");
+  expect(contenedor.querySelectorAll(".ag-palabra-sigla, .ag-menu-funcion")).toHaveLength(0);
+  expect(envios.at(-1)!.respuestas.dos?.grupos ?? "").toBe("");
+  await pulsar("Anterior");
+  expect(contenedor.querySelector(".ag-palabra-sigla")!.textContent).toBe("OD");
+  expect(envios.at(-1)!.respuestas.uno.grupos).toBe("2-3:OD");
+});
+
+const ID_CINCO = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f13";
+const AVISO = "No se guardó tu última respuesta. Se volverá a intentar.";
+type Envio = { accion: string; posicion: number; version: number; respuestas: Record<string, Record<string, string>> };
+
+/** Servidor de cinco preguntas que guarda de verdad. `turnos` decide, en orden, qué pasa con cada envío que no es abrir. */
+function servidorQuiz(restante = 600_000) {
+  const vistas = [1, 2, 3, 4, 5].map((n) => ({
+    id: `p${n}`, tema: "coma", formato: "texto", enunciado: `Pregunta número ${n}.`, texto: "",
+    campos: [{ id: "c", etiqueta: "Respuesta", opciones: [] }],
+  }));
+  const s = {
+    envios: [] as Envio[], turnos: [] as ("red" | 409 | 502 | Promise<void>)[], enCurso: 0, maximo: 0, version: 1,
+    estado: estadoQuiz.parse({
+      secciones: [{ titulo: "Coma", puntos: 5, items: vistas }], vistas, tiempos: [10, 15, 20], respuestas: {},
+      posicion: 0, restante, finaliza: Date.now() + restante, resultados: null,
+    }),
+  };
+  vi.stubGlobal("fetch", vi.fn(async (_: string, opciones: RequestInit = {}) => {
+    if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+    const cuerpo = JSON.parse(String(opciones.body));
+    if (cuerpo.accion !== "abrir") {
+      s.envios.push(cuerpo);
+      s.maximo = Math.max(s.maximo, ++s.enCurso);
+      try {
+        const turno = s.turnos.shift();
+        if (turno === "red") throw new TypeError("Failed to fetch");
+        if (typeof turno === "number") return Response.json({ error: `Error ${turno}.` }, { status: turno });
+        await turno;
+      } finally {
+        s.enCurso -= 1;
+      }
+      if (cuerpo.version !== s.version) return Response.json({ error: "Este quiz cambió en otra pestaña." }, { status: 409 });
+      s.version += 1;
+      s.estado = { ...s.estado, respuestas: limpiarRespuestas(s.estado, cuerpo.respuestas), posicion: cuerpo.posicion,
+        entregado: cuerpo.accion === "entregar", finaliza: cuerpo.accion === "borrador" ? s.estado.finaliza : null };
+    }
+    return Response.json(vistaQuiz(ID_CINCO, "Quiz de coma", s.version, s.estado));
+  }));
+  return s;
+}
+const montar = () => act(async () =>
+  raiz.render(h(QuizPractico, { pedido: "", idInicial: ID_CINCO, onSalir: vi.fn() })));
+const numeroPregunta = () => contenedor.querySelector(".quiz-progreso p:last-child")?.textContent;
+const campoRespuesta = () => contenedor.querySelector<HTMLInputElement>("input[type=text]")!;
+const escribir = (valor: string) => act(async () => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(campoRespuesta(), valor);
+  campoRespuesta().dispatchEvent(new Event("input", { bubbles: true }));
+});
+// Por pasos: dentro de un solo `act` la pantalla no se actualiza hasta el final y el reloj no llegaría a entregar.
+async function pasar(ms: number) {
+  for (let i = 0; i < ms; i += 100) await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+}
+const pendiente = () => {
+  let soltar!: () => void;
+  const promesa = new Promise<void>((ok) => { soltar = ok; });
+  return { promesa, soltar: () => act(async () => { soltar(); await vi.advanceTimersByTimeAsync(0); }) };
+};
+const avisaAlCerrar = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+
+describe("cambio de pregunta al instante", () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("con el servidor sin responder cambia ya, y tres toques acaban en un guardado con la posición 3", async () => {
+    const s = servidorQuiz();
+    const primero = pendiente();
+    s.turnos = [primero.promesa];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    expect(numeroPregunta()).toBe("Pregunta 2 de 5");
+    await pulsar("Siguiente");
+    await pulsar("Siguiente");
+    expect(numeroPregunta()).toBe("Pregunta 4 de 5");
+    await escribir("cuatro ");
+    expect(s.envios).toHaveLength(1);
+
+    // La respuesta tardía del primer guardado no mueve la pantalla ni toca lo escrito después.
+    await primero.soltar();
+    expect(numeroPregunta()).toBe("Pregunta 4 de 5");
+    expect(campoRespuesta().value).toBe("cuatro ");
+    await pasar(1_000);
+    expect(campoRespuesta().value).toBe("cuatro ");
+    expect(s.envios.map((e) => [e.accion, e.posicion])).toEqual([["borrador", 1], ["borrador", 3]]);
+    expect(s.envios[1].respuestas).toMatchObject({ p1: { c: "uno" }, p4: { c: "cuatro " } });
+    expect(s.maximo).toBe(1);
+  });
+
+  it("al recargar se abre en la última pregunta, aunque no se haya respondido nada", async () => {
+    servidorQuiz();
+    await montar();
+    await pulsar("Siguiente");
+    await pulsar("Siguiente");
+    await pulsar("Anterior");
+    await pulsar("Siguiente");
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await montar();
+    expect(numeroPregunta()).toBe("Pregunta 3 de 5");
+  });
+
+  it("si falla, avisa y reintenta solo con espera creciente, sin pedidos en paralelo, hasta guardar", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["red", 502, "red"];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    expect(numeroPregunta()).toBe("Pregunta 2 de 5");
+    expect(contenedor.textContent).toContain(AVISO);
+    expect(avisaAlCerrar()).toBe(true);
+
+    // Lo que se toca o escribe mientras tanto no se salta la espera.
+    await pulsar("Siguiente");
+    await escribir("tres");
+    await pasar(1_900);
+    expect(s.envios).toHaveLength(1);
+    await pasar(200);
+    expect(s.envios).toHaveLength(2);
+    await pasar(3_800);
+    expect(s.envios).toHaveLength(2);
+    await pasar(200);
+    expect(s.envios).toHaveLength(3);
+    expect(contenedor.textContent).toContain(AVISO);
+    await pasar(7_800);
+    expect(s.envios).toHaveLength(3);
+    await pasar(200);
+    expect(s.envios).toHaveLength(4);
+
+    expect(contenedor.textContent).not.toContain(AVISO);
+    expect(avisaAlCerrar()).toBe(false);
+    expect(s.estado).toMatchObject({ posicion: 2, respuestas: { p1: { c: "uno" }, p3: { c: "tres" } } });
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(4);
+    expect(s.maximo).toBe(1);
+  });
+
+  it.each(["Entregar", "Pausar"])("%s espera al guardado en curso, lleva todo y detiene el reintento", async (boton) => {
+    const s = servidorQuiz();
+    const primero = pendiente();
+    s.turnos = [primero.promesa.then(() => { throw new TypeError("Failed to fetch"); })];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await escribir("dos");
+    await pulsar(boton);
+    if (boton === "Entregar") await pulsar("Confirmar entrega");
+    expect(s.envios).toHaveLength(1);
+    await primero.soltar();
+    await pasar(60_000);
+    expect(s.envios.map((e) => e.accion)).toEqual(["borrador", boton === "Entregar" ? "entregar" : "pausar"]);
+    expect(s.envios[1]).toMatchObject({ posicion: 1, respuestas: { p1: { c: "uno" }, p2: { c: "dos" } } });
+    expect(contenedor.textContent).not.toContain(AVISO);
+  });
+
+  it("si Pausar también falla, el reintento sigue", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["red", "red"];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await pulsar("Pausar");
+    await pasar(2_100);
+    expect(s.envios.map((e) => e.accion)).toEqual(["borrador", "pausar", "borrador"]);
+    expect(s.estado.respuestas.p1.c).toBe("uno");
+    expect(contenedor.textContent).not.toContain(AVISO);
+  });
+
+  it("un 409 se avisa y no se reintenta", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["red", 409];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(2);
+    expect(contenedor.textContent).toContain("Error 409.");
+    expect(contenedor.textContent).not.toContain(AVISO);
+  });
+
+  it("al vencer el tiempo entrega todo y no vuelve a reintentar, aunque la entrega falle", async () => {
+    const s = servidorQuiz(3_000);
+    s.turnos = ["red", "red", 502];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await pasar(60_000);
+    expect(s.envios.map((e) => e.accion)).toEqual(["borrador", "borrador", "entregar"]);
+    expect(s.envios[2].respuestas.p1.c).toBe("uno");
+    expect(contenedor.textContent).toContain("Error 502.");
+    expect(contenedor.textContent).not.toContain(AVISO);
+  });
+
+  it.each([["con el reintento programado", false], ["con el guardado en curso", true]])("al salir de la pantalla %s no reintenta", async (_, enCurso) => {
+    const s = servidorQuiz();
+    const primero = pendiente();
+    s.turnos = [primero.promesa.then(() => { throw new TypeError("Failed to fetch"); })];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    if (!enCurso) await primero.soltar();
+    await act(async () => raiz.unmount());
+    if (enCurso) await primero.soltar();
+    raiz = createRoot(contenedor);
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(1);
+  });
+
+  it("«Volver al chat» avisa si hay respuestas sin guardar y «Guardar y salir» no espera al reintento", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["red"];
+    const onSalir = vi.fn();
+    await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: ID_CINCO, onSalir })));
+    await escribir("uno");
+    await pulsar("Siguiente");
+    await pulsar("Volver al chat");
+    expect(contenedor.textContent).toContain("Hay respuestas sin guardar.");
+    await pulsar("Guardar y salir");
+    expect(onSalir).toHaveBeenCalledOnce();
+    expect(s.estado.respuestas.p1.c).toBe("uno");
+  });
+
+  it("si el quiz ya se entregó en otra pantalla, «Siguiente» lo muestra", async () => {
+    const s = servidorQuiz();
+    await montar();
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      Response.json(vistaQuiz(ID_CINCO, "Quiz de coma", 5, { ...s.estado, entregado: true, finaliza: null }))));
+    await pulsar("Siguiente");
+    expect(contenedor.textContent).toContain("Quiz entregado");
+  });
+
+  it("el foco sigue en «Siguiente» y, en la última pregunta, pasa a su enunciado", async () => {
+    servidorQuiz();
+    await montar();
+    const siguiente = [...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Siguiente")!;
+    siguiente.focus();
+    for (let i = 0; i < 3; i += 1) await pulsar("Siguiente");
+    expect(document.activeElement).toBe(siguiente);
+    await pulsar("Siguiente");
+    expect(document.activeElement?.textContent).toBe("Pregunta número 5.");
+  });
 });
