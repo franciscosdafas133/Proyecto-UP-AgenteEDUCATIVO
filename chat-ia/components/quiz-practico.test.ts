@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, createElement as h } from "react";
+import { act, createElement as h, createRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { corregido, estadoQuiz, limpiarRespuestas, vistaQuiz } from "@/lib/quiz-practico";
@@ -618,7 +618,7 @@ function servidorQuiz(restante = 600_000) {
     campos: [{ id: "c", etiqueta: "Respuesta", opciones: [] }],
   }));
   const s = {
-    envios: [] as Envio[], turnos: [] as ("red" | "perdida" | 409 | 502 | Promise<void>)[], enCurso: 0, maximo: 0, version: 1,
+    envios: [] as Envio[], turnos: [] as ("red" | "perdida" | "login" | number | Promise<void>)[], enCurso: 0, maximo: 0, version: 1,
     aperturas: 0, lecturasCaidas: 0,
     estado: estadoQuiz.parse({
       secciones: [{ titulo: "Coma", puntos: 5, items: vistas }], vistas, tiempos: [10, 15, 20], respuestas: {},
@@ -641,6 +641,10 @@ function servidorQuiz(restante = 600_000) {
       try {
         if (turno === "red") throw new TypeError("Failed to fetch");
         if (typeof turno === "number") return Response.json({ error: `Error ${turno}.` }, { status: turno });
+        // Lo que ve fetch cuando el middleware manda el pedido a /login.
+        if (turno === "login") return Object.defineProperties(new Response("<html>Ingreso</html>"), {
+          redirected: { value: true }, url: { value: "http://localhost/login" },
+        });
         await turno;
       } finally {
         s.enCurso -= 1;
@@ -880,6 +884,7 @@ describe("cambio de pregunta al instante", () => {
     ["una pausa, sin llegar la nuestra", "red" as const, { posicion: 1, respuestas: { p1: { c: "uno" } }, finaliza: null }],
     ["otra respuesta, después de la nuestra", "perdida" as const, { respuestas: { p1: { c: "otra pestaña" } } }],
     ["una pausa, después de la nuestra", "perdida" as const, { finaliza: null }],
+    ["lo mismo, guardado otra vez después de la nuestra", "perdida" as const, {}],
   ])("un cambio de otra pestaña (%s) tras un fallo de red se avisa y no se pisa", async (_, turno, cambio) => {
     const s = servidorQuiz();
     s.turnos = [turno];
@@ -895,6 +900,151 @@ describe("cambio de pregunta al instante", () => {
     expect(contenedor.textContent).toContain("Este quiz cambió en otra pestaña.");
     expect(contenedor.textContent).not.toContain(AVISO);
     expect(s.aperturas).toBe(2);
+  });
+
+  it.each([["el reintento", 600_000], ["la entrega al vencer el tiempo", 3_000]])("si se perdió la respuesta de «B» y se vuelve a «A», avisa hasta que %s deja «A» en el servidor", async (_, restante) => {
+    const s = servidorQuiz(restante);
+    await montar();
+    await escribir("A");
+    await pasar(500);
+    s.turnos = restante > 3_000 ? ["perdida"] : ["perdida", "red"];
+    await escribir("B");
+    await pasar(500);
+    await escribir("A");
+    await pasar(500);
+    expect(s.estado.respuestas.p1.c).toBe("B");
+    expect(contenedor.textContent).toContain(AVISO);
+    expect(avisaAlCerrar()).toBe(true);
+    await pasar(5_000);
+    expect(s.estado).toMatchObject({ entregado: restante === 3_000, respuestas: { p1: { c: "A" } } });
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+    expect(avisaAlCerrar()).toBe(false);
+  });
+
+  it.each([
+    [400, "Error 400."], [404, "Error 404."],
+    [401, "Tu sesión venció. Vuelve a entrar."], ["login" as const, "Tu sesión venció. Vuelve a entrar."],
+  ])("un rechazo definitivo (%s) dice el motivo, no se reintenta y no pierde lo escrito", async (turno, texto) => {
+    const s = servidorQuiz();
+    s.turnos = [turno];
+    await montar();
+    await escribir("uno");
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(1);
+    s.turnos = [turno];
+    await pulsar("Siguiente");
+    await pasar(60_000);
+    expect(s.envios).toHaveLength(2);
+    expect(numeroPregunta()).toBe("Pregunta 2 de 5");
+    expect(contenedor.querySelector("[role=alert]")!.textContent).toBe(texto);
+    expect(contenedor.textContent).not.toContain(AVISO);
+    expect(avisaAlCerrar()).toBe(true);
+    s.turnos = [];
+    await pulsar("Anterior");
+    expect(campoRespuesta().value).toBe("uno");
+    expect(s.estado.respuestas.p1.c).toBe("uno");
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+  });
+
+  it("si la sesión venció, «Entregar» también lo dice", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["login"];
+    await montar();
+    await pulsar("Entregar");
+    await pulsar("Confirmar entrega");
+    expect(contenedor.querySelector("[role=alert]")!.textContent).toBe("Tu sesión venció. Vuelve a entrar.");
+  });
+
+  it.each([408, 429])("un %s se reintenta y no cuenta como un envío que pudo guardarse", async (turno) => {
+    const s = servidorQuiz();
+    s.turnos = [turno, 409];
+    await montar();
+    await escribir("uno");
+    await pulsar("Siguiente");
+    expect(contenedor.textContent).toContain(AVISO);
+    await pasar(2_100);
+    expect(s.envios).toHaveLength(2);
+    expect(s.aperturas).toBe(1);
+    expect(contenedor.textContent).toContain("Error 409.");
+  });
+
+  it("tras un cambio de otra pestaña, el aviso sigue al cambiar de pregunta", async () => {
+    const s = servidorQuiz();
+    s.turnos = [409];
+    await montar();
+    await pulsar("Siguiente");
+    expect(contenedor.textContent).toContain("Error 409.");
+    // De vuelta en la pregunta guardada no hay nada que enviar.
+    await pulsar("Anterior");
+    expect(s.envios).toHaveLength(1);
+    expect(contenedor.textContent).toContain("Error 409.");
+  });
+
+  it.each(["cerrar la pestaña", "cambiar de conversación"])("al %s se guarda la posición aunque no se haya respondido nada", async (salida) => {
+    const s = servidorQuiz();
+    s.turnos = ["red"];
+    const guardarAlCerrar = createRef<() => void>();
+    await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: ID_CINCO, onSalir: vi.fn(), guardarAlCerrar })));
+    await pulsar("Siguiente");
+    expect(s.estado.posicion).toBe(0);
+    await act(async () => {
+      if (salida === "cerrar la pestaña") window.dispatchEvent(new Event("pagehide"));
+      else guardarAlCerrar.current!();
+    });
+    expect(s.envios).toHaveLength(2);
+    expect(s.estado.posicion).toBe(1);
+  });
+
+  it("la letra elegida en una sopa no pasa a la sopa siguiente", async () => {
+    const s = servidorQuiz();
+    for (const item of [...s.estado.vistas, ...s.estado.secciones.flatMap((x) => x.items as typeof s.estado.vistas)]) {
+      Object.assign(item, { formato: "sopa", texto: "GATO\nPERA", campos: [{ id: "0", etiqueta: "Palabras", opciones: [] }] });
+    }
+    await montar();
+    await act(async () => contenedor.querySelector<HTMLButtonElement>(".quiz-sopa button")!.click());
+    expect(contenedor.querySelectorAll(".quiz-sopa [aria-pressed=true]")).toHaveLength(1);
+    await pulsar("Siguiente");
+    expect(contenedor.querySelectorAll(".quiz-sopa button").length).toBeGreaterThan(0);
+    expect(contenedor.querySelectorAll(".quiz-sopa [aria-pressed=true]")).toHaveLength(0);
+  });
+
+  it("tras una pausa recuperada, salir con algo sin guardar avisa y no lo da por guardado", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida"];
+    const onSalir = vi.fn();
+    await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: ID_CINCO, onSalir })));
+    await pulsar("Pausar");
+    await escribir("después");
+    await pasar(1_000);
+    expect(contenedor.textContent).toContain("Quiz en pausa");
+    expect(avisaAlCerrar()).toBe(true);
+    await pulsar("Volver al chat");
+    expect(contenedor.textContent).toContain("Hay respuestas sin guardar.");
+    s.turnos = [409];
+    await pulsar("Guardar y salir");
+    expect(onSalir).not.toHaveBeenCalled();
+    expect(contenedor.textContent).toContain("Error 409.");
+    await pulsar("Reanudar");
+    await pasar(1_000);
+    expect(s.estado.respuestas.p1.c).toBe("después");
+    expect(contenedor.querySelector("[role=alert]")).toBeNull();
+    await pulsar("Volver al chat");
+    expect(onSalir).toHaveBeenCalledOnce();
+  });
+
+  it("si otra pestaña cambió el quiz durante la pausa recuperada, «Reanudar» muestra lo del servidor", async () => {
+    const s = servidorQuiz();
+    s.turnos = ["perdida"];
+    await montar();
+    await pulsar("Pausar");
+    await escribir("después");
+    await pasar(1_000);
+    s.version += 1;
+    s.estado = { ...s.estado, respuestas: { p1: { c: "otra pestaña" } } };
+    await pulsar("Reanudar");
+    await pasar(1_000);
+    expect(campoRespuesta().value).toBe("otra pestaña");
+    expect(s.estado.respuestas.p1.c).toBe("otra pestaña");
   });
 
   it("si la lectura también falla, sigue el reintento con espera hasta guardar", async () => {
