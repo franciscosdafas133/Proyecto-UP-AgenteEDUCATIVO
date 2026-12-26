@@ -51,7 +51,7 @@
             "repregunta": "¿La acción de \"conocer\" recae sobre \"la cena\" o sobre las \"personas\"?"
           }
         ],
-        "pista": "Revisa las reglas sobre cuándo los objetos directos no pronominales llevan o no preposición según si se refieren a cosas o a personas.",
+        "pista": "Piensa si «muchas personas interesantes» se refiere a cosas o a seres animados.",
         "opciones": [
           "El objeto directo es \"a muchas personas interesantes\" y lleva \"a\" porque se refiere a seres animados.",
           "El objeto directo es \"Durante la cena\" y lleva \"a\" porque indica el momento en que ocurre la acción.",
@@ -138,7 +138,7 @@
               "objeto",
               "indirec"
             ],
-            "pregunta": "¿Qué pronombre personal objetivo funciona como objeto indirecto en esta oración?"
+            "pregunta": "¿Qué elemento de la oración es el objeto indirecto?"
           },
           {
             "texto": "El sintagma \"para María\" es una circunstancia de destinatario.",
@@ -165,10 +165,10 @@
               "recibe",
               "flores"
             ],
-            "repregunta": "¿Qué dice el texto sobre los sintagmas encabezados por \"para\" que parecen objetos indirectos?"
+            "repregunta": "¿Con qué preposición empiezan los objetos indirectos que no son pronombres?"
           }
         ],
-        "pista": "Busca en el texto la diferencia entre los sintagmas que empiezan con \"a\" y los que empiezan con \"para\" en el predicado.",
+        "pista": "Compara qué función cumple en el predicado lo que empieza con \"a\" y lo que empieza con \"para\".",
         "opciones": [
           "El objeto indirecto es \"le\" y \"para María\" es una circunstancia de destinatario.",
           "El objeto indirecto es \"para María\" y \"le\" es una circunstancia de destinatario.",
@@ -290,9 +290,9 @@
         ],
         "correcta": 0,
         "idea": "En la primera oración \"te\" funciona como objeto directo, mientras que en la segunda funciona como objeto indirecto porque ya hay un objeto directo (\"los zapatos\").",
-        "frase": "Ella te miraba siempre con disgusto.",
-        "pagina": 108,
-        "pasaje": "III. En las siguientes oraciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu…",
+        "frase": "El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os",
+        "pagina": 105,
+        "pasaje": "…nombres personales objetivos le, les —los cuales, por lo demás, siempre funcionan como OI—. No obstante, en oraciones con objeto directo lo, la, los o las, el objeto indirecto no se puede reemplazar por le o les, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sus…",
         "mini": [
           "Si en \"Ella peinaba a su hijo\" cambias al hijo por \"lo\", pero en \"Ella peinaba el cabello a su hijo\" tienes que usar \"le\", ¿qué cambió en la segunda frase que ya ocupaba el lugar de lo peinado?",
           "En la segunda oración del ejercicio, si \"los zapatos\" ya es lo que se mira directamente, ¿qué papel le queda por desempeñar al pronombre \"te\"?"
@@ -348,9 +348,9 @@
         ],
         "correcta": 0,
         "idea": "En la primera oración \"me\" es objeto directo, y en la segunda \"me\" es objeto indirecto.",
-        "frase": "El velocista de Kenia casi me alcanza en la recta final de la carrera.",
-        "pagina": 108,
-        "pasaje": "…aciones, analice la estructura del sujeto, y reconozca el núcleo, el objeto directo y el objeto indirecto del predicado. Preste especial atención a los pronombres personales objetivos (me, nos, te, se, os). 1. Ella te miraba siempre con disgusto. 2. Ella te miraba los zapatos mostrando disgusto. 3. El velocista de Kenia casi me alcanza en la recta final de la carrera. 4. Este dinero no me alcanza para pagar la deuda. 5. Por error, nos han mandado a los dos las invitaciones de los vecinos. 6. Nos han mandado a esa lúgubre oficina estatal para hacer el trámite. 7. Anoche el barrista se pintó sobre el rostro con témperas. 8. Antes del partido, el barrista se pintó el rostro con témperas. 9. Os pido, por favor, un poco de comida o unos centavos. 10. A mí doña Consuelo ya me había anticipado su opinión en privado. 11. Ojalá todos te feliciten por este gran logro en tu carrera. 12. Recién el v…",
+        "frase": "El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os",
+        "pagina": 105,
+        "pasaje": "…nombres personales objetivos le, les —los cuales, por lo demás, siempre funcionan como OI—. No obstante, en oraciones con objeto directo lo, la, los o las, el objeto indirecto no se puede reemplazar por le o les, pero sí por se: Sergio S/P le compró flores. OI N OD Sergio S/P se las compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sus…",
         "mini": [
           "Si en \"El policía me busca\" cambias el pronombre por \"lo\" o \"la\" (ej. \"lo busca\"), ¿qué pasa si intentas hacer ese mismo cambio de \"lo/la\" en \"La comida me gusta\"?",
           "En la segunda frase, si el dinero es el sujeto que realiza la acción de alcanzar, ¿quién experimenta el beneficio o perjuicio de esa acción?"

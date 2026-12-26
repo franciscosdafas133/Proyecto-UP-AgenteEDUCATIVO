@@ -10,7 +10,7 @@
     {
       "principal": {
         "pregunta": "En la oración \"Siempre me visitan buenos amigos los fines de semana\", ¿cuál es el sujeto y cuál es su núcleo?",
-        "reformulacion": "In la oración \"Siempre me visitan buenos amigos los fines de semana\", ¿quiénes realizan la acción de visitar y cuál es la palabra principal de ese grupo?",
+        "reformulacion": "En la oración \"Siempre me visitan buenos amigos los fines de semana\", ¿quiénes realizan la acción de visitar y cuál es la palabra principal de ese grupo?",
         "partes": [
           {
             "texto": "El sujeto es \"buenos amigos\".",
@@ -142,15 +142,14 @@
             "pregunta": "¿Qué tipo de modificador es \"sin licencia\"?"
           },
           {
-            "texto": "Modifica al núcleo indirectamente con una preposición.",
+            "texto": "Se une al núcleo mediante una preposición.",
             "tipo": "porque",
             "claves": [
-              "modific",
               "nucleo",
-              "indirec",
+              "mediant",
               "preposi"
             ],
-            "pregunta": "¿Por qué se clasifica como modificador indirecto?"
+            "pregunta": "¿Cómo se une \"sin licencia\" al núcleo?"
           }
         ],
         "hueco": "Si cambiamos el verbo a singular («recibirá»), todo el grupo de palabras que debe pasar a singular para mantener la concordancia con el verbo es ___.",
@@ -230,7 +229,7 @@
             "repregunta": "¿La palabra \"como\" introduce una comparación o funciona como un simple adjetivo directo?"
           }
         ],
-        "pista": "Revisa la clasificación de los modificadores indirectos que usan nexos comparativos como \"como\".",
+        "pista": "Fíjate en qué relación introduce la palabra «como».",
         "opciones": [
           "El sujeto es \"Casas y edificios como estos\" y \"como estos\" es un modificador indirecto que funciona como construcción comparativa.",
           "El sujeto es \"el precio de las propiedades\" y \"como estos\" es un modificador directo.",
@@ -422,7 +421,7 @@
         "repregunta": "¿Los verbos pueden ser modificadores del núcleo del sujeto, o pertenecen al predicado?"
       }
     ],
-    "pista": "Revisa las definiciones de MD y MI al inicio del pasaje de la página 98.",
+    "pista": "Piensa cuál de los dos modificadores necesita una preposición para unirse al núcleo.",
     "opciones": [
       "El modificador directo modifica al núcleo directamente sin preposición, el indirecto lo hace con preposición, y un ejemplo es \"La casa de madera se cayó\".",
       "El modificador directo es un adjetivo y el indirecto es un verbo, y un ejemplo es \"El perro corre rápido\".",

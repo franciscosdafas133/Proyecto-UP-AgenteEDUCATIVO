@@ -46,10 +46,10 @@
               "morfema",
               "sola"
             ],
-            "repregunta": "¿Qué partes componen morfológicamente a los verbos conjugados según el texto?"
+            "repregunta": "¿Qué parte de «trabajó» se repite en «trabajamos» y «trabajaron», y cuál cambia?"
           }
         ],
-        "pista": "Revisa la sección de morfología donde se explica cómo se divide una forma simple y cómo se halla su raíz.",
+        "pista": "Quítale al infinitivo su terminación y mira qué parte queda igual en la forma conjugada.",
         "opciones": [
           "El lexema es trabaj- y el morfema es -ó, obtenido al quitar -ar a trabajar.",
           "El lexema es trabaja y el morfema es ó, obtenido al separar la última letra.",
@@ -174,7 +174,7 @@
               "solo",
               "verbo"
             ],
-            "repregunta": "¿Cuántas palabras componen esta estructura y qué dice el texto sobre las formas de dos palabras?"
+            "repregunta": "¿Cuántas palabras componen esta estructura y qué indica eso sobre su forma?"
           }
         ],
         "pista": "Observa el número de palabras y compáralo con el esquema de morfología de las formas compuestas.",
@@ -244,7 +244,7 @@
               "verbo",
               "princip"
             ],
-            "repregunta": "Si la estructura tiene el verbo haber más un participio, ¿qué tipo de forma es según el texto?"
+            "repregunta": "Si la estructura tiene el verbo haber más un participio, ¿es una forma de una palabra o de dos?"
           }
         ],
         "pista": "Fíjate en la presencia del verbo auxiliar haber y el participio del verbo principal.",
@@ -305,10 +305,10 @@
               "raiz",
               "infinit"
             ],
-            "repregunta": "¿Cuál es la conjugación correcta de estos verbos irregulares según la lista de errores corregidos?"
+            "repregunta": "Si decimos «tuvimos» y «haremos», ¿cómo se conjugan los verbos que derivan de «tener» y «hacer»?"
           }
         ],
-        "pista": "Revisa la lista de ejercicios de corrección de conjugación verbal para identificar las formas correctas de obtener y rehacer.",
+        "pista": "Conjuga primero «tener» y «hacer», y añade el prefijo.",
         "opciones": [
           "Deben escribirse obtuvimos y reharemos porque las formas originales están mal conjugadas.",
           "Debe escribirse obtenemos y rehaceremos para mantener la regularidad del verbo.",
@@ -385,7 +385,7 @@
     }
   ],
   "cierre": {
-    "pregunta": "Explique la diferencia entre un verbo que expresa comportamiento del sujeto y un verbo de estado, y escriba un ejemplo de cada uno basado en el texto.",
+    "pregunta": "Explique la diferencia entre un verbo que expresa comportamiento del sujeto y un verbo de estado, y escriba un ejemplo de cada uno.",
     "reformulacion": "¿Cómo se diferencian los verbos de comportamiento de los de estado y cuáles son sus ejemplos?",
     "partes": [
       {
@@ -402,17 +402,17 @@
         "pregunta": "¿Cuál es la diferencia conceptual entre ambos tipos de verbos?"
       },
       {
-        "texto": "Ejemplos del texto son 'María compró la comida' (comportamiento) y 'María está molesta' (estado).",
+        "texto": "Un ejemplo de comportamiento es 'María compró la comida' y uno de estado, 'María está molesta'.",
         "tipo": "respuesta",
         "claves": [
           "ejemplo",
-          "texto",
+          "comport",
           "maria",
           "compro",
           "comida",
-          "comport"
+          "estado"
         ],
-        "pregunta": "¿Qué ejemplos ilustran cada caso según el pasaje?"
+        "pregunta": "¿Qué ejemplos ilustran cada caso?"
       }
     ],
     "hueco": "Los verbos de comportamiento expresan la conducta del sujeto, mientras que los verbos de ___ no expresan comportamiento.",
@@ -428,17 +428,17 @@
           "sujeto",
           "diferen"
         ],
-        "repregunta": "¿Qué dice el texto sobre los verbos de estado como 'está'?"
+        "repregunta": "En «María está molesta», ¿el verbo dice qué hace María o cómo está?"
       }
     ],
-    "pista": "Busca en la definición de verbo al inicio del primer pasaje, donde se contrasta el comportamiento con el estado.",
+    "pista": "Compara un verbo que diga qué hace el sujeto con uno que diga cómo está.",
     "opciones": [
       "Los de comportamiento expresan conducta y los de estado no; ejemplos: compró y está.",
       "Los de comportamiento son verbos de acción y los de estado son verbos impersonales sin sujeto.",
       "No hay diferencia porque ambos funcionan siempre como núcleo del predicado en la oración."
     ],
     "correcta": 0,
-    "idea": "Los verbos de comportamiento expresan lo que hace el sujeto (como 'compró'), mientras que los de estado no expresan comportamiento (como 'está'); ejemplos del texto son 'María compró la comida' y 'María está molesta'.",
+    "idea": "Los verbos de comportamiento expresan lo que hace el sujeto (como 'compró'), mientras que los de estado no expresan comportamiento (como 'está'); por ejemplo, 'María compró la comida' y 'María está molesta'.",
     "frase": "N No obstante, los verbos de estado no expresan comportamiento del sujeto:",
     "pagina": 51,
     "pasaje": "VERBO I. DEFINICIÓN El verbo es una categoría determinante en la estructura oracional. No solo es el núcleo del predicado, sino también el centro de la oración. Suele expresar comportamiento del sujeto: María S/P compró la comida. N No obstante, los verbos de estado no expresan comportamiento del sujeto: María S/P está molesta. N Asimismo, existen verbos impersonales que carecen de sujeto: OU – P Esta semana, ha llovido todos los días. N II. MORFOLOGÍA Los verbos conjugados se componen morfológicamente de dos partes: • LEXEMA (raíz). Contiene el significado léxico del verbo. Se obtiene tras eliminar la terminación -ar, -er o -ir al infinitivo de un verbo. • MORFEMA. Contiene los accidentes gramaticales del verbo. Complementa al lexema como desinencia (en formas simples) o como verbo auxiliar (en formas compuestas). trabajó has trabajado lexema morfema morfema lexema morfema (desinencia)…"
