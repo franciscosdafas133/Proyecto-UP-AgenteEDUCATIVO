@@ -21,8 +21,11 @@ import sys
 import time
 import unicodedata
 from difflib import SequenceMatcher
+from itertools import zip_longest
 from pathlib import Path
 
+import acentuacion
+import calendario_curso
 import comprension
 import config
 import entender
@@ -32,6 +35,7 @@ import pedagogia
 import quiz
 import responder_pluma as RP
 import revision
+import revision_manual
 import saneo
 import temas_manual
 
@@ -198,36 +202,256 @@ def _palabras(texto: str) -> list[str]:
     return re.findall(r"\w+", _nfc(texto).casefold())
 
 
-def corrige_de_verdad(error: dict, mensaje: str) -> bool:
-    """El mensaje trae lo que cambia la corrección (las palabras nuevas, o la corrección entera si es puntuación)."""
-    previas = set(_palabras(error.get("fragmento", "")))
-    nuevas = [p for p in _palabras(error.get("correccion", "")) if p not in previas]
-    if nuevas:
-        presentes = set(_palabras(mensaje))
-        return all(p in presentes for p in nuevas)
-    plano = " ".join(_nfc(mensaje).casefold().split())
-    return " ".join(_nfc(error.get("correccion", "")).casefold().split()) in plano
+# Lo que acompaña a una respuesta sin cambiarla («creo que es…», «ah, …», «…, con tilde»), sin tildes.
+_RELLENO = frozenset("ah ok oye no si ya el la lo palabra pues bueno entonces profe profesora creo que es seria ser debe "
+                     "deberia decir dice va lleva tiene falta con tilde se escribe en por respuesta "
+                     "correcta correcto solo sino a le".split())
+# En la misma frase que la corrección, la niegan o la dejan en duda.
+_NIEGA = ("no", "mal", "o", "ni", "nunca", "jamas", "tampoco", "dudo", "incorrecto", "incorrecta", "falso")
+_CONVERSACION = ("sí", "sé", "qué", "cómo")   # solas son conversación, no una respuesta
+_NO_SE = re.compile(r"\W*(?:ya |yo )?no sé(?: (?:por )?qué)?\W*")
+_QUITA = re.compile(r"\b(?:no(?!\s*[,.;:])|nunca|jamás|tampoco|sin|mal|incorrect[oa]|sobra(?:ba)?|quit\w+|borr\w+|pierd\w+)\b")
+_TILDE = re.compile(r"\b(?:tild\w+|acent\w+)\b(?:\s+(?:va\s+)?(?:en|sobre)\s+(?:la|el)\s+(?:letra\s+|vocal\s+)?(\w)\b)?")
+_ARTICULOS = ("el", "la", "los", "las", "un", "una", "unos", "unas")
 
 
-def aplicar_correcciones(previo, ficha: dict, mensaje: str) -> tuple[dict | None, list[dict]]:
+def _patron(frase: str) -> str:
+    return r"(?<!\w)" + r"\s*".join(map(re.escape, re.findall(r"\w+|[^\w\s]", frase))) + r"(?!\w)"
+
+
+def _oracion_corregida(error: dict, otros: list[dict], texto: str, forma) -> str:
+    """La oración del alumno con todos sus errores corregidos, también los ya resueltos; sin texto, la corrección sola."""
+    texto, frag = forma(texto), forma(error["fragmento"])
+    base = " ".join(o for t in re.split(r":\s+", texto) for o in revision.cortar(t) if re.search(_patron(frag), o))
+    for e in [error, *otros]:
+        base = re.sub(_patron(forma(e["fragmento"])), lambda _: forma(e["correccion"]), base)
+    return base or forma(error["correccion"])
+
+
+def _arrastra(vieja: str, nueva: str) -> bool:
+    """El cambio solo sigue al de la primera palabra («grande/grandes», «la/las»); otro verbo («es/son», «están/está») no."""
+    if vieja in _ARTICULOS and nueva in _ARTICULOS:
+        return True
+    corta, larga = sorted((vieja, nueva), key=len)
+    return larga != corta + "n" and len(corta) > 1 and larga.startswith(corta[:-1])
+
+
+def _en_orden(palabras: list[str], oracion: list[str]) -> bool:
+    resto = iter(oracion)
+    return all(p in resto for p in palabras)
+
+
+def _leer_tildes(dicho: str, error: dict, de_tilde: bool, ajenas: set[str]) -> str | None:
+    """Resuelve lo que dice de la tilde: «fue no lleva tilde» elige «fue»; «fue lleva tilde» elige «fué».
+
+    Si coincide con la corrección, su «no» o su «sin» ya no niegan nada. Si la contradice, queda la forma vieja, o None
+    si la tilde no es lo que se corrige. Lo que dice de la corrección de otro error («ajenas») no cuenta.
+    """
+    buenas = {acentuacion.sin_tildes(b): b for b in _palabras(error["correccion"])}
+    viejas = {acentuacion.sin_tildes(v): v for v in _palabras(error["fragmento"])} if de_tilde else {}
+    leido, resto = "", dicho
+    while m := _TILDE.search(resto):
+        antes, resto = re.sub(r"\bse (?=escrib|pon)|\b(?:la|el|una|un)\s+$", "", resto[:m.start()]), resto[m.end():]
+        previas = [p for p in re.finditer(r"\w+", antes) if acentuacion.sin_tildes(p[0]) in buenas]
+        siguiente = _TILDE.search(resto)
+        luego = next((p for p in re.finditer(r"\w+", resto[:siguiente.start() if siguiente else None])
+                      if acentuacion.sin_tildes(p[0]) in buenas), None)
+        palabra = next((p for p in reversed(previas) if p[0] in buenas.values()), previas[-1] if previas else luego)
+        tramo = antes[palabra.end():] if previas else antes
+        if palabra is None:
+            leido += antes + m[0]
+            continue
+        plana = acentuacion.sin_tildes(palabra[0])
+        buena = buenas[plana]
+        con_tilde = [plana[i] for i, c in enumerate(buena) if c != plana[i]]
+        if previas and re.search(r"\w[ae]n\b", tramo):   # «fue y tecnología llevan tilde» habla de las dos
+            tramo = re.sub(r"\w+", lambda p: " " if acentuacion.sin_tildes(p[0]) in ajenas else p[0], tramo)
+        if ajenas & set(_palabras(acentuacion.sin_tildes(tramo))):
+            # «tecnología lleva tilde y fue no»: de esta solo dice el «no».
+            if not previas and (eco := re.match(r"\W+(?:(no|tampoco)|sí|si|también)\b", resto[palabra.end():])):
+                if bool(eco[1]) == bool(con_tilde):
+                    return None
+                resto = resto[:palabra.end()] + resto[palabra.end() + eco.end():]
+            leido += antes + m[0]
+            continue
+        quita = len(_QUITA.findall(tramo)) % 2 == 1
+        letra = m[1] and acentuacion.sin_tildes(m[1])
+        coincide = quita != bool(con_tilde) and (quita or not letra or letra in con_tilde) and not re.search(r"\bno\b.*\bsi\b", tramo)
+        # Quitar la tilde, o decir en qué letra va, ya dice cómo queda la palabra.
+        if not coincide and not de_tilde:
+            return None
+        queda = (buena if quita or letra else palabra[0]) if coincide else viejas.get(plana, "")
+        if coincide:
+            # En «más», «qué» o «sí» lo demás puede ser conversación («más ayuda con la tilde»): eso se conserva.
+            tramo = _QUITA.sub(" ", tramo) if acentuacion.es_diacritica(plana) else " "
+        if previas:
+            leido += f"{antes[:palabra.start()]}{queda}{tramo} tilde"
+        else:
+            leido += f"{tramo} tilde"
+            resto = f"{resto[:palabra.start()]}{queda}{resto[palabra.end():]}"
+    return leido + resto
+
+
+def _leer_signos(dicho: str, correccion: str) -> str | None:
+    """Lo mismo con la coma y el punto y coma, que valen para toda la corrección. None si la contradice."""
+    aparte = re.sub(_patron(correccion), lambda m: "×" * len(m[0]), dicho)   # el «sin» de «sin embargo» no dice nada de la coma
+    for m in reversed([*re.finditer(r"\b(punto y )?coma\b", aparte)]):
+        ini = max(aparte.rfind(c, 0, m.start()) for c in ",.;:") + 1
+        quita = len(_QUITA.findall(aparte, ini, m.start())) % 2 == 1
+        if not quita and not re.search(r"\b(?:con|lleva|va|falta|pon\w+)\s+(?:la\s+|una\s+|el\s+|un\s+)?$", aparte[ini:m.start()]):
+            continue
+        if quita == ((";" if m[1] else ",") in correccion):
+            return None
+        # De lo que dijo de la coma queda solo la corrección.
+        dicho = dicho[:ini] + "".join(d if a == "×" else " " for d, a in zip(dicho[ini:m.end()], aparte[ini:m.end()])) + dicho[m.end():]
+    return dicho
+
+
+def _leer_eleccion(dicho: str, viejas: list[str], nuevas: list[str]) -> str | None:
+    """«A en vez de B», «cambiaría B por A»: quita la forma que descarta. None si descarta la corrección."""
+    marca = r"\b(?:en (?:vez|lugar) de|(?P<cambia>(?:cambi|reemplaz)\w+))\W+(?:\w+\s+){0,2}?"
+    opciones = ["|".join(map(_patron, sorted(filter(None, f), key=len, reverse=True))) for f in (viejas, nuevas)]
+    for m in reversed([*re.finditer(f"{marca}(?:(?P<vieja>{opciones[0]})|(?:{opciones[1]})(?(cambia)\\s+por\\b))", dicho)]):
+        if not m["vieja"]:
+            return None
+        dicho = f"{dicho[:m.start()]} {dicho[m.end():]}"
+    # «mejor A que B», «prefiero A a B»
+    vieja, antes_que = _patron(viejas[0]), r"\s+(?:(?:es mejor\s+|antes\s+)?que|a)\s+"
+    if re.search(rf"(?:{opciones[0]})\s+(?:est[aá] bien|es correct)|{vieja}{antes_que}(?:{opciones[1]})", dicho):
+        return None
+    return re.sub(rf"({opciones[1]}){antes_que}{vieja}", r"\1", dicho)
+
+
+def _pone_lo_que_sobra(dicho: str, sobran: list[str]) -> bool:
+    """«grosso modo lleva la a», «la vi se dice le»: la corrección, pero con la palabra que había que quitar."""
+    palabra = rf"\b(?:{'|'.join(map(re.escape, sobran))})\b"
+    for m in re.finditer(rf"\b(?:con|lleva|tiene|falta)\s+(?:(?:el|la|un|una)\s+)?{palabra}|{palabra}\W*$", dicho) if sobran else ():
+        ini = max(dicho.rfind(c, 0, m.start()) for c in ",.;:") + 1
+        if len(_QUITA.findall(dicho, ini, m.end())) % 2 == 0:
+            return True
+    return False
+
+
+def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False, texto: str = "", otros: list[dict] = ()) -> bool:
+    """¿El mensaje trae la corrección como respuesta? Señalado por ENTENDER, basta la corrección completa. Si no, o si lo
+    que trae también puede ser conversación, lo demás tiene que ser relleno o caber en su oración corregida."""
+    puntua = error.get("tipo") == "puntuacion"
+    juntas = ["".join(_palabras(acentuacion.sin_tildes(error[k].casefold()))) for k in ("fragmento", "correccion")]
+    tilde = error.get("tipo") == "tilde" or not puntua and juntas[0] == juntas[1]   # también «porque → por qué»
+
+    def llano(t: str) -> str:
+        return re.sub(r"[«»\"“”'‘’\[\]]", " ", _nfc(t).casefold())
+
+    def forma(t: str) -> str:   # la tilde solo se exige cuando es lo que se corrige
+        return llano(t) if tilde else acentuacion.sin_tildes(llano(t))
+
+    def partir(t: str) -> list[str]:
+        return re.findall(r"\w+|[^\w\s]" if puntua else r"\w+", t)
+
+    antes, despues = partir(forma(error["fragmento"])), partir(forma(error["correccion"]))
+    pasos = [p for p in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes() if p[0] != "equal"]
+    if not despues or re.search("[¿?]", mensaje) or _NO_SE.fullmatch(llano(mensaje)):
+        return False
+    oracion = _oracion_corregida(error, otros, texto, forma)
+    corregida = partir(oracion)
+    plana = f" {acentuacion.sin_tildes(' '.join(corregida))} "
+
+    # Lo que cambia: de la primera a la última palabra nueva. Si solo se quita algo, la corrección entera.
+    cambia, viejas = despues, antes[pasos[0][1]:pasos[-1][2]] if pasos else []
+    if pasos and not puntua and all(p[0] != "delete" for p in pasos):
+        fin = pasos[-1][4] + (pasos[-1][0] == "insert")   # «se» solo no dice dónde va: «se rompió»
+        cambia = despues[pasos[0][3]:fin]
+    piezas = [despues, cambia]
+    if error.get("tipo") == "concordancia" and viejas and all(
+            _arrastra(v, n) for v, n in list(zip_longest(viejas, cambia, fillvalue=""))[1:]):
+        piezas.append(cambia[:1])
+    comun = cambia is despues and len(despues) < len(antes) or tilde and any(map(acentuacion.es_diacritica, cambia))
+    # Primero se lee qué dice de la tilde o la coma y qué forma descarta; lo que contradice la corrección no cierra.
+    ajenas = {p for e in otros if e is not error for p in _palabras(acentuacion.sin_tildes(e["correccion"].casefold()))}
+    ajenas -= set(_palabras(acentuacion.sin_tildes(error["correccion"].casefold())))
+    leido = _leer_tildes(llano(mensaje), error, tilde, ajenas)
+    leido = leido and forma(leido)
+    if leido and puntua:
+        leido = _leer_signos(leido, forma(error["correccion"]))
+    elige = leido
+    if leido:
+        leido = _leer_eleccion(leido, [" ".join(v) for v in (antes, viejas, viejas[:1])], [" ".join(p) for p in (*piezas, cambia[:1])])
+    if not leido or not tilde and not puntua and _pone_lo_que_sobra(leido, [p for p in antes if p not in despues]):
+        return False
+    elige = elige != leido
+    # Con la forma vieja completa a la vista, un «no» descarta la corrección aunque su oración tenga otro.
+    con_vieja = not re.search(_patron(" ".join(antes)), oracion) and re.search(_patron(" ".join(antes)), leido)
+    if not re.search("por ?que", plana):   # la explicación no es la respuesta; «por que son…» es una pregunta
+        leido = re.split(r"\sporque\s|(?:^|\s)por que\s", leido)[0]
+    numero = "plural" if len(error["correccion"]) > len(error["fragmento"]) else "singular"
+    # Las otras correcciones que trae el mensaje («tecnología y más») tampoco estorban.
+    sobra = _RELLENO.union([numero], *(["y", *partir(acentuacion.sin_tildes(forma(e["correccion"])))] for e in otros
+                             if e is not error and not re.search(_patron(forma(e["fragmento"])), forma(mensaje))))
+
+    def propias(palabras: list[str]) -> list[str]:
+        return [p for p in map(acentuacion.sin_tildes, palabras) if p[0].isalnum() and p not in sobra]
+
+    for pieza in piezas:
+        dicho = re.sub(rf"^[^:]*:(?=.*{_patron(' '.join(pieza))})", "", leido)   # «ya te respondí: son grandes»
+        # La forma vieja no cuenta si la descarta («no es grande», «sin la a»); si no, vale solo lo que dice después de ella.
+        for vieja in (antes, viejas):
+            p = _patron(" ".join(vieja))
+            if vieja:
+                dicho = re.sub(rf"(?:\by\s+)?\b(?:no|sin|quit\w+|sobra)\s+(?:(?:el|la|palabra)\s+)*{p}(?=\s*(?:[^\w\s]|$))", " ", dicho)
+            if vieja and not re.search(p, oracion) and (tilde or len(vieja) > 1 or vieja is antes):
+                dicho = re.split(p, dicho)[-1]
+        palabras, frase, frases = [], 0, []
+        for t in re.findall(r"\w+|[^\w\s]", dicho):
+            frase += t == "pero" and t not in pieza or not t[0].isalnum()
+            if puntua or t[0].isalnum():
+                palabras.append(t)
+                frases.append(frase)
+        total, largo = len(palabras), len(pieza)
+        planas = [acentuacion.sin_tildes(t) for t in palabras]
+        fuerte = senalado and not comun and (tilde or max(map(len, pieza)) > 3 and (largo > 1 or pieza is despues))
+        for i in (i for i in range(total - largo + 1) if palabras[i:i + largo] == pieza):
+            fin = i + largo
+            misma = [k for k in range(total) if not i <= k < fin and frases[i] <= frases[k] <= frases[fin - 1]]
+            if any(planas[k] in _NIEGA and (con_vieja or k == total - 1 or f" {' '.join(planas[k:k + 2])} " not in plana)
+                   for k in misma):
+                continue
+            if fuerte:
+                return True
+            izq, der = propias(palabras[:i]), propias(palabras[fin:])
+            cabe = any(corregida[q:q + largo] == pieza and _en_orden(izq, propias(corregida[:q]))
+                       and _en_orden(der, resto := propias(corregida[q + largo:])) and der[:1] in ([], resto[:1])
+                       for q in range(len(corregida)))
+            if not cabe or der and not palabras[fin][0].isalnum():   # «leen, mucho»: otra coma mal puesta
+                continue
+            if pieza[0] in _ARTICULOS and largo == 1 and frases[fin:fin + 1] == [frases[i]]:
+                continue   # «la respuesta» no es la corrección «la»
+            if tilde and pieza[0] in _CONVERSACION and not (
+                    elige or (izq or der) and set(planas[fin:]) <= set(plana.split())
+                    or re.search(rf"(?<!\w){pieza[0]}\W*(?:(?:va|lleva|se|escribe|con|sí)\s+)*tilde"
+                                 rf"|\b(?:con|lleva)\s+tilde\W*{pieza[0]}\W*$", leido)
+                    or re.search(rf"[«\"“']\s*{pieza[0]}\s*[»\"”']", _nfc(mensaje).casefold())
+                    or senalado and planas[max(i - 1, 0):i] in (["es"], ["seria"], ["decir"], ["escribe"])):
+                continue
+            return True
+    return False
+
+
+NO_RESPONDE = ("aclarar", "explicar", "social", "pista", "solucion")   # ahí «más» o «mejor» no son una respuesta
+
+
+def aplicar_correcciones(previo, ficha: dict, mensaje: str, texto: str = "") -> tuple[dict | None, list[dict]]:
     """Marca resueltos los errores del texto que el alumno corrigió en este mensaje, sean o no el actual.
 
-    Cuenta lo que ENTENDER puso en «corrige» y, en un mensaje corto, también lo que el código encuentra solo.
-    Siempre lo confirma el código: el mensaje tiene que traer las palabras de la corrección.
+    ENTENDER dice si es un intento y qué corrige; siempre lo confirma el código (corrige_de_verdad).
     """
-    errores = errores_del_texto(previo)
-    if not errores or len(mensaje) >= revision.MIN_TEXTO:
+    if ficha.get("quiere") in NO_RESPONDE or not errores_del_texto(previo) or len(mensaje) >= revision.MIN_TEXTO:
         return previo, []
     nuevo = json.loads(json.dumps(previo))
     lista = errores_del_texto(nuevo)
-    elegidos = set(ficha.get("corrige") or [])
-    corregidos = []
-    for n, error in enumerate(lista, start=1):
-        if error.get("estado") != "pendiente" or not corrige_de_verdad(error, mensaje):
-            continue
-        if n in elegidos or ficha.get("quiere") == "intento":
-            error["estado"] = "resuelto"
-            corregidos.append(error)
+    corregidos = [e for n, e in enumerate(lista, start=1)
+                  if e.get("estado") == "pendiente" and corrige_de_verdad(e, mensaje, n in (ficha.get("corrige") or []), texto, lista)]
+    for error in corregidos:
+        error["estado"] = "resuelto"
     return (nuevo if corregidos else previo), corregidos
 
 
@@ -346,9 +570,18 @@ def nota_tildes(tildes: list[dict]) -> str:
     return f"Un detalle de ortografía: revisa la tilde de {palabras}. {detalle}{cita}".strip()
 
 
-def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None, paginas: list[dict] | None = None) -> str:
+def _cita_corta(error: dict) -> str:
+    return f"«{saneo.recortar(saneo.neutralizar(error['correccion']).strip(), 80)}»"
+
+
+def _bien(corregidos: list[dict]) -> str:
+    return f"¡Muy bien! Corregiste {', '.join(_cita_corta(e) for e in corregidos[:3])}. " if corregidos else ""
+
+
+def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None, paginas: list[dict] | None = None,
+                    todos: bool = False, estructura: bool = False, duda: bool = False, donde: str = "tu texto") -> str:
     # Va al alumno: entre comillas y sin las etiquetas <entrada_estudiante> que usa el modelo (saneo.citar).
-    hechas = ", ".join(f"«{saneo.recortar(saneo.neutralizar(e['correccion']).strip(), 80)}»" for e in corregidos[:3])
+    hechas = ", ".join(_cita_corta(e) for e in corregidos[:3])
     # Las reglas que se trabajaron en el texto, sin repetir: la tilde por su clase, lo demás por su tipo.
     reglas = []
     for e in trabajados or corregidos:
@@ -358,17 +591,25 @@ def felicitar_texto(corregidos: list[dict], trabajados: list[dict] | None = None
         if nombre and nombre not in reglas:
             reglas.append(nombre)
     temas = list(dict.fromkeys(e["tema"] for e in trabajados or corregidos if e.get("tema")))
-    if temas:
-        partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de {_nombres(temas)} en tu texto."]
+    if todos:
+        # Puede haber errores de lo que aún no ven: no se dice que el texto está libre de errores.
+        cierre = "los errores seguros" if duda else "los errores"
+        partes = [f"¡Muy bien! Corregiste {hechas}. Con eso terminamos {cierre} de lo que ya vieron en clase{'' if donde == 'tu texto' else f' en {donde}'}."]
+    elif temas:
+        nombres = _lista(["punto y seguido" if t in temas_manual.SIN_FRAGMENTO else _nombres([t]) for t in temas])
+        if duda:
+            partes = [f"¡Muy bien! Corregiste {hechas}. Con eso terminamos los errores seguros de {nombres} en {donde}."]
+        else:
+            partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de {nombres} en {donde}."]
     else:
-        partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en tu texto."]
+        partes = [f"¡Muy bien! Corregiste {hechas}. Ya no quedan errores de los que encontré en {donde}."]
     if reglas:
         citas = ""  # T92: el repaso de lo trabajado no cita (no da información nueva del manual)
         partes.append(f"Trabajaste {_lista(reglas)}{citas}.")
     varias = len(reglas) > 1
     practica = (f"practicar {'estas reglas' if varias else 'esta regla'} con un ejercicio" if reglas
                 else "practicar con un ejercicio")
-    otro = "revisar otro tema de tu texto" if temas else "revisar otro texto"
+    otro = "revisar la estructura del párrafo" if estructura else f"revisar otro tema {'del texto de tu archivo' if 'archivo' in donde else 'de tu texto'}" if temas else "revisar otro texto"
     partes.append(f"¿Quieres {otro}, {practica} o ver otro tema?")
     return " ".join(partes)
 
@@ -744,7 +985,11 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     usados = materiales if con_material else []
     # PLUMA ve el tipo de cada página; el cierre y la traza usan los pasajes tal cual.
     etiquetados = [{**p, "title": f"{etiqueta(p)} · {p['title']}" if etiqueta(p) else p["title"]} for p in usados]
-    contenidos = RP.contenidos_api(messages, etiquetados, rae)
+    # El texto de un archivo no está en la conversación: para ver su estructura va entero, como cuando lo subió.
+    estado = (rev or {}).get("estado") or {}
+    entero = es_por_tema(estado) and revision.pide_estructura(estado) and not revision.error_actual(estado, []) and estado.get("texto")
+    contenidos = RP.contenidos_api(messages, etiquetados, rae,
+                                   bloque_adjunto=RP.adjuntos.formatear_bloque({"texto": entero}) if entero else "")
     extra = f"Política de este turno: {politica}."
     if politica == "social":
         extra += " " + RP.SOBRE_TI
@@ -853,18 +1098,31 @@ def fluir(data: dict):
         quiz.fijar_estado(data.get("prueba"))
     sesion = _sesion(data)
     mensaje = usuarios[-1]
-    previo = data["prueba"].get("revision") if isinstance(data.get("prueba"), dict) else None
+    fecha = calendario_curso.fecha_del_turno(data)
+    vuelve = bool(revision.al_inicio(revision.SIGUE_CON_ARCHIVO, mensaje))
+    if vuelve and not volver_al_archivo(data):
+        yield from _directo(SIN_ARCHIVO, "pedir_tema", data, messages, inicio,
+                            _para_guardar(sesion, {"minima": True, "sigue_tema": True}, mensaje, []))
+        return
+    guardado = data["prueba"] if isinstance(data.get("prueba"), dict) else {}
+    previo = guardado.get("revision")
+    archivo = isinstance(previo, dict) and bool(previo.get("texto"))
+    if isinstance(previo, dict):
+        previo = {**previo, "fecha": fecha.isoformat()}   # lo visto se decide con la fecha de este mensaje
     # T59: ENTENDER ve la tarea abierta completa (no solo los últimos turnos) y juzga el intento sobre ella.
     sesion["tarea"], tipo_tarea, abre = tarea_abierta(messages, sesion, previo)
     sesion["manual"] = manual_de_la_tarea(sesion, tipo_tarea)
     sesion["clave"] = clave_del_reto(sesion, abre)
 
     ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
-    if data.get("agente_revisar"):
-        # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar.
-        ficha = {**ficha, "quiere": "revisar", "minima": None}
+    con_frase = vuelve or (archivo or guardado.get("revision_aparte")) and revision.tras_la_frase(usuarios)
+    if data.get("agente_revisar") or con_frase:
+        # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar. O escribió la frase.
+        ficha = {**ficha, "quiere": "revisar", "minima": None, "respuesta": None}
     # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
-    if config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea"):
+    # Elegir qué revisar («las tildes») no es responder un ejercicio.
+    if (config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea")
+            and not ficha.get("revisar_temas")):
         veredicto = juez.juzgar(sesion["tarea"], respuestas_en_tarea(messages, abre),
                                 lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion.get("manual") or "",
                                 sesion.get("clave") or "")
@@ -893,20 +1151,59 @@ def fluir(data: dict):
     # de ayuda y respuestas del quiz. Si no aplica, no llama al modelo.
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
-    previo, corregidos = aplicar_correcciones(previo, ficha, mensaje)
+    juzgado = lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar"
+    cambia = archivo and not vuelve and revision.escribio_otro(
+        usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"], juzgado)
+    if cambia:   # escribió otro texto: se revisa ese y el archivo queda aparte
+        previo, tipo_tarea, archivo = dejar_archivo(guardado, revision.texto_en_revision(usuarios)), None, False
+        ficha = {**ficha, "quiere": "revisar", "respuesta": None}
+    previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
+    # El párrafo sin atender puede venir en este mensaje o en el anterior («revísalo»).
+    sueltos = ([] if ficha.get("revisar_temas") else [mensaje]) + [t for t in usuarios[-2:-1] if not juzgado(t)]
+    if (archivo and not vuelve and not corregidos and ficha.get("quiere") == "revisar"
+            and any(revision.trae_otro_parrafo(t, previo["texto"]) for t in sueltos)):
+        yield from _directo(SIGO_CON_ARCHIVO, "pedir_tema", data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []),
+                            rev={"estado": previo, "nota": ""})
+        return
+    # Un archivo llega ya revisado en lo básico. Si pide un tema, o revisarlo otra vez cuando no queda nada, sigue por tema.
+    adjunto, pide_mas = None, False
+    if archivo and not es_por_tema(previo):
+        queda = corregidos or revision.error_actual(previo, usuarios) or previo.get("diacriticas_pendientes")
+        pide_mas = bool(ficha.get("revisar_temas")) or ficha.get("quiere") == "revisar" and not queda
+        if pide_mas:
+            ficha = {**ficha, "revisar_temas": ficha.get("revisar_temas") or ["todos"]}
+            previo = revision.pasar_a_temas(previo, ficha["revisar_temas"])
+        elif queda:
+            reintento = RP.seguir_revision(previo, previo["texto"])
+            previo = (RP.resolver_revision(reintento) or {}).get("estado") or previo
+            adjunto = {"estado": previo, "nota": ""}
     acierta = ficha.get("respuesta") == "correcta"
     logro = acierta or bool(corregidos)
     # T68/T69: las tildes de su respuesta las vio ENTENDER; quedan solo las que el código comprueba por regla.
     tildes = revision.tildes_de_respuesta(mensaje, ficha.get("tildes") or []) if ficha.get("quiere") == "intento" else []
-    if tipo_tarea == "texto" and corregidos and not [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente"]:
+    if tipo_tarea == "texto":
+        tildes = [t for t in tildes if revision.visto(t, fecha) or "acentuacion" in (previo.get("elegidos") or [])]
+    if (tipo_tarea == "texto" and corregidos and not pide_mas and not (es_por_tema(previo) and revision.sin_buscar(previo))
+            and not previo.get("diacriticas_pendientes")
+            and not [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente"]):
         # Texto terminado: se felicita sin buscar ni llamar a PLUMA.
         trabajados = errores_del_texto(previo)
         paginas = paginas_de_errores(trabajados, None)
-        # Por tema, la revisión se guarda: el alumno puede seguir con otro tema sin volver a revisar el texto.
-        guardada = {"estado": previo, "nota": ""} if es_por_tema(previo) else None
+        # La revisión se guarda resuelta: el alumno puede seguir con otro tema sin volver a revisar el texto.
+        guardada = {"estado": previo, "nota": ""}
         # T92: la felicitación del texto terminado no cita (el alumno ya lo corrigió).
-        yield from _directo(felicitar_texto(corregidos, trabajados, paginas), "felicitar", data, messages, inicio,
+        ocultos = [e for e in previo["errores"] if e.get("estado") == "pendiente"] and not es_por_tema(previo)
+        todos = "todos" in (previo.get("elegidos") or []) or bool(ocultos)
+        yield from _directo(felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo),
+                                            duda=revision.duda_diacritica_activa(previo), donde=revision.nombre_texto(previo)),
+                            "felicitar", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=True), [], rev=guardada)
+        return
+    if adjunto and revision.error_actual(previo, usuarios) is None and ficha.get("quiere") not in OTRA_COSA:
+        # Faltaba comprobar las tildes: o sigue sin poderse, o ya se revisaron y no hay más.
+        aviso = NO_PUDE_TILDES.format(revision.del_texto(previo)) if previo.get("diacriticas_pendientes") else SIN_MAS_TILDES.format(revision.nombre_texto(previo))
+        yield from _directo(_bien(corregidos) + aviso, "pedir_tema", data, messages, inicio,
+                            _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=adjunto)
         return
     if acierta and tipo_tarea != "texto":
         # Ejercicio resuelto: «¡Correcto!», la razón y la invitación a seguir. 1 sola llamada (ENTENDER).
@@ -921,17 +1218,30 @@ def fluir(data: dict):
     # TASK-64: se buscan solo los errores de los temas que el alumno nombró (en este mensaje o antes).
     temas = ficha.get("revisar_temas") or (previo.get("elegidos") if es_por_tema(previo) else [])
     if not temas and es_por_tema(previo) and preguntas_de_tema(messages) >= MAX_PREGUNTAS_TEMA:
-        # T93: ya se le preguntó dos veces y no nombró temas: se revisa todo (antes de detectar, para que se
+        # T93: ya se le preguntó dos veces y no nombró temas: se revisa todo lo visto (antes de detectar, para que se
         # busquen de verdad). Nunca queda atrapado en la pregunta de temas.
         temas = ["todos"]
         ficha = {**ficha, "revisar_temas": ["todos"], "todos_por_defecto": True}
-    tarea_revision = RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
-    resuelta = None
+    tarea_revision = None if archivo and not es_por_tema(previo) else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
+    resuelta = adjunto
     if isinstance(tarea_revision, dict) and tarea_revision.get("tipo") == "texto":
         # TASK-64: con un texto en revisión se espera la lista de errores antes de buscar: la búsqueda sale de ella.
         resuelta = RP.resolver_revision(tarea_revision)
-        if es_por_tema(resuelta.get("estado") if isinstance(resuelta, dict) else None):
-            yield from revisar_por_tema(data, messages, inicio, sesion, ficha, mensaje, resuelta, corregidos, logro)
+        # Si venció el plazo no hay estado: queda el de antes, con los temas elegidos sin buscar.
+        estado = resuelta["estado"] or revision.revisar_hilo(usuarios, previo, None, por_tema=True)
+        estado["fecha"] = fecha.isoformat()
+        aparte = not archivo and bool(guardado.get("revision_aparte"))
+        if aparte:
+            estado["escrito"] = revision.texto_en_revision(usuarios)   # al volver al archivo ya puede no estar en el historial
+        resuelta = {"estado": estado, "nota": ""}
+        if elegir_temas(estado, ficha):
+            # Elegir el tema es parte del pedido de revisión, no un intento: no cuenta para dar la solución.
+            ficha = {**ficha, "quiere": "revisar"}
+        # Con el detector caído, una pregunta de otra cosa se responde como siempre.
+        if (ficha.get("quiere") not in OTRA_COSA or not revision.sin_buscar(estado)
+                or revision.error_actual(estado, usuarios) is not None):
+            eventos = revisar_por_tema(data, messages, inicio, sesion, ficha, mensaje, resuelta, corregidos, logro)
+            yield from _con_aviso(eventos) if cambia or aparte and estado["huella"] == revision.huella(mensaje) else eventos
             return
 
     if ficha.get("quiere") in ("social", "aclarar"):
@@ -1050,12 +1360,20 @@ def clave_del_reto(sesion: dict, abre: str | None) -> str:
 #    Solo quedan los errores con teoría de su tema entre lo hallado: el modelo lo ve Y el manual lo respalda.
 # 4. PLUMA guía el error actual con esas páginas, un error a la vez, con el método de siempre.
 
-PREGUNTA_TEMA = ("Ya tengo tu texto. ¿Qué tipo de errores quieres que revisemos? Por ejemplo: tildes, comas, "
-                 "concordancia, verbos u ortografía de letras (b/v, c/s/z, g/j). También puedo revisar la "
-                 "estructura del párrafo.")
+PREGUNTA_TEMA = "Ya tengo tu texto. ¿Qué tipo de errores quieres que revisemos?"
 MAX_PREGUNTAS_TEMA = 2   # T93: después de dos preguntas de temas sin respuesta, se revisa todo
-AVISO_TODOS = ("El estudiante no eligió un tema de revisión después de dos preguntas: revisas todos los errores. "
-               "Díselo en una frase al empezar («Revisemos todos los errores, uno por uno.») y sigue con el error actual.")
+AVISO_TODOS = ("El estudiante no eligió un tema de revisión después de dos preguntas: revisas todo lo que ya vieron en clase. "
+               "Díselo en una frase al empezar («Revisemos lo que ya vieron en clase, uno por uno.») y sigue con el error actual.")
+OTRA_COSA = ("explicar", "ejercicio", "objeta", "rae", "quiz", "social", "otro")   # no es seguir con la revisión
+
+
+def pregunta_de_tema(fecha) -> str:
+    """El menú sale del calendario: nombra solo lo que ya vieron."""
+    ya = revision.nombres_vistos(fecha)
+    if not ya:
+        return f"{PREGUNTA_TEMA} Todavía no han visto temas en clase, así que dime tú cuál quieres que revise."
+    return (f"{PREGUNTA_TEMA} En clase ya vieron: {_lista(ya)}. Dime uno, o «todo» para revisar "
+            f"{'eso' if len(ya) == 1 else 'todos esos'}.")
 
 
 def preguntas_de_tema(messages: list[dict]) -> int:
@@ -1072,6 +1390,49 @@ def preguntas_de_tema(messages: list[dict]) -> int:
 
 MAX_BUSQUEDAS_TEMA = 3   # si un tema no tiene respaldo, se prueba con el siguiente elegido (una búsqueda cada uno)
 MAX_CASOS = 4
+
+
+NO_PUDE_REVISAR = "No pude revisar ahora los errores {}. Escríbeme de nuevo en un momento y lo intento otra vez."
+SIN_MAS_TILDES = "Ya revisé las tildes en {} y no tengo más errores seguros de lo que ya vieron en clase. ¿Quieres que revise otro texto?"
+SIGO_CON_ARCHIVO = ("Sigo con el texto de tu archivo. Si quieres que revise este otro, escribe “Corrige mi párrafo:” "
+                    "y pégalo después. Si es un pedido sobre tu archivo, dímelo en una sola oración.")
+REVISO_LO_NUEVO = "Ahora reviso lo que acabas de escribir. Si querías seguir con tu archivo, escribe “Sigue con mi archivo”."
+SIN_ARCHIVO = ("No hay un archivo anterior en esta conversación. Si quieres que revise un texto, escribe “Corrige mi párrafo:” "
+               "y pégalo después.")
+NO_PUDE_TILDES = "No pude revisar ahora las tildes {}. Escríbeme de nuevo en un momento y lo intento otra vez."
+
+
+# «revision_aparte» es la última revisión que se dejó. Si la actual es del archivo (tiene «texto»), la de aparte es de un
+# párrafo escrito en el chat; si no, es la del archivo.
+
+def dejar_archivo(prueba: dict, parrafo: str) -> dict | None:
+    """Guarda aparte la revisión del archivo. Devuelve la del párrafo si es el que se había dejado antes."""
+    dejada, prueba["revision_aparte"] = prueba.get("revision_aparte"), prueba.pop("revision")
+    if not dejada or not revision.mismo_parrafo(dejada["texto"], parrafo):
+        return None
+    prueba["revision"] = {**{k: v for k, v in dejada.items() if k != "texto"}, "huella": revision.huella(parrafo)}
+    return prueba["revision"]
+
+
+def volver_al_archivo(data: dict) -> bool:
+    """«Sigue con mi archivo»: su revisión vuelve tal como estaba y la del párrafo queda aparte. False si no hay archivo."""
+    prueba = data.get("prueba") or {}
+    actual, aparte = prueba.get("revision") or {}, prueba.get("revision_aparte")
+    if actual.get("texto") or not aparte:
+        return bool(actual.get("texto"))
+    prueba["revision"] = prueba.pop("revision_aparte")
+    if actual.get("escrito"):
+        prueba["revision_aparte"] = {**{k: v for k, v in actual.items() if k != "escrito"}, "texto": actual["escrito"]}
+    return True
+
+
+def _con_aviso(eventos):
+    """Las mismas respuestas, con el aviso de que cambió de texto delante."""
+    yield {"tipo": "trozo", "texto": f"{REVISO_LO_NUEVO}\n\n"}
+    for evento in eventos:
+        if evento.get("tipo") in ("reemplazo", "fin"):
+            evento = {**evento, "texto": f"{REVISO_LO_NUEVO}\n\n{evento.get('texto') or ''}"}
+        yield evento
 
 
 def es_por_tema(estado) -> bool:
@@ -1091,7 +1452,7 @@ def _nombres(ids: list[str]) -> str:
     nombres = []
     for id_tema in ids:
         info = temas_manual.tema(id_tema)
-        nombres.append("todos los temas" if id_tema == "todos" else (info["tema"] if info else id_tema).lower())
+        nombres.append("lo que ya vieron en clase" if id_tema == "todos" else (info["tema"] if info else id_tema).lower())
     return _lista(nombres)
 
 
@@ -1143,24 +1504,38 @@ def respaldar(estado: dict) -> list[dict]:
 
 
 def frase_sin_pendientes(estado: dict) -> str:
+    duda, donde = revision.duda_diacritica_activa(estado), revision.nombre_texto(estado)
+    if "todos" in (estado.get("elegidos") or []):
+        # Lo no visto se quitó: se dice qué se revisó, no que el texto está libre de errores.
+        ya = _lista(revision.nombres_vistos(revision.fecha_de(estado)))
+        if not ya:
+            return f"Todavía no han visto temas en clase. Si quieres que revise uno en {donde}, dime cuál."
+        parte = f" en {donde}" if donde != "tu texto" else ""
+        if duda:
+            return (f"Revisé lo que ya vieron en clase ({ya}){parte} y no tengo errores seguros por señalar, aunque no puedo "
+                    "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
+        quedan = "ya no quedan errores" if errores_del_texto(estado) else "no encontré errores"
+        return f"Revisé lo que ya vieron en clase ({ya}){parte} y {quedan} de eso. ¿Quieres que revise otro tema?"
     elegidos = [t for t in estado.get("elegidos") or [] if t not in temas_manual.SIN_FRAGMENTO]
+    if duda:
+        return (f"Revisé {_nombres(elegidos)} en {donde} y no tengo errores seguros por señalar, aunque no puedo "
+                "asegurar que no haya ninguno. ¿Quieres que revise otro tema?")
     if errores_del_texto(estado):
-        return f"Ya no quedan errores de {_nombres(elegidos)} en tu texto. ¿Quieres que revise otro tema?"
-    return f"No encontré errores de {_nombres(elegidos)} en tu texto. ¿Quieres que revise otro tema?"
+        return f"Ya no quedan errores de {_nombres(elegidos)} en {donde}. ¿Quieres que revise otro tema?"
+    return f"No encontré errores de {_nombres(elegidos)} en {donde}. ¿Quieres que revise otro tema?"
 
 
 def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: dict, ficha: dict, mensaje: str,
                      rev: dict, corregidos: list[dict], logro: bool):
     estado = rev["estado"]
     usuarios = RP.mensajes_usuario(messages)
-    if elegir_temas(estado, ficha):
-        # Elegir el tema es parte del pedido de revisión, no un intento: no cuenta para dar la solución.
-        ficha = {**ficha, "quiere": "revisar"}
     todos = bool(ficha.get("todos_por_defecto"))
     if not estado.get("elegidos"):
-        yield from _directo(PREGUNTA_TEMA, "pedir_tema", data, messages, inicio,
+        yield from _directo(pregunta_de_tema(revision.fecha_de(estado)), "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
+    # Lo que corrigió en este mensaje se le reconoce también cuando el turno sale con una frase fija.
+    bien = _bien(corregidos)
     materiales = []
     for _ in range(MAX_BUSQUEDAS_TEMA):
         if revision.error_actual(estado, usuarios) is None:
@@ -1170,11 +1545,21 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
             break
     actual = revision.error_actual(estado, usuarios)
     sys.stderr.write(f"flujo nuevo: revision por tema {json.dumps({'elegidos': estado.get('elegidos'), 'errores': len(estado.get('errores') or []), 'visibles': len(errores_del_texto(estado)), 'actual': bool(actual)})}\n")
-    if actual is None and "estructura" not in (estado.get("elegidos") or []):
-        yield from _directo(frase_sin_pendientes(estado), "pedir_tema", data, messages, inicio,
+    if actual is None and revision.sin_buscar(estado):
+        aviso = NO_PUDE_TILDES if revision.sin_buscar(estado) == ["acentuacion"] else NO_PUDE_REVISAR
+        yield from _directo(bien + aviso.format(revision.del_texto(estado)), "pedir_tema", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
-    if actual is None:
+    if actual is None and not revision.pide_estructura(estado):
+        yield from _directo(bien + frase_sin_pendientes(estado), "pedir_tema", data, messages, inicio,
+                            _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
+        return
+    if actual is None and "estructura" not in estado["elegidos"]:
+        # Pidió todo: «todo» no sirve para buscar; van las páginas del párrafo analizante.
+        materiales = previos = [_pasaje(p, 1.0) for p in RP.indice()["corpus"].values()
+                                if p["page"] in revision_manual.PAGINAS_PARRAFO]
+        parecido = 1.0
+    elif actual is None:
         # Solo queda la estructura del párrafo: la revisa la rúbrica, con la búsqueda de siempre.
         materiales, parecido, previos = buscar_ancho(ficha, sesion)
     else:
@@ -1206,7 +1591,7 @@ def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
         if error is actual or (error.get("fragmento"), error.get("tema")) == (actual.get("fragmento"), actual.get("tema")):
             error["respaldo"] = "no"
     if revision.error_actual(estado, []) is not None:
-        texto = (f"Revisé {_nombres(estado.get('elegidos') or [])} en tu texto y encontré un punto que el manual del "
+        texto = (f"Revisé {_nombres(estado.get('elegidos') or [])} en {revision.nombre_texto(estado)} y encontré un punto que el manual del "
                  "curso no explica, así que no lo voy a marcar. ¿Seguimos con lo siguiente?")
     else:
         texto = frase_sin_pendientes(estado)

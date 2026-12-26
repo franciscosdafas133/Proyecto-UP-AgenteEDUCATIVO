@@ -205,6 +205,87 @@ export function anonimizarDatos(valor: unknown, opciones: OpcionesAnonimizar = {
 
 export const SIN_TERCEROS: OpcionesAnonimizar = { terceros: false };
 
+const MARCA = /(\[(?:nombre|correo|cuenta|direccion|telefono|dni|codigo|documento)\])/;
+
+const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Un nombre corregido («García») se guarda solo mientras el alumno no lo resuelve: después queda como el fragmento. */
+function corregidoSinNombre(fragmento: string, correccion: string, estado: unknown): string {
+  if (estado === "pendiente" || !MARCA.test(fragmento)) return correccion;
+  const nuevas = correccion.split(MARCA).filter((_, i) => i % 2 === 0).join(" ").match(/\p{Lu}[\p{L}'’-]*/gu) ?? [];
+  return nuevas.some((palabra) => !fragmento.includes(palabra)) ? fragmento : correccion;
+}
+
+/**
+ * La sesión del chat. El texto de una foto o un Word se lee en el motor: se guarda con el filtro de un .txt.
+ * Un fragmento suelto pierde la pista («el profesor Carranza» → «Carranza»), así que se toma de ese texto ya filtrado.
+ */
+export function anonimizarSesion(estado: object): unknown {
+  const guardado = anonimizarDatos(estado, SIN_TERCEROS) as Record<string, unknown>;
+  // «revision_aparte» es la revisión del texto que dejó para seguir con otro.
+  for (const clave of ["revision", "revision_aparte"]) {
+    if (clave in guardado) guardado[clave] = anonimizarRevision((estado as Record<string, unknown>)[clave], guardado[clave]);
+  }
+  return guardado;
+}
+
+function anonimizarRevision(sinFiltrar: unknown, guardada: unknown): unknown {
+  if (!sinFiltrar || typeof sinFiltrar !== "object" || Array.isArray(sinFiltrar)) return guardada;
+  const revision = sinFiltrar as { texto?: unknown; huella?: unknown; errores?: unknown };
+  // La huella no es un dato del alumno: la regex de celular podría partirla.
+  const filtrada = { ...(guardada as object), ...("huella" in revision && { huella: revision.huella }) };
+  if (typeof revision.texto !== "string") return filtrada;
+  const original = revision.texto;
+  const texto = anonimizar(original);
+  // Dónde quedó cada marca en el texto original.
+  const tramos: Array<Tramo & { marca: string }> = [];
+  let fin = 0;
+  const partes = texto.split(MARCA);
+  for (let i = 1; i < partes.length; i += 2) {
+    const desde = fin + partes[i - 1].length;
+    const hasta = partes[i + 1] ? original.indexOf(partes[i + 1], desde) : i + 2 < partes.length ? desde : original.length;
+    if (hasta < 0) break;
+    tramos.push({ desde, hasta, marca: partes[i] });
+    fin = hasta;
+  }
+  const errores = Array.isArray(revision.errores) ? revision.errores : null;
+  // «regla» y «caso» son frases del revisor: ahí el nombre puede ir entero, por partes o ya con su tilde.
+  const nombres = tramos.filter(({ marca }) => marca === "[nombre]").map(({ desde, hasta }) => original.slice(desde, hasta).trim());
+  const partesDeNombre = nombres.flatMap((nombre) => [nombre, ...(nombre.match(/\p{Lu}[\p{L}'’-]+/gu) ?? [])]).filter(Boolean);
+  const sinNombres = (frase: string) => partesDeNombre.reduce((salida, nombre) => {
+    const plano = new RegExp(`(?<![\\p{L}\\p{N}])${escapar(sinTilde(nombre))}(?![\\p{L}\\p{N}])`, "gu");
+    const hallados = [...sinTilde(salida).matchAll(plano)].map((m) => ({ desde: m.index, hasta: m.index + m[0].length }));
+    return reemplazarTramos(salida, hallados.filter(({ desde }) => /\p{Lu}/u.test(salida[desde]) || !/\p{Lu}/u.test(nombre)), "[nombre]");
+  }, frase.normalize("NFC"));
+  return {
+    ...filtrada,
+    texto,
+    ...(errores && {
+      errores: errores.map((error, n) => {
+        const filtrado = { ...(guardada as { errores: object[] }).errores[n] } as Record<string, unknown>;
+        for (const campo of ["regla", "caso"]) {
+          if (typeof filtrado[campo] === "string") filtrado[campo] = sinNombres(filtrado[campo]);
+        }
+        const { fragmento, correccion, estado: avance } = (error ?? {}) as Record<string, unknown>;
+        if (typeof fragmento !== "string" || typeof correccion !== "string") return filtrado;
+        if (texto.includes(fragmento)) return { ...filtrado, fragmento, correccion: corregidoSinNombre(fragmento, correccion, avance) };
+        const inicio = original.indexOf(fragmento);
+        if (inicio < 0) return filtrado;
+        let nuevo = fragmento;
+        let corregido = correccion;
+        for (const { desde, hasta, marca } of [...tramos].reverse()) {
+          const a = Math.max(desde - inicio, 0);
+          const b = Math.min(hasta - inicio, fragmento.length);
+          if (a >= b) continue;
+          nuevo = nuevo.slice(0, a) + marca + nuevo.slice(b);
+          corregido = corregido.replace(fragmento.slice(a, b), marca);
+        }
+        return { ...filtrado, fragmento: nuevo, correccion: corregidoSinNombre(nuevo, anonimizar(corregido, SIN_TERCEROS), avance) };
+      }),
+    }),
+  };
+}
+
 // Los UUID de cada gesto no son datos del alumno. La regex de celular parte un tramo como 9123-45678.
 // La pista del banco va dentro del mensaje del tutor. Si «María» pasa a [nombre], al reabrir la caja no coincide.
 export function anonimizarEstado(estado: unknown): unknown {
