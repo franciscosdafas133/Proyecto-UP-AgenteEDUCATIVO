@@ -90,6 +90,7 @@ insert into privado.probador_correo (correo) values ('bd-probador@up.edu.pe');
 insert into auth.users (id, email) values
   (md5('bd-docente')::uuid, 'bd-docente@up.edu.pe'),
   (md5('bd-docente-demo')::uuid, 'bd-docente-demo@up.edu.pe'),
+  (md5('bd-duena')::uuid, 'bd-duena@up.edu.pe'),
   (md5('bd-equipo')::uuid, 'bd-equipo@up.edu.pe'),
   (md5('bd-probador')::uuid, 'bd-probador@up.edu.pe'),
   (md5('bd-a1')::uuid, 'bd-a1@alum.up.edu.pe'),
@@ -100,6 +101,7 @@ insert into auth.identities (user_id, provider, identity_data)
 select id, 'google', jsonb_build_object('email', email, 'full_name', 'Persona ' || email)
 from auth.users where id <> md5('bd-demo')::uuid;
 
+-- Una sola razón para protegerlas: bd-docente-demo, por su rol; bd-duena, por su sección.
 update public.perfiles set rol = 'docente', es_demo = true where user_id = md5('bd-docente-demo')::uuid;
 update public.perfiles set es_demo = true where user_id = md5('bd-demo')::uuid;
 
@@ -111,7 +113,7 @@ insert into public.practica_bancos (id, curso_id, tema, huella, contenido)
 values (md5('bd-banco')::uuid, md5('bd-curso')::uuid, 'tildacion', 'bd-h1', '{"casos": []}');
 insert into public.secciones (id, curso_id, nombre, docente_id) values
   (md5('bd-sec')::uuid, md5('bd-curso')::uuid, 'Sección A', md5('bd-docente')::uuid),
-  (md5('bd-sec-demo')::uuid, md5('bd-curso')::uuid, 'Sección Demo', md5('bd-docente-demo')::uuid);
+  (md5('bd-sec-demo')::uuid, md5('bd-curso')::uuid, 'Sección Demo', md5('bd-duena')::uuid);
 
 insert into public.prueba_config (momento, codigo_sal, codigo_hash, seccion_id, ensayo_correos, encuesta, encuesta_version) values
   ('entrada', 'sal-borrado-00001', repeat('a', 64), md5('bd-sec')::uuid,
@@ -214,6 +216,11 @@ values ('detector', 'chat', 'prueba', repeat('f', 64), md5('bd-sec')::uuid);
 insert into public.sugerencias (user_id, pantalla, texto) values (md5('bd-docente')::uuid, 'chat', 'Sugerencia de la docente');
 insert into auth.audit_log_entries (payload) values
   (json_build_object('action', 'login', 'actor_id', md5('bd-docente')::uuid, 'actor_username', 'bd-docente@up.edu.pe')),
+  -- Estas dos se borran con el piloto, como dice la guía: la docente actuó sobre un alumno, y el panel sobre la docente.
+  (json_build_object('action', 'user_modified', 'actor_id', md5('bd-docente')::uuid, 'actor_username', 'bd-docente@up.edu.pe',
+    'traits', json_build_object('user_id', md5('bd-a2')::uuid, 'user_email', 'bd-a2@alum.up.edu.pe'))),
+  (json_build_object('action', 'user_modified', 'actor_id', '00000000-0000-0000-0000-000000000000', 'actor_username', 'service_role',
+    'traits', json_build_object('user_id', md5('bd-docente')::uuid, 'user_email', 'bd-docente@up.edu.pe'))),
   (json_build_object('action', 'login', 'actor_id', md5('bd-ya-borrado')::uuid, 'actor_username', 'bd-ya-borrado@alum.up.edu.pe'));
 -- Una cuenta con dos correos, uno de ellos de otra persona.
 insert into auth.users (id, email) values (md5('bd-doble')::uuid, 'bd-doble@alum.up.edu.pe');
@@ -311,7 +318,7 @@ from unnest(array['', '   ', null, 'bd-a1', '@alum.up.edu.pe', 'bd-a1@', 'bd-a1 
 select pg_temp.rechaza(format('select * from privado.borrar_alumno(%L, %s)', c, segundo), 'No se borró nada: no hay datos con ese correo%', 'se niega si el correo no existe')
 from unnest(array['nadie@alum.up.edu.pe', '%@alum.up.edu.pe', 'bd_a1@alum.up.edu.pe']) c, unnest(array['null', quote_literal(c)]) segundo;
 select pg_temp.rechaza(format('select * from privado.borrar_alumno(%L, %s)', c, segundo), 'No se borró nada: ese correo es de una docente%', format('se niega con la cuenta protegida %s', c))
-from unnest(array['bd-docente@up.edu.pe', ' BD-Docente@UP.edu.pe ', 'bd-docente-demo@up.edu.pe', 'bd-equipo@up.edu.pe', 'bd-probador@up.edu.pe', 'bd-equipo-sin-cuenta@up.edu.pe']) c,
+from unnest(array['bd-docente@up.edu.pe', ' BD-Docente@UP.edu.pe ', 'bd-docente-demo@up.edu.pe', 'bd-duena@up.edu.pe', 'bd-equipo@up.edu.pe', 'bd-probador@up.edu.pe', 'bd-equipo-sin-cuenta@up.edu.pe']) c,
   unnest(array['null', quote_literal(c)]) segundo;
 select pg_temp.rechaza(format('select * from privado.borrar_alumno(%L, %L)', c, c), 'No se borró nada: ese correo está unido a otra%', 'se niega si la cuenta tiene dos correos')
 from unnest(array['bd-doble@alum.up.edu.pe', 'bd-otra@alum.up.edu.pe']) c;
@@ -319,14 +326,15 @@ select pg_temp.rechaza(format('select * from privado.borrar_alumno(%L, %L)', 'bd
 from unnest(array['', 'bd-a2@alum.up.edu.pe', 'si']) c;
 select pg_temp.rechaza(format('select * from privado.borrar_piloto(%L, true)', c), 'No se borró nada: la frase%', 'se niega sin la frase exacta')
 from unnest(array['', 'borrar datos del piloto', 'BORRAR']) c;
-do $$
-begin
-  if (now() at time zone 'America/Lima')::date < date '2027-08-17' then
-    perform pg_temp.rechaza(format('select * from privado.borrar_piloto(%L%s)', 'BORRAR DATOS DEL PILOTO', extra), 'No se borró nada: los datos se guardan hasta%', 'se niega antes del plazo')
-    from unnest(array['', ', false', ', null']) extra;
-  end if;
-end;
-$$;
+
+-- Un alumno de la lista que también es probador: la guía dice quitarlo antes de la lista de probadores.
+savepoint probador;
+insert into public.matriculas (seccion_id, correo) values (md5('bd-sec')::uuid, 'bd-probador@up.edu.pe');
+select pg_temp.rechaza($q$ select * from privado.borrar_alumno('bd-probador@up.edu.pe', 'bd-probador@up.edu.pe') $q$, 'No se borró nada: ese correo es de una docente%', 'se niega con un alumno probador');
+delete from privado.probador_correo where correo = 'bd-probador@up.edu.pe';
+select pg_temp.comprobar((select bool_and(quedan = 0) from privado.borrar_alumno('bd-probador@up.edu.pe', 'bd-probador@up.edu.pe'))
+  and not exists (select 1 from pg_temp.foto() f where f.fila like '%bd-probador@%'), 'fuera de la lista de probadores sí se borra');
+rollback to savepoint probador;
 
 -- ---------- El recorrido completo ----------
 create function pg_temp.fallar_borrado() returns trigger language plpgsql as $$
@@ -339,6 +347,26 @@ begin
   return null;
 end;
 $$;
+
+-- El plazo se cumple a medianoche de Lima (05:00 UTC). Es la misma función, con otro nombre y la hora fija.
+create trigger bd_falla before delete on auth.users for each statement execute function pg_temp.fallar_borrado();
+do $$
+declare
+  original text := pg_get_functiondef('privado.borrar_piloto(text,boolean)'::regprocedure);
+  hora text;
+  extra text;
+begin
+  perform pg_temp.comprobar(original like '%now()%', 'borrar_piloto mira la hora con now()');
+  foreach hora in array array['2027-08-17 04:59:59+00', '2027-08-17 05:00:00+00'] loop
+    execute replace(replace(original, 'privado.borrar_piloto(', 'pg_temp.piloto_a_las('), 'now()', format('%L::timestamptz', hora));
+    foreach extra in array array['', ', false', ', null'] loop
+      perform pg_temp.rechaza(format('select * from pg_temp.piloto_a_las(%L%s)', 'BORRAR DATOS DEL PILOTO', extra),
+        case when hora like '%04:59:59%' then 'No se borró nada: los datos se guardan hasta%' else 'fallo provocado' end, 'el plazo a las ' || hora);
+    end loop;
+  end loop;
+end;
+$$;
+drop trigger bd_falla on auth.users;
 
 -- Corre una orden que solo debe contar y otra que debe borrar lo mismo; devuelve cuántas filas borró.
 create function pg_temp.simular_y_borrar(simular text, borrar text, caso text) returns bigint language plpgsql as $$
@@ -407,10 +435,12 @@ begin
   perform pg_temp.comprobar(not exists (select 1 from pg_temp.foto() f where f.fila ilike '%alum.up.edu.pe%'
     or f.fila like any (select '%' || md5(e)::uuid::text || '%' from unnest(array['bd-a2', 'bd-demo', 'bd-doble', 'bd-ya-borrado']) e)),
     caso || ': no queda rastro de ningún alumno');
+  perform pg_temp.comprobar(not exists (select 1 from public.foto_metricas where user_id is null) and not exists (select 1 from public.intentos_seguridad),
+    caso || ': borra las fotos sin cuenta y los intentos de seguridad');
   perform pg_temp.comprobar((select filas = 0 from privado.borrar_piloto() where tabla = 'TOTAL'), caso || ': repetir la simulación del piloto da cero');
   -- Lo que se conserva. simular_y_borrar ya comprobó que no cambió nada más que lo contado.
   perform pg_temp.comprobar(
-    (select count(*) = 4 from auth.users where id in (md5('bd-docente')::uuid, md5('bd-docente-demo')::uuid, md5('bd-equipo')::uuid, md5('bd-probador')::uuid))
+    (select count(*) = 5 from auth.users where id in (md5('bd-docente')::uuid, md5('bd-docente-demo')::uuid, md5('bd-duena')::uuid, md5('bd-equipo')::uuid, md5('bd-probador')::uuid))
     and exists (select 1 from public.cursos where id = md5('bd-curso')::uuid)
     and exists (select 1 from public.temas where id = md5('bd-tema')::uuid)
     and exists (select 1 from public.practica_bancos where id = md5('bd-banco')::uuid)
