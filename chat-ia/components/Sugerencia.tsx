@@ -28,7 +28,8 @@ export interface PropsBotonSugerencia {
   contexto: ContextoSugerencia;
   variante?: "cabecera" | "secundario" | "repaso";
   etiqueta?: string;
-  className?: string;
+  borrador?: string;
+  onBorrador?: (texto: string) => void;
 }
 
 function IconoSugerencia() {
@@ -74,14 +75,27 @@ export function BotonSugerencia({
   contexto,
   variante = "cabecera",
   etiqueta = "Sugerencias",
-  className,
+  borrador,
+  onBorrador,
 }: PropsBotonSugerencia) {
   const [abierta, setAbierta] = useState(false);
-  const [texto, setTexto] = useState("");
+  const [textoInterno, setTextoInterno] = useState("");
+  const [contextoBorrador, setContextoBorrador] = useState<ContextoSugerencia | null>(null);
+  const [sinReferencia, setSinReferencia] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [focoFallo, setFocoFallo] = useState(0);
   const [enviada, setEnviada] = useState(false);
+
+  const texto = borrador ?? textoInterno;
+  const fijarTexto = (valor: string) => {
+    if (onBorrador) onBorrador(valor);
+    else setTextoInterno(valor);
+  };
+  const contextoActivo = contextoBorrador ?? contexto;
+  const contextoVisible: ContextoSugerencia = sinReferencia
+    ? { pantalla: contextoActivo.pantalla, ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}) }
+    : contextoActivo;
 
   const botonRef = useRef<HTMLButtonElement>(null);
   const dialogoRef = useRef<HTMLDivElement>(null);
@@ -180,20 +194,30 @@ export function BotonSugerencia({
     const solicitudId = solicitudIdRef.current ?? crypto.randomUUID();
     solicitudIdRef.current = solicitudId;
 
+    const cuerpo = sinReferencia
+      ? {
+          pantalla: contextoActivo.pantalla,
+          texto,
+          solicitudId,
+          ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}),
+        }
+      : {
+          pantalla: contextoActivo.pantalla,
+          texto,
+          solicitudId,
+          ...(contextoActivo.turnoId ? { turnoId: contextoActivo.turnoId } : {}),
+          ...(contextoActivo.quizId ? { quizId: contextoActivo.quizId } : {}),
+          ...(contextoActivo.preguntaId ? { preguntaId: contextoActivo.preguntaId } : {}),
+          ...(contextoActivo.practicaId ? { practicaId: contextoActivo.practicaId } : {}),
+          ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}),
+        };
+
     try {
       const res = await fetch("/api/sugerencias", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pantalla: contexto.pantalla,
-          texto,
-          solicitudId,
-          ...(contexto.turnoId ? { turnoId: contexto.turnoId } : {}),
-          ...(contexto.quizId ? { quizId: contexto.quizId } : {}),
-          ...(contexto.preguntaId ? { preguntaId: contexto.preguntaId } : {}),
-          ...(contexto.practicaId ? { practicaId: contexto.practicaId } : {}),
-          ...(contexto.tema ? { tema: contexto.tema } : {}),
-        }),
+        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify(cuerpo),
       });
       if (await faltaAviso(res)) return;
       const data = await res.json().catch(() => null);
@@ -201,7 +225,14 @@ export function BotonSugerencia({
         const mensaje = data && typeof data === "object" && "error" in data && typeof data.error === "string"
           ? data.error
           : "No se pudo enviar tu sugerencia. Inténtalo otra vez.";
+        const puedeSinReferencia = Boolean(
+          data && typeof data === "object" && "sinReferencia" in data && data.sinReferencia === true,
+        );
         if (montadoRef.current) {
+          if (puedeSinReferencia) {
+            solicitudIdRef.current = null;
+            setSinReferencia(true);
+          }
           setError(mensaje);
           setFocoFallo((n) => n + 1);
         }
@@ -209,12 +240,17 @@ export function BotonSugerencia({
       }
       if (!montadoRef.current) return;
       solicitudIdRef.current = null;
-      setTexto("");
+      fijarTexto("");
+      setContextoBorrador(null);
+      setSinReferencia(false);
       setError(null);
       setEnviada(true);
-    } catch {
+    } catch (err) {
       if (montadoRef.current) {
-        setError("No se pudo enviar tu sugerencia. Revisa tu conexión e inténtalo otra vez.");
+        const vencio = typeof err === "object" && err !== null && "name" in err && err.name === "TimeoutError";
+        setError(vencio
+          ? "Tardó demasiado en responder. Inténtalo otra vez."
+          : "No se pudo enviar tu sugerencia. Revisa tu conexión e inténtalo otra vez.");
         setFocoFallo((n) => n + 1);
       }
     } finally {
@@ -227,10 +263,9 @@ export function BotonSugerencia({
     variante === "cabecera" ? "pluma-exit sugerencia-trigger sugerencia-trigger-cabecera" : "",
     variante === "repaso" ? "sugerencia-trigger sugerencia-trigger-repaso" : "",
     variante === "secundario" ? "practica-btn sugerencia-trigger sugerencia-trigger-secundario" : "",
-    className ?? "",
   ].filter(Boolean).join(" ");
 
-  const titulo = contexto.preguntaId ? "Reportar esta pregunta" : "Enviar una sugerencia";
+  const titulo = contextoVisible.preguntaId ? "Reportar esta pregunta" : "Enviar una sugerencia";
 
   return (
     <>
@@ -244,6 +279,8 @@ export function BotonSugerencia({
         onClick={() => {
           setEnviada(false);
           setError(null);
+          setContextoBorrador((prev) => (texto.trim() && prev ? prev : { ...contexto }));
+          if (!texto.trim()) setSinReferencia(false);
           setAbierta(true);
         }}
       >
@@ -294,6 +331,8 @@ export function BotonSugerencia({
                     onClick={() => {
                       setEnviada(false);
                       setError(null);
+                      setSinReferencia(false);
+                      setContextoBorrador({ ...contexto });
                     }}
                   >
                     Enviar otra
@@ -311,7 +350,7 @@ export function BotonSugerencia({
             ) : (
               <form className="sugerencia-form" onSubmit={enviar} noValidate>
                 <div className="sugerencia-cuerpo">
-                  <p id={descId} className="sugerencia-desc">{descripcionDeContexto(contexto)}</p>
+                  <p id={descId} className="sugerencia-desc">{descripcionDeContexto(contextoVisible)}</p>
                   <div className="sugerencia-campo-cab">
                     <label htmlFor={campoId} className="sugerencia-label">Tu sugerencia</label>
                     <span className="sugerencia-cuenta">{texto.length} / {MAX_SUGERENCIA}</span>
@@ -324,12 +363,19 @@ export function BotonSugerencia({
                     maxLength={MAX_SUGERENCIA}
                     readOnly={enviando}
                     value={texto}
-                    placeholder={contexto.preguntaId
+                    placeholder={contextoVisible.preguntaId
                       ? "Por ejemplo: la respuesta marcada como correcta no coincide con el manual…"
                       : "Por ejemplo: la explicación no quedó clara o un botón no respondió…"}
                     onChange={(evento) => {
+                      const siguiente = evento.target.value;
                       solicitudIdRef.current = null;
-                      setTexto(evento.target.value);
+                      fijarTexto(siguiente);
+                      if (!siguiente.trim()) {
+                        setContextoBorrador(null);
+                        setSinReferencia(false);
+                      } else if (!contextoBorrador) {
+                        setContextoBorrador({ ...contexto });
+                      }
                       if (error) setError(null);
                     }}
                   />
@@ -351,7 +397,13 @@ export function BotonSugerencia({
                     disabled={enviando || !texto.trim()}
                     aria-busy={enviando}
                   >
-                    {enviando ? "Enviando…" : error ? "Reintentar" : "Enviar"}
+                    {enviando
+                      ? "Enviando…"
+                      : sinReferencia
+                        ? "Enviar sin referencia"
+                        : error
+                          ? "Reintentar"
+                          : "Enviar"}
                   </button>
                 </div>
               </form>
@@ -363,5 +415,3 @@ export function BotonSugerencia({
     </>
   );
 }
-
-export default BotonSugerencia;

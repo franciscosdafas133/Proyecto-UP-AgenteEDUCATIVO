@@ -79,28 +79,30 @@ describe("POST /api/sugerencias", () => {
     };
   });
 
-  it("guarda la sugerencia anonimizada con su contexto y reserva cupo de la ruta «sugerencia»", async () => {
+  it("guarda la sugerencia anonimizada con user_id de la sesión (nunca del cliente) y reserva cupo", async () => {
     const { POST } = await import("./route");
     const res = await POST(pedir({
       pantalla: "chat",
       texto: "Hola, soy Ana, escríbeme a ana@alum.up.edu.pe",
       turnoId: UUID_TURNO,
       solicitudId: UUID_SOL,
+      user_id: "impostor",
+      userId: "impostor",
     }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(reservas).toEqual([["reservar_uso_ruta", { p_ruta: "sugerencia" }]]);
     expect(guardadas).toEqual([expect.objectContaining({
+      user_id: "alumno-1",
       pantalla: "chat",
       texto: "Hola, soy [nombre], escríbeme a [correo]",
       turno_id: UUID_TURNO,
       solicitud_clave: expect.stringMatching(/^[0-9a-f]{64}$/),
       de_demo: false,
     })]);
-    expect(guardadas[0]).not.toHaveProperty("user_id");
   });
 
-  it("acepta una sugerencia de pregunta de quiz propia y rechaza una pregunta ajena al quiz", async () => {
+  it("acepta una sugerencia de pregunta de quiz propia y rechaza pregunta ajena o tema desconocido", async () => {
     const { POST } = await import("./route");
     const ok = await POST(pedir({
       pantalla: "quiz",
@@ -119,21 +121,47 @@ describe("POST /api/sugerencias", () => {
       preguntaId: "inexistente",
     }));
     expect(mala.status).toBe(400);
+
+    const malTema = await POST(pedir({
+      pantalla: "practica",
+      texto: "Tema inventado",
+      tema: "no-existe",
+    }));
+    expect(malTema.status).toBe(400);
     expect(guardadas).toHaveLength(1);
   });
 
-  it("rechaza con 403 un turno, quiz o práctica de otro alumno", async () => {
-    usuario = { id: "otro-alumno" };
+  it("responde igual (403 sinReferencia) si la referencia es de otra persona o no existe, y permite enviar sin referencia", async () => {
+    const UUID_INEXISTENTE = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f99";
     const { POST } = await import("./route");
-    for (const cuerpo of [
-      { pantalla: "chat", texto: "Ajeno", turnoId: UUID_TURNO },
-      { pantalla: "quiz", texto: "Ajeno", quizId: UUID_QUIZ, preguntaId: "coma-01" },
-      { pantalla: "practica", texto: "Ajeno", practicaId: UUID_PRACTICA },
-    ]) {
-      const res = await POST(pedir(cuerpo));
-      expect(res.status).toBe(403);
+
+    const casos: Array<[Record<string, unknown>, Record<string, unknown>]> = [
+      [{ pantalla: "chat", texto: "Ajeno", turnoId: UUID_TURNO }, { pantalla: "chat", texto: "No existe", turnoId: UUID_INEXISTENTE }],
+      [{ pantalla: "quiz", texto: "Ajeno", quizId: UUID_QUIZ, preguntaId: "coma-01" }, { pantalla: "quiz", texto: "No existe", quizId: UUID_INEXISTENTE, preguntaId: "coma-01" }],
+      [{ pantalla: "practica", texto: "Ajeno", practicaId: UUID_PRACTICA }, { pantalla: "practica", texto: "No existe", practicaId: UUID_INEXISTENTE }],
+    ];
+
+    for (const [ajeno, inexistente] of casos) {
+      usuario = { id: "otro-alumno" };
+      const resAjeno = await POST(pedir(ajeno));
+      const cuerpoAjeno = await resAjeno.json();
+
+      usuario = { id: "alumno-1" };
+      const resInexistente = await POST(pedir(inexistente));
+      const cuerpoInexistente = await resInexistente.json();
+
+      expect(resAjeno.status).toBe(403);
+      expect(resInexistente.status).toBe(403);
+      expect(cuerpoAjeno).toEqual(cuerpoInexistente);
+      expect(cuerpoAjeno).toMatchObject({ sinReferencia: true });
     }
     expect(guardadas).toHaveLength(0);
+
+    // Reenvío sin la referencia: se guarda normalmente.
+    const sinRef = await POST(pedir({ pantalla: "chat", texto: "Sin referencia" }));
+    expect(sinRef.status).toBe(200);
+    expect(guardadas).toHaveLength(1);
+    expect(guardadas[0]).toMatchObject({ user_id: "alumno-1", turno_id: null, quiz_id: null, practica_id: null });
   });
 
   it("rechaza sin sesión (401), sin aviso (403), cuerpo enorme (413) y texto vacío o >1000 (400)", async () => {

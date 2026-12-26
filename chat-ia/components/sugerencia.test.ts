@@ -200,6 +200,119 @@ describe("BotonSugerencia", () => {
     expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
   });
 
+  it("usa AbortSignal.timeout(15_000) y ofrece Reintentar si vence el plazo", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    let intentos = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
+      intentos += 1;
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      if (intentos === 1) throw new DOMException("tiempo agotado", "TimeoutError");
+      return Response.json({ ok: true });
+    }));
+
+    try {
+      await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat" } })));
+      await act(async () => contenedor.querySelector("button")!.click());
+
+      const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+      const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+      await act(async () => escribir(campo, "Respuesta lenta"));
+      await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+      expect(timeoutSpy).toHaveBeenCalledWith(15_000);
+      expect(campo.value).toBe("Respuesta lenta");
+      expect(dialogo.querySelector('[role="alert"]')?.textContent).toContain("Tardó demasiado");
+      expect(dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')?.textContent).toBe("Reintentar");
+
+      await act(async () => dialogo.querySelector("form")!.requestSubmit());
+      expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+  });
+
+  it("fija la pantalla y la referencia al empezar el borrador, aunque cambien antes de enviar", async () => {
+    const cuerpos: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
+      cuerpos.push(JSON.parse(String(init?.body)));
+      return Response.json({ ok: true });
+    }));
+
+    await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat", turnoId: UUID_TURNO } })));
+    await act(async () => contenedor.querySelector("button")!.click());
+
+    let dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    let campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => escribir(campo, "Error en el mensaje del chat"));
+
+    // Cierra sin enviar y el alumno navega a otra pantalla antes de reabrir y enviar.
+    await act(async () => {
+      dialogo.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+    await act(async () => raiz.render(h(BotonSugerencia, {
+      contexto: { pantalla: "quiz", quizId: UUID_QUIZ, preguntaId: "coma-01", tema: "coma" },
+    })));
+    await act(async () => contenedor.querySelector("button")!.click());
+
+    dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+    expect(cuerpos[0]).toMatchObject({
+      pantalla: "chat",
+      turnoId: UUID_TURNO,
+      texto: "Error en el mensaje del chat",
+    });
+    expect(cuerpos[0]).not.toHaveProperty("quizId");
+    expect(cuerpos[0]).not.toHaveProperty("preguntaId");
+
+    // Al enviar otra después, toma la pantalla actual.
+    const enviarOtra = [...dialogo.querySelectorAll("button")].find((b) => b.textContent === "Enviar otra")!;
+    await act(async () => enviarOtra.click());
+    campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => escribir(campo, "Ahora sobre esta pregunta"));
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+    expect(cuerpos[1]).toMatchObject({
+      pantalla: "quiz",
+      quizId: UUID_QUIZ,
+      preguntaId: "coma-01",
+      tema: "coma",
+    });
+  });
+
+  it("si el servidor no puede verificar la referencia (403 sinReferencia), permite enviar sin ella", async () => {
+    const cuerpos: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
+      const cuerpo = JSON.parse(String(init?.body));
+      cuerpos.push(cuerpo);
+      if (cuerpos.length === 1) {
+        return Response.json(
+          { error: "No se pudo verificar el mensaje. Puedes enviar tu sugerencia sin esa referencia.", sinReferencia: true },
+          { status: 403 },
+        );
+      }
+      return Response.json({ ok: true });
+    }));
+
+    await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat", turnoId: UUID_TURNO } })));
+    await act(async () => contenedor.querySelector("button")!.click());
+
+    const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => escribir(campo, "Un mensaje viejo"));
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+    const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(botonEnviar.textContent).toBe("Enviar sin referencia");
+    expect(campo.value).toBe("Un mensaje viejo");
+
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+    expect(cuerpos).toHaveLength(2);
+    expect(cuerpos[0]).toMatchObject({ pantalla: "chat", turnoId: UUID_TURNO });
+    expect(cuerpos[1]).toMatchObject({ pantalla: "chat", texto: "Un mensaje viejo" });
+    expect(cuerpos[1]).not.toHaveProperty("turnoId");
+    expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
+  });
+
   it("fija botones de al menos 44 px, tamaño 1rem en el campo y layout en línea para cabecera", () => {
     const css = readFileSync(join(process.cwd(), "components/sugerencia.css"), "utf8");
     expect(css).toMatch(/\.sugerencia-trigger\s*\{[^}]*min-height:\s*44px;[^}]*min-width:\s*44px;/);

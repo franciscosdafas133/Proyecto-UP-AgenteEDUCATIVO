@@ -547,6 +547,7 @@ export type Database = {
         Row: {
           id: string
           creado: string
+          user_id: string
           pantalla: string
           texto: string
           turno_id: string | null
@@ -560,6 +561,7 @@ export type Database = {
         Insert: {
           id?: string
           creado?: string
+          user_id: string
           pantalla: string
           texto: string
           turno_id?: string | null

@@ -1,5 +1,34 @@
 -- Ejecutar con un rol de administración en una base de pruebas, tras las migraciones.
 -- Todo se revierte al terminar.
+
+-- ---------- Deshacer y volver a aplicar ----------
+create temp table funciones_sug as
+select p.oid::regprocedure::text as firma, md5(p.prosrc) as cuerpo, p.proacl::text as permisos
+from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace);
+\ir ../rollback/20261227100000_sugerencias.sql
+do $$
+begin
+  if to_regclass('public.sugerencias') is not null
+    or exists (select 1 from public.cupos_ruta where ruta = 'sugerencia')
+    or exists (select 1 from pg_proc p where p.oid = 'privado.simulado_vaciar(uuid)'::regprocedure and p.prosrc like '%sugerencias%') then
+    raise exception 'Fallo: el rollback de sugerencias dejó algo';
+  end if;
+end;
+$$;
+\ir ../migrations/20261227100000_sugerencias.sql
+do $$
+begin
+  if exists (
+    select 1 from funciones_sug a full join (
+      select p.oid::regprocedure::text as firma, md5(p.prosrc) as cuerpo, p.proacl::text as permisos
+      from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace)
+    ) b using (firma) where (a.cuerpo, a.permisos) is distinct from (b.cuerpo, b.permisos)) then
+    raise exception 'Fallo: al volver a aplicar sugerencias cambió alguna función';
+  end if;
+end;
+$$;
+drop table funciones_sug;
+
 begin;
 
 create function pg_temp.comprobar(condicion boolean, caso text)
@@ -24,13 +53,13 @@ select pg_temp.comprobar(not has_table_privilege('service_role', 'public.sugeren
 -- Tope en cupos_ruta: 10 por hora para «sugerencia».
 select pg_temp.comprobar((select por_hora = 10 from public.cupos_ruta where ruta = 'sugerencia'), 'tope de sugerencia es 10 por hora');
 
--- Cuentas de prueba: dos alumnos y una docente.
+-- Cuentas de prueba: tres alumnos y una docente.
 insert into auth.users (id, email)
 select md5(nombre)::uuid, nombre || '@alum.up.edu.pe'
-from unnest(array['sug-a', 'sug-b', 'sug-docente']) nombre;
+from unnest(array['sug-a', 'sug-b', 'sug-c', 'sug-docente']) nombre;
 
 insert into public.perfiles (user_id)
-select md5(nombre)::uuid from unnest(array['sug-a', 'sug-b', 'sug-docente']) nombre
+select md5(nombre)::uuid from unnest(array['sug-a', 'sug-b', 'sug-c', 'sug-docente']) nombre
 on conflict do nothing;
 update public.perfiles set rol = 'docente' where user_id = md5('sug-docente')::uuid;
 
@@ -48,19 +77,32 @@ values (md5('sug-turno-a')::uuid, md5('sug-sesion-a')::uuid, 'user', 'Duda sobre
 insert into public.quiz_intentos (id, user_id, curso_id, titulo, estado)
 values (md5('sug-quiz-b')::uuid, md5('sug-b')::uuid, md5('sug-curso')::uuid, 'Quiz de prueba', '{}'::jsonb);
 
--- El servidor (service_role) guarda sugerencias válidas de ambos alumnos.
+-- El servidor (service_role) guarda sugerencias válidas con user_id.
 set local role service_role;
-insert into public.sugerencias (id, pantalla, texto, turno_id, solicitud_clave)
-values (md5('sug-fila-a')::uuid, 'chat', 'El ejemplo no coincide con el manual.', md5('sug-turno-a')::uuid, repeat('a', 64));
+insert into public.sugerencias (id, user_id, pantalla, texto, turno_id, solicitud_clave)
+values (md5('sug-fila-a')::uuid, md5('sug-a')::uuid, 'chat', 'El ejemplo no coincide con el manual.', md5('sug-turno-a')::uuid, repeat('a', 64));
 
-insert into public.sugerencias (id, pantalla, texto, quiz_id, pregunta_id, tema)
-values (md5('sug-fila-b')::uuid, 'quiz', repeat('b', 1000), md5('sug-quiz-b')::uuid, 'coma-01', 'coma');
+insert into public.sugerencias (id, user_id, pantalla, texto, quiz_id, pregunta_id, tema)
+values (md5('sug-fila-b')::uuid, md5('sug-b')::uuid, 'quiz', repeat('b', 1000), md5('sug-quiz-b')::uuid, 'coma-01', 'coma');
+
+insert into public.sugerencias (id, user_id, pantalla, texto)
+values (md5('sug-fila-c')::uuid, md5('sug-c')::uuid, 'repaso', 'Sugerencia de C');
+
+-- user_id es obligatorio.
+do $$
+begin
+  insert into public.sugerencias (pantalla, texto) values ('chat', 'Sin dueño');
+  raise exception 'se guardó sugerencia sin user_id';
+exception when not_null_violation then
+  null;
+end;
+$$;
 
 -- Dos envíos con la misma solicitud_clave chocan por unicidad (idempotencia).
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto, solicitud_clave)
-  values ('chat', 'Duplicada', repeat('a', 64));
+  insert into public.sugerencias (user_id, pantalla, texto, solicitud_clave)
+  values (md5('sug-a')::uuid, 'chat', 'Duplicada', repeat('a', 64));
   raise exception 'se permitió guardar dos veces la misma solicitud';
 exception when unique_violation then
   null;
@@ -70,7 +112,7 @@ $$;
 -- Restricciones de largo, texto vacío, pantalla, pregunta_id y solicitud_clave.
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto) values ('chat', '   ');
+  insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-a')::uuid, 'chat', '   ');
   raise exception 'se guardó texto vacío';
 exception when check_violation then
   null;
@@ -79,7 +121,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto) values ('chat', repeat('x', 1001));
+  insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-a')::uuid, 'chat', repeat('x', 1001));
   raise exception 'se guardó texto de más de 1000 caracteres';
 exception when check_violation then
   null;
@@ -88,7 +130,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto) values ('docente', 'No válida');
+  insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-a')::uuid, 'docente', 'No válida');
   raise exception 'se guardó pantalla desconocida';
 exception when check_violation then
   null;
@@ -97,7 +139,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto, pregunta_id) values ('quiz', 'Mala pregunta', '   ');
+  insert into public.sugerencias (user_id, pantalla, texto, pregunta_id) values (md5('sug-a')::uuid, 'quiz', 'Mala pregunta', '   ');
   raise exception 'se guardó pregunta_id vacía';
 exception when check_violation then
   null;
@@ -106,7 +148,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto, solicitud_clave) values ('chat', 'Clave mala', 'no-hex');
+  insert into public.sugerencias (user_id, pantalla, texto, solicitud_clave) values (md5('sug-a')::uuid, 'chat', 'Clave mala', 'no-hex');
   raise exception 'se guardó solicitud_clave inválida';
 exception when check_violation then
   null;
@@ -114,8 +156,8 @@ end;
 $$;
 
 -- El equipo (service_role / admin) lee las sugerencias guardadas.
-select pg_temp.comprobar((select count(*) = 2 from public.sugerencias
-  where id in (md5('sug-fila-a')::uuid, md5('sug-fila-b')::uuid)), 'el equipo lee las sugerencias');
+select pg_temp.comprobar((select count(*) = 3 from public.sugerencias
+  where id in (md5('sug-fila-a')::uuid, md5('sug-fila-b')::uuid, md5('sug-fila-c')::uuid)), 'el equipo lee las sugerencias');
 reset role;
 
 -- Un alumno NO puede leer ni escribir sugerencias (ni la suya ni la de otro).
@@ -141,7 +183,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto) values ('chat', 'Directo');
+  insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-a')::uuid, 'chat', 'Directo');
   raise exception 'un alumno insertó directo en sugerencias';
 exception when insufficient_privilege then
   null;
@@ -172,7 +214,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto) values ('chat', 'Directo docente');
+  insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-docente')::uuid, 'chat', 'Directo docente');
   raise exception 'la docente insertó directo en sugerencias';
 exception when insufficient_privilege then
   null;
@@ -209,7 +251,7 @@ $$;
 
 do $$
 begin
-  insert into public.sugerencias (pantalla, texto) values ('chat', 'Anon');
+  insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-a')::uuid, 'chat', 'Anon');
   raise exception 'anon insertó en sugerencias';
 exception when insufficient_privilege then
   null;
@@ -225,6 +267,20 @@ select pg_temp.comprobar((select quiz_id is null and pregunta_id = 'coma-01'
 delete from public.turnos where id = md5('sug-turno-a')::uuid;
 select pg_temp.comprobar((select turno_id is null
   from public.sugerencias where id = md5('sug-fila-a')::uuid), 'borrar el turno conserva la sugerencia');
+
+-- Al borrar una cuenta, desaparecen sus sugerencias (on delete cascade) y no se tocan las de otro.
+delete from auth.users where id = md5('sug-a')::uuid;
+select pg_temp.comprobar((select count(*) = 0 from public.sugerencias where user_id = md5('sug-a')::uuid),
+  'borrar la cuenta borra sus sugerencias');
+select pg_temp.comprobar((select count(*) = 2 from public.sugerencias where id in (md5('sug-fila-b')::uuid, md5('sug-fila-c')::uuid)),
+  'borrar una cuenta no toca sugerencias ajenas');
+
+-- Al vaciar una cuenta simulada desaparecen sus sugerencias y no se tocan las de otro.
+select privado.simulado_vaciar(md5('sug-b')::uuid);
+select pg_temp.comprobar((select count(*) = 0 from public.sugerencias where user_id = md5('sug-b')::uuid),
+  'simulado_vaciar borra sus sugerencias');
+select pg_temp.comprobar((select count(*) = 1 from public.sugerencias where id = md5('sug-fila-c')::uuid),
+  'simulado_vaciar no toca sugerencias ajenas');
 
 select 'Sugerencias: OK' as resultado;
 rollback;

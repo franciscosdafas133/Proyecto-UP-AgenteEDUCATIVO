@@ -13,6 +13,14 @@ function json(cuerpo: unknown, status = 200) {
   return Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+// Misma respuesta si la referencia no existe o pertenece a otra persona: no revela cuál es el caso.
+function referenciaInvalida(cual: "el mensaje" | "el quiz" | "la práctica") {
+  return json(
+    { error: `No se pudo verificar ${cual}. Puedes enviar tu sugerencia sin esa referencia.`, sinReferencia: true },
+    403,
+  );
+}
+
 export async function POST(req: Request) {
   const leido = await leerJsonAcotado(req, MAX_CUERPO_SUGERENCIA);
   if (!leido.ok) {
@@ -52,7 +60,7 @@ export async function POST(req: Request) {
       console.error("sugerencias turno", errorTurno.code);
       return json({ error: "No pude guardar tu sugerencia. Inténtalo otra vez." }, 502);
     }
-    if (!turno) return json({ error: "No se pudo verificar el mensaje." }, 403);
+    if (!turno) return referenciaInvalida("el mensaje");
     const { data: sesion, error: errorSesion } = await servicio
       .from("sesiones")
       .select("id")
@@ -63,7 +71,7 @@ export async function POST(req: Request) {
       console.error("sugerencias sesion", errorSesion.code);
       return json({ error: "No pude guardar tu sugerencia. Inténtalo otra vez." }, 502);
     }
-    if (!sesion) return json({ error: "No se pudo verificar el mensaje." }, 403);
+    if (!sesion) return referenciaInvalida("el mensaje");
   }
 
   if (entrada.quizId) {
@@ -77,7 +85,7 @@ export async function POST(req: Request) {
       console.error("sugerencias quiz", errorQuiz.code);
       return json({ error: "No pude guardar tu sugerencia. Inténtalo otra vez." }, 502);
     }
-    if (!quiz) return json({ error: "No se pudo verificar el quiz." }, 403);
+    if (!quiz) return referenciaInvalida("el quiz");
     if (entrada.preguntaId && !tienePreguntaEnQuiz(quiz.estado, entrada.preguntaId)) {
       return json({ error: "Esa pregunta no corresponde a este quiz." }, 400);
     }
@@ -94,7 +102,7 @@ export async function POST(req: Request) {
       console.error("sugerencias practica", errorPractica.code);
       return json({ error: "No pude guardar tu sugerencia. Inténtalo otra vez." }, 502);
     }
-    if (!practica) return json({ error: "No se pudo verificar la práctica." }, 403);
+    if (!practica) return referenciaInvalida("la práctica");
   }
 
   const { data: perfil } = await servicio
@@ -108,6 +116,7 @@ export async function POST(req: Request) {
     : null;
 
   const { error } = await servicio.from("sugerencias").insert({
+    user_id: user.id,
     pantalla: entrada.pantalla,
     texto: anonimizarSugerencia(entrada.texto),
     turno_id: entrada.turnoId ?? null,

@@ -19,10 +19,13 @@ describe("pedidoSugerencia", () => {
     expect(pedidoSugerencia.safeParse({ pantalla: "chat", texto: "a".repeat(MAX_SUGERENCIA + 1) }).success).toBe(false);
   });
 
-  it("exige quizId cuando viene preguntaId y rechaza pantallas desconocidas", () => {
+  it("exige quizId cuando viene preguntaId, valida tema contra lib/temas.ts y rechaza pantallas desconocidas", () => {
     expect(pedidoSugerencia.safeParse({ pantalla: "quiz", texto: "Error", preguntaId: "coma-01" }).success).toBe(false);
     expect(pedidoSugerencia.safeParse({ pantalla: "docente", texto: "Error" }).success).toBe(false);
     expect(pedidoSugerencia.safeParse({ pantalla: "chat", texto: "Error", turnoId: "no-uuid" }).success).toBe(false);
+    expect(pedidoSugerencia.safeParse({ pantalla: "practica", texto: "Error", tema: "tema-inventado" }).success).toBe(false);
+    expect(pedidoSugerencia.safeParse({ pantalla: "practica", texto: "Error", tema: "sin-tema" }).success).toBe(false);
+    expect(pedidoSugerencia.safeParse({ pantalla: "practica", texto: "Error", tema: "acentuacion" }).success).toBe(true);
   });
 });
 
@@ -39,10 +42,10 @@ describe("anonimizarSugerencia", () => {
 });
 
 describe("tienePreguntaEnQuiz", () => {
-  it("reconoce preguntas en vistas o secciones", () => {
+  it("reconoce preguntas presentes en vistas", () => {
     expect(tienePreguntaEnQuiz({ vistas: [{ id: "q1" }] }, "q1")).toBe(true);
-    expect(tienePreguntaEnQuiz({ secciones: [{ items: [{ id: "q2" }] }] }, "q2")).toBe(true);
     expect(tienePreguntaEnQuiz({ vistas: [{ id: "q1" }] }, "q9")).toBe(false);
+    expect(tienePreguntaEnQuiz({ secciones: [{ items: [{ id: "q2" }] }] }, "q2")).toBe(false);
     expect(tienePreguntaEnQuiz(null, "q1")).toBe(false);
   });
 });

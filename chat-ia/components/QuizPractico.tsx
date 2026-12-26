@@ -36,12 +36,19 @@ function PreparandoQuiz() {
     <small>{segundos} s</small>
   </div>;
 }
-function SugerenciaPregunta({ quizId, item }: { quizId: string; item: ItemQuiz }) {
+function SugerenciaPregunta({ quizId, item, borrador, onBorrador }: {
+  quizId: string;
+  item: ItemQuiz;
+  borrador: string;
+  onBorrador: (texto: string) => void;
+}) {
   return <div className="quiz-sugerencia">
     <BotonSugerencia
       contexto={{ pantalla: "quiz", quizId, preguntaId: item.id, tema: item.tema }}
       etiqueta="¿Ves un error en esta pregunta?"
       variante="secundario"
+      borrador={borrador}
+      onBorrador={onBorrador}
     />
   </div>;
 }
@@ -74,6 +81,21 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const [puesto, setPuesto] = useState<number | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const [avisoSalida, setAvisoSalida] = useState(false);
+  // Conserva borradores por pregunta para recuperarlos en Resultados si vence el tiempo.
+  const [borradoresSugerencia, setBorradoresSugerencia] = useState<Record<string, string>>({});
+  const borradorSugerenciaDe = (quizId: string, preguntaId: string) =>
+    borradoresSugerencia[`${quizId}:${preguntaId}`] ?? "";
+  const guardarBorradorSugerencia = (quizId: string, preguntaId: string, texto: string) => {
+    const clave = `${quizId}:${preguntaId}`;
+    setBorradoresSugerencia((prev) => {
+      if (!texto) {
+        if (!(clave in prev)) return prev;
+        const { [clave]: _omit, ...resto } = prev;
+        return resto;
+      }
+      return prev[clave] === texto ? prev : { ...prev, [clave]: texto };
+    });
+  };
   const bloqueo = useRef(false);
   const autorreloj = useRef<number | null>(null);
   const cargado = useRef(false);
@@ -210,6 +232,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   function otroQuiz() {
     setVista(null);
     setRespuestas({});
+    setBorradoresSugerencia({});
     setError("");
     setConfirmar(false);
     cargarHistorial();
@@ -347,7 +370,9 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
         </article>}
         {errorHistorial && <p className="practica-sub">No se pudo cargar el historial.</p>}
       </> : vista.resultados ? <Resultados vista={vista} onOtro={otroQuiz} ocupado={ocupado}
-        onReintentar={() => responder("entregar")} /> : vista.entregado ? (
+        onReintentar={() => responder("entregar")}
+        borradorDe={(preguntaId) => borradorSugerenciaDe(vista.id, preguntaId)}
+        onBorrador={(preguntaId, texto) => guardarBorradorSugerencia(vista.id, preguntaId, texto)} /> : vista.entregado ? (
         <article className="practica-tarjeta"><h2>Quiz entregado</h2>
           <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
@@ -404,14 +429,25 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
               {ocupado && restante <= 0 ? "Corrigiendo…" : "Entregar"}
             </button>
           </div>}
-          <SugerenciaPregunta key={actual.item.id} quizId={vista.id} item={actual.item} />
+          <SugerenciaPregunta
+            key={actual.item.id}
+            quizId={vista.id}
+            item={actual.item}
+            borrador={borradorSugerenciaDe(vista.id, actual.item.id)}
+            onBorrador={(texto) => guardarBorradorSugerencia(vista.id, actual.item.id, texto)}
+          />
         </article>
       )}
   </section>;
 }
 
-function Resultados({ vista, onOtro, onReintentar, ocupado }: {
-  vista: VistaQuiz; onOtro: () => void; onReintentar: () => void; ocupado: boolean;
+function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrador }: {
+  vista: VistaQuiz;
+  onOtro: () => void;
+  onReintentar: () => void;
+  ocupado: boolean;
+  borradorDe: (preguntaId: string) => string;
+  onBorrador: (preguntaId: string, texto: string) => void;
 }) {
   const resultados = vista.resultados ?? [];
   const cuenta = resultados.filter((r) => r.pendiente !== "redaccion");
@@ -451,7 +487,12 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
           {sobran.length > 0 && <p>Marcaste de más: {lista(sobran)}</p>}
           <div><h3>Respuesta correcta</h3><p>{lista([...clave])}</p></div>
           {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-          <SugerenciaPregunta quizId={vista.id} item={item} />
+          <SugerenciaPregunta
+            quizId={vista.id}
+            item={item}
+            borrador={borradorDe(item.id)}
+            onBorrador={(texto) => onBorrador(item.id, texto)}
+          />
         </article>;
       }
       return <article className="practica-tarjeta" key={resultado.id}>
@@ -466,7 +507,12 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
           {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
         </ul></div>}
         {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-        <SugerenciaPregunta quizId={vista.id} item={item} />
+        <SugerenciaPregunta
+          quizId={vista.id}
+          item={item}
+          borrador={borradorDe(item.id)}
+          onBorrador={(texto) => onBorrador(item.id, texto)}
+        />
       </article>;
     })}
   </>;
