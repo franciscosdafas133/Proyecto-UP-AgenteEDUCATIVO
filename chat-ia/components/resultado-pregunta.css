@@ -3,11 +3,11 @@
 .rp-neutro { border: 1px solid var(--pluma-muted); color: var(--pluma-ink); }
 .rp-campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; white-space: pre-wrap; }
 .rp-etiqueta, .rp-frase { color: var(--pluma-muted); font-size: .86rem; }
-.rp-dicho { font-weight: 600; }
+.rp-dicho, .rp-falta { font-weight: 600; }
 
 .practica-tarjeta { --rp-bien: #15803d; --rp-medias: #b45309; --rp-mal: #b91c1c; }
 .dark .practica-tarjeta { --rp-bien: #4ade80; --rp-medias: #fbbf24; --rp-mal: #f87171; }
-[data-estado="bien"] .rp-dicho, .rp-resumen[data-estado="bien"] strong, .rp-palabra[data-marca="bien"] { color: var(--rp-bien); }
+[data-estado="bien"] .rp-dicho, .rp-palabra[data-marca="bien"] { color: var(--rp-bien); }
 [data-estado="medias"] .rp-dicho, .rp-resumen[data-estado="medias"] strong, .rp-palabra[data-marca="falta"] { color: var(--rp-medias); }
 [data-estado="mal"] .rp-dicho, .rp-resumen[data-estado="mal"] strong, .rp-palabra[data-marca="sobra"] { color: var(--rp-mal); }
 

@@ -18,14 +18,27 @@ type Respuesta = Record<string, string>;
 const sinTildes = (texto: string) => texto.normalize("NFD").replace(/\u0301/g, "").normalize("NFC");
 const juntar = (texto: string) => texto.normalize("NFC").trim().replace(/\s+/g, " ").replace(/ ?\.$/, "");
 
-export function soloFallaLaTilde(escrita: string, correcta: string): boolean {
+/** Cuántas palabras fallan solo por la tilde; 0 si hay otra diferencia. */
+export function tildesFalladas(escrita: string, correcta: string): number {
   const [a, b] = [juntar(escrita), juntar(correcta)];
-  return a !== b && sinTildes(a) === sinTildes(b);
+  if (sinTildes(a) !== sinTildes(b)) return 0;
+  const palabras = b.split(" ");
+  return a.split(" ").filter((palabra, i) => palabra !== palabras[i]).length;
 }
 
 function contiene(texto: string, palabra: string): boolean {
   const literal = palabra.normalize("NFC").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "u").test(texto.normalize("NFC"));
+}
+
+/** El corrector no guarda de qué campo es cada falta: lo es si aparece en él, y es seguro si no hay más campos que faltas iguales. */
+function ubicarFaltas(item: ItemQuiz, respuesta: Respuesta, { clave = {}, faltas }: ResultadoQuiz) {
+  const escritos = item.campos.filter((c) => c.id in clave && respuesta[c.id]?.trim() && !c.opciones.length).map((c) => c.id);
+  return faltas.map((falta) => {
+    const campos = escritos.filter((id) => contiene(respuesta[id], falta.escrita) && contiene(clave[id], falta.correcta));
+    const iguales = faltas.filter((f) => f.escrita === falta.escrita && f.correcta === falta.correcta).length;
+    return { falta, campos, segura: campos.length > 0 && campos.length <= iguales };
+  });
 }
 
 /** Los campos que el corrector califica por elementos (`_ETIQUETA_LISTA` en ejercicios.py). */
@@ -44,14 +57,13 @@ export function estadosCampos(item: ItemQuiz, respuesta: Respuesta, resultado: R
   const bien = ids.filter((id) => !mal.includes(id));
   if (fraccion >= 1) return Object.fromEntries(ids.map((id) => [id, "bien"]));
 
-  const escritos = ids.filter((id) => respuesta[id]?.trim() && !campos.get(id)?.opciones.length);
-  const duenos = faltas.map((f) => escritos.filter((id) => contiene(respuesta[id], f.escrita) && contiene(clave[id], f.correcta)));
-  const conFalta = new Set(duenos.flat());
-  // La falta no dice de qué campo es: si no aparece en ninguno, o hay más campos que faltas iguales, no se sabe.
-  const dudosos = new Set(faltas.flatMap((f, i) => {
-    const iguales = faltas.filter((g) => g.escrita === f.escrita && g.correcta === f.correcta).length;
-    return !duenos[i].length ? escritos : duenos[i].length > iguales ? duenos[i] : [];
-  }));
+  const respondidos = ids.filter((id) => respuesta[id]?.trim());
+  const escritos = respondidos.filter((id) => !campos.get(id)?.opciones.length);
+  const ubicadas = ubicarFaltas(item, respuesta, resultado);
+  const conFalta = new Set(ubicadas.flatMap((u) => u.campos));
+  // Sin dueño puede ser de cualquiera, también de una opción: el corrector anterior al 24/12/2026 perdonaba ahí la tilde.
+  const sinDueno = respondidos.filter((id) => escritos.includes(id) || !mal.includes(id));
+  const dudosos = new Set(ubicadas.flatMap((u) => u.segura ? [] : u.campos.length ? u.campos : sinDueno));
   const listas = escritos.filter((id) => mal.includes(id) && esLista(campos.get(id)?.etiqueta ?? ""));
   const parciales = new Set([...listas, ...escritos.filter((id) => mal.includes(id) && conFalta.has(id))]);
 
@@ -94,16 +106,23 @@ function Campos({ item, respuesta, resultado, estados, sinResponder }: {
   const clave = resultado.clave ?? {};
   const palabras = palabrasDeOracion(item.texto);
   const porLimite = item.formato === "puntuacion" || item.formato === "proposiciones";
+  const ubicadas = ubicarFaltas(item, respuesta, resultado).filter((u) => u.segura);
   return <ul className="ag-res-lista">{item.campos.filter((c) => c.id in estados).map(({ id, etiqueta, opciones }) => {
     const estado = estados[id];
     const escrita = respuesta[id]?.trim() ?? "";
     const correcta = clave[id];
     const ver = (valor: string) => porLimite ? conSigno(palabras, id, valor) : opciones.length ? etiquetaOpcion(item, valor) : valor;
+    // La falta que es el campo entero ya se lee en la respuesta correcta.
+    const suyas = new Set(ubicadas.filter((u) => u.campos.includes(id) && juntar(u.falta.escrita) !== juntar(escrita))
+      .map(({ falta }) => `${falta.escrita} → ${falta.correcta}`));
     let frase = "";
     if (estado && estado !== "bien") {
       if (correcta === undefined) frase = `Marcaste de más: ${porLimite ? `«${escrita}»` : etiqueta}.`;
       else if (!escrita) frase = porLimite ? `Faltó marcar: «${correcta}».` : "Faltó responder.";
-      else if (soloFallaLaTilde(escrita, correcta)) frase = "Solo falló la tilde.";
+      else {
+        const tildes = tildesFalladas(escrita, correcta);
+        if (tildes) frase = tildes > 1 ? "Solo fallaron las tildes." : "Solo falló la tilde.";
+      }
     }
     const dicho = escrita || porLimite ? ver(escrita) : estado === "bien" ? "En blanco" : "";
     return <li className="ag-res-linea" data-estado={(!sinResponder && estado) || undefined} key={id}>
@@ -112,6 +131,7 @@ function Campos({ item, respuesta, resultado, estados, sinResponder }: {
         {!porLimite && <span className="rp-etiqueta">{etiqueta}</span>}
         {!sinResponder && dicho && <span className="rp-dicho">{dicho}</span>}
         {estado !== "bien" && (correcta !== undefined || porLimite) && <span>Respuesta correcta: <strong>{ver(correcta ?? "")}</strong></span>}
+        {[...suyas].map((falta) => <span className="rp-falta" key={falta}>{falta}</span>)}
         {!sinResponder && frase && <span className="rp-frase">{frase}</span>}
       </div>
     </li>;
@@ -119,8 +139,8 @@ function Campos({ item, respuesta, resultado, estados, sinResponder }: {
 }
 
 type Marca = "bien" | "sobra" | "falta";
-const MARCAS: Record<Marca, { signo: string; estado: EstadoGrupo; una: string; frase: string }> = {
-  bien: { signo: "✓", estado: "bien", una: "bien marcada", frase: "Bien marcado" },
+const MARCAS: Record<Marca, { signo: string; estado: EstadoGrupo; una: string; frase?: string }> = {
+  bien: { signo: "✓", estado: "bien", una: "bien marcada" },
   sobra: { signo: "✗", estado: "mal", una: "marcada de más", frase: "Marcaste de más" },
   falta: { signo: "+", estado: "medias", una: "faltó marcarla", frase: "Faltó marcar" },
 };
@@ -131,7 +151,7 @@ function Palabras({ palabras }: { palabras: { texto: string; marca?: Marca }[] }
       ? <span className="rp-palabra" data-marca={marca} key={i}>
         <span aria-hidden="true">{MARCAS[marca].signo} </span>{texto}<span className="sr-only"> ({MARCAS[marca].una})</span>
       </span> : <span key={i}>{texto}</span>)}</p>
-    {(["bien", "falta", "sobra"] as const).map((marca) => {
+    {(["falta", "sobra"] as const).map((marca) => {
       const suyas = palabras.filter((p) => p.marca === marca)
         .map((p) => p.texto.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || p.texto);
       const { signo, estado, frase } = MARCAS[marca];
@@ -200,8 +220,7 @@ export default function ResultadoPregunta({ item, respuesta = {}, resultado, chi
       : porPalabras ? <Palabras palabras={formato === "marcar" ? palabrasMarcadas(item, resultado) : palabrasSopa(respuesta, resultado)} />
         : estados ? <>
           <Campos item={item} respuesta={respuesta} resultado={resultado} estados={estados} sinResponder={sinResponder} />
-          {/* Un campo sin estado no explica sus faltas: se listan como están. */}
-          {Object.values(estados).includes(null) && <Faltas faltas={resultado.faltas} />}
+          <Faltas faltas={ubicarFaltas(item, respuesta, resultado).filter((u) => !u.segura).map((u) => u.falta)} />
         </> : <SinColores item={item} respuesta={respuesta} resultado={resultado} />}
     {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
     {children}
