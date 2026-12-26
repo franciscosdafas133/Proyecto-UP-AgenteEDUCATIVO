@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } fro
 import { useRouter } from "next/navigation";
 import { uid, type AdjuntoMensaje, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
+import { ERRORES, MAX_MENSAJE, errorDeRespuesta, largoMensaje, textoContador, tramoContador } from "@/lib/errores-chat";
 import { hoy } from "@/lib/calendario";
 import { alCambiarConversacion } from "@/lib/cierre-vista";
 import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, leerConversaciones } from "@/lib/conversaciones";
@@ -33,6 +34,8 @@ const SIN_MENSAJES: Message[] = [];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PLAZO_HISTORIAL_MS = 5000;
 const INACTIVIDAD_DIA_MS = 4 * 60 * 60 * 1000;
+// Lo más que tarda en empezar una respuesta: 60 s de cola y 100 s del motor, con holgura.
+const ESPERA_RESPUESTA_MS = 3 * 60 * 1000;
 
 function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
@@ -98,7 +101,6 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const sesionesEnviadasRef = useRef<Set<string>>(new Set());
   const marcarActividad = useCallback(() => { usuarioInteractuoRef.current = true; }, []);
   const borradorPendienteRef = useRef(false);
-  const marcarPendiente = useCallback((hay: boolean) => { borradorPendienteRef.current = hay; }, []);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -320,6 +322,18 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const fallar = (texto: string) => {
+      marcarIncompleta(convId, assistant.id);
+      // Si el alumno ya pasó a otra conversación, el aviso no es de la que está viendo.
+      if (activeIdRef.current === convId) setError(texto);
+    };
+    // Al recargar o cerrar, esta pestaña deja de esperar: la pregunta queda lista para reintentar.
+    const alSalir = () => updateConv(convId, (c) => ({
+      ...c,
+      messages: c.messages.filter((m) => m.id !== assistant.id || m.content),
+    }));
+    window.addEventListener("pagehide", alSalir);
+    let recibida = false;
 
     try {
       const res = await pedirConEspera("/api/chat", {
@@ -335,20 +349,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
           ...(adjuntoAEnviar ? { adjunto: adjuntoAEnviar } : {}),
         }),
       }, setPuesto);
-      if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
-      if (!res.ok || !res.body) {
-        if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
-        if (res.status === 413) throw new Error((await res.text()) || "El archivo adjunto es demasiado grande.");
-        if (res.status === 503) {
-          const detalle = (await res.text()).trim();
-          if (detalle.startsWith("Esta función está en pausa")) throw new Error(detalle);
-        }
-        if (res.status === 409) {
-          const detalle = (await res.text()).trim();
-          if (detalle.startsWith("Vuelve a adjuntar")) throw new Error(detalle);
-        }
-        throw new Error("No se pudo obtener respuesta");
-      }
+      recibida = true;
+      if (await faltaAviso(res)) return fallar(ERRORES.general);
+      const fallo = await errorDeRespuesta(res);
+      if (fallo || !res.body) return fallar(fallo ?? ERRORES.general);
       const nuevaSesion = res.headers.get("x-sesion-id");
       const turnoId = res.headers.get("x-turno-id");
       if (nuevaSesion || turnoId) {
@@ -365,27 +369,12 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
         if (terminal.persistencia === "fallida") setError("No se pudo guardar la respuesta en el historial.");
         return;
       }
-      marcarIncompleta(convId, assistant.id);
-      setError(terminal.estado === "cortado" ? "La respuesta quedó incompleta." : "No se pudo obtener respuesta");
+      fallar(terminal.estado === "cortado" ? ERRORES.cortada : ERRORES.general);
     } catch (e) {
-      if ((e as Error).name === "AbortError") {
-        marcarIncompleta(convId, assistant.id);
-        setError("Detuviste la respuesta.");
-      } else {
-        const texto = e instanceof Error ? e.message : "";
-        const aviso = texto.startsWith("Llegaste")
-          || texto.startsWith("Hay muchas consultas")
-          || texto.startsWith("Todavía estoy respondiendo")
-          || texto.startsWith("La conexión se cortó")
-          || texto.startsWith("El archivo adjunto")
-          || texto.startsWith("Vuelve a adjuntar")
-          || texto.startsWith("Esta función está en pausa")
-          ? texto
-          : "No se pudo obtener respuesta";
-        setError(aviso);
-        marcarIncompleta(convId, assistant.id);
-      }
+      if ((e as Error).name === "AbortError") fallar("Detuviste la respuesta.");
+      else fallar(!recibida && e instanceof TypeError ? ERRORES.internet : ERRORES.cortada);
     } finally {
+      window.removeEventListener("pagehide", alSalir);
       if (abortRef.current === controller) {
         abortRef.current = null;
         setStreamingId((actual) => (actual === assistant.id ? null : actual));
@@ -464,6 +453,12 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
   const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
     usuarioInteractuoRef.current = true;
+    const largoTexto = largoMensaje(text);
+    if (largoTexto > MAX_MENSAJE) {
+      setBorrador({ texto: text, id: Date.now() }); // El compositor ya vació el cuadro: se devuelve lo escrito.
+      anunciar(textoContador(largoTexto));
+      return false;
+    }
     const nueva = nuevaPorPedido.current;
     nuevaPorPedido.current = false;
     if (!archivo) {
@@ -531,6 +526,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
         sesionId: sesionNueva,
       };
       guardar(conv);
+      activeIdRef.current = conv.id; // Un fallo inmediato puede llegar antes del siguiente dibujo.
       setActiveId(conv.id);
       convId = conv.id;
       history = [userMsg];
@@ -621,7 +617,11 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
     if (!msgs.length) return;
-    if (faltaPayloadAdjunto(msgs)) {
+    // El botón desaparece al pulsarlo: sin esto, el teclado pierde el foco.
+    document.getElementById(tituloVista)?.focus({ preventScroll: true });
+    // La pregunta que volvió del servidor solo trae el nombre del archivo, escrito en el texto.
+    const ultima = msgs[msgs.length - 1];
+    if (faltaPayloadAdjunto(msgs) || (!ultima.adjunto && ultima.content.startsWith("[Adjunto: "))) {
       setError("Vuelve a adjuntar el archivo para reintentar.");
       return;
     }
@@ -650,6 +650,27 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     anuncioRef.current = texto;
     setAnuncio(texto);
   }, []);
+
+  // Largo de lo escrito, leído del cuadro. Al lector de pantalla se le avisa al cambiar de tramo, no en cada tecla.
+  const cajaRef = useRef<HTMLDivElement>(null);
+  const largoRef = useRef(0);
+  const [largo, setLargo] = useState(0);
+  const medir = useCallback(() => {
+    const nuevo = largoMensaje(cajaRef.current?.querySelector("textarea")?.value ?? "");
+    if (tramoContador(nuevo) !== tramoContador(largoRef.current)) anunciar(textoContador(nuevo));
+    largoRef.current = nuevo;
+    setLargo(nuevo);
+  }, [anunciar]);
+  const marcarPendiente = useCallback((hay: boolean) => {
+    borradorPendienteRef.current = hay;
+    medir();
+  }, [medir]);
+  // El borrador devuelto sigue lo que se escribe: al volver del quiz o la práctica no reaparece el texto viejo.
+  const alEscribir = () => {
+    medir();
+    const texto = cajaRef.current?.querySelector("textarea")?.value ?? "";
+    setBorrador((actual) => (actual && actual.texto !== texto ? { ...actual, texto } : actual));
+  };
 
   useEffect(() => {
     montadoRef.current = true;
@@ -774,6 +795,19 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const isStreaming = streamingId !== null;
+  // También al volver a abrir la página: lo que quedó sin respuesta completa se puede pedir otra vez.
+  const ultimo = messages.at(-1);
+  // Una respuesta vacía puede estar llegando a otra pestaña: se ofrece reintentar cuando ya no puede llegar.
+  const vacia = ultimo?.role === "assistant" && !ultimo.content ? ultimo.id : null;
+  const vaciaDesde = ultimo?.createdAt ?? 0;
+  const [vencida, setVencida] = useState<string | null>(null);
+  useEffect(() => {
+    if (!vacia) return;
+    const timer = setTimeout(() => setVencida(vacia), Math.max(0, vaciaDesde + ESPERA_RESPUESTA_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [vacia, vaciaDesde]);
+  const sinRespuesta = historialListo && !isStreaming && !preparandoAdjunto && ultimo
+    && (ultimo.role === "user" || ultimo.interrumpido || (vacia !== null && vacia === vencida));
   const ultimoTurnoId = [...messages].reverse().find((m) => m.turnoId)?.turnoId;
   const contextoSugerencia: ContextoSugerencia = quiz
     ? { pantalla: "quiz", ...contextoQuiz }
@@ -890,26 +924,42 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
                   {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
                   {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
                   {error && (
-                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                    <div role="alert" className="flex flex-wrap items-center gap-x-5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
-                      <button onClick={reintentar} className="font-medium underline">Reintentar</button>
+                      <span className="flex gap-x-5">
+                        {error === ERRORES.sesion && (
+                          <><a href="/login" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-medium underline">Entra otra vez</a>{" "}</>
+                        )}
+                        <button type="button" onClick={reintentar} className="min-h-11 font-medium underline">Reintentar</button>
+                      </span>
                     </div>
+                  )}
+                  {!error && sinRespuesta && (
+                    <button type="button" onClick={reintentar} className="min-h-11 text-sm font-medium underline">Reintentar</button>
                   )}
                 </div>
               )}
             </div>
 
-            <Composer
-              onSend={enviarMensaje}
-              onStop={stop}
-              isStreaming={isStreaming}
-              visible
-              preparando={preparandoAdjunto}
-              focoAdjuntar={focoAdjuntar}
-              borrador={borrador}
-              onActividad={marcarActividad}
-              onPendiente={marcarPendiente}
-            />
+            <div ref={cajaRef} onChange={alEscribir} className="contents">
+              {textoContador(largo) && (
+                <p className={`mx-auto w-full max-w-[52rem] shrink-0 px-[clamp(1rem,4vw,2rem)] pt-2 text-right text-sm ${
+                  largo > MAX_MENSAJE ? "text-red-700 dark:text-red-300" : "text-[var(--pluma-muted)]"}`}>
+                  {textoContador(largo)}
+                </p>
+              )}
+              <Composer
+                onSend={enviarMensaje}
+                onStop={stop}
+                isStreaming={isStreaming}
+                visible
+                preparando={preparandoAdjunto}
+                focoAdjuntar={focoAdjuntar}
+                borrador={borrador}
+                onActividad={marcarActividad}
+                onPendiente={marcarPendiente}
+              />
+            </div>
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
           )}

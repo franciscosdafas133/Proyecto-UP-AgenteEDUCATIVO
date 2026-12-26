@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { MAX_MENSAJE } from "@/lib/errores-chat";
 import { MAX_TEXTO_ADJUNTO, MIME_DOCX } from "@/lib/preparar-adjunto";
 
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/;
+// U+200D solo vale entre dos emojis (👩‍🏫, 🏳️‍🌈): suelto esconde texto.
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u200C\uFEFF]|(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F])\u200D|\u200D(?!\p{Extended_Pictographic})/u;
 const CONTROL_Y_SALTO = /[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/;
 const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -10,7 +12,7 @@ const esBase64 = (valor: string) => valor.length % 4 === 0 && BASE64_RE.test(val
 const mensaje = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string()
-    .max(4000)
+    .max(MAX_MENSAJE)
     .refine((valor) => !CONTROL.test(valor))
     .transform((valor) => valor.trim())
     .refine((valor) => valor.length >= 1),
