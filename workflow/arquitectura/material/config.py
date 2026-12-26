@@ -64,6 +64,9 @@ PLAZO_FICHA_S = float(os.environ.get("PLUMA_PLAZO_FICHA", "8"))
 JUEZ = os.environ.get("PLUMA_JUEZ", "1").strip() != "0"
 PENSAMIENTO_JUEZ = os.environ.get("PLUMA_PENSAMIENTO_JUEZ", "low").strip()
 PLAZO_JUEZ_S = float(os.environ.get("PLUMA_PLAZO_JUEZ", "12"))
+# T9 (documentacion/ia-decide/tareas.md): la guardia de T5 también revisa la pista de un texto del alumno antes de
+# enviarla. 0 la apaga sin tocar código.
+GUARDIA_REVISION = os.environ.get("PLUMA_GUARDIA_REVISION", "1").strip() != "0"
 # Piso de parecido: lo calibra calibrar_piso.py y viaja en extraido/embeddings-meta.json (clave «piso»).
 # Esta variable solo lo reemplaza a mano.
 PISO = os.environ.get("PLUMA_PISO", "").strip()

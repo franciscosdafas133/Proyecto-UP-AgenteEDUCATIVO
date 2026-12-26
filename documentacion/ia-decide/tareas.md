@@ -31,3 +31,172 @@ Orden: T1 → T2 → T3 → T4 → T5 → T6 → T7, y T8 al final. Después de 
 - Fuera del agente por ahora: la nota de tildes de una respuesta corta (T68/T69) y los niveles de los retos (el banco no tiene niveles).
 
 Pendiente: el modelo que razona y su esfuerzo (tiempo y costo por turno). Se mide en T8.
+
+## T9 · Guardia en la revisión de un texto del alumno (26/12/2026)
+
+**Problema.** La guardia de T5 solo corre con un ejercicio abierto. El párrafo del alumno lo revisa el flujo nuevo
+(`flujo.revisar_por_tema`), donde lo único que frena inventos es una frase de la instrucción de PLUMA
+(`responder_pluma.py`, «no anuncies cantidades ni errores que no estén ahí»). Prueba real del 26/12 (P1, tildes):
+la lista comprobada estaba bien (3 de 3, ningún error inventado) y aun así la pista dijo «en esa oración hay dos
+palabras» cuando había una.
+
+**Código revisado.**
+
+| Parte | Qué hace hoy | Cambio |
+|---|---|---|
+| `flujo.revisar_por_tema` | Guía el error actual con PLUMA por streaming. | En los turnos de pista con un error abierto, pide la guardia. |
+| `responder_pluma.responder_turno` | Streaming con el filtro de salida. | Si el turno pide guardia: espera la respuesta completa, la revisa y la rehace (2 veces como máximo). Si sigue mal, sale la pista de respaldo. Los demás turnos no cambian. |
+| `agente.revela_solucion`, `texto_de_errores`, `pista_de_respaldo` | La guardia de T5 y su lista comprobada. | Se reusan tal cual. La nota para rehacer pasa a una función (`nota_rehacer`) que usan los dos. |
+| `config.py` | — | `PLUMA_GUARDIA_REVISION` (1 por defecto; 0 la apaga sin tocar código). |
+
+**Qué recibe la guardia.** El texto del alumno, los errores pendientes de los temas elegidos con su corrección (son
+todos) y el último mensaje del alumno. Frena la solución antes de tiempo y los errores, temas o cantidades que no
+estén en la lista.
+
+**Fuera de esta tarea.** La página que respalda un error se elige por tema y no por error (en P5 el gerundio quedó con
+la p. 51, de verbos impersonales).
+
+**Termina cuando.** Pruebas sin red de la guardia pasan y las 4 conversaciones de la prueba de párrafos siguen
+encontrando los errores sin inventar.
+
+**Resultado (26/12/2026).** Sin red: `comprobar_revision_tema.py` 39 y `comprobar_agente.py` 22, pasan. Modelo real,
+4 conversaciones (P1 y P5, con tema y sin tema): errores encontrados 18 de 18, igual que antes; la pista de P1 ya no
+dice «dos palabras»; la guardia rehízo 2 pistas que daban demasiado; 1 a 4 s más en esos turnos; 0,0165 USD (antes
+0,0146). Visto en la prueba, fuera de esta tarea: con tema elegido, el modelo mete en ese tema errores de otros
+(«recivir» quedó como «verbo», «valorados» como «sustantivo»), y por eso el respaldo trae la página del tema elegido.
+
+## T10 · Cada error con su tema verdadero (26/12/2026)
+
+**Problema.** Con un tema elegido, el esquema de la detección (`esquemas.detectar_tema`) solo deja poner los temas
+elegidos. El modelo ve bien el error, pero si es de otro tema lo etiqueta a la fuerza con uno de los elegidos. Prueba
+del 26/12 (el alumno pidió verbos, pronombres y sustantivo en P5): «recivir» → verbo, «practicas» → sustantivo,
+«valorados» → sustantivo. El tutor guía un error que no es del tema pedido y lo respalda con la página equivocada
+(p. 51). El código ya corregía esto solo para las tildes (`revision.verificar`: una tilde es siempre de Acentuación).
+
+**Código revisado.**
+
+| Parte | Qué hace hoy | Cambio |
+|---|---|---|
+| `revision.sistema_por_tema` | Pide errores solo de los temas elegidos y que cada uno vaya en uno de ellos. | Busca solo en los temas elegidos, pero cada error lleva su tema verdadero de la lista completa del manual. No se le pide buscar los otros temas. |
+| `revision.detectar` | El esquema solo admite los temas elegidos. | El esquema admite todos los temas con errores de fragmento. |
+| `revision.verificar` | Deja fuera los errores de temas no elegidos. | Sin cambio: con la etiqueta verdadera, ese filtro deja fuera lo que no es del tema pedido. |
+
+**Termina cuando.** Pruebas sin red pasan y, con el modelo real, ningún error aprobado queda en un tema que no es el
+suyo, sin perder los errores del tema pedido.
+
+**Resultado (26/12/2026).** Sin red: `comprobar_revision_tema.py` 43 y `comprobar_agente.py` 22, pasan. Modelo real,
+4 conversaciones (P4 pronombres, P5 gramática, P5 verbos, P6 verbos): 0 errores en un tema equivocado (antes, 3 de 4
+en P5 gramática); los errores de los temas registrados, 4 de 4; 0,0146 USD. El modelo igual lista los errores de
+otros temas, cada uno con su tema verdadero, y el código los deja fuera.
+
+**Visto en la prueba, sin cambiar.** El alumno nombró seis temas («verbos, pronombres, concordancia, preposiciones,
+artículos y adverbios») y quedaron tres: la ficha guarda como máximo 3 (`esquemas.ficha`, `maxItems: 3`, y
+`entender.py`, `[:3]`). Antes de T10 los errores de los temas perdidos entraban mal etiquetados y eso lo tapaba.
+Además «concordancia» no es un tema del manual y «verbos» no incluye «verboides».
+
+**Decisiones de Francisco (26/12/2026).**
+- Sin tope de temas: la ficha guarda todos los que nombra el alumno (hecho; `esquemas.ficha` y `entender.validar`).
+- Lo que el tutor explica tiene que estar en el manual, sí o sí. La concordancia no tiene capítulo ni regla en el
+  manual (solo una nota al pie en la p. 25, un caso de pronombres en la p. 45, un ejercicio en la p. 124 y una
+  lectura en la p. 155): no se explica como tema.
+- «Verbos» y «verboides» son temas distintos y no se mezclan (ya funciona así).
+
+## T11 · Se explica solo lo que el manual dice (26/12/2026)
+
+**Regla (Francisco).** El tutor puede encontrar errores, pero solo explica uno si el manual trae su regla. Lo mismo con
+los temas: si el alumno pide algo que no es un tema del manual, no se cambia por otro.
+
+**Problema.** (1) El respaldo es por tema: si la búsqueda trae teoría del tema, todos sus errores quedan respaldados,
+aunque la página no diga la regla de cada uno (P6: la concordancia se explicó con la p. 51). (2) La regla que recibe
+PLUMA es la frase que escribió el detector, no el texto del manual. (3) La nota de PLUMA traía de ejemplo «En esa
+oración hay dos palabras para revisar» y PLUMA lo copiaba aunque hubiera una. (4) La pregunta del tema ofrece
+«concordancia», que no es un tema del manual, y un tema que no es del manual se cambiaba por el más parecido.
+
+**Lo que se vio en el manual.** La regla de un error puede estar en otro capítulo (la concordancia de sujeto y verbo
+está en Voz pasiva, p. 120; la del adjetivo, en la p. 25). El capítulo de letras (pp. 127-130) solo trae ejercicios,
+sin reglas. El leísmo no aparece.
+
+**Cambio.**
+
+| Parte | Cambio |
+|---|---|
+| `respaldo.py` (nuevo) | Por cada error, una búsqueda en todo el manual (páginas de teoría) con su caso y su regla. Una llamada para todos los errores elegidos: el modelo copia la oración del manual que dice la regla de cada uno. El código comprueba que la cita está tal cual en el pasaje (`citas.plano`). Sin cita comprobada, el error no se marca. |
+| `flujo.respaldar` | Usa `respaldo.py` en vez del respaldo por tema. A PLUMA le llegan los pasajes citados. |
+| `revision.nota_por_tema` | La regla del error es la cita del manual con su página; ya no la frase del detector. El ejemplo de cómo hablar no trae cantidades. |
+| `agente.texto_de_errores` y `REVISOR` | La lista de la guardia lleva la cita; la guardia frena una explicación con otra regla. |
+| `entender` y `flujo` | La pregunta del tema se arma con los temas del manual. Lo que el alumno pide y no es un tema del manual va en `revisar_fuera` y se le dice que no está en el manual. |
+| `flujo.frase_sin_pendientes` | Si hubo errores sin regla en el manual, lo dice sin explicarlos. |
+
+**Termina cuando.** Pruebas sin red pasan y, con el modelo real, ningún error sin regla en el manual se explica
+(letras, leísmo) y los que sí la tienen se siguen guiando con su página.
+
+**Sin red (26/12/2026).** `comprobar_revision_tema.py` 78 (13 nuevas de T11: cita inventada, cita de otro pasaje,
+páginas de ejercicio o repaso, búsqueda en todo el manual, nota sin cantidades de ejemplo, guardia con la cita, tema
+fuera del manual) y `comprobar_ataques.py` 83 pasan. El resto de las pruebas sin red, igual que antes del cambio
+(`comprobar_eval.py` y `comprobar_openie_lote.py` ya fallaban: falta `igraph` y otro error previo).
+
+**Verdad para medir con el modelo real.** De los 39 errores de la prueba de párrafos, el manual trae la regla de 27,
+no trae la de 6 (letras) y en 6 la muestra con ejemplos sin decirla (haber en singular, coma después de «sin
+embargo», «valorados», «les invitan», «le explicó»).
+
+**Fuera de esta tarea.** Los casos de un ejercicio (`agente.errores_del_caso`) siguen con el respaldo por tema.
+
+**Vuelta 1 con el modelo real (26/12/2026).** Corrieron P1 (sin tema) y P2 (letras); el resto falló por un corte de
+red y P2 cayó a la ficha mínima por el mismo motivo. P1: 0 errores explicados sin regla del manual; la concordancia
+quedó con la p. 120 y la coma con la p. 81; la pista citó la regla exacta. Falla: «exito» se descartó aunque la p. 12
+trae la regla: está en un cuadro y la celda («Siempre llevan tilde.») es corta, o el modelo la «arregla» y deja de
+estar tal cual. Arreglo: la instrucción pide copiar la fila entera del cuadro (nombre del caso y regla, seguidos en el
+pasaje) y no corregir el texto; el registro dice por qué se rechaza cada cita. Prueba sin red con el texto de la p. 12.
+
+**Vuelta 2 con el modelo real (26/12/2026, 7 conversaciones, 0,037 USD).** Con regla citada: P1 6/6, P3 2/2, P5 4/6,
+P6 2/5, P7 3/5; los de letras se descartaron todos en las revisiones sin tema; «exito» ya se respalda con la fila del
+cuadro. P4: «la concordancia no es un tema del manual»; P3: avisó que la cohesión no es tema del manual y revisó las
+tildes. Falla: en P2 (letras) «berificar» se respaldó con la consigna de la p. 127 («Añada b o v…») y el tutor dijo
+que el manual «propone completar las palabras con b o v». Causa: el índice tenía las pp. 127-130 como teoría (la
+consigna va tras un título, «I. Corrección. Añada…»). Arreglo: `temas_manual` reconoce la consigna tras un título
+corto (solo cambian esas 4 páginas, ahora ejercicio) y `respaldo` rechaza una cita que empieza como consigna, aunque
+la página esté mal clasificada. Además, el registro lista las páginas halladas por error y el tiempo del respaldo
+(los turnos de pista tardaron 20-31 s). «Las líneas del metro ayuda» (P6) quedó sin cita: la p. 120 no dice el caso
+del sujeto compuesto; se revisa con el registro de páginas en la vuelta 3.
+
+**Ajuste final (26/12/2026, regla de Francisco: «sí o sí en el manual»).** Un ejemplo suelto escrito bien no respalda
+un error: tiene que estar escrita la regla o el caso marcado con ✗. Afecta a «haber» en singular (la p. 92 solo trae
+ejemplos de haber impersonal) y casos parecidos.
+
+## T12 · Tiempo del turno de pista de un texto (26/12/2026)
+
+**Problema.** Con T9-T11, el turno en que el tutor empieza a guiar un texto tarda 20-31 s (vuelta 2 de la prueba de
+párrafos); antes de T9 tardaba 11-14 s. Todo va en serie: ficha → detección → respaldo (búsquedas y cita) → PLUMA
+completa → guardia (y hasta dos reescrituras si frena).
+
+**Cómo se mide.** La prueba de párrafos cronometra cada llamada al modelo y a los embeddings del turno (envolviendo
+`pedir`, `pedir_flujo` y `embeber`, sin tocar el tutor) y muestra la línea de tiempo: qué paso, cuándo empieza y
+cuánto dura.
+
+**Meta (propuesta).** Volver a unos 15 s sin perder lo que aseguran T9-T11.
+
+**Bucle.** Medir → atacar el paso más largo con un cambio general → medir de nuevo, hasta la meta.
+
+**Medición (vuelta 3).** Turno de pista de P1 (sin tema, 6 errores), 21,1 s: ficha 3,2 · detección 5,0 · búsquedas
+1,5 · respaldo 6,1 (una llamada con 6 errores y 18 pasajes) · PLUMA 1,7 · guardia 1,4. El respaldo crecía con los
+errores y la guardia frenaba pistas que hacían lo que pide la nota (dar el dato del hiato).
+
+**Cambios.**
+- `respaldo.citar`: los errores con los mismos pasajes van en una llamada chica y los grupos en paralelo (6,1 → 2,5 s);
+  5 pasajes por error en vez de 3 (la regla a veces llegaba 4.ª).
+- `respaldo.SISTEMA`: vale un uso con su nombre y su ejemplo (usos de los dos puntos, p. 86); no vale una definición
+  del tema; prueba antes de citar: quien lee solo la cita, ¿entiende por qué está mal? (la concordancia se había
+  respaldado con la definición del verbo, p. 51).
+- `flujo.guardia_de_revision`: la guardia sabe que en la pista de un texto vale el tipo de error, la regla del manual,
+  el dato y la oración; frena nombrar la palabra o dar la corrección.
+- `agente.errores_del_caso`: el caso de un ejercicio también se respalda con `respaldo.citar` (antes, por tema).
+- `agente._texto_nuevo`: un párrafo pegado para corregir va a la revisión de textos (la IA lo había abierto como
+  ejercicio y por ese camino citó la p. 92 para un hiato).
+- `revision.verificar`: el caso de una tilde diacrítica lo pone el código (el revisor la llamaba «aguda» y llegaba la
+  regla de las agudas).
+
+**Resultado final con el modelo real (7 conversaciones, 0,031 USD; y P1 y P5 tras el último cambio, 0,011 USD).**
+Errores explicados sin regla del manual: 0 en todas. Con regla y descartado: 1 («las líneas del metro ayuda», P6:
+la regla de la p. 120 no siempre llega). Primer turno: 2-3 s. Turno de pista: P1 15-18 s, P3 10-13 s, P5 13-15 s,
+P7 13,5 s, P6 15-20 s (con una reescritura de la guardia). Sin red: `comprobar_revision_tema.py` 86 y el resto igual
+que antes del cambio.
