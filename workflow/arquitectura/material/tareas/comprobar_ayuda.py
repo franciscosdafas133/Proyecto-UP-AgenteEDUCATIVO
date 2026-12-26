@@ -306,6 +306,11 @@ class Acento(Base):
                       "Te equivocaste: «lápiz» es aguda, no grave.", "Dijiste que es grave, pero «lápiz» es aguda.",
                       "Escribiste «lapiz» sin tilde, pero «lápiz» es aguda.", "Es decir, «lápiz» es aguda.",
                       "Si la separas en sílabas, «lápiz» es aguda.",
+                      # Le da la razón o repite lo que dijo: las dos se rehacen, porque no se pueden separar con seguridad.
+                      "Tienes razón al decir que «lápiz» es aguda.", "Tienes razón al pensar que «lápiz» es aguda.",
+                      "¡Muy bien! Acertaste al decir que «lápiz» es aguda.", "Por eso podemos decir que «lápiz» es aguda.",
+                      "Es correcto lo que dices: «lápiz» es aguda.", "Correcto, dijiste que «lápiz» es aguda.", "Como bien dijiste: «lápiz» es aguda.",
+                      "Haces bien en pensar que «lápiz» es aguda.", "No es falso que «lápiz» es aguda.", "No te equivocas al decir que «lápiz» es aguda.",
                       "Tu respuesta es correcta: «cóndor» es aguda.",
                       "Tu respuesta es correcta: la palabra «cóndor» es aguda porque su última sílaba es la fuerte.",
                       "¡Muy bien! Acertaste: «cóndor» es aguda.", "Como dijiste, «cóndor» es aguda.", "Bien, identificaste que «cóndor» es aguda.",
@@ -320,16 +325,16 @@ class Acento(Base):
         for bien in ("Cóndor es grave.", "«condor» es grave", "«condor» es aguda", "software es grave", "brú-ju-la es esdrújula",
                      "¿«Cóndor» es aguda o es grave?", "examen es grave", "camión es aguda", "«esta» es aguda", "«kiwi» es aguda", "La penúltima es aguda.",
                      "Tu palabra es aguda.", "La primera es esdrújula.", "La tónica es aguda.", "La palabra no es grave.", "La palabra también es grave.",
-                     "No es cierto que «cóndor» es aguda.", "Dices que «cóndor» es aguda, pero su sílaba tónica es «cón».",
+                     "No es cierto que «cóndor» es aguda.",
                      "La palabra correcta es aguda.", "La palabra siguiente es aguda.", "La palabra anterior es aguda.", "La palabra siempre es aguda.",
                      "La **penúltima** es aguda.", "La sílaba **tónica** es aguda.", "Una **palabra** es aguda si su última sílaba es la fuerte.",
                      "La palabra **correcta** es aguda.", "La palabra última es aguda.", "Además es grave.", "Así es grave.", "Perdón, es grave.", "Fíjate, es aguda.",
                      "Es falso que «cóndor» sea aguda.", "Es falso que «cóndor» es aguda.", "No digas que «cóndor» es aguda.",
-                     "Te equivocas al decir que «cóndor» es aguda.", "Dijiste que «cóndor» es aguda; revisa eso.", "Escribiste: «cóndor es aguda». Revisa eso.",
-                     "Dijiste: «cóndor» es aguda. Revisa eso.", "Si «cóndor» es aguda, no llevaría tilde.", "No es verdad que la palabra cóndor es aguda.",
-                     "Según tú, «cóndor» es aguda.", "Afirmaste: «cóndor» es aguda.", "Decir «cóndor» es aguda no es exacto.", "«cancíon» es aguda",
+                     "Te equivocas al decir que «cóndor» es aguda.",
+                      "Si «cóndor» es aguda, no llevaría tilde.", "No es verdad que la palabra cóndor es aguda.",
+                        "«cancíon» es aguda",
                      "«Cóndor» es aguda o grave: decide tú.", "Tu afirmación («cóndor» es aguda) no es correcta.",
-                     "«Cóndor» es aguda: falso.", "Te equivocas al creer que «lápiz» es aguda.", "Comprueba si «lápiz» es aguda.", "a) «cóndor» es aguda"):
+                     "«Cóndor» es aguda: falso.", "Te equivocas al creer que «lápiz» es aguda.", "Comprueba si «lápiz» es aguda.", "Es un error creer que «lápiz» es aguda.", "a) «cóndor» es aguda"):
             self.assertEqual(agente.clasificaciones_falsas(bien), [], bien)
 
     def test_se_rehace_una_vez_y_sin_dar_la_solucion(self):

@@ -668,17 +668,16 @@ def tildes_vistas(tildes: list[dict], ejercicio: dict | None) -> list[dict]:
 # «la palabra **correcta** es aguda»): solo cuenta con tilde escrita y al empezar la frase o tras «la palabra».
 _CLASIFICA = re.compile(r"([«\"“‘']\**)?(?<![\w-])([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})\**([»\"”’'])?\**\s+es\s+(?:una\s+)?(?:palabra\s+)?"
                         r"\**(aguda|llana|grave|esdrújula|sobresdrújula)s?\b", re.I)
-_SUELTA = re.compile(r"(?:^|[:,(]|\bporque|\bla\s+palabra)[\s*¡•-]*$", re.I)
+_SUELTA = re.compile(r"(?:^|[:,(]|\bporque|\bque|\bla\s+palabra)[\s*¡•-]*$", re.I)
 _NO_ES_LA_PALABRA = acentuacion.DIACRITICAS | set(
     "aqui ahi alli alla aca asi tambien ademas despues quiza quizas jamas todavia ojala ultima penultima antepenultima "
     "tonica unica palabra silaba vocal facil dificil util comun".split())
-# Justo antes de la palabra, lo niega, es una condición, es una opción o repite lo que dijo el alumno: no lo afirma el tutor.
-_AJENO = re.compile(r"(?:\bsi|^\s*[a-e]\)|\b(?:(?:falso|incorrecto|no\s+es\s+(?:exacto|cierto|verdad|correcto))\s+que|"
-                    r"(?:(?<!es )(?<!quiere )decir|creer|pensar|digas|(?<!como )(?:dices|crees|dijiste|escribiste|afirmaste))(?:\s+que|:)?|"
-                    r"seg[uú]n\s+t[uú],?))(?:\s+la\s+palabra)?[\s*]*$", re.I)
-_LE_DA_LA_RAZON = re.compile(r"(?:(?!\b(?:no|nunca|tampoco)\b).)*\b(?:tienes\s+raz[oó]n\s+en|(?:es|s[ií],?)\s+(?:cierto|verdad|correcto)|"
-                             r"recuerda)\s+que(?:\s+la\s+palabra)?[\s*]*", re.I)
-_Y_ES_VERDAD = re.compile(r"(?!.*\bpero\b),?\s+y\s+(?:es\s+(?:verdad|cierto|correcto)|tienes\s+raz[oó]n|est[aá]\s+bien)\b", re.I)
+# Solo se salva lo que niega el dato justo antes de la palabra, una condición o una opción. Una cita («dijiste que…») se rehace
+# igual: no se puede separar de «tienes razón al decir que…», y rehacer de más cuesta una llamada; un dato falso, una lección.
+_AJENO = re.compile(r"(?:\bsi|^\s*[a-e]\)|\b(?:(?:es\s+(?:falso|incorrecto|un\s+error)|no\s+es\s+(?:exacto|cierto|verdad|correcto))"
+                    r"(?:\s+(?:decir|creer|pensar))?|(?<!no )te\s+equivoca(?:s|ste)\s+al\s+(?:decir|creer|pensar)|"
+                    r"no\s+(?:digas|creas|pienses))\s+que)(?:\s+la\s+palabra)?[\s*]*$", re.I)
+_NIEGA_ANTES = re.compile(r"\bno\s+es\s+(?:falso|incorrecto|un\s+error)\b", re.I)
 _SIN_AFIRMAR = re.compile(r"\s+(?:o|u|si|cuando|solo)\b|\W*(?:(?:eso\s+)?(?:es\s+)?(?:falso|incorrecto|un\s+error)|"
                            r"(?:eso\s+)?no\s+es\s+(?:cierto|verdad|correct[oa]|exact[oa]))\b", re.I)
 _POSICION = {"aguda": 1, "llana": 2, "grave": 2, "esdrújula": 3, "sobresdrújula": 4}
@@ -708,11 +707,11 @@ def clasificaciones_falsas(texto: str) -> list[str]:
         sigue = re.match(r"[^.!?;¿\n]*\??", texto[m.end():]).group()
         if sigue.endswith("?") or _SIN_AFIRMAR.match(sigue):
             continue                     # lo pregunta («¿«cóndor» es aguda o grave?»), no lo afirma
-        if _AJENO.search(antes) and not _LE_DA_LA_RAZON.fullmatch(antes) and not _Y_ES_VERDAD.match(sigue):
+        if _AJENO.search(antes) and not _NIEGA_ANTES.search(antes):
             continue
         con_tilde = any(c in forma for c in "áéíóú")
         if not abre:
-            suelta = _SUELTA.search(antes) or _LE_DA_LA_RAZON.fullmatch(antes)
+            suelta = _SUELTA.search(antes)
             # «La palabra última es…», «la palabra técnica es…»: puede ser un adjetivo.
             if not suelta or not con_tilde or re.search(r"\bla\s+palabra[\s*]*$", antes, re.I) and forma.endswith("a"):
                 continue
