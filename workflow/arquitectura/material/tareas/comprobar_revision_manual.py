@@ -158,7 +158,7 @@ def prueba_rubrica() -> None:
         datos = json.loads(pedido)
         if "rubrica" in datos:
             assert datos["rubrica"] == revision_manual.rubrica_redaccion()
-            return json.dumps({"criterios": [
+            return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [
                 {"puntaje": 1, "observacion": "cumple"},
                 {"puntaje": 1, "observacion": "cumple"},
                 {"puntaje": 1, "observacion": "cumple"},
@@ -207,7 +207,7 @@ def prueba_rubrica_correo() -> None:
             return json.dumps({"viable": True, "respuesta": "Asunto: aula.", "requisitos": ["asunto"]})
         visto["sistema"] = sistema
         visto["pedido"] = json.loads(pedido)
-        return json.dumps({"criterios": [
+        return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [
             {"puntaje": 1, "observacion": "cumple"},
             {"puntaje": 1, "observacion": "cumple"},
             {"puntaje": 1, "observacion": "cumple"},

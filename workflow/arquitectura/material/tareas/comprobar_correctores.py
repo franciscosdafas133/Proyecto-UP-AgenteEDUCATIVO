@@ -150,14 +150,14 @@ class Correctores(unittest.TestCase):
             return nota["fraccion"] == 2.5 / 3
 
         criterio = lambda p, o="bien": {"puntaje": p, "observacion": o}  # noqa: E731
-        self.revisar("redaccion", {"criterios": [criterio(1), criterio(0.5), criterio(1)]}, False, {
-            "puntaje 2": {"criterios": [criterio(2), criterio(0.5), criterio(1)]},
-            "puntaje \"1\"": {"criterios": [criterio("1"), criterio(0.5), criterio(1)]},
-            "puntaje true": {"criterios": [criterio(True), criterio(0.5), criterio(1)]},
-            "cuatro criterios": {"criterios": [criterio(1), criterio(0.5), criterio(1), criterio(1)]},
-            "dos criterios": {"criterios": [criterio(1), criterio(1)]},
-            "criterio con campo extra": {"criterios": [{**criterio(1), "nota": 1}, criterio(0.5), criterio(1)]},
-            "observación enorme": {"criterios": [criterio(1, ENORME), criterio(0.5), criterio(1)]},
+        self.revisar("redaccion", {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1), criterio(0.5), criterio(1)]}, False, {
+            "puntaje 2": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(2), criterio(0.5), criterio(1)]},
+            "puntaje \"1\"": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio("1"), criterio(0.5), criterio(1)]},
+            "puntaje true": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(True), criterio(0.5), criterio(1)]},
+            "cuatro criterios": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1), criterio(0.5), criterio(1), criterio(1)]},
+            "dos criterios": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1), criterio(1)]},
+            "criterio con campo extra": {"motivo": "", "fuera_de_tema": False, "criterios": [{**criterio(1), "nota": 1}, criterio(0.5), criterio(1)]},
+            "observación enorme": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1, ENORME), criterio(0.5), criterio(1)]},
         }, efecto)
 
         # En corregir(): la redacción con salida inválida queda pendiente y con 0 puntos.
@@ -165,7 +165,7 @@ class Correctores(unittest.TestCase):
         with silencio(), mock.patch.object(socratico, "pasajes_tema", lambda *a: []), \
                 mock.patch.dict(e.TEMAS, {"estructura": {**e.TEMAS["estructura"]}}):
             fila = quiz_practico.corregir([seccion], {"r1": {"respuesta": TEXTO_REDACCION}},
-                                          generar(json.dumps({"criterios": [criterio(2)] * 3})), lambda: {})[0]
+                                          generar(json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [criterio(2)] * 3})), lambda: {})[0]
         self.assertEqual((fila["puntos"], fila.get("pendiente")), (0, "redaccion"))
 
     def test_abiertas(self):
@@ -354,7 +354,7 @@ class PedidoOpenAI(unittest.TestCase):
         def respuesta(body):
             if body["generationConfig"].get("nombreEsquema") == "detectar":
                 return json.dumps({"errores": []})
-            return json.dumps({"criterios": [{"puntaje": 1, "observacion": "bien"}] * 3})
+            return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [{"puntaje": 1, "observacion": "bien"}] * 3})
 
         pedidos = self.capturar(
             lambda: quiz_practico.corregir_redaccion(REDACCION, TEXTO_REDACCION, [], RP.generar_revision), respuesta)
