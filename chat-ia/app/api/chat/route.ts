@@ -238,7 +238,7 @@ export async function POST(req: Request) {
     }
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
     const entregar = usarServidor() ? responderServidor : responder;
-    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? soloRevision(estadoDe(prueba)) : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
+    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? paraRegenerar(estadoDe(prueba)) : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
       // T15: el motor bloqueó el turno (detector o filtro de salida). Sin texto y sin esperar el guardado.
       const intento = intentoDeBloqueo(respuesta.bloqueo, respuesta.bloqueo_categoria);
       if (intento) void registrarIntento({ ...intento, ruta: "chat", usuarioId: user.id }, servicio);
@@ -466,10 +466,18 @@ function estadoDe(prueba: unknown): unknown {
   return prueba;
 }
 
-/** Al regenerar, el motor recibe el texto en revisión y el que quedó aparte (el del archivo no está en ningún otro lado), no el quiz. */
-function soloRevision(estado: unknown): unknown {
-  if (!estado || typeof estado !== "object" || !("revision" in estado)) return null;
-  return { revision: estado.revision, ...("revision_aparte" in estado && { revision_aparte: estado.revision_aparte }) };
+/**
+ * Al regenerar, el motor recibe el texto en revisión y el que quedó aparte (el del archivo no está en ningún otro lado) y la
+ * memoria del ejercicio de antes de ese turno: la de después lo contaría dos veces. El quiz no.
+ */
+function paraRegenerar(estado: unknown): unknown {
+  if (!estado || typeof estado !== "object") return null;
+  const { agente } = estado as { agente?: { antes?: unknown } | null };
+  const pedido = {
+    ...("revision" in estado && { revision: estado.revision, ...("revision_aparte" in estado && { revision_aparte: estado.revision_aparte }) }),
+    ...(agente?.antes ? { agente_antes: agente.antes } : {}),
+  };
+  return Object.keys(pedido).length ? pedido : null;
 }
 
 function versionDe(prueba: unknown): number | null {
