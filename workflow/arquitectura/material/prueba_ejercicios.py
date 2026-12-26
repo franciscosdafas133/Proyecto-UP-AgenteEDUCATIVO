@@ -413,7 +413,7 @@ class EjerciciosTest(unittest.TestCase):
 
         def generar_ok(sistema, _pedido):
             if "Califica" in sistema:
-                return json.dumps({"criterios": [
+                return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [
                     {"puntaje": 1, "observacion": "cumple"},
                     {"puntaje": 1, "observacion": "cumple"},
                     {"puntaje": 0.5, "observacion": "casi"},

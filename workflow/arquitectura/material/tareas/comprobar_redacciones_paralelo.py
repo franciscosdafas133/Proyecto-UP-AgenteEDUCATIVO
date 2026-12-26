@@ -55,6 +55,8 @@ def item_redaccion(ident: str, tema: str = "correo", enunciado: str = "") -> dic
 
 def nota_json(p1: float, p2: float, p3: float, etiqueta: str) -> str:
     return json.dumps({
+        "motivo": "",
+        "fuera_de_tema": False,
         "criterios": [
             {"puntaje": p1, "observacion": f"{etiqueta}-c1"},
             {"puntaje": p2, "observacion": f"{etiqueta}-c2"},

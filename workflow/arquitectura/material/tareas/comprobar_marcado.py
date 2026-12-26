@@ -206,7 +206,7 @@ class Marcado(unittest.TestCase):
             vistos.append(pedido)
             if pedido.startswith("<<<TEXTO>>>"):
                 return '{"errores": []}'
-            return json.dumps({"criterios": [{"puntaje": 1, "observacion": "bien"}] * 3})
+            return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [{"puntaje": 1, "observacion": "bien"}] * 3})
 
         item = {"formato": "redaccion", "tema": "estructura", "id": "x", "enunciado": "Redacta.", "texto": "",
                 "campos": [{"id": "respuesta", "etiqueta": "Tu redacción", "opciones": []}]}
