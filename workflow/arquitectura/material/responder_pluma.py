@@ -259,7 +259,8 @@ FRASE_SIN_RAE = (
 _ATRIBUYE_RAE = re.compile(
     r"\b(?:seg[uú]n|de acuerdo con|para)\s+(?:la\s+)?(?:rae|real academia)\b"
     r"|\b(?:rae|real academia(?:\s+espa[nñ]ola)?)\s*(?:\(rae\)\s*)?,?\s*"
-    r"(?:dice|define|se[nñ]ala|indica|establece|recoge|registra|acepta|considera)\b"
+    r"(?:tambi[eé]n\s+)?(?:l[aeo]s?\s+)?(?:dice|define|se[nñ]ala|indica|establece|recoge|registra|acepta|considera)\b"
+    r"|(?<!española )(?<!espanola )\(\s*rae\s*\)"
     r"|\bdiccionario de la (?:rae|real academia|lengua espa[nñ]ola)\b",
     re.I,
 )
@@ -954,7 +955,11 @@ _RECHAZO = re.compile(
     r"\W*(?:¡[^!]{1,60}!\s*)?(?:(?:[^.!?:;\n]{1,60},\s*(?:pero\s+)?)?est?e\s+tema|est?o(?!.*\bpp?\.\s*\d))\s+no\s+"
     r"(?:est[aá](?:\s+incluido)?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde)\s+"
     r"(?:en|de|al?|del)\s+(?:el\s+|las\s+p[aá]ginas\s+del\s+)?(?:material|manual|curso|nivelaci[oó]n)"
-    r"(?:\s+(?:del?|en)\s+[^.,;:\n]{1,60})?\s*(?:[.,;:!\n]|$)",
+    r"(?:\s+(?:del?|en)\s+[^.,;:\n]{1,60})?\s*(?:[.,;:!\n]|$)"
+    r"|\W*(?:[^.!?:;\n]{1,60},\s*(?:pero\s+)?)?est?e\s+tema\s+(?:est[aá]|queda)\s+fuera\s+(?:del?|de\s+la)\s+"
+    r"(?:material|manual|curso)\b"
+    r"|\W*(?:[^.!?:;\n]{1,60},\s*(?:pero\s+)?)?no\s+tengo\s+soporte\s+en\s+el\s+(?:material|manual)(?:\s+del\s+curso)?"
+    r"(?:\s+(?:para|sobre)\s+(?:ese\s+tema|este\s+tema|eso|esto))?\s*(?:[.,;:!\n]|$)",
     re.I | re.S,
 )
 _OFRECE = re.compile(r"\b(?:puedo\s+ayudar|podemos|seguimos|sigamos|seguir|practicar|repasar)", re.I)
@@ -1014,7 +1019,7 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     rechazo_total = declara_sin_soporte(crudo) and (
         not _citados_validos(crudo, pasajes)
         or bool(_INICIO_SIN_SOPORTE.match(crudo or ""))
-        or es_rechazo(visible)
+        or es_rechazo(_PAGINA_CITADA.sub("", visible))   # con la marca, «eso no está…» rechaza aunque cite una página
     )
     if solo_etiqueta or not bajo or rechazo_total:
         if rechazo_total or not pasajes:
@@ -1387,6 +1392,9 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         prep["citas_quitadas"] = quitadas
         if not es_rechazo(cuerpo):
             cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
+    if cierre == "Fuente: ninguna." and es_rechazo(cuerpo):
+        # Un rechazo no tiene fuente: tampoco muestra «(p. N)» como si la tuviera. «En (p. 6) solo aparece…» se queda.
+        cuerpo = _CITA_DE_APOYO.sub(lambda m: m.group(0) if m.group(1) else "", cuerpo)
     # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
     # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
     tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
@@ -1400,6 +1408,7 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
 
 # T61: PLUMA a veces cita «(p. 13)» sin el marcador [P#]. Esas páginas también son la fuente si se enviaron.
 _PAGINA_CITADA = re.compile(r"\bp(?:p|ág|ag)?\.\s*(\d{1,3})", re.I)
+_CITA_DE_APOYO = re.compile(r"(\b(?:en|de|la)\b)?[ \t]*\(pp?\. ?\d{1,3}(?:(?:, ?| y )(?:p\. ?)?\d{1,3})*\)", re.I)
 
 
 def fuente_por_paginas(cuerpo: str, usados: list[dict], cita_rae: bool) -> str | None:

@@ -61,7 +61,7 @@ Lo que está entre <entrada_estudiante> y </entrada_estudiante> lo escribió el 
 Pide que te aclare solo si de verdad no hay forma de entender el mensaje, ni con lo anterior. Nunca pidas aclaración dos veces seguidas: si ya preguntaste, toma la lectura más probable y responde.
 
 # 3. Saber o hacer
-- Si pide SABER (qué es algo, cómo se clasifica, cuándo se usa, la diferencia entre dos formas, el porqué de algo ya bien escrito, palabras sueltas): explícalo directo y claro, con la teoría y los ejemplos del manual, y cita la página. Después ofrece practicar, si no hay un texto en revisión.
+- Si pide SABER (qué es algo, cómo se clasifica, cuándo se usa, la diferencia entre dos formas, el porqué de algo ya bien escrito, palabras sueltas, el significado de una palabra): explícalo directo y claro, con la teoría y los ejemplos del manual, y cita la página. Después ofrece practicar, si no hay un texto en revisión.
 - Si pide HACER (resolver, corregir o analizar un caso concreto: una oración, una palabra o un texto dados): es un ejercicio, aunque lo escriba como pregunta («¿qué tildes faltan en…?», «¿lleva tilde…?», «¿está bien…?»). Guíalo para que llegue solo. Si en el primer mensaje pide la corrección o dice que no quiere pistas, igual guíalo.
 - Con un ejercicio ya abierto, una pregunta sobre una parte de ese ejercicio es una duda para entenderlo, no un ejercicio nuevo (sección 5).
 - Las páginas dicen si son teoría o ejercicio del manual: explica con la teoría; el ejercicio del manual solo te sirve a ti para ubicar el caso del estudiante. Cita la página de teoría, nunca la del ejercicio, y no le digas que su caso está en un ejercicio del manual.
@@ -507,6 +507,94 @@ def _casi_igual_al_anterior(messages: list[dict]) -> bool:
     return flujo.casi_igual_al_anterior(messages)
 
 
+# ---------- Ejercicio que está en la conversación y no en la memoria ----------
+# Pasa al regenerar una respuesta (el servidor no manda la memoria del agente), cuando no se pudo guardar el avance y
+# cuando la IA leyó el caso como teoría al recibirlo. Se arma con los mensajes y con el mismo conteo del método. Ante
+# la duda no se recupera, y un intento dudoso no se cuenta: contar de más adelantaría la solución.
+
+_ORACION_DADA = re.compile(r"\b(?:[Oo]raci[oó]n|[Ff]rase):?\s+[A-ZÁÉÍÓÚÑ]\w*(?:\s+\S+){2,}")
+_NO_ES_CASO = re.compile(r"\b(?:diferencias?|ejemplos?|significan?|cu[aá]ndo|por\s+qu[eé]|p[aá]rrafo|ensayo|redacci[oó]n|"
+                         r"(?:mi|este)\s+(?:texto|respuesta))\b", re.I)
+_CAMBIA = re.compile(r"\b(?:quiz|cuestionario|practicar|reto|otro\s+tema|cambiemos|ya\s+(?:lo\s+|la\s+)?(?:entend[ií]|resolv[ií]|sali[oó])|"
+                     r"(?:hazme|ponme|dame|quiero)\s+(?:un|una|otro|otra)\s+(?!pista|ayuda|ejemplo|minuto)\w+)\b|^\[Adjunto:", re.I)
+_PIDE_AYUDA = re.compile(r"\b(?:ni\s+idea|me\s+rindo|me\s+trab[eé]|pistas?)\b", re.I)
+_PREGUNTA = re.compile(r"\W*(?:y\s+)?(?:qu[eé]|c[oó]mo|cu[aá]l(?:es)?|por\s+qu[eé])\b", re.I)
+_LO_LOGRO = re.compile(r"[^\w¿]*(?:(?!\bno\b)[^.!?¿\n]){0,30}?\b(?:muy\s+bien|bien\s+hecho|excelente|perfecto|exacto|correct[oa]|"
+                       r"(?:as[ií]|eso)\s+es(?=\s*[,.!])|felicit\w+|felicidades|lo\s+(?:lograste|resolviste))\b", re.I)
+_LOGRO_PARTE = re.compile(r"\b(?:falta\w*|vas\s+bien|est[aá]\s+bien|ya\s+corregiste|lograste)\b", re.I)
+
+
+def _es_caso_claro(texto: str) -> bool:
+    """Pide resolver un caso que está escrito en el mensaje. Un párrafo, una duda de teoría o un pedido sin caso no lo son."""
+    propio = CASO_CITADO.sub(" ", texto)
+    propio = propio.split(":")[0] if ":" in propio else propio
+    return (pedagogia.es_ejercicio(texto) and not pedagogia.es_concepto(propio) and not pedagogia.es_contexto(texto)
+            and not pide_claves(texto) and not _NO_ES_CASO.search(propio)
+            and bool(pedagogia.CASO_CONCRETO.search(texto) or _ORACION_DADA.search(texto)))
+
+
+def _reto_de(texto: str) -> dict | None:
+    """El reto del banco que EDÜKA planteó en ese mensaje, tal cual lo escribe _reto."""
+    import flujo
+    return next(({"tema": tema, "id": item["id"]} for tema in _temas_banco() for item in flujo._banco(tema)
+                 if texto.startswith(flujo.texto_del_reto(item))), None)
+
+
+def ejercicio_perdido(messages: list[dict], estado: dict) -> dict | None:
+    """El último ejercicio sin resolver de los mensajes, con sus ayudas ya dadas: {ejercicio, texto, aparte}.
+
+    `aparte`: después del ejercicio habló de otra cosa; quizá el mensaje de ahora ya no es sobre él."""
+    actual, usuario, intento = None, "", False
+    for m in messages[:-1]:
+        texto = str(m.get("content") or "").strip()
+        if m.get("role") != "user":
+            if texto.startswith("Reto: "):
+                reto = _reto_de(texto)
+                actual = {"ejercicio": nuevo_ejercicio(entender.huella(usuario), reto), "texto": texto, "aparte": False} if reto else None
+            elif actual and intento and _LOGRO_PARTE.search(texto):
+                actual["ejercicio"].update(pasos=0, fallidos=0)
+            elif actual and intento and _LO_LOGRO.match(texto):
+                actual = None
+            continue
+        usuario, intento = texto, False
+        if _es_caso_claro(texto):
+            actual = {"ejercicio": nuevo_ejercicio(entender.huella(texto)), "texto": texto, "aparte": False}
+            propio = CASO_CITADO.sub(" ", texto).split(":")[0]
+            actual["ejercicio"]["temas"] = [tema for tipo, tema in (("tilde", "acentuacion"), ("puntuacion", "coma"))
+                                            if revision.PIDE_TIPO[tipo].search(propio)]
+        elif _CAMBIA.search(texto) or pedagogia.es_contexto(texto) or pedagogia.es_ejercicio(texto):
+            actual = None                # un texto suyo, una práctica u otro pedido que no se ve completo
+        elif actual:
+            ejercicio = actual["ejercicio"]
+            palabras = set(re.findall(r"[a-zñ]+", RP._fold(texto)))
+            if pedagogia.AYUDA.search(texto) or _PIDE_AYUDA.search(texto):
+                ejercicio["pasos"] += 1
+                actual["aparte"] = False
+            elif "?" in texto or _PREGUNTA.match(texto) or palabras <= pedagogia.SOCIAL | {"si", "ya", "a", "ver"}:
+                actual["aparte"] = True
+            elif not palabras & {"solucion", "respuesta"} and pedagogia.es_intento_real(texto):
+                ejercicio["pasos"] += 1
+                ejercicio["fallidos"] += 1
+                intento, actual["aparte"] = True, False
+    if actual and actual["ejercicio"]["abre"] in (*estado["cerradas"], *(p.get("abre") for p in estado["pendientes"])):
+        return None
+    return actual
+
+
+# ---------- Significado de una palabra ----------
+
+SIN_RAE = "No pude consultar la RAE en este turno."
+_SIGNIFICADO = re.compile(r"(?:\bqu[eé]\s+(?:significa|quiere\s+decir)|\bsignificado\s+de)\s+(?:(?:la\s+)?(?:palabra|expresi[oó]n)\s+|el\s+t[eé]rmino\s+)?"
+                          r"(?:[«\"“']([^»\"”']{2,40})[»\"”']|([a-záéíóúüñ-]{2,40})(?=\s*(?:[?.!,;]|$|seg[uú]n\b|en\s)))", re.I)
+
+
+def significado_pedido(texto: str) -> str:
+    """La palabra o expresión de «¿Qué significa «empero»?»: es una consulta. Vacío si no lo pide o si además trae un ejercicio."""
+    m = _SIGNIFICADO.search(texto or "")
+    palabra = (m.group(1) or m.group(2)).strip().casefold() if m else ""
+    return "" if palabra in ("eso", "esto", "aquello", "ello") or pedagogia.es_ejercicio(texto or "") else palabra
+
+
 # ---------- T4 · El método: el código cuenta, la IA escribe ----------
 
 # REQ-15 y PLUMA §6 (responder_pluma.py): la objeción se revisa contra el manual; no se da la razón por cortesía.
@@ -633,7 +721,7 @@ def tildes_vistas(tildes: list[dict], ejercicio: dict | None) -> list[dict]:
     return [t for t in tildes if de_tildes or revision.visto(t, revision.fecha_de(ejercicio))]
 
 
-_CLASIFICA = re.compile(r"«?([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})»?,?\s+(no\s+)?(?:es|sea|era)\s+(?:una\s+)?(?:palabra\s+)?"
+_CLASIFICA = re.compile(r"(?<![\w-])([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})[»\"”']?,?\s+(no\s+)?(?:es|sea|era)\s+(?:una\s+)?(?:palabra\s+)?"
                         r"(aguda|llana|grave|esdrújula|sobresdrújula)s?\b", re.I)
 _POSICION = {"aguda": 1, "llana": 2, "grave": 2, "esdrújula": 3, "sobresdrújula": 4}
 
@@ -649,20 +737,23 @@ def posicion_tonica(palabra: str) -> int | None:
 
 
 def clasificaciones_falsas(texto: str) -> list[str]:
-    """«X es llana» cuando X no lo es. Solo palabras del manual (con su grafía de allí) o escritas con tilde."""
+    """«X es llana» cuando X no lo es. Si no se está seguro de cómo se escribe X, no se dice nada: solo cuenta la que lleva
+    tilde escrita o la que el manual usa sin tilde (no una de sus ejercicios, como «condor», ni una extranjera)."""
     import acentuacion
     lex = revision.lexico()
     salida = []
-    for m in _CLASIFICA.finditer(texto or ""):
+    texto = (texto or "").replace("*", "")
+    for m in _CLASIFICA.finditer(texto):
         palabra, negada, dicho = m.group(1), bool(m.group(2)), m.group(3).casefold()
         if negada or palabra.casefold().endswith("mente"):
             continue
+        if re.match(r"[^.!?¿\n]*\?", texto[m.end():]):
+            continue                     # lo pregunta («¿«cóndor» es aguda o grave?»), no lo afirma
         forma = palabra.casefold()
-        if forma not in lex:
-            variantes = [w for w in lex if acentuacion.sin_tildes(w) == acentuacion.sin_tildes(forma)]
-            if len(variantes) != 1 and not any(c in forma for c in "áéíóú"):
-                continue
-            forma = variantes[0] if len(variantes) == 1 else forma
+        if not any(c in forma for c in "áéíóú") and (
+                lex[forma] < acentuacion.MINIMO_LEXICO or set(forma) & set("kw")
+                or any(w != forma and acentuacion.sin_tildes(w) == forma for w in lex)):
+            continue
         real = posicion_tonica(forma)
         if real is None:
             continue
@@ -809,7 +900,7 @@ def _delegar(data: dict, estado: dict, revisar: bool = False):
         yield evento
 
 
-def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str:
+def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict], perdido: dict | None = None) -> str:
     lineas = ["Notas del sistema para este turno (no las menciones):"]
     ejercicio = estado["ejercicio"]
     if ejercicio:
@@ -819,6 +910,9 @@ def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str
         else:
             lineas.append(f"- Ejercicio abierto, sin resolver, planteado {_donde(messages, ejercicio['abre'])}. Va en "
                           f"la ayuda {min(ejercicio['pasos'] + 1, 3)} de 3, con {ejercicio['fallidos']} intento(s) fallido(s).")
+    elif perdido:
+        lineas.append(f"- En la conversación hay un ejercicio sin resolver, planteado {_donde(messages, perdido['ejercicio']['abre'])}. "
+                      "Si su mensaje es sobre él, regístralo como el ejercicio abierto.")
     else:
         lineas.append("- No hay un ejercicio abierto.")
     if estado["pendientes"]:
@@ -923,6 +1017,15 @@ def fluir(data: dict):
     fecha = calendario_curso.fecha_del_turno(data).isoformat()
     for ejercicio in filter(None, [estado["ejercicio"], *estado["pendientes"]]):
         ejercicio["fecha"] = fecha       # lo visto se decide con la fecha de este mensaje
+    # Con un texto en revisión, la charla puede ser sobre ese texto: no se busca un ejercicio.
+    perdido = ejercicio_perdido(messages, estado) if not estado["ejercicio"] and not guardado.get("revision") else None
+    consulta, sin_rae, fichas_rae = significado_pedido(RP.ultimo_usuario(messages)), False, {}
+
+    def rae_de(palabra: str) -> str:
+        if palabra not in fichas_rae:
+            fichas_rae[palabra] = RP.consulta_rae(palabra) or ""
+        return fichas_rae[palabra]
+
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
     contenidos = RP.contenidos_api(messages, [], "")
@@ -930,13 +1033,13 @@ def fluir(data: dict):
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
         contenidos[-1]["parts"][0]["text"] = texto.split("<<</MATERIAL>>>", 1)[-1].lstrip()
-    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados)}]})
+    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados, perdido)}]})
 
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""
     guardia = None
     # Sin ejercicio abierto, un caso entre comillas puede ser un ejercicio: esa respuesta espera la revisión.
-    con_caso = not estado["ejercicio"] and bool(CASO_CITADO.search(RP.ultimo_usuario(messages) or ""))
+    con_caso = not estado["ejercicio"] and not consulta and bool(CASO_CITADO.search(RP.ultimo_usuario(messages) or ""))
     # Los errores de un caso nuevo se comprueban en paralelo mientras la IA lee el turno (no suma espera).
     futuro_caso = RP._revisor.submit(errores_del_caso, caso_del_mensaje(RP.ultimo_usuario(messages))) if con_caso else None
     # Con un ejercicio abierto, el juez empieza en paralelo mientras la IA lee el turno (ahorra su espera si el mensaje
@@ -964,7 +1067,7 @@ def fluir(data: dict):
             return None
 
     for ronda in range(MAX_RONDAS):
-        transmitir = registrado is not None and not guardar and not con_caso
+        transmitir = registrado is not None and not guardar and not con_caso and bool(rae or not sin_rae)
         if transmitir and guardia is None:
             guardia = filtro_salida.Guardia(transformar=_tapar(politica, messages))
             emisor = RP.Emisor(usados)
@@ -1020,7 +1123,17 @@ def fluir(data: dict):
             elif nombre == "registrar_turno" and registrado is None:
                 registrado = {k: args.get(k) for k in ("lectura", "accion", "ejercicio", "juicio")}
                 veredicto = None
+                if consulta and registrado["accion"] != "objeta":
+                    registrado.update(accion="pregunta_teoria", ejercicio="ninguno")
                 volver_al_anterior(registrado, estado)
+                recuperado = (perdido is not None and not estado["ejercicio"] and registrado["accion"] in (
+                    "responde_ejercicio", "pide_ayuda", "pide_solucion", "explica_con_sus_palabras")
+                    and not (perdido["aparte"] and registrado["ejercicio"] == "ninguno"))
+                if recuperado:
+                    sys.stderr.write("agente: ejercicio recuperado de los mensajes\n")
+                    estado["ejercicio"] = perdido["ejercicio"]
+                    if not estado["ejercicio"].get("reto"):
+                        estado["ejercicio"].update(fecha=fecha, errores=errores_del_caso(caso_del_mensaje(perdido["texto"])))
                 ejercicio = estado["ejercicio"]
                 responde = registrado.get("accion") in ("responde_ejercicio", "explica_con_sus_palabras")
                 if ejercicio and responde:
@@ -1054,14 +1167,28 @@ def fluir(data: dict):
                 elif ejercicio and ejercicio.get("errores") is not None and politica != "felicitar":
                     salida += "\n\n" + nota_del_caso(ejercicio, solucion=politica in ("explicar_solucion", "revisar_material")
                                                         or bool(ejercicio.get("explico")))
-                if registrado.get("accion") == "abre_ejercicio" and busquedas < MAX_BUSQUEDAS and not todo_oculto(ejercicio):
+                if (registrado.get("accion") == "abre_ejercicio" or recuperado and ejercicio) and busquedas < MAX_BUSQUEDAS and not todo_oculto(ejercicio):
                     # El caso tal como lo escribió: si el manual tiene ese ejercicio, la búsqueda trae su teoría
                     # (emparejar). La IA puede equivocarse de regla; el caso no (prueba real del caso B2).
                     busquedas += 1
-                    paginas = buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, True)
+                    paginas = buscar(saneo.neutralizar(perdido["texto"] if recuperado else RP.ultimo_usuario(messages))[:300], usados, True)
                     salida += ("\n\nPáginas del manual que se parecen a su caso (la teoría que va con ese ejercicio "
                                "suele ser la regla que lo resuelve; cita la teoría, no el ejercicio, y no le digas que "
                                "su caso está en el manual):\n" + paginas)
+                if consulta and politica == "explicar":
+                    # El significado de una palabra se responde con la RAE; sin ella, con lo que diga el manual.
+                    rae = rae or rae_de(consulta)
+                    sin_rae = not rae
+                    if rae:
+                        salida += ("\n\nPregunta el significado de una palabra: respóndelo directo, «según la RAE», con esta "
+                                   "ficha. Si es un término del curso, búscalo también en el manual: manda el manual.\n" + rae)
+                    else:
+                        busquedas += 1
+                        salida += ("\n\nPregunta el significado de una palabra y no se pudo consultar la RAE: dilo y no le "
+                                   "atribuyas nada. Da lo que diga el manual de esa palabra, con su [P#]. Si no dice nada, "
+                                   "empieza con [SIN_SOPORTE].\n" + buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, False))
+                    if not estado["ejercicio"]:
+                        politica = "citar_rae"
                 sys.stderr.write(f"agente: registro {json.dumps({k: registrado.get(k) for k in ('accion', 'ejercicio', 'juicio')})} "
                                  f"juez {json.dumps((veredicto or {}).get('respuesta'))} politica {politica}\n")
                 # T5: con un ejercicio abierto y sin que toque la solución, la respuesta espera la revisión.
@@ -1083,8 +1210,9 @@ def fluir(data: dict):
                         ejercicio["errores"] = errores
                 salida = nota_del_caso(ejercicio or {"errores": errores, "temas": nombrados, "fecha": fecha}) or "No se pudo comprobar el caso: no afirmes un error concreto que no veas en el manual."
             elif nombre == "consultar_rae":
-                rae = RP.consulta_rae(str(args.get("palabra") or "").strip().lower()) or ""
-                salida = rae or "La RAE no devolvió nada para esa palabra. No le atribuyas nada a la RAE."
+                ficha = rae_de(str(args.get("palabra") or "").strip().lower())
+                rae = ficha or rae
+                salida = ficha or "La RAE no devolvió nada para esa palabra. No le atribuyas nada a la RAE."
             else:
                 salida = "Esa herramienta no existe."
             respuestas.append({"functionResponse": {"name": nombre, "id": llamada.get("id") or "", "response": {"resultado": salida}}})
@@ -1100,7 +1228,8 @@ def fluir(data: dict):
 
     # Antes de rechazar un tema como ajeno al curso, busca una vez en el manual (las lecturas tratan temas variados).
     pedido = RP.ultimo_usuario(messages)
-    if (busquedas == 0 and not rae and not estado["ejercicio"] and politica not in ("social", "felicitar")
+    # Con un ejercicio abierto también, si preguntó teoría: en una pista o en la solución no hay tema que rechazar.
+    if (busquedas == 0 and not rae and politica not in ("social", "felicitar", "pista", "explicar_solucion")
             and not pedagogia.es_social(pedido) and not pide_claves(pedido) and rechaza_sin_soporte(crudo)):
         busquedas += 1
         paginas = buscar(saneo.neutralizar(pedido)[:300], usados, False)
@@ -1115,7 +1244,7 @@ def fluir(data: dict):
 
     # Red de seguridad del «saber o hacer»: sin ejercicio abierto, si el mensaje trae un caso entre comillas y la
     # respuesta lo resuelve, era un ejercicio (la IA lo leyó como teoría): se abre y se rehace como 1.ª ayuda.
-    caso = (not guardar and crudo and not estado["ejercicio"] and politica in ("explicar", "social")
+    caso = (not guardar and crudo and not consulta and not estado["ejercicio"] and politica in ("explicar", "social")
             and CASO_CITADO.search(RP.ultimo_usuario(messages) or ""))
     if caso:
         tarea = f"Ejercicio o pedido del estudiante: {saneo.citar(RP.ultimo_usuario(messages), 2000)}"
@@ -1157,6 +1286,12 @@ def fluir(data: dict):
         crudo = _rehacer(contenidos, crudo, ("En ese mensaje hay un dato falso sobre la acentuación: " + " ".join(falsas)
                                              + " Corrígelo (si el estudiante dijo lo contrario, no le des la razón en eso) "
                                              "y deja el resto igual. No menciones esta nota."))
+        if guardar and revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))[0]:
+            crudo = pista_de_respaldo(estado["ejercicio"])
+    if sin_rae and not rae and RP.atribuye_rae(crudo):
+        crudo = _rehacer(contenidos, crudo, ("En este turno no se pudo consultar la RAE: escribe el mensaje de nuevo sin atribuirle "
+                                             "nada, solo con lo que diga el manual y su [P#]. No menciones esta nota."), respaldo=SIN_RAE)
+        crudo = SIN_RAE if RP.atribuye_rae(crudo) else crudo
     # La línea de fuente la pone el sistema: si el modelo la copió de los turnos anteriores, se quita.
     crudo = re.sub(r"(?im)^\s*Fuente:.*$", "", crudo).strip()
     if not crudo:
@@ -1174,6 +1309,8 @@ def fluir(data: dict):
     cuerpo, cambio = citar_teoria(cuerpo, usados)
     if cambio and not RP.es_rechazo(cuerpo):
         cierre = RP.fuente_por_paginas(cuerpo, usados, bool(rae)) or cierre
+    if sin_rae and not rae and not prep.get("bloqueo") and "no pude consultar" not in RP._fold(cuerpo):
+        cuerpo = f"{SIN_RAE} {cuerpo}"
     if politica == "felicitar":
         # T92: la felicitación no cita página, salvo la de la regla de una tilde de su respuesta.
         pagina_tilde = pagina_de_tildes(tildes)
