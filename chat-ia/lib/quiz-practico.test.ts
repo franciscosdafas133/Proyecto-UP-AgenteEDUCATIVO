@@ -225,6 +225,14 @@ describe("esquema y limpieza de grupos en análisis sintáctico", () => {
     expect("grupos" in conGruposVacio.s1).toBe(true);
     expect(conGruposVacio.s1.grupos).toBe("");
 
+    const guardado = (grupos: string) => limpiarRespuestas(estado, { s1: { limite: "2 S/P", grupos } }).s1.grupos;
+    expect(guardado("esto no sirve; 9-9:N; 0-0:XX")).toBe("");
+    expect(guardado("basura; 1-1:N ;0-0:MD;")).toBe("0-0:MD;1-1:N");
+    // El tope cuenta el texto recibido, aunque empiece con un grupo legible.
+    expect(guardado("0-0:MD".padEnd(2000, ";"))).toBe("0-0:MD");
+    expect(guardado("0-0:MD".padEnd(2001, ";"))).toBe("");
+    expect(guardado("0-0:MD".padEnd(5000, " "))).toBe("");
+
     const intentoViejo = limpiarRespuestas(estado, { s1: { limite: "2 S/P", "0": "MD", "1": "N" } });
     expect("grupos" in intentoViejo.s1).toBe(false);
     expect(intentoViejo.s1["0"]).toBe("MD");

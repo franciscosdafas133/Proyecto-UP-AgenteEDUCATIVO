@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { palabrasDeOracion, parsearGrupos, serializarGrupos, siglasDeItem } from "./analisis-grupos";
 import calendario from "./calendario-2027-0.json";
 import { normalizar } from "./temas";
 
@@ -9,6 +10,8 @@ const formato = z.enum(["sintaxis", "puntuacion", "proposiciones", "conjunciones
 export const MAX_CAMPOS_ITEM = 400;
 export const MAX_ITEMS_RESPUESTAS = 40;
 export const MAX_TEXTO_RESPUESTAS = 100_000;
+// El corrector ignora un `grupos` más largo.
+const MAX_TEXTO_GRUPOS = 2000;
 const cuantas = (valor: object) => Object.keys(valor).length;
 const respuesta = z.record(z.string().max(20), z.string().max(5000))
   .refine((valor) => cuantas(valor) <= MAX_CAMPOS_ITEM, "Demasiados campos.");
@@ -142,7 +145,9 @@ export function limpiarRespuestas(estado: EstadoQuiz, recibidas: RespuestasQuiz)
     }));
     // En la pantalla por grupos, `grupos` viaja aunque esté vacío para que el corrector sepa el formato.
     if (item.formato === "sintaxis" && "grupos" in valores) {
-      limpias.grupos = (valores.grupos ?? "").trim();
+      const texto = valores.grupos ?? "";
+      limpias.grupos = texto.length > MAX_TEXTO_GRUPOS ? ""
+        : serializarGrupos(parsearGrupos(texto, palabrasDeOracion(item.texto).length, siglasDeItem(item)));
     }
     return [item.id, limpias];
   }));

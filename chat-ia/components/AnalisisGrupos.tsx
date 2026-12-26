@@ -102,7 +102,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     setTramoPendiente(null);
     setModo("grupos");
     setAviso(quitados > 0
-      ? `Sujeto actualizado. Se ${quitados === 1 ? "quitó 1 grupo" : `quitaron ${quitados} grupos`} que cruzaba el nuevo límite.`
+      ? `Sujeto actualizado. Se ${quitados === 1 ? "quitó 1 grupo que cruzaba" : `quitaron ${quitados} grupos que cruzaban`} el nuevo límite.`
       : `Sujeto guardado: ${etiquetaSujeto(nuevo, palabras)}.`);
   }
 

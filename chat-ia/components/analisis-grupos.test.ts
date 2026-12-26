@@ -265,7 +265,18 @@ describe("AnalisisGrupos · interacción completa", () => {
     await clic(ui.palabras()[6]);
     await ui.repintar();
     expect(ui.valores()).toEqual({ limite: "7 S/P", limite2: "", grupos: "0-0:C" });
-    expect(ui.aviso()).toMatch(/quitó 1 grupo/i);
+    expect(ui.aviso()).toContain("Se quitó 1 grupo que cruzaba el nuevo límite.");
+  });
+
+  it("avisa en plural si el nuevo sujeto quita varios grupos", async () => {
+    const item = crearItemSintaxis(ORACION);
+    const ui = await montarControlado(item, { limite: "1 P/S", limite2: "4 S/P", grupos: "1-2:MD;5-9:C" });
+    await clic([...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cambiar sujeto")!);
+    await clic(ui.palabras()[2]);
+    await clic(ui.palabras()[6]);
+    await ui.repintar();
+    expect(ui.valores().grupos).toBe("");
+    expect(ui.aviso()).toContain("Se quitaron 2 grupos que cruzaban el nuevo límite.");
   });
 
   it("tolera `grupos` mal escrito y desactiva todo cuando `ocupado` es true", async () => {
