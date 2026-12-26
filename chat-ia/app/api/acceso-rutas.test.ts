@@ -18,7 +18,7 @@ const rutas = (nombre: string) => archivos.filter((a) => path.basename(a) === no
   .map((a) => `/${path.dirname(a)}`.replace(/^\/\.$/, "/").replace(/\[\w+\]/g, "3"));
 
 const ABIERTAS = [
-  "/api/health", "/api/ready", "/auth/callback", "/auth/salir", "/login", "/login/demo", "/privacidad", "/sin-acceso",
+  "/api/auth/reenviar", "/api/health", "/api/ready", "/auth/callback", "/auth/salir", "/login", "/login/demo", "/privacidad", "/sin-acceso",
 ];
 
 describe("quien no está inscrito", () => {
