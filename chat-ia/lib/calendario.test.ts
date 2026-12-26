@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hoy, proximaEvaluacion, vistos } from "./calendario";
+import { FECHA_PRUEBA_DESDE, FECHA_PRUEBA_HASTA, FECHAS_PRUEBA, fechaPruebaValida, hoy, proximaEvaluacion, vistos } from "./calendario";
 import calendario from "./calendario-2027-0.json";
 import { temaPorId } from "./temas";
 
@@ -68,5 +68,23 @@ describe("proximaEvaluacion", () => {
     const entra = proximaEvaluacion("2027-01-04")?.entra;
     expect(entra).toContainEqual(["adverbio", "adverbio"]);
     expect(entra).not.toContainEqual(["pronombres", "pronombre"]);
+  });
+});
+
+describe("fechaPruebaValida", () => {
+  it("lista todos los días reales entre el 4/1 y el 18/2/2027", () => {
+    expect(FECHAS_PRUEBA[0]).toBe(FECHA_PRUEBA_DESDE);
+    expect(FECHAS_PRUEBA.at(-1)).toBe(FECHA_PRUEBA_HASTA);
+    expect(FECHAS_PRUEBA).toHaveLength(46);
+  });
+
+  it("acepta solo días dentro del rango y rechaza fechas inválidas o fuera de rango", () => {
+    for (const buena of ["2027-01-04", "2027-01-12", "2027-01-31", "2027-02-01", "2027-02-18"]) {
+      expect(fechaPruebaValida(buena), buena).toBe(buena);
+    }
+    for (const mala of [null, undefined, 20270112, "", "2027-01-03", "2027-02-19", "2026-12-28",
+      "2027-01-32", "2027-02-00", "2027-1-12", " 2027-01-12 ", "2027-01-12T00:00:00Z", "12/1/2027"]) {
+      expect(fechaPruebaValida(mala), String(mala)).toBeNull();
+    }
   });
 });

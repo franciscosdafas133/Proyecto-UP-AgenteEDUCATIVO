@@ -1,6 +1,6 @@
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA } from "@/lib/probador";
+import { GALLETA_BOTON, GALLETA_FECHA, GALLETA_FRANJA, GALLETA_PROPIA } from "@/lib/probador";
 import { conLimite, GALLETA } from "@/lib/probador-servidor";
 import { redirigir } from "@/lib/redirigir";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +17,7 @@ export async function POST() {
   if (error) await supabase.auth.signOut({ scope: "local" });
   const respuesta = new NextResponse(null, redirigir("/login", 303));
   // Desde una cuenta simulada, la sesión propia no se revoca en Supabase: basta con que este navegador la pierda.
-  for (const nombre of [GALLETA_PROPIA, GALLETA_FRANJA, GALLETA_BOTON]) {
+  for (const nombre of [GALLETA_PROPIA, GALLETA_FRANJA, GALLETA_BOTON, GALLETA_FECHA]) {
     // Con «expires»: Next pierde un Max-Age=0 al juntar estas galletas con las que borra Supabase.
     respuesta.cookies.set(nombre, "", { ...GALLETA, maxAge: 0, expires: new Date(0) });
   }

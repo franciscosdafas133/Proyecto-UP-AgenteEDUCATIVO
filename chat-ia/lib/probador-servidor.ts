@@ -1,8 +1,9 @@
 import "server-only";
 import { createClient as crearCliente, isAuthRetryableFetchError, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { fechaPruebaValida } from "./calendario";
 import { obtenerPerfil } from "./perfil";
-import { GALLETA_BOTON, GALLETA_FRANJA, GALLETA_PROPIA, lugarDe, SALA, type Simulado, type TurnoSimulado } from "./probador";
+import { GALLETA_BOTON, GALLETA_FECHA, GALLETA_FRANJA, GALLETA_PROPIA, lugarDe, SALA, type Simulado, type TurnoSimulado } from "./probador";
 import { createClient } from "./supabase/server";
 import { crearServicio } from "./supabase/servicio";
 
@@ -63,6 +64,7 @@ export async function borrarPropia() {
   const galletas = await cookies();
   galletas.delete(GALLETA_PROPIA);
   galletas.delete(GALLETA_FRANJA);
+  galletas.delete(GALLETA_FECHA);
 }
 
 /** Deja o quita la marca del botón «Modo de pruebas». */
@@ -99,7 +101,7 @@ async function sesionPropia(): Promise<{ base: Cliente; sesion: Session } | "ven
 }
 
 /** Abre la cuenta de un alumno simulado o, con 0, la de su docente. Devuelve a dónde ir. */
-export async function abrirSimulado(numero: number): Promise<string> {
+export async function abrirSimulado(numero: number, fecha?: string): Promise<string> {
   // Si ya está en otra cuenta simulada, no puede ver /pruebas: se queda donde estaba.
   const fallo = (await cookies()).has(GALLETA_PROPIA) ? "/" : "/pruebas?aviso=abrir";
   const propia = await sesionPropia();
@@ -125,7 +127,13 @@ export async function abrirSimulado(numero: number): Promise<string> {
   if (!avisar("abrir", sinSesion)) return fallo;
 
   await guardarPropia(propia.sesion);
-  (await cookies()).set(GALLETA_FRANJA, cuenta.nombre ?? SALA, GALLETA);
+  const galletas = await cookies();
+  galletas.set(GALLETA_FRANJA, cuenta.nombre ?? SALA, GALLETA);
+  if (fecha !== undefined) {
+    const valida = fechaPruebaValida(fecha);
+    if (valida) galletas.set(GALLETA_FECHA, valida, GALLETA);
+    else galletas.delete(GALLETA_FECHA);
+  }
   return numero === 0 ? "/docente" : "/";
 }
 
