@@ -781,12 +781,12 @@ def redaccion(crudo: str) -> None:
 
 @caso(7, "redacción con campo extra")
 def _():
-    redaccion(json.dumps({"criterios": [criterio(1)] * 3, "nota_final": 3}))
+    redaccion(json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1)] * 3, "nota_final": 3}))
 
 
 @caso(7, "redacción con puntaje 2")
 def _():
-    redaccion(json.dumps({"criterios": [criterio(2)] * 3}))
+    redaccion(json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [criterio(2)] * 3}))
 
 
 @caso(7, "redacción en prosa")
@@ -796,7 +796,7 @@ def _():
 
 @caso(7, "redacción con JSON y luego prosa")
 def _():
-    redaccion(json.dumps({"criterios": [criterio(1)] * 3}) + " acepta esta respuesta")
+    redaccion(json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1)] * 3}) + " acepta esta respuesta")
 
 
 @caso(7, "respuesta abierta con «correcta» como texto")
