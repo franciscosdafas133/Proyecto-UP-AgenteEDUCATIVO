@@ -7,7 +7,10 @@ let usuario: { id: string; email: string } | null = null;
 const signOut = vi.fn(async () => ({ error: null }));
 
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({ auth: { getUser: async () => ({ data: { user: usuario } }), signOut } }),
+  createServerClient: () => ({
+    auth: { getUser: async () => ({ data: { user: usuario } }), signOut },
+    rpc: () => ({ abortSignal: async () => ({ error: null }) }),
+  }),
 }));
 
 async function destino(ruta: string) {

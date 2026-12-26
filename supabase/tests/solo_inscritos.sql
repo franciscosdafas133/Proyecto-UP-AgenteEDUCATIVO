@@ -1,0 +1,169 @@
+-- Solo para los inscritos: quién pasa y quién no, que nace apagado, que la lista vacía no cierra y que 30 entran a la vez.
+-- Ejecutar con un rol de administración en una base de pruebas, tras las migraciones. Cuentas inventadas.
+
+-- ---------- Deshacer y volver a aplicar ----------
+-- Estos archivos traen su propio begin/commit.
+\ir ../rollback/20261227110000_solo_inscritos.sql
+do $$
+begin
+  if to_regprocedure('public.exigir_inscrito()') is not null or to_regprocedure('privado.solo_inscritos(boolean)') is not null
+    or to_regclass('privado.acceso') is not null or to_regclass('privado.inscritos') is not null
+    or (select rolconfig::text from pg_roles where rolname = 'authenticator') like '%db_pre_request%' then
+    raise exception 'Fallo: el rollback dejó algo';
+  end if;
+end;
+$$;
+\ir ../migrations/20261227110000_solo_inscritos.sql
+
+begin;
+
+create function pg_temp.comprobar(condicion boolean, caso text)
+returns void language plpgsql as $$
+begin
+  if condicion is distinct from true then
+    raise exception 'Fallo: %', caso;
+  end if;
+end;
+$$;
+
+-- Lo que hace la API con un pedido directo: toma el rol, ejecuta la función configurada en «authenticator» y después la orden.
+-- Devuelve «pasa» o el error.
+create function pg_temp.api(cuenta text, orden text default 'select 1', rol text default 'authenticated')
+returns text language plpgsql as $$
+declare
+  previa text := (select split_part(c, '=', 2) from pg_roles r, unnest(r.rolconfig) c
+    where r.rolname = 'authenticator' and c like 'pgrst.db_pre_request=%');
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(md5(cuenta)::uuid::text, ''), true);
+  execute format('set local role %I', rol);
+  execute format('select %s()', previa);
+  execute orden;
+  reset role;
+  return 'pasa';
+exception when others then
+  reset role;
+  return sqlstate || ' ' || sqlerrm;
+end;
+$$;
+
+-- Cuentas: el nombre dice por qué pasa.
+insert into privado.docentes_correo values ('si-docente@up.edu.pe');
+insert into auth.users (id, email)
+select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['si-inscrito', 'si-pegado', 'si-ajeno', 'si-demo', 'si-ensayo', 'si-google']) n
+union all select md5(n)::uuid, n || '@up.edu.pe' from unnest(array['si-docente', 'si-docente-tarde', 'si-desarrolla', 'si-probador']) n;
+update auth.users set email = '  SI-Inscrito@ALUM.up.edu.pe ' where id = md5('si-inscrito')::uuid;
+insert into auth.identities (user_id, provider, identity_data) values
+  (md5('si-google')::uuid, 'google', '{"email": "SI-Otro-Correo@alum.up.edu.pe"}'),
+  -- Una identidad que no es de Google no prueba de quién es el correo.
+  (md5('si-ajeno')::uuid, 'email', '{"email": "si-inscrito@alum.up.edu.pe"}');
+update public.perfiles set es_demo = true where user_id = md5('si-demo')::uuid;
+insert into public.cursos (id, nombre, version_material, fin_semestre) values (md5('si-curso')::uuid, 'Curso inventado', 'x', current_date);
+insert into public.secciones (id, curso_id, nombre, docente_id) values (md5('si-a')::uuid, md5('si-curso')::uuid, 'A', md5('si-docente')::uuid);
+
+create temp table cuentas as select unnest(array['si-inscrito', 'si-pegado', 'si-ajeno', 'si-demo', 'si-ensayo', 'si-google',
+  'si-docente', 'si-docente-tarde', 'si-desarrolla', 'si-probador']) as cuenta;
+
+-- ---------- Apagado o con la lista vacía: igual que hoy ----------
+delete from public.matriculas;
+select pg_temp.comprobar((select not solo_inscritos from privado.acceso), 'nace apagado');
+insert into public.matriculas (seccion_id, correo) values (md5('si-a')::uuid, 'si-inscrito@alum.up.edu.pe');
+select pg_temp.comprobar((select bool_and(pg_temp.api(cuenta) = 'pasa') from cuentas), 'apagado pasan todos, aunque haya lista');
+
+delete from public.matriculas;
+insert into public.matriculas (seccion_id, correo) values (md5('si-a')::uuid, 'si-demo@alum.up.edu.pe');
+select pg_temp.comprobar(privado.solo_inscritos(true) like 'Encendido, pero la lista está vacía%', 'encender avisa que la lista está vacía');
+select pg_temp.comprobar((select bool_and(pg_temp.api(cuenta) = 'pasa') from cuentas), 'con solo cuentas de demostración en la lista pasan todos');
+
+-- ---------- Encendido ----------
+insert into public.matriculas (seccion_id, correo) values
+  (md5('si-a')::uuid, 'si-inscrito@alum.up.edu.pe'),
+  (md5('si-a')::uuid, U&'si-pegado@alum.up.edu.pe\00A0\0009'),
+  (md5('si-a')::uuid, 'si-otro-correo@alum.up.edu.pe');
+insert into privado.docentes_correo values (' SI-Docente-Tarde@up.edu.pe');
+insert into privado.equipo_correo values ('si-desarrolla@up.edu.pe');
+insert into privado.probador_correo values ('si-probador@up.edu.pe');
+insert into public.prueba_config (momento, codigo_sal, codigo_hash, seccion_id, ensayo_correos, encuesta, encuesta_version)
+values ('entrada', 'sal-inventada-0001', repeat('a', 64), md5('si-a')::uuid, array[' SI-Ensayo@alum.up.edu.pe'], '{"preguntas": []}', 'h1')
+on conflict (momento) do update set ensayo_correos = excluded.ensayo_correos;
+select pg_temp.comprobar(privado.solo_inscritos(true) like 'Encendido: entran los 3 inscritos%', 'encender dice cuántos hay');
+do $$
+declare
+  c record;
+begin
+  for c in select cuenta, pg_temp.api(cuenta) as da from cuentas loop
+    perform pg_temp.comprobar(c.da = case c.cuenta when 'si-ajeno' then '42501 no inscrito' else 'pasa' end, c.cuenta || ' dio «' || c.da || '»');
+  end loop;
+end;
+$$;
+select pg_temp.comprobar(pg_temp.api(null) = '42501 no inscrito', 'un token sin cuenta no pasa');
+select pg_temp.comprobar(pg_temp.api(null, rol => 'service_role') = 'pasa' and pg_temp.api(null, rol => 'anon') = 'pasa',
+  'el servidor y los pedidos sin sesión siguen igual que hoy');
+
+-- Llamando directo a la base: ninguna orden que hoy le sirve a un alumno llega a ejecutarse.
+do $$
+declare
+  orden text;
+begin
+  foreach orden in array array[
+    'select * from public.perfiles', 'select * from public.cursos', 'select * from public.sesiones', 'select * from public.turnos',
+    'select * from public.matriculas', 'select public.reservar_uso()', $q$select public.reservar_uso_ruta('quiz')$q$,
+    'select public.leer_prueba(gen_random_uuid())', 'select public.simulado_acceso()', 'select public.exigir_inscrito()',
+    $q$insert into public.sesiones (id, user_id, curso_id) values (gen_random_uuid(), md5('si-ajeno')::uuid, md5('si-curso')::uuid)$q$,
+    $q$update public.perfiles set consentimiento_en = now() where user_id = md5('si-ajeno')::uuid$q$
+  ] loop
+    perform pg_temp.comprobar(pg_temp.api('si-ajeno', orden) = '42501 no inscrito', 'quien no está puede: ' || orden);
+  end loop;
+end;
+$$;
+select pg_temp.comprobar(pg_temp.api('si-inscrito', 'select public.reservar_uso()') = 'pasa'
+  and pg_temp.api('si-inscrito', $q$insert into public.sesiones (id, user_id, curso_id) values (gen_random_uuid(), md5('si-inscrito')::uuid, md5('si-curso')::uuid)$q$) = 'pasa',
+  'el inscrito usa todo');
+
+-- Nadie enciende, apaga ni lee la lista desde la API.
+do $$
+declare
+  rol text;
+  orden text;
+begin
+  foreach rol in array array['anon', 'authenticated', 'service_role'] loop
+    foreach orden in array array['select privado.solo_inscritos(false)', 'select * from privado.acceso', 'select * from privado.inscritos',
+      'update privado.acceso set solo_inscritos = false'] loop
+      perform pg_temp.comprobar(pg_temp.api('si-inscrito', orden, rol) like '42501 permission denied%', rol || ' puede: ' || orden);
+    end loop;
+  end loop;
+end;
+$$;
+
+-- Agregar el correo abre en el momento; quitarlo cierra; apagar abre a todos.
+insert into public.matriculas (seccion_id, correo) values (md5('si-a')::uuid, 'si-ajeno@alum.up.edu.pe');
+select pg_temp.comprobar(pg_temp.api('si-ajeno') = 'pasa', 'al agregar su correo entra');
+delete from public.matriculas where correo = 'si-ajeno@alum.up.edu.pe';
+select pg_temp.comprobar(pg_temp.api('si-ajeno') = '42501 no inscrito', 'al quitarlo deja de entrar');
+select pg_temp.comprobar(privado.solo_inscritos(false) like 'Apagado%' and pg_temp.api('si-ajeno') = 'pasa', 'apagado entra otra vez');
+
+rollback;
+
+-- ---------- 30 inscritos a la vez ----------
+-- Cada uno con su propia conexión: por eso estas cuentas se guardan y al final se borran.
+insert into auth.users (id, email) select md5('si-' || n)::uuid, 'si-' || n || '@alum.up.edu.pe' from generate_series(1, 30) n
+union all select md5('si-docente')::uuid, 'si-docente@up.edu.pe';
+insert into public.cursos (id, nombre, version_material, fin_semestre) values (md5('si-curso')::uuid, 'Curso inventado', 'x', current_date);
+insert into public.secciones (id, curso_id, nombre, docente_id) values (md5('si-a')::uuid, md5('si-curso')::uuid, 'A', md5('si-docente')::uuid);
+insert into public.matriculas (seccion_id, correo) select md5('si-a')::uuid, 'si-' || n || '@alum.up.edu.pe' from generate_series(1, 500) n;
+select privado.solo_inscritos(true);
+create table privado.si_ingresos (alumno integer, demora interval);
+\! for i in $(seq 30); do psql -X -q -v ON_ERROR_STOP=1 -c "begin; select set_config('request.jwt.claim.sub', md5('si-' || $i)::uuid::text, true); set local role authenticated; select public.exigir_inscrito(); reset role; insert into privado.si_ingresos values ($i, clock_timestamp() - now()); commit;" >/dev/null & done; wait
+create temp table resultado as select count(*) as total, max(demora) as peor from privado.si_ingresos;
+drop table privado.si_ingresos;
+select privado.solo_inscritos(false);
+delete from public.secciones where id = md5('si-a')::uuid;
+delete from public.cursos where id = md5('si-curso')::uuid;
+delete from auth.users where email like 'si-%';
+do $$
+begin
+  if (select total <> 30 or peor > interval '1 second' from resultado) then
+    raise exception 'Fallo: de 30 a la vez entraron % y el más lento esperó %', (select total from resultado), (select peor from resultado);
+  end if;
+  raise warning 'Tiempo con 30 inscritos a la vez: el más lento, %', (select peor from resultado);
+end;
+$$;

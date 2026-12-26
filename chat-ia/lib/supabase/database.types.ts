@@ -584,6 +584,7 @@ export type Database = {
         Args: { p_correos: string[]; p_seccion?: string }
         Returns: { correo: string; nombre: string; apellido: string; codigo: string }[]
       }
+      exigir_inscrito: { Args: Record<PropertyKey, never>; Returns: undefined }
       fotos_docente: {
         Args: { p_dias?: number; p_incluir_demo?: boolean; p_seccion?: string }
         Returns: { estado: string; total: number }[]
