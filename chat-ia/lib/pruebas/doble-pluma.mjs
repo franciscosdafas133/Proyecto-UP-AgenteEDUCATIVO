@@ -6,6 +6,7 @@
 //   "colgar"          nunca responde
 //   "error"           manda un trozo y luego un evento de error
 //   "morir"           el proceso termina sin responder
+//   "aviso"           escribe en stderr un fallo de OpenAI y responde
 //   otro              responde enseguida
 import http from "node:http";
 
@@ -55,6 +56,7 @@ const servidor = http.createServer(async (req, res) => {
   }
   const modo = String(data.messages?.at(-1)?.content ?? "");
   if (modo === "morir") process.exit(3);
+  if (modo === "aviso") process.stderr.write("openai: fallo modelo=doble tipo=limite reintento=si\n");
   activos += 1;
   maximo = Math.max(maximo, activos);
   res.on("close", () => {
