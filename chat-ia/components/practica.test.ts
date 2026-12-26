@@ -339,3 +339,24 @@ it("cuida el foco del título, el corte por líneas de la respuesta evaluada y e
   expect(contraste(verde!)).toBeGreaterThanOrEqual(4.5);
   expect(contraste(ambar!)).toBeGreaterThanOrEqual(4.5);
 });
+
+it.each([
+  ["teclado físico", false, {}, true],
+  ["celular", true, {}, false],
+  ["Mayús + Enter", false, { shiftKey: true }, false],
+  ["texto en composición", false, { isComposing: true }, false],
+])("Enter en la respuesta: %s", async (_caso, tactil, tecla, envia) => {
+  vi.stubGlobal("matchMedia", (consulta: string) => ({ matches: tactil && consulta === "(pointer: coarse)" }));
+  const { fetch } = await abrir(vista(), false);
+  const caja = contenedor.querySelector<HTMLTextAreaElement>("#practica-texto")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "Ana canta");
+    caja.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const antes = fetch.mock.calls.length;
+  fetch.mockImplementation(async () => respuesta({ practicaId: "p1", version: 4, vista: vista() }));
+  const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...tecla });
+  await act(async () => { caja.dispatchEvent(enter); });
+  expect(enter.defaultPrevented).toBe(envia);
+  expect(fetch.mock.calls.length - antes).toBe(envia ? 1 : 0);
+});
