@@ -32,15 +32,16 @@ No borres la cuenta desde **Authentication → Users**. Así quedarían su corre
 
 1. Comprueba que el pedido llegó desde el correo de la universidad de ese alumno. Si llegó de otro, pídele que lo escriba desde el suyo.
 2. Pídele que pulse **Salir** en EDÜKA en cada equipo donde entró y que no vuelva a entrar. Salir borra la copia de sus conversaciones en ese navegador. Si entra de nuevo después del borrado, se le crea otra cuenta.
-3. Busca si la lista de la clase tiene otro correo suyo. En una consulta vacía de **SQL Editor**, pega esto, cambia el código y el apellido por los del alumno, con el apellido sin tildes, y pulsa **Run**:
+3. Busca si la lista de la clase tiene otro correo suyo. En una consulta vacía de **SQL Editor**, pega esto, cambia el código y el apellido por los del alumno, con el apellido sin tildes y la ñ como está en la lista, y pulsa **Run**:
 
 ```sql
 select distinct correo, nombre, codigo from public.matriculas
 where codigo = '20270000'
-  or translate(nombre, 'ÁÉÍÓÚÜáéíóúü', 'AEIOUUaeiouu') ilike '%apellido%';
+  or translate(nombre, 'ÁÉÍÓÚÜáéíóúü', 'AEIOUUaeiouu') ilike '%apellido%'
+  or (nombre is null and codigo is null);
 ```
 
-Anota todos los correos que sean de ese alumno, no los de otra persona con el mismo apellido. Haz los pasos 4 a 7 con el correo del pedido y con cada uno de los anotados. Si uno de los anotados sale con `1` en la línea `auth.users` del paso 4, tiene cuenta propia: confirma con el alumno que es suyo antes de borrar.
+También salen los correos que están en la lista sin nombre ni código. Anota todos los que sean de ese alumno, no los de otra persona, y confirma con él que todos los anotados son suyos. Haz los pasos 4 a 7 con el correo del pedido y con cada uno de los anotados.
 
 4. En una consulta vacía de **SQL Editor**, pega esto, cambia el correo de ejemplo por el del alumno, sin quitar las comillas, y pulsa **Run**:
 
@@ -94,7 +95,7 @@ Del registro de accesos de Supabase se conservan los ingresos de la docente, del
 select distinct correo from privado.probador_correo join public.matriculas using (correo);
 ```
 
-Quita a cada alumno que salga como dice [Si el alumno también es probador](#si-el-alumno-también-es-probador) y vuelve aquí.
+Quita solo a los que sean alumnos del curso, como dice [Si el alumno también es probador](#si-el-alumno-también-es-probador), y vuelve aquí. Si es alguien del equipo que está en la lista para probar, déjalo.
 
 4. Borra el texto, pega esto y pulsa **Run**:
 

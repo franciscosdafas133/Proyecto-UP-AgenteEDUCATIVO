@@ -1,6 +1,7 @@
 -- Borrado de datos de un alumno y de todo el piloto.
 -- Ejecutar con un rol de administración en una base de pruebas, tras las migraciones. Cuentas y textos inventados.
 -- Todo corre dos veces: sin las tablas que pueden faltar (sugerencias y dos de Supabase) y con ellas.
+-- No se comprueba el «for update» de borrado_aplicar: necesita dos conexiones a la vez y esta prueba usa una.
 
 -- ---------- Deshacer y volver a aplicar ----------
 create temp table funciones_bd as
@@ -71,14 +72,7 @@ begin
 end;
 $$;
 
--- Las tablas que pueden faltar. Si la de sugerencias ya llegó con su migración, se usa esa.
-create table if not exists public.sugerencias (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
-  pantalla text not null,
-  texto text not null
-);
--- Como en supabase/auth (migrations/00_init_auth_schema y 20230322519590_add_flow_state_table), con las columnas que se usan.
+-- Las tablas de Supabase que pueden faltar. Como en supabase/auth (migrations/00_init_auth_schema y 20230322519590_add_flow_state_table), con las columnas que se usan.
 create table if not exists auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
 create table if not exists auth.flow_state (id uuid primary key default gen_random_uuid(), user_id uuid);
 
@@ -168,7 +162,8 @@ begin
   values (pi, 'q1', true, md5('bd-equipo')::uuid, now());
   insert into public.prueba_codigos_fallidos (user_id) values (yo);
   insert into privado.equipo_alumnos (user_id) values (yo);
-  insert into public.sugerencias (user_id, pantalla, texto) values (yo, 'chat', 'Sugerencia de ' || etiqueta);
+  insert into public.sugerencias (user_id, pantalla, texto, turno_id, quiz_id, practica_id)
+  values (yo, 'chat', 'Sugerencia de ' || etiqueta, t_a, qz, pr);
   insert into auth.flow_state (user_id) values (yo);
   insert into auth.audit_log_entries (payload) values
     (json_build_object('action', 'login', 'actor_id', yo, 'actor_username', correo, 'actor_name', 'Nombre ' || etiqueta)),
@@ -205,9 +200,11 @@ insert into public.sesiones (id, curso_id, user_id, de_docente)
 values (md5('ses-doc')::uuid, md5('bd-curso')::uuid, md5('bd-docente')::uuid, true);
 insert into public.turnos (sesion_id, rol, texto_anonimizado)
 values (md5('ses-doc')::uuid, 'user', 'Consulta de la docente');
-insert into public.foto_metricas (user_id, curso_id, comprobante, estado) values
-  (md5('bd-docente')::uuid, md5('bd-curso')::uuid, 'c-doc', 'primera'),
-  (null, null, 'c-historica', 'primera');
+insert into public.foto_metricas (id, user_id, curso_id, comprobante, estado) values
+  (md5('fm-doc')::uuid, md5('bd-docente')::uuid, md5('bd-curso')::uuid, 'c-doc', 'primera'),
+  (md5('fm-historica')::uuid, null, null, 'c-historica', 'primera');
+insert into public.datos_prueba (tabla, id, docente_id)
+values ('foto_metricas', md5('fm-historica')::uuid::text, md5('bd-docente')::uuid);
 insert into public.prueba_intentos (momento, user_id, forma, forma_version, encuesta_version, entregado, de_prueba)
 values ('entrada', md5('bd-equipo')::uuid, 'B', 'v1', 'e1', now(), true);
 insert into privado.equipo_alumnos (user_id) values (md5('bd-docente')::uuid), (md5('bd-equipo')::uuid);
@@ -435,8 +432,9 @@ begin
   perform pg_temp.comprobar(not exists (select 1 from pg_temp.foto() f where f.fila ilike '%alum.up.edu.pe%'
     or f.fila like any (select '%' || md5(e)::uuid::text || '%' from unnest(array['bd-a2', 'bd-demo', 'bd-doble', 'bd-ya-borrado']) e)),
     caso || ': no queda rastro de ningún alumno');
-  perform pg_temp.comprobar(not exists (select 1 from public.foto_metricas where user_id is null) and not exists (select 1 from public.intentos_seguridad),
-    caso || ': borra las fotos sin cuenta y los intentos de seguridad');
+  perform pg_temp.comprobar(not exists (select 1 from public.foto_metricas where user_id is null) and not exists (select 1 from public.intentos_seguridad)
+    and not exists (select 1 from public.datos_prueba where id = md5('fm-historica')::uuid::text),
+    caso || ': borra las fotos sin cuenta, su marca de prueba y los intentos de seguridad');
   perform pg_temp.comprobar((select filas = 0 from privado.borrar_piloto() where tabla = 'TOTAL'), caso || ': repetir la simulación del piloto da cero');
   -- Lo que se conserva. simular_y_borrar ya comprobó que no cambió nada más que lo contado.
   perform pg_temp.comprobar(
@@ -462,6 +460,6 @@ drop table public.sugerencias, auth.audit_log_entries, auth.flow_state;
 select pg_temp.recorrido('sin las tablas opcionales');
 rollback to savepoint completo;
 select pg_temp.recorrido('con las tablas opcionales');
-select pg_temp.comprobar((select count(*) = 1 from public.sugerencias) and (select count(*) = 1 from auth.audit_log_entries), 'conserva la sugerencia y los accesos de la docente');
+select pg_temp.comprobar((select array_agg(user_id) = array[md5('bd-docente')::uuid] from public.sugerencias) and (select count(*) = 1 from auth.audit_log_entries), 'conserva la sugerencia y los accesos de la docente');
 
 rollback;
