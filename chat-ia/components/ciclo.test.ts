@@ -91,6 +91,8 @@ it("el calendario empieza cerrado, abre con los días del curso y se cierra", as
   expect(dia("viernes 8")!.hasAttribute("data-sin-clase")).toBe(true);
   expect(dia("viernes 22")!.getAttribute("aria-label")).toBe("viernes 22 de enero, Examen parcial");
   expect(dia("viernes 22")!.textContent).toBe("22Parcial");
+  expect([...contenedor.querySelectorAll(".ciclo-dias [data-evaluacion]")].map((el) => el.textContent))
+    .toEqual(["13PC1", "22Parcial", "2PC2", "9PC3", "17Final"]);
   expect(dia("miércoles 17")!.style.gridColumn).toMatch(/^4/);
   expect(elegidos()).toEqual(["jueves 21 de enero, hoy"]);
 
@@ -119,13 +121,24 @@ it("si el calendario cambia, la pieza cambia con él", async () => {
   const { semanas: originales, evaluaciones } = structuredClone(calendario);
   try {
     calendario.semanas.push({ semana: 8, desde: "2027-02-22", hasta: "2027-03-02" });
-    calendario.evaluaciones.push({ id: "practica-4", fecha: "2027-02-10" });
+    calendario.evaluaciones.push({ id: "practica-4", fecha: "2027-02-08" });
     await montar("2027-02-22");
     expect(textos(".ciclo-titulo, .ciclo-rango")).toEqual(["Semana 8 de 8", "del 22 de febrero al 2 de marzo"]);
-    expect(semanas()[5]).toBe("Semana 6, terminada, Práctica calificada 3, practica-4");
-    expect(textos(".ciclo-ruta li:nth-child(6) .ciclo-prueba")).toEqual(["PC3", "practica-4"]);
+    expect(semanas()[5]).toBe("Semana 6, terminada, practica-4, Práctica calificada 3");
+    expect(textos(".ciclo-ruta li:nth-child(6) .ciclo-prueba")).toEqual(["practica-4", "PC3"]);
   } finally {
     calendario.semanas = originales;
     calendario.evaluaciones = evaluaciones;
+  }
+});
+
+it("si hoy no está en la cuadrícula, al abrir se salta el día sin clase", async () => {
+  calendario.sin_clase.push("2027-01-11");
+  try {
+    await montar("2027-01-10");
+    await abrir();
+    expect(elegidos()).toEqual(["martes 12 de enero"]);
+  } finally {
+    calendario.sin_clase.pop();
   }
 });

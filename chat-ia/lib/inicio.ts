@@ -1,4 +1,4 @@
-// Lo que muestra el inicio según el calendario del curso. Corre en el servidor: la fecha nunca es la del teléfono.
+// Lo que muestra el inicio según el calendario del curso. La fecha la da siempre el servidor, nunca el teléfono.
 import calendario from "./calendario-2027-0.json";
 import { proximaEvaluacion } from "./calendario";
 
