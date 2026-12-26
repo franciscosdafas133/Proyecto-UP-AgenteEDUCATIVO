@@ -313,7 +313,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz, onContexto }: 
             <textarea id="practica-texto" ref={caja} value={texto} rows={3} maxLength={1500}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                // Como en el chat: en el teléfono Enter baja de línea y se envía con el botón.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing
+                  && !window.matchMedia?.("(pointer: coarse)").matches) {
                   e.preventDefault();
                   responder();
                 }
