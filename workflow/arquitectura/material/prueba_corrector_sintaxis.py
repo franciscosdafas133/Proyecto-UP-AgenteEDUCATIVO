@@ -6,7 +6,7 @@ import unittest
 import ejercicios as e
 
 
-def item_sintaxis(tema: str, enunciado: str, texto: str, clave: dict, tramos=None) -> dict:
+def item_sintaxis(tema: str, enunciado: str, texto: str, clave: dict, tramos=None, otros_analisis=None) -> dict:
     crudo = {
         "formato": "sintaxis",
         "enunciado": enunciado,
@@ -15,6 +15,8 @@ def item_sintaxis(tema: str, enunciado: str, texto: str, clave: dict, tramos=Non
     }
     if tramos is not None:
         crudo["tramos"] = tramos
+    if otros_analisis is not None:
+        crudo["otros_analisis"] = otros_analisis
     preparado = e.preparar(crudo, tema)
     assert preparado is not None, f"preparar rechazó: {texto}"
     return preparado
@@ -423,6 +425,210 @@ class NotaPorGruposTest(unittest.TestCase):
             "aportes": {"limite": 0.0, "1": 1.0},
             "extras": 0,
         })
+
+    def test_otros_analisis_califica_por_separado_sin_mezclar_y_desempata_con_principal(self):
+        # Oración inventada:
+        # 0:Se 1:escuchó 2:a 3:varios 4:músicos 5:cansados 6:y 7:distraídos.
+        base_args = (
+            "predicativos",
+            "Analice sintácticamente la siguiente oración.",
+            "Se escuchó a varios músicos cansados y distraídos.",
+            {"limite": "OU – P", "0": "M.Imp.", "1": "N", "4": "OD"},
+        )
+        tramos_principal = [
+            {"sigla": "M.Imp.", "inicio": 0, "fin": 0},
+            {"sigla": "N", "inicio": 1, "fin": 1},
+            {"sigla": "OD", "inicio": 2, "fin": 7},
+        ]
+        otro = {
+            "limite": "OU – P",
+            "tramos": [
+                {"sigla": "M.Imp.", "inicio": 0, "fin": 0},
+                {"sigla": "N", "inicio": 1, "fin": 1},
+                {"sigla": "OD", "inicio": 2, "fin": 4},
+                {"sigla": "PO", "inicio": 5, "fin": 7, "valen": [[5, 5]]},
+            ],
+        }
+        sin_otros = item_sintaxis(*base_args, tramos=tramos_principal)
+        con_otros = item_sintaxis(*base_args, tramos=tramos_principal, otros_analisis=[otro])
+
+        # No sale en publico y no cambia el id.
+        self.assertEqual(con_otros["id"], sin_otros["id"])
+        self.assertNotIn("otros_analisis", e.publico(con_otros))
+
+        # Cada análisis completo da 1, con su clave, mal y grupos.
+        res_1 = e.comparar(con_otros, {"limite": "OU – P", "grupos": "0-0:M.Imp.;1-1:N;2-7:OD"})
+        self.assertEqual(res_1["fraccion"], 1.0)
+        self.assertEqual(res_1["mal"], [])
+        self.assertEqual(res_1["clave"], {"limite": "OU – P", "grupos": "0-0:M.Imp.;1-1:N;2-7:OD"})
+        self.assertEqual(len(res_1["grupos"]), 3)
+
+        res_2 = e.comparar(con_otros, {"limite": "OU – P", "grupos": "0-0:M.Imp.;1-1:N;2-4:OD;5-7:PO"})
+        self.assertEqual(res_2["fraccion"], 1.0)
+        self.assertEqual(res_2["mal"], [])
+        self.assertEqual(res_2["clave"], {"limite": "OU – P", "grupos": "0-0:M.Imp.;1-1:N;2-4:OD;5-7:PO"})
+        self.assertEqual(len(res_2["grupos"]), 4)
+        self.assertTrue(all(g["puntos"] == 1.0 for g in res_2["grupos"]))
+
+        # También funciona valen dentro de otros_analisis.
+        res_2_valen = e.comparar(con_otros, {"limite": "OU – P", "grupos": "0-0:M.Imp.;1-1:N;2-4:OD;5-5:PO"})
+        self.assertEqual(res_2_valen["fraccion"], 1.0)
+        self.assertEqual(res_2_valen["clave"], res_2["clave"])
+
+        # Mezclar grupos de los dos análisis da menos de 1.
+        mezcla = e.comparar(con_otros, {"limite": "OU – P", "grupos": "0-0:M.Imp.;1-1:N;2-4:OD"})
+        self.assertLess(mezcla["fraccion"], 1.0)
+        self.assertAlmostEqual(mezcla["fraccion"], 3.5 / 4)
+
+        # Empate en 0 (respuesta vacía): manda la clave principal.
+        vacia = e.comparar(con_otros, {"grupos": ""})
+        self.assertEqual(vacia["fraccion"], 0.0)
+        self.assertEqual(vacia["clave"], res_1["clave"])
+
+        # Sin «grupos», otros_analisis no se usa: todo sigue como hoy.
+        legacy = {"limite": "OU – P", "0": "M.Imp.", "1": "N", "4": "OD", "5": "PO"}
+        self.assertEqual(e.comparar(con_otros, legacy), e.comparar(sin_otros, legacy))
+
+    def test_otros_analisis_con_limite2_mezcla_y_empate_con_distinto_mal(self):
+        # Oración inventada:
+        # 0:Comieron 1:pizza 2:los 3:invitados 4:contentos.
+        item = item_sintaxis(
+            "predicativos",
+            "Analice sintácticamente la siguiente oración.",
+            "Comieron pizza los invitados contentos.",
+            {"limite": "2 P/S", "0": "N", "1": "OD", "2": "MD", "3": "N", "4": "MD"},
+            tramos=[
+                {"sigla": "N", "inicio": 0, "fin": 0},
+                {"sigla": "OD", "inicio": 1, "fin": 1},
+                {"sigla": "MD", "inicio": 2, "fin": 2},
+                {"sigla": "N", "inicio": 3, "fin": 3},
+                {"sigla": "MD", "inicio": 4, "fin": 4},
+            ],
+            otros_analisis=[{
+                "limite": "2 P/S",
+                "limite2": "4 S/P",
+                "tramos": [
+                    {"sigla": "N", "inicio": 0, "fin": 0},
+                    {"sigla": "OD", "inicio": 1, "fin": 1},
+                    {"sigla": "MD", "inicio": 2, "fin": 2},
+                    {"sigla": "N", "inicio": 3, "fin": 3},
+                    {"sigla": "PS", "inicio": 4, "fin": 4},
+                ],
+            }],
+        )
+        ok_alt = e.comparar(item, {
+            "limite": "2 P/S", "limite2": "4 S/P",
+            "grupos": "0-0:N;1-1:OD;2-2:MD;3-3:N;4-4:PS",
+        })
+        self.assertEqual(ok_alt["fraccion"], 1.0)
+        self.assertEqual(ok_alt["clave"], {
+            "limite": "2 P/S", "limite2": "4 S/P",
+            "grupos": "0-0:N;1-1:OD;2-2:MD;3-3:N;4-4:PS",
+        })
+
+        # Mezclar límite de la principal (sin limite2) con PS de la alternativa da menos de 1.
+        mezcla_a = e.comparar(item, {"limite": "2 P/S", "grupos": "0-0:N;1-1:OD;2-2:MD;3-3:N;4-4:PS"})
+        self.assertLess(mezcla_a["fraccion"], 1.0)
+        self.assertEqual(mezcla_a["clave"]["limite2"], "4 S/P")
+        self.assertEqual(mezcla_a["mal"], ["limite2"])
+
+        # Mezclar limite2 de la alternativa con MD de la principal da menos de 1.
+        mezcla_b = e.comparar(item, {
+            "limite": "2 P/S", "limite2": "4 S/P",
+            "grupos": "0-0:N;1-1:OD;2-2:MD;3-3:N;4-4:MD",
+        })
+        self.assertLess(mezcla_b["fraccion"], 1.0)
+        self.assertNotIn("limite2", mezcla_b["clave"])
+
+        # Empate de fracción donde la alternativa tiene menos entradas en mal: igual manda la clave principal.
+        # Consigna solo pide C -> N de más no descuenta; principal 1/2 (2 mal), otro 2/4 (1 mal).
+        empate = item_sintaxis(
+            "circunstancial",
+            "Reconozca las circunstancias de la oración.",
+            "Ana canta rápido hoy.",
+            {"limite": "2 S/P", "2": "C"},
+            tramos=[{"sigla": "C", "inicio": 2, "fin": 3}],
+            otros_analisis=[{
+                "limite": "1 S/P",
+                "tramos": [
+                    {"sigla": "N", "inicio": 0, "fin": 0},
+                    {"sigla": "N", "inicio": 1, "fin": 1},
+                    {"sigla": "C", "inicio": 2, "fin": 3},
+                ],
+            }],
+        )
+        res_empate = e.comparar(empate, {"limite": "2 S/P", "grupos": "0-0:N;1-1:N"})
+        self.assertEqual(res_empate["fraccion"], 0.5)
+        self.assertEqual(res_empate["clave"], {"limite": "2 S/P", "grupos": "2-3:C"})
+
+    def test_otros_analisis_validacion_en_preparar(self):
+        # 0:Ayer 1:los 2:chicos 3:jugaron 4:fútbol.
+        base = {
+            "formato": "sintaxis",
+            "enunciado": "Analice sintácticamente la siguiente oración.",
+            "texto": "Ayer los chicos jugaron fútbol.",
+            "soluciones": [{"limite": "1 P/S", "limite2": "3 S/P", "0": "C", "1": "MD", "2": "N", "3": "N", "4": "OD"}],
+            "tramos": [
+                {"sigla": "C", "inicio": 0, "fin": 0},
+                {"sigla": "MD", "inicio": 1, "fin": 1},
+                {"sigla": "N", "inicio": 2, "fin": 2},
+                {"sigla": "N", "inicio": 3, "fin": 3},
+                {"sigla": "OD", "inicio": 4, "fin": 4},
+            ],
+        }
+        valido = {
+            "limite": "3 S/P",
+            "tramos": [
+                {"sigla": "C", "inicio": 0, "fin": 0},
+                {"sigla": "MD", "inicio": 1, "fin": 1},
+                {"sigla": "N", "inicio": 2, "fin": 2},
+                {"sigla": "N", "inicio": 3, "fin": 3},
+                {"sigla": "OD", "inicio": 4, "fin": 4},
+            ],
+        }
+        # Hasta 4 análisis válidos (incluido tramos vacío para OU – P) se aceptan.
+        con_cuatro = e.preparar({**base, "otros_analisis": [valido, valido, valido, {"limite": "OU – P", "tramos": []}]}, "circunstancial")
+        self.assertIsNotNone(con_cuatro)
+
+        malos = [
+            None,
+            [],
+            "mal",
+            {},
+            [valido] * 5,                                                      # más de 4 análisis
+            ["no-es-dict"],
+            [{"limite": "3 S/P"}],                                             # falta tramos
+            [{"tramos": []}],                                                  # falta limite
+            [{**valido, "extra": 1}],                                          # clave desconocida
+            [{**valido, "limite": "0 S/P"}],                                   # límite fuera de rango
+            [{**valido, "limite": "5 S/P"}],                                   # límite fuera de rango
+            [{**valido, "limite": "2 X/Y"}],                                   # límite inválido
+            [{**valido, "limite": "3 S/P", "limite2": "4 S/P"}],               # limite2 sin P/S
+            [{**valido, "limite": "3 P/S", "limite2": "3 S/P"}],               # limite2 <= limite
+            [{**valido, "limite": "3 P/S", "limite2": "2 S/P"}],               # limite2 < limite
+            [{**valido, "limite": "1 P/S", "limite2": "3 P/S"}],               # limite2 no es S/P
+            [{**valido, "limite": "1 P/S", "limite2": None}],                  # limite2 no es str
+            [{"limite": "3 S/P", "tramos": "0-0:C"}],                          # tramos no es lista
+            [{"limite": "3 S/P", "tramos": [{"sigla": "ZZZ", "inicio": 0, "fin": 0}]}],       # sigla fuera de SIGLAS
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 0, "fin": 0, "x": 1}]}], # clave extra en tramo
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": True, "fin": 1}]}],      # bool no es int
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 2, "fin": 1}]}],         # inicio > fin
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 0, "fin": 5}]}],         # fin fuera de rango
+            [{"limite": "3 S/P", "tramos": [                                                  # fuera de orden
+                {"sigla": "N", "inicio": 2, "fin": 2},
+                {"sigla": "C", "inicio": 0, "fin": 0},
+            ]}],
+            [{"limite": "3 S/P", "tramos": [                                                  # grupos que se pisan
+                {"sigla": "C", "inicio": 0, "fin": 1},
+                {"sigla": "N", "inicio": 1, "fin": 2},
+            ]}],
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 2, "fin": 3}]}],         # cruza el límite 3
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 0, "fin": 1, "valen": []}]}],
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 0, "fin": 2, "valen": [[2, 3]]}]}],  # valen cruza límite
+            [{"limite": "3 S/P", "tramos": [{"sigla": "C", "inicio": 0, "fin": 1, "valen": [[2, 2]]}]}],  # valen sin solapar
+        ]
+        for malo in malos:
+            self.assertIsNone(e.preparar({**base, "otros_analisis": malo}, "circunstancial"), msg=repr(malo))
 
 
 class ConsignasBancoTest(unittest.TestCase):

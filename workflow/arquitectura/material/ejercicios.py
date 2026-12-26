@@ -313,6 +313,10 @@ def preparar(raw: dict, tema: str) -> dict | None:
             if not tramos_validos(raw["tramos"], claves[0], len(texto.split())):
                 return None
             item["tramos"] = raw["tramos"]
+        if formato == "sintaxis" and "otros_analisis" in raw:
+            if not _otros_analisis_validos(raw["otros_analisis"], posibles, len(texto.split())):
+                return None
+            item["otros_analisis"] = raw["otros_analisis"]
     if raw.get("imagen") is not None:
         imagen = imagen_valida(raw["imagen"])
         if not imagen:
@@ -521,6 +525,20 @@ def cortes_sintaxis(clave: dict, longitud: int) -> list[int]:
     return [*cortes, longitud]
 
 
+def _valen_validos(valen, inicio: int, fin: int, cortes: list[int], longitud: int) -> bool:
+    if not isinstance(valen, list) or not valen:
+        return False
+    for par in valen:
+        if not isinstance(par, list) or len(par) != 2:
+            return False
+        a, b = par
+        if type(a) is not int or type(b) is not int or not 0 <= a <= b < longitud:
+            return False
+        if any(a < corte <= b for corte in cortes) or b < inicio or a > fin:
+            return False
+    return True
+
+
 def tramos_validos(tramos, clave: dict, longitud: int) -> bool:
     posiciones = sorted(int(k) for k in clave if k.isdecimal())
     if not isinstance(tramos, list) or len(tramos) != len(posiciones):
@@ -535,19 +553,47 @@ def tramos_validos(tramos, clave: dict, longitud: int) -> bool:
             return False
         if any(inicio < corte <= fin for corte in cortes):
             return False
-        if "valen" in tramo:
-            valen = tramo["valen"]
-            if not isinstance(valen, list) or not valen:
-                return False
-            for par in valen:
-                if not isinstance(par, list) or len(par) != 2:
-                    return False
-                a, b = par
-                if type(a) is not int or type(b) is not int or not 0 <= a <= b < longitud:
-                    return False
-                if any(a < corte <= b for corte in cortes) or b < inicio or a > fin:
-                    return False
+        if "valen" in tramo and not _valen_validos(tramo["valen"], inicio, fin, cortes, longitud):
+            return False
         anterior = fin
+    return True
+
+
+def _otros_analisis_validos(otros, posibles: dict, longitud: int) -> bool:
+    if not isinstance(otros, list) or not 1 <= len(otros) <= 4:
+        return False
+    for analisis in otros:
+        if not isinstance(analisis, dict) or not analisis.keys() <= {"limite", "limite2", "tramos"}:
+            return False
+        limite = analisis.get("limite")
+        if not isinstance(limite, str) or limite not in posibles["limite"]:
+            return False
+        if "limite2" in analisis:
+            limite2 = analisis["limite2"]
+            if not isinstance(limite2, str) or limite2 not in posibles["limite2"]:
+                return False
+            inicio_lim, fin_lim = limite.split(), limite2.split()
+            if len(inicio_lim) != 2 or inicio_lim[1] != "P/S" or int(inicio_lim[0]) >= int(fin_lim[0]):
+                return False
+        tramos = analisis.get("tramos")
+        if not isinstance(tramos, list):
+            return False
+        cortes = cortes_sintaxis(analisis, longitud)
+        anterior = -1
+        for tramo in tramos:
+            if not isinstance(tramo, dict) or not tramo.keys() <= {"sigla", "inicio", "fin", "valen"}:
+                return False
+            sigla = tramo.get("sigla")
+            if not isinstance(sigla, str) or sigla not in _SIGLAS_SET:
+                return False
+            inicio, fin = tramo.get("inicio"), tramo.get("fin")
+            if type(inicio) is not int or type(fin) is not int or not anterior < inicio <= fin < longitud:
+                return False
+            if any(inicio < corte <= fin for corte in cortes):
+                return False
+            if "valen" in tramo and not _valen_validos(tramo["valen"], inicio, fin, cortes, longitud):
+                return False
+            anterior = fin
     return True
 
 
@@ -637,122 +683,139 @@ def _emparejar_maximo(aristas: list[list[int]]) -> dict[int, int]:
     return {alumno: k for k, alumno in clave_a_alumno.items()}
 
 
+def _calificar_analisis_sintaxis(
+    clave: dict,
+    tramos: list[dict] | None,
+    longitud: int,
+    resp_limite: str,
+    resp_limite2: str,
+    grupos_alumno: list[tuple[int, int, str]],
+    en_sujeto: frozenset[str],
+    en_predicado: frozenset[str],
+    explicacion: str,
+) -> dict:
+    cortes = cortes_sintaxis(clave, longitud)
+    sujeto, predicado = _lados_sintaxis(clave, longitud)
+    cruza = lambda a, b: any(a < c <= b for c in cortes)  # noqa: E731
+
+    if tramos is not None:
+        esperados = [(t["sigla"], [(t["inicio"], t["fin"]), *((a, b) for a, b in t.get("valen", ()))])
+                     for t in tramos]
+        clave_grupos = ";".join(f"{t['inicio']}-{t['fin']}:{t['sigla']}" for t in tramos)
+        exacto = lambda g, k: g[2] == k[0] and (g[0], g[1]) in k[1]  # noqa: E731
+        solapa = lambda g, k: any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
+        mal_cortado = lambda g, k: g[2] == k[0] and solapa(g, k)  # noqa: E731
+        otra_funcion = lambda g, k: g[2] != k[0] and (g[0], g[1]) in k[1]  # noqa: E731
+        dentro_puntuado = lambda g, k: g[2] == k[0] and solapa(g, k)  # noqa: E731
+    else:
+        posiciones = sorted(int(k) for k in clave if k.isdecimal())
+        esperados = [(clave[str(p)], p) for p in posiciones]
+        clave_grupos = ";".join(f"{p}-{p}:{clave[str(p)]}" for p in posiciones)
+        exacto = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
+        mal_cortado = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and cruza(g[0], g[1])  # noqa: E731
+        otra_funcion = lambda g, k: g[2] != k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
+        dentro_puntuado = lambda g, k: False  # noqa: E731
+
+    emp_1 = _emparejar_maximo([[ki for ki, k in enumerate(esperados) if exacto(g, k)] for g in grupos_alumno])
+    usadas = set(emp_1.values())
+    emp_2 = _emparejar_maximo([
+        [] if ai in emp_1 else [ki for ki, k in enumerate(esperados) if ki not in usadas and mal_cortado(g, k)]
+        for ai, g in enumerate(grupos_alumno)
+    ])
+    puntuadas = usadas | set(emp_2.values())
+
+    puntos_grupos = [0.0] * len(grupos_alumno)
+    extras_grupos = 0
+    for ai, g in enumerate(grupos_alumno):
+        if ai in emp_1:
+            puntos_grupos[ai] = 1.0
+        elif ai in emp_2:
+            puntos_grupos[ai] = 0.5
+        elif any(otra_funcion(g, k) for k in esperados):
+            puntos_grupos[ai] = 0.0
+        elif any(dentro_puntuado(g, esperados[ki]) for ki in puntuadas):
+            puntos_grupos[ai] = 0.0
+        else:
+            rango = range(g[0], g[1] + 1)
+            pedida = ((g[2] in en_sujeto and not sujeto.isdisjoint(rango))
+                      or (g[2] in en_predicado and not predicado.isdisjoint(rango)))
+            if pedida:
+                puntos_grupos[ai] = -0.5
+                extras_grupos += 1
+
+    mal: list[str] = []
+    aportes: dict[str, float] = {}
+    puntos_cortes = 0.0
+    cortes_clave = 1
+    if _literal(resp_limite) == _literal(clave["limite"]):
+        puntos_cortes += 1.0
+        aportes["limite"] = 1.0
+    else:
+        mal.append("limite")
+        aportes["limite"] = 0.0
+
+    extra_limite2 = 0
+    if "limite2" in clave:
+        cortes_clave += 1
+        if _literal(resp_limite2) == _literal(clave["limite2"]):
+            puntos_cortes += 1.0
+            aportes["limite2"] = 1.0
+        else:
+            mal.append("limite2")
+            aportes["limite2"] = 0.0
+    elif resp_limite2:
+        mal.append("limite2")
+        extra_limite2 = 1
+
+    grupos_salida = []
+    puntos_positivos = 0.0
+    for (gi, gf, gsig), pts in zip(grupos_alumno, puntos_grupos):
+        grupos_salida.append({"inicio": gi, "fin": gf, "sigla": gsig, "puntos": pts})
+        etiqueta = f"{gi}-{gf}"
+        aportes[etiqueta] = pts
+        if pts > 0:
+            puntos_positivos += pts
+        if pts < 1:
+            mal.append(etiqueta)
+
+    extras = extras_grupos + extra_limite2
+    descuento = min(1.0, 0.5 * extras)
+    total_clave = cortes_clave + len(esperados)
+    fraccion = max(0.0, min(1.0, (puntos_cortes + puntos_positivos - descuento) / total_clave))
+
+    clave_salida = {"limite": clave["limite"]}
+    if "limite2" in clave:
+        clave_salida["limite2"] = clave["limite2"]
+    clave_salida["grupos"] = clave_grupos
+
+    return {
+        "fraccion": fraccion,
+        "mal": mal,
+        "faltas": [],
+        "clave": clave_salida,
+        "explicacion": explicacion,
+        "revisar": [],
+        "aportes": aportes,
+        "extras": extras,
+        "grupos": grupos_salida,
+    }
+
+
 def _comparar_sintaxis_grupos(item: dict, respuesta: dict) -> dict:
     longitud = len(item["texto"].split())
     resp_limite = respuesta["limite"].strip() if isinstance(respuesta.get("limite"), str) else ""
     resp_limite2 = respuesta["limite2"].strip() if isinstance(respuesta.get("limite2"), str) else ""
     grupos_alumno = _parsear_grupos(respuesta.get("grupos"), longitud)
     en_sujeto, en_predicado = funciones_pedidas(item["enunciado"])
-    tramos = item.get("tramos")
-    opciones = []
+    comunes = (longitud, resp_limite, resp_limite2, grupos_alumno, en_sujeto, en_predicado, item["explicacion"])
 
-    for clave in item["soluciones"]:
-        cortes = cortes_sintaxis(clave, longitud)
-        sujeto, predicado = _lados_sintaxis(clave, longitud)
-        cruza = lambda a, b: any(a < c <= b for c in cortes)  # noqa: E731
-
-        if tramos:
-            esperados = [(t["sigla"], [(t["inicio"], t["fin"]), *((a, b) for a, b in t.get("valen", ()))])
-                         for t in tramos]
-            clave_grupos = ";".join(f"{t['inicio']}-{t['fin']}:{t['sigla']}" for t in tramos)
-            exacto = lambda g, k: g[2] == k[0] and (g[0], g[1]) in k[1]  # noqa: E731
-            solapa = lambda g, k: any(g[0] <= f and i <= g[1] for i, f in k[1])  # noqa: E731
-            mal_cortado = lambda g, k: g[2] == k[0] and solapa(g, k)  # noqa: E731
-            otra_funcion = lambda g, k: g[2] != k[0] and (g[0], g[1]) in k[1]  # noqa: E731
-            dentro_puntuado = lambda g, k: g[2] == k[0] and solapa(g, k)  # noqa: E731
-        else:
-            posiciones = sorted(int(k) for k in clave if k.isdecimal())
-            esperados = [(clave[str(p)], p) for p in posiciones]
-            clave_grupos = ";".join(f"{p}-{p}:{clave[str(p)]}" for p in posiciones)
-            exacto = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
-            mal_cortado = lambda g, k: g[2] == k[0] and g[0] <= k[1] <= g[1] and cruza(g[0], g[1])  # noqa: E731
-            otra_funcion = lambda g, k: g[2] != k[0] and g[0] <= k[1] <= g[1] and not cruza(g[0], g[1])  # noqa: E731
-            dentro_puntuado = lambda g, k: False  # noqa: E731
-
-        emp_1 = _emparejar_maximo([[ki for ki, k in enumerate(esperados) if exacto(g, k)] for g in grupos_alumno])
-        usadas = set(emp_1.values())
-        emp_2 = _emparejar_maximo([
-            [] if ai in emp_1 else [ki for ki, k in enumerate(esperados) if ki not in usadas and mal_cortado(g, k)]
-            for ai, g in enumerate(grupos_alumno)
-        ])
-        puntuadas = usadas | set(emp_2.values())
-
-        puntos_grupos = [0.0] * len(grupos_alumno)
-        extras_grupos = 0
-        for ai, g in enumerate(grupos_alumno):
-            if ai in emp_1:
-                puntos_grupos[ai] = 1.0
-            elif ai in emp_2:
-                puntos_grupos[ai] = 0.5
-            elif any(otra_funcion(g, k) for k in esperados):
-                puntos_grupos[ai] = 0.0
-            elif any(dentro_puntuado(g, esperados[ki]) for ki in puntuadas):
-                puntos_grupos[ai] = 0.0
-            else:
-                rango = range(g[0], g[1] + 1)
-                pedida = ((g[2] in en_sujeto and not sujeto.isdisjoint(rango))
-                          or (g[2] in en_predicado and not predicado.isdisjoint(rango)))
-                if pedida:
-                    puntos_grupos[ai] = -0.5
-                    extras_grupos += 1
-
-        mal: list[str] = []
-        aportes: dict[str, float] = {}
-        puntos_cortes = 0.0
-        cortes_clave = 1
-        if _literal(resp_limite) == _literal(clave["limite"]):
-            puntos_cortes += 1.0
-            aportes["limite"] = 1.0
-        else:
-            mal.append("limite")
-            aportes["limite"] = 0.0
-
-        extra_limite2 = 0
-        if "limite2" in clave:
-            cortes_clave += 1
-            if _literal(resp_limite2) == _literal(clave["limite2"]):
-                puntos_cortes += 1.0
-                aportes["limite2"] = 1.0
-            else:
-                mal.append("limite2")
-                aportes["limite2"] = 0.0
-        elif resp_limite2:
-            mal.append("limite2")
-            extra_limite2 = 1
-
-        grupos_salida = []
-        puntos_positivos = 0.0
-        for (gi, gf, gsig), pts in zip(grupos_alumno, puntos_grupos):
-            grupos_salida.append({"inicio": gi, "fin": gf, "sigla": gsig, "puntos": pts})
-            etiqueta = f"{gi}-{gf}"
-            aportes[etiqueta] = pts
-            if pts > 0:
-                puntos_positivos += pts
-            if pts < 1:
-                mal.append(etiqueta)
-
-        extras = extras_grupos + extra_limite2
-        descuento = min(1.0, 0.5 * extras)
-        total_clave = cortes_clave + len(esperados)
-        fraccion = max(0.0, min(1.0, (puntos_cortes + puntos_positivos - descuento) / total_clave))
-
-        clave_salida = {"limite": clave["limite"]}
-        if "limite2" in clave:
-            clave_salida["limite2"] = clave["limite2"]
-        clave_salida["grupos"] = clave_grupos
-
-        opciones.append({
-            "fraccion": fraccion,
-            "mal": mal,
-            "faltas": [],
-            "clave": clave_salida,
-            "explicacion": item["explicacion"],
-            "revisar": [],
-            "aportes": aportes,
-            "extras": extras,
-            "grupos": grupos_salida,
-        })
-    return max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
+    opciones = [_calificar_analisis_sintaxis(clave, item.get("tramos"), *comunes) for clave in item["soluciones"]]
+    principal = max(opciones, key=lambda r: (r["fraccion"], -len(r["mal"]), -len(r["faltas"])))
+    otros = item.get("otros_analisis")
+    if not otros:
+        return principal
+    alternativos = [_calificar_analisis_sintaxis(otro, otro["tramos"], *comunes) for otro in otros]
+    return max([principal, *alternativos], key=lambda r: round(r["fraccion"], 9))
 
 
 def ubicar_siglas(item: dict, clave: dict, respuesta: dict) -> dict:
