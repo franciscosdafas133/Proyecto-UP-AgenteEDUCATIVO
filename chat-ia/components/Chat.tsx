@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } fro
 import { useRouter } from "next/navigation";
 import { uid, type AdjuntoMensaje, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
+import { ERRORES, MAX_MENSAJE, errorDeRespuesta, largoMensaje, textoContador, tramoContador } from "@/lib/errores-chat";
 import { hoy } from "@/lib/calendario";
 import { alCambiarConversacion } from "@/lib/cierre-vista";
 import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, leerConversaciones } from "@/lib/conversaciones";
@@ -98,7 +99,6 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const sesionesEnviadasRef = useRef<Set<string>>(new Set());
   const marcarActividad = useCallback(() => { usuarioInteractuoRef.current = true; }, []);
   const borradorPendienteRef = useRef(false);
-  const marcarPendiente = useCallback((hay: boolean) => { borradorPendienteRef.current = hay; }, []);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -320,6 +320,11 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const fallar = (texto: string) => {
+      marcarIncompleta(convId, assistant.id);
+      setError(texto);
+    };
+    let recibida = false;
 
     try {
       const res = await pedirConEspera("/api/chat", {
@@ -335,20 +340,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
           ...(adjuntoAEnviar ? { adjunto: adjuntoAEnviar } : {}),
         }),
       }, setPuesto);
-      if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
-      if (!res.ok || !res.body) {
-        if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
-        if (res.status === 413) throw new Error((await res.text()) || "El archivo adjunto es demasiado grande.");
-        if (res.status === 503) {
-          const detalle = (await res.text()).trim();
-          if (detalle.startsWith("Esta función está en pausa")) throw new Error(detalle);
-        }
-        if (res.status === 409) {
-          const detalle = (await res.text()).trim();
-          if (detalle.startsWith("Vuelve a adjuntar")) throw new Error(detalle);
-        }
-        throw new Error("No se pudo obtener respuesta");
-      }
+      recibida = true;
+      if (await faltaAviso(res)) return fallar(ERRORES.general);
+      const fallo = await errorDeRespuesta(res);
+      if (fallo || !res.body) return fallar(fallo ?? ERRORES.general);
       const nuevaSesion = res.headers.get("x-sesion-id");
       const turnoId = res.headers.get("x-turno-id");
       if (nuevaSesion || turnoId) {
@@ -365,26 +360,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
         if (terminal.persistencia === "fallida") setError("No se pudo guardar la respuesta en el historial.");
         return;
       }
-      marcarIncompleta(convId, assistant.id);
-      setError(terminal.estado === "cortado" ? "La respuesta quedó incompleta." : "No se pudo obtener respuesta");
+      fallar(terminal.estado === "cortado" ? ERRORES.cortada : ERRORES.general);
     } catch (e) {
-      if ((e as Error).name === "AbortError") {
-        marcarIncompleta(convId, assistant.id);
-        setError("Detuviste la respuesta.");
-      } else {
-        const texto = e instanceof Error ? e.message : "";
-        const aviso = texto.startsWith("Llegaste")
-          || texto.startsWith("Hay muchas consultas")
-          || texto.startsWith("Todavía estoy respondiendo")
-          || texto.startsWith("La conexión se cortó")
-          || texto.startsWith("El archivo adjunto")
-          || texto.startsWith("Vuelve a adjuntar")
-          || texto.startsWith("Esta función está en pausa")
-          ? texto
-          : "No se pudo obtener respuesta";
-        setError(aviso);
-        marcarIncompleta(convId, assistant.id);
-      }
+      if ((e as Error).name === "AbortError") fallar("Detuviste la respuesta.");
+      else fallar(!recibida && e instanceof TypeError ? ERRORES.internet : ERRORES.cortada);
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
@@ -464,6 +443,12 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
   const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
     usuarioInteractuoRef.current = true;
+    const largoTexto = largoMensaje(text);
+    if (largoTexto > MAX_MENSAJE) {
+      setBorrador({ texto: text, id: Date.now() }); // El compositor ya vació el cuadro: se devuelve lo escrito.
+      anunciar(textoContador(largoTexto));
+      return false;
+    }
     const nueva = nuevaPorPedido.current;
     nuevaPorPedido.current = false;
     if (!archivo) {
@@ -600,7 +585,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
   const faltaPayloadAdjunto = (msgs: Message[]) => {
     const ultimaPregunta = [...msgs].reverse().find((m) => m.role === "user" && m.interrumpido !== true);
-    if (!ultimaPregunta?.adjunto) return false;
+    // La pregunta que volvió del servidor solo trae el nombre del archivo, escrito en el texto.
+    if (!ultimaPregunta?.adjunto) return Boolean(ultimaPregunta?.content.startsWith("[Adjunto: "));
     return !ultimaPregunta.solicitudId || !adjuntosRef.current.has(ultimaPregunta.solicitudId);
   };
 
@@ -625,6 +611,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       setError("Vuelve a adjuntar el archivo para reintentar.");
       return;
     }
+    // El botón desaparece al pulsarlo: sin esto, el teclado pierde el foco.
+    document.getElementById(tituloVista)?.focus({ preventScroll: true });
     streamReply(active.id, msgs, active.sesionId, false);
   };
 
@@ -650,6 +638,21 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     anuncioRef.current = texto;
     setAnuncio(texto);
   }, []);
+
+  // Largo de lo escrito, leído del cuadro. Al lector de pantalla se le avisa al cambiar de tramo, no en cada tecla.
+  const cajaRef = useRef<HTMLDivElement>(null);
+  const largoRef = useRef(0);
+  const [largo, setLargo] = useState(0);
+  const medir = useCallback(() => {
+    const nuevo = largoMensaje(cajaRef.current?.querySelector("textarea")?.value ?? "");
+    if (tramoContador(nuevo) !== tramoContador(largoRef.current) && textoContador(nuevo)) anunciar(textoContador(nuevo));
+    largoRef.current = nuevo;
+    setLargo(nuevo);
+  }, [anunciar]);
+  const marcarPendiente = useCallback((hay: boolean) => {
+    borradorPendienteRef.current = hay;
+    medir();
+  }, [medir]);
 
   useEffect(() => {
     montadoRef.current = true;
@@ -774,6 +777,9 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   };
 
   const isStreaming = streamingId !== null;
+  // También al volver a abrir la página: lo que quedó sin respuesta completa se puede pedir otra vez.
+  const ultimo = messages.at(-1);
+  const sinRespuesta = !isStreaming && ultimo && (ultimo.role === "user" || ultimo.interrumpido || !ultimo.content);
   const ultimoTurnoId = [...messages].reverse().find((m) => m.turnoId)?.turnoId;
   const contextoSugerencia: ContextoSugerencia = quiz
     ? { pantalla: "quiz", ...contextoQuiz }
@@ -892,24 +898,38 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
                   {error && (
                     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
-                      <button onClick={reintentar} className="font-medium underline">Reintentar</button>
+                      {error === ERRORES.sesion && (
+                        <><a href="/login" target="_blank" rel="noopener" className="font-medium underline">Entra otra vez</a>{" "}</>
+                      )}
+                      <button type="button" onClick={reintentar} className="font-medium underline">Reintentar</button>
                     </div>
+                  )}
+                  {!error && sinRespuesta && (
+                    <button type="button" onClick={reintentar} className="text-sm font-medium underline">Reintentar</button>
                   )}
                 </div>
               )}
             </div>
 
-            <Composer
-              onSend={enviarMensaje}
-              onStop={stop}
-              isStreaming={isStreaming}
-              visible
-              preparando={preparandoAdjunto}
-              focoAdjuntar={focoAdjuntar}
-              borrador={borrador}
-              onActividad={marcarActividad}
-              onPendiente={marcarPendiente}
-            />
+            <div ref={cajaRef} onChange={medir} className="contents">
+              {textoContador(largo) && (
+                <p className={`mx-auto w-full max-w-[52rem] shrink-0 px-4 text-right text-sm ${
+                  largo > MAX_MENSAJE ? "text-red-700 dark:text-red-300" : "text-[var(--pluma-muted)]"}`}>
+                  {textoContador(largo)}
+                </p>
+              )}
+              <Composer
+                onSend={enviarMensaje}
+                onStop={stop}
+                isStreaming={isStreaming}
+                visible
+                preparando={preparandoAdjunto}
+                focoAdjuntar={focoAdjuntar}
+                borrador={borrador}
+                onActividad={marcarActividad}
+                onPendiente={marcarPendiente}
+              />
+            </div>
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
           )}
