@@ -285,7 +285,7 @@ class Turno(unittest.TestCase):
         notas_rehacer = []
         rondas = [
             [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
-            [{"text": "Ese tema no está en el material de Nivelación en Lenguaje. Puedo ayudarte con puntuación."}],
+            [{"text": "Ese tema no está en el material de Propedéutico en Lenguaje. Puedo ayudarte con puntuación."}],
             [{"text": "Según el texto del manual, en 1929 Edwin Hubble observó que las galaxias distantes se están alejando de nosotros [P1]."}],
         ]
 
@@ -495,7 +495,9 @@ class Rechazo(unittest.TestCase):
     def test_solo_es_rechazo_si_el_sujeto_es_el_tema(self):
         for texto in (RECHAZO, "Este tema no figura en el manual.", "Eso no aparece en el material del curso; consúltalo con tu docente.",
                       "Lo siento, pero ese tema no está en el material.", "¡Hola! Ese tema no forma parte del curso.",
-                      "Ese tema no está en el material de **Nivelación en Lenguaje**, así que no puedo desarrollarlo aquí."):
+                      "Ese tema no está en el material de **Propedéutico en Lenguaje**, así que no puedo desarrollarlo aquí.",
+                      "Ese tema no pertenece al Propedéutico en Lenguaje.",
+                      "Ese tema está fuera del Propedéutico en Lenguaje."):
             self.assertTrue(RP.es_rechazo(texto), texto)
         for texto in (*(t.replace("[P1]", f"(p. {n})") for n, t in TEORIA_NEGATIVA),
                       "Eso no aparece en el manual: la lista trae dos partes (p. 7).",

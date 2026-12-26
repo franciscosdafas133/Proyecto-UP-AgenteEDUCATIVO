@@ -483,7 +483,7 @@ def generar_ejercicios(tema: str, formatos: list[str], fuentes: list[dict], gene
     if not fuentes or not formatos or cantidad <= 0:
         return []
     sistema = (
-        "Crea ejercicios inéditos de Nivelación en Lenguaje según las reglas del manual. "
+        "Crea ejercicios inéditos de Propedéutico en Lenguaje según las reglas del manual. "
         "Los ejemplos solo sirven como modelo del tipo de consigna. Usa situaciones nuevas. "
         "Incluye poca teoría y evita preguntas de opción múltiple genérica. "
         'Devuelve un objeto JSON {"ejercicios": [...]}.\n' + ESQUEMA
@@ -1529,7 +1529,7 @@ def por_revisar(item: dict, escrita: str, correcta: str) -> bool:
     return True
 
 
-REVISOR = """Corriges respuestas de un quiz de Nivelación en Lenguaje (primer ciclo universitario).
+REVISOR = """Corriges respuestas de un quiz de Propedéutico en Lenguaje (primer ciclo universitario).
 Cada caso trae la consigna, el campo, una respuesta correcta de referencia y la respuesta del alumno, que no coincide
 con la referencia. Decide si la respuesta del alumno también es correcta para lo que pide ese campo, según el manual.
 - Fíjate solo en lo que pide la pregunta. No castigues diferencias que no cambian lo evaluado: sinónimos aceptados por
