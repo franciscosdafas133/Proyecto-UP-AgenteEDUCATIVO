@@ -904,17 +904,50 @@ class SiglasEquivalentesTest(unittest.TestCase):
         for item in (con, sin):
             self.assertEqual(puntos(item, "1-5:MD"), (1.0, [1.0]))
             self.assertEqual(puntos(item, "1-1:MD;2-2:N;3-5:MI"),
-                             (0.6, [-0.5, -0.5 if item is con else 0.0, -0.5]))
-            # Ni mal cortado ni trozo: descuenta como cualquier grupo de más.
-            self.assertEqual(puntos(item, "1-1:MD"), (0.7, [-0.5]))
-            self.assertEqual(puntos(item, "1-1:MD;2-5:Ap.")[1], [-0.5, 0.5 if item is con else 1.0])
-        self.assertEqual(puntos(con, "2-5:MD"), (0.7, [-0.5]))
+                             (0.6 if item is con else 0.7, [0.0, -0.5 if item is con else 0.0, -0.5]))
+            # Casi acierta: no gana, pero tampoco queda por debajo de quien no marcó el grupo (0,8).
+            for casi in ("1-1:MD", "3-5:MD", "1-1:MD;3-5:MD"):
+                self.assertEqual(puntos(item, casi), (0.8, [0.0] * len(casi.split(";"))), casi)
+            self.assertEqual(puntos(item, "1-1:MD;2-5:Ap.")[1], [0.0, 0.5 if item is con else 1.0])
+            # Otra función sobre las mismas palabras sigue siendo un grupo de más.
+            self.assertEqual(puntos(item, "3-5:MI"), (0.7, [-0.5]))
+        self.assertEqual(puntos(con, "2-5:MD"), (0.8, [0.0]))
         self.assertEqual(puntos(self.aposicion(valen=[[2, 5]]), "2-5:MD"), (1.0, [1.0]))
-        self.assertEqual(puntos(sin, "1-1:MD;2-5:MD")[1], [-0.5, 0.0])
+        self.assertEqual(puntos(sin, "1-1:MD;2-5:MD")[1], [0.0, 0.0])
         # La sigla exacta conserva el medio punto y sus trozos.
         self.assertEqual(puntos(con, "1-2:Ap.;3-5:MD (Ap.)")[1], [0.5, 0.0])
         pide = self.aposicion(enunciado="Analice sintácticamente la oración y señale la aposición.")
-        self.assertEqual(puntos(pide, "1-5:MD")[1], [0.0])
+        for grupo in ("1-5:MD", "2-5:MD"):
+            self.assertEqual(puntos(pide, grupo), (0.8, [0.0]), grupo)
+
+    def test_comparativa_con_mi_mal_cortado_no_descuenta(self):
+        # Oración inventada: 0:Un 1:barco 2:como 3:una 4:montaña 5:zarpó.
+        clave = {"limite": "5 S/P", "0": "MD", "1": "N", "4": "MI (c.c.)", "5": "N"}
+        tramos = [{"sigla": s, "inicio": a, "fin": b}
+                  for s, a, b in (("MD", 0, 0), ("N", 1, 1), ("MI (c.c.)", 2, 4), ("N", 5, 5))]
+        for t in (tramos, None):
+            item = item_sintaxis("sujeto", self.ANALICE, "Un barco como una montaña zarpó.", clave, tramos=t)
+            nota = lambda g: e.comparar(item, {"limite": "5 S/P", "grupos": f"0-0:MD;1-1:N;5-5:N{g}"})["fraccion"]  # noqa: E731
+            self.assertEqual([nota(g) for g in ("", ";2-3:MI", ";2-3:MD", ";2-4:MI")], [0.8, 0.8, 0.7, 1.0])
+
+    def test_un_determinante_solo_no_nombra_la_aposicion(self):
+        fijas = {"limite": "4 S/P", "0": "N", "4": "N"}
+        for palabra, nota in (("mi", 3 / 4), ("esa", 3 / 4), ("cada", 3 / 4), ("algún", 3 / 4), ("ninguna", 3 / 4),
+                              ("otros", 3 / 4), ("cuyas", 3 / 4), ("gran", 1.0)):
+            item = item_sintaxis("sujeto", self.ANALICE, f"Nora, {palabra} jefa limeña, cantaba.",
+                                 {**fijas, "2": "MD (Ap.)"},
+                                 tramos=[{"sigla": "N", "inicio": 0, "fin": 0}, {"sigla": "MD (Ap.)", "inicio": 1, "fin": 3},
+                                         {"sigla": "N", "inicio": 4, "fin": 4}])
+            self.assertEqual(e.comparar(item, {**fijas, "1": "MD"})["fraccion"], nota, palabra)
+
+    def test_pregunta_sin_tocar_da_el_resultado_por_grupos(self):
+        for item in (self.aposicion(), self.aposicion(False)):
+            vacia = e.comparar(item, {"limite": "", "grupos": ""})
+            self.assertEqual((vacia["fraccion"], vacia["grupos"]), (0.0, []))
+            for sin_tocar in ({}, {"limite": "", "limite2": "", "0": "", "1": " "}):
+                self.assertEqual(e.comparar(item, sin_tocar), vacia)
+            # Quien empezó en la pantalla por palabra conserva su resultado.
+            self.assertNotIn("grupos", e.comparar(item, {"0": "N"}))
 
     def test_sin_tramos_la_general_no_choca_con_las_funciones_vecinas(self):
         # Oración inventada: 0:Nora, 1:jefa 2:nuestra, 3:como 4:pocas, 5:cantaba.

@@ -471,7 +471,7 @@ it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos`
     secciones: [{ titulo: "Sintaxis", puntos: 4, items: vistas }], vistas, tiempos: [10, 15, 20],
     respuestas: {
       medio: { limite: "1 P/S", limite2: "2 S/P", grupos: "0-0:C;1-1:N;3-3:OI;4-6:C;7-8:PO" },
-      vacio: { limite: "", limite2: "", grupos: "" },
+      vacio: { limite: "", limite2: "" }, // Pregunta sin tocar: la respuesta no trae `grupos`, el resultado sí.
       "solo-limite": { limite: "OU – P", limite2: "", grupos: "0-0:N" },
       viejo: { limite: "ST/P", limite2: "", 0: "N", 1: "OD" },
     },
