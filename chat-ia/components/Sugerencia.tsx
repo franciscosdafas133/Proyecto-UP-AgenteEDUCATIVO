@@ -8,6 +8,22 @@ import "./sugerencia.css";
 
 const ENFOCABLES = 'button:not(:disabled), textarea:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
+function moverFocoConTab(
+  evento: { shiftKey: boolean; preventDefault: () => void },
+  raiz: HTMLElement,
+) {
+  evento.preventDefault();
+  const enfocables = [...raiz.querySelectorAll<HTMLElement>(ENFOCABLES)];
+  if (!enfocables.length) return;
+  const actual = document.activeElement instanceof HTMLElement
+    ? enfocables.indexOf(document.activeElement)
+    : -1;
+  const siguiente = actual === -1
+    ? (evento.shiftKey ? enfocables.length - 1 : 0)
+    : (actual + (evento.shiftKey ? -1 : 1) + enfocables.length) % enfocables.length;
+  enfocables[siguiente].focus();
+}
+
 export interface PropsBotonSugerencia {
   contexto: ContextoSugerencia;
   variante?: "cabecera" | "secundario" | "repaso";
@@ -64,11 +80,13 @@ export function BotonSugerencia({
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [focoFallo, setFocoFallo] = useState(0);
   const [enviada, setEnviada] = useState(false);
 
   const botonRef = useRef<HTMLButtonElement>(null);
   const dialogoRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
+  const enviarRef = useRef<HTMLButtonElement>(null);
   const cerrarExitoRef = useRef<HTMLButtonElement>(null);
   const enviandoRef = useRef(false);
   const montadoRef = useRef(true);
@@ -98,14 +116,30 @@ export function BotonSugerencia({
   }, [abierta, enviada]);
 
   useEffect(() => {
+    if (!focoFallo || !abierta || enviando || !error) return;
+    if (enviarRef.current && !enviarRef.current.disabled) {
+      enviarRef.current.focus();
+    } else {
+      campoRef.current?.focus();
+    }
+  }, [focoFallo, abierta, enviando, error]);
+
+  useEffect(() => {
     if (!abierta) return;
-    const alEscape = (evento: globalThis.KeyboardEvent) => {
-      if (evento.key !== "Escape") return;
-      evento.preventDefault();
-      cerrar();
+    const alTecla = (evento: globalThis.KeyboardEvent) => {
+      if (evento.defaultPrevented || dialogoRef.current?.contains(evento.target as Node)) return;
+      if (evento.key === "Escape") {
+        evento.preventDefault();
+        cerrar();
+        return;
+      }
+      if (evento.key !== "Tab" || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+      const raiz = dialogoRef.current;
+      if (!raiz) return;
+      moverFocoConTab(evento, raiz);
     };
-    document.addEventListener("keydown", alEscape);
-    return () => document.removeEventListener("keydown", alEscape);
+    document.addEventListener("keydown", alTecla);
+    return () => document.removeEventListener("keydown", alTecla);
   }, [abierta, cerrar]);
 
   const manejarTecla = (evento: KeyboardEvent<HTMLDivElement>) => {
@@ -115,23 +149,12 @@ export function BotonSugerencia({
       cerrar();
       return;
     }
-    if (evento.key !== "Tab") return;
+    if (evento.key !== "Tab" || evento.altKey || evento.ctrlKey || evento.metaKey) return;
     const raiz = dialogoRef.current;
     if (!raiz) return;
-    const enfocables = [...raiz.querySelectorAll<HTMLElement>(ENFOCABLES)];
-    if (!enfocables.length) return;
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    const activo = document.activeElement;
-    if (evento.shiftKey) {
-      if (activo === primero || activo === raiz || !raiz.contains(activo)) {
-        evento.preventDefault();
-        ultimo.focus();
-      }
-    } else if (activo === ultimo || !raiz.contains(activo)) {
-      evento.preventDefault();
-      primero.focus();
-    }
+    // Mueve el foco por código en todos los pasos para que Safari no saque Tab del diálogo.
+    evento.stopPropagation();
+    moverFocoConTab(evento, raiz);
   };
 
   const enviar = async (evento: FormEvent<HTMLFormElement>) => {
@@ -174,7 +197,10 @@ export function BotonSugerencia({
         const mensaje = data && typeof data === "object" && "error" in data && typeof data.error === "string"
           ? data.error
           : "No se pudo enviar tu sugerencia. Inténtalo otra vez.";
-        if (montadoRef.current) setError(mensaje);
+        if (montadoRef.current) {
+          setError(mensaje);
+          setFocoFallo((n) => n + 1);
+        }
         return;
       }
       if (!montadoRef.current) return;
@@ -183,7 +209,10 @@ export function BotonSugerencia({
       setError(null);
       setEnviada(true);
     } catch {
-      if (montadoRef.current) setError("No se pudo enviar tu sugerencia. Revisa tu conexión e inténtalo otra vez.");
+      if (montadoRef.current) {
+        setError("No se pudo enviar tu sugerencia. Revisa tu conexión e inténtalo otra vez.");
+        setFocoFallo((n) => n + 1);
+      }
     } finally {
       enviandoRef.current = false;
       if (montadoRef.current) setEnviando(false);
@@ -276,30 +305,32 @@ export function BotonSugerencia({
                 </div>
               </div>
             ) : (
-              <form onSubmit={enviar} noValidate>
-                <p id={descId} className="sugerencia-desc">{descripcionDeContexto(contexto)}</p>
-                <div className="sugerencia-campo-cab">
-                  <label htmlFor={campoId} className="sugerencia-label">Tu sugerencia</label>
-                  <span className="sugerencia-cuenta">{texto.length} / {MAX_SUGERENCIA}</span>
+              <form className="sugerencia-form" onSubmit={enviar} noValidate>
+                <div className="sugerencia-cuerpo">
+                  <p id={descId} className="sugerencia-desc">{descripcionDeContexto(contexto)}</p>
+                  <div className="sugerencia-campo-cab">
+                    <label htmlFor={campoId} className="sugerencia-label">Tu sugerencia</label>
+                    <span className="sugerencia-cuenta">{texto.length} / {MAX_SUGERENCIA}</span>
+                  </div>
+                  <textarea
+                    ref={campoRef}
+                    id={campoId}
+                    className="sugerencia-textarea"
+                    rows={4}
+                    maxLength={MAX_SUGERENCIA}
+                    readOnly={enviando}
+                    value={texto}
+                    placeholder={contexto.preguntaId
+                      ? "Por ejemplo: la respuesta marcada como correcta no coincide con el manual…"
+                      : "Por ejemplo: la explicación no quedó clara o un botón no respondió…"}
+                    onChange={(evento) => {
+                      solicitudIdRef.current = null;
+                      setTexto(evento.target.value);
+                      if (error) setError(null);
+                    }}
+                  />
+                  {error && <p role="alert" className="sugerencia-error">{error}</p>}
                 </div>
-                <textarea
-                  ref={campoRef}
-                  id={campoId}
-                  className="sugerencia-textarea"
-                  rows={4}
-                  maxLength={MAX_SUGERENCIA}
-                  readOnly={enviando}
-                  value={texto}
-                  placeholder={contexto.preguntaId
-                    ? "Por ejemplo: la respuesta marcada como correcta no coincide con el manual…"
-                    : "Por ejemplo: la explicación no quedó clara o un botón no respondió…"}
-                  onChange={(evento) => {
-                    solicitudIdRef.current = null;
-                    setTexto(evento.target.value);
-                    if (error) setError(null);
-                  }}
-                />
-                {error && <p role="alert" className="sugerencia-error">{error}</p>}
                 <div className="sugerencia-acciones">
                   <button
                     type="button"
@@ -310,6 +341,7 @@ export function BotonSugerencia({
                     Cancelar
                   </button>
                   <button
+                    ref={enviarRef}
                     type="submit"
                     className="sugerencia-btn principal"
                     disabled={enviando || !texto.trim()}

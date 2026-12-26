@@ -737,11 +737,19 @@ body:has(.pluma-shell) {
 @media (max-width: 420px) {
   .pluma-header-content { padding-inline: 0.4rem; gap: 0.1rem; }
   .pluma-header-actions { gap: 0; }
+  .pluma-brand > span:last-child { display: none; }
   .pluma-exit { padding-inline: 0.25rem; font-size: 0.75rem; }
   .pluma-icon-button { padding: 0; }
 }
 
 @media (max-width: 380px) {
-  .pluma-brand > span:last-child { display: none; }
   .pluma-welcome-up-sep { display: none; }
+}
+
+/* A 320 px todos los botones de 44 px caben en una fila ocultando el avatar del encabezado. */
+@media (max-width: 355px) {
+  .pluma-header-content { padding-inline: 0.25rem; }
+  .pluma-brand { display: none; }
+  .pluma-header-actions { width: 100%; justify-content: space-between; }
+  .pluma-exit { padding-inline: 0.2rem; }
 }

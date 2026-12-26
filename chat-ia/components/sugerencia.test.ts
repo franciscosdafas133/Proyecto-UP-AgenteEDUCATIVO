@@ -48,21 +48,25 @@ describe("BotonSugerencia", () => {
     // Con texto escrito, Enviar queda habilitado y participa en el ciclo de foco.
     await act(async () => escribir(campo, "Un botón no responde"));
     const botones = [...dialogo.querySelectorAll<HTMLElement>("button:not(:disabled), textarea:not(:disabled)")];
-    const primero = botones[0];
-    const ultimo = botones[botones.length - 1];
+    // Tab avanza por código entre todos los elementos enfocables (también desde el medio, para Safari).
+    const [cerrarBtn, , cancelarBtn, enviarBtn] = botones;
+    expect(botones).toHaveLength(4);
+    expect(document.activeElement).toBe(campo);
 
-    // Shift+Tab desde el primero salta al último.
-    primero.focus();
-    await act(async () => {
-      dialogo.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
-    });
-    expect(document.activeElement).toBe(ultimo);
+    for (const esperado of [cancelarBtn, enviarBtn, cerrarBtn, campo]) {
+      const ev = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+      await act(async () => { dialogo.dispatchEvent(ev); });
+      expect(ev.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(esperado);
+    }
 
-    // Tab desde el último vuelve al primero.
-    await act(async () => {
-      dialogo.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
-    });
-    expect(document.activeElement).toBe(primero);
+    // Shift+Tab retrocede por código en el orden inverso, sin salir de la caja.
+    for (const esperado of [cerrarBtn, enviarBtn, cancelarBtn, campo]) {
+      const ev = new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true });
+      await act(async () => { dialogo.dispatchEvent(ev); });
+      expect(ev.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(esperado);
+    }
 
     // Escape cierra y devuelve el foco al botón que abrió la caja.
     await act(async () => {
@@ -121,17 +125,40 @@ describe("BotonSugerencia", () => {
     const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
     const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
     await act(async () => escribir(campo, "El ejemplo tiene una errata"));
+    const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    botonEnviar.focus();
     await act(async () => dialogo.querySelector("form")!.requestSubmit());
 
     expect(dialogo.querySelector('[role="alert"]')?.textContent).toContain("No pude guardar");
     expect(campo.value).toBe("El ejemplo tiene una errata");
-    const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     expect(botonEnviar.textContent).toBe("Reintentar");
+    expect(document.activeElement).toBe(botonEnviar);
 
     await act(async () => dialogo.querySelector("form")!.requestSubmit());
     expect(cuerpos).toHaveLength(2);
     expect(cuerpos[0].solicitudId).toBe(cuerpos[1].solicitudId);
     expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
+  });
+
+  it("tras un fallo de red o dos fallos seguidos no deja el foco en BODY y lo lleva a Reintentar", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
+
+    await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat" } })));
+    await act(async () => contenedor.querySelector("button")!.click());
+
+    const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => escribir(campo, "Se corta al enviar"));
+    const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    for (let i = 0; i < 2; i += 1) {
+      // Simula el foco perdido en BODY cuando el botón se desactiva al enviar.
+      document.body.focus();
+      await act(async () => dialogo.querySelector("form")!.requestSubmit());
+      expect(botonEnviar.textContent).toBe("Reintentar");
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement).toBe(botonEnviar);
+    }
   });
 
   it("dos toques seguidos no envían dos veces", async () => {
@@ -160,9 +187,11 @@ describe("BotonSugerencia", () => {
     expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
   });
 
-  it("fija botones de al menos 44 px y colapsa la etiqueta de cabecera en pantallas angostas", () => {
+  it("fija botones de al menos 44 px, tamaño 1rem en el campo y layout en línea para cabecera", () => {
     const css = readFileSync(join(process.cwd(), "components/sugerencia.css"), "utf8");
     expect(css).toMatch(/\.sugerencia-trigger\s*\{[^}]*min-height:\s*44px;[^}]*min-width:\s*44px;/);
+    expect(css).toMatch(/\.pluma-exit\.sugerencia-trigger-cabecera\s*\{[^}]*display:\s*inline-flex;/);
+    expect(css).toMatch(/\.sugerencia-textarea\s*\{[^}]*font-size:\s*1rem;/);
     expect(css).toMatch(/\.sugerencia-cerrar\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/);
     expect(css).toMatch(/\.sugerencia-btn\s*\{[^}]*min-height:\s*44px;[^}]*min-width:\s*44px;/);
     expect(css).toContain(".sugerencia-trigger-cabecera .sugerencia-etiqueta");
