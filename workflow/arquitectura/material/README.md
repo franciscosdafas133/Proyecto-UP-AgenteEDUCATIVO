@@ -4,13 +4,11 @@ Fuente original (PDF) en `fuente/`. Aquí se preparan los pasajes que luego reci
 
 ## Estado
 
-- Fuente: `fuente/material-nivelacion-2026-1.pdf` (Nivelación 2026-1, 168 páginas).
-- Texto: `extraido/paginas.jsonl` (168 páginas del PDF).
-- Pasajes: `extraido/corpus-grafo.jsonl` (194, de la página 5 a la 167).
-- OpenIE de los 194: `extraido/openie-corpus.json`.
-- Grafo de la indexación: `extraido/grafo-completo.json`. 1278 nodos y 15869 aristas (relación, contexto y sinonimia con umbral 0,8).
-- Embeddings: `gemini-embedding-001`. Informe: `informe-indexacion.md`.
-- Recuperación: pendiente.
+- Fuente: manual Nivelación 2027-0 (`0. Propedéutico en Lenguaje 2027-0 material (2).pdf`, 156 páginas; el PDF no va en git).
+- Texto: `extraido/paginas.jsonl` (156 páginas del PDF; páginas 1 a 4 descartadas en `extraido/paginas-descartadas.json`).
+- Pasajes: `extraido/corpus-grafo.jsonl` y `extraido/pasajes.jsonl` (152 fragmentos, uno por página con número impreso, de la página 5 a la 156). El corpus 2026-1 (194 fragmentos) se guarda en `extraido/2026-1/` para las pruebas de experimentos anteriores.
+- Embeddings: `text-embedding-3-large` (3072 dimensiones, `piso` 0,369, versión `2027-0-openai`; `extraido/embeddings-meta.json` y `extraido/manifiesto-indice.json`). Detalle en `workflow/formato-indice.md`.
+- Recuperación: DPR activo en el chat (`PLUMA_CAMINO=dpr`). OpenIE (`extraido/openie-corpus.json`) y grafo (`extraido/grafo-completo.json`, 1278 nodos y 15869 aristas) son de experimentos anteriores sobre los 194 pasajes de 2026-1.
 
 ## Qué falta al armar el corpus
 
@@ -23,7 +21,7 @@ Fuente original (PDF) en `fuente/`. Aquí se preparan los pasajes que luego reci
 
 - **Reconstruir el grafo** (`python run_indexacion.py` o `--desde-cero`): rearma `grafo-umbral-095.json` desde los artefactos ya guardados (`corpus-grafo.jsonl`, `openie-corpus.json`, `embeddings.json`). No llama a la red, no vuelve a segmentar el PDF ni a calcular OpenIE o embeddings. `--desde-cero` solo agrega el manifiesto con los hashes de entrada y avisa si la segmentación actual ya no coincide con el corpus guardado.
 - **Ingesta completa** (desde el PDF): `extraer_paginas.py` → `segmentar_pasajes.py` → `fijar_corpus.py` → OpenIE (`openie_lote.py`, `unir_openie.py`) → `calcular_embeddings.py` → `run_indexacion.py`. Si cambia la segmentación, corpus, OpenIE y embeddings se regeneran juntos. `calcular_embeddings.py` escribe también `extraido/embeddings-meta.json` (modelo, dimensión, hash de `embeddings.json` y huella del texto de cada pasaje); después hay que actualizar `manifiesto-indice.json` y subir el `embeddings.json` nuevo a otra carpeta del bucket.
-- Al cargar el índice, `responder_pluma.py` valida con `indice_meta.py` que vectores, corpus, modelo y dimensión correspondan; si no, falla con un mensaje en vez de recuperar con vectores de otra edición. `python indice_meta.py` hace la misma comprobación a mano.
+- Al cargar el índice, `responder_pluma.py` valida con `indice_meta.py` que vectores, corpus, modelo y dimensión correspondan y luego aplica `extraido/erratas.json` en memoria (sin alterar el corpus ni sus huellas); si falla la validación o una errata ya no coincide, la carga se detiene con un mensaje claro. `python indice_meta.py` hace la validación de huellas a mano.
 - El chat usa DPR (D1). El modo grafo (`PLUMA_CAMINO=grafo`) es experimental: `tareas/comprobar_paridad_grafo.py` exige que su ranking coincida con el de la evaluación (`motor_busqueda.py`) en casos representativos y sin red.
 
 ## Banco del quiz desde los solucionarios

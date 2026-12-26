@@ -18,7 +18,7 @@ def main() -> None:
     assert len(set(ids)) == len(ids)
     for row in rows:
         assert row["title"].strip() and row["text"].strip()
-        assert row["source_id"].startswith("material-nivelacion-2026-1#p")
+        assert row["source_id"].startswith("material-nivelacion-2027-0#p")
         assert "embedding" not in row
     print(f"{len(rows)} pasajes congelados para el grafo")
 

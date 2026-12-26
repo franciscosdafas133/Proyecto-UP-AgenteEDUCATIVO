@@ -28,7 +28,7 @@ _EJERCICIO = re.compile(
     r"Divida|Justifique|Precise|Mencione|Defina|Reescriba|Puntúe)\b)"
 )
 # Del CONTENIDO del manual: las lecturas del anexo «Textos» no están en ejercicios.TEMAS.
-_EXTRA = [{"id": "textos", "nombre": "Textos (lecturas del anexo)", "bloque": "Texto", "desde": 134, "hasta": 156}]
+_EXTRA = [{"id": "textos", "nombre": "Textos (lecturas del anexo)", "bloque": "Texto", "desde": 134, "hasta": 144}]
 
 
 def construir() -> list[dict]:

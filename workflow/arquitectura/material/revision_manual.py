@@ -29,11 +29,6 @@ CRITERIOS = (
         "enunciado": "Las ideas secundarias desarrollan la idea principal, en orden.",
     },
     {
-        "id": "cierre",
-        "paginas": PAGINAS_PARRAFO,
-        "enunciado": "La última oración resume la idea central y cierra el párrafo.",
-    },
-    {
         "id": "tilde",
         "paginas": PAGINAS_TILDE,
         "enunciado": "La tilde se señala con la palabra y la regla del manual, sin dar la grafía corregida.",
@@ -69,8 +64,8 @@ def rubrica_redaccion() -> list[str]:
     """Tres criterios fijos. El modelo no los redacta."""
     return [
         "Cinco o seis oraciones (manual, p. 7).",
-        "Oración temática con el tema central e ideas secundarias que la desarrollan, en orden (manual, p. 7).",
-        "La última oración resume la idea central y cierra el párrafo (manual, p. 7).",
+        "Oración temática que formula de manera clara el tema central del párrafo (manual, p. 7).",
+        "Ideas secundarias que exponen ordenadamente las ideas que desarrollan la idea principal (manual, p. 7).",
     ]
 
 
@@ -170,14 +165,13 @@ def porque_cumple(texto: str) -> str:
         cuenta = f"Tiene {cantidad}, dentro de las cinco o seis que pide el manual."
     else:
         cuenta = f"Tiene {cantidad}."
-    tematica, cierre = partes[0], partes[-1]
-    secundarias = " ".join(f"«{oracion}»" for oracion in partes[1:-1])
+    tematica = partes[0]
+    secundarias = " ".join(f"«{oracion}»" for oracion in partes[1:])
     return (
         "Tu texto cumple los criterios del párrafo analizante (p. 7) por esto. "
         f"{cuenta} "
         f"La oración temática es la primera: «{tematica}». "
-        f"Las ideas secundarias van después, en este orden: {secundarias}. "
-        f"El cierre es la última oración: «{cierre}»."
+        f"Las ideas secundarias van después, en este orden: {secundarias}."
     )
 
 
