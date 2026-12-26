@@ -1,5 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
+import { createInterface } from "node:readline";
+import type { Readable } from "node:stream";
 import { entornoPython } from "@/lib/entorno-python";
 import { plazoMs } from "@/lib/pluma-proceso";
 import { REEMPLAZO } from "@/lib/reemplazo";
@@ -66,6 +68,15 @@ function scriptServidor(): string {
   );
 }
 
+// Lo demás que escribe Python puede llevar texto del ejercicio: a los registros solo pasa esta línea exacta.
+const FALLO_PROVEEDOR = /^openai: (fallo|recuperado) modelo=[\w.:-]{1,60} tipo=[a-z]{1,20} reintento=(si|no)$/;
+
+export function registrarFallos(salida: Readable): void {
+  createInterface({ input: salida }).on("line", (linea) => {
+    if (FALLO_PROVEEDOR.test(linea)) console.error(linea);
+  });
+}
+
 function arrancar(): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(pythonBin(), [scriptServidor()], {
@@ -77,7 +88,6 @@ function arrancar(): Promise<string> {
       }),
     });
     let stdout = "";
-    let stderr = "";
     const timer = setTimeout(() => {
       child.kill();
       reject(new Error("arranque"));
@@ -91,10 +101,7 @@ function arrancar(): Promise<string> {
       s.base = `http://127.0.0.1:${hallado[1]}`;
       resolve(s.base);
     });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      const queda = 300 - stderr.length;
-      if (queda > 0) stderr += chunk.toString().slice(0, queda);
-    });
+    if (child.stderr) registrarFallos(child.stderr);
     child.on("error", (err) => {
       clearTimeout(timer);
       reject(err);

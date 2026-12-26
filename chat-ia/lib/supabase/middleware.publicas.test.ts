@@ -7,7 +7,10 @@ let usuario: { id: string; email: string } | null = null;
 const signOut = vi.fn(async () => ({ error: null }));
 
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({ auth: { getUser: async () => ({ data: { user: usuario } }), signOut } }),
+  createServerClient: () => ({
+    auth: { getUser: async () => ({ data: { user: usuario } }), signOut },
+    rpc: () => ({ abortSignal: async () => ({ error: null }) }),
+  }),
 }));
 
 async function destino(ruta: string) {
@@ -32,6 +35,7 @@ describe("volver a donde ibas", () => {
     ["una ruta de datos", "/api/historial", PAGINA],
     ["una precarga", "/", { accept: "*/*" }],
     ["una página pública", "/privacidad", PAGINA],
+    ["la pantalla de quien no está en la lista", "/sin-acceso", PAGINA],
   ])("%s no cambia el destino", async (_caso, ruta, cabeceras) => {
     usuario = null;
     expect((await pedir(ruta, cabeceras)).cookies.has(GALLETA_DESTINO)).toBe(false);
@@ -52,12 +56,12 @@ describe("rutas públicas", () => {
     signOut.mockClear();
   });
 
-  it.each(["/login", "/login/demo", "/privacidad", "/auth/callback"])("%s se abre sin sesión", async (ruta) => {
+  it.each(["/login", "/login/demo", "/privacidad", "/auth/callback", "/api/auth/reenviar"])("%s se abre sin sesión", async (ruta) => {
     expect(await destino(ruta)).toBeNull();
   });
 
   it.each([
-    "/", "/repaso", "/quiz", "/foto", "/docente", "/api/chat", "/api/consentimiento",
+    "/", "/repaso", "/quiz", "/foto", "/docente", "/api/chat", "/api/consentimiento", "/api/auth", "/api/auth/reenviar/otra",
     "/login/otra", "/login/demo/otra", "/loginx", "/privacidad/otra", "/privacidadx",
   ])("%s pide entrar", async (ruta) => {
     expect(await destino(ruta)).toBe("https://pluma.test/login");

@@ -26,14 +26,11 @@
             "pregunta": "¿Cómo queda la oración escrita correctamente con el signo de puntuación necesario?"
           },
           {
-            "texto": "Se coloca coma porque «María Alejandra» funciona como vocativo.",
+            "texto": "«María Alejandra» es un vocativo.",
             "tipo": "porque",
             "claves": [
-              "coloca",
-              "coma",
               "maria",
               "alejand",
-              "funcion",
               "vocativ"
             ],
             "pregunta": "¿Qué función cumple el nombre de la persona a la que se le habla directamente en esta oración?"
@@ -85,19 +82,16 @@
             "pregunta": "¿Cómo queda la oración con la puntuación correcta?"
           },
           {
-            "texto": "Se coloca la coma antes de «sabiondo» porque es un vocativo.",
+            "texto": "«Sabiondo» es un vocativo.",
             "tipo": "porque",
             "claves": [
-              "coloca",
-              "coma",
-              "antes",
               "sabiond",
               "vocativ"
             ],
             "pregunta": "¿Qué nombre recibe la palabra con la que nos dirigimos al interlocutor al final de la frase?"
           }
         ],
-        "hueco": "Si el apelativo con el que te diriges a tu interlocutor aparece al final de la pregunta, debes aislarlo colocando una ___ justo antes de «sabiondo».",
+        "hueco": "El apelativo con el que te diriges a alguien se separa con un signo; el final queda así: «una ecuación como esta___».",
         "errores": [
           {
             "id": "e1",
@@ -145,17 +139,16 @@
             "pregunta": "¿Cómo se escribe la oración con la coma colocada correctamente?"
           },
           {
-            "texto": "Llega coma de hipérbaton porque la proposición subordinada condicional está delante de la principal.",
+            "texto": "La proposición subordinada condicional está delante de la principal.",
             "tipo": "porque",
             "claves": [
-              "llega",
-              "coma",
-              "hiperba",
               "proposi",
               "subordi",
-              "condici"
+              "condici",
+              "delante",
+              "princip"
             ],
-            "pregunta": "¿Qué tipo de coma se utiliza cuando se altera el orden natural de la oración?"
+            "pregunta": "¿Qué proposición va primero, la subordinada o la principal?"
           }
         ],
         "hueco": "Cuando la condición se presenta antes del resultado principal, se debe separar la primera parte de la segunda usando una ___.",
@@ -205,15 +198,15 @@
             "pregunta": "¿Cómo queda la oración con la coma insertada en el lugar correcto?"
           },
           {
-            "texto": "Se coloca coma de hipérbaton porque la proposición subordinada concesiva introducida por «Aunque» está delante de la principal.",
+            "texto": "La proposición subordinada concesiva, introducida por «Aunque», está delante de la principal.",
             "tipo": "porque",
             "claves": [
-              "coloca",
-              "coma",
-              "hiperba",
               "proposi",
               "subordi",
-              "concesi"
+              "concesi",
+              "introdu",
+              "aunque",
+              "delante"
             ],
             "pregunta": "¿Qué tipo de proposición subordinada se ha colocado al inicio de la oración antes de la principal?"
           }
@@ -270,15 +263,15 @@
             "pregunta": "¿Cómo queda la oración con todas las comas necesarias, incluyendo la de la abreviatura?"
           },
           {
-            "texto": "Se colocan comas para separar los elementos de la enumeración simple y una coma después de «etc.» porque es una excepción a la prohibición de separar sujeto y predicado.",
+            "texto": "Es una enumeración simple que termina en «etc.», una excepción a la regla que prohíbe separar el sujeto del predicado.",
             "tipo": "porque",
             "claves": [
-              "colocan",
-              "comas",
-              "separar",
-              "element",
               "enumera",
-              "simple"
+              "simple",
+              "termina",
+              "excepci",
+              "regla",
+              "prohibe"
             ],
             "pregunta": "¿Por qué se permite colocar una coma antes de la acción principal si hay una lista que termina en abreviatura?"
           }
@@ -333,20 +326,20 @@
             "pregunta": "¿Cómo se escribe la oración completa con la puntuación correcta?"
           },
           {
-            "texto": "Se usa coma después de «etc.» porque las enumeraciones que terminan con esta abreviatura son una excepción a la regla que prohíbe separar sujeto y verbo.",
+            "texto": "Las enumeraciones que terminan en «etc.» son una excepción a la regla que prohíbe separar el sujeto del predicado.",
             "tipo": "porque",
             "claves": [
-              "coma",
-              "despues",
               "enumera",
               "termina",
-              "abrevia",
-              "excepci"
+              "excepci",
+              "regla",
+              "prohibe",
+              "separar"
             ],
             "pregunta": "¿Qué regla exceptúa a las enumeraciones que terminan en «etc.» de la prohibición de separar el sujeto y el predicado?"
           }
         ],
-        "hueco": "Al escribir una lista que termina con una abreviatura, además de separar los elementos anteriores, debes colocar una coma obligatoria inmediatamente después de «___» si la oración continúa.",
+        "hueco": "La enumeración con «etc.» es una excepción a la regla de no separar el sujeto del verbo; por eso, antes del verbo va ___.",
         "errores": [
           {
             "id": "e1",
@@ -359,10 +352,10 @@
               "verbo",
               "princip"
             ],
-            "repregunta": "¿Qué signo de puntuación debe cerrar obligatoriamente una enumeración de sujeto que termina en «etc.» antes de introducir el verbo?"
+            "repregunta": "¿Qué pasa con la regla de no separar el sujeto del verbo cuando la enumeración termina en «etc.»?"
           }
         ],
-        "pista": "Busca en el texto la lista de excepciones para la regla que prohíbe colocar coma entre el sujeto y el núcleo del predicado.",
+        "pista": "Piensa qué excepción tiene la regla que prohíbe la coma entre el sujeto y el núcleo del predicado.",
         "opciones": [
           "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc., esperaban ansiosos el pitazo inicial.» porque es una excepción de sujeto terminado en etc.",
           "Debe escribirse «Los jugadores, el árbitro, los directores técnicos, etc. esperaban ansiosos el pitazo inicial.» porque la coma después de etc. está prohibida.",
@@ -426,7 +419,7 @@
         "repregunta": "¿La longitud del sujeto o la necesidad de respirar justifican gramaticalmente romper la regla de no separar sujeto y predicado?"
       }
     ],
-    "pista": "Revisa la sección de 'Errores comunes en el uso de la coma' para ver qué elementos de la oración nunca deben separarse con este signo.",
+    "pista": "Piensa qué dos elementos de la oración nunca deben separarse con este signo.",
     "opciones": [
       "No se debe colocar coma entre el sujeto y el núcleo del predicado. Un ejemplo incorrecto es «Mis primos, llegaron tarde» y el correcto es «Mis primos llegaron tarde».",
       "Se debe colocar coma siempre que el sujeto sea largo para poder respirar. Ejemplo: «El perro de mi vecino, ladra mucho».",

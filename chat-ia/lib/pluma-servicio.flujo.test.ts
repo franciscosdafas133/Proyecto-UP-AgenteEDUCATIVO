@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { apagarDoble, entrada, estado, salud, usarDoble } from "./pruebas/doble";
 import { abrirFlujo, asegurarServidor } from "./pluma-servicio";
 
@@ -38,6 +38,16 @@ describe("proceso compartido (doble en loopback)", () => {
     expect(estado().hijo).toBe(hijo);
     expect(hijo?.exitCode).toBeNull();
     expect((await salud()).pid).toBe(pid);
+  });
+
+  it("un fallo de OpenAI que anota Python llega a los registros", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await leerTodo(await abrirFlujo(entrada("aviso"), new AbortController().signal));
+      await vi.waitFor(() => expect(error).toHaveBeenCalledWith("openai: fallo modelo=doble tipo=limite reintento=si"));
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("si vence el plazo y el proceso sigue vivo, no lo reinicia", async () => {

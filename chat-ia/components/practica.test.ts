@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { createElement as h, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import Practica from "./Practica";
+import Practica, { SelectorTema } from "./Practica";
 import { TEMAS } from "@/lib/temas";
 import type { Vista } from "@/lib/practica";
 
@@ -338,4 +338,44 @@ it("cuida el foco del título, el corte por líneas de la respuesta evaluada y e
   expect(ambar).toBeTruthy();
   expect(contraste(verde!)).toBeGreaterThanOrEqual(4.5);
   expect(contraste(ambar!)).toBeGreaterThanOrEqual(4.5);
+});
+
+it.each([
+  ["teclado físico", false, {}, true],
+  ["celular", true, {}, false],
+  ["Mayús + Enter", false, { shiftKey: true }, false],
+  ["texto en composición", false, { isComposing: true }, false],
+])("Enter en la respuesta: %s", async (_caso, tactil, tecla, envia) => {
+  vi.stubGlobal("matchMedia", (consulta: string) => ({ matches: tactil && consulta === "(pointer: coarse)" }));
+  const { fetch } = await abrir(vista(), false);
+  const caja = contenedor.querySelector<HTMLTextAreaElement>("#practica-texto")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(caja, "Ana canta");
+    caja.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const antes = fetch.mock.calls.length;
+  fetch.mockImplementation(async () => respuesta({ practicaId: "p1", version: 4, vista: vista() }));
+  const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...tecla });
+  await act(async () => { caja.dispatchEvent(enter); });
+  expect(enter.defaultPrevented).toBe(envia);
+  expect(fetch.mock.calls.length - antes).toBe(envia ? 1 : 0);
+});
+
+it.each<[string, string | undefined, string[]]>([
+  ["con algo visto", "2027-01-12", [
+    "H2 ¿Qué tema quieres practicar?",
+    "H3 Visto en clase", "H4 Texto", "H4 Ortografía", "H4 Gramática",
+    "H3 Más adelante", "H4 Texto", "H4 Gramática", "H4 Puntuación", "H4 Sintaxis", "H4 Repaso",
+  ]],
+  ["sin fecha", undefined, [
+    "H2 ¿Qué tema quieres practicar?",
+    "H3 Texto", "H3 Ortografía", "H3 Gramática", "H3 Puntuación", "H3 Sintaxis", "H3 Repaso",
+  ]],
+])("al elegir tema %s, los títulos van en orden y todos se pueden practicar", async (_caso, fecha, titulos) => {
+  const onElegir = vi.fn();
+  await act(async () => raiz.render(h(SelectorTema, { fecha, onElegir, onCerrar: () => {} })));
+  expect([...contenedor.querySelectorAll("h1, h2, h3, h4")].map((t) => `${t.tagName} ${t.textContent}`)).toEqual(titulos);
+  expect(contenedor.querySelectorAll(".practica-temas button")).toHaveLength(TEMAS.length);
+  await clic("Voz pasiva");
+  expect(onElegir.mock.calls[0][0].id).toBe("voz-pasiva");
 });
