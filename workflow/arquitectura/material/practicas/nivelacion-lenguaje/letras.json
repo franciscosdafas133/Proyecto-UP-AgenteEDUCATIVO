@@ -23,17 +23,16 @@
             "pregunta": "¿Cuáles son las formas escritas correctas para esta oración?"
           },
           {
-            "texto": "«Rebeló» con b alude a la acción de rebelarse o sublevarse, mientras que «vate» con v significa poeta.",
+            "texto": "La primera significa «sublevarse» y la segunda, «poeta».",
             "tipo": "porque",
             "claves": [
-              "rebelo",
-              "alude",
-              "accion",
-              "rebelar",
+              "primera",
+              "signifi",
               "subleva",
-              "mientra"
+              "segunda",
+              "poeta"
             ],
-            "pregunta": "¿Qué significados justifican la elección de estas grafías?"
+            "pregunta": "¿Qué significa cada palabra en esta oración?"
           }
         ],
         "hueco": "Si el primer verbo se asocia con sublevación y el segundo sustantivo equivale a poeta, las letras que faltan son la ___ y la ___ respectivamente.",
@@ -83,15 +82,15 @@
             "pregunta": "¿Cuáles son las palabras correctas para esta oración?"
           },
           {
-            "texto": "«Bate» con b es el instrumento de juego y «reveló» con v significa dar a conocer o descubrir el asesino.",
+            "texto": "La primera es el instrumento para golpear y la segunda significa «descubrir».",
             "tipo": "porque",
             "claves": [
-              "bate",
+              "primera",
               "instrum",
-              "juego",
-              "revelo",
+              "golpear",
+              "segunda",
               "signifi",
-              "conocer"
+              "descubr"
             ],
             "pregunta": "¿Cómo se justifica la elección de estas palabras según su significado?"
           }
@@ -145,20 +144,20 @@
             "pregunta": "¿Cómo deben completarse ambas palabras?"
           },
           {
-            "texto": "«Quiso» se escribe con s por ser una forma del verbo querer, y «analizado» se escribe con z por derivar de analizar.",
+            "texto": "La primera es una forma del verbo «querer» y la segunda, del verbo que significa «hacer un análisis».",
             "tipo": "porque",
             "claves": [
-              "quiso",
-              "escribe",
+              "primera",
               "forma",
               "verbo",
               "querer",
-              "analiza"
+              "segunda",
+              "signifi"
             ],
             "pregunta": "¿Cuál es el origen verbal de cada una que determina su letra?"
           }
         ],
-        "hueco": "Los pasados del verbo querer siempre mantienen la letra ___ de su raíz, mientras que el derivado de «análisis» conserva la ___ de su verbo de origen.",
+        "hueco": "La forma de «querer» de esta oración se escribe con ___, mientras que el derivado de «análisis» conserva la ___ de su verbo de origen.",
         "errores": [
           {
             "id": "e1",
@@ -205,17 +204,17 @@
             "pregunta": "¿Cómo se escriben correctamente estas dos palabras?"
           },
           {
-            "texto": "«Rechazó» lleva z por el verbo rechazar, y «retención» lleva c en su terminación.",
+            "texto": "La primera conserva la letra de su infinitivo y la segunda deriva de un verbo terminado en -tener.",
             "tipo": "porque",
             "claves": [
-              "rechazo",
-              "lleva",
-              "verbo",
-              "rechaza",
-              "retenci",
-              "termina"
+              "primera",
+              "conserv",
+              "letra",
+              "infinit",
+              "segunda",
+              "deriva"
             ],
-            "pregunta": "¿Qué reglas o verbos de origen determinan el uso de z y c en estas palabras?"
+            "pregunta": "¿De qué verbo proviene cada palabra?"
           }
         ],
         "hueco": "El primer verbo mantiene la ___ de su infinitivo, mientras que el sustantivo derivado de «retener» se escribe con ___.",
@@ -241,7 +240,7 @@
         ],
         "correcta": 0,
         "ocultar_idea": true,
-        "idea": "Rechazó debe escribirse con z porque proviene de rechazar, y retención con c porque los sustantivos derivados de verbos terminados en -ter suelen llevar -ción.",
+        "idea": "«Rechazó» debe escribirse con z porque proviene de «rechazar», y «retención», con c, como «contención» y «obtención», que también derivan de verbos terminados en -tener.",
         "frase": "2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender.",
         "pagina": 128,
         "pasaje": "C/S/Z/X I. Corrección. Añada c, s, z o x a las palabras incompletas de las siguientes oraciones. 1. El candidato qui_o que su informe fuera anali_ado ortodo_amente sin retra_o. 2. Te recha_ó porque le pareció mala_o que recurrieras a la reten_ión monetaria para a_ender. 3. Pese a la e_ten_ión y fertilidad de sus tierras, en esa oca_ión hubo mucha esca_e_. 4. El auda_ guerrero sentía un go_e casi la_ivo cuando observaba el oca_o del sol. 5. El terrateniente tuvo compa_ión con los velo_es ladrones que atrave_aron la propiedad. 6. La ilu_ión del director era ser fiel a la cru_ifi_ión de Jesús a travé_ de esa e_ena. 7. Su adi_ión descontrolada oca_ionaba mucha tri_te_a y era una atra_ión para la prensa. 8. Mantener un ra_go serio y refle_ivo es ne_e_ario para actuar con destre_a. 9. Durante la tran_i_ión, es e_en_ial evitar tomar de_i_iones no_ivas para los jue_es. 10. La idio_incra_ia del j…",
@@ -268,20 +267,20 @@
             "pregunta": "¿Cómo deben completarse las tres palabras?"
           },
           {
-            "texto": "«Tejida» y «crujía» llevan j por derivar de tejer y crujir, mientras que «homogénea» lleva g.",
+            "texto": "La primera y la tercera vienen de un verbo y conservan la letra de su infinitivo; la segunda, no.",
             "tipo": "porque",
             "claves": [
-              "tejida",
-              "crujia",
-              "llevan",
-              "derivar",
-              "tejer",
-              "crujir"
+              "primera",
+              "tercera",
+              "vienen",
+              "verbo",
+              "conserv",
+              "letra"
             ],
-            "pregunta": "¿Por qué se usa j en dos de ellas y g en la otra?"
+            "pregunta": "¿Cuáles de las tres palabras provienen de un verbo?"
           }
         ],
-        "hueco": "Los verbos terminados en -er o -ir como los de la tela y el ruido se escriben con ___, a diferencia del término científico que lleva ___.",
+        "hueco": "Las palabras de la tela y del ruido conservan la ___ de su infinitivo, a diferencia del adjetivo que significa «uniforme», que lleva ___.",
         "errores": [
           {
             "id": "e1",
@@ -294,10 +293,10 @@
               "todos",
               "verbos"
             ],
-            "repregunta": "¿Los verbos tejer y crujir se escriben con g o son excepciones que llevan j?"
+            "repregunta": "¿Todos los verbos que terminan con el mismo sonido que «proteger» y «dirigir» se escriben igual, o hay excepciones?"
           }
         ],
-        "pista": "Recuerda que los verbos tejer y crujir son excepciones importantes en el uso de la g y la j.",
+        "pista": "Piensa de qué verbos vienen la palabra de la tela y la del ruido, y si siguen la regla de «proteger» y «dirigir» o son excepciones.",
         "opciones": [
           "Se escribe 'tejida' y 'crujía' con j porque vienen de tejer y crujir, y 'homogénea' con g.",
           "Se escribe 'tegida' con g, 'homogénea' con g y 'crugía' con g porque todas comparten el mismo sonido fuerte.",
@@ -309,8 +308,8 @@
         "pagina": 129,
         "pasaje": "ORTOGRAFÍA II G/J I. Corrección. Añada g o j a las palabras incompletas de las siguientes oraciones. 1. Aunque había sido te_ida con seda de manera homo_énea, la blusa cru_ía con el roce. 2. Siempre hay olea_e en esa re_ión costera, por lo que me a_ito cuando eli_o nadar ahí. 3. Los már_enes de la propiedad, la del gara_e rojo, han estado muchos años en liti_io. 4. Nos pareció indignante que el _endarme se burlara del co_eo del viejo relo_ero. 5. El cónyu_e advirtió inmediatamente el carácter paradó_ico de su _élida actitud. 6. Dirí_ete a la a_encia de vi_ilancia para reco_er ese documento de lectura restrin_ida. 7. En esa época, la le_islación era muy exi_ente con los acusados de espiona_e. 8. Recurrió a la demago_ia en su discurso y fin_ió tener in_erencia en el sector. 9. Es le_ítimo que los _eógrafos apliquen cálculos _eométricos en sus investigaciones. 10. La apolo_ía buscaba prote_…",
         "mini": [
-          "Si preparas una manta tejiendo hilos, ¿con qué letra escribes ese verbo en su forma básica?",
-          "Al mirar los verbos \"tejer\" y \"crujir\", ¿recuerdas si siguen la regla de la mayoría de los verbos que terminan con ese sonido o son excepciones?"
+          "Si dudas de si «hervía» va con b o con v, piensas en el verbo «hervir». ¿De qué verbos vienen la palabra de la tela y la del ruido?",
+          "Casi todos los verbos que terminan con el mismo sonido que «proteger» y «dirigir» se escriben igual, pero hay excepciones. ¿El verbo de la tela y el del ruido siguen esa regla?"
         ]
       },
       "comprobacion": {
@@ -330,20 +329,20 @@
             "pregunta": "¿Cómo se completan correctamente estas cuatro palabras?"
           },
           {
-            "texto": "«Oleaje» lleva j por la terminación -aje, «elijo» lleva j por la conjugación de elegir, mientras que «región» y «agito» llevan g.",
+            "texto": "La primera se escribe según la regla de su terminación, la cuarta cambia la letra de su infinitivo y las otras dos conservan la de su familia.",
             "tipo": "porque",
             "claves": [
-              "oleaje",
-              "lleva",
+              "primera",
+              "escribe",
+              "regla",
               "termina",
-              "elijo",
-              "conjuga",
-              "elegir"
+              "cuarta",
+              "cambia"
             ],
-            "pregunta": "¿Qué justifica el uso de j o g en cada una de estas palabras?"
+            "pregunta": "¿Qué explica la letra de cada palabra: su terminación, su infinitivo o su familia?"
           }
         ],
-        "hueco": "Las palabras que terminan en el sufijo -aje y las formas del verbo elegir llevan ___, mientras que las palabras con el grupo -gi- como la zona geográfica llevan ___.",
+        "hueco": "El nombre de la sucesión de olas y la forma «yo» del presente de «elegir» llevan ___, mientras que las otras dos palabras llevan ___.",
         "errores": [
           {
             "id": "e1",
@@ -379,7 +378,7 @@
   ],
   "cierre": {
     "pregunta": "Explica con tus palabras cómo decidir si una palabra se escribe con b/v o g/j según lo aprendido en las oraciones 'A diferencia del _er_o, el ad_er_io es una categoría gramatical in_aria_le' y 'Siempre hay olea_e...', y escribe un ejemplo propio.",
-    "reformulacion": "¿Cómo explicas las reglas de b/v y g/j vistas en el texto y qué ejemplos nuevos propones?",
+    "reformulacion": "¿Cómo explicas las reglas de b/v y g/j vistas en la práctica y qué ejemplos nuevos propones?",
     "partes": [
       {
         "texto": "Explicar que b/v y g/j dependen de la categoría, significado o terminación verbal.",

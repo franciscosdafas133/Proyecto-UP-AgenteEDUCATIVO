@@ -51,7 +51,7 @@
             "repregunta": "Si la palabra analizada modifica a un adjetivo y funciona como adverbio, ¿debe concordar en género con el sustantivo?"
           }
         ],
-        "pista": "Revisa la sección II sobre los accidentes del adverbio y cómo afecta esto a su terminación.",
+        "pista": "Piensa si un adverbio puede cambiar de género para concordar.",
         "opciones": [
           "Debe escribirse \"medio pelada\" porque el adverbio es invariable y carece de accidentes gramaticales.",
           "Debe escribirse \"media pelada\" para mantener la concordancia de género femenino con el sustantivo naranja.",
@@ -171,7 +171,7 @@
             "repregunta": "¿Permite la regla gramatical apocopar \"tanto\" directamente antes del verbo \"es\"?"
           }
         ],
-        "pista": "Revisa la sección III sobre la apócope y fíjate qué palabra sigue inmediatamente a \"tan\" en la oración original.",
+        "pista": "Fíjate en qué clase de palabra va justo después de «tan».",
         "opciones": [
           "Debe escribirse \"tanto es así\" porque la apócope no se realiza delante de verbos.",
           "Es correcto \"tan es así\" porque \"tan\" modifica directamente al adverbio \"así\" que está al final.",
@@ -225,7 +225,7 @@
             "repregunta": "En la secuencia \"tanto así\", ¿\"tanto\" está modificando directamente al verbo \"es\" o al adverbio \"así\"?"
           }
         ],
-        "pista": "Lee la regla específica sobre la posición del adverbio \"tanto\" antes de \"así\" en la sección III.",
+        "pista": "Fíjate en que «tanto» va justo antes del adverbio «así».",
         "opciones": [
           "Debe mantenerse \"tanto así es\" porque no se puede apocopar antes de un verbo como \"es\".",
           "Debe escribirse \"tan así es\" porque la apócope es obligada antes del adverbio \"así\".",
@@ -288,7 +288,7 @@
             "repregunta": "¿Es normativamente aceptable usar el adverbio de afirmación \"también\" al lado de la negación \"no\"?"
           }
         ],
-        "pista": "Busca en la sección IV (Clases) la advertencia específica sobre el uso de \"también\" y \"no\".",
+        "pista": "Piensa qué palabra reúne en una sola la idea de «también» y la de «no».",
         "opciones": [
           "Debe escribirse \"Tampoco esa compañía contaba\" porque no se debe emplear \"también\" junto al adverbio de negación \"no\".",
           "Es correcto \"También esa compañía no contaba\" porque \"también\" afirma la existencia de la negación.",
