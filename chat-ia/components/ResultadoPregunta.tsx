@@ -18,12 +18,13 @@ type Respuesta = Record<string, string>;
 const sinTildes = (texto: string) => texto.normalize("NFD").replace(/\u0301/g, "").normalize("NFC");
 const juntar = (texto: string) => texto.normalize("NFC").trim().replace(/\s+/g, " ").replace(/ ?\.$/, "");
 
-/** Cuántas palabras fallan solo por la tilde; 0 si hay otra diferencia. */
+/** Cuántas palabras fallan solo por la tilde; 0 si hay otra diferencia o si las palabras no se corresponden. */
 export function tildesFalladas(escrita: string, correcta: string): number {
   const [a, b] = [juntar(escrita), juntar(correcta)];
   if (sinTildes(a) !== sinTildes(b)) return 0;
-  const palabras = b.split(" ");
-  return a.split(" ").filter((palabra, i) => palabra !== palabras[i]).length;
+  // Por palabra, no por espacio: «ético-político» lleva dos tildes.
+  const [escritas, correctas] = [a, b].map((texto) => texto.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []);
+  return escritas.length === correctas.length ? escritas.filter((palabra, i) => palabra !== correctas[i]).length : 0;
 }
 
 function contiene(texto: string, palabra: string): boolean {

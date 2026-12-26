@@ -227,3 +227,21 @@ it("«Solo falló la tilde» no vale para la ñ, la diéresis ni otra diferencia
   expect(tildesFalladas("Arboles", "árbol")).toBe(0);
   expect(tildesFalladas("el sofa, rojo", "el sofá rojo")).toBe(0);
 });
+
+it("cuenta las tildes por palabra aunque las una un guion o un signo", () => {
+  expect(tildesFalladas("etico-politico", "ético-político")).toBe(2);
+  expect(tildesFalladas("ético-politico", "ético-político")).toBe(1);
+  expect(tildesFalladas("etico—politico", "ético—político")).toBe(2);
+  expect(tildesFalladas("etico – politico", "ético – político")).toBe(2);
+  expect(tildesFalladas("¿Que paso?,¡corrio!", "¿Qué pasó?,¡corrió!")).toBe(3);
+  expect(tildesFalladas("el (sofa).", "el (sofá)")).toBe(1);
+  // Otro signo, otro número de palabras o una tilde suelta: no se sabe.
+  expect(tildesFalladas("etico politico", "ético-político")).toBe(0);
+  expect(tildesFalladas("etico—politico", "ético-político")).toBe(0);
+  expect(tildesFalladas("etico", "ético-político")).toBe(0);
+  expect(tildesFalladas("sofa \u0301 rojo", "sofá  rojo")).toBe(0);
+  expect(tildesFalladas("\u0301-sofa", "-sofá")).toBe(0);
+  const { item, resultado } = datos("texto-error");
+  const una = pintar({ item, respuesta: { 0: "etico-politico", 1: "almacén" }, resultado: { ...resultado, clave: { 0: "ético-político", 1: "almacén" } } });
+  expect(una.campos[0]).toMatch(/Solo fallaron las tildes\.$/);
+});
