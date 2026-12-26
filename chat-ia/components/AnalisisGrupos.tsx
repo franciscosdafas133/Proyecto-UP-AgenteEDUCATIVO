@@ -362,7 +362,7 @@ export function ResultadoGrupos({ item, respuesta, resultado }: {
         <span className="ag-estado" data-estado={limiteMal ? "mal" : "bien"}>
           {limiteMal ? ETIQUETA_ESTADO.mal : ETIQUETA_ESTADO.bien}
         </span>
-        <span className="ag-res-texto">{etiquetaSujeto(sujetoAlumno, palabras)}</span>
+        <span className="ag-res-texto">{sujetoAlumno ? etiquetaSujeto(sujetoAlumno, palabras) : "No marcaste el sujeto."}</span>
       </div>
       {gruposAlumno.length > 0 ? <ul className="ag-res-lista">
         {gruposAlumno.map((grupo, idx) => {
