@@ -1408,7 +1408,7 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
 
 # T61: PLUMA a veces cita «(p. 13)» sin el marcador [P#]. Esas páginas también son la fuente si se enviaron.
 _PAGINA_CITADA = re.compile(r"\bp(?:p|ág|ag)?\.\s*(\d{1,3})", re.I)
-_CITA_DE_APOYO = re.compile(r"(\b(?:en|de|la)\b)?[ \t]*\(pp?\. ?\d{1,3}(?:(?:, ?| y )(?:p\. ?)?\d{1,3})*\)", re.I)
+_CITA_DE_APOYO = re.compile(r"(\b(?:en|de|la)\b)?(?:(?:,| y)?[ \t]*\(pp?\. ?\d{1,3}(?:(?:, ?| y )(?:p\. ?)?\d{1,3})*\))+", re.I)
 
 
 def fuente_por_paginas(cuerpo: str, usados: list[dict], cita_rae: bool) -> str | None:

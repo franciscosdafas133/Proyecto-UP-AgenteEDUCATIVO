@@ -173,7 +173,7 @@ class Acentuacion(unittest.TestCase):
 
     def test_clasificacion_falsa(self):
         self.assertTrue(agente.clasificaciones_falsas("Es cierto que «país» es una palabra llana."))
-        self.assertTrue(agente.clasificaciones_falsas("volumen es aguda"))
+        self.assertTrue(agente.clasificaciones_falsas("«volumen» es aguda"))
         self.assertEqual(agente.clasificaciones_falsas("«Volumen» es una palabra grave. Camión no es llana."), [])
 
     def test_nota_de_tildes(self):
@@ -545,11 +545,12 @@ class Rechazo(unittest.TestCase):
 
     def test_con_ejercicio_abierto_busca_solo_si_pregunta_teoria(self):
         # M1: en una pista no hay tema que rechazar; una pregunta de teoría sí se busca antes de decir que no está.
-        for accion, esperadas in (("pide_ayuda", 0), ("pregunta_teoria", 1)):
+        for accion, pasos, esperadas in (("pide_ayuda", 0, 0), ("pide_ayuda", 2, 0), ("pregunta_teoria", 0, 1)):
             prueba = {"agente": {"ejercicio": agente.nuevo_ejercicio(entender.huella(EJERCICIO))}}
+            prueba["agente"]["ejercicio"]["pasos"] = pasos
             _, busquedas = self.turno("¿Qué observó Edwin Hubble en 1929?", RECHAZO, "REHECHA", accion=accion, pagina=6, prueba=prueba,
                                       previos=conversacion(EJERCICIO, "x")[:2])
-            self.assertEqual(len(busquedas), esperadas, accion)
+            self.assertEqual(len(busquedas), esperadas, (accion, pasos))
 
     def test_no_busca_en_una_charla(self):
         for pregunta, accion in (("estoy triste, terminé con mi enamorada", "conversa"), ("hola", "otro")):
