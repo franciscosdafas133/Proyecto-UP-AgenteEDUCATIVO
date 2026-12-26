@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GRACIA_ENTREGA_MS } from "@/lib/quiz-practico";
 
 const pedirJSON = vi.fn();
 let intento: Record<string, unknown>;
@@ -179,6 +180,33 @@ describe("POST /api/quiz al vencer el tiempo", () => {
     expect(abierto.status).toBe(200);
     expect(pedirJSON.mock.calls[0][1]).toMatchObject({ respuestas: { i1: { "0": "exámenes" } } });
     expect((await abierto.json()).entregado).toBe(true);
+  });
+
+  it.each([
+    ["dentro de la gracia", 2_000, false],
+    ["en el límite exacto", GRACIA_ENTREGA_MS, false],
+    ["pasada la gracia", GRACIA_ENTREGA_MS + 1, true],
+  ])("abrir un quiz vencido %s", async (_, tarde, cierra) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const finaliza = Date.now() - tarde;
+      intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(finaliza) };
+      const { POST } = await import("./route");
+      const res = await POST(new Request("http://localhost/api/quiz", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "abrir", id: ID }),
+      }));
+      expect(res.status).toBe(200);
+      const vista = await res.json();
+      expect(vista).toMatchObject({ entregado: cierra, finaliza: cierra ? null : finaliza });
+      expect(guardados.length > 0).toBe(cierra);
+      expect(pedirJSON.mock.calls.length > 0).toBe(cierra);
+      // La última respuesta entra si el quiz sigue abierto; si se cerró, vale lo guardado.
+      const entrega = await POST(entregar("exámenes"));
+      expect(entrega.status).toBe(200);
+      expect((await entrega.json()).respuestas).toEqual({ i1: { "0": cierra ? "" : "exámenes" } });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("reintenta la corrección con el texto canónico, no el anonimizado", async () => {
