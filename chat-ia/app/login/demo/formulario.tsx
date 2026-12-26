@@ -70,7 +70,8 @@ export default function FormularioDemo({ destino }: { destino: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: limpio }),
       });
-      if (respuesta.ok) {
+      // 204 y no «ok»: una redirección al ingreso también llega como 200.
+      if (respuesta.status === 204) {
         setAviso("Si la cuenta existe, reenviamos el correo de confirmación.");
       } else {
         setAviso(respuesta.status === 409 ? "La confirmación de correo no está activa." : errorTemporal);

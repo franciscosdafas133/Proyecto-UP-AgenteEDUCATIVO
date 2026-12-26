@@ -5,7 +5,7 @@ import { correoUp } from "@/lib/correo";
 import { GALLETA_DESTINO } from "@/lib/ingreso";
 import type { Database } from "@/lib/supabase/database.types";
 
-const PUBLICAS = new Set(["/login", "/login/demo", "/privacidad"]);
+const PUBLICAS = new Set(["/login", "/login/demo", "/privacidad", "/api/auth/reenviar"]);
 
 function esPublica(ruta: string): boolean {
   return PUBLICAS.has(ruta) || ruta.startsWith("/auth/");

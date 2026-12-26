@@ -56,12 +56,12 @@ describe("rutas públicas", () => {
     signOut.mockClear();
   });
 
-  it.each(["/login", "/login/demo", "/privacidad", "/auth/callback"])("%s se abre sin sesión", async (ruta) => {
+  it.each(["/login", "/login/demo", "/privacidad", "/auth/callback", "/api/auth/reenviar"])("%s se abre sin sesión", async (ruta) => {
     expect(await destino(ruta)).toBeNull();
   });
 
   it.each([
-    "/", "/repaso", "/quiz", "/foto", "/docente", "/api/chat", "/api/consentimiento",
+    "/", "/repaso", "/quiz", "/foto", "/docente", "/api/chat", "/api/consentimiento", "/api/auth", "/api/auth/reenviar/otra",
     "/login/otra", "/login/demo/otra", "/loginx", "/privacidad/otra", "/privacidadx",
   ])("%s pide entrar", async (ruta) => {
     expect(await destino(ruta)).toBe("https://pluma.test/login");
