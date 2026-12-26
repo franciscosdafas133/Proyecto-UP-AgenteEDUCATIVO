@@ -802,7 +802,15 @@ def _calificar_analisis_sintaxis(
                     trozos.add(ai)
                     ai += paso
 
-    lados = ((sujeto, en_sujeto, True), (predicado, en_predicado, False))
+    def se_pide(g, sujeto, predicado) -> bool:
+        return any(not lado.isdisjoint(range(g[0], g[1] + 1))
+                   and any(misma_funcion(g[2], sigla, es_sujeto) for sigla in pedidas)
+                   for lado, pedidas, es_sujeto in ((sujeto, en_sujeto, True), (predicado, en_predicado, False)))
+
+    # Con el sujeto equivocado, el alumno marca dentro de él lo que la consigna pide del sujeto.
+    opciones = {c["id"]: c["opciones"] for c in campos(item)}
+    marcado = {id: valor for id, valor in (("limite", resp_limite), ("limite2", resp_limite2)) if valor in opciones[id]}
+    lados_alumno = _lados_sintaxis(marcado, longitud)
     # NS y NP dicen de qué lado son: en el lado contrario, el núcleo pedido está mal puesto.
     nucleos_pedidos = {nucleo for nucleo, pedidas in (("NS", en_sujeto), ("NP", en_predicado)) if "N" in pedidas}
     no_pedidos: set[int] = set()
@@ -816,13 +824,10 @@ def _calificar_analisis_sintaxis(
         elif ai in trozos or any(otra_funcion(g, k) for k in esperados) or general_mal_cortada(g):
             puntos_grupos[ai] = 0.0
         else:
-            pedida = any(not lado.isdisjoint(range(g[0], g[1] + 1))
-                         and any(misma_funcion(g[2], sigla, es_sujeto) for sigla in pedidas)
-                         for lado, pedidas, es_sujeto in lados)
-            if pedida:
+            if se_pide(g, sujeto, predicado):
                 puntos_grupos[ai] = -0.5
                 extras_grupos += 1
-            elif (en_sujeto or en_predicado) and g[2] not in nucleos_pedidos:
+            elif (en_sujeto or en_predicado) and g[2] not in nucleos_pedidos and not se_pide(g, *lados_alumno):
                 no_pedidos.add(ai)
 
     mal: list[str] = []

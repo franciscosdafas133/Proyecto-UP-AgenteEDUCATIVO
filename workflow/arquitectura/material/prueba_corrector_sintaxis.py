@@ -164,6 +164,47 @@ class NotaPorGruposTest(unittest.TestCase):
         res = e.comparar(item, {"limite": "4 S/P", "grupos": "1-1:N;3-3:MD;4-4:MD"})
         self.assertEqual([(g["puntos"], g.get("noPedido")) for g in res["grupos"]], [(1.0, None), (0.0, None), (0.0, True)])
 
+    def test_con_el_sujeto_equivocado_lo_pedido_dentro_de_el_no_lleva_la_marca(self):
+        enunciado = "Analice la estructura del sujeto."
+
+        def item(texto, limites, *grupos):
+            tramos = [{"sigla": sigla, "inicio": i, "fin": f} for i, f, sigla in grupos]
+            return item_sintaxis("sujeto", enunciado, texto, {**limites, **{str(i): s for i, _, s in grupos}}, tramos)
+
+        def marcas(item, limites, grupos):
+            res = e.comparar(item, {**limites, "grupos": grupos})
+            # La marca nunca cambia los puntos: lo que no está en la clave ni descuenta vale 0.
+            self.assertTrue(all(g["puntos"] == 0 for g in res["grupos"]), grupos)
+            return [g.get("noPedido", False) for g in res["grupos"]]
+
+        # 0:Mi 1:hermana 2:riega 3:las 4:plantas 5:de 6:Rosa.
+        normal = item("Mi hermana riega las plantas de Rosa.", {"limite": "2 S/P"}, (0, 0, "MD"), (1, 1, "N"))
+        modificadores = "3-3:MD;4-4:N;5-6:MI"
+        self.assertEqual(marcas(normal, {"limite": "3 P/S"}, modificadores), [False] * 3)
+        self.assertEqual(marcas(normal, {"limite": "3 P/S"}, "3-4:MD (Ap.);5-6:MI (c.c.)"), [False] * 2)
+        # Un OD no se pide en ningún lado; un grupo que toca el sujeto marcado sí podía pedirse.
+        self.assertEqual(marcas(normal, {"limite": "4 P/S"}, "2-2:OD;3-4:MD"), [True, False])
+        # Con el sujeto bien puesto, vacío, tácito o en una unimembre, eso queda en el predicado.
+        for limite in ("2 S/P", "", "ST/P", "OU – P"):
+            self.assertEqual(marcas(normal, {"limite": limite}, modificadores), [True] * 3, limite)
+        # Un límite que no existe en la oración cuenta como no marcado.
+        self.assertEqual(marcas(normal, {"limite": "3 P/S", "limite2": "x"}, modificadores), [False] * 3)
+        self.assertEqual(marcas(normal, {"limite": "99 S/P"}, modificadores), [True] * 3)
+        # Sujeto entre dos partes del predicado: solo 3-4 queda dentro del que marcó.
+        self.assertEqual(marcas(normal, {"limite": "3 P/S", "limite2": "5 S/P"}, modificadores), [False, False, True])
+
+        # La clave no tiene sujeto expreso: 0:Regamos/Había 1:las/unas 2:plantas.
+        for texto, limite in (("Regamos las plantas.", "ST/P"), ("Había unas plantas.", "OU – P")):
+            sin_sujeto = item(texto, {"limite": limite}, (0, 0, "N"))
+            self.assertEqual(marcas(sin_sujeto, {"limite": "1 P/S"}, "1-1:MD;2-2:N"), [False] * 2, texto)
+            self.assertEqual(marcas(sin_sujeto, {"limite": limite}, "1-1:MD;2-2:N"), [True] * 2, texto)
+
+        # 0:Ayer 1:mi 2:prima 3:compró 4:la 5:torta. La clave tiene el sujeto entre dos partes del predicado.
+        partido = item("Ayer mi prima compró la torta.", {"limite": "1 P/S", "limite2": "3 S/P"},
+                       (1, 1, "MD"), (2, 2, "N"))
+        self.assertEqual(marcas(partido, {"limite": "4 P/S"}, "4-4:MD;5-5:N"), [False] * 2)
+        self.assertEqual(marcas(partido, {"limite": "1 P/S", "limite2": "3 S/P"}, "4-4:MD;5-5:N"), [True] * 2)
+
     def test_fila_7_limite2_sobrante_cuenta_como_un_grupo_de_mas(self):
         # limite2 cuando la clave no lo tiene resta 0,5 y comparte el tope de -1 por oración.
         solo_lim2 = e.comparar(self.item, {
