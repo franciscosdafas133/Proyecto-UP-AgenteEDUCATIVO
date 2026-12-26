@@ -98,7 +98,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     const clave = `${quizId}:${preguntaId}`;
     setBorradoresSugerencia((prev) => {
       if (!texto) {
-        if (!(clave in prev)) return prev;
+        // Si trae id, es un envío confirmado: no borra lo que el alumno cambió después.
+        if (!(clave in prev) || (solicitudId && prev[clave].solicitudId !== solicitudId)) return prev;
         const { [clave]: _omit, ...resto } = prev;
         return resto;
       }

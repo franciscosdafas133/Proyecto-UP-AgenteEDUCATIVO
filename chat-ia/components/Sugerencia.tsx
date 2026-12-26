@@ -250,7 +250,8 @@ export function BotonSugerencia({
         return;
       }
       solicitudIdRef.current = null;
-      if (onBorrador) onBorrador("", null);
+      // Vacío con id: limpia solo si el borrador sigue siendo el de este envío.
+      onBorrador?.("", solicitudId);
       if (!montadoRef.current) return;
       if (!onBorrador) setTextoInterno("");
       setContextoBorrador(null);

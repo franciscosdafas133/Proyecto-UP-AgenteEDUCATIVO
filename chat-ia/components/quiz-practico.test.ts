@@ -373,6 +373,66 @@ it("si el tiempo vence mientras se envía la sugerencia, limpia el borrador al g
     expect(typeof cuerpos[0].solicitudId).toBe("string");
     expect(cuerpos[1].solicitudId).toBe(cuerpos[0].solicitudId);
   } finally {
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    vi.useRealTimers();
+  }
+
+  // 3) El alumno cambia el texto en Resultados antes de que se confirme el envío: lo nuevo queda y sale con otro id.
+  vi.useFakeTimers();
+  try {
+    const base = Date.now();
+    const cuerpos: Record<string, unknown>[] = [];
+    let resolverSugerencia!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, opciones: RequestInit = {}) => {
+      if (url === "/api/sugerencias") {
+        cuerpos.push(JSON.parse(String(opciones.body)));
+        if (cuerpos.length === 1) return new Promise<Response>((ok) => { resolverSugerencia = ok; });
+        return Response.json({ ok: true });
+      }
+      if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+      const cuerpo = JSON.parse(String(opciones.body));
+      return Response.json(cuerpo.accion === "entregar" ? vistaResultados() : vistaActiva(base));
+    }));
+    const abrir = async () => {
+      const boton = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("¿Ves un error en esta pregunta?"))!;
+      await act(async () => boton.click());
+      return document.querySelector<HTMLElement>('[role="dialog"]')!;
+    };
+    const escribir = (dialogo: HTMLElement, valor: string) => act(async () => {
+      const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+      setter.call(campo, valor);
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: quizId, onSalir: vi.fn() })));
+    const dialogo = await abrir();
+    await escribir(dialogo, "Primera sugerencia");
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+    await act(async () => {
+      vi.advanceTimersByTime(1_500);
+      await Promise.resolve();
+    });
+    expect(contenedor.textContent).toContain("Resultado");
+
+    const dialogoResultado = await abrir();
+    await escribir(dialogoResultado, "Otra sugerencia distinta");
+    await act(async () => {
+      resolverSugerencia(Response.json({ ok: true }));
+      await Promise.resolve();
+    });
+    expect(dialogoResultado.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Otra sugerencia distinta");
+
+    await act(async () => dialogoResultado.querySelector("form")!.requestSubmit());
+    expect(cuerpos).toHaveLength(2);
+    expect(cuerpos[1].texto).toBe("Otra sugerencia distinta");
+    expect(typeof cuerpos[1].solicitudId).toBe("string");
+    expect(cuerpos[1].solicitudId).not.toBe(cuerpos[0].solicitudId);
+
+    // Confirmado el segundo envío, la caja sí queda vacía.
+    await act(async () => [...dialogoResultado.querySelectorAll("button")].find((b) => b.textContent === "Enviar otra")!.click());
+    expect(dialogoResultado.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
+  } finally {
     vi.useRealTimers();
   }
 });
