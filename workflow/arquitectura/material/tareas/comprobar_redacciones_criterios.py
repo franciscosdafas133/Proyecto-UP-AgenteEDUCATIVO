@@ -4,6 +4,7 @@
 2. `vistos` cambia con la fecha y siempre trae el tema del ejercicio y los del mismo quiz.
 3. Un texto de otro tema vale 0 y la explicación dice qué pedía la consigna, sin puntajes.
 4. Si falta `fuera_de_tema` o no es verdadero o falso, la redacción queda pendiente.
+5. La lista de tildes solo sale cuando acentuación ya se vio en clase.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import json
 import os
 import sys
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -47,14 +48,14 @@ def salida(puntajes=(1, 0.5, 0), **cambios) -> dict:
 
 
 class RedaccionesCriterios(unittest.TestCase):
-    def corregir(self, evaluacion: dict, item=None, fecha=FINAL, texto="Ayer regamos el huerto.", otros=()):
+    def corregir(self, evaluacion: dict, item=None, fecha=FINAL, texto="Ayer regamos el huerto.", otros=(), tildes=()):
         """(fila de la redacción, instrucción y pedido que recibió el modelo)."""
         item = item or redaccion()
         vistas = []
 
         def generar(sistema, pedido):
             if sistema == revision.SISTEMA_TILDES:
-                return json.dumps({"errores": []})
+                return json.dumps({"errores": list(tildes)})
             vistas.append((sistema, json.loads(pedido)))
             return json.dumps(evaluacion)
 
@@ -119,6 +120,29 @@ class RedaccionesCriterios(unittest.TestCase):
         self.assertEqual(fila["fraccion"], 0)
         self.assertIn("0/1", fila["explicacion"])
         self.assertNotIn("otro tema", fila["explicacion"])
+
+    def test_lista_de_tildes_solo_tras_ver_acentuacion(self):
+        tilde = {"tipo": "tilde", "fragmento": "examenes", "correccion": "exámenes", "regla": "esdrújula"}
+        lista = [{"escrita": "examenes", "correcta": "exámenes"}]
+        for tema in ("adverbio", "correo"):
+            for fuera in (False, True):
+                for dia, esperada in ((6, []), (7, lista)):
+                    with self.subTest(tema=tema, fuera=fuera, dia=dia):
+                        fila = self.corregir(salida(fuera_de_tema=fuera), redaccion(tema), date(2027, 1, dia),
+                                             "Ayer rendimos los examenes.", tildes=[tilde])[0]
+                        self.assertEqual(fila["faltas"], esperada)
+                        self.assertEqual(fila["fraccion"], 0 if fuera else 0.5)
+
+    def test_lista_de_tildes_usa_el_dia_de_lima(self):
+        """Las 11 p. m. del 6 en Lima ya son el 7 en UTC. La fila ya calificada vuelve en «finalizados»."""
+        previa = {"id": "r1", "formato": "redaccion", "faltas": [{"escrita": "examenes", "correcta": "exámenes"}]}
+        secciones = [{"titulo": "Q", "puntos": 2, "items": [redaccion()]}]
+        hoy = calendario_curso.hoy
+        for hora_utc, visible in ((4, False), (5, True)):
+            ahora = datetime(2027, 1, 7, hora_utc, tzinfo=timezone.utc)
+            with self.subTest(hora_utc=hora_utc), mock.patch.object(calendario_curso, "hoy", lambda ahora=ahora: hoy(ahora)):
+                fila = quiz_practico.corregir(secciones, {}, None, None, [previa])[0]
+            self.assertEqual(fila["faltas"], previa["faltas"] if visible else [])
 
     def test_campo_ausente_o_invalido_queda_pendiente(self):
         invalidas = [{k: v for k, v in salida((1, 1, 1)).items() if k != falta}

@@ -284,7 +284,8 @@ def _corregir_item_redaccion(item: dict, respuesta, corpus, generar, vistos: lis
 
 
 def corregir(secciones, respuestas, generar, corpus, finalizados=None, fecha=None):
-    vistos = revision.nombres_vistos(fecha or calendario_curso.hoy()) + temas_de(
+    fecha = fecha or calendario_curso.hoy()
+    vistos = revision.nombres_vistos(fecha) + temas_de(
         uso for seccion in secciones for item in seccion["items"] for uso in e.usos(item))
     hechos = {}
     for previo in finalizados or []:
@@ -324,6 +325,9 @@ def corregir(secciones, respuestas, generar, corpus, finalizados=None, fecha=Non
             futuro.cancel()
         raise
     revisar_pendientes(pendientes, generar, corpus)
+    if not revision.visto({"tema": "acentuacion"}, fecha):
+        # Al final, para cubrir también las redacciones ya calificadas que vuelven en «finalizados».
+        resultados = [{**fila, "faltas": []} if fila.get("formato") == "redaccion" else fila for fila in resultados]
     return resultados
 
 
