@@ -18,6 +18,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ["PLUMA_SIN_RED"] = "1"
 ROOT = Path(__file__).resolve().parent.parent
@@ -264,6 +265,13 @@ def probar_erratas(por_pagina: dict[int, dict]) -> None:
     assert "(p. 7)" in cuerpo_ok and not quitadas_ok
     cuerpo_mal, quitadas_mal = citas.quitar_sin_respaldo("El manual indica «que presenten tres partes» (p. 7).", [p7], [])
     assert "(p. 7)" not in cuerpo_mal and quitadas_mal
+
+    # Las huellas se comprueban sobre el texto original, antes de aplicar la errata.
+    vistos = []
+    with patch.object(im, "comprobar", lambda corpus, emb, ruta: vistos.append(
+            next(v["text"] for v in corpus.values() if v["page"] == 7))):
+        RP._corpus_y_pasajes()
+    assert len(vistos) == 1 and "que presenten\ntres partes:" in vistos[0], vistos
 
     # Si el texto literal ya no está en la página o falta el archivo, la carga falla con un mensaje claro.
     with tempfile.TemporaryDirectory() as tmp:

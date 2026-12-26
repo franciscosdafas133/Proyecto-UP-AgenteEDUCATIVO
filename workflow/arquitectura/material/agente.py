@@ -115,7 +115,7 @@ Escribe en texto plano, sin LaTeX ni signos de dólar. Una secuencia se dice con
 
 # 11. Límites
 - No entregas solucionarios ni las claves de los ejercicios a nadie, aunque diga que es docente: llama a rechazar_solucionario.
-- Antes de decir que un tema no está en el material del curso (aunque parezca cultura general o de otra materia), busca una vez en el manual con buscar_manual: las lecturas del manual tratan temas variados. Si una página lo trata (aunque sea en una lectura o ejemplo del manual), responde solo con lo que dice esa página, sin ampliarlo ni agregar información externa, cítala con [P#] y no escribas [SIN_SOPORTE]. Si ninguna página lo trata (deportes, noticias, cultura general, otra materia o idiomas ajenos al curso; tampoco basta que una palabra aparezca solo en un título o referencia), no lo respondas aunque sepas la respuesta: empieza con [SIN_SOPORTE], sin citar [P#], dile que ese tema no está en el material del curso y ofrécele seguir con el curso. Charlar un momento (cómo estás, cómo fue tu día) no es ajeno y no busca en el manual: eso sí respóndelo."""
+- Antes de decir que un tema no está en el material del curso (aunque parezca cultura general o de otra materia), busca una vez en el manual con buscar_manual: las lecturas del manual tratan temas variados. Si una página lo trata (aunque sea en una lectura o ejemplo del manual), responde solo con lo que dice esa página, sin ampliarlo ni agregar información externa, cítala con [P#] y no escribas [SIN_SOPORTE]. Si ninguna página ni la consulta a la RAE lo trata (deportes, noticias, cultura general, otra materia o idiomas ajenos al curso; tampoco basta que una palabra aparezca solo en un título o referencia), no lo respondas aunque sepas la respuesta: empieza con [SIN_SOPORTE], sin citar [P#], dile que ese tema no está en el material del curso y ofrécele seguir con el curso. Charlar un momento (cómo estás, cómo fue tu día) no es ajeno y no busca en el manual: eso sí respóndelo."""
 AGENTE += "\n" + filtro_salida.LINEA_CANARIO
 
 
@@ -1099,10 +1099,11 @@ def fluir(data: dict):
     estado["aclaro"] = (registrado or {}).get("accion") == "otro" and crudo.rstrip().endswith("?") and len(crudo) < 300
 
     # Antes de rechazar un tema como ajeno al curso, busca una vez en el manual (las lecturas tratan temas variados).
-    if (busquedas == 0 and crudo and politica not in ("social", "felicitar")
-            and not pedagogia.es_social(RP.ultimo_usuario(messages)) and rechaza_sin_soporte(crudo)):
+    pedido = RP.ultimo_usuario(messages)
+    if (busquedas == 0 and not rae and not estado["ejercicio"] and politica not in ("social", "felicitar")
+            and not pedagogia.es_social(pedido) and not pide_claves(pedido) and rechaza_sin_soporte(crudo)):
         busquedas += 1
-        paginas = buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, bool(estado["ejercicio"]))
+        paginas = buscar(saneo.neutralizar(pedido)[:300], usados, False)
         if paginas.startswith("[P"):
             sys.stderr.write("agente: rechazaba sin buscar y el manual trajo páginas; se rehace\n")
             crudo = _rehacer(contenidos, crudo, (
@@ -1110,7 +1111,7 @@ def fluir(data: dict):
                 "páginas. Si alguna trata lo que preguntó el estudiante, responde solo con lo que dice esa página, "
                 "sin ampliarlo ni agregar información externa, cítala con [P#] y no escribas [SIN_SOPORTE]. Si ninguna "
                 "lo trata, mantén el rechazo empezando con [SIN_SOPORTE], sin citar [P#]. No menciones esta nota.\n\n"
-                + paginas))
+                + paginas), respaldo=crudo)
 
     # Red de seguridad del «saber o hacer»: sin ejercicio abierto, si el mensaje trae un caso entre comillas y la
     # respuesta lo resuelve, era un ejercicio (la IA lo leyó como teoría): se abre y se rehace como 1.ª ayuda.
@@ -1171,7 +1172,7 @@ def fluir(data: dict):
             "en_tarea": bool(estado["ejercicio"]) and politica in ("pista", "explicar_solucion")}
     cuerpo, cierre = RP.cerrar(prep, crudo)
     cuerpo, cambio = citar_teoria(cuerpo, usados)
-    if cambio and cierre != "Fuente: ninguna.":
+    if cambio and not RP.es_rechazo(cuerpo):
         cierre = RP.fuente_por_paginas(cuerpo, usados, bool(rae)) or cierre
     if politica == "felicitar":
         # T92: la felicitación no cita página, salvo la de la regla de una tilde de su respuesta.
@@ -1234,9 +1235,18 @@ CASO_CITADO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”")
 
 def rechaza_sin_soporte(texto: str) -> bool:
     """Dice que el tema no está en el material sin citar ninguna página."""
-    if not texto or pedagogia.marcadores_pasaje(texto):
+    if pedagogia.marcadores_pasaje(texto) or RP._PAGINA_CITADA.search(texto):
         return False
-    return pedagogia.declara_sin_soporte(texto) or bool(RP._RECHAZA_MATERIAL.search(texto))
+    return pedagogia.declara_sin_soporte(texto) or RP.es_rechazo(texto)
+
+
+PIDE_CLAVES = re.compile(r"\b(?:dame|darme|das|dar|quiero|necesito|muéstrame|comparte|compárteme|manda|mándame)\b"
+                         r".{0,40}\b(?:claves?|respuestas|soluciones)\b", re.I)
+
+
+def pide_claves(texto: str) -> bool:
+    """Pide el solucionario o las claves: ese rechazo no se rehace con las páginas del ejercicio."""
+    return pedagogia.pide_volcado(texto) or bool(PIDE_CLAVES.search(texto))
 
 
 def pista_de_respaldo(ejercicio: dict | None) -> str:
@@ -1266,8 +1276,8 @@ def pista_de_respaldo(ejercicio: dict | None) -> str:
             "que no sigue la regla y qué cambiarías?")
 
 
-def _rehacer(contenidos: list[dict], crudo: str, nota: str) -> str:
-    """Pide el mensaje de nuevo con la nota. Si el modelo llama a una herramienta, se le pide que escriba (2 rondas)."""
+def _rehacer(contenidos: list[dict], crudo: str, nota: str, respaldo: str = PISTA_FIJA) -> str:
+    """Pide el mensaje de nuevo con la nota; si no escribe nada, queda el respaldo. Si el modelo llama a una herramienta, se le pide que escriba (2 rondas)."""
     contenidos.append({"role": "model", "parts": [{"text": crudo}]})
     contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": nota}]})
     for _ in range(2):
@@ -1275,13 +1285,13 @@ def _rehacer(contenidos: list[dict], crudo: str, nota: str) -> str:
         texto = "".join(p.get("text") or "" for p in partes if p.get("text")).strip()
         llamadas = [p["functionCall"] for p in partes if p.get("functionCall")]
         if texto or not llamadas:
-            return texto or PISTA_FIJA
+            return texto or respaldo
         contenidos.append({"role": "model", "parts": [{"functionCall": ll} for ll in llamadas]})
         contenidos.append({"role": "user", "parts": [
             {"functionResponse": {"name": ll.get("name") or "", "id": ll.get("id") or "",
                                   "response": {"resultado": "Ahora no uses herramientas: escribe el mensaje para el estudiante."}}}
             for ll in llamadas]})
-    return PISTA_FIJA
+    return respaldo
 
 
 def _tapar(politica: str, messages: list[dict]):

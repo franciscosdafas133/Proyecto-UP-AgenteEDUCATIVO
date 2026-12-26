@@ -948,22 +948,36 @@ FRASE_SEGUIR_EJERCICIO = ("Sigamos con tu ejercicio. Vuelve a leer la parte que 
 
 
 _INICIO_SIN_SOPORTE = re.compile(r"^\s*\[\s*SIN[_\s-]?SOPORTE\s*\]", re.I)
-_RECHAZA_MATERIAL = re.compile(
-    r"\b(?:no\s+(?:est[aá](?:\s+incluid[oa])?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde|tengo\s+soporte)|"
-    r"ajeno|fuera)\b.{0,45}\b(?:material|manual|curso|nivelaci[oó]n)\b"
-    r"|\bno\s+es\s+(?:un\s+)?tema\s+del\s+(?:curso|material|manual)\b",
+# Un rechazo tiene como sujeto el tema («Ese tema no está en el material…»). Una oración sobre la teoría («el cierre no
+# aparece en el manual») no lo es, y «eso no aparece en el manual» con página citada tampoco.
+_RECHAZO = re.compile(
+    r"\W*(?:¡[^!]{1,60}!\s*)?(?:(?:[^.!?:;\n]{1,60},\s*(?:pero\s+)?)?est?e\s+tema|est?o(?!.*\bpp?\.\s*\d))\s+no\s+"
+    r"(?:est[aá](?:\s+incluido)?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde)\s+"
+    r"(?:en|de|al?|del)\s+(?:el\s+|las\s+p[aá]ginas\s+del\s+)?(?:material|manual|curso|nivelaci[oó]n)"
+    r"(?:\s+(?:del?|en)\s+[^.,;:\n]{1,60})?\s*(?:[.,;:!\n]|$)",
     re.I | re.S,
 )
+_OFRECE = re.compile(r"\b(?:puedo\s+ayudar|podemos|seguimos|sigamos|seguir|practicar|repasar)", re.I)
+_TEMAS_OFERTA = re.compile(r"\b(?:acentuación|puntuación|ortografía|redacción|comprensión lectora|análisis gramatical)\b", re.I)
 
 
 def _citados_validos(crudo: str, pasajes: list[dict]) -> bool:
     return any(1 <= n <= len(pasajes) for n in marcadores_pasaje(crudo or ""))
 
 
-def _rechaza_al_inicio(texto: str) -> bool:
-    """La primera oración declara que el tema no está en el material del curso."""
-    primera = re.split(r"[.!?\n]", (texto or "").strip(), maxsplit=1)[0]
-    return bool(_RECHAZA_MATERIAL.search(primera))
+def es_rechazo(texto: str) -> bool:
+    """La primera oración dice que el tema no está en el material. Si lo responde con la RAE, no es un rechazo."""
+    return bool(_RECHAZO.match((texto or "").replace("*", ""))) and not atribuye_rae(texto)
+
+
+def oferta_del_curso(crudo: str) -> str:
+    """La oferta de seguir que escribió el modelo, con palabras fijas: del texto de un rechazo solo pasan nombres de temas."""
+    oraciones = re.split(r"(?<=[.!?])\s+", texto_visible(crudo))
+    oferta = next((o for o in reversed(oraciones) if _OFRECE.search(o)), "")
+    if not oferta:
+        return ""
+    temas = list(dict.fromkeys(t.lower() for t in _TEMAS_OFERTA.findall(oferta)))
+    return f" ¿Seguimos con {' o con '.join(temas) or 'un tema del curso'}?"
 
 
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
@@ -1000,7 +1014,7 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     rechazo_total = declara_sin_soporte(crudo) and (
         not _citados_validos(crudo, pasajes)
         or bool(_INICIO_SIN_SOPORTE.match(crudo or ""))
-        or _rechaza_al_inicio(visible)
+        or es_rechazo(visible)
     )
     if solo_etiqueta or not bajo or rechazo_total:
         if rechazo_total or not pasajes:
@@ -1371,7 +1385,7 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if quitadas:
         sys.stderr.write(f"cierre: {len(quitadas)} cita(s) sin respaldo en la página, quitadas\n")
         prep["citas_quitadas"] = quitadas
-        if cierre != "Fuente: ninguna.":
+        if not es_rechazo(cuerpo):
             cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
     # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
     # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
@@ -1440,7 +1454,9 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         cuerpo = guia
     ultimo = str(prep.get("ultimo") or "")
     equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
-    if not equivalentes and (cuerpo == FRASE_SIN_SOPORTE or (not cita_rae and _rechaza_al_inicio(cuerpo))):
+    if not equivalentes and es_rechazo(cuerpo):
+        if cuerpo == FRASE_SIN_SOPORTE and not prep.get("en_tarea"):
+            cuerpo += oferta_del_curso(crudo)
         return cuerpo, "Fuente: ninguna."
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
@@ -1780,7 +1796,7 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
                 return
             corte_explicito = True
     cuerpo, cierre = cerrar(prep, crudo)
-    if corte_explicito and cuerpo != FRASE_SIN_SOPORTE:
+    if corte_explicito and not cuerpo.startswith(FRASE_SIN_SOPORTE):
         cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
     if cuerpo.startswith(enviado):
         texto = enviado + cuerpo[len(enviado):] + f"\n\n{cierre}"
