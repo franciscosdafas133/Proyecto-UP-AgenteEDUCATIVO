@@ -303,6 +303,9 @@ class Acento(Base):
                       "Tienes razón en que «cóndor» es aguda.", "La palabra cóndor es aguda.", "Dices que «cóndor» es aguda y es verdad.",
                       "Cóndor es aguda.", "Cóndor es una palabra aguda porque termina en r.", "‘cóndor’ es aguda", "**Cóndor** es **aguda**.",
                       "Bien. - Cóndor es aguda.", "No lleva tilde porque cóndor es aguda.", "Es cierto que cóndor es aguda.",
+                      "Te equivocaste: «lápiz» es aguda, no grave.", "Dijiste que es grave, pero «lápiz» es aguda.",
+                      "Escribiste «lapiz» sin tilde, pero «lápiz» es aguda.", "Es decir, «lápiz» es aguda.",
+                      "Si la separas en sílabas, «lápiz» es aguda.",
                       "Tu respuesta es correcta: «cóndor» es aguda.",
                       "Tu respuesta es correcta: la palabra «cóndor» es aguda porque su última sílaba es la fuerte.",
                       "¡Muy bien! Acertaste: «cóndor» es aguda.", "Como dijiste, «cóndor» es aguda.", "Bien, identificaste que «cóndor» es aguda.",
@@ -326,7 +329,7 @@ class Acento(Base):
                      "Dijiste: «cóndor» es aguda. Revisa eso.", "Si «cóndor» es aguda, no llevaría tilde.", "No es verdad que la palabra cóndor es aguda.",
                      "Según tú, «cóndor» es aguda.", "Afirmaste: «cóndor» es aguda.", "Decir «cóndor» es aguda no es exacto.", "«cancíon» es aguda",
                      "«Cóndor» es aguda o grave: decide tú.", "Tu afirmación («cóndor» es aguda) no es correcta.",
-                     "«Cóndor» es aguda: falso.", "a) «cóndor» es aguda"):
+                     "«Cóndor» es aguda: falso.", "Te equivocas al creer que «lápiz» es aguda.", "Comprueba si «lápiz» es aguda.", "a) «cóndor» es aguda"):
             self.assertEqual(agente.clasificaciones_falsas(bien), [], bien)
 
     def test_se_rehace_una_vez_y_sin_dar_la_solucion(self):

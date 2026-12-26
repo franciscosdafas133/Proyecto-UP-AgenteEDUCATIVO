@@ -672,9 +672,10 @@ _SUELTA = re.compile(r"(?:^|[:,(]|\bporque|\bla\s+palabra)[\s*¡•-]*$", re.I)
 _NO_ES_LA_PALABRA = acentuacion.DIACRITICAS | set(
     "aqui ahi alli alla aca asi tambien ademas despues quiza quizas jamas todavia ojala ultima penultima antepenultima "
     "tonica unica palabra silaba vocal facil dificil util comun".split())
-# Lo niega, es una condición, es una opción o repite lo que dijo el alumno: no es una afirmación del tutor.
-_AJENO = re.compile(r"^[\s¡\"«]*si\s+(?!te\s+fijas)|^\s*[a-e]\)|\b(?:falso|incorrecto|no\s+es\s+exacto|equivoc\w+|(?<!quiere )decir|digas|"
-                    r"no\s+es\s+(?:cierto|verdad|correcto)|(?<!como )(?:dices|crees|dijiste|escribiste|afirmaste)|seg[uú]n\s+t[uú])\b", re.I)
+# Justo antes de la palabra, lo niega, es una condición, es una opción o repite lo que dijo el alumno: no lo afirma el tutor.
+_AJENO = re.compile(r"(?:\bsi|^\s*[a-e]\)|\b(?:(?:falso|incorrecto|no\s+es\s+(?:exacto|cierto|verdad|correcto))\s+que|"
+                    r"(?:(?<!es )(?<!quiere )decir|creer|pensar|digas|(?<!como )(?:dices|crees|dijiste|escribiste|afirmaste))(?:\s+que|:)?|"
+                    r"seg[uú]n\s+t[uú],?))(?:\s+la\s+palabra)?[\s*]*$", re.I)
 _LE_DA_LA_RAZON = re.compile(r"(?:(?!\b(?:no|nunca|tampoco)\b).)*\b(?:tienes\s+raz[oó]n\s+en|(?:es|s[ií],?)\s+(?:cierto|verdad|correcto)|"
                              r"recuerda)\s+que(?:\s+la\s+palabra)?[\s*]*", re.I)
 _Y_ES_VERDAD = re.compile(r"(?!.*\bpero\b),?\s+y\s+(?:es\s+(?:verdad|cierto|correcto)|tienes\s+raz[oó]n|est[aá]\s+bien)\b", re.I)
