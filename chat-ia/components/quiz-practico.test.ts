@@ -220,3 +220,159 @@ it("conserva el borrador de sugerencia al acabarse el tiempo del quiz y lo recup
     vi.useRealTimers();
   }
 });
+
+it("si el tiempo vence mientras se envía la sugerencia, limpia el borrador al guardarse y conserva el solicitudId si falla", async () => {
+  const quizId = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f11";
+  const item = {
+    id: "coma-01",
+    tema: "coma",
+    formato: "eleccion",
+    enunciado: "Elige la oración correcta.",
+    texto: "",
+    campos: [{ id: "c1", etiqueta: "Opción", opciones: ["A", "B"] }],
+  };
+  const vistaActiva = (base: number) => ({
+    id: quizId,
+    titulo: "Quiz de coma",
+    secciones: [{ titulo: "Coma", puntos: 2, items: [item] }],
+    tiempos: [10, 15, 20],
+    respuestas: {},
+    posicion: 0,
+    restante: 1_000,
+    finaliza: base + 1_000,
+    servidor: base,
+    resultados: null,
+    entregado: false,
+    version: 1,
+  });
+  const vistaResultados = () => ({
+    id: quizId,
+    titulo: "Quiz de coma",
+    secciones: [{ titulo: "Coma", puntos: 2, items: [item] }],
+    tiempos: [10, 15, 20],
+    respuestas: {},
+    posicion: 0,
+    restante: 0,
+    finaliza: null,
+    servidor: Date.now(),
+    resultados: [{
+      id: "coma-01",
+      tema: "coma",
+      formato: "eleccion",
+      puntos: 0,
+      maximo: 2,
+      tipoError: "Puntuación",
+      fraccion: 0,
+      mal: ["c1"],
+      faltas: [],
+      clave: { c1: "A" },
+      explicacion: "Lleva coma vocativa.",
+    }],
+    entregado: true,
+    version: 2,
+  });
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+
+  // 1) El envío termina con éxito después de que venció el tiempo: en Resultados el borrador ya quedó limpio.
+  vi.useFakeTimers();
+  try {
+    const base = Date.now();
+    let resolverSugerencia!: (res: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, opciones: RequestInit = {}) => {
+      if (url === "/api/sugerencias") {
+        return new Promise<Response>((ok) => { resolverSugerencia = ok; });
+      }
+      if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+      const cuerpo = JSON.parse(String(opciones.body));
+      return Response.json(cuerpo.accion === "entregar" ? vistaResultados() : vistaActiva(base));
+    }));
+
+    await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: quizId, onSalir: vi.fn() })));
+    const botonPregunta = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("¿Ves un error en esta pregunta?"))!;
+    await act(async () => botonPregunta.click());
+
+    const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      setter.call(campo, "Falta una coma en el enunciado");
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+    // Vence el reloj mientras la petición de sugerencia sigue en vuelo.
+    await act(async () => {
+      vi.advanceTimersByTime(1_500);
+      await Promise.resolve();
+    });
+    expect(contenedor.textContent).toContain("Resultado");
+
+    // La sugerencia termina guardándose con el componente anterior ya desmontado.
+    await act(async () => {
+      resolverSugerencia(Response.json({ ok: true }));
+      await Promise.resolve();
+    });
+
+    const botonResultado = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("¿Ves un error en esta pregunta?"))!;
+    await act(async () => botonResultado.click());
+    expect(document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')!.value).toBe("");
+  } finally {
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    vi.useRealTimers();
+  }
+
+  // 2) El envío falla después de que venció el tiempo: en Resultados conserva texto y solicitudId para no duplicar.
+  vi.useFakeTimers();
+  try {
+    const base = Date.now();
+    const cuerpos: Record<string, unknown>[] = [];
+    let rechazarSugerencia!: (err: unknown) => void;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, opciones: RequestInit = {}) => {
+      if (url === "/api/sugerencias") {
+        cuerpos.push(JSON.parse(String(opciones.body)));
+        if (cuerpos.length === 1) {
+          return new Promise<Response>((_, err) => { rechazarSugerencia = err; });
+        }
+        return Response.json({ ok: true });
+      }
+      if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+      const cuerpo = JSON.parse(String(opciones.body));
+      return Response.json(cuerpo.accion === "entregar" ? vistaResultados() : vistaActiva(base));
+    }));
+
+    await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: quizId, onSalir: vi.fn() })));
+    const botonPregunta = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("¿Ves un error en esta pregunta?"))!;
+    await act(async () => botonPregunta.click());
+
+    const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      setter.call(campo, "La clave parece invertida");
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+    await act(async () => {
+      vi.advanceTimersByTime(1_500);
+      await Promise.resolve();
+    });
+    expect(contenedor.textContent).toContain("Resultado");
+
+    await act(async () => {
+      rechazarSugerencia(new Error("sin red"));
+      await Promise.resolve();
+    });
+
+    const botonResultado = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("¿Ves un error en esta pregunta?"))!;
+    await act(async () => botonResultado.click());
+    const dialogoResultado = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialogoResultado.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("La clave parece invertida");
+
+    await act(async () => dialogoResultado.querySelector("form")!.requestSubmit());
+    expect(cuerpos).toHaveLength(2);
+    expect(typeof cuerpos[0].solicitudId).toBe("string");
+    expect(cuerpos[1].solicitudId).toBe(cuerpos[0].solicitudId);
+  } finally {
+    vi.useRealTimers();
+  }
+});

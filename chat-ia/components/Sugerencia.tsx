@@ -24,12 +24,17 @@ function moverFocoConTab(
   enfocables[siguiente].focus();
 }
 
+function esErrorNombre(valor: unknown, nombre: string): boolean {
+  return typeof valor === "object" && valor !== null && "name" in valor && valor.name === nombre;
+}
+
 export interface PropsBotonSugerencia {
   contexto: ContextoSugerencia;
   variante?: "cabecera" | "secundario" | "repaso";
   etiqueta?: string;
   borrador?: string;
-  onBorrador?: (texto: string) => void;
+  solicitudId?: string | null;
+  onBorrador?: (texto: string, solicitudId: string | null) => void;
 }
 
 function IconoSugerencia() {
@@ -76,6 +81,7 @@ export function BotonSugerencia({
   variante = "cabecera",
   etiqueta = "Sugerencias",
   borrador,
+  solicitudId: solicitudIdExterna,
   onBorrador,
 }: PropsBotonSugerencia) {
   const [abierta, setAbierta] = useState(false);
@@ -87,16 +93,6 @@ export function BotonSugerencia({
   const [focoFallo, setFocoFallo] = useState(0);
   const [enviada, setEnviada] = useState(false);
 
-  const texto = borrador ?? textoInterno;
-  const fijarTexto = (valor: string) => {
-    if (onBorrador) onBorrador(valor);
-    else setTextoInterno(valor);
-  };
-  const contextoActivo = contextoBorrador ?? contexto;
-  const contextoVisible: ContextoSugerencia = sinReferencia
-    ? { pantalla: contextoActivo.pantalla, ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}) }
-    : contextoActivo;
-
   const botonRef = useRef<HTMLButtonElement>(null);
   const dialogoRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
@@ -105,7 +101,19 @@ export function BotonSugerencia({
   const cerrarExitoRef = useRef<HTMLButtonElement>(null);
   const enviandoRef = useRef(false);
   const montadoRef = useRef(true);
-  const solicitudIdRef = useRef<string | null>(null);
+  const solicitudIdRef = useRef<string | null>(solicitudIdExterna ?? null);
+  if (solicitudIdExterna !== undefined) solicitudIdRef.current = solicitudIdExterna;
+
+  const texto = borrador ?? textoInterno;
+  const fijarTexto = (valor: string, id: string | null = null) => {
+    solicitudIdRef.current = id;
+    if (onBorrador) onBorrador(valor, id);
+    else setTextoInterno(valor);
+  };
+  const contextoActivo = contextoBorrador ?? contexto;
+  const contextoVisible: ContextoSugerencia = sinReferencia
+    ? { pantalla: contextoActivo.pantalla, ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}) }
+    : contextoActivo;
 
   const tituloId = useId();
   const descId = useId();
@@ -193,6 +201,7 @@ export function BotonSugerencia({
     setError(null);
     const solicitudId = solicitudIdRef.current ?? crypto.randomUUID();
     solicitudIdRef.current = solicitudId;
+    onBorrador?.(texto, solicitudId);
 
     const cuerpo = sinReferencia
       ? {
@@ -212,11 +221,12 @@ export function BotonSugerencia({
           ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}),
         };
 
+    const senal = AbortSignal.timeout(15_000);
     try {
       const res = await fetch("/api/sugerencias", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(15_000),
+        signal: senal,
         body: JSON.stringify(cuerpo),
       });
       if (await faltaAviso(res)) return;
@@ -231,6 +241,7 @@ export function BotonSugerencia({
         if (montadoRef.current) {
           if (puedeSinReferencia) {
             solicitudIdRef.current = null;
+            onBorrador?.(texto, null);
             setSinReferencia(true);
           }
           setError(mensaje);
@@ -238,16 +249,19 @@ export function BotonSugerencia({
         }
         return;
       }
-      if (!montadoRef.current) return;
       solicitudIdRef.current = null;
-      fijarTexto("");
+      if (onBorrador) onBorrador("", null);
+      if (!montadoRef.current) return;
+      if (!onBorrador) setTextoInterno("");
       setContextoBorrador(null);
       setSinReferencia(false);
       setError(null);
       setEnviada(true);
     } catch (err) {
       if (montadoRef.current) {
-        const vencio = typeof err === "object" && err !== null && "name" in err && err.name === "TimeoutError";
+        // En Safari el timeout de fetch llega como AbortError con TimeoutError en signal.reason.
+        const vencio = esErrorNombre(err, "TimeoutError")
+          || (esErrorNombre(err, "AbortError") && esErrorNombre(senal.reason, "TimeoutError"));
         setError(vencio
           ? "Tardó demasiado en responder. Inténtalo otra vez."
           : "No se pudo enviar tu sugerencia. Revisa tu conexión e inténtalo otra vez.");
@@ -368,7 +382,6 @@ export function BotonSugerencia({
                       : "Por ejemplo: la explicación no quedó clara o un botón no respondió…"}
                     onChange={(evento) => {
                       const siguiente = evento.target.value;
-                      solicitudIdRef.current = null;
                       fijarTexto(siguiente);
                       if (!siguiente.trim()) {
                         setContextoBorrador(null);

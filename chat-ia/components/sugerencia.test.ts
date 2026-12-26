@@ -231,6 +231,33 @@ describe("BotonSugerencia", () => {
     }
   });
 
+  it("reconoce el vencimiento en Safari cuando fetch lanza AbortError y TimeoutError queda en signal.reason", async () => {
+    const controlador = new AbortController();
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controlador.signal);
+    vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
+      expect(init?.signal).toBe(controlador.signal);
+      controlador.abort(new DOMException("The operation timed out.", "TimeoutError"));
+      throw new DOMException("Fetch is aborted", "AbortError");
+    }));
+
+    try {
+      await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat" } })));
+      await act(async () => contenedor.querySelector("button")!.click());
+
+      const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+      const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+      await act(async () => escribir(campo, "Tardó en Safari"));
+      await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+      expect(timeoutSpy).toHaveBeenCalledWith(15_000);
+      expect(campo.value).toBe("Tardó en Safari");
+      expect(dialogo.querySelector('[role="alert"]')?.textContent).toContain("Tardó demasiado");
+      expect(dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')?.textContent).toBe("Reintentar");
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+  });
+
   it("fija la pantalla y la referencia al empezar el borrador, aunque cambien antes de enviar", async () => {
     const cuerpos: Record<string, unknown>[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {

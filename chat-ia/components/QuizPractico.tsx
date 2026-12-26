@@ -36,18 +36,22 @@ function PreparandoQuiz() {
     <small>{segundos} s</small>
   </div>;
 }
+type BorradorSugerencia = { texto: string; solicitudId: string | null };
+const BORRADOR_VACIO: BorradorSugerencia = { texto: "", solicitudId: null };
+
 function SugerenciaPregunta({ quizId, item, borrador, onBorrador }: {
   quizId: string;
   item: ItemQuiz;
-  borrador: string;
-  onBorrador: (texto: string) => void;
+  borrador: BorradorSugerencia;
+  onBorrador: (texto: string, solicitudId: string | null) => void;
 }) {
   return <div className="quiz-sugerencia">
     <BotonSugerencia
       contexto={{ pantalla: "quiz", quizId, preguntaId: item.id, tema: item.tema }}
       etiqueta="¿Ves un error en esta pregunta?"
       variante="secundario"
-      borrador={borrador}
+      borrador={borrador.texto}
+      solicitudId={borrador.solicitudId}
       onBorrador={onBorrador}
     />
   </div>;
@@ -82,10 +86,15 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const [confirmar, setConfirmar] = useState(false);
   const [avisoSalida, setAvisoSalida] = useState(false);
   // Conserva borradores por pregunta para recuperarlos en Resultados si vence el tiempo.
-  const [borradoresSugerencia, setBorradoresSugerencia] = useState<Record<string, string>>({});
+  const [borradoresSugerencia, setBorradoresSugerencia] = useState<Record<string, BorradorSugerencia>>({});
   const borradorSugerenciaDe = (quizId: string, preguntaId: string) =>
-    borradoresSugerencia[`${quizId}:${preguntaId}`] ?? "";
-  const guardarBorradorSugerencia = (quizId: string, preguntaId: string, texto: string) => {
+    borradoresSugerencia[`${quizId}:${preguntaId}`] ?? BORRADOR_VACIO;
+  const guardarBorradorSugerencia = (
+    quizId: string,
+    preguntaId: string,
+    texto: string,
+    solicitudId: string | null,
+  ) => {
     const clave = `${quizId}:${preguntaId}`;
     setBorradoresSugerencia((prev) => {
       if (!texto) {
@@ -93,7 +102,9 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
         const { [clave]: _omit, ...resto } = prev;
         return resto;
       }
-      return prev[clave] === texto ? prev : { ...prev, [clave]: texto };
+      const previo = prev[clave];
+      if (previo?.texto === texto && previo.solicitudId === solicitudId) return prev;
+      return { ...prev, [clave]: { texto, solicitudId } };
     });
   };
   const bloqueo = useRef(false);
@@ -372,7 +383,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
       </> : vista.resultados ? <Resultados vista={vista} onOtro={otroQuiz} ocupado={ocupado}
         onReintentar={() => responder("entregar")}
         borradorDe={(preguntaId) => borradorSugerenciaDe(vista.id, preguntaId)}
-        onBorrador={(preguntaId, texto) => guardarBorradorSugerencia(vista.id, preguntaId, texto)} /> : vista.entregado ? (
+        onBorrador={(preguntaId, texto, solicitudId) => guardarBorradorSugerencia(vista.id, preguntaId, texto, solicitudId)} /> : vista.entregado ? (
         <article className="practica-tarjeta"><h2>Quiz entregado</h2>
           <p>Tus respuestas están guardadas. Puedes volver a pedir la corrección.</p>
           <div className="practica-acciones"><button className="practica-btn principal" disabled={ocupado}
@@ -434,7 +445,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
             quizId={vista.id}
             item={actual.item}
             borrador={borradorSugerenciaDe(vista.id, actual.item.id)}
-            onBorrador={(texto) => guardarBorradorSugerencia(vista.id, actual.item.id, texto)}
+            onBorrador={(texto, solicitudId) => guardarBorradorSugerencia(vista.id, actual.item.id, texto, solicitudId)}
           />
         </article>
       )}
@@ -446,8 +457,8 @@ function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrad
   onOtro: () => void;
   onReintentar: () => void;
   ocupado: boolean;
-  borradorDe: (preguntaId: string) => string;
-  onBorrador: (preguntaId: string, texto: string) => void;
+  borradorDe: (preguntaId: string) => BorradorSugerencia;
+  onBorrador: (preguntaId: string, texto: string, solicitudId: string | null) => void;
 }) {
   const resultados = vista.resultados ?? [];
   const cuenta = resultados.filter((r) => r.pendiente !== "redaccion");
@@ -491,7 +502,7 @@ function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrad
             quizId={vista.id}
             item={item}
             borrador={borradorDe(item.id)}
-            onBorrador={(texto) => onBorrador(item.id, texto)}
+            onBorrador={(texto, solicitudId) => onBorrador(item.id, texto, solicitudId)}
           />
         </article>;
       }
@@ -511,7 +522,7 @@ function Resultados({ vista, onOtro, onReintentar, ocupado, borradorDe, onBorrad
           quizId={vista.id}
           item={item}
           borrador={borradorDe(item.id)}
-          onBorrador={(texto) => onBorrador(item.id, texto)}
+          onBorrador={(texto, solicitudId) => onBorrador(item.id, texto, solicitudId)}
         />
       </article>;
     })}
