@@ -261,6 +261,103 @@ class Turno(unittest.TestCase):
         self.correr(conversacion("y fe?", "yess"), fin["prueba"])
         self.assertTrue(any("no vuelvas a pedirle aclaración" in n for n in capturado["notas"]))
 
+    def test_charla_breve_no_busca(self):
+        busquedas = []
+        agente.buscar = lambda c, u, e: busquedas.append(c) or "[P1] página 5 · I. PÁRRAFO\n(texto)"
+        self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("conversa", "ninguno")}}],
+                   [{"text": "¡Hola! Todo bien por aquí. ¿Qué tema del curso quieres repasar?"}])
+        fin = self.correr([{"role": "user", "content": "hola como fue tu dia??"}])[-1]
+        self.assertEqual(busquedas, [])
+        self.assertEqual(fin["politica"], "social")
+
+    def test_rechaza_sin_buscar_busca_una_vez_y_responde_con_la_pagina(self):
+        busquedas = []
+
+        def buscar_hubble(consulta, usados, en_ejercicio):
+            busquedas.append(consulta)
+            usados.append({"passage_id": "p6", "page": 6, "title": "ORACIÓN",
+                           "text": "En 1929, Edwin Hubble hizo la observación crucial de que las galaxias distantes se están alejando de nosotros."})
+            return "[P1] página 6 · ORACIÓN\nEn 1929, Edwin Hubble hizo la observación crucial de que las galaxias distantes se están alejando de nosotros."
+
+        agente.buscar = buscar_hubble
+        notas_rehacer = []
+        rondas = [
+            [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
+            [{"text": "Ese tema no está en el material de Nivelación en Lenguaje. Puedo ayudarte con puntuación."}],
+            [{"text": "Según el texto del manual, en 1929 Edwin Hubble observó que las galaxias distantes se están alejando de nosotros [P1]."}],
+        ]
+
+        def falso(body):
+            notas_rehacer.append([p["text"] for c in body["contents"] if c["role"] == RP.ROL_SERVIDOR for p in c["parts"]])
+            yield from rondas.pop(0)
+            yield {"fin": "STOP", "uso": {}}
+
+        RP.pedir_flujo = falso
+        fin = self.correr([{"role": "user", "content": "¿Qué observó Edwin Hubble en 1929?"}])[-1]
+        self.assertEqual(len(busquedas), 1)
+        self.assertIn("galaxias distantes", fin["texto"])
+        self.assertTrue(fin["texto"].endswith("Fuente: material del curso (p. 6)."))
+        self.assertTrue(any("sin ampliarlo" in n for n in notas_rehacer[-1]))
+
+    def test_rechaza_sin_buscar_fuera_del_curso_mantiene_rechazo(self):
+        busquedas = []
+        agente.buscar = lambda c, u, e: (
+            busquedas.append(c)
+            or "Nada del manual se parece a esta búsqueda. Si el tema no es del curso, empieza tu respuesta con [SIN_SOPORTE]."
+        )
+        llamadas = 0
+        rondas = [
+            [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
+            [{"text": "[SIN_SOPORTE] Ese tema no está en el material del curso."}],
+        ]
+
+        def falso(body):
+            nonlocal llamadas
+            llamadas += 1
+            yield from rondas.pop(0)
+            yield {"fin": "STOP", "uso": {}}
+
+        RP.pedir_flujo = falso
+        fin = self.correr([{"role": "user", "content": "¿Qué es la fotosíntesis de las plantas?"}])[-1]
+        self.assertEqual(len(busquedas), 1)
+        self.assertEqual(llamadas, 2)
+        self.assertTrue(fin["texto"].endswith("Fuente: ninguna."))
+
+    def test_rechaza_sin_buscar_to_be_con_paginas_ajenas_mantiene_rechazo(self):
+        busquedas = []
+
+        def buscar_verbo(consulta, usados, en_ejercicio):
+            busquedas.append(consulta)
+            usados.append({"passage_id": "p51", "page": 51, "title": "EL VERBO", "text": "El verbo es el núcleo del predicado."})
+            return "[P1] página 51 · EL VERBO\nEl verbo es el núcleo del predicado."
+
+        agente.buscar = buscar_verbo
+        self.guion(
+            [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
+            [{"text": "Ese tema no está en el material del curso."}],
+            [{"text": "[SIN_SOPORTE] Ese tema no está en el material del curso. Si quieres profundizarlo, consúltalo con tu docente."}],
+        )
+        fin = self.correr([{"role": "user", "content": "¿Cómo se conjuga to be en inglés?"}])[-1]
+        self.assertEqual(len(busquedas), 1)
+        self.assertIn("no está en el material", fin["texto"])
+        self.assertTrue(fin["texto"].endswith("Fuente: ninguna."))
+
+    def test_instruccion_del_sistema_incluye_regla_de_cantidades(self):
+        capturado = []
+
+        def falso(body):
+            capturado.append(body["systemInstruction"]["parts"][0]["text"])
+            yield {"text": "El párrafo analizante tiene idea principal e ideas secundarias [P1]."}
+            yield {"fin": "STOP", "uso": {}}
+
+        RP.pedir_flujo = falso
+        self.correr([{"role": "user", "content": "¿Qué partes tiene un párrafo analizante?"}])
+        self.assertTrue(capturado)
+        bajo = capturado[0].casefold()
+        self.assertIn("anuncia una cantidad", bajo)
+        self.assertIn("no completes lo que falta", bajo)
+        self.assertNotIn("cierre", bajo)
+
 
 if __name__ == "__main__":
     unittest.main()

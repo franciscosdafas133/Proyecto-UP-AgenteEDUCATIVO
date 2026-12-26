@@ -100,7 +100,7 @@ Hasta la 133, cada página conserva su número. Solo unas líneas pasaron a la p
 - Tutor: `M/responder_pluma.py:810, 1293, 1309, 1350`; `M/pedagogia.py:378, 383`; `M/flujo.py:344, 478, 809`; `M/agente.py:356, 400, 785, 1057, 1073, 1127`; `M/revision_manual.py:156, 199, 223`; `M/temas_manual.py:118`.
 - Pantallas: `chat-ia/components/Practica.tsx:215, 388`; `chat-ia/components/FotoManuscrita.tsx:134`; `chat-ia/lib/temas.ts:95`; `chat-ia/lib/datos-prueba.ts:249, 287`.
 - `chat-ia/lib/panel.ts:255` lee la página del texto de la respuesta y busca el tema en `curso.json`: si el texto lleva la impresa, tiene que volver a la del PDF.
-- Páginas escritas a mano en textos: `(p. 7)` pasa a `(p. 3)` en `M/revision_manual.py:47, 71, 72, 73, 135, 176, 227`, `M/responder_pluma.py:90` y `M/ejercicios.py:361`.
+- Páginas escritas a mano en textos: `(p. 7)` pasa a `(p. 3)` en `M/revision_manual.py:47, 71, 72, 73, 135, 176, 227`, `M/responder_pluma.py:90` y `M/ejercicios.py:361`; y «página 135/137/138/140/141/144» pasan a 131/133/134/136/137/140 en `M/practicas/nivelacion-lenguaje/lecturas.json:46, 49, 62, 92, 105, 148, 151, 164, 195, 198, 211, 256, 269, 305, 308, 321, 370`.
 - `M/preguntas_nuevas.py:281, 292` y las explicaciones del banco dicen «manual, p. N» con la del PDF.
 
 ### Cambios obligatorios
@@ -156,7 +156,7 @@ Las demás páginas que aparecen en `M/tareas/`, `M/medir_*.py` y las pruebas de
 4. Cambiar el enlace del índice en GitHub y en Render. Desde ahí, una rama con el manifiesto viejo no puede descargar su índice: la huella no coincide y la construcción se detiene.
 5. Publicar la rama y preguntar por el párrafo, la tilde diacrítica y el repaso. Las páginas PDF son 7, 14 y 145; las impresas, 3, 10 y 141.
 
-Al publicar, los ejercicios a medio resolver pierden las páginas que tenían guardadas y vuelven a buscarlas. En el panel, las respuestas viejas que citan de la 145 a la 156 pasan a contarse como repaso.
+Al publicar, los ejercicios a medio resolver pierden las páginas que tenían guardadas y vuelven a buscarlas. En el panel, las respuestas viejas que citan de la 145 a la 156 pasan a contarse como repaso. Las prácticas a medias de lecturas, estructura y repaso conservan el banco viejo guardado en la base hasta que el estudiante las cierre; las nuevas ya usan el banco actualizado.
 
 ### Cómo volver atrás
 

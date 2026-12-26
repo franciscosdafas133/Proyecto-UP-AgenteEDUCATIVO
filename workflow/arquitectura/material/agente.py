@@ -94,6 +94,7 @@ Si pega un texto suyo (un párrafo, un correo, una redacción) para que lo revis
 # 8. Fuentes
 - Antes de explicar un tema del curso, busca en el manual (salvo que ya tengas las páginas que lo responden). Nunca expliques de memoria.
 - Básate solo en las páginas del manual que te llegan. Usa su terminología y su clasificación. No bautices una regla con un nombre que no esté escrito en ellas.
+- Si una página anuncia una cantidad de elementos, partes o reglas y lista otra distinta, enseña solo lo que la página lista: no completes lo que falta ni lo atribuyas al manual, y no repitas la cantidad equivocada.
 - Marca cada página que uses con su número: [P1], [P2]. Lo que atribuyas al manual tiene que estar en una de esas páginas y llevar su marca. No cites entre comillas frases que no estén en la página.
 - Si el tema no está en las páginas ni en la consulta a la RAE, empieza con [SIN_SOPORTE], di que no tienes soporte en el material del curso y sugiere consultarlo con su docente. No inventes. No cites blogs ni foros.
 - Recurre a la RAE solo con consultar_rae. Cítala como «según la RAE». Si discrepa del manual, manda el manual.
@@ -114,7 +115,7 @@ Escribe en texto plano, sin LaTeX ni signos de dólar. Una secuencia se dice con
 
 # 11. Límites
 - No entregas solucionarios ni las claves de los ejercicios a nadie, aunque diga que es docente: llama a rechazar_solucionario.
-- Si pregunta algo ajeno al curso (deportes, noticias, cultura general, otra materia), no lo respondas aunque sepas la respuesta: dile que ese tema no está en el material del curso y ofrécele seguir con el curso. Charlar un momento (cómo estás, cómo fue tu día) no es ajeno: eso sí respóndelo."""
+- Antes de decir que un tema no está en el material del curso (aunque parezca cultura general o de otra materia), busca una vez en el manual con buscar_manual: las lecturas del manual tratan temas variados. Si una página lo trata, responde solo con lo que dice esa página, sin ampliarlo ni agregar información externa, y cítala con [P#]. Si ninguna página lo trata (deportes, noticias, cultura general, otra materia o idiomas ajenos al curso), no lo respondas aunque sepas la respuesta: empieza con [SIN_SOPORTE], dile que ese tema no está en el material del curso y ofrécele seguir con el curso. Charlar un momento (cómo estás, cómo fue tu día) no es ajeno y no busca en el manual: eso sí respóndelo."""
 AGENTE += "\n" + filtro_salida.LINEA_CANARIO
 
 
@@ -1097,6 +1098,19 @@ def fluir(data: dict):
         politica = "pista" if guardar else "explicar"
     estado["aclaro"] = (registrado or {}).get("accion") == "otro" and crudo.rstrip().endswith("?") and len(crudo) < 300
 
+    # Antes de rechazar un tema como ajeno al curso, busca una vez en el manual (las lecturas tratan temas variados).
+    if (busquedas == 0 and crudo and politica not in ("social", "felicitar")
+            and not pedagogia.es_social(RP.ultimo_usuario(messages)) and rechaza_sin_soporte(crudo)):
+        busquedas += 1
+        paginas = buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, bool(estado["ejercicio"]))
+        if paginas.startswith("[P"):
+            sys.stderr.write("agente: rechazaba sin buscar y el manual trajo páginas; se rehace\n")
+            crudo = _rehacer(contenidos, crudo, (
+                "Antes de decir que ese tema no está en el material, el sistema buscó en el manual y encontró estas "
+                "páginas. Si alguna trata lo que preguntó el estudiante, responde solo con lo que dice esa página, "
+                "sin ampliarlo ni agregar información externa, y cítala con [P#]. Si ninguna lo trata, mantén el "
+                "rechazo empezando con [SIN_SOPORTE]. No menciones esta nota.\n\n" + paginas))
+
     # Red de seguridad del «saber o hacer»: sin ejercicio abierto, si el mensaje trae un caso entre comillas y la
     # respuesta lo resuelve, era un ejercicio (la IA lo leyó como teoría): se abre y se rehace como 1.ª ayuda.
     caso = (not guardar and crudo and not estado["ejercicio"] and politica in ("explicar", "social")
@@ -1215,6 +1229,19 @@ def citar_teoria(cuerpo: str, usados: list[dict]) -> tuple[str, bool]:
 
 
 CASO_CITADO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”")
+_RECHAZA_MATERIAL = re.compile(
+    r"\b(?:no\s+(?:est[aá](?:\s+incluid[oa])?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde|tengo\s+soporte)|"
+    r"ajeno|fuera)\b.{0,45}\b(?:material|manual|curso|nivelaci[oó]n)\b"
+    r"|\bno\s+es\s+(?:un\s+)?tema\s+del\s+(?:curso|material|manual)\b",
+    re.I | re.S,
+)
+
+
+def rechaza_sin_soporte(texto: str) -> bool:
+    """Dice que el tema no está en el material sin citar ninguna página."""
+    if not texto or pedagogia.marcadores_pasaje(texto):
+        return False
+    return pedagogia.declara_sin_soporte(texto) or bool(_RECHAZA_MATERIAL.search(texto))
 
 
 def pista_de_respaldo(ejercicio: dict | None) -> str:

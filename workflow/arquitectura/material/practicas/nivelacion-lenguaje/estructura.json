@@ -282,7 +282,7 @@
             "pregunta": "¿Cuál es el objetivo o función de esta primera oración?"
           }
         ],
-        "hueco": "En este tipo de párrafo deductivo, la parte inicial que abre el texto y plantea el asunto central se denomina ___.",
+        "hueco": "En un párrafo analizante, la primera parte se denomina ___, incluye una ___ y sirve para ___.",
         "errores": [
           {
             "id": "e1",
@@ -311,7 +311,7 @@
         "pasaje": "…• Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. 3",
         "mini": [
           "Cuando lees el titular de una noticia, ¿qué función cumple respecto al resto del texto que vas a leer?",
-          "¿Qué nombre recibe esa afirmación inicial que resume el mensaje central y que luego se va a desarrollar en el resto del párrafo?"
+          "En la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE', ¿cómo se llama la primera parte y qué papel cumple su primera oración?"
         ]
       },
       "comprobacion": {
@@ -342,7 +342,7 @@
             "pregunta": "¿Qué deben hacer estas oraciones con respecto a la idea principal?"
           }
         ],
-        "hueco": "Las oraciones que siguen a la oración temática para exponer ordenadamente su desarrollo se denominan ___.",
+        "hueco": "En un párrafo analizante, la segunda parte se llama ___ y sus oraciones sirven para ___ la idea principal.",
         "errores": [
           {
             "id": "e1",
@@ -355,7 +355,7 @@
               "resumir",
               "parrafo"
             ],
-            "repregunta": "¿Las siguientes oraciones resumen el tema central o exponen ordenadamente las ideas que lo desarrollan?"
+            "repregunta": "El texto no habla de resumir el párrafo en esa parte. ¿Qué nombre le da a las oraciones que siguen a la idea principal y qué relación guardan con ella?"
           }
         ],
         "pista": "Busca el segundo elemento de la lista en la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE'.",
@@ -370,8 +370,8 @@
         "pagina": 7,
         "pasaje": "…• Idea principal: debe haber una oración temática que formule de manera clara el tema central del párrafo. • Ideas secundarias: las siguientes oraciones deben exponer ordenadamente cada una de las ideas que desarrollen la idea principal. 3",
         "mini": [
-          "Después de enunciar el titular de una noticia, ¿cómo llamas a los párrafos o frases siguientes que van explicando los detalles en orden?",
-          "En la estructura del párrafo analizante, ¿qué nombre recibe la sección que desarrolla de manera ordenada lo planteado al inicio?"
+          "Después de leer el titular de una noticia, ¿qué papel cumplen los párrafos que vienen a continuación?",
+          "En la sección 'III. ESTRUCTURA DE PÁRRAFO ANALIZANTE', revisa la segunda viñeta: ¿cómo se denomina esa parte y qué papel cumplen sus oraciones respecto de la primera?"
         ]
       }
     }

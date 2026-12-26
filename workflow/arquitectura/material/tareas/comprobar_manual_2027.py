@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 import agente  # noqa: E402
 import config  # noqa: E402
 import flujo  # noqa: E402
+import foto  # noqa: E402
 import indice_meta as im  # noqa: E402
 import medir_indice as MI  # noqa: E402
 import responder_pluma as RP  # noqa: E402
@@ -128,6 +129,30 @@ def probar_limites_y_titulos(por_pagina: dict[int, dict]) -> None:
     )
     assert "Página 5" not in json.dumps(prep["contenidos"], ensure_ascii=False)
 
+    corpus_por_id = {f["id"]: f for f in por_pagina.values()}
+    todos = socratico.pasajes_tema(corpus_por_id, 5, 156, tope=10**9)
+    assert len(todos) == 152
+    assert all(not re.fullmatch(r"Página\s+\d+", p["title"]) for p in todos)
+    rango_estructura = {p["page"]: p for p in socratico.pasajes_tema(corpus_por_id, 5, 11)}
+    assert rango_estructura[8]["title"] == "" and rango_estructura[9]["title"] == ""
+    assert rango_estructura[7]["title"] == con_encabezado["title"]
+
+    pedidos_foto = []
+
+    def generar_foto(sistema: str, pedido: str, esquema=None) -> str:
+        pedidos_foto.append(pedido)
+        return json.dumps({"cumple": True, "observaciones": []} if "criterios" in pedido else {"errores": []})
+
+    foto.revisar(
+        "La lectura mejora la redacción universitaria. Además amplía el vocabulario académico.",
+        "estructura",
+        generar_foto,
+        corpus_por_id,
+    )
+    pedido_rev = next(p for p in pedidos_foto if '"manual"' in p)
+    assert "Página 4" not in pedido_rev and "Página 5" not in pedido_rev
+    assert con_encabezado["title"] in pedido_rev
+
 
 def probar_sin_cierre() -> None:
     assert "cierre" not in {c["id"] for c in revision_manual.CRITERIOS}
@@ -150,6 +175,17 @@ def probar_sin_cierre() -> None:
     ]
     for texto in textos:
         assert not re.search(r"\bcierre\b|cierra el p[aá]rrafo", texto, re.I), texto[:160]
+
+    for nombre, prompt in (("AGENTE", agente.AGENTE), ("PLUMA", RP.PLUMA)):
+        bajo = prompt.casefold()
+        assert "anuncia una cantidad" in bajo and "no completes lo que falta" in bajo, nombre
+        assert "no repitas la cantidad equivocada" in bajo, nombre
+        assert "tres partes" not in bajo, nombre
+
+    bajo_agente = agente.AGENTE.casefold()
+    assert "busca una vez en el manual" in bajo_agente
+    assert "responde solo con lo que dice esa página, sin ampliarlo" in bajo_agente
+    assert "no busca en el manual" in bajo_agente
 
 
 def probar_practicas_y_variantes(por_pagina: dict[int, dict]) -> None:

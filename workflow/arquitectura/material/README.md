@@ -4,13 +4,11 @@ Fuente original (PDF) en `fuente/`. Aquí se preparan los pasajes que luego reci
 
 ## Estado
 
-- Fuente: `fuente/material-nivelacion-2026-1.pdf` (Nivelación 2026-1, 168 páginas).
-- Texto: `extraido/paginas.jsonl` (168 páginas del PDF).
-- Pasajes: `extraido/corpus-grafo.jsonl` (194, de la página 5 a la 167).
-- OpenIE de los 194: `extraido/openie-corpus.json`.
-- Grafo de la indexación: `extraido/grafo-completo.json`. 1278 nodos y 15869 aristas (relación, contexto y sinonimia con umbral 0,8).
-- Embeddings: `gemini-embedding-001`. Informe: `informe-indexacion.md`.
-- Recuperación: pendiente.
+- Fuente: manual Nivelación 2027-0 (`0. Propedéutico en Lenguaje 2027-0 material (2).pdf`, 156 páginas; el PDF no va en git).
+- Texto: `extraido/paginas.jsonl` (156 páginas del PDF; páginas 1 a 4 descartadas en `extraido/paginas-descartadas.json`).
+- Pasajes: `extraido/corpus-grafo.jsonl` y `extraido/pasajes.jsonl` (152 fragmentos, uno por página con número impreso, de la página 5 a la 156). El corpus 2026-1 (194 fragmentos) se guarda en `extraido/2026-1/` para las pruebas de experimentos anteriores.
+- Embeddings: `text-embedding-3-large` (3072 dimensiones, `piso` 0,369, versión `2027-0-openai`; `extraido/embeddings-meta.json` y `extraido/manifiesto-indice.json`). Detalle en `workflow/formato-indice.md`.
+- Recuperación: DPR activo en el chat (`PLUMA_CAMINO=dpr`). OpenIE (`extraido/openie-corpus.json`) y grafo (`extraido/grafo-completo.json`, 1278 nodos y 15869 aristas) son de experimentos anteriores sobre los 194 pasajes de 2026-1.
 
 ## Qué falta al armar el corpus
 

@@ -28,7 +28,7 @@
               "valor",
               "posicio"
             ],
-            "pregunta": "¿Qué principio según el cual un símbolo cambia de valor por su ubicación no tenía el sistema romano?"
+            "pregunta": "¿Qué principio relacionado con la ubicación de cada cifra no tenía el sistema romano?"
           }
         ],
         "hueco": "Para calcular con facilidad, el sistema indoarábigo incorporó dos recursos que el sistema romano no poseía: el número ___ y el ___.",
@@ -101,7 +101,7 @@
         "pagina": 135,
         "pasaje": "Sin embargo, el reemplazo del sistema romano para las operaciones matemáticas no significó su desaparición. En la actualidad, los números romanos conservan una función principalmente convencional y simbólica. Es frecuente encontrarlos en la numeración de los siglos, como siglo XXI; en la denominación de congresos, asambleas y eventos académicos; en la organización de capítulos, tomos y volúmenes de libros; en los nombres de reyes, emperadores y pontífices, como Felipe VI o Juan Pablo II;",
         "mini": [
-          "Si ves un reloj de pared antiguo o el nombre «Felipe VI», ¿estás haciendo sumas y restas con esos símbolos o siguiendo una tradición para nombrar y ordenar?",
+          "Si ves un reloj de pared antiguo o el nombre «Felipe VI», ¿estás haciendo cuentas aritméticas o usándolos para numerar y distinguir nombres?",
           "Revisa el tercer párrafo de la página 135: ¿cómo califica el autor la función que mantienen hoy estos números?"
         ]
       }
@@ -133,7 +133,7 @@
             "pregunta": "¿Cuándo se formula una conclusión «a posteriori» respecto de las evidencias?"
           }
         ],
-        "hueco": "Un juicio formulado sin haber revisado aún los datos ocurre ___, mientras que el que se saca tras examinar las pruebas ocurre ___.",
+        "hueco": "Según el Texto 2, se opina «a priori» ___, mientras que se concluye «a posteriori» ___.",
         "errores": [
           {
             "id": "e1",
@@ -145,7 +145,7 @@
               "posteri",
               "antes"
             ],
-            "repregunta": "Piensa en el parecido con palabras del español como «previo» y «posterior». ¿Cuál corresponde a lo que ocurre antes y cuál a lo que ocurre después?"
+            "repregunta": "Fíjate en el parecido de «priori» y «posteriori» con palabras del español que conoces y relee el quinto párrafo de la página 137: ¿qué orden establece el texto entre ambas expresiones?"
           }
         ],
         "pista": "Revisa el quinto párrafo de la página 137, dedicado a los latinismos relacionados con la forma de razonar.",
@@ -160,7 +160,7 @@
         "pagina": 137,
         "pasaje": "También existen latinismos relacionados con la forma de razonar. Si alguien emite una opinión a priori, lo hace antes de conocer toda la información disponible. En cambio, una conclusión a posteriori se formula después de analizar las evidencias. Estas expresiones son frecuentes en textos científicos y filosóficos, ya que distinguen dos maneras distintas de llegar al conocimiento.",
         "mini": [
-          "Si juzgas una película solo por su afiche sin haberla visto, ¿estás opinando antes o después de tener toda la experiencia?",
+          "Si juzgas una película solo por su afiche sin haberla visto, ¿en qué momento emites tu opinión respecto de la experiencia completa?",
           "En el párrafo sobre los latinismos para razonar en la página 137, ¿qué momento temporal distingue a la primera expresión de la segunda?"
         ]
       },
@@ -178,10 +178,10 @@
               "entrar",
               "detalle"
             ],
-            "pregunta": "¿Qué grado de detalle tiene una explicación de ese tipo?"
+            "pregunta": "¿Cómo describe el texto el alcance de esa explicación del profesor?"
           }
         ],
-        "hueco": "Cuando alguien resume un asunto a grandes rasgos, sin detenerse en cada pormenor, ofrece una explicación ___.",
+        "hueco": "Una explicación «grosso modo» presenta una ___ del tema, sin ___.",
         "errores": [
           {
             "id": "e1",
@@ -192,7 +192,7 @@
               "lugar",
               "hechos"
             ],
-            "repregunta": "¿El texto dice que «grosso modo» entra en todos los detalles o que da una mirada panorámica?"
+            "repregunta": "En esa misma página se distinguen dos expresiones: una referida a examinar algo en el lugar de los hechos y «grosso modo». ¿Cuál describe el ejemplo del profesor al inicio de la página 138?"
           }
         ],
         "pista": "Revisa las primeras líneas de la página 138, justo después del ejemplo sobre arqueología.",
@@ -207,7 +207,7 @@
         "pagina": 138,
         "pasaje": "lugar donde fue hallado, sin trasladarlo a un laboratorio. Un profesor puede ofrecer una explicación grosso modo cuando presenta una visión general de un tema sin entrar en todos los detalles. Asimismo, una persona puede defender el statu quo si considera que la situación actual no debe modificarse.",
         "mini": [
-          "Si le cuentas a un amigo de qué trata una novela de quinientas páginas en tres frases, ¿le estás dando cada detalle o una mirada panorámica?",
+          "Si cuentas en tres frases de qué trata un libro extenso, ¿qué información eliges incluir y qué dejas fuera?",
           "Revisa el inicio de la página 138: ¿cómo describe el autor la explicación que ofrece el profesor con esa expresión latina?"
         ]
       }
@@ -239,7 +239,7 @@
             "pregunta": "¿Qué debe hacer después con esos hechos para que el texto histórico tenga sentido?"
           }
         ],
-        "hueco": "Más que una lista de fechas, escribir historia obliga a escoger lo importante, conectar los sucesos y aclarar su ___ dentro de un ___.",
+        "hueco": "Para el autor del Texto 3, la escritura histórica exige primero ___, luego ___ entre los acontecimientos y por último ___ dentro de un ___.",
         "errores": [
           {
             "id": "e1",
@@ -279,7 +279,7 @@
             "claves": [
               "altitud"
             ],
-            "pregunta": "¿Qué factor relacionado con la altura sobre el nivel del mar tomó en cuenta?"
+            "pregunta": "¿Qué primer criterio geográfico tomó en cuenta Javier Pulgar Vidal?"
           },
           {
             "texto": "En las condiciones ecológicas.",
@@ -288,7 +288,7 @@
               "condici",
               "ecologi"
             ],
-            "pregunta": "¿Qué otro conjunto de características naturales y del entorno consideró?"
+            "pregunta": "¿Qué segundo criterio menciona el texto junto al primero?"
           }
         ],
         "hueco": "A diferencia de la división tradicional en Costa, Sierra y Selva, la clasificación de 1940 se apoya principalmente en la ___ y en las ___.",
@@ -317,7 +317,7 @@
         "pagina": 141,
         "pasaje": "La división tradicional del territorio peruano surge de las características geográficas que los habitantes identificaron desde tiempos antiguos. Sin embargo, fue el geógrafo peruano Javier Pulgar Vidal quien, en 1940, propuso una clasificación más detallada, basada principalmente en la altitud y en las condiciones ecológicas. Su propuesta comprende ocho regiones naturales: Chala, Yunga, Quechua, Suni, Puna, Janca, Rupa-Rupa y Omagua.",
         "mini": [
-          "Si subes una montaña desde la playa hasta la nieve, notas que el aire, las plantas y el clima van cambiando. ¿Qué medida física varía al subir y cómo se llaman las condiciones de vida propias de cada piso?",
+          "Si subes una montaña desde la playa hasta la nieve, notas que el aire, las plantas y el clima van cambiando. ¿Qué variable cambia conforme asciendes y qué cambia en la flora, la fauna y el clima de cada zona?",
           "En el segundo párrafo de la página 141, ¿qué dos criterios nombra el texto para la propuesta de 1940?"
         ]
       }
@@ -325,7 +325,7 @@
   ],
   "cierre": {
     "pregunta": "Según el Texto 5, ¿en qué consiste realmente aprender los prefijos griegos y latinos y qué estrategia conviene aplicar al leer una palabra desconocida?",
-    "reformulacion": "¿Para qué sirve entrenar esta forma de lectura con prefijos en lugar de memorizar una lista cerrada?",
+    "reformulacion": "¿Cómo plantea el autor el aprendizaje de estos prefijos y qué pasos propone seguir ante una palabra que no conoces?",
     "partes": [
       {
         "texto": "Consiste en entrenar una forma de leer, no en memorizar una lista cerrada.",
@@ -338,7 +338,7 @@
           "lista",
           "cerrada"
         ],
-        "pregunta": "¿Qué actitud propone el autor frente a la memorización de una lista cerrada?"
+        "pregunta": "¿Qué habilidad busca desarrollar el autor al estudiar estos prefijos según el último párrafo?"
       },
       {
         "texto": "Conviene preguntarse si empieza con alguno de estos elementos y qué relación de sentido aporta a la raíz.",
@@ -354,7 +354,7 @@
         "pregunta": "¿Qué dos preguntas debemos hacernos cuando aparece una palabra nueva?"
       }
     ],
-    "hueco": "Aprender estos prefijos permite ___ una forma de leer fijándose en qué relación de sentido aporta cada pieza a la ___.",
+    "hueco": "Aprender estos prefijos no consiste en ___, sino en ___ al encontrarse con una palabra nueva.",
     "errores": [
       {
         "id": "e1",
@@ -364,7 +364,7 @@
           "todos",
           "diccion"
         ],
-        "repregunta": "¿El texto recomienda memorizar una lista cerrada o propone otra forma de abordar las palabras desconocidas?"
+        "repregunta": "¿El último párrafo aconseja aprenderlos de memoria o plantea un enfoque distinto ante las palabras desconocidas?"
       }
     ],
     "pista": "Revisa el último párrafo del Texto 5 en la página 144.",
@@ -381,14 +381,13 @@
   },
   "revision": {
     "estado": "borrador",
-    "generado": "2026-12-26",
-    "modelo": "gemini-3.5-flash"
+    "fecha": "2026-12-25",
+    "origen": "manual-2027-0"
   },
   "mini": {
-    "fecha": "2026-12-26",
+    "fecha": "2026-12-25",
     "revisadas": false,
     "con_mini": 6,
-    "items": 6,
-    "revisor": "pulir_pistas.py"
+    "items": 6
   }
 }
