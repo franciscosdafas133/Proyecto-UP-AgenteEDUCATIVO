@@ -185,7 +185,7 @@
       },
       "comprobacion": {
         "pregunta": "En la oración \"Casas y edificios como estos aumentan el precio de las propiedades\", ¿cuál es el sujeto y qué tipo de modificador es \"como estos\"?",
-        "reformulacion": "¿Cuál es el sujeto de la oración y qué clase de modificador es la frase comparativa \"como estos\"?",
+        "reformulacion": "¿Cuál es el sujeto de la oración y qué clase de modificador es la frase \"como estos\"?",
         "partes": [
           {
             "texto": "El sujeto es \"Casas y edificios como estos\".",

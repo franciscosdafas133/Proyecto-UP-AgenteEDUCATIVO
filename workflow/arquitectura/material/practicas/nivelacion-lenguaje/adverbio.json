@@ -48,7 +48,7 @@
               "sustant",
               "femenin"
             ],
-            "repregunta": "Si la palabra analizada modifica a un adjetivo y funciona como adverbio, ¿debe concordar en género con el sustantivo?"
+            "repregunta": "¿Esa palabra dice cómo es la naranja o cuán pelada está? ¿Qué clase de palabra hace eso?"
           }
         ],
         "pista": "Piensa si un adverbio puede cambiar de género para concordar.",
@@ -108,7 +108,7 @@
               "plural",
               "sujeto"
             ],
-            "repregunta": "Si la palabra modifica al adjetivo \"hambrientos\", ¿debe adoptar el número plural?"
+            "repregunta": "¿Esa palabra dice cómo son los alumnos o cuán hambrientos están? ¿Qué clase de palabra hace eso?"
           }
         ],
         "pista": "Observa si el elemento que modifica a \"hambrientos\" puede variar en número.",

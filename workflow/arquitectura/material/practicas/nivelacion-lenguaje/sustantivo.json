@@ -280,7 +280,7 @@
             "pregunta": "¿Qué características de la última sílaba determinan estas reglas?"
           }
         ],
-        "hueco": "Las palabras llanas terminadas en -s no varían su forma y confían su número al artículo que las acompaña, mientras que las agudas terminadas en -s añaden la terminación -es; por eso, sus formas de plural quedan como ___ y ___.",
+        "hueco": "Las dos terminan en -s, pero «crisis» es llana y «francés» es aguda. Según la regla de cada una, los plurales son ___ y ___.",
         "errores": [
           {
             "id": "e1",
@@ -339,7 +339,7 @@
             "pregunta": "¿Qué tipo de palabras son «tórax» y «tos» según su acentuación y terminación?"
           }
         ],
-        "hueco": "Las palabras llanas acabadas en -x permanecen invariables y necesitan de un artículo para marcar el número, mientras que los monosílabos terminados en -s añaden la desinencia -es; de este modo, los plurales se expresan como ___ y ___.",
+        "hueco": "«Tórax» es llana y termina en -x; «tos» es un monosílabo terminado en -s. Según la regla de cada una, los plurales son ___ y ___.",
         "errores": [
           {
             "id": "e1",
@@ -365,7 +365,7 @@
         "pasaje": "…> bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencia…",
         "mini": [
           "Si comparas \"el lunes\" con \"el mes\", ¿cómo expresas el plural de cada uno? ¿Qué diferencia notas en la cantidad de sílabas de cada palabra?",
-          "Di una oración con varios «tórax» y otra con varias «tos»: ¿cuál de las dos palabras cambia y cuál no?"
+          "¿Cuántas sílabas tiene cada palabra? En «tórax», ¿recae el acento en la última?"
         ]
       }
     }

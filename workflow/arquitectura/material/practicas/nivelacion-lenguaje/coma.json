@@ -91,7 +91,7 @@
             "pregunta": "¿Qué nombre recibe la palabra con la que nos dirigimos al interlocutor al final de la frase?"
           }
         ],
-        "hueco": "El apelativo con el que te diriges a alguien se separa con una coma; en esta pregunta, esa palabra es «___».",
+        "hueco": "El apelativo con el que te diriges a alguien se separa con un signo; el final queda así: «una ecuación como esta___».",
         "errores": [
           {
             "id": "e1",

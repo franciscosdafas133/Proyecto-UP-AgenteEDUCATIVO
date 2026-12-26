@@ -181,7 +181,7 @@
         "pasaje": "…as compró. OI OD N El reemplazo por estos pronombres también resulta efectivo incluso en objetos indirectos pronominales complejos como me, nos, te, se, os: Ella S/P me golpea la cara. Ella S/P le golpea la cara. OI N OD OI N OD Los objetos indirectos no pronominales comienzan con la preposición a. Los sintagmas del predicado encabezados por para que parecen OI son circunstancias de destinatario: Sergio S/P compró flores a María. N OD OI Sergio S/P le compró flores para María. OI N OD C Es muy frecuente que el objeto indirecto aparezca duplicado, como pronombre personal objetivo, y como sustantivo o sintagma sustantivo (encabezados por la preposición a): Sergio S/P le compró flores a María. OI N OD OI A todos nosotros nos ha gustado P/S tu propuesta. OI OI N 101…",
         "mini": [
           "Si dices \"Le di un regalo a Juan\" y luego \"Compré un regalo para Juan\", ¿en cuál de las dos frases puedes quitar el nombre de Juan y dejar solo el pronombre \"le\" sin que suene raro?",
-          "En la oración del ejercicio, ¿qué preposición introduce a \"María\" y cómo se diferencia de la que suele acompañar al pronombre \"le\"?"
+          "En la oración, busca un pronombre: ¿a quién señala? ¿Con qué preposición empieza el grupo donde está María?"
         ]
       },
       "comprobacion": {
@@ -253,7 +253,7 @@
               "objeto",
               "directo"
             ],
-            "pregunta": "En \"Ella te miraba siempre con disgusto\", ¿por qué pronombre de tercera persona cambiarías \"te\" y qué función tiene?"
+            "pregunta": "En \"Ella te miraba siempre con disgusto\", ¿qué pronombre de tercera persona pondrías en lugar de \"te\" y qué función tiene?"
           },
           {
             "texto": "En la segunda oración, \"te\" es objeto indirecto.",
@@ -263,7 +263,7 @@
               "objeto",
               "indirec"
             ],
-            "pregunta": "¿Qué función tiene \"te\" cuando la acción recae sobre \"los zapatos\" y señala para quién se realiza?"
+            "pregunta": "En \"Ella te miraba los zapatos\", ¿qué pronombre de tercera persona pondrías en lugar de \"te\" y qué función tiene?"
           }
         ],
         "hueco": "Si pasamos la primera oración a tercera persona femenina, decimos «Ella la miraba», lo que prueba que en ese caso «te» funciona como objeto ___.",

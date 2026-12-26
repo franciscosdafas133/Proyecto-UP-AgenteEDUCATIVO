@@ -222,7 +222,7 @@
               "cuenta",
               "algo"
             ],
-            "repregunta": "Si reemplazas la frase por «algo», ¿dices «Me di cuenta algo» o «Me di cuenta de algo»?"
+            "repregunta": "Pon «algo» en lugar de lo que sigue a «cuenta»: ¿hace falta una palabra antes de «algo»?"
           }
         ],
         "pista": "Aplica el método de reemplazo con la palabra «algo» o «eso» después de la frase «se dé cuenta».",
