@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { limpiarDatosLocales } from "@/lib/conversaciones";
+import { useFechaElegida } from "./FechaPrueba";
 
 function limpiar() {
   let almacenes: Array<Storage | null> = [];
@@ -16,6 +17,7 @@ export default function FormCuenta({ accion = "/pruebas/cuenta", cuenta, classNa
   accion?: string; cuenta: string; className: string; children: ReactNode;
 }) {
   const [enviando, setEnviando] = useState(false);
+  const fecha = useFechaElegida();
   useEffect(() => {
     // Al volver con «Atrás», la página puede reaparecer tal como quedó.
     const volver = () => setEnviando(false);
@@ -30,6 +32,7 @@ export default function FormCuenta({ accion = "/pruebas/cuenta", cuenta, classNa
       window.addEventListener("pagehide", limpiar, { once: true });
     }}>
       <input type="hidden" name="cuenta" value={cuenta} />
+      {accion === "/pruebas/cuenta" && fecha !== undefined && <input type="hidden" name="fecha" value={fecha} />}
       <button type="submit" disabled={enviando} className={className}>{enviando ? "Un momento…" : children}</button>
     </form>
   );

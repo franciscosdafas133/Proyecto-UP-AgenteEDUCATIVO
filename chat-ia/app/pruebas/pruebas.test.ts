@@ -6,12 +6,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BotonPruebas from "@/components/pruebas/BotonPruebas";
+import { ProveedorFecha, SelectorFecha } from "@/components/pruebas/FechaPrueba";
+import FormCuenta from "@/components/pruebas/FormCuenta";
 import Franja from "@/components/pruebas/Franja";
 import QuitarBoton from "@/components/pruebas/QuitarBoton";
 import Reiniciar from "@/components/pruebas/Reiniciar";
-import { GALLETA_BOTON, GALLETA_FRANJA } from "@/lib/probador";
+import { GALLETA_BOTON, GALLETA_FECHA, GALLETA_FRANJA } from "@/lib/probador";
 
-const abrirSimulado = vi.fn(async (_n: number) => "/");
+const abrirSimulado = vi.fn(async (_n: number, _f?: string) => "/");
 const volverAPropia = vi.fn(async (_p: boolean) => "/pruebas");
 const reiniciar = vi.fn(async (_c: number | "todos") => true);
 const marcarBoton = vi.fn(async (_p: boolean) => {});
@@ -22,19 +24,21 @@ let galletas: { name: string; value: string }[] = [];
 const leerSimulados = vi.fn();
 const leerHiloSimulado = vi.fn();
 vi.mock("@/lib/probador-servidor", () => ({
-  abrirSimulado: (n: number) => abrirSimulado(n), volverAPropia: (p: boolean) => volverAPropia(p), reiniciar: (c: number | "todos") => reiniciar(c),
+  abrirSimulado: (...args: [number, string?]) => abrirSimulado(...args), volverAPropia: (p: boolean) => volverAPropia(p), reiniciar: (c: number | "todos") => reiniciar(c),
   marcarBoton: (p: boolean) => marcarBoton(p), accesoPruebas: async () => acceso, leerSimulados: () => leerSimulados(), leerHiloSimulado: (n: number) => leerHiloSimulado(n),
 }));
 vi.mock("@/lib/perfil", () => ({ obtenerPerfil: async () => ({ perfil: { rol } }) }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => galletas }) }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ getAll: () => galletas, get: (n: string) => galletas.find(({ name }) => name === n) }),
+}));
 vi.mock("next/navigation", () => ({ usePathname: () => ruta, redirect: (a: string) => { throw new Error(`redirige a ${a}`); } }));
 
 import { POST as cambiar } from "./cuenta/route";
 import Pruebas from "./page";
 import { POST as borrar } from "./reiniciar/route";
 
-const pedir = (ruta: typeof cambiar, cuenta?: string) =>
-  ruta(new Request("https://x/", { method: "POST", body: new URLSearchParams(cuenta === undefined ? {} : { cuenta }) }));
+const pedir = (ruta: typeof cambiar, cuenta?: string, extra: Record<string, string> = {}) =>
+  ruta(new Request("https://x/", { method: "POST", body: new URLSearchParams({ ...(cuenta === undefined ? {} : { cuenta }), ...extra }) }));
 const FUERA = [undefined, "", "7", "-1", "01", "1 ", "3.0", "todas", "00000000-0000-4000-8000-000000000001", "ana@inventado"];
 
 beforeEach(() => {
@@ -54,9 +58,11 @@ describe("las rutas", () => {
     expect(abrirSimulado).not.toHaveBeenCalled();
     await pedir(cambiar, "6");
     await pedir(cambiar, "0");
+    await pedir(cambiar, "3", { fecha: "2027-01-12" });
+    await pedir(cambiar, "1", { fecha: "" });
     await pedir(cambiar, "propia");
     await pedir(cambiar, "otro");
-    expect(abrirSimulado.mock.calls).toEqual([[6], [0]]);
+    expect(abrirSimulado.mock.calls).toEqual([[6], [0], [3, "2027-01-12"], [1, ""]]);
     expect(volverAPropia.mock.calls).toEqual([[false], [true]]);
   });
 
@@ -100,12 +106,16 @@ describe("la página", () => {
     for (rol of ["alumno", "docente"]) expect(await ver()).toMatch(/href="\/desarrollador"[^>]*>Volver a la vista del desarrollador</);
   });
 
-  it("muestra qué hizo cada uno, y «Reiniciar todas» solo a un desarrollador", async () => {
+  it("muestra qué hizo cada uno, la lista de fechas y «Reiniciar todas» solo a un desarrollador", async () => {
     acceso = "probador";
     const html = await ver();
     expect(html).toContain("Ana Inventada");
     expect(html).toContain("1 conversación · 2 prácticas · 0 quizzes");
     expect(html).toContain("Todavía no hizo nada.");
+    expect(html).toContain("Fecha del curso");
+    expect(html).toContain('value="2027-01-04"');
+    expect(html).toContain('value="2027-01-12"');
+    expect(html).toContain('value="2027-02-18"');
     expect(html).not.toContain("Reiniciar todas");
     acceso = "desarrollador";
     expect(await ver()).toContain("Reiniciar todas las pruebas");
@@ -167,7 +177,8 @@ describe("en el navegador", () => {
   it("al cambiar de cuenta borra las conversaciones guardadas, también las que se escriben al irse", async () => {
     localStorage.setItem("chat-ia:conversations:x:1", "SECRETO");
     localStorage.setItem("theme", "dark");
-    await act(async () => raiz.render(h(Franja, { nombre: "Ana Inventada" })));
+    const vista = await Franja({ nombre: "Ana Inventada" });
+    await act(async () => raiz.render(vista));
     expect(caja.textContent).toContain("Modo prueba · Alumno simulado: Ana Inventada");
     await act(async () => boton("Ver la sala")!.click());
     expect(localStorage.length).toBe(1);
@@ -177,9 +188,41 @@ describe("en el navegador", () => {
   });
 
   it.each([["Ana Inventada", "Otro alumno"], [null, "Elegir alumno"]])("la franja distingue elegir alumno de volver a la cuenta propia (%s)", async (nombre, elegir) => {
-    await act(async () => raiz.render(h(Franja, { nombre })));
+    const vista = await Franja({ nombre });
+    await act(async () => raiz.render(vista));
     const pide = (texto: string) => new FormData(boton(texto)!.closest("form")!).get("cuenta");
     expect([pide(elegir), pide("Volver a mi cuenta")]).toEqual(["otro", "propia"]);
+  });
+
+  it("la franja muestra la fecha elegida en alumno y en la sala, e ignora una fecha inválida", async () => {
+    galletas = [{ name: GALLETA_FECHA, value: "2027-01-12" }];
+    let vista = await Franja({ nombre: "Ana Inventada" });
+    await act(async () => raiz.render(vista));
+    expect(caja.textContent).toContain("Modo prueba · Alumno simulado: Ana Inventada · 12 ene");
+    vista = await Franja({ nombre: null });
+    await act(async () => raiz.render(vista));
+    expect(caja.textContent).toContain("Modo prueba · Sala de la profesora · 12 ene");
+    galletas = [{ name: GALLETA_FECHA, value: "2027-03-01" }];
+    vista = await Franja({ nombre: "Ana Inventada" });
+    await act(async () => raiz.render(vista));
+    expect(caja.textContent).not.toContain("mar");
+  });
+
+  it("elegir una fecha en /pruebas la envía al entrar como alumno o sala, pero no al reiniciar", async () => {
+    await act(async () => raiz.render(h(ProveedorFecha, {
+      children: [
+        h(SelectorFecha, { key: "f" }),
+        h(FormCuenta, { key: "e", cuenta: "1", className: "", children: "Entrar" }),
+        h(FormCuenta, { key: "b", accion: "/pruebas/reiniciar", cuenta: "1", className: "", children: "Borrar" }),
+      ],
+    })));
+    const select = caja.querySelector("select")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "2027-01-12");
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(new FormData(boton("Entrar")!.closest("form")!).get("fecha")).toBe("2027-01-12");
+    expect(new FormData(boton("Borrar")!.closest("form")!).has("fecha")).toBe(false);
   });
 
   it("a quien ya no puede probar se le quita la marca del botón", async () => {
