@@ -122,7 +122,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const reintento = useRef({ id: 0, fallos: 0 });
   // Envíos de la versión actual cuya respuesta se perdió: el servidor pudo guardar uno de ellos.
   const perdidos = useRef<Envio[]>([]);
-  // El servidor rechazó el último guardado: el aviso sigue hasta que uno se guarde.
+  // Falló el último guardado, entrega o pausa: el aviso sigue hasta que uno se guarde.
   const rechazado = useRef(false);
   const montado = useRef(false);
   const tituloPregunta = useRef<HTMLHeadingElement>(null);
@@ -254,7 +254,15 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   /** Manda el pedido y, si hace falta, recupera una vez. null: no queda nada por hacer con la respuesta. */
   async function mandarQuiz(pedido: Record<string, unknown>, pedir: typeof fetch) {
     const primero = await mandar(pedido, pedir);
-    if (primero?.res.status !== 409 || !("respuestas" in pedido) || !perdidos.current.length) return primero;
+    if (primero?.res.status !== 409) return primero;
+    if (pedido.accion === "reanudar") {
+      // Si se perdió la respuesta de otro «Reanudar», el reloj ya corre en el servidor.
+      const abierto = await mandar({ accion: "abrir", id: pedido.id }, pedir);
+      if (!abierto?.res.ok) return abierto;
+      const { entregado, finaliza, version } = abierto.data as VistaQuiz;
+      return entregado || (finaliza !== null && version === versionRef.current + 1) ? abierto : primero;
+    }
+    if (!("respuestas" in pedido) || !perdidos.current.length) return primero;
     const nueva = await recuperar(pedido as Envio);
     if (!nueva) return primero;
     if (nueva.entregado || nueva.finaliza === null) {
@@ -274,6 +282,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     setBoton(cual);
     setArmando(cuerpo.accion === "armar");
     setError("");
+    let limite = false;
     try {
       await encolar(async () => {
         const pedido = "version" in cuerpo ? { ...cuerpo, version: versionRef.current || cuerpo.version } : cuerpo;
@@ -281,13 +290,18 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
           pedirConEspera(String(ruta), opciones as Parameters<typeof pedirConEspera>[1], setPuesto));
         if (!respuesta) return;
         const { res, data } = respuesta;
-        if (!res.ok) throw new Error(data.error ?? "No pude abrir el quiz.");
+        if (!res.ok) {
+          // «Ya usaste las 3 pausas» no lo resuelve un guardado: se quita al cambiar de pregunta.
+          limite = res.status === 409;
+          throw new Error(data.error ?? "No pude abrir el quiz.");
+        }
         const nueva = data as VistaQuiz;
         // En pausa pudo quedar algo escrito sin guardar. «Reanudar» no manda versión: si saltó más de una, manda lo del servidor.
         aplicarVista(nueva, pedido.accion === "reanudar" && !nueva.entregado && nueva.version === versionRef.current + 1);
         if (pedido.accion === "armar" || pedido.accion === "abrir") setMinutos(nueva.tiempos[1]);
       });
     } catch (e) {
+      rechazado.current = !limite;
       setError(e instanceof Error ? e.message : "No pude abrir el quiz.");
     } finally {
       bloqueo.current = false;
@@ -297,11 +311,16 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     }
   }
 
-  /** `ya`: lo pide el alumno al salir, así que no espera al reintento; en pausa, el servidor dice por qué no guarda. */
+  /** `ya`: lo pide el alumno al salir, así que no espera al reintento; en pausa no se puede guardar y se le dice cómo. */
   async function guardarBorrador(ya = false) {
     return encolar(async () => {
       const vigente = vistaRef.current;
-      if (!vigente?.id || (vigente.finaliza === null && !ya) || vigente.resultados || vigente.entregado) return true;
+      if (!vigente?.id || vigente.resultados || vigente.entregado) return true;
+      if (vigente.finaliza === null) {
+        if (!ya || !hayPendiente()) return true;
+        setError("Pulsa «Reanudar» para guardar lo que escribiste.");
+        return false;
+      }
       const { posicion } = vigente;
       const payload = respuestasRef.current;
       const firma = JSON.stringify(payload);
@@ -414,10 +433,10 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
 
   useEffect(() => {
     if (!vista?.finaliza || vista.resultados || vista.entregado) return;
-    if (!hayPendiente()) return;
+    // Si no hay nada que enviar lo decide guardarBorrador en su turno: un guardado en curso puede cambiar lo guardado.
     const id = window.setTimeout(() => { void guardarBorrador(); }, 400);
     return () => window.clearTimeout(id);
-    // hayPendiente y guardarBorrador leen refs; recrearlas no debe reprogramar el guardado.
+    // guardarBorrador lee refs; recrearla no debe reprogramar el guardado.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [respuestas, vista?.id, vista?.finaliza, vista?.entregado, vista?.resultados]);
 
@@ -474,7 +493,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
         <p>Hay respuestas sin guardar. Si sales, se guarda el borrador antes de volver al chat.</p>
         <div className="practica-acciones">
           <button type="button" className="practica-btn principal" disabled={ocupado}
-            onClick={() => { void guardarBorrador(true).then((ok) => { if (ok) onSalir(); }); }}>Guardar y salir</button>
+            onClick={() => { void guardarBorrador(true).then((ok) => { if (ok) intentarSalir(); }); }}>Guardar y salir</button>
           <button type="button" className="practica-btn" disabled={ocupado} onClick={() => setAvisoSalida(false)}>Seguir en el quiz</button>
         </div>
       </div>}

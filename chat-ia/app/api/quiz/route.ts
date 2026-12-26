@@ -194,7 +194,8 @@ export async function POST(req: Request) {
     if (estado.entregado && (entrada.accion !== "entregar" || estado.resultados?.every((r) => !r.pendiente))) {
       return vista();
     }
-    if (entrada.accion === "abrir" && !vencido) return vista();
+    // En la gracia, abrir no cierra: la última respuesta todavía puede entrar.
+    if (entrada.accion === "abrir" && (!vencido || aceptaRespuestas(estado, ahora))) return vista();
 
     if ("version" in entrada && entrada.version !== versionBase) {
       return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
