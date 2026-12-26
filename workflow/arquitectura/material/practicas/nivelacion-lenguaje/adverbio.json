@@ -48,10 +48,10 @@
               "sustant",
               "femenin"
             ],
-            "repregunta": "Si la palabra analizada modifica a un adjetivo y funciona como adverbio, ¿debe concordar en género con el sustantivo?"
+            "repregunta": "¿Esa palabra dice cómo es la naranja o cuán pelada está? ¿Qué clase de palabra hace eso?"
           }
         ],
-        "pista": "Revisa la sección II sobre los accidentes del adverbio y cómo afecta esto a su terminación.",
+        "pista": "Piensa si un adverbio puede cambiar de género para concordar.",
         "opciones": [
           "Debe escribirse \"medio pelada\" porque el adverbio es invariable y carece de accidentes gramaticales.",
           "Debe escribirse \"media pelada\" para mantener la concordancia de género femenino con el sustantivo naranja.",
@@ -64,7 +64,7 @@
         "pasaje": "…niño sumamente torpe sustantivo adverbio adjetivo concepto concepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es…",
         "mini": [
           "Si dices que unas manzanas están \"bastante maduras\", ¿por qué no dices que están \"bastantes maduras\"?",
-          "En la frase sobre la naranja, ¿qué palabra describe la intensidad de \"pelada\" y por qué no debería cambiar de género?"
+          "En la frase sobre la naranja, ¿qué palabra indica cuán pelada está? ¿Las palabras de esa clase cambian de género?"
         ]
       },
       "comprobacion": {
@@ -108,7 +108,7 @@
               "plural",
               "sujeto"
             ],
-            "repregunta": "Si la palabra modifica al adjetivo \"hambrientos\", ¿debe adoptar el número plural?"
+            "repregunta": "¿Esa palabra dice cómo son los alumnos o cuán hambrientos están? ¿Qué clase de palabra hace eso?"
           }
         ],
         "pista": "Observa si el elemento que modifica a \"hambrientos\" puede variar en número.",
@@ -123,7 +123,7 @@
         "pagina": 37,
         "pasaje": "…ncepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos…",
         "mini": [
-          "Si dices que tus amigos están \"medio dormidos\", ¿por qué no dices \"medios dormidos\"? ¿Qué clase de palabra es \"medio\" en ese caso para que no varíe?",
+          "Si cambias \"una manzana muy madura\" por \"unas manzanas muy maduras\", ¿qué palabras varían y cuál no? ¿Qué clase de palabra es la que no varía?",
           "En la oración sobre los alumnos, ¿a qué palabra está modificando \"medios\" y qué categoría gramatical tiene esa palabra modificada?"
         ]
       }
@@ -168,10 +168,10 @@
               "intensi",
               "verbo"
             ],
-            "repregunta": "¿Permite la regla gramatical apocopar \"tanto\" directamente antes del verbo \"es\"?"
+            "repregunta": "¿Qué clase de palabra va justo después de «tan» en esta expresión? ¿La forma corta de un adverbio se usa delante de esa clase?"
           }
         ],
-        "pista": "Revisa la sección III sobre la apócope y fíjate qué palabra sigue inmediatamente a \"tan\" en la oración original.",
+        "pista": "Fíjate en qué clase de palabra va justo después de «tan».",
         "opciones": [
           "Debe escribirse \"tanto es así\" porque la apócope no se realiza delante de verbos.",
           "Es correcto \"tan es así\" porque \"tan\" modifica directamente al adverbio \"así\" que está al final.",
@@ -225,7 +225,7 @@
             "repregunta": "En la secuencia \"tanto así\", ¿\"tanto\" está modificando directamente al verbo \"es\" o al adverbio \"así\"?"
           }
         ],
-        "pista": "Lee la regla específica sobre la posición del adverbio \"tanto\" antes de \"así\" en la sección III.",
+        "pista": "Fíjate en que «tanto» va justo antes del adverbio «así».",
         "opciones": [
           "Debe mantenerse \"tanto así es\" porque no se puede apocopar antes de un verbo como \"es\".",
           "Debe escribirse \"tan así es\" porque la apócope es obligada antes del adverbio \"así\".",
@@ -288,7 +288,7 @@
             "repregunta": "¿Es normativamente aceptable usar el adverbio de afirmación \"también\" al lado de la negación \"no\"?"
           }
         ],
-        "pista": "Busca en la sección IV (Clases) la advertencia específica sobre el uso de \"también\" y \"no\".",
+        "pista": "Piensa qué palabra reúne en una sola la idea de «también» y la de «no».",
         "opciones": [
           "Debe escribirse \"Tampoco esa compañía contaba\" porque no se debe emplear \"también\" junto al adverbio de negación \"no\".",
           "Es correcto \"También esa compañía no contaba\" porque \"también\" afirma la existencia de la negación.",

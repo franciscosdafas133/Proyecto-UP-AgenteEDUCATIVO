@@ -732,8 +732,9 @@ def _analogia(estado: dict, item: dict, texto: str, generar_json, msgs: list[dic
     if not texto:
         msgs.append({"tipo": "info", "texto": "Escribe tu analogía o tu ejemplo, aunque sea corto."})
         return "vacia", None
-    fuentes = [item.get("idea") or "", item.get("frase") or ""]
-    if copia_material(texto, fuentes) or filtra(texto, item):
+    vista = _idea(item)
+    # Una respuesta de menos de seis palabras también se puede copiar.
+    if copia_material(texto, [vista, item.get("frase") or ""], min(6, len(fichas(vista)) or 6)) or filtra(texto, item):
         msgs.append({"tipo": "info", "texto": "Eso repite la respuesta. Explícala con una comparación o un ejemplo tuyo."})
         return "copia", None
     juicio = _juzgar_analogia(item, texto, generar_json)
@@ -821,7 +822,7 @@ def paso(banco: dict, estado: dict, accion: str, texto: str = "", opcion=None, g
         if accion == "no_se":
             texto = "no sé"
         rama, partes, error, fuente = clasificar(item, texto, generar_json, estado["fase"] == "cierre")
-        rama, partes = _acumular(estado, item, rama, partes, texto)
+        rama, partes = _acumular(estado, item, rama, partes, texto, error)
         evento["rama"], evento["clasificador"] = rama, fuente
         cita, resultado = _reaccionar(banco, estado, item, rama, partes, error, _respuestas(estado, texto), msgs)
         evento["resultado"] = resultado
@@ -834,7 +835,8 @@ def paso(banco: dict, estado: dict, accion: str, texto: str = "", opcion=None, g
     return estado, vista, evento
 
 
-def _acumular(estado: dict, item: dict, rama: str, partes: list[bool], texto: str) -> tuple[str, list[bool]]:
+def _acumular(estado: dict, item: dict, rama: str, partes: list[bool], texto: str,
+              error: str | None = None) -> tuple[str, list[bool]]:
     """E7: lo logrado en intentos anteriores del ítem sigue logrado.
 
     El tutor completa la respuesta esperada a lo largo de varios turnos (Graesser et al., 1995),
@@ -848,8 +850,13 @@ def _acumular(estado: dict, item: dict, rama: str, partes: list[bool], texto: st
     acumuladas = [bool(a) or bool(b) for a, b in zip(previas, partes)]
     completa = not _faltan(item, acumuladas, cierre)
     if rama == "error" and completa:
-        # Una respuesta incorrecta no puede dejar el ejercicio resuelto para el mensaje siguiente.
-        acumuladas, completa = previas, False
+        if error or cierre:
+            # Un error frecuente no puede dejar el ejercicio resuelto para el mensaje siguiente.
+            acumuladas, completa = previas, False
+        elif not any(p.get("tipo") == "porque" for p in item["partes"]):
+            acumuladas, completa = partes, False  # sin porqué que errar, se contradijo: vale lo que acertó ahora
+        else:
+            rama = "otro_motivo"  # dio la parte que faltaba: se reconoce igual que si acierta de una vez
     estado["logradas"] = acumuladas
     if completa and not _faltan(item, partes, cierre):
         estado["respuestas"] = []  # esta respuesta basta sola: los intentos anteriores no son la idea lograda
@@ -900,7 +907,9 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
             return {"texto": item["frase"], "pagina": item["pagina"]}, "comprobada"
         acierto = "Correcto."
         if rama == "otro_motivo":
-            acierto = "Tu respuesta es correcta, pero el motivo no es el que diste."
+            porques = [ok for p, ok in zip(item["partes"], partes) if p.get("tipo") == "porque"]
+            if porques and not any(porques):  # con un porqué ya logrado, o sin porqué que pedir, no se le objeta
+                acierto = "Tu respuesta es correcta, pero el motivo no es el que diste."
             texto = _respuesta(item)  # en «Lo que ya construiste» no queda un motivo equivocado
         ayuda = "sin ayuda" if estado["nivel"] == 0 else f"con la ayuda {estado['nivel']}"
         if estado["reescribir"] or estado["nivel"] >= 4:
@@ -919,7 +928,11 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
 
     faltan = _faltan(item, partes, cierre)
     # Si solo dio el porqué, la pregunta de la parte que falta casi diría la respuesta: no se muestra.
-    dio_respuesta = any(ok and p.get("tipo") != "porque" for p, ok in zip(item["partes"], partes))
+    dichas = [p["texto"].rstrip(".") for p, ok in zip(item["partes"], partes) if ok and p.get("tipo") != "porque"]
+    dio_respuesta = bool(dichas)
+    # El porqué se nombra sin mostrar su texto, que puede traer la solución.
+    porque = any(ok and p.get("tipo") == "porque" for p, ok in zip(item["partes"], partes))
+    tiene = f": {'; '.join(dichas)}{', y el porqué' if porque else ''}" if dichas else " el porqué" if porque else ""
     falta = faltan[0]["pregunta"] if faltan and (dio_respuesta or cierre) else "la respuesta a la pregunta."
     if cierre:
         estado["intentos_cierre"] += 1
@@ -940,8 +953,7 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
         estado["nose"] += 1
         if estado["nose"] == 1 and any(partes) and faltan:
             # E9: con avance no se repite la pregunta entera; se pide solo lo que falta.
-            tiene = "; ".join(p["texto"].rstrip(".") for p, ok in zip(item["partes"], partes) if ok)
-            msgs.append({"tipo": "sigue", "texto": f"Ya tienes: {tiene}. Te falta: {falta}"})
+            msgs.append({"tipo": "sigue", "texto": f"Ya tienes{tiene}. Te falta: {falta}"})
         elif estado["nose"] == 1 and item["reformulacion"]:
             estado["alt"] = True
             msgs.append({"tipo": "info", "texto": "Te lo pregunto de otra forma."})
@@ -960,8 +972,7 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
         estado["mejor"] = logradas
         estado["parcial"] = 0
         estado["errores"] = {}
-    bien = [p["texto"] for p, ok in zip(item["partes"], partes) if ok]
-    todavia_no = f"Todavía no, pero esto ya lo tienes: {bien[0].rstrip('.')}. " if bien else "Todavía no. "
+    todavia_no = f"Todavía no, pero ya tienes{tiene}. " if tiene else "Todavía no. "
 
     if rama == "error":
         veces = 0
@@ -981,7 +992,8 @@ def _reaccionar(banco, estado, item, rama, partes, error, texto, msgs):
     if rama == "parcial":
         estado["parcial"] += 1
         if estado["parcial"] == 1:
-            msgs.append({"tipo": "sigue", "texto": f"Vas bien, falta una parte: {falta}"})
+            msgs.append({"tipo": "sigue", "texto": f"Vas bien, falta una parte: {falta}" if dichas else
+                         f"Ya tienes{tiene}. Te falta: {falta}"})
         else:
             # TASK-67: las pistas van en orden; ninguna se adelanta.
             msgs.append({"tipo": "sigue", "texto": "Vas bien, falta una parte. Te doy una pista."})
