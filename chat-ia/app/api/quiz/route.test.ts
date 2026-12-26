@@ -3,12 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const pedirJSON = vi.fn();
 let intento: Record<string, unknown>;
 const guardados: Record<string, unknown>[] = [];
+const filtrosGuardados: Record<string, unknown>[] = [];
 let cupoHora = true;
 let cupoInstancia = true;
 const reservas: string[] = [];
 let duenoQuiz = "alumno";
 let llamadasSesion = 0;
-let obtenerSesion = async (): Promise<unknown> => ({ data: { session: { user: { id: "alumno" } } }, error: null });
+
+function sesionConSub(sub: string) {
+  const carga = Buffer.from(JSON.stringify({ sub })).toString("base64url");
+  return { data: { session: { access_token: `eyJhbGciOiJIUzI1NiJ9.${carga}.firma` } }, error: null };
+}
+
+let obtenerSesion = async (): Promise<unknown> => sesionConSub("alumno");
 let obtenerUsuario = async (): Promise<unknown> => ({ data: { user: { id: "alumno" } }, error: null });
 let revisarAviso = async (_userId: string): Promise<Response | null> => null;
 let leerQuiz: ((filtros: Record<string, unknown>) => PromiseLike<unknown>) | null = null;
@@ -16,7 +23,7 @@ let leerQuiz: ((filtros: Record<string, unknown>) => PromiseLike<unknown>) | nul
 function restaurarLecturas() {
   duenoQuiz = "alumno";
   llamadasSesion = 0;
-  obtenerSesion = async () => ({ data: { session: { user: { id: "alumno" } } }, error: null });
+  obtenerSesion = async () => sesionConSub("alumno");
   obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
   revisarAviso = async () => null;
   leerQuiz = null;
@@ -82,15 +89,19 @@ vi.mock("@/lib/supabase/servicio", () => ({
         if (filtros.user_id && filtros.user_id !== duenoQuiz) return { data: null, error: null };
         return { data: intento, error: null };
       }),
-      update: (fila: Record<string, unknown>) => {
+      update: (fila: Record<string, unknown>) => consulta((filtros) => {
+        filtrosGuardados.push({ ...filtros });
+        if (filtros.id !== intento.id || filtros.user_id !== duenoQuiz || filtros.version !== intento.version) {
+          return { data: null, error: null };
+        }
         guardados.push(fila);
         intento = {
           ...intento,
           estado: fila.estado ?? intento.estado,
           version: typeof fila.version === "number" ? fila.version : intento.version,
         };
-        return consulta(() => ({ data: { id: ID }, error: null }));
-      },
+        return { data: { id: ID }, error: null };
+      }),
       insert: (fila: Record<string, unknown>) => {
         guardados.push(fila);
         return { select: () => ({ single: async () => ({ data: { id: ID, version: 1 }, error: null }) }) };
@@ -122,6 +133,7 @@ function entregar(respuesta: string) {
 describe("POST /api/quiz al vencer el tiempo", () => {
   beforeEach(() => {
     guardados.length = 0;
+    filtrosGuardados.length = 0;
     cupoHora = true;
     cupoInstancia = true;
     reservas.length = 0;
@@ -382,6 +394,7 @@ describe("POST /api/quiz con lecturas en paralelo", () => {
   beforeEach(() => {
     restaurarLecturas();
     guardados.length = 0;
+    filtrosGuardados.length = 0;
     cupoHora = true;
     cupoInstancia = true;
     reservas.length = 0;
@@ -453,7 +466,62 @@ describe("POST /api/quiz con lecturas en paralelo", () => {
     const res = await respuestaP;
     expect(res.status).toBe(200);
     expect(guardados).toHaveLength(1);
+    expect(filtrosGuardados).toEqual([{ id: ID, user_id: "alumno", version: 1 }]);
     expect((await res.json()).respuestas).toEqual({ i1: { "0": "exámenes" } });
+  });
+
+  it("toma el adelanto del sub de access_token sin leer session.user", async () => {
+    let leyoUser = false;
+    const sesion = sesionConSub("alumno");
+    Object.defineProperty(sesion.data.session, "user", {
+      get() {
+        leyoUser = true;
+        return { id: "alumno" };
+      },
+    });
+    obtenerSesion = async () => sesion;
+    const avisos: string[] = [];
+    revisarAviso = async (userId) => {
+      avisos.push(userId);
+      return null;
+    };
+
+    const { POST } = await import("./route");
+    const res = await POST(borrador("exámenes"));
+    expect(res.status).toBe(200);
+    expect(leyoUser).toBe(false);
+    expect(avisos).toEqual(["alumno"]);
+    expect(filtrosGuardados).toEqual([{ id: ID, user_id: "alumno", version: 1 }]);
+  });
+
+  it.each([
+    "no-es-jwt",
+    "a.no-json.c",
+    `a.${Buffer.from(JSON.stringify({ sub: "" })).toString("base64url")}.c`,
+    `a.${Buffer.from(JSON.stringify({})).toString("base64url")}.c`,
+  ])("con access_token ilegible (%s) sigue en orden como sin sesión local sin lanzar error", async (token) => {
+    obtenerSesion = async () => ({ data: { session: { access_token: token } }, error: null });
+    const orden: string[] = [];
+    const auth = diferida<unknown>();
+    const aviso = diferida<Response | null>();
+    obtenerUsuario = () => { orden.push("getUser"); return auth.promesa; };
+    revisarAviso = () => { orden.push("aviso"); return aviso.promesa; };
+    leerQuiz = async () => { orden.push("quiz"); return { data: intento, error: null }; };
+
+    const { POST } = await import("./route");
+    const respuestaP = POST(borrador("exámenes"));
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(orden).toEqual(["getUser"]);
+
+    auth.resolver({ data: { user: { id: "alumno" } }, error: null });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(orden).toEqual(["getUser", "aviso"]);
+
+    aviso.resolver(null);
+    const res = await respuestaP;
+    expect(res.status).toBe(200);
+    expect(orden).toEqual(["getUser", "aviso", "quiz"]);
   });
 
   it("al entregar no guarda ni corrige antes de que getUser confirme", async () => {
@@ -505,7 +573,7 @@ describe("POST /api/quiz con lecturas en paralelo", () => {
 
   it("con id distinto al de la sesión local descarta lo leído y relee con el id confirmado (quiz ajeno -> 404)", async () => {
     duenoQuiz = "otro";
-    obtenerSesion = async () => ({ data: { session: { user: { id: "otro" } } }, error: null });
+    obtenerSesion = async () => sesionConSub("otro");
     obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
     const avisos: string[] = [];
     const lecturas: string[] = [];
@@ -530,7 +598,7 @@ describe("POST /api/quiz con lecturas en paralelo", () => {
 
   it("con id distinto relee en orden con el id confirmado y guarda si el quiz es suyo", async () => {
     duenoQuiz = "alumno";
-    obtenerSesion = async () => ({ data: { session: { user: { id: "otro" } } }, error: null });
+    obtenerSesion = async () => sesionConSub("otro");
     obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
     revisarAviso = async (userId) => (userId === "otro"
       ? Response.json({ error: "aviso" }, { status: 403 })
@@ -543,6 +611,7 @@ describe("POST /api/quiz con lecturas en paralelo", () => {
     const res = await POST(borrador("exámenes"));
     expect(res.status).toBe(200);
     expect(guardados).toHaveLength(1);
+    expect(filtrosGuardados).toEqual([{ id: ID, user_id: "alumno", version: 1 }]);
     expect((await res.json()).respuestas).toEqual({ i1: { "0": "exámenes" } });
   });
 
@@ -563,9 +632,14 @@ describe("POST /api/quiz con lecturas en paralelo", () => {
     expect(res403.status).toBe(403);
     expect(await res403.json()).toEqual({ error: "aviso" });
 
+    // Sesión válida + aviso 403 + quiz ajeno/inexistente -> 403, no 404
+    leerQuiz = null;
+    const res403SinQuiz = await POST(borrador("exámenes"));
+    expect(res403SinQuiz.status).toBe(403);
+    expect(await res403SinQuiz.json()).toEqual({ error: "aviso" });
+
     // Sesión válida + aviso aceptado + quiz ajeno -> 404
     revisarAviso = async () => null;
-    leerQuiz = null;
     const res404 = await POST(borrador("exámenes"));
     expect(res404.status).toBe(404);
     expect(await res404.json()).toEqual({ error: "No encontré ese quiz." });

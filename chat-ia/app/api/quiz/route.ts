@@ -26,26 +26,24 @@ function json(cuerpo: unknown, status = 200) {
 }
 
 type Servicio = NonNullable<ReturnType<typeof crearServicio>>;
-type Resultado<T> = { ok: true; valor: T } | { ok: false; error: unknown };
 
-// Arranca la lectura al instante (también si es un builder de Supabase) y captura rechazos para no dejar promesas sueltas.
-function capturar<T>(correr: () => PromiseLike<T>): Promise<Resultado<T>> {
-  return new Promise((resolve) => {
-    try {
-      correr().then(
-        (valor) => resolve({ ok: true, valor }),
-        (error) => resolve({ ok: false, error }),
-      );
-    } catch (error) {
-      resolve({ ok: false, error });
-    }
-  });
+// Arranca la consulta (también si es un builder de Supabase) y evita rechazos sin capturar si luego se descarta.
+function adelantar<T>(consulta: PromiseLike<T>): Promise<T> {
+  const promesa = Promise.resolve(consulta);
+  promesa.catch(() => {});
+  return promesa;
 }
 
-async function desenvolver<T>(promesa: Promise<Resultado<T>>): Promise<T> {
-  const resultado = await promesa;
-  if (!resultado.ok) throw resultado.error;
-  return resultado.valor;
+function subDeToken(token: unknown) {
+  if (typeof token !== "string") return undefined;
+  const partes = token.split(".");
+  if (partes.length !== 3 || !partes[1]) return undefined;
+  try {
+    const { sub } = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
+    return typeof sub === "string" ? sub || undefined : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function leerIntento(servicio: Servicio, usuario: string, id: string) {
@@ -159,25 +157,27 @@ export async function POST(req: Request) {
 
   try {
     // Adelanto solo para lanzar las tres lecturas a la vez; la identidad siempre la confirma getUser.
-    const sesion = await capturar(() => supabase.auth.getSession());
-    const idSesion = sesion.ok && !sesion.valor.error ? sesion.valor.data?.session?.user?.id : undefined;
-    const adelanto = typeof idSesion === "string" && idSesion ? idSesion : undefined;
+    let adelanto: string | undefined;
+    try {
+      const sesion = await supabase.auth.getSession();
+      if (!sesion?.error) adelanto = subDeToken(sesion?.data?.session?.access_token);
+    } catch {}
     const servicio = crearServicio();
-    const authP = capturar(() => supabase.auth.getUser());
-    const avisoP = adelanto ? capturar(() => exigirAviso(supabase, adelanto)) : null;
-    const intentoP = adelanto && servicio ? capturar(() => leerIntento(servicio, adelanto, entrada.id)) : null;
+    const authP = Promise.resolve(supabase.auth.getUser()).catch(() => null);
+    const avisoP = adelanto ? adelantar(exigirAviso(supabase, adelanto)) : null;
+    const intentoP = adelanto && servicio ? adelantar(leerIntento(servicio, adelanto, entrada.id)) : null;
 
     const auth = await authP;
-    const user = auth.ok && !auth.valor.error ? auth.valor.data?.user ?? null : null;
+    const user = auth && !auth.error ? auth.data?.user ?? null : null;
     if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
 
     const coincide = Boolean(adelanto && user.id === adelanto);
-    const sinAviso = coincide && avisoP ? await desenvolver(avisoP) : await exigirAviso(supabase, user.id);
+    const sinAviso = coincide && avisoP ? await avisoP : await exigirAviso(supabase, user.id);
     if (sinAviso) return sinAviso;
     if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
 
     const { data: intento, error } = coincide && intentoP
-      ? await desenvolver(intentoP)
+      ? await intentoP
       : await leerIntento(servicio, user.id, entrada.id);
     if (error) return json({ error: "No pude cargar este quiz." }, 502);
     if (!intento) return json({ error: "No encontré ese quiz." }, 404);
