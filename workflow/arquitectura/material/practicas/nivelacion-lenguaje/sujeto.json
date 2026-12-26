@@ -180,7 +180,7 @@
         "pasaje": "…nversábamos tranquilamente S/P eran escasos en ese pueblo. N MD N • Aposición:1 ¿Resolvió finalmente P/S don Mario S/P ese problema? [sustantivo] N N MD (Ap.) Ellas, las hermanas de Ricardo, S/P nunca lo dirían. [sintagma sustantivo] N MD (Ap.) N Modificador indirecto (MI) • Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…",
         "mini": [
           "Si digo \"café con leche\", ¿qué palabra une \"café\" con \"leche\"? ¿Esa palabra permite que se unan directamente o funciona como un puente?",
-          "En la frase \"Negocios sin licencia\", ¿qué hace la palabra \"sin\" para conectar \"licencia\" con \"Negocios\"?"
+          "¿Quiénes recibirán la multa? ¿Qué hace la palabra «sin» al unir «licencia» con el núcleo?"
         ]
       },
       "comprobacion": {
@@ -242,7 +242,7 @@
         "pasaje": "…• Sintagma preposicional: Negocios sin licencia S/P recibirán una multa impuesta por la Municipalidad. N MI N Hoy ha sido exitoso P/S el congreso sobre filosofía de la ciencia. N MD N MI Se presentaron P/S candidatos para el puesto con la preparación adecuada. N N MI MI • Construcción comparativa: Casas y edificios como estos S/P aumentan el precio de las propiedades. N N MI (c.c.) N Trabajaba para nosotros P/S alguien como tu asesor S/P el año pasado. N N MI (c.c.) 1 El núcleo siempre precede a la aposición. 95…",
         "mini": [
           "Si digo \"un auto como el tuyo\", ¿qué palabra introduce la comparación con tu auto? ¿Es esa palabra un adjetivo?",
-          "En la frase \"como estos\", ¿qué tipo de relación establece la palabra \"como\" respecto a \"Casas y edificios\"?"
+          "¿Qué es lo que aumenta el precio de las propiedades? ¿Qué relación introduce la palabra «como»?"
         ]
       }
     },
@@ -306,7 +306,7 @@
       },
       "comprobacion": {
         "pregunta": "En la oración \"Ojalá no le haya importado al profesor que faltáramos a la clase de ayer\", ¿cuál es el sujeto y qué estructura tiene?",
-        "reformulacion": "¿Qué elemento realiza la función de sujeto en esa oración y qué tipo de proposición es?",
+        "reformulacion": "¿Qué elemento realiza la función de sujeto en esa oración y cómo está formado?",
         "partes": [
           {
             "texto": "El sujeto es \"que faltáramos a la clase de ayer\".",

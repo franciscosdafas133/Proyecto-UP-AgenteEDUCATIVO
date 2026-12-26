@@ -91,7 +91,7 @@
             "pregunta": "¿Qué nombre recibe la palabra con la que nos dirigimos al interlocutor al final de la frase?"
           }
         ],
-        "hueco": "Si el apelativo con el que te diriges a tu interlocutor aparece al final de la pregunta, debes aislarlo colocando una ___ justo antes de «sabiondo».",
+        "hueco": "El apelativo con el que te diriges a alguien se separa con una coma; en esta pregunta, esa palabra es «___».",
         "errores": [
           {
             "id": "e1",
@@ -339,7 +339,7 @@
             "pregunta": "¿Qué regla exceptúa a las enumeraciones que terminan en «etc.» de la prohibición de separar el sujeto y el predicado?"
           }
         ],
-        "hueco": "Al escribir una lista que termina con una abreviatura, además de separar los elementos anteriores, debes colocar una coma obligatoria inmediatamente después de «___» si la oración continúa.",
+        "hueco": "La enumeración con «etc.» es una excepción a la regla de no separar el sujeto del verbo; por eso, antes del verbo va ___.",
         "errores": [
           {
             "id": "e1",
@@ -352,7 +352,7 @@
               "verbo",
               "princip"
             ],
-            "repregunta": "¿Qué signo de puntuación debe cerrar obligatoriamente una enumeración de sujeto que termina en «etc.» antes de introducir el verbo?"
+            "repregunta": "¿Qué pasa con la regla de no separar el sujeto del verbo cuando la enumeración termina en «etc.»?"
           }
         ],
         "pista": "Piensa qué excepción tiene la regla que prohíbe la coma entre el sujeto y el núcleo del predicado.",

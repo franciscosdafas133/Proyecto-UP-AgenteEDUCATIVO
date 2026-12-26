@@ -67,7 +67,7 @@
         "pasaje": "…NTIVO I. DEFINICIÓN De acuerdo con Amado Alonso, «el sustantivo es una palabra con la que se designan los objetos materiales e ideales de la realidad pensándolos con conceptos independientes»1. Su independencia reside en que no modifica a otra categoría gramatical. carro Perú libertad II. CLASES 1) Sustantivos comunes. Designan a las cosas aludiendo a sus cualidades. Refieren modos de ser. Dicen qué es el objeto. árbol mesa vaca 2) Sustantivos (o nombres) propios. Designan los objetos sin aludir a sus cualidades. No refieren modos de ser. Nombran el objeto diciendo cómo se llama individualmente. Pedro Universidad del Pacífico Bimbo El Comercio III. ACCIDENTES GRAMATICALES Los sustantivos presentan accidentes gramaticales de género (masculino y femenino), y número (singular y plural). perro precaución lápices ideas masculino femenino masculino femenino singular singular plural plural 1 Ca…",
         "mini": [
           "Si te digo que tengo un perro llamado «Toby», ¿cuál de esas dos palabras sirve para cualquier animal de esa especie y cuál es su nombre particular?",
-          "En la frase del ejercicio, ¿cuál de las palabras se refiere a la especie en general y cuál es el nombre individual del país?"
+          "¿Cuál de las dos palabras sirve para cualquier ser de su clase y cuál distingue a uno solo?"
         ]
       },
       "comprobacion": {
@@ -158,7 +158,7 @@
             "pregunta": "¿Qué reglas o excepciones explican estas formas?"
           }
         ],
-        "hueco": "Al pasar «carácter» al plural, el acento se traslada de la segunda a la tercera sílaba, resultando en la palabra ca___, mientras que «menú» es una excepción y solo añade -s, quedando como me___.",
+        "hueco": "Al pasar «carácter» al plural, el acento cambia de sílaba y queda ca___; «menú» es una excepción a la regla de las terminadas en vocal acentuada y queda me___.",
         "errores": [
           {
             "id": "e1",
@@ -217,7 +217,7 @@
             "pregunta": "¿Qué ocurre con el acento en la primera? ¿Sigue la segunda la regla general?"
           }
         ],
-        "hueco": "Al igual que ocurre con régimen, la primera palabra desplaza su acento a la sílaba siguiente al pluralizarse, y la segunda, por terminar en -é, solo requiere añadir una -s; así, obtenemos ___ y ___.",
+        "hueco": "Como en «régimen», la primera palabra desplaza su acento a la sílaba siguiente; la segunda es una excepción a la regla de las terminadas en vocal acentuada; así, obtenemos ___ y ___.",
         "errores": [
           {
             "id": "e1",
@@ -365,7 +365,7 @@
         "pasaje": "…> bisturís, bisturíes vudú > vudús, vudúes d) Cuando la última sílaba del sustantivo es inacentuada y termina en -x o -s, es el modificador (artículo o adjetivo) el encargado de indicar el número: la crisis > las crisis viejo paraguas > viejos paraguas ese tórax > esos tórax el lunes > los lunes e) En cambio, cuando un sustantivo terminado en -x o -s es una palabra aguda o un monosílabo, el plural se forma con -es: tos > toses francés > franceses box > boxes f) Hay ciertos casos especiales de pluralización, como en los siguientes pronombres indefinidos: cualquiera > cualesquiera quienquiera > quienesquiera g) El acento se desplaza en ciertos plurales (desplazamiento acentual): régimen > regímenes espécimen > especímenes carácter > caracteres h) Hay algunos sustantivos que solo se utilizan en plural: víveres exequias nupcias cosquillas letras (conjunto de los saberes humanísticos) ciencia…",
         "mini": [
           "Si comparas \"el lunes\" con \"el mes\", ¿cómo expresas el plural de cada uno? ¿Qué diferencia notas en la cantidad de sílabas de cada palabra?",
-          "¿Qué pasa con la palabra \"tórax\" cuando le pones un artículo en plural adelante? ¿Y qué le añades a la palabra \"tos\" para que suene en plural?"
+          "Di una oración con varios «tórax» y otra con varias «tos»: ¿cuál de las dos palabras cambia y cuál no?"
         ]
       }
     }

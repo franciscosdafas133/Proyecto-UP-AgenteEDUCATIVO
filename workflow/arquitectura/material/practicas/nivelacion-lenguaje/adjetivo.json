@@ -35,7 +35,7 @@
             "pregunta": "¿Con qué debe concordar el adjetivo si va después de los sustantivos?"
           }
         ],
-        "hueco": "Si el adjetivo va después de dos sustantivos de distinto género, concuerda con ambos en masculino plural; por eso se escribe «viej___».",
+        "hueco": "Si el adjetivo va después de dos sustantivos de distinto género, concuerda con ambos; por eso se escribe «viej___».",
         "errores": [
           {
             "id": "e1",
@@ -179,7 +179,7 @@
         "pasaje": "…lo, anteponiéndole el artículo neutro lo), esta se sustantiva (es decir, se convierte en sustantivo): lo fresco el hombre responsable el responsable sustantivo sustantivo adjetivo sustantivo Los adjetivos están compuestos de una sola palabra y modifican directamente (sin preposición) al sustantivo. Los sintagmas preposicionales que modifican indirectamente (con preposición) a un sustantivo no son adjetivos: caja metálica caja de metal N MD N MI sust. adjetivo sust. prep. + sust. Cuando un sustantivo modifica directamente a otro, está en aposición: contrato basura océano Pacífico N MD (Ap.) N MD (Ap.) sustantivo sustantivo sustantivo sustantivo Cuando un adjetivo califica a dos sustantivos que lo anteceden, concuerda con estos en género y número; sin embargo, si el adjetivo precede a los sustantivos, concuerda solo con el primero2: libro y revista viejas ✗ libro y revista viejos ✓ viejos…",
         "mini": [
           "Si comparas «reloj de oro» con «reloj dorado», ¿qué elemento extra aparece en la primera opción para unir las palabras?",
-          "En «caja de metal», ¿qué función cumple la palabra «de» y por qué un adjetivo común no la necesitaría?"
+          "En «caja de metal», ¿qué función cumple la palabra «de»? ¿La necesitan los adjetivos para unirse a un sustantivo?"
         ]
       },
       "comprobacion": {

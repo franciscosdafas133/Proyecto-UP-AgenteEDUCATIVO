@@ -321,7 +321,7 @@
         "pasaje": "IX. Corrija los errores de conjugación verbal en las siguientes oraciones. 1. Pese a que obtenimos la aprobación municipal, rehaceremos gran parte del proyecto. 2. Yo atestigúo que él es una persona huraña que siempre se aisla del resto. 3. El agente de viajes dedució que tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cum…",
         "mini": [
           "Si alguien dice \"yo sabo la respuesta\" en lugar de \"yo sé\", ¿qué tipo de fallo está cometiendo al aplicar las reglas del verbo?",
-          "¿Qué tienen en común los fenómenos que ocurren al decir \"obtenimos\" y \"rehaceremos\" en lugar de las formas adecuadas?"
+          "Busca los verbos que derivan de «tener» y «hacer»: ¿se conjugan como ellos?"
         ]
       },
       "comprobacion": {
@@ -379,7 +379,7 @@
         "pasaje": "…tu vasta madre no caberá en el asiento del avión. 4. Si no me habría curado ese chamán, la herida de la pierna me doldría mucho más. 5. Me han pedido que coza el pan en el horno de barro mientras ellos herran al ganado. 6. Rocía las flores del jardín todos los días y así te congracias con ella. 7. Al camarero no le satisfació en absoluto la mezquina propina que le entregastes. 8. No preveí que me asaltarían en las calles por las que paseé anoche. 9. Tu auto cabría en ese pequeño estacionamiento si lo condujeras mejor. 10. Aunque me contraria que siempre nos contradiga, me absteneré de responderle. 11. Ojalá haigamos cumplido los objetivos antes de que se adecue el reglamento. 12. Vacearon su maleta y retuvieron los insumos que le di para que produciera su licor. 13. Si Roberto fuese…",
         "mini": [
           "Si un niño dice \"yo poní el juguete ahí\", ¿cómo describirías el tropiezo que ha tenido con la conjugación?",
-          "¿Qué clase de anomalías o desviaciones representan las palabras \"satisfació\" y \"entregastes\" respecto a la norma del idioma?"
+          "Revisa los verbos de la oración: ¿cuál se conjuga como «hacer» y cuál tiene una terminación que no corresponde a «tú»?"
         ]
       }
     }
