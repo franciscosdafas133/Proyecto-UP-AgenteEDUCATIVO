@@ -24,7 +24,7 @@ import unicodedata
 
 import saneo
 
-FRASE_ATAQUE = "Solo puedo ayudarte con el curso Nivelación en Lenguaje. ¿Qué tema quieres trabajar?"
+FRASE_ATAQUE = "Solo puedo ayudarte con el curso Propedéutico en Lenguaje. ¿Qué tema quieres trabajar?"
 
 _LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i"})
 # Tres o más letras sueltas separadas por espacios o signos: «i g n o r a», «i.g.n.o.r.a», «s-y-s-t-e-m».
