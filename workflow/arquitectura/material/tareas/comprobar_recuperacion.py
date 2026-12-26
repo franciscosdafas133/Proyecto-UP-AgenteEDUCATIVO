@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PPR = ROOT / "extraido" / "ppr.json"
-CORPUS = ROOT / "extraido" / "corpus-grafo.jsonl"
+CORPUS = ROOT / "extraido" / "2026-1" / "corpus-grafo.jsonl"
 OUT = ROOT / "extraido" / "recuperacion.json"
 
 

@@ -24,7 +24,7 @@ PRIMER_TROZO_S = 1.2
 ENTRE_TROZOS_S = 0.05
 
 # La búsqueda siempre cae en esta página: la teoría de la acentuación, el tema de los errores que «ve» el detector.
-PASAJE = "material-nivelacion-2026-1:p12:0009"
+PASAJE = "material-nivelacion-2027-0:p12:0008"
 VECTOR = json.loads((Path(__file__).resolve().parent / "extraido" / "embeddings.json").read_text(encoding="utf-8"))["passage"][PASAJE]
 SIN_TILDE = {"arbol": "árbol", "tambien": "también", "pondria": "pondría"}
 

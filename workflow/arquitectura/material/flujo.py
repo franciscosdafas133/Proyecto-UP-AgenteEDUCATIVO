@@ -707,7 +707,7 @@ def pasajes_guardados(sesion: dict) -> list[dict]:
 # T87: el juez lee el manual. Con un ejercicio abierto, ENTENDER recibe la teoría de las páginas que ya se
 # leyeron en ese ejercicio (guardadas en la sesión): juzga la respuesta con la regla del manual, no de memoria.
 MAX_MANUAL = 2
-MAX_TEXTO_MANUAL = 1200
+MAX_TEXTO_MANUAL = 3600
 
 
 def manual_de_la_tarea(sesion: dict, tipo_tarea: str | None) -> str:
@@ -979,12 +979,21 @@ def decidir(ficha: dict, parecido: float, previos: list[dict], intentos: int, me
 
 # ---------- Pedido a PLUMA ----------
 
+def titulo_para_modelo(pasaje: dict) -> str:
+    """Tipo de página y encabezado para el modelo; omite «Página N» (impresa) para no confundirla con la del PDF."""
+    tipo = etiqueta(pasaje)
+    titulo = RP.titulo_visible(pasaje.get("title"))
+    if tipo and titulo:
+        return f"{tipo} · {titulo}"
+    return tipo or titulo
+
+
 def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica: str, soporte: bool,
              rae: str, rev, nota_tarea: str = "", tarea_ejercicio: bool = False) -> dict:
     con_material = soporte and politica not in ("social", "pedir_precision")
     usados = materiales if con_material else []
     # PLUMA ve el tipo de cada página; el cierre y la traza usan los pasajes tal cual.
-    etiquetados = [{**p, "title": f"{etiqueta(p)} · {p['title']}" if etiqueta(p) else p["title"]} for p in usados]
+    etiquetados = [{**p, "title": titulo_para_modelo(p)} for p in usados]
     # El texto de un archivo no está en la conversación: para ver su estructura va entero, como cuando lo subió.
     estado = (rev or {}).get("estado") or {}
     entero = es_por_tema(estado) and revision.pide_estructura(estado) and not revision.error_actual(estado, []) and estado.get("texto")

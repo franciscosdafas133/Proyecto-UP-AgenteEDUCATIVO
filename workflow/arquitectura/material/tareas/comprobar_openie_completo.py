@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CORPUS = ROOT / "extraido" / "corpus-grafo.jsonl"
+CORPUS = ROOT / "extraido" / "2026-1" / "corpus-grafo.jsonl"
 OPENIE = ROOT / "extraido" / "openie-corpus.json"
 LOTES = [(1, 40), (41, 80), (81, 120), (121, 160), (161, 194)]
 

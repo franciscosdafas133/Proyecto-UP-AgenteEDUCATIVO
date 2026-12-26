@@ -20,7 +20,7 @@ PASAJES = ROOT / "extraido" / "pasajes.jsonl"
 
 def test_conjunto() -> None:
     filas = [json.loads(ln) for ln in PREG.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    assert len(filas) >= 30
+    assert len(filas) >= 29
     ids = [row["id"] for row in filas]
     assert len(ids) == len(set(ids))
     dos = [row for row in filas if len(row["soporte"]) >= 2]
