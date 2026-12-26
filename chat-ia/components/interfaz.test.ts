@@ -1661,3 +1661,122 @@ describe("Sopa de letras del quiz", () => {
     expect(valor).toBe("");
   });
 });
+
+describe("Botón de sugerencias en la cabecera", () => {
+  const enviarDesdeCabecera = async (texto: string) => {
+    await clic("Sugerencias");
+    const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+    await act(async () => {
+      setter.call(campo, texto);
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+    await act(async () => {
+      dialogo.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+  };
+
+  it("manda el mensaje en el chat, el quiz abierto y la práctica abierta", async () => {
+    const UUID_TURNO = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f11";
+    const UUID_QUIZ = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f12";
+    const UUID_PRACTICA = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f13";
+    const ahora = Date.now();
+    localStorage.setItem("chat-ia:conversations:sug-cab:c1", JSON.stringify({
+      id: "c1",
+      title: "Coma vocativa",
+      updatedAt: ahora,
+      messages: [
+        { id: "m1", role: "user", content: "¿Cómo va la coma?", createdAt: ahora - 1000, turnoId: UUID_TURNO },
+        { id: "m2", role: "assistant", content: "Separa el vocativo.", createdAt: ahora },
+      ],
+    }));
+
+    const enviadas: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/sugerencias") {
+        enviadas.push(JSON.parse(String(init?.body)));
+        return Response.json({ ok: true });
+      }
+      if (url === "/api/quiz") {
+        if (init?.method !== "POST") {
+          return Response.json({ intentos: [{ id: UUID_QUIZ, titulo: "Quiz de coma", terminado: false }], proxima: null });
+        }
+        return Response.json({
+          id: UUID_QUIZ,
+          titulo: "Quiz de coma",
+          secciones: [{
+            titulo: "Coma",
+            puntos: 2,
+            items: [{
+              id: "coma-01",
+              tema: "coma",
+              formato: "eleccion",
+              enunciado: "Elige la oración correcta.",
+              texto: "",
+              campos: [{ id: "c1", etiqueta: "Opción", opciones: ["A", "B"] }],
+            }],
+          }],
+          tiempos: [10, 15, 20],
+          respuestas: {},
+          posicion: 0,
+          restante: 600_000,
+          finaliza: Date.now() + 600_000,
+          servidor: Date.now(),
+          resultados: null,
+          entregado: false,
+          version: 1,
+        });
+      }
+      if (url === "/api/practica") {
+        return Response.json({
+          practicaId: UUID_PRACTICA,
+          version: 1,
+          vista: {
+            tema: "Párrafo y oración",
+            fase: "principal",
+            caso: 1,
+            total: 3,
+            pregunta: "¿Cuál es la idea principal?",
+            mensajes: [],
+            acciones: ["responder"],
+            ideas: [],
+          },
+        });
+      }
+      return Response.json({ conversaciones: [] });
+    }));
+
+    await act(async () => raiz.render(h(Chat, { usuarioId: "sug-cab" })));
+
+    // 1. Chat: manda pantalla «chat» y el turnoId del último mensaje.
+    await enviarDesdeCabecera("Sugerencia en chat");
+    expect(enviadas[0]).toMatchObject({ pantalla: "chat", turnoId: UUID_TURNO, texto: "Sugerencia en chat" });
+
+    // 2. Quiz abierto: manda pantalla «quiz», quizId, preguntaId y tema.
+    await clic("Quiz");
+    const intentoBtn = [...contenedor.querySelectorAll<HTMLButtonElement>(".quiz-intento")][0]!;
+    await act(async () => intentoBtn.click());
+    await enviarDesdeCabecera("Sugerencia en quiz");
+    expect(enviadas[1]).toMatchObject({
+      pantalla: "quiz",
+      quizId: UUID_QUIZ,
+      preguntaId: "coma-01",
+      tema: "coma",
+      texto: "Sugerencia en quiz",
+    });
+
+    // 3. Práctica abierta: manda pantalla «practica», practicaId y tema.
+    await clic("Practicar");
+    const temaBtn = contenedor.querySelector<HTMLButtonElement>(".practica-temas button")!;
+    await act(async () => temaBtn.click());
+    await enviarDesdeCabecera("Sugerencia en práctica");
+    expect(enviadas[2]).toMatchObject({
+      pantalla: "practica",
+      practicaId: UUID_PRACTICA,
+      tema: "estructura",
+      texto: "Sugerencia en práctica",
+    });
+  });
+});

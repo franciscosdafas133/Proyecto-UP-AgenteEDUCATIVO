@@ -7,6 +7,7 @@ insert into privado.probador_correo values ('pe-queda@up.edu.pe');
 create temp table funciones as
 select p.oid::regprocedure::text as firma, md5(p.prosrc) as cuerpo, p.proacl::text as permisos
 from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace);
+\ir ../rollback/20261227100000_sugerencias.sql
 \ir ../rollback/20261226200000_pruebas_equipo.sql
 do $$
 begin
@@ -19,6 +20,7 @@ begin
 end;
 $$;
 \ir ../migrations/20261226200000_pruebas_equipo.sql
+\ir ../migrations/20261227100000_sugerencias.sql
 do $$
 begin
   if exists (
@@ -146,6 +148,7 @@ begin
   insert into public.prueba_codigos_fallidos (user_id) values (yo);
   insert into public.uso_chat (user_id) values (yo);
   insert into public.uso_ruta (user_id, ruta) values (yo, 'foto');
+  insert into public.sugerencias (user_id, pantalla, texto) values (yo, 'chat', 'Sugerencia de ' || cuenta);
 end;
 $$;
 -- Todas las filas de todas las tablas, para comparar antes y después.
