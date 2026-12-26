@@ -263,6 +263,34 @@ describe("cuándo se ofrece «Reintentar»", () => {
     expect(enviados[1].solicitudId).toBe(enviados[0].solicitudId);
   });
 
+  it("al recargar con la respuesta a medias, el texto cortado se puede reintentar", async () => {
+    responder = () => flujo(new ReadableStream({ start: (control) => control.enqueue(new TextEncoder().encode(TROZO)) }));
+    await escribir(PREGUNTA);
+    await enter();
+    expect(contenedor.textContent).toContain("El sujeto es");
+    window.dispatchEvent(new Event("pagehide"));
+    await act(async () => raiz.unmount());
+    await montar();
+    await reposar();
+    responder = buena;
+    await reintentar();
+    expect(contenedor.textContent).toContain("Respuesta completa");
+    expect(contenedor.textContent).not.toContain("El sujeto es");
+    expect(burbujas()).toEqual([PREGUNTA]);
+  });
+
+  it("si la página vuelve de la memoria del navegador, la respuesta que llega se ve", async () => {
+    let llegar!: (res: Response) => void;
+    responder = () => new Promise((resolver) => { llegar = resolver; });
+    await escribir(PREGUNTA);
+    await enter();
+    await act(async () => { window.dispatchEvent(Object.assign(new Event("pagehide"), { persisted: true })); });
+    await act(async () => llegar(buena()));
+    await reposar();
+    expect(contenedor.textContent).toContain("Respuesta completa");
+    expect(boton("Reintentar")).toBeUndefined();
+  });
+
   it("no sale mientras esta pestaña espera, aunque tarde mucho", async () => {
     responder = nuncaLlega;
     await escribir(PREGUNTA);

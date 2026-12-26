@@ -120,6 +120,13 @@ describe("Foco del chat", () => {
     tituloRegion("Nueva conversación");
   });
 
+  it("la práctica separa los temas con la fecha que da el servidor", async () => {
+    await act(async () => raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe("2027-02-17") })));
+    await clic("Practicar");
+    const adelante = [...contenedor.querySelectorAll("h3")].find((t) => t.textContent === "Más adelante")!;
+    expect(adelante.nextElementSibling?.textContent).toBe("TextoCorreo electrónico formal");
+  });
+
   it("cierra el diálogo al pasar a escritorio y enfoca un botón visible del historial", async () => {
     const escritorio = Object.assign(new EventTarget(), { matches: false });
     vi.stubGlobal("matchMedia", vi.fn(() => escritorio));
