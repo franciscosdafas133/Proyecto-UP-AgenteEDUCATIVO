@@ -1,6 +1,14 @@
--- Deshace 20261227100000_sugerencias.sql.
+-- Deshace 20261227100000_sugerencias.sql. Se niega si hay sugerencias guardadas.
 begin;
 set local lock_timeout = '5s';
+
+do $$
+begin
+  if exists (select 1 from public.sugerencias) then
+    raise exception 'Hay sugerencias guardadas. Expórtalas y bórralas antes de deshacer.';
+  end if;
+end;
+$$;
 
 create or replace function privado.simulado_vaciar(p_usuario uuid)
 returns void

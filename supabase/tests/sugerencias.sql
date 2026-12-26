@@ -5,6 +5,22 @@
 create temp table funciones_sug as
 select p.oid::regprocedure::text as firma, md5(p.prosrc) as cuerpo, p.proacl::text as permisos
 from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace);
+-- Se niega si hay sugerencias guardadas. Los ERROR que salen aquí son los esperados.
+insert into auth.users (id, email) values (md5('sug-reversion')::uuid, 'sug-reversion@alum.up.edu.pe');
+insert into public.sugerencias (user_id, pantalla, texto) values (md5('sug-reversion')::uuid, 'chat', 'No me borres');
+\set ON_ERROR_STOP off
+\ir ../rollback/20261227100000_sugerencias.sql
+\set ON_ERROR_STOP on
+do $$
+begin
+  if to_regclass('public.sugerencias') is null
+    or not exists (select 1 from public.sugerencias where user_id = md5('sug-reversion')::uuid) then
+    raise exception 'Fallo: el rollback borró sugerencias guardadas';
+  end if;
+end;
+$$;
+delete from auth.users where id = md5('sug-reversion')::uuid;
+
 \ir ../rollback/20261227100000_sugerencias.sql
 do $$
 begin

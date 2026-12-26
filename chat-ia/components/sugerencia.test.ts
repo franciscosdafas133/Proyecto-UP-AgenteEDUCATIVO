@@ -200,14 +200,16 @@ describe("BotonSugerencia", () => {
     expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
   });
 
-  it("usa AbortSignal.timeout(15_000) y ofrece Reintentar si vence el plazo", async () => {
-    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+  it("a los 15 s sin respuesta ofrece Reintentar, también en un navegador sin AbortSignal.timeout", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AbortSignal", Object.assign(class extends AbortSignal {}, { timeout: undefined }));
     let intentos = 0;
     vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
       intentos += 1;
-      expect(init?.signal).toBeInstanceOf(AbortSignal);
-      if (intentos === 1) throw new DOMException("tiempo agotado", "TimeoutError");
-      return Response.json({ ok: true });
+      if (intentos > 1) return Response.json({ ok: true });
+      return new Promise<Response>((_ok, falla) => {
+        init!.signal!.addEventListener("abort", () => falla(new DOMException("Fetch is aborted", "AbortError")));
+      });
     }));
 
     try {
@@ -218,43 +220,31 @@ describe("BotonSugerencia", () => {
       const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
       await act(async () => escribir(campo, "Respuesta lenta"));
       await act(async () => dialogo.querySelector("form")!.requestSubmit());
+      const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      expect(botonEnviar.textContent).toBe("Enviando…");
+      await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
 
-      expect(timeoutSpy).toHaveBeenCalledWith(15_000);
       expect(campo.value).toBe("Respuesta lenta");
       expect(dialogo.querySelector('[role="alert"]')?.textContent).toContain("Tardó demasiado");
-      expect(dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')?.textContent).toBe("Reintentar");
+      expect(botonEnviar.textContent).toBe("Reintentar");
 
       await act(async () => dialogo.querySelector("form")!.requestSubmit());
       expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
     } finally {
-      timeoutSpy.mockRestore();
+      vi.useRealTimers();
     }
   });
 
-  it("reconoce el vencimiento en Safari cuando fetch lanza AbortError y TimeoutError queda en signal.reason", async () => {
-    const controlador = new AbortController();
-    const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controlador.signal);
-    vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
-      expect(init?.signal).toBe(controlador.signal);
-      controlador.abort(new DOMException("The operation timed out.", "TimeoutError"));
-      throw new DOMException("Fetch is aborted", "AbortError");
-    }));
-
-    try {
-      await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat" } })));
+  it("muestra la misma frase en todas las pantallas, sin nada más", async () => {
+    for (const contexto of [
+      { pantalla: "chat" as const, turnoId: UUID_TURNO },
+      { pantalla: "quiz" as const, quizId: UUID_QUIZ, preguntaId: "coma-01" },
+      { pantalla: "practica" as const },
+      { pantalla: "repaso" as const },
+    ]) {
+      await act(async () => raiz.render(h(BotonSugerencia, { key: contexto.pantalla, contexto })));
       await act(async () => contenedor.querySelector("button")!.click());
-
-      const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
-      const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
-      await act(async () => escribir(campo, "Tardó en Safari"));
-      await act(async () => dialogo.querySelector("form")!.requestSubmit());
-
-      expect(timeoutSpy).toHaveBeenCalledWith(15_000);
-      expect(campo.value).toBe("Tardó en Safari");
-      expect(dialogo.querySelector('[role="alert"]')?.textContent).toContain("Tardó demasiado");
-      expect(dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')?.textContent).toBe("Reintentar");
-    } finally {
-      timeoutSpy.mockRestore();
+      expect(document.querySelector(".sugerencia-desc")!.textContent).toBe("Cuéntanos qué falló o qué mejorarías.");
     }
   });
 

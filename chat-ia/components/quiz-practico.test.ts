@@ -367,6 +367,7 @@ it("si el tiempo vence mientras se envía la sugerencia, limpia el borrador al g
     await act(async () => botonResultado.click());
     const dialogoResultado = document.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialogoResultado.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("La clave parece invertida");
+    expect(dialogoResultado.querySelector('[role="alert"]')?.textContent).toBe("No se pudo enviar tu sugerencia. Inténtalo otra vez.");
 
     await act(async () => dialogoResultado.querySelector("form")!.requestSubmit());
     expect(cuerpos).toHaveLength(2);
@@ -416,6 +417,7 @@ it("si el tiempo vence mientras se envía la sugerencia, limpia el borrador al g
     expect(contenedor.textContent).toContain("Resultado");
 
     const dialogoResultado = await abrir();
+    expect(dialogoResultado.querySelector('[role="alert"]')).toBeNull();
     await escribir(dialogoResultado, "Otra sugerencia distinta");
     await act(async () => {
       resolverSugerencia(Response.json({ ok: true }));

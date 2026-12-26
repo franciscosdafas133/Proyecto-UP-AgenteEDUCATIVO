@@ -24,9 +24,9 @@ function moverFocoConTab(
   enfocables[siguiente].focus();
 }
 
-function esErrorNombre(valor: unknown, nombre: string): boolean {
-  return typeof valor === "object" && valor !== null && "name" in valor && valor.name === nombre;
-}
+const NO_ENVIADA = "No se pudo enviar tu sugerencia. Inténtalo otra vez.";
+// Un envío puede seguir en curso aunque su caja ya no esté en pantalla.
+const enCurso = new Set<string>();
 
 export interface PropsBotonSugerencia {
   contexto: ContextoSugerencia;
@@ -64,16 +64,6 @@ function IconoListo() {
       <path d="M20 6L9 17l-5-5" />
     </svg>
   );
-}
-
-function descripcionDeContexto(contexto: ContextoSugerencia): string {
-  if (contexto.preguntaId) {
-    return "Cuéntanos qué ves mal en esta pregunta. Se enviará junto con la referencia de la pregunta, sin datos personales.";
-  }
-  if (contexto.turnoId) {
-    return "Cuéntanos qué falló o qué mejorarías. Se enviará junto con tu último mensaje, sin incluir datos personales.";
-  }
-  return "Cuéntanos qué falló o qué mejorarías. No incluyas datos personales.";
 }
 
 export function BotonSugerencia({
@@ -221,12 +211,14 @@ export function BotonSugerencia({
           ...(contextoActivo.tema ? { tema: contextoActivo.tema } : {}),
         };
 
-    const senal = AbortSignal.timeout(15_000);
+    enCurso.add(solicitudId);
+    const control = new AbortController();
+    const plazo = setTimeout(() => control.abort(), 15_000);
     try {
       const res = await fetch("/api/sugerencias", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: senal,
+        signal: control.signal,
         body: JSON.stringify(cuerpo),
       });
       if (await faltaAviso(res)) return;
@@ -234,7 +226,7 @@ export function BotonSugerencia({
       if (!res.ok) {
         const mensaje = data && typeof data === "object" && "error" in data && typeof data.error === "string"
           ? data.error
-          : "No se pudo enviar tu sugerencia. Inténtalo otra vez.";
+          : NO_ENVIADA;
         const puedeSinReferencia = Boolean(
           data && typeof data === "object" && "sinReferencia" in data && data.sinReferencia === true,
         );
@@ -258,17 +250,16 @@ export function BotonSugerencia({
       setSinReferencia(false);
       setError(null);
       setEnviada(true);
-    } catch (err) {
+    } catch {
       if (montadoRef.current) {
-        // En Safari el timeout de fetch llega como AbortError con TimeoutError en signal.reason.
-        const vencio = esErrorNombre(err, "TimeoutError")
-          || (esErrorNombre(err, "AbortError") && esErrorNombre(senal.reason, "TimeoutError"));
-        setError(vencio
+        setError(control.signal.aborted
           ? "Tardó demasiado en responder. Inténtalo otra vez."
           : "No se pudo enviar tu sugerencia. Revisa tu conexión e inténtalo otra vez.");
         setFocoFallo((n) => n + 1);
       }
     } finally {
+      clearTimeout(plazo);
+      enCurso.delete(solicitudId);
       enviandoRef.current = false;
       if (montadoRef.current) setEnviando(false);
     }
@@ -292,8 +283,11 @@ export function BotonSugerencia({
         aria-expanded={abierta}
         title={etiqueta === "Sugerencias" ? "Enviar una sugerencia o reportar un problema" : etiqueta}
         onClick={() => {
+          const id = solicitudIdRef.current;
           setEnviada(false);
-          setError(null);
+          // El texto conserva su id si ya se intentó enviar y no se guardó.
+          setError(texto.trim() && id && !enCurso.has(id) ? NO_ENVIADA : null);
+          setFocoFallo(0);
           setContextoBorrador((prev) => (texto.trim() && prev ? prev : { ...contexto }));
           if (!texto.trim()) setSinReferencia(false);
           setAbierta(true);
@@ -365,7 +359,7 @@ export function BotonSugerencia({
             ) : (
               <form className="sugerencia-form" onSubmit={enviar} noValidate>
                 <div className="sugerencia-cuerpo">
-                  <p id={descId} className="sugerencia-desc">{descripcionDeContexto(contextoVisible)}</p>
+                  <p id={descId} className="sugerencia-desc">Cuéntanos qué falló o qué mejorarías.</p>
                   <div className="sugerencia-campo-cab">
                     <label htmlFor={campoId} className="sugerencia-label">Tu sugerencia</label>
                     <span className="sugerencia-cuenta">{texto.length} / {MAX_SUGERENCIA}</span>
