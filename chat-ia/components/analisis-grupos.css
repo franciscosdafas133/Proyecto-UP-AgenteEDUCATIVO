@@ -462,6 +462,12 @@
     min-height: 44px;
   }
 
+  /* La función, en su propia fila: junto a «Quitar» se cortaban los nombres largos. */
+  .ag-raiz .ag-lista-item select {
+    order: 1;
+    flex-basis: 100%;
+  }
+
   button.ag-palabra {
     min-width: 44px;
   }
