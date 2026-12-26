@@ -42,16 +42,16 @@ describe("cada fecha", () => {
     ["2027-01-03", ["Las clases empiezan el lunes 4 de enero"], 0, [PC1], EMPIEZA],
     ["2027-01-04", ["Semana 1 de 7", "del 4 al 10 de enero"], 1, ["Hoy: Estructura del texto", PC1], ["Hoy, lunes 4 de enero", "Estructura del texto"]],
     ["2027-01-08", ["Semana 1 de 7", "del 4 al 10 de enero"], 1, ["Hoy: No hay clase", PC1], ["Hoy, viernes 8 de enero", "No hay clase"]],
-    ["2027-01-10", ["Semana 1 de 7", "del 4 al 10 de enero"], 1, ["Hoy: No hay clase", PC1], EMPIEZA],
+    ["2027-01-10", ["Semana 1 de 7", "del 4 al 10 de enero"], 1, ["Hoy: No hay clase", PC1], ["lunes 11 de enero", "Grados del adjetivo · Artículo"]],
     ["2027-01-13", ["Semana 2 de 7", "del 11 al 17 de enero"], 2, ["Hoy: Práctica calificada 1"], ["Hoy, miércoles 13 de enero", "Práctica calificada 1"]],
     ["2027-01-21", ["Semana 3 de 7", "del 18 al 24 de enero"], 3, ["Hoy: Verbos irregulares · Análisis de texto", "Mañana: Examen parcial"],
       ["Hoy, jueves 21 de enero", "Verbos irregulares · Análisis de texto"]],
     ["2027-01-22", ["Semana 3 de 7", "del 18 al 24 de enero"], 3, ["Hoy: Examen parcial"], ["Hoy, viernes 22 de enero", "Examen parcial"]],
     ["2027-01-23", ["Semana 3 de 7", "del 18 al 24 de enero"], 3,
-      ["Hoy: No hay clase", "Próxima evaluación: Práctica calificada 2 · martes 2 de febrero"], EMPIEZA],
+      ["Hoy: No hay clase", "Próxima evaluación: Práctica calificada 2 · martes 2 de febrero"], ["lunes 25 de enero", "Verboides"]],
     ["2027-02-16", ["Semana 7 de 7", "del 15 al 17 de febrero"], 7, ["Hoy: Sin tema nuevo", "Mañana: Examen final"], ["Hoy, martes 16 de febrero", "Sin tema nuevo"]],
     ["2027-02-17", ["Semana 7 de 7", "del 15 al 17 de febrero"], 7, ["Hoy: Examen final"], ["Hoy, miércoles 17 de febrero", "Examen final"]],
-    ["2027-02-18", ["El curso terminó. Puedes seguir repasando."], 8, [], EMPIEZA],
+    ["2027-02-18", ["El curso terminó. Puedes seguir repasando."], 8, [], ["miércoles 17 de febrero", "Examen final"]],
   ])("%s", async (fecha, cabecera, actual, lineas, alAbrir) => {
     await montar(fecha);
     expect(textos(".ciclo-titulo, .ciclo-rango")).toEqual(cabecera);

@@ -23,7 +23,8 @@ export default function Ciclo({ fecha }: { fecha: string }) {
   const dias = semanas.flatMap((semana) => semana.dias);
   const elegido = (eleccion?.fecha === fecha && dias.find((dia) => dia.fecha === eleccion.dia))
     || dias.find((dia) => dia.estado === "hoy")
-    || dias.find((dia) => !dia.sinClase);
+    || dias.find((dia) => dia.estado === "futuro" && !dia.sinClase)
+    || dias.at(-1);
 
   return (
     <section className="ciclo" aria-labelledby="ciclo-titulo">
