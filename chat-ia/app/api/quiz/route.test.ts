@@ -6,6 +6,21 @@ const guardados: Record<string, unknown>[] = [];
 let cupoHora = true;
 let cupoInstancia = true;
 const reservas: string[] = [];
+let duenoQuiz = "alumno";
+let llamadasSesion = 0;
+let obtenerSesion = async (): Promise<unknown> => ({ data: { session: { user: { id: "alumno" } } }, error: null });
+let obtenerUsuario = async (): Promise<unknown> => ({ data: { user: { id: "alumno" } }, error: null });
+let revisarAviso = async (_userId: string): Promise<Response | null> => null;
+let leerQuiz: ((filtros: Record<string, unknown>) => PromiseLike<unknown>) | null = null;
+
+function restaurarLecturas() {
+  duenoQuiz = "alumno";
+  llamadasSesion = 0;
+  obtenerSesion = async () => ({ data: { session: { user: { id: "alumno" } } }, error: null });
+  obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
+  revisarAviso = async () => null;
+  leerQuiz = null;
+}
 
 vi.mock("@/lib/pluma-servicio", () => ({
   pedirJSON: (...args: unknown[]) => pedirJSON(...args),
@@ -16,11 +31,19 @@ vi.mock("@/lib/practica", async () => ({
   cupoPractica: (await import("@/lib/pruebas/cupo")).cupoFalso(() => cupoInstancia),
 }));
 
-vi.mock("@/lib/aviso", () => ({ exigirAviso: async () => null }));
+vi.mock("@/lib/aviso", () => ({
+  exigirAviso: (_supabase: unknown, userId: string) => revisarAviso(userId),
+}));
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: "alumno" } } }) },
+    auth: {
+      getSession: () => {
+        llamadasSesion += 1;
+        return obtenerSesion();
+      },
+      getUser: () => obtenerUsuario(),
+    },
     rpc: async (nombre: string) => {
       reservas.push(nombre);
       return { data: cupoHora, error: null };
@@ -29,13 +52,22 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-function consulta(resultado: () => unknown) {
+function consulta(resultado: (filtros: Record<string, unknown>) => unknown) {
+  const filtros: Record<string, unknown> = {};
   const nodo = {
     select: () => nodo,
-    eq: () => nodo,
+    eq: (columna: string, valor: unknown) => {
+      filtros[columna] = valor;
+      return nodo;
+    },
     order: () => nodo,
     limit: () => nodo,
-    maybeSingle: async () => resultado(),
+    maybeSingle: () => {
+      const salida = resultado(filtros);
+      return salida && typeof (salida as PromiseLike<unknown>).then === "function"
+        ? salida
+        : Promise.resolve(salida);
+    },
     then: (ok: (valor: unknown) => unknown, mal?: (error: unknown) => unknown) =>
       Promise.resolve({ data: [intento], error: null }).then(ok, mal),
   };
@@ -45,7 +77,11 @@ function consulta(resultado: () => unknown) {
 vi.mock("@/lib/supabase/servicio", () => ({
   crearServicio: () => ({
     from: () => ({
-      select: () => consulta(() => ({ data: intento, error: null })),
+      select: () => consulta((filtros) => {
+        if (leerQuiz) return leerQuiz(filtros);
+        if (filtros.user_id && filtros.user_id !== duenoQuiz) return { data: null, error: null };
+        return { data: intento, error: null };
+      }),
       update: (fila: Record<string, unknown>) => {
         guardados.push(fila);
         intento = {
@@ -319,5 +355,267 @@ describe("POST /api/quiz al armar", () => {
     expect(res.status).toBe(429);
     expect((await res.json()).error).toMatch(/máximo de quizzes/);
     expect(pedirJSON).not.toHaveBeenCalled();
+  });
+});
+
+function diferida<T>() {
+  let resolver!: (valor: T) => void;
+  let rechazar!: (error: unknown) => void;
+  const promesa = new Promise<T>((ok, mal) => {
+    resolver = ok;
+    rechazar = mal;
+  });
+  return { promesa, resolver, rechazar };
+}
+
+function borrador(respuesta = "exámenes") {
+  return new Request("http://localhost/api/quiz", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ accion: "borrador", id: ID, respuestas: { i1: { "0": respuesta } }, posicion: 0, version: 1 }),
+  });
+}
+
+describe("POST /api/quiz con lecturas en paralelo", () => {
+  const sinCapturar: unknown[] = [];
+  const alRechazar = (motivo: unknown) => { sinCapturar.push(motivo); };
+
+  beforeEach(() => {
+    restaurarLecturas();
+    guardados.length = 0;
+    cupoHora = true;
+    cupoInstancia = true;
+    reservas.length = 0;
+    sinCapturar.length = 0;
+    process.env.QUIZ_CLAVE_RESPUESTAS = "clave-de-prueba-quiz";
+    pedirJSON.mockReset().mockResolvedValue({ ok: true, resultados: [] });
+    intento = { id: ID, titulo: "Quiz", version: 1, estado: estado(Date.now() + 60_000) };
+    process.on("unhandledRejection", alRechazar);
+  });
+
+  afterEach(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    process.off("unhandledRejection", alRechazar);
+    restaurarLecturas();
+    expect(sinCapturar).toHaveLength(0);
+  });
+
+  it("lanza getUser, aviso y lectura del quiz a la vez y no guarda ni responde antes de getUser", async () => {
+    const auth = diferida<unknown>();
+    const aviso = diferida<Response | null>();
+    const quiz = diferida<unknown>();
+    let enCurso = 0;
+    let avisoUser = "";
+    let filtrosQuiz: Record<string, unknown> = {};
+    let thenLlamado = false;
+
+    obtenerUsuario = () => {
+      enCurso += 1;
+      return auth.promesa;
+    };
+    revisarAviso = (userId) => {
+      enCurso += 1;
+      avisoUser = userId;
+      return aviso.promesa;
+    };
+    // Simula un builder perezoso de Supabase: la consulta solo arranca cuando alguien invoca .then().
+    leerQuiz = (filtros) => {
+      filtrosQuiz = { ...filtros };
+      return {
+        then: (ok, mal) => {
+          thenLlamado = true;
+          enCurso += 1;
+          return quiz.promesa.then(ok, mal);
+        },
+      };
+    };
+
+    const { POST } = await import("./route");
+    let resuelto = false;
+    const respuestaP = POST(borrador("exámenes")).then((res) => {
+      resuelto = true;
+      return res;
+    });
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(enCurso).toBe(3);
+    expect(thenLlamado).toBe(true);
+    expect(avisoUser).toBe("alumno");
+    expect(filtrosQuiz).toMatchObject({ id: ID, user_id: "alumno" });
+
+    // Aunque aviso y quiz terminen primero, no guarda ni responde hasta que getUser confirme.
+    aviso.resolver(null);
+    quiz.resolver({ data: intento, error: null });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(guardados).toHaveLength(0);
+    expect(resuelto).toBe(false);
+
+    auth.resolver({ data: { user: { id: "alumno" } }, error: null });
+    const res = await respuestaP;
+    expect(res.status).toBe(200);
+    expect(guardados).toHaveLength(1);
+    expect((await res.json()).respuestas).toEqual({ i1: { "0": "exámenes" } });
+  });
+
+  it("al entregar no guarda ni corrige antes de que getUser confirme", async () => {
+    const auth = diferida<unknown>();
+    obtenerUsuario = () => auth.promesa;
+    const { POST } = await import("./route");
+    const respuestaP = POST(entregar("exámenes"));
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(guardados).toHaveLength(0);
+    expect(pedirJSON).not.toHaveBeenCalled();
+
+    auth.resolver({ data: { user: null }, error: { message: "inválida" } });
+    const res = await respuestaP;
+    expect(res.status).toBe(401);
+    expect(guardados).toHaveLength(0);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
+  it("con sesión inválida descarta lo leído, responde 401 y captura rechazos adelantados", async () => {
+    const aviso = diferida<Response | null>();
+    const quiz = diferida<unknown>();
+    obtenerUsuario = async () => ({ data: { user: null }, error: { message: "expired" } });
+    revisarAviso = () => aviso.promesa;
+    leerQuiz = () => quiz.promesa;
+
+    const { POST } = await import("./route");
+    const res = await POST(borrador("exámenes"));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "Entra con tu correo de la universidad." });
+    expect(guardados).toHaveLength(0);
+
+    // Rechazos posteriores a la respuesta 401 no quedan sin capturar.
+    aviso.rechazar(new Error("fallo aviso"));
+    quiz.rechazar(new Error("fallo quiz"));
+    await new Promise((r) => setTimeout(r, 0));
+  });
+
+  it("si getUser falla con error responde 401 y no deja rechazos sin capturar", async () => {
+    obtenerUsuario = () => Promise.reject(new Error("auth caída"));
+    leerQuiz = () => Promise.reject(new Error("base caída"));
+
+    const { POST } = await import("./route");
+    const res = await POST(borrador("exámenes"));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "Entra con tu correo de la universidad." });
+    expect(guardados).toHaveLength(0);
+  });
+
+  it("con id distinto al de la sesión local descarta lo leído y relee con el id confirmado (quiz ajeno -> 404)", async () => {
+    duenoQuiz = "otro";
+    obtenerSesion = async () => ({ data: { session: { user: { id: "otro" } } }, error: null });
+    obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
+    const avisos: string[] = [];
+    const lecturas: string[] = [];
+    revisarAviso = async (userId) => {
+      avisos.push(userId);
+      return null;
+    };
+    leerQuiz = async (filtros) => {
+      lecturas.push(String(filtros.user_id));
+      return filtros.user_id === duenoQuiz ? { data: intento, error: null } : { data: null, error: null };
+    };
+
+    const { POST } = await import("./route");
+    const res = await POST(borrador("exámenes"));
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "No encontré ese quiz." });
+    expect(avisos).toEqual(["otro", "alumno"]);
+    expect(lecturas).toEqual(["otro", "alumno"]);
+    expect(guardados).toHaveLength(0);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
+  it("con id distinto relee en orden con el id confirmado y guarda si el quiz es suyo", async () => {
+    duenoQuiz = "alumno";
+    obtenerSesion = async () => ({ data: { session: { user: { id: "otro" } } }, error: null });
+    obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
+    revisarAviso = async (userId) => (userId === "otro"
+      ? Response.json({ error: "aviso" }, { status: 403 })
+      : null);
+    leerQuiz = (filtros) => (filtros.user_id === "otro"
+      ? Promise.reject(new Error("fallo adelanto"))
+      : Promise.resolve({ data: intento, error: null }));
+
+    const { POST } = await import("./route");
+    const res = await POST(borrador("exámenes"));
+    expect(res.status).toBe(200);
+    expect(guardados).toHaveLength(1);
+    expect((await res.json()).respuestas).toEqual({ i1: { "0": "exámenes" } });
+  });
+
+  it("mantiene el orden de rechazos: 401 antes que 403 y 403 antes que 404, sin guardar", async () => {
+    const { POST } = await import("./route");
+
+    // Sesión inválida + aviso 403 + quiz inexistente -> 401
+    duenoQuiz = "otro";
+    obtenerUsuario = async () => ({ data: { user: null }, error: null });
+    revisarAviso = async () => Response.json({ error: "aviso" }, { status: 403 });
+    const res401 = await POST(borrador("exámenes"));
+    expect(res401.status).toBe(401);
+
+    // Sesión válida + aviso 403 + fallo de lectura del quiz -> 403 (y sin rechazo suelto)
+    obtenerUsuario = async () => ({ data: { user: { id: "alumno" } }, error: null });
+    leerQuiz = () => Promise.reject(new Error("fallo quiz"));
+    const res403 = await POST(borrador("exámenes"));
+    expect(res403.status).toBe(403);
+    expect(await res403.json()).toEqual({ error: "aviso" });
+
+    // Sesión válida + aviso aceptado + quiz ajeno -> 404
+    revisarAviso = async () => null;
+    leerQuiz = null;
+    const res404 = await POST(borrador("exámenes"));
+    expect(res404.status).toBe(404);
+    expect(await res404.json()).toEqual({ error: "No encontré ese quiz." });
+    expect(guardados).toHaveLength(0);
+    expect(pedirJSON).not.toHaveBeenCalled();
+  });
+
+  it("sin sesión local consulta en orden (getUser, aviso, quiz) sin adelantar nada", async () => {
+    obtenerSesion = async () => ({ data: { session: null }, error: null });
+    const orden: string[] = [];
+    const auth = diferida<unknown>();
+    const aviso = diferida<Response | null>();
+    obtenerUsuario = () => {
+      orden.push("getUser");
+      return auth.promesa;
+    };
+    revisarAviso = () => {
+      orden.push("aviso");
+      return aviso.promesa;
+    };
+    leerQuiz = async () => {
+      orden.push("quiz");
+      return { data: intento, error: null };
+    };
+
+    const { POST } = await import("./route");
+    const respuestaP = POST(borrador("exámenes"));
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(orden).toEqual(["getUser"]);
+
+    auth.resolver({ data: { user: { id: "alumno" } }, error: null });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(orden).toEqual(["getUser", "aviso"]);
+
+    aviso.resolver(null);
+    const res = await respuestaP;
+    expect(res.status).toBe(200);
+    expect(orden).toEqual(["getUser", "aviso", "quiz"]);
+  });
+
+  it("en armar no usa sesión local ni adelanta lecturas", async () => {
+    const { secciones, tiempos, vistas } = estado(0);
+    pedirJSON.mockReset().mockResolvedValue({ ok: true, secciones, tiempos, vistas });
+    const { POST } = await import("./route");
+    const res = await POST(new Request("http://localhost/api/quiz", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: "armar", modo: "temas", temas: ["sustantivo"] }),
+    }));
+    expect(res.status).toBe(200);
+    expect(llamadasSesion).toBe(0);
   });
 });
