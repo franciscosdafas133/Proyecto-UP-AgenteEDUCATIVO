@@ -173,6 +173,7 @@ describe("esquema y limpieza de grupos en análisis sintáctico", () => {
       { inicio: 1, fin: 1, sigla: "N", puntos: 1 },
       { inicio: 4, fin: 7, sigla: "C", puntos: 0.5 },
       { inicio: 2, fin: 2, sigla: "PO", puntos: -0.5 },
+      { inicio: 3, fin: 3, sigla: "PS", puntos: 0, noPedido: true },
     ],
   };
 
