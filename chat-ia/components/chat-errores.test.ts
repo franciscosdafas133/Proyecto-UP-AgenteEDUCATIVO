@@ -17,8 +17,9 @@ const TROZO = '{"tipo":"trozo","texto":"El sujeto es"}\n';
 
 let contenedor: HTMLDivElement;
 let raiz: Root;
-let enviados: { solicitudId: string; messages: { content: string }[] }[];
-let responder: () => Response | Promise<Response>;
+let enviados: { solicitudId: string; regenerar: boolean; messages: { content: string }[] }[];
+let responder: (señal?: AbortSignal | null) => Response | Promise<Response>;
+let historial: () => Response | Promise<Response>;
 
 const flujo = (cuerpo: BodyInit) => new Response(cuerpo, { headers: { "Content-Type": NDJSON_CHAT } });
 const buena = () => flujo('{"tipo":"trozo","texto":"Respuesta completa"}\n{"tipo":"fin","estado":"ok","persistencia":"guardada"}\n');
@@ -46,6 +47,35 @@ const anuncio = () => contenedor.querySelector("[aria-live=polite].sr-only")?.te
 const boton = (nombre: string) => [...contenedor.querySelectorAll("button")]
   .find((b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === nombre);
 const reposar = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+
+/** La respuesta no llega; al detenerla, falla como fetch. */
+const nuncaLlega = (señal?: AbortSignal | null) => new Promise<Response>((_, rechazar) => {
+  señal?.addEventListener("abort", () => rechazar(new DOMException("Detenido", "AbortError")));
+});
+const mensaje = (role: "user" | "assistant", content: string, extra = {}) =>
+  ({ id: crypto.randomUUID(), role, content, createdAt: Date.now(), ...extra });
+
+/** Abre la página con esta conversación ya guardada en el navegador. */
+async function abrirCon(messages: object[], sesionId: string = crypto.randomUUID()) {
+  await act(async () => raiz.unmount());
+  localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
+    id: "c1", title: "Guardada", updatedAt: Date.now(), sesionId, messages,
+  }));
+  await montar();
+}
+
+async function pulsar(nombre: string) {
+  const elemento = boton(nombre);
+  expect(elemento).toBeDefined();
+  await act(async () => elemento!.click());
+  await reposar();
+}
+
+async function adjuntar(archivo: File) {
+  const entrada = contenedor.querySelector<HTMLInputElement>("input[type=file]")!;
+  Object.defineProperty(entrada, "files", { value: [archivo], configurable: true });
+  await act(async () => { entrada.dispatchEvent(new Event("change", { bubbles: true })); });
+}
 
 async function montar() {
   raiz = createRoot(contenedor);
@@ -77,10 +107,11 @@ async function reintentar() {
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   enviados = [];
+  historial = () => Response.json({ conversaciones: [] });
   vi.stubGlobal("fetch", vi.fn(async (url: string, opciones: RequestInit = {}) => {
-    if (url !== "/api/chat") return Response.json({ conversaciones: [] });
+    if (url !== "/api/chat") return historial();
     enviados.push(JSON.parse(String(opciones.body)));
-    return responder();
+    return responder(opciones.signal);
   }));
   contenedor = document.createElement("div");
   document.body.append(contenedor);
@@ -153,15 +184,126 @@ describe("cada fallo dice qué pasó y conserva el mensaje", () => {
   });
 
   it("no reintenta sin el archivo una pregunta que volvió del servidor", async () => {
-    await act(async () => raiz.unmount());
-    localStorage.setItem("chat-ia:conversations:prueba:c1", JSON.stringify({
-      id: "c1", title: "Foto", updatedAt: Date.now(), sesionId: crypto.randomUUID(),
-      messages: [{ id: "u1", role: "user", content: "[Adjunto: foto.jpg]\nCorrige las tildes", createdAt: Date.now(), turnoId: crypto.randomUUID() }],
-    }));
-    await montar();
+    await abrirCon([mensaje("user", "[Adjunto: foto.jpg]\nCorrige las tildes", { turnoId: crypto.randomUUID() })]);
     await reintentar();
     expect(alerta()).toContain("Vuelve a adjuntar el archivo");
     expect(enviados).toEqual([]);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it("un fallo inmediato al enviar un archivo en una conversación nueva también se avisa", async () => {
+    responder = () => { throw new TypeError("Failed to fetch"); };
+    await adjuntar(new File(["Hola"], "notas.txt", { type: "text/plain" }));
+    // Sin act, React dibuja a su ritmo, como en el navegador: el fallo llega antes que el dibujo.
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+    caja().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(enviados).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 50));
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    expect(alerta()).toContain("Sin conexión");
+  });
+
+  it("regenera una pregunta con archivo que volvió del servidor", async () => {
+    responder = buena;
+    await abrirCon([
+      mensaje("user", "[Adjunto: foto.jpg]\nCorrige las tildes", { turnoId: crypto.randomUUID() }),
+      mensaje("assistant", "Falta una tilde"),
+    ]);
+    await pulsar("Regenerar respuesta");
+    expect(enviados.map((e) => e.regenerar)).toEqual([true]);
+    expect(contenedor.textContent).toContain("Respuesta completa");
+  });
+});
+
+describe("cuándo se ofrece «Reintentar»", () => {
+  it("espera al historial: la respuesta puede estar guardada en el servidor", async () => {
+    let llegar!: (res: Response) => void;
+    historial = () => new Promise((resolver) => { llegar = resolver; });
+    const sesion = crypto.randomUUID();
+    const pregunta = mensaje("user", PREGUNTA, { turnoId: crypto.randomUUID() });
+    await abrirCon([pregunta], sesion);
+    expect(burbujas()).toEqual([PREGUNTA]);
+    expect(boton("Reintentar")).toBeUndefined();
+
+    await act(async () => llegar(Response.json({ conversaciones: [{
+      id: sesion, title: "Guardada", updatedAt: Date.now(), sesionId: sesion,
+      messages: [pregunta, mensaje("assistant", "Respuesta guardada")],
+    }] })));
+    await reposar();
+    expect(contenedor.textContent).toContain("Respuesta guardada");
+    expect(boton("Reintentar")).toBeUndefined();
+  });
+
+  it("no sale mientras otra pestaña puede recibir la respuesta, y sí cuando ya no puede llegar", async () => {
+    const hace = Date.now() - 3 * 60_000 + 400;
+    await abrirCon([mensaje("user", PREGUNTA, { createdAt: hace }), mensaje("assistant", "", { createdAt: hace })]);
+    await reposar();
+    expect(burbujas()).toEqual([PREGUNTA]);
+    expect(boton("Reintentar")).toBeUndefined();
+
+    await act(async () => { await new Promise((r) => setTimeout(r, 500)); });
+    responder = buena;
+    await reintentar();
+    expect(contenedor.textContent).toContain("Respuesta completa");
+    expect(burbujas()).toEqual([PREGUNTA]);
+  });
+
+  it("al recargar mientras se espera la respuesta, sale enseguida", async () => {
+    responder = nuncaLlega;
+    await escribir(PREGUNTA);
+    await enter();
+    window.dispatchEvent(new Event("pagehide"));
+    await act(async () => raiz.unmount());
+    await montar();
+    await reposar();
+    responder = buena;
+    await reintentar();
+    expect(contenedor.textContent).toContain("Respuesta completa");
+    expect(burbujas()).toEqual([PREGUNTA]);
+    expect(enviados[1].solicitudId).toBe(enviados[0].solicitudId);
+  });
+
+  it("no sale mientras esta pestaña espera, aunque tarde mucho", async () => {
+    responder = nuncaLlega;
+    await escribir(PREGUNTA);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await act(async () => {
+        caja().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      });
+      await act(async () => { await vi.advanceTimersByTimeAsync(4 * 60_000); });
+      expect(boton("Detener")).toBeDefined();
+      expect(boton("Reintentar")).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("no sale mientras se prepara un archivo", async () => {
+    await abrirCon([mensaje("user", PREGUNTA)]);
+    await reposar();
+    expect(boton("Reintentar")).toBeDefined();
+    const archivo = new File(["Hola"], "notas.txt", { type: "text/plain" });
+    const sinFin = () => new Promise<never>(() => {});
+    Object.assign(archivo, { text: sinFin, arrayBuffer: sinFin });
+    await adjuntar(archivo);
+    await enter();
+    expect(contenedor.textContent).toContain("Preparando archivo…");
+    expect(boton("Reintentar")).toBeUndefined();
+  });
+
+  it("el aviso de una conversación no sale en otra", async () => {
+    await abrirCon([mensaje("user", "Otra pregunta"), mensaje("assistant", "Otra respuesta")]);
+    await pulsar("Nueva conversación");
+    responder = nuncaLlega;
+    await escribir(PREGUNTA);
+    await enter();
+    const guardada = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("Guardada"));
+    await act(async () => guardada!.click());
+    await reposar();
+    expect(contenedor.textContent).toContain("Otra respuesta");
+    expect(alerta()).toBeUndefined();
+    expect(boton("Reintentar")).toBeUndefined();
   });
 });
 
@@ -209,14 +351,25 @@ describe("límite del mensaje", () => {
   });
 
   it("con un archivo adjunto tampoco se envía ni se pierde nada", async () => {
-    const entrada = contenedor.querySelector<HTMLInputElement>("input[type=file]")!;
-    Object.defineProperty(entrada, "files", { value: [new File(["Hola"], "notas.txt", { type: "text/plain" })] });
-    await act(async () => { entrada.dispatchEvent(new Event("change", { bubbles: true })); });
+    await adjuntar(new File(["Hola"], "notas.txt", { type: "text/plain" }));
     await escribir("a".repeat(4025));
+    // Vacía el anuncio del contador para ver el que hace el rechazo.
+    await act(async () => { contenedor.querySelector("[aria-live=polite].sr-only")!.textContent = ""; });
     await enter();
+    expect(anuncio()).toBe("Sobran 25 caracteres");
     expect(enviados).toEqual([]);
     expect(caja().value).toHaveLength(4025);
     expect(contenedor.textContent).toContain("notas.txt");
     expect(contenedor.textContent).toContain("Sobran 25 caracteres");
+  });
+
+  it("al volver de «Practicar» está lo último que se escribió, no el texto rechazado", async () => {
+    await escribir("a".repeat(4001));
+    await enter();
+    await escribir("Versión corta");
+    await pulsar("Practicar");
+    expect(contenedor.querySelector("textarea")).toBeNull();
+    await pulsar("Volver al chat");
+    expect(caja().value).toBe("Versión corta");
   });
 });

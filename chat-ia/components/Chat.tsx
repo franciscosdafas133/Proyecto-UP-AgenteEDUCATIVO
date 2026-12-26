@@ -34,6 +34,8 @@ const SIN_MENSAJES: Message[] = [];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PLAZO_HISTORIAL_MS = 5000;
 const INACTIVIDAD_DIA_MS = 4 * 60 * 60 * 1000;
+// Lo más que tarda en empezar una respuesta: 60 s de cola y 100 s del motor, con holgura.
+const ESPERA_RESPUESTA_MS = 3 * 60 * 1000;
 
 function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
@@ -322,8 +324,15 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     abortRef.current = controller;
     const fallar = (texto: string) => {
       marcarIncompleta(convId, assistant.id);
-      setError(texto);
+      // Si el alumno ya pasó a otra conversación, el aviso no es de la que está viendo.
+      if (activeIdRef.current === convId) setError(texto);
     };
+    // Al recargar o cerrar, esta pestaña deja de esperar: la pregunta queda lista para reintentar.
+    const alSalir = () => updateConv(convId, (c) => ({
+      ...c,
+      messages: c.messages.filter((m) => m.id !== assistant.id || m.content),
+    }));
+    window.addEventListener("pagehide", alSalir);
     let recibida = false;
 
     try {
@@ -365,6 +374,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       if ((e as Error).name === "AbortError") fallar("Detuviste la respuesta.");
       else fallar(!recibida && e instanceof TypeError ? ERRORES.internet : ERRORES.cortada);
     } finally {
+      window.removeEventListener("pagehide", alSalir);
       if (abortRef.current === controller) {
         abortRef.current = null;
         setStreamingId((actual) => (actual === assistant.id ? null : actual));
@@ -516,6 +526,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
         sesionId: sesionNueva,
       };
       guardar(conv);
+      activeIdRef.current = conv.id; // Un fallo inmediato puede llegar antes del siguiente dibujo.
       setActiveId(conv.id);
       convId = conv.id;
       history = [userMsg];
@@ -585,8 +596,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
   const faltaPayloadAdjunto = (msgs: Message[]) => {
     const ultimaPregunta = [...msgs].reverse().find((m) => m.role === "user" && m.interrumpido !== true);
-    // La pregunta que volvió del servidor solo trae el nombre del archivo, escrito en el texto.
-    if (!ultimaPregunta?.adjunto) return Boolean(ultimaPregunta?.content.startsWith("[Adjunto: "));
+    if (!ultimaPregunta?.adjunto) return false;
     return !ultimaPregunta.solicitudId || !adjuntosRef.current.has(ultimaPregunta.solicitudId);
   };
 
@@ -607,12 +617,14 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
     if (!msgs.length) return;
-    if (faltaPayloadAdjunto(msgs)) {
+    // El botón desaparece al pulsarlo: sin esto, el teclado pierde el foco.
+    document.getElementById(tituloVista)?.focus({ preventScroll: true });
+    // La pregunta que volvió del servidor solo trae el nombre del archivo, escrito en el texto.
+    const ultima = msgs[msgs.length - 1];
+    if (faltaPayloadAdjunto(msgs) || (!ultima.adjunto && ultima.content.startsWith("[Adjunto: "))) {
       setError("Vuelve a adjuntar el archivo para reintentar.");
       return;
     }
-    // El botón desaparece al pulsarlo: sin esto, el teclado pierde el foco.
-    document.getElementById(tituloVista)?.focus({ preventScroll: true });
     streamReply(active.id, msgs, active.sesionId, false);
   };
 
@@ -653,6 +665,12 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     borradorPendienteRef.current = hay;
     medir();
   }, [medir]);
+  // El borrador devuelto sigue lo que se escribe: al volver del quiz o la práctica no reaparece el texto viejo.
+  const alEscribir = () => {
+    medir();
+    const texto = cajaRef.current?.querySelector("textarea")?.value ?? "";
+    setBorrador((actual) => (actual && actual.texto !== texto ? { ...actual, texto } : actual));
+  };
 
   useEffect(() => {
     montadoRef.current = true;
@@ -779,7 +797,17 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const isStreaming = streamingId !== null;
   // También al volver a abrir la página: lo que quedó sin respuesta completa se puede pedir otra vez.
   const ultimo = messages.at(-1);
-  const sinRespuesta = !isStreaming && ultimo && (ultimo.role === "user" || ultimo.interrumpido || !ultimo.content);
+  // Una respuesta vacía puede estar llegando a otra pestaña: se ofrece reintentar cuando ya no puede llegar.
+  const vacia = ultimo?.role === "assistant" && !ultimo.content ? ultimo.id : null;
+  const vaciaDesde = ultimo?.createdAt ?? 0;
+  const [vencida, setVencida] = useState<string | null>(null);
+  useEffect(() => {
+    if (!vacia) return;
+    const timer = setTimeout(() => setVencida(vacia), Math.max(0, vaciaDesde + ESPERA_RESPUESTA_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [vacia, vaciaDesde]);
+  const sinRespuesta = historialListo && !isStreaming && !preparandoAdjunto && ultimo
+    && (ultimo.role === "user" || ultimo.interrumpido || (vacia !== null && vacia === vencida));
   const ultimoTurnoId = [...messages].reverse().find((m) => m.turnoId)?.turnoId;
   const contextoSugerencia: ContextoSugerencia = quiz
     ? { pantalla: "quiz", ...contextoQuiz }
@@ -913,7 +941,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
               )}
             </div>
 
-            <div ref={cajaRef} onChange={medir} className="contents">
+            <div ref={cajaRef} onChange={alEscribir} className="contents">
               {textoContador(largo) && (
                 <p className={`mx-auto w-full max-w-[52rem] shrink-0 px-[clamp(1rem,4vw,2rem)] pt-2 text-right text-sm ${
                   largo > MAX_MENSAJE ? "text-red-700 dark:text-red-300" : "text-[var(--pluma-muted)]"}`}>

@@ -27,6 +27,7 @@ describe("lo que devuelve /api/chat", () => {
   it.each([
     [413, "", "El archivo adjunto es demasiado grande."],
     [409, "Vuelve a adjuntar el archivo para reintentar.", "Vuelve a adjuntar el archivo para reintentar."],
+    [409, "Todavía estoy respondiendo tu mensaje anterior.", "Todavía estoy respondiendo tu mensaje anterior."],
     [409, "La pregunta no coincide con la guardada", "No se pudo obtener respuesta."],
     [503, "Esta función está en pausa por mantenimiento. Intenta más tarde.", "Esta función está en pausa por mantenimiento. Intenta más tarde."],
     [503, '{"error":"No pude comprobar tu cuenta."}', "No se pudo obtener respuesta."],
