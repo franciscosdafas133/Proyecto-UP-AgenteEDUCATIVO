@@ -3,7 +3,9 @@
 import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Repaso from "@/app/repaso/page";
 import { Hilo, PorCorregir } from "@/components/desarrollador/Vistas";
+import { TemasYErrores } from "@/components/docente/Panel";
 import { Resumen } from "@/components/docente/Resumen";
 import FotoManuscrita from "@/components/FotoManuscrita";
 import MessageBubble from "@/components/MessageBubble";
@@ -12,7 +14,12 @@ import ResultadoPregunta from "@/components/ResultadoPregunta";
 import { armarPanel, type FilaPrueba, type FilaTurno } from "@/lib/panel";
 import type { Vista } from "@/lib/practica";
 import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
+import type { DatosRepaso } from "@/lib/repaso";
 import { TEMAS, temaPorId } from "@/lib/temas";
+
+const mocksRepaso = vi.hoisted(() => ({
+  datos: null as DatosRepaso | null,
+}));
 
 vi.mock("@/lib/preparar-foto", () => ({
   TIPOS_FOTO: "image/jpeg",
@@ -21,6 +28,16 @@ vi.mock("@/lib/preparar-foto", () => ({
 
 vi.mock("@/components/desarrollador/Marcar", () => ({ Marcar: () => null }));
 vi.mock("@/components/desarrollador/Revisar", () => ({ Revisar: () => null }));
+vi.mock("@/components/Sugerencia", () => ({ BotonSugerencia: () => null }));
+vi.mock("@/lib/perfil", () => ({
+  obtenerPerfil: async () => ({ user: { id: "u1" }, perfil: { rol: "alumno", aviso_version: 99 } }),
+}));
+vi.mock("@/lib/aviso", () => ({ avisoVigente: () => true }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
+vi.mock("@/lib/repaso", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/repaso")>();
+  return { ...actual, cargarRepaso: async () => mocksRepaso.datos! };
+});
 
 let contenedor: HTMLDivElement;
 let raiz: Root;
@@ -88,7 +105,7 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     expect(streamTexto).not.toContain("10");
   });
 
-  it("práctica paso a paso (Practica): muestra la página impresa en la cita y en la ayuda final", async () => {
+  it("práctica paso a paso (Practica): muestra la página impresa en la cita, la ayuda y los mensajes", async () => {
     const vista: Vista = {
       fase: "principal",
       tema: "Acentuación",
@@ -97,10 +114,10 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
       pregunta: "¿Lleva tilde «más»?",
       nivel: 4,
       niveles: [1, 2, 3, 4],
-      ayuda: { nivel: 4, tipo: "respuesta", texto: "«Más» de cantidad lleva tilde.", pagina: 14 },
+      ayuda: { nivel: 4, tipo: "respuesta", texto: "«Más» de cantidad lleva tilde (p. 14).", pagina: 14 },
       cita: { texto: "El párrafo analizante abre con la oración temática.", pagina: 7 },
-      mensajes: [],
-      ideas: [],
+      mensajes: [{ tipo: "sigue", texto: "Revisa el segundo párrafo de la página 135." }],
+      ideas: [{ texto: "Lo leí en la página 135.", estado: "construida" }],
       acciones: ["responder", "saltar"],
     };
     const fetch = vi.fn()
@@ -118,9 +135,36 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     const texto = contenedor.textContent ?? "";
     expect(texto).toContain("Material del curso, p. 3");
     expect(texto).toContain("La respuesta, p. 10");
+    expect(texto).toContain("«Más» de cantidad lleva tilde (p. 10).");
+    expect(texto).toContain("Revisa el segundo párrafo de la página 131.");
+    expect(texto).toContain("Lo leí en la página 135.");
     expect(texto).not.toContain("p. 7");
     expect(texto).not.toContain("p. 14");
     expect(texto).not.toContain("p. 6");
+    expect(texto).not.toContain("segundo párrafo de la página 135");
+
+    // Pista (como en lecturas.json) y lista «Para repasar» también convierten páginas.
+    const vistaPista: Vista = {
+      ...vista,
+      nivel: 2,
+      ayuda: { nivel: 2, tipo: "pista", texto: "Revisa el quinto párrafo de la página 137." },
+      mensajes: [],
+      cita: null,
+    };
+    const fetchPista = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ practicaId: null }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ practicaId: "p2", version: 1, vista: vistaPista }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchPista);
+    await act(async () => raiz.unmount());
+    raiz = createRoot(contenedor);
+    await act(async () => raiz.render(h(Practica, {
+      tema: TEMAS[1],
+      onSalir: vi.fn(),
+      onOtro: vi.fn(),
+      onQuiz: vi.fn(),
+    })));
+    expect(contenedor.textContent).toContain("quinto párrafo de la página 133.");
+    expect(contenedor.textContent).not.toContain("página 137");
   });
 
   it("foto manuscrita (FotoManuscrita): convierte comentario, página y pregunta, pero nunca el fragmento del alumno", async () => {
@@ -277,5 +321,91 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     expect(explicacion).toBe("Tu respuesta «p. 14» no lleva tilde. Revisa el manual, p. 10 (manual, p. 3).");
     expect(explicacion).not.toContain("manual, p. 14");
     expect(explicacion).not.toContain("manual, p. 6");
+  });
+
+  it("sala docente (Panel / TemasYErrores): convierte fallo.porQue y rangos de tema, nunca el enunciado", async () => {
+    const ahora = new Date("2026-12-20T15:00:00Z");
+    const pruebas: FilaPrueba[] = [{
+      sesion_id: "s1", alumno: "a@up.edu.pe", de_demo: false, actualizado: "2026-12-19T10:05:00Z",
+      estado: {
+        tema: "tildes",
+        indice: 2,
+        aciertos: 0,
+        preguntas: [
+          {
+            enunciado: "Según la p. 14, ¿lleva tilde «más»?",
+            opciones: { A: "Sí", B: "No" },
+            correcta: "A",
+            elegida: "B",
+            por_que: "Diacrítica (p. 14) y párrafo (manual, p. 7).",
+          },
+        ],
+      },
+    }];
+
+    const datos = armarPanel([], pruebas, { ahora });
+    await act(async () => raiz.render(h(TemasYErrores, { datos })));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("pp. 8–15");
+    expect(texto).not.toContain("pp. 12–19");
+    expect(texto).not.toContain("pp. 4–11");
+    expect(texto).toContain("Según la p. 14, ¿lleva tilde «más»?");
+    expect(texto).toContain("Diacrítica (p. 10) y párrafo (manual, p. 3).");
+    expect(texto).not.toContain("Diacrítica (p. 14)");
+    expect(texto).not.toContain("manual, p. 7");
+    expect(texto).not.toContain("Diacrítica (p. 6)");
+  });
+
+  it("Mi repaso (app/repaso/page): convierte fallo.porQue y rangos de tema, nunca el enunciado ni lo del alumno", async () => {
+    const ahora = new Date("2026-12-20T15:00:00Z");
+    const pruebas: FilaPrueba[] = [{
+      sesion_id: "s1", alumno: "yo", de_demo: false, actualizado: "2026-12-19T10:05:00Z",
+      estado: {
+        tema: "tildes",
+        indice: 2,
+        aciertos: 0,
+        preguntas: [
+          {
+            enunciado: "Según la p. 14, ¿lleva tilde «más»?",
+            opciones: { A: "Sí", B: "No" },
+            correcta: "A",
+            elegida: "B",
+            por_que: "Tilde diacrítica (p. 14). Ver manual, p. 7.",
+          },
+          {
+            enunciado: "¿Lleva tilde «té»?",
+            opciones: { A: "Sí", B: "No" },
+            correcta: "A",
+            elegida: "B",
+            por_que: "Repaso en p. 145.",
+          },
+        ],
+      },
+    }];
+    const panel = armarPanel([], pruebas, { incluirDemo: true, ahora });
+    mocksRepaso.datos = {
+      turnos: [],
+      pruebas: { total: 1, temas: panel.temas },
+      errores: [{ turno_id: "t1", texto: "En la página 14 escribí mas.", tipo_error: "Acentuación", detalle: "tilde" }],
+      practicas: [],
+      quizzes: [],
+    };
+
+    const vista = await Repaso();
+    await act(async () => raiz.render(vista));
+
+    const texto = contenedor.textContent ?? "";
+    expect(texto).toContain("Repasa pp. 8–15 del manual.");
+    expect(texto).not.toContain("pp. 12–19");
+    expect(texto).not.toContain("pp. 4–11");
+    expect(texto).toContain("Según la p. 14, ¿lleva tilde «más»?");
+    expect(texto).toContain("Tilde diacrítica (p. 10). Ver manual, p. 3.");
+    expect(texto).toContain("Repaso en p. 141.");
+    expect(texto).toContain("En la página 14 escribí mas.");
+    expect(texto).not.toContain("Tilde diacrítica (p. 14)");
+    expect(texto).not.toContain("Ver manual, p. 7");
+    expect(texto).not.toContain("Repaso en p. 145");
+    expect(texto).not.toContain("Tilde diacrítica (p. 6)");
   });
 });

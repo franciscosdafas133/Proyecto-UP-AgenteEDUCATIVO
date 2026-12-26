@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
-import { paginaImpresa } from "@/lib/pagina-impresa";
+import { paginaImpresa, paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { TEMAS, type Tema } from "@/lib/temas";
 import { gruposDeTemas } from "@/lib/temas-vistos";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
@@ -250,7 +250,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz, onContexto }: 
         <div aria-live="polite" className="practica-mensajes" ref={mensajesRef} tabIndex={-1}>
           {evaluada && <p className="practica-evaluada"><strong>Tu respuesta:</strong> {evaluada}</p>}
           {vista.mensajes.map((m, i) => (
-            <p key={`${vuelta.n}-${i}`} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
+            <p key={`${vuelta.n}-${i}`} className={`practica-msg ${m.tipo}`}>{paginasImpresasEnTexto(m.texto)}</p>
           ))}
           {vista.cita && (() => {
             const pag = paginaImpresa(vista.cita.pagina);
@@ -406,7 +406,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz, onContexto }: 
       {fin && vista.repasar && vista.repasar.length > 0 && (
         <section className="practica-construido">
           <h3>Para repasar</h3>
-          <ul>{vista.repasar.map((r, i) => <li key={i}>{r.texto}</li>)}</ul>
+          <ul>{vista.repasar.map((r, i) => <li key={i}>{paginasImpresasEnTexto(r.texto)}</li>)}</ul>
         </section>
       )}
 
@@ -435,16 +435,16 @@ function yaDicha(vista: Vista): boolean {
 
 function CajaAyuda({ ayuda, ref }: { ayuda: Ayuda; ref?: Ref<HTMLDivElement> }) {
   if (ayuda.tipo === "pista") {
-    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>{ESCALERA[ayuda.nivel - 1]}:</strong> {ayuda.texto}</p></div>;
+    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>{ESCALERA[ayuda.nivel - 1]}:</strong> {paginasImpresasEnTexto(ayuda.texto)}</p></div>;
   }
   if (ayuda.tipo === "hueco") {
-    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>Completa la frase:</strong> {ayuda.texto}</p></div>;
+    return <div className="practica-caja" ref={ref} tabIndex={-1}><p><strong>Completa la frase:</strong> {paginasImpresasEnTexto(ayuda.texto)}</p></div>;
   }
   const pag = paginaImpresa(ayuda.pagina);
   return (
     <div className="practica-caja" ref={ref} tabIndex={-1}>
       <blockquote className="practica-cita">
-        «{ayuda.texto}»<footer>La respuesta{pag !== null ? `, p. ${pag}` : ""}</footer>
+        «{paginasImpresasEnTexto(ayuda.texto)}»<footer>La respuesta{pag !== null ? `, p. ${pag}` : ""}</footer>
       </blockquote>
       <p>Ahora explícamela con una analogía o un ejemplo tuyo.</p>
     </div>

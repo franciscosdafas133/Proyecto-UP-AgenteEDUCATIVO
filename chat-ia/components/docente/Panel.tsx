@@ -2,6 +2,7 @@ import { presentar, type Directorio } from "@/lib/alias";
 import { Desplegable } from "@/components/docente/Desplegable";
 import { Identidad } from "@/components/docente/Identidad";
 import type { Panel as Datos, PuntoTema } from "@/lib/panel";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { paginasDeTema, SIN_TEMA } from "@/lib/temas";
 
 // Secciones de las pestañas Temas y errores, Alumnos y Actividad de la sala del docente.
@@ -305,7 +306,7 @@ export function TemasYErrores({ datos }: { datos: Datos }) {
                       <p>
                         <span className="text-[#44608f]">Correcta:</span> {fallo.correcta}
                       </p>
-                      {fallo.porQue && <p className="mt-1 text-xs text-[#44608f]">{fallo.porQue}</p>}
+                      {fallo.porQue && <p className="mt-1 text-xs text-[#44608f]">{paginasImpresasEnTexto(fallo.porQue)}</p>}
                     </li>
                   ))}
                 </ul>
