@@ -310,7 +310,7 @@ export function BotonSugerencia({
             role="dialog"
             aria-modal="true"
             aria-labelledby={tituloId}
-            aria-describedby={descId}
+            aria-describedby={enviada ? undefined : descId}
             onKeyDown={manejarTecla}
           >
             <div className="sugerencia-cabecera">
@@ -332,7 +332,6 @@ export function BotonSugerencia({
                   <IconoListo />
                   <span>¡Gracias! Guardamos tu sugerencia.</span>
                 </div>
-                <p id={descId}>El equipo de EDÜKA la revisará para seguir mejorando la herramienta.</p>
                 <div className="sugerencia-acciones">
                   <button
                     type="button"
