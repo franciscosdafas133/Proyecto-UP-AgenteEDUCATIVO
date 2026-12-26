@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import MarcoIngreso from "@/app/login/layout";
 import { TITULO } from "@/app/privacidad/politica";
 import Terminos from "@/app/privacidad/terminos";
+import { faltaAviso } from "@/lib/aviso-cliente";
 import FormSalir from "./FormSalir";
 
 // Si cambia lo que el alumno lee aquí, sube VERSION_AVISO (lib/perfil.ts).
@@ -25,6 +26,7 @@ export default function Consentimiento() {
     setError("");
     try {
       const res = await fetch("/api/consentimiento", { method: "POST" });
+      if (await faltaAviso(res)) return;
       if (!res.ok) {
         const datos: unknown = await res.json().catch(() => null);
         const texto = datos && typeof datos === "object" && "error" in datos && typeof datos.error === "string" ? datos.error : "";

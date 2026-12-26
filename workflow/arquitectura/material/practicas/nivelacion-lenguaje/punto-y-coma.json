@@ -9,8 +9,8 @@
   "casos": [
     {
       "principal": {
-        "pregunta": "Escribe correctamente la siguiente oración y justifica tu respuesta: «Mi tutor ha llegado hoy el director vendrá mañana».",
-        "reformulacion": "¿Cómo se debe puntuar la oración «Mi tutor ha llegado hoy el director vendrá mañana» y por qué?",
+        "pregunta": "Puntúa como una sola oración «Mi tutor ha llegado hoy el director vendrá mañana» y justifica tu respuesta.",
+        "reformulacion": "¿Qué signo une en una sola oración «Mi tutor ha llegado hoy el director vendrá mañana» y por qué?",
         "partes": [
           {
             "texto": "Debe escribirse «Mi tutor ha llegado hoy; el director vendrá mañana».",
@@ -26,16 +26,14 @@
             "pregunta": "¿Cómo queda la oración escrita con el signo de puntuación adecuado?"
           },
           {
-            "texto": "Se usa el punto y coma para la coordinación de proposiciones por yuxtaposición.",
+            "texto": "Son dos proposiciones coordinadas por yuxtaposición.",
             "tipo": "porque",
             "claves": [
-              "punto",
-              "coma",
-              "coordin",
               "proposi",
+              "coordin",
               "yuxtapo"
             ],
-            "pregunta": "¿Qué relación gramatical hay entre las dos partes de la oración que justifica este signo?"
+            "pregunta": "¿Qué relación hay entre las dos partes de la oración?"
           }
         ],
         "hueco": "Cuando unes dos ideas completas y estrechamente relacionadas en una sola frase sin usar un enlace como «y» o «pero», debes separarlas usando el signo de ___.",
@@ -69,11 +67,11 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "Escribe correctamente la siguiente oración y justifica tu respuesta: «Hoy no pude completar mis obligaciones mañana tendré que continuar trabajando».",
+        "pregunta": "Puntúa como una sola oración «Hoy no pude completar mis obligaciones mañana tendré que continuar trabajando» y justifica tu respuesta.",
         "reformulacion": "¿Qué signo de puntuación falta en «Hoy no pude completar mis obligaciones mañana tendré que continuar trabajando» y por qué?",
         "partes": [
           {
-            "texto": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando».",
+            "texto": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando»; también valen los dos puntos.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
@@ -83,23 +81,23 @@
               "manana",
               "tendre"
             ],
-            "pregunta": "¿Cómo se escribe la oración con el signo correcto?"
+            "pregunta": "¿Cómo se escribe la oración con un signo correcto?"
           },
           {
-            "texto": "Se emplea el punto y coma para coordinar proposiciones por yuxtaposición.",
+            "texto": "Son dos proposiciones coordinadas por yuxtaposición, o la segunda es consecuencia de la primera.",
             "tipo": "porque",
             "claves": [
-              "emplea",
-              "punto",
-              "coma",
-              "coordin",
               "proposi",
-              "yuxtapo"
+              "coordin",
+              "yuxtapo",
+              "segunda",
+              "consecu",
+              "primera"
             ],
-            "pregunta": "¿Por qué se prefiere el punto y coma en lugar de una coma simple aquí?"
+            "pregunta": "¿Qué relación hay entre las dos partes de la oración?"
           }
         ],
-        "hueco": "Cuando unes dos ideas completas y muy relacionadas en una sola frase sin usar un enlace como «y» o «pero», debes separarlas con un ___.",
+        "hueco": "Cuando unes dos ideas completas y muy relacionadas en una sola frase sin usar un enlace como «y» o «pero», no basta una coma: debes separarlas con ___.",
         "errores": [
           {
             "id": "e1",
@@ -111,14 +109,14 @@
             "repregunta": "¿Es correcto usar una coma para separar dos proposiciones independientes sin un conector?"
           }
         ],
-        "pista": "Observa que son dos ideas independientes que se pueden separar en dos oraciones independientes con un punto.",
+        "pista": "Observa que son dos ideas completas que se unen sin ninguna conjunción.",
         "opciones": [
           "Se escribe «Hoy no pude completar mis obligaciones, mañana tendré que continuar trabajando» porque es una pausa corta.",
           "Se escribe «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando» porque coordina proposiciones por yuxtaposición.",
           "Se escribe «Hoy no pude completar mis obligaciones: mañana tendré que continuar trabajando» porque la segunda parte es una cita."
         ],
         "correcta": 1,
-        "idea": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando» porque une dos proposiciones por yuxtaposición.",
+        "idea": "Debe escribirse «Hoy no pude completar mis obligaciones; mañana tendré que continuar trabajando» porque une dos proposiciones por yuxtaposición. También se admiten los dos puntos, porque la segunda proposición es consecuencia de la primera.",
         "frase": "En estos casos, el punto y coma se puede reemplazar por un punto, formando así dos oraciones",
         "pagina": 85,
         "pasaje": "PUNTUACIÓN II USOS DEL PUNTO Y COMA 1. Coordinación de proposiciones por yuxtaposición He terminado lo urgente; mañana haré lo demás. En estos casos, el punto y coma se puede reemplazar por un punto, formando así dos oraciones: He terminado lo urgente. Mañana haré lo demás. Es incorrecto emplear coma para coordinar las proposiciones: He terminado lo urgente, mañana haré lo demás. ✗ 2. Enumeración compleja Los tres éramos humanistas: Juan estudió Historia; Renzo, Filosofía; y yo, Literatura. Chile limita con tres países: al norte, Perú; al noreste, Bolivia; al este, Argentina. 3. Conjunción adversativa o consecutiva compuesta Trabajamos mucho; sin embargo, el resultado no fue el esperado. Trabajamos mucho, mas el resultado no fue el esperado. La situación es crítica, conque necesitamos tu ayuda. La situación es crítica; en consecuencia, necesitamos tu ayuda. La situación es crítica, de mo…",
@@ -130,11 +128,11 @@
     },
     {
       "principal": {
-        "pregunta": "Escribe correctamente la siguiente oración y justifica tu respuesta: «Está lloviendo a cántaros debemos ponernos los impermeables y sacar los paraguas».",
+        "pregunta": "Puntúa como una sola oración «Está lloviendo a cántaros debemos ponernos los impermeables y sacar los paraguas» y justifica tu respuesta.",
         "reformulacion": "¿Qué signo de puntuación une las dos partes de «Está lloviendo a cántaros debemos ponernos los impermeables y sacar los paraguas» y por qué?",
         "partes": [
           {
-            "texto": "Debe escribirse «Está lloviendo a cántaros: debemos ponernos los impermeables y sacar los paraguas».",
+            "texto": "Debe escribirse «Está lloviendo a cántaros: debemos ponernos los impermeables y sacar los paraguas»; también vale el punto y coma.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
@@ -147,30 +145,27 @@
             "pregunta": "¿Cómo queda la oración con el signo de puntuación correcto?"
           },
           {
-            "texto": "Se usan los dos puntos para conectar proposiciones con relación de causa o consecuencia.",
+            "texto": "La segunda proposición es una consecuencia de la primera.",
             "tipo": "porque",
             "claves": [
-              "usan",
-              "puntos",
-              "conecta",
+              "segunda",
               "proposi",
-              "relacio",
-              "causa"
+              "consecu",
+              "primera"
             ],
-            "pregunta": "¿Qué signo se usa para relacionar dos ideas donde una es la causa o consecuencia de la otra sin usar conectores?"
+            "pregunta": "¿Qué relación hay entre las dos ideas?"
           }
         ],
-        "hueco": "Para conectar una causa con su consecuencia directa sin usar palabras de enlace, el signo de puntuación adecuado que introduce esta explicación o efecto es el de ___.",
+        "hueco": "Para anunciar que lo que sigue es consecuencia de lo anterior, sin palabras de enlace, se usan los ___.",
         "errores": [
           {
             "id": "e1",
-            "texto": "Usar punto y coma.",
+            "texto": "Colocar una coma.",
             "claves": [
-              "usar",
-              "punto",
+              "colocar",
               "coma"
             ],
-            "repregunta": "Aunque el punto y coma une proposiciones, ¿qué signo específico se prefiere cuando hay una relación directa de causa o consecuencia?"
+            "repregunta": "¿Basta una coma para unir dos proposiciones completas sin un conector?"
           }
         ],
         "pista": "Piensa en la relación lógica entre que esté lloviendo a cántaros y la necesidad de ponerse impermeables.",
@@ -180,7 +175,7 @@
           "Debe escribirse «Está lloviendo a cántaros, debemos ponernos los impermeables y sacar los paraguas» porque es una enumeración simple."
         ],
         "correcta": 1,
-        "idea": "Debe escribirse «Está lloviendo a cántaros: debemos ponernos los impermeables y sacar los paraguas» porque la segunda proposición es una consecuencia de la primera.",
+        "idea": "Debe escribirse «Está lloviendo a cántaros: debemos ponernos los impermeables y sacar los paraguas» porque la segunda proposición es una consecuencia de la primera. También se admite el punto y coma, porque son dos proposiciones yuxtapuestas.",
         "frase": "Comí demasiado esta Navidad: tuve una fuerte indigestión.",
         "pagina": 86,
         "pasaje": "…ackboard esta semana. 3. Forma declarativa o ejemplificación Son cinco los finalistas del concurso: Rómulo, Giuliana, Carla, Alberto y Camila. Visitó una docena de ciudades italianas: Roma, Milán, Venecia, Florencia… 4. Causa o consecuencia La calle estaba completamente mojada: había llovido mucho. Comí demasiado esta Navidad: tuve una fuerte indigestión. ERRORES COMUNES EN EL USO DE LOS DOS PUNTOS 1. Entre núcleo del predicado y objeto o predicativo Los ganadores son: Carlos y Helena. ✗ 2. Después de preposición Fue firmado por: José Reyes y la gerente. ✗ Las novelas clásicas constan de: planteamiento, nudo y desenlace. ✗ 82…",
@@ -205,17 +200,16 @@
             "pregunta": "¿Cómo se escribe correctamente la oración?"
           },
           {
-            "texto": "Es un error común colocar dos puntos entre el núcleo del predicado y el objeto o predicativo.",
+            "texto": "No se separa el núcleo del predicado de su objeto o predicativo.",
             "tipo": "porque",
             "claves": [
-              "error",
-              "comun",
-              "colocar",
-              "puntos",
+              "separa",
               "nucleo",
+              "predica",
+              "objeto",
               "predica"
             ],
-            "pregunta": "¿Por qué es incorrecto usar dos puntos después del verbo «son» en este caso?"
+            "pregunta": "¿Qué relación hay entre el verbo «son» y los nombres que le siguen?"
           }
         ],
         "hueco": "Para que la relación entre el verbo 'son' y sus complementos no se interrumpa, debemos escribir la frase ___ dos puntos.",
@@ -229,7 +223,7 @@
               "argumen",
               "lista"
             ],
-            "repregunta": "Aunque se mencionen dos nombres, ¿qué regla prohíbe separar el verbo copulativo de su atributo o predicativo?"
+            "repregunta": "¿Se puede poner un signo entre el verbo «son» y lo que dice quiénes son los ganadores?"
           }
         ],
         "pista": "Observa la relación entre el verbo 'son' y los nombres que le siguen directamente.",

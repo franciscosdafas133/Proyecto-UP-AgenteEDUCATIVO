@@ -32,11 +32,9 @@
             "pregunta": "¿Qué tipo de palabra es según su sílaba acentuada y en qué letra termina?"
           },
           {
-            "texto": "Lleva tilde porque las graves se tildan cuando terminan en consonante que no sea -n ni -s.",
+            "texto": "Las graves se tildan cuando terminan en consonante que no sea -n ni -s.",
             "tipo": "porque",
             "claves": [
-              "lleva",
-              "tilde",
               "graves",
               "tildan",
               "termina",
@@ -45,7 +43,7 @@
             "pregunta": "¿Cuál es la regla de acentuación para este tipo de palabras?"
           }
         ],
-        "hueco": "Dado que la sílaba tónica es la penúltima y la palabra termina en 'r', se clasifica como llana y debe llevar tilde, por lo que se escribe ___.",
+        "hueco": "La sílaba tónica es la penúltima y la palabra termina en -r; según la regla de las palabras graves, se escribe ___.",
         "errores": [
           {
             "id": "e1",
@@ -56,7 +54,7 @@
               "termina",
               "consona"
             ],
-            "repregunta": "¿Las palabras graves que terminan en consonantes distintas a -n o -s llevan tilde?"
+            "repregunta": "¿Qué regla siguen las palabras graves que terminan en consonante? ¿Cuáles son las excepciones?"
           }
         ],
         "pista": "Fíjate en la penúltima sílaba de la palabra y en la letra con la que termina.",
@@ -131,7 +129,7 @@
     },
     {
       "principal": {
-        "pregunta": "En la lista de palabras, ¿cómo debe escribirse «maiz» y por qué?",
+        "pregunta": "¿Cómo debe escribirse la palabra «maiz» y por qué?",
         "reformulacion": "¿Lleva tilde la palabra «maiz» y cuál es la regla que lo explica?",
         "partes": [
           {
@@ -157,17 +155,17 @@
             "pregunta": "¿Qué tipo de encuentro vocálico ocurre en esta palabra y cuál vocal es la tónica?"
           },
           {
-            "texto": "Siempre lleva tilde sobre la vocal cerrada tónica sin seguir las reglas generales.",
+            "texto": "Este tipo de hiato no sigue las reglas generales de acentuación.",
             "tipo": "porque",
             "claves": [
-              "siempre",
-              "lleva",
-              "tilde",
-              "vocal",
-              "cerrada",
-              "tonica"
+              "tipo",
+              "hiato",
+              "sigue",
+              "reglas",
+              "general",
+              "acentua"
             ],
-            "pregunta": "¿Dónde se coloca la tilde en este tipo de hiato y qué pasa con las reglas generales?"
+            "pregunta": "¿Este tipo de hiato sigue las reglas generales de acentuación?"
           }
         ],
         "hueco": "Cuando pronuncias esta palabra, la fuerza de voz recae sobre la vocal cerrada \"i\" que está junto a la \"a\", por lo que se rompe el diptongo y se debe escribir ___.",
@@ -201,7 +199,7 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "En la lista de palabras, ¿cómo debe escribirse «reune» y por qué?",
+        "pregunta": "¿Cómo debe escribirse la palabra «reune» y por qué?",
         "reformulacion": "¿Lleva tilde la palabra «reune» y cuál es el motivo?",
         "partes": [
           {
@@ -274,23 +272,20 @@
             "pregunta": "¿Cómo deben escribirse ambas palabras?"
           },
           {
-            "texto": "«dé» lleva tilde diacrítica por ser una forma del verbo dar.",
+            "texto": "La primera es una forma del verbo «dar».",
             "tipo": "porque",
             "claves": [
-              "lleva",
-              "tilde",
-              "diacrit",
+              "primera",
               "forma",
               "verbo"
             ],
-            "pregunta": "¿Qué categoría gramatical tiene «de» en esta oración y por qué se tilda?"
+            "pregunta": "¿Qué categoría gramatical tiene «de» en esta oración?"
           },
           {
-            "texto": "«mi» no lleva tilde porque es un determinante posesivo.",
+            "texto": "La segunda es un determinante posesivo.",
             "tipo": "porque",
             "claves": [
-              "lleva",
-              "tilde",
+              "segunda",
               "determi",
               "posesiv"
             ],
@@ -309,10 +304,10 @@
               "monosil",
               "tonicos"
             ],
-            "repregunta": "¿El posesivo «mi» lleva tilde según la tabla de tilde diacrítica?"
+            "repregunta": "¿Qué acompaña «mi» en esta oración: un verbo o un sustantivo?"
           }
         ],
-        "pista": "Revisa la tabla de tilde diacrítica para el verbo dar y para el posesivo que acompaña a un sustantivo.",
+        "pista": "Fíjate en qué palabra es una forma del verbo «dar» y cuál acompaña a un sustantivo.",
         "opciones": [
           "Debe escribirse «dé» con tilde por ser el verbo dar, y «mi» sin tilde por ser un posesivo.",
           "Debe escribirse «de» sin tilde por ser preposición, y «mí» con tilde por ser pronombre.",
@@ -342,20 +337,19 @@
             "pregunta": "¿Cómo se escriben las tres palabras?"
           },
           {
-            "texto": "«té» lleva tilde por ser sustantivo, «mí» por ser pronombre personal, y «ti» no lleva tilde diacrítica.",
+            "texto": "La primera es un sustantivo, y las otras dos son pronombres personales.",
             "tipo": "porque",
             "claves": [
-              "lleva",
-              "tilde",
+              "primera",
               "sustant",
+              "otras",
               "pronomb",
-              "persona",
-              "diacrit"
+              "persona"
             ],
-            "pregunta": "¿Qué funciones gramaticales justifican la acentuación de cada una?"
+            "pregunta": "¿Qué clase de palabra es cada una?"
           }
         ],
-        "hueco": "Como la bebida se distingue del pronombre con tilde, el pronombre de segunda persona nunca la lleva, y el pronombre personal de primera persona sí la requiere, las formas correctas son ___.",
+        "hueco": "La tilde diacrítica distingue palabras que se escriben igual, pero cumplen funciones distintas; según lo que hace cada una en esta oración, las tres se escriben ___.",
         "errores": [
           {
             "id": "e1",
@@ -367,10 +361,10 @@
               "persona",
               "igual"
             ],
-            "repregunta": "¿Qué dice la nota al pie sobre el pronombre personal ti?"
+            "repregunta": "¿Existe otra palabra «ti» de la que haya que distinguir este pronombre?"
           }
         ],
-        "pista": "Consulta la tabla de tilde diacrítica para la infusión y los pronombres personales, prestando atención a la nota sobre el pronombre ti.",
+        "pista": "Piensa cuál de las tres palabras nombra una bebida, cuáles son pronombres y cuáles podrían confundirse con otra.",
         "opciones": [
           "Debe escribirse «té» con tilde por ser sustantivo, «ti» sin tilde porque nunca lleva, y «mí» con tilde por ser pronombre.",
           "Debe escribirse «te» sin tilde, «tí» con tilde y «mi» sin tilde porque todos son pronombres.",
@@ -382,14 +376,14 @@
         "pagina": 14,
         "pasaje": "…que antes mas conjunción adversativa largo mas muy sencillo aún adverbio de tiempo todavía No ha llegado aún. aun incluso, hasta, también, siquiera Era aun más grave. Ni aun así lo hará. que relativo el joven que vino que conjunciones Me dijo que no vendría. peor que antes Estuvo grita que grita. 1 El pronombre personal ti no lleva tilde diacrítica. 10…",
         "mini": [
-          "Si comparas el pronombre \"mí\" con el pronombre \"ti\", ¿existe alguna otra palabra \"ti\" en español que signifique algo distinto y con la que se pueda confundir?",
-          "¿Por qué crees que el pronombre \"mí\" necesita tilde para diferenciarse de su posesivo, mientras que para \"ti\" no existe esa duplicidad de funciones?"
+          "De las tres palabras, ¿cuál no se puede confundir con ninguna otra que se escriba igual?",
+          "«Mi» puede acompañar a un sustantivo, como en «mi casa», o nombrar a quien habla. ¿Qué hace en esta oración?"
         ]
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explica con tus palabras la regla general de acentuación de las palabras agudas y escribe un ejemplo propio que no aparezca en los pasajes.",
+    "pregunta": "Explica con tus palabras la regla general de acentuación de las palabras agudas y escribe un ejemplo propio.",
     "reformulacion": "¿Cuándo llevan tilde las palabras agudas y puedes dar un ejemplo nuevo?",
     "partes": [
       {
@@ -414,7 +408,7 @@
           "cafe",
           "sofa"
         ],
-        "pregunta": "¿Qué palabra que no esté en el texto sirve como ejemplo?"
+        "pregunta": "¿Qué palabra tuya sirve como ejemplo?"
       }
     ],
     "hueco": "Las palabras agudas tienen la ___ sílaba acentuada y llevan tilde si terminan en vocal, -n o -s.",
@@ -433,7 +427,7 @@
         "repregunta": "¿Qué pasa con palabras como «reloj» o «feliz» que son agudas?"
       }
     ],
-    "pista": "Revisa la primera fila de la tabla de clasificación de acentuación general.",
+    "pista": "Recuerda qué sílaba es la tónica en las agudas y en qué letras deben terminar para llevar tilde.",
     "opciones": [
       "Las agudas se acentúan en la última sílaba y llevan tilde si terminan en vocal, n o s, como por ejemplo «sofá».",
       "Las agudas llevan tilde siempre que terminen en cualquier consonante, como por ejemplo «papel».",

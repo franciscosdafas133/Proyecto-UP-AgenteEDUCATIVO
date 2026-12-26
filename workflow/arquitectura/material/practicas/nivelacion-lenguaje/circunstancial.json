@@ -32,7 +32,7 @@
             "pregunta": "¿Qué circunstancia semántica expresa esa palabra respecto al verbo?"
           }
         ],
-        "hueco": "Si le preguntas al verbo «¿cuándo parte?», la palabra que responde a esa pregunta sobre el momento es «___».",
+        "hueco": "Si le preguntas al verbo «¿cuándo parte?», la palabra que responde es «___».",
         "errores": [
           {
             "id": "e1",
@@ -59,7 +59,7 @@
         "pasaje": "…del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma prepos…",
         "mini": [
           "Si te digo \"Nos vemos mañana\", ¿qué pregunta le harías a esa última palabra para saber qué información te está dando sobre nuestro encuentro?",
-          "En la oración del tren, ¿a qué tipo de circunstancia responde la palabra \"temprano\"?"
+          "En la oración del tren, ¿qué palabra añade una circunstancia al verbo y a qué pregunta responde: cómo, cuándo, dónde…?"
         ]
       },
       "comprobacion": {
@@ -86,7 +86,7 @@
             "pregunta": "¿Qué tipo de circunstancia semántica expresa esa palabra?"
           }
         ],
-        "hueco": "Si le preguntas al verbo «¿dónde habían viajado?», la palabra que indica ese espacio o distancia es «___».",
+        "hueco": "Si le preguntas al verbo «¿dónde habían viajado?», la palabra que responde es «___».",
         "errores": [
           {
             "id": "e1",
@@ -97,7 +97,7 @@
               "tipo",
               "tiempo"
             ],
-            "repregunta": "¿Es 'habían' un verbo auxiliar o indica una circunstancia de espacio?"
+            "repregunta": "¿'Habían' añade una circunstancia o forma parte del verbo?"
           }
         ],
         "pista": "Busque la palabra que señala el espacio o la ubicación respecto al verbo.",
@@ -113,7 +113,7 @@
         "pasaje": "…guna circunstancia semántica —locativa, temporal, modal, cuantitativa, entre otras— respecto del verbo. Pueden ser adverbios, sintagmas adverbiales, sintagmas preposicionales, sintagmas gerundios, sintagmas sustantivos, entre otros. Existen varios distintos tipos de complementos circunstanciales. • lugar: Ellos S/P habían viajado lejos. N C En esa tienda, P/S Juan S/P compró la mesa. C N • tiempo: El tren S/P parte temprano. N C ST/P Conversaremos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un…",
         "mini": [
           "Si alguien te dice \"Mi gato se escondió allá\", ¿qué te está indicando esa última palabra sobre la acción de esconderse?",
-          "En la frase sobre el viaje, ¿qué tipo de información nos aporta la palabra \"lejos\"?"
+          "En la oración sobre el viaje, ¿qué palabra añade una circunstancia al verbo y a qué pregunta responde: cómo, cuándo, dónde…?"
         ]
       }
     },
@@ -123,14 +123,17 @@
         "reformulacion": "¿Cómo debe escribirse correctamente 'Ana con un amigo estudian' y cuál es el error en el uso de 'con'?",
         "partes": [
           {
-            "texto": "Debe escribirse 'Ana y un amigo estudian'.",
+            "texto": "Debe escribirse 'Ana y un amigo estudian'; también vale, con el verbo en singular, 'Ana estudia con un amigo' o 'Ana con un amigo estudia'.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
               "amigo",
-              "estudia"
+              "estudia",
+              "tambien",
+              "vale",
+              "verbo"
             ],
-            "pregunta": "¿Cómo se escribe la oración de forma correcta usando una conjunción?"
+            "pregunta": "¿Cómo se escribe la oración de forma correcta?"
           },
           {
             "texto": "Es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
@@ -146,7 +149,7 @@
             "pregunta": "¿Por qué no se puede usar la preposición 'con' en esa posición del sujeto?"
           }
         ],
-        "hueco": "Para que el verbo en plural «estudian» sea correcto, necesitamos unir a los dos personajes con la conjunción copulativa «___» en lugar de la preposición «con».",
+        "hueco": "Si se mantiene «estudian», en plural, hay que unir a los dos personajes con la conjunción copulativa «___» en lugar de la preposición «con».",
         "errores": [
           {
             "id": "e1",
@@ -157,17 +160,17 @@
               "conjunc",
               "sujeto"
             ],
-            "repregunta": "¿Qué dice la nota al pie sobre usar 'con' en el sujeto con valor copulativo?"
+            "repregunta": "¿'Con' suma a otra persona al sujeto o indica en compañía de quién se hace algo?"
           }
         ],
-        "pista": "Revise la nota al pie sobre el uso incorrecto de la preposición 'con' en el sujeto.",
+        "pista": "Piense si la preposición 'con' puede unir a dos personas como lo hace 'y'.",
         "opciones": [
           "Debe escribirse 'Ana con su amigo estudian' porque 'con' debe llevar un posesivo.",
           "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
           "Debe escribirse 'Ana estudian con un amigo' porque el verbo siempre debe ir en plural."
         ],
         "correcta": 1,
-        "idea": "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo.",
+        "idea": "Debe escribirse 'Ana y un amigo estudian' porque es incorrecto emplear 'con' en el sujeto asignándole un valor copulativo. Con el verbo en singular, también es correcto 'Ana estudia con un amigo' o 'Ana con un amigo estudia', donde 'con un amigo' es circunstancia de compañía.",
         "frase": "Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo.",
         "pagina": 110,
         "pasaje": "…sforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…",
@@ -177,20 +180,21 @@
         ]
       },
       "comprobacion": {
-        "pregunta": "Corrija la oración 'El profesor con el alumno resuelven la guía' aplicando la misma regla sobre el sujeto.",
+        "pregunta": "Corrija la oración 'El profesor con el alumno resuelven la guía' y explique por qué es incorrecto el uso de 'con' en el sujeto.",
         "reformulacion": "¿Cómo se escribe correctamente 'El profesor con el alumno resuelven la guía'?",
         "partes": [
           {
-            "texto": "Debe escribirse 'El profesor y el alumno resuelven la guía'.",
+            "texto": "Debe escribirse 'El profesor y el alumno resuelven la guía'; también vale, con el verbo en singular, 'El profesor resuelve la guía con el alumno' o 'El profesor con el alumno resuelve la guía'.",
             "tipo": "respuesta",
             "claves": [
               "escribi",
               "profeso",
               "alumno",
               "resuelv",
-              "guia"
+              "guia",
+              "tambien"
             ],
-            "pregunta": "¿Cuál es la forma correcta de la oración usando la conjunción copulativa?"
+            "pregunta": "¿Cuál es la forma correcta de la oración?"
           },
           {
             "texto": "No se debe usar 'con' en el sujeto con valor copulativo.",
@@ -204,30 +208,27 @@
             "pregunta": "¿Qué regla impide usar 'con' en el sujeto en este caso?"
           }
         ],
-        "hueco": "La regla de concordancia con el verbo en plural exige que los elementos coordinados pertenezcan al suj___ y no estén introducidos por una preposición.",
+        "hueco": "Con el verbo en plural, el sujeto debe unir a las dos personas con la conjunción copulativa «___».",
         "errores": [
           {
             "id": "e1",
-            "texto": "Debe escribirse 'El profesor con el alumno resuelve la guía' manteniendo 'con'.",
+            "texto": "La oración es correcta porque 'con' une a las dos personas en el sujeto.",
             "claves": [
-              "escribi",
-              "profeso",
-              "alumno",
-              "resuelv",
-              "guia",
-              "manteni"
+              "correct",
+              "persona",
+              "sujeto"
             ],
-            "repregunta": "¿Sigue siendo correcto usar 'con' en el sujeto si solo cambiamos el número del verbo?"
+            "repregunta": "¿'Con' suma a otra persona al sujeto o indica en compañía de quién se hace algo?"
           }
         ],
-        "pista": "Aplique la regla de la conjunción copulativa 'y' para corregir el sujeto.",
+        "pista": "Piense qué palabra une a dos personas en un mismo sujeto y qué pasa con el verbo si se mantiene 'con'.",
         "opciones": [
           "Debe escribirse 'El profesor y el alumno resuelven la guía' porque es incorrecto usar 'con' en el sujeto con valor copulativo.",
           "Debe escribirse 'El profesor con el alumno resuelve la guía' porque el sujeto es singular.",
           "Debe escribirse 'El profesor resuelven la guía con el alumno' para mantener el verbo igual."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse 'El profesor y el alumno resuelven la guía' porque no se debe usar 'con' en el sujeto con valor copulativo.",
+        "idea": "Debe escribirse 'El profesor y el alumno resuelven la guía' porque no se debe usar 'con' en el sujeto con valor copulativo. Si se mantiene 'con', el verbo va en singular y 'con el alumno' es circunstancia de compañía.",
         "frase": "Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado",
         "pagina": 110,
         "pasaje": "…400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…",
@@ -260,7 +261,7 @@
               "tipo",
               "medio"
             ],
-            "pregunta": "¿Qué tipo de circunstancia semántica representa según la clasificación del texto?"
+            "pregunta": "¿Qué tipo de circunstancia semántica representa?"
           }
         ],
         "hueco": "Si preguntamos «¿a través de qué canal o recurso coordinaban?», la frase que indica ese canal es «___».",
@@ -291,7 +292,7 @@
         "pasaje": "…/P Constrúyelo sin cemento. N C Eso S/P se cocina con harina. N C • finalidad: ST/P Lo hace con el objetivo de estar contento. N C Nosotros S/P te lo habíamos ocultado para tu provecho. N C • causa: Por mera curiosidad, P/S algunos S/P entraron a la casa. C N Él S/P ha muerto de tuberculosis. N C • medio: Los directores S/P coordinaban vía correo electrónico. N C ST/P Me entero a través de mis vecinos de todos los chismes. N C • destinatario: Ella S/P trabaja para un ciego. N C ST/P Le comprará un regalo para su tía. N C • concesión: ST/P Jugamos el partido a pesar del mal clima. N C Pese a la crisis, P/S la empresa S/P ha registrado ganancias. C N • duda, posibilidad o deseo: Quizás P/S Juan S/P haya logrado su cometido. C N ST/P Ojalá vinieras más frecuentemente a vernos. C N • afirmación: ST/P Sí lo haremos. C N Tú S/P nos decías eso también. N C • negación: Muchas personas S/P no sup…",
         "mini": [
           "Si te digo \"Te enviaré la invitación por WhatsApp\", ¿qué representa esa aplicación para la acción de enviar?",
-          "En la oración de los directores, ¿qué tipo de recurso o canal representa \"vía correo electrónico\" para la acción de coordinar?"
+          "En la oración de los directores, ¿qué parte le añade una circunstancia al verbo «coordinaban» y a qué pregunta responde?"
         ]
       },
       "comprobacion": {
@@ -315,7 +316,7 @@
               "tipo",
               "instrum"
             ],
-            "pregunta": "¿Qué tipo de circunstancia semántica expresa el uso de un utensilio como la sartén?"
+            "pregunta": "¿Qué tipo de circunstancia expresa esa frase?"
           }
         ],
         "hueco": "Si preguntamos «¿con qué objeto o utensilio se realiza la acción de cocinar?», la frase que señala ese objeto es «___».",
@@ -345,7 +346,7 @@
         "pasaje": "…mos el martes. N C • modo: María S/P respondía apresuradamente. N C Lo lograrán esforzándose en ello P/S ambos. N C • cantidad o grado: El verano S/P nos gusta mucho. N C 400 soles costó P/S el traje. C N • compañía: Ana S/P estudia con un amigo.1 N C Mi tío S/P fue a la fiesta sin su esposa. N C • instrumento: ST/P No veía sin lentes. N C Eso S/P se cocina con la sartén. N C 1 Es incorrecto emplear con en el sujeto asignándole a la preposición un valor copulativo. Lo correcto es emplear la conjunción copulativa y, o que el sintagma preposicional sea circunstancia de compañía del predicado: Ana con un amigo S/P estudian. × Ana y un amigo S/P estudian. ✓ N MI N N N N 106…",
         "mini": [
           "Si dices \"Corté el papel con las tijeras\", ¿qué son las tijeras para la acción de cortar?",
-          "En la frase sobre cocinar, ¿qué relación física tiene la sartén con el acto de cocinar?"
+          "En la oración sobre cocinar, ¿qué parte le añade una circunstancia al verbo? ¿Indica de qué está hecha la comida, dónde se prepara o con qué se prepara?"
         ]
       }
     }

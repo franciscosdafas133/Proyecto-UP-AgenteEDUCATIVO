@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { TEMAS, type Tema } from "@/lib/temas";
+import { gruposDeTemas } from "@/lib/temas-vistos";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
 import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import "./practica.css";
@@ -21,7 +22,11 @@ const ESTADO_IDEA: Record<string, string> = {
   para_repasar: "Para repasar",
 };
 
-export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) => void; onCerrar: () => void }) {
+export function SelectorTema({ fecha, onElegir, onCerrar }: {
+  fecha?: string;
+  onElegir: (tema: Tema) => void;
+  onCerrar: () => void;
+}) {
   const bloques = [...new Set(TEMAS.map((t) => t.bloque))];
   return (
     <section className="practica" aria-labelledby="practica-elegir">
@@ -33,16 +38,24 @@ export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) =>
         </div>
         <button type="button" className="practica-btn" onClick={onCerrar}>Volver al chat</button>
       </header>
-      {bloques.map((bloque) => (
-        <div key={bloque} className="practica-bloque">
-          <h3>{bloque}</h3>
-          <div className="practica-temas">
-            {TEMAS.filter((t) => t.bloque === bloque).map((tema) => (
-              <button key={tema.id} type="button" onClick={() => onElegir(tema)}>{tema.nombre}</button>
+      {gruposDeTemas(fecha).map(({ titulo, temas }) => {
+        const Subtitulo = titulo ? "h4" : "h3";
+        return (
+          <Fragment key={titulo ?? "todos"}>
+            {titulo && <h3 className="practica-grupo">{titulo}</h3>}
+            {bloques.filter((bloque) => temas.some((t) => t.bloque === bloque)).map((bloque) => (
+              <div key={bloque} className="practica-bloque">
+                <Subtitulo>{bloque}</Subtitulo>
+                <div className="practica-temas">
+                  {temas.filter((t) => t.bloque === bloque).map((tema) => (
+                    <button key={tema.id} type="button" onClick={() => onElegir(tema)}>{tema.nombre}</button>
+                  ))}
+                </div>
+              </div>
             ))}
-          </div>
-        </div>
-      ))}
+          </Fragment>
+        );
+      })}
     </section>
   );
 }
@@ -313,7 +326,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz, onContexto }: 
             <textarea id="practica-texto" ref={caja} value={texto} rows={3} maxLength={1500}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                // Como en el chat: en el teléfono Enter baja de línea y se envía con el botón.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing
+                  && !window.matchMedia?.("(pointer: coarse)").matches) {
                   e.preventDefault();
                   responder();
                 }

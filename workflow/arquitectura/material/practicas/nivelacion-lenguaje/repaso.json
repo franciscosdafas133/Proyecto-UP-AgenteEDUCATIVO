@@ -13,38 +13,39 @@
         "reformulacion": "¿Qué errores de gramática y vocabulario hay en «media lenta» y «onceavo lugar» y cómo se escriben correctamente?",
         "partes": [
           {
-            "texto": "Debe escribirse «medio lenta» y «undécimo».",
+            "texto": "Debe escribirse «medio lenta» y «undécimo» (también «decimoprimero» o «décimo primero»).",
             "tipo": "respuesta",
             "claves": [
               "escribi",
               "medio",
               "lenta",
-              "undecim"
+              "undecim",
+              "tambien",
+              "decimop"
             ],
             "pregunta": "¿Cuáles son las formas correctas de escribir ambas palabras en esta oración?"
           },
           {
-            "texto": "«medio» es un adverbio invariable cuando modifica a un adjetivo.",
+            "texto": "La primera palabra modifica a un adjetivo: es un adverbio, y los adverbios no varían.",
             "tipo": "porque",
             "claves": [
-              "medio",
-              "adverbi",
-              "invaria",
+              "primera",
               "modific",
-              "adjetiv"
+              "adjetiv",
+              "adverbi",
+              "adverbi",
+              "varian"
             ],
-            "pregunta": "¿Qué categoría gramatical tiene «medio» en este contexto y cómo afecta esto a su flexión?"
+            "pregunta": "¿Qué clase de palabra modifica a un adjetivo y cómo afecta eso a su forma?"
           },
           {
-            "texto": "«undécimo» es el ordinal correcto para indicar orden, mientras que «onceavo» es un partitivo.",
+            "texto": "Para indicar orden se usa un ordinal, no un partitivo.",
             "tipo": "porque",
             "claves": [
-              "undecim",
-              "ordinal",
-              "correct",
               "indicar",
               "orden",
-              "mientra"
+              "ordinal",
+              "partiti"
             ],
             "pregunta": "¿Qué diferencia hay entre un ordinal y un partitivo al indicar una posición en una carrera?"
           }
@@ -62,7 +63,7 @@
               "concord",
               "genero"
             ],
-            "repregunta": "¿El término «medio» aquí funciona como un adjetivo que califica o como un adverbio que modifica la intensidad de «lenta»?"
+            "repregunta": "¿La palabra que acompaña a «lenta» califica a «arquera» o indica cuán lenta es? ¿Qué clase de palabra hace eso?"
           },
           {
             "id": "e2",
@@ -78,19 +79,19 @@
             "repregunta": "¿Los sufijos partitivos como «-avo» sirven para indicar orden o para señalar las partes en que se divide una unidad?"
           }
         ],
-        "pista": "Fíjate en la categoría gramatical de «medio» cuando acompaña a un adjetivo y en la diferencia entre ordinales y partitivos.",
+        "pista": "Fíjate en qué clase de palabra modifica a un adjetivo y en la diferencia entre ordinales y partitivos.",
         "opciones": [
           "Debe ser «medio lenta» porque «medio» es un adverbio invariable, y «undécimo» porque se necesita un ordinal para indicar orden.",
           "Debe ser «media lenta» para que concuerde con arquera, y «onceavo» porque es el número que sigue al décimo.",
           "Debe ser «medio lenta» porque es adjetivo, y «onceavo» porque los ordinales terminan en -avo."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse «medio lenta» porque «medio» funciona como un adverbio invariable ante un adjetivo, y «undécimo» porque para indicar orden se deben usar ordinales y no partitivos.",
+        "idea": "Debe escribirse «medio lenta» porque «medio» funciona como un adverbio invariable ante un adjetivo, y «undécimo» porque para indicar orden se deben usar ordinales y no partitivos. También valen «decimoprimero» y «décimo primero».",
         "frase": "La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella.",
         "pagina": 148,
         "pasaje": "…que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. Tomó la fatal decisión de dirigirse a lo profundo de la selva con escacez de recursos. II. La exhuberancia de la selv…",
         "mini": [
-          "Si dices que tus amigas están \"medio cansadas\", ¿por qué no dices \"medias cansadas\"? ¿Qué tipo de palabra es la que acompaña a \"cansadas\" en ese caso?",
+          "Si cambias \"un amigo muy cansado\" por \"unas amigas muy cansadas\", ¿qué palabras varían y cuál no? ¿Qué tipo de palabra es la que no varía?",
           "En la oración del ejercicio, ¿qué tipo de palabra es \"lenta\" y qué relación tiene con \"media\"? Además, si divides un pastel en once partes, ¿cómo llamas a cada porción y cómo llamas al que llega en ese puesto en una carrera?"
         ]
       },
@@ -107,10 +108,10 @@
               "loca",
               "vigesim"
             ],
-            "pregunta": "¿Cuáles son las formas corregas de corregir ambas palabras?"
+            "pregunta": "¿Cuáles son las formas correctas de ambas palabras?"
           }
         ],
-        "hueco": "Al igual que en el caso anterior, el modificador del adjetivo permanece invariable y el piso requiere un ordinal, por lo que debemos escribir ___.",
+        "hueco": "El modificador del adjetivo permanece invariable y el piso requiere un ordinal, por lo que debemos escribir ___.",
         "errores": [
           {
             "id": "e1",
@@ -123,10 +124,10 @@
               "genero",
               "joven"
             ],
-            "repregunta": "¿Cambia de forma el adverbio «medio» según el género del adjetivo al que acompaña?"
+            "repregunta": "¿La palabra que acompaña a «loca» es un adjetivo o un adverbio? ¿Esa clase de palabra cambia con el género?"
           }
         ],
-        "pista": "Aplica las mismas reglas de invariabilidad del adverbio y el uso de ordinales en lugar de partitivos para los pisos.",
+        "pista": "Piensa si un adverbio cambia de género y qué numeral indica el orden de los pisos.",
         "opciones": [
           "Debe escribirse «medio loca» y «vigésimo».",
           "Debe escribirse «media loca» y «veinteavo».",
@@ -168,15 +169,14 @@
             "pregunta": "¿Qué tipo de verbo es «caber» según su conjugación?"
           },
           {
-            "texto": "La conjugación correcta en pretérito perfecto simple es «cupo».",
+            "texto": "Debe ir en pretérito indefinido, en tercera persona del singular.",
             "tipo": "porque",
             "claves": [
-              "conjuga",
-              "correct",
               "preteri",
-              "perfect",
-              "simple",
-              "cupo"
+              "indefin",
+              "tercera",
+              "persona",
+              "singula"
             ],
             "pregunta": "¿En qué tiempo y persona verbal se debe conjugar para que tenga sentido en la oración?"
           }
@@ -204,7 +204,7 @@
           "Debe escribirse «cabía» porque es el pretérito imperfecto que corresponde."
         ],
         "correcta": 0,
-        "idea": "Debe escribirse «cupo» porque el verbo «caber» es irregular y su conjugación en pretérito perfecto simple de tercera persona es «cupo».",
+        "idea": "Debe escribirse «cupo» porque el verbo «caber» es irregular y esa es su forma de tercera persona del singular en pretérito indefinido.",
         "frase": "Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron.",
         "pagina": 153,
         "pasaje": "…os desatinados de la persona que estaba detrás suyo. g) Inició el trabajo entusiasmado, desanimándose a los días por el exceso de carga laboral. h) Luego de desmayarme por deshidratación, volví en sí ligeramente aturdido. i) Te sentirías más seguro si estudiarías esos temas con más detenimiento. j) Lamentablemente, el celebérrimo invitado no cabió en la silla que le ofrecieron. ERROR CORRECCIÓN 149…",

@@ -9,13 +9,13 @@ afterEach(() => {
 });
 
 describe("faltaAviso", () => {
-  it("recarga la página si el servidor pide aceptar el aviso", async () => {
+  it.each(["aviso", "inscripcion"])("recarga la página si el servidor responde «%s»", async (error) => {
     vi.stubGlobal("window", { location: { reload } });
-    const res = Response.json({ error: "aviso" }, { status: 403 });
+    const res = Response.json({ error }, { status: 403 });
     expect(await faltaAviso(res)).toBe(true);
     expect(reload).toHaveBeenCalledOnce();
     // El cuerpo sigue disponible para quien llamó.
-    expect(await res.json()).toEqual({ error: "aviso" });
+    expect(await res.json()).toEqual({ error });
   });
 
   it("no recarga ante otros errores", async () => {
