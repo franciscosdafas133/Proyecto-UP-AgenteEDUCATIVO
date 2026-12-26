@@ -7,6 +7,7 @@ import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { TEMAS, temaPorId } from "@/lib/temas";
 import RespuestaQuiz, { ImagenQuiz, etiquetaOpcion } from "./RespuestaQuiz";
 import FotoManuscrita from "./FotoManuscrita";
+import { BotonSugerencia } from "./Sugerencia";
 import "./pluma.css";
 import "./practica.css";
 import "./quiz.css";
@@ -35,61 +36,25 @@ function PreparandoQuiz() {
     <small>{segundos} s</small>
   </div>;
 }
-function DiagnosticoPregunta({ quizId, item }: { quizId: string; item: ItemQuiz }) {
-  const [estadoCopia, setEstadoCopia] = useState<"copiado" | "error" | null>(null);
-  const fuente = item.fuente;
-  const temaNombre = temaPorId(item.tema)?.nombre ?? item.tema;
-  const resumen = [
-    `Quiz: ${quizId}`,
-    `Pregunta: ${item.id}`,
-    `Tema: ${item.tema} (${temaNombre})`,
-    `Formato: ${item.formato}`,
-    ...(fuente ? [`Fuente: ${fuente}`] : []),
-    `Enunciado: ${item.enunciado}`,
-    `Campos: ${item.campos.map((c) => c.etiqueta).join(" | ")}`,
-  ].join("\n");
-
-  useEffect(() => {
-    if (estadoCopia !== "copiado") return;
-    const id = window.setTimeout(() => setEstadoCopia(null), 2000);
-    return () => window.clearTimeout(id);
-  }, [estadoCopia]);
-
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(resumen);
-      setEstadoCopia("copiado");
-    } catch {
-      setEstadoCopia("error");
-    }
-  }
-
-  return <details className="quiz-diagnostico">
-    <summary>¿Ves un error en esta pregunta?</summary>
-    <div className="quiz-diagnostico-cuerpo">
-      <p>Comparte estos datos con el equipo docente para revisar el enunciado o la clave del banco:</p>
-      <dl className="quiz-diagnostico-datos">
-        <div><dt>ID</dt><dd><code>{item.id}</code></dd></div>
-        <div><dt>Tema</dt><dd>{temaNombre} (<code>{item.tema}</code>)</dd></div>
-        <div><dt>Formato</dt><dd><code>{item.formato}</code></dd></div>
-        {fuente && <div><dt>Fuente</dt><dd>{fuente}</dd></div>}
-      </dl>
-      <button type="button" className="practica-btn" onClick={() => void copiar()}>
-        {estadoCopia === "copiado" ? "Datos copiados" : "Copiar datos de diagnóstico"}
-      </button>
-      {estadoCopia === "error" && <>
-        <p role="alert" className="practica-msg aviso">No se pudo acceder al portapapeles. Copia este resumen manualmente:</p>
-        <pre className="quiz-diagnostico-resumen">{resumen}</pre>
-      </>}
-    </div>
-  </details>;
+function SugerenciaPregunta({ quizId, item }: { quizId: string; item: ItemQuiz }) {
+  return <div className="quiz-sugerencia">
+    <BotonSugerencia
+      contexto={{ pantalla: "quiz", quizId, preguntaId: item.id, tema: item.tema }}
+      etiqueta="¿Ves un error en esta pregunta?"
+      variante="secundario"
+    />
+  </div>;
 }
 
 type Accion = "guardar" | "pausar" | "entregar";
 const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
-export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar }: {
-  pedido: string; idInicial?: string; onSalir: () => void; guardarAlCerrar?: Ref<() => void>;
+export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar, onContexto }: {
+  pedido: string;
+  idInicial?: string;
+  onSalir: () => void;
+  guardarAlCerrar?: Ref<() => void>;
+  onContexto?: (ctx: { quizId?: string; preguntaId?: string; tema?: string }) => void;
 }) {
   const [modo, setModo] = useState(modoDelPedido(pedido));
   const [temas, setTemas] = useState<string[]>([]);
@@ -124,6 +89,19 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   const posicion = vista?.posicion ?? 0;
   const actual = preguntas[posicion];
   const restante = restanteQuiz(vista, ahora, desfase);
+  const quizIdActual = vista?.id;
+  const preguntaIdActual = vista?.finaliza && !vista.resultados && !vista.entregado ? actual?.item.id : undefined;
+  const temaActual = preguntaIdActual ? actual?.item.tema : undefined;
+
+  useEffect(() => {
+    onContexto?.({
+      ...(quizIdActual ? { quizId: quizIdActual } : {}),
+      ...(preguntaIdActual ? { preguntaId: preguntaIdActual } : {}),
+      ...(temaActual ? { tema: temaActual } : {}),
+    });
+  }, [onContexto, quizIdActual, preguntaIdActual, temaActual]);
+
+  useEffect(() => () => { onContexto?.({}); }, [onContexto]);
 
   function encolar<T>(tarea: () => Promise<T>): Promise<T> {
     const corre = colaRef.current.then(tarea, tarea);
@@ -426,7 +404,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
               {ocupado && restante <= 0 ? "Corrigiendo…" : "Entregar"}
             </button>
           </div>}
-          <DiagnosticoPregunta key={actual.item.id} quizId={vista.id} item={actual.item} />
+          <SugerenciaPregunta key={actual.item.id} quizId={vista.id} item={actual.item} />
         </article>
       )}
   </section>;
@@ -473,7 +451,7 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
           {sobran.length > 0 && <p>Marcaste de más: {lista(sobran)}</p>}
           <div><h3>Respuesta correcta</h3><p>{lista([...clave])}</p></div>
           {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-          <DiagnosticoPregunta quizId={vista.id} item={item} />
+          <SugerenciaPregunta quizId={vista.id} item={item} />
         </article>;
       }
       return <article className="practica-tarjeta" key={resultado.id}>
@@ -488,7 +466,7 @@ function Resultados({ vista, onOtro, onReintentar, ocupado }: {
           {Object.entries(resultado.clave).map(([id, valor]) => <li key={id}>{etiqueta(id)} · {respuesta(id, valor)}</li>)}
         </ul></div>}
         {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
-        <DiagnosticoPregunta quizId={vista.id} item={item} />
+        <SugerenciaPregunta quizId={vista.id} item={item} />
       </article>;
     })}
   </>;

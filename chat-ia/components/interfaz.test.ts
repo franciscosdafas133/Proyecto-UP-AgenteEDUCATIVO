@@ -1661,3 +1661,42 @@ describe("Sopa de letras del quiz", () => {
     expect(valor).toBe("");
   });
 });
+
+describe("Botón de sugerencias en la cabecera", () => {
+  it("envía la pantalla actual (chat o práctica) al guardar desde la cabecera", async () => {
+    const enviadas: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/sugerencias") {
+        enviadas.push(JSON.parse(String(init?.body)));
+        return Response.json({ ok: true });
+      }
+      return Response.json({ conversaciones: [] });
+    }));
+    await act(async () => raiz.render(h(Chat, { usuarioId: "sug-cab" })));
+
+    await clic("Sugerencias");
+    let dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    let campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+    await act(async () => {
+      setter.call(campo, "Sugerencia en chat");
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+    expect(enviadas[0]).toMatchObject({ pantalla: "chat", texto: "Sugerencia en chat" });
+    await act(async () => {
+      dialogo.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+
+    await clic("Practicar");
+    await clic("Sugerencias");
+    dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+    await act(async () => {
+      setter.call(campo, "Sugerencia en práctica");
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => dialogo.querySelector("form")!.requestSubmit());
+    expect(enviadas[1]).toMatchObject({ pantalla: "practica", texto: "Sugerencia en práctica" });
+  });
+});

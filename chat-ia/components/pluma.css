@@ -734,8 +734,14 @@ body:has(.pluma-shell) {
 }
 
 /* En los teléfonos más angostos el menú no cabe junto al wordmark: queda el avatar. */
+@media (max-width: 420px) {
+  .pluma-header-content { padding-inline: 0.4rem; gap: 0.1rem; }
+  .pluma-header-actions { gap: 0; }
+  .pluma-exit { padding-inline: 0.25rem; font-size: 0.75rem; }
+  .pluma-icon-button { padding: 0; }
+}
+
 @media (max-width: 380px) {
-  .pluma-header-content { gap: 0.25rem; }
   .pluma-brand > span:last-child { display: none; }
   .pluma-welcome-up-sep { display: none; }
 }

@@ -54,3 +54,64 @@ it("al pedir «PC1» en el chat arma el simulacro de la Práctica 1 y dice qué 
   await act(async () => contenedor.querySelector("form")!.requestSubmit());
   expect(enviado).toMatchObject({ accion: "armar", modo: "practica-1" });
 });
+
+it("reemplaza «Copiar datos de diagnóstico» por el botón de sugerencia de la pregunta", async () => {
+  const quizId = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f09";
+  let sugerenciaEnviada: Record<string, unknown> | undefined;
+  vi.stubGlobal("fetch", vi.fn(async (url: string, opciones: RequestInit = {}) => {
+    if (url === "/api/sugerencias") {
+      sugerenciaEnviada = JSON.parse(String(opciones.body));
+      return Response.json({ ok: true });
+    }
+    if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+    return Response.json({
+      id: quizId,
+      titulo: "Quiz de coma",
+      secciones: [{
+        titulo: "Coma",
+        puntos: 2,
+        items: [{
+          id: "coma-01",
+          tema: "coma",
+          formato: "eleccion",
+          enunciado: "Elige la oración correcta.",
+          texto: "",
+          campos: [{ id: "c1", etiqueta: "Opción", opciones: ["A", "B"] }],
+        }],
+      }],
+      tiempos: [10, 15, 20],
+      respuestas: {},
+      posicion: 0,
+      restante: 600_000,
+      finaliza: Date.now() + 600_000,
+      servidor: Date.now(),
+      resultados: null,
+      entregado: false,
+      version: 1,
+    });
+  }));
+
+  await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: quizId, onSalir: vi.fn() })));
+  expect(contenedor.textContent).not.toContain("Copiar datos de diagnóstico");
+
+  const boton = [...contenedor.querySelectorAll("button")].find((b) => b.textContent?.includes("¿Ves un error en esta pregunta?"))!;
+  expect(boton).toBeTruthy();
+  await act(async () => boton.click());
+
+  const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+  await act(async () => {
+    setter.call(campo, "Falta una opción");
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => dialogo.querySelector("form")!.requestSubmit());
+
+  expect(sugerenciaEnviada).toMatchObject({
+    pantalla: "quiz",
+    quizId,
+    preguntaId: "coma-01",
+    tema: "coma",
+    texto: "Falta una opción",
+  });
+});
