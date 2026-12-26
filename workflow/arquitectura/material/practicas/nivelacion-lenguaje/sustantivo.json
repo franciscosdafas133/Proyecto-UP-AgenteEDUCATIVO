@@ -326,15 +326,15 @@
             "pregunta": "¿Cuáles son los plurales de estas palabras?"
           },
           {
-            "texto": "La primera tiene inacentuada la última sílaba y termina en -x; la segunda es un monosílabo terminado en -s.",
+            "texto": "La segunda es un monosílabo terminado en -s; la primera tiene inacentuada la última sílaba y termina en -x.",
             "tipo": "porque",
             "claves": [
+              "segunda",
+              "monosil",
+              "termina",
               "primera",
               "inacent",
-              "ultima",
-              "silaba",
-              "termina",
-              "segunda"
+              "ultima"
             ],
             "pregunta": "¿Qué tipo de palabras son «tórax» y «tos» según su acentuación y terminación?"
           }
