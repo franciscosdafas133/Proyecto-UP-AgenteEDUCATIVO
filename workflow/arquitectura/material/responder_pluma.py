@@ -29,7 +29,6 @@ import error_proveedor
 import filtro_salida
 import foto
 import indice_meta
-import pagina_impresa
 import quiz
 import revision
 import registro_seguridad
@@ -635,27 +634,16 @@ def _guardar_cache(consulta: str, hallados: list[dict]) -> None:
         _cache_busqueda[consulta] = hallados
 
 
-def buscar(texto: str, por_pagina: bool = True) -> list[dict]:
+def buscar(texto: str) -> list[dict]:
     """recuperar() con memoria por petición (E11) y por proceso: el mismo texto no se vuelve a embeber."""
 
-    crudo = adjuntos.consulta_para_busqueda(texto)
-    if por_pagina:
-        crudo, pedidas = pagina_impresa.convertir_y_paginas(crudo)
-    else:
-        pedidas = []
-    consulta = consulta_busqueda(crudo)
+    consulta = consulta_busqueda(adjuntos.consulta_para_busqueda(texto))
     memo = getattr(_peticion, "memo", None)
     if memo is not None and consulta in memo:
         return [dict(p) for p in memo[consulta]]
     hallados = _leer_cache(consulta)
     if hallados is None:
         hallados = recuperar(consulta)
-        if pedidas:
-            directos = pagina_impresa.pasajes_por_pagina(pedidas, indice()["corpus"])
-            if directos:
-                limite = max(len(hallados), len(directos))
-                vistas = {p["page"] for p in directos}
-                hallados = [*directos, *[p for p in hallados if p["page"] not in vistas]][:limite]
         _guardar_cache(consulta, hallados)
     if memo is not None:
         memo[consulta] = hallados
@@ -1182,7 +1170,7 @@ def entender_y_buscar(data: dict, messages: list[dict], adjunto: dict | None = N
     if isinstance(adjunto, dict) and adjunto.get("texto"):
         consulta_extra = f"{ultimo_usuario(messages)}\n{str(adjunto['texto'])[:800]}".strip()
         try:
-            pasajes = _combinar_pasajes(pasajes, buscar(consulta_extra, por_pagina=False))
+            pasajes = _combinar_pasajes(pasajes, buscar(consulta_extra))
         except (Exception, SystemExit):  # noqa: BLE001
             pass
     return tarea, pasajes
@@ -1317,7 +1305,7 @@ def preparar(messages: list[dict], pasajes: list[dict], rev: dict | None = None,
     partes_imagen = adjunto.get("partes_imagen") if isinstance(adjunto, dict) else None
     bloque = adjuntos.formatear_bloque(adjunto) if isinstance(adjunto, dict) else ""
     visibles = [{**p, "title": titulo_visible(p.get("title"))} for p in materiales] if con_material else []
-    contenidos = contenidos_api(pagina_impresa.mensajes_a_pdf(messages), visibles, rae, partes_extra=partes_imagen,
+    contenidos = contenidos_api(messages, visibles, rae, partes_extra=partes_imagen,
                                 bloque_adjunto=bloque)
     extra = ""
     if contenidos and contenidos[-1]["role"] == "user":

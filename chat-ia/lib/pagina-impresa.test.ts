@@ -5,6 +5,22 @@ import { MAX_PAGINA_PDF, MIN_PAGINA_PDF, paginaImpresa, paginasImpresasEnTexto }
 
 const CORPUS_RUTA = path.resolve(__dirname, "../../workflow/arquitectura/material/extraido/corpus-grafo.jsonl");
 
+function verificarLetraPorLetra(texto: string, esperadoFinal: string) {
+  const numerosFinales = esperadoFinal.match(/\d+/g) ?? [];
+  let vistos = 0;
+  for (let i = 1; i <= texto.length; i += 1) {
+    const parcial = paginasImpresasEnTexto(texto.slice(0, i), true);
+    const numerosParciales = parcial.match(/\d+/g) ?? [];
+    expect(numerosParciales.length, `prefijo «${texto.slice(0, i)}» → «${parcial}»`).toBeGreaterThanOrEqual(vistos);
+    expect(numerosParciales.length, `prefijo «${texto.slice(0, i)}» → «${parcial}»`).toBeLessThanOrEqual(numerosFinales.length);
+    for (let k = 0; k < numerosParciales.length; k += 1) {
+      expect(numerosParciales[k], `número #${k} cambió en «${texto.slice(0, i)}» → «${parcial}»`).toBe(numerosFinales[k]);
+    }
+    vistos = numerosParciales.length;
+  }
+  expect(paginasImpresasEnTexto(texto, false)).toBe(esperadoFinal);
+}
+
 describe("paginaImpresa", () => {
   it("coincide con page_impresa en todas las páginas del corpus 2027-0 y con los testigos", () => {
     const filas = readFileSync(CORPUS_RUTA, "utf8")
@@ -48,8 +64,20 @@ describe("paginasImpresasEnTexto", () => {
     expect(paginasImpresasEnTexto("En la página 15 y las páginas 12 a 19.")).toBe(
       "En la página 11 y las páginas 8 a 15.",
     );
+    expect(paginasImpresasEnTexto("Consulta pág 14, página **14** y p. 14 y 15.")).toBe(
+      "Consulta pág 10, página **10** y p. 10 y 11.",
+    );
     expect(paginasImpresasEnTexto("En (manual, p. 14) y (material del curso, p. 7).")).toBe(
       "En (manual, p. 10) y (material del curso, p. 3).",
+    );
+    expect(paginasImpresasEnTexto("Ver (manual del curso, p. 14) y (Manual de Nivelación en Lenguaje, p. 14).")).toBe(
+      "Ver (manual del curso, p. 10) y (Manual de Nivelación en Lenguaje, p. 10).",
+    );
+    expect(paginasImpresasEnTexto("Ver (tilde diacrítica, p. 14), (ver Acentuación, p. 14) y (Acentuación, p. 14).")).toBe(
+      "Ver (tilde diacrítica, p. 10), (ver Acentuación, p. 10) y (Acentuación, p. 10).",
+    );
+    expect(paginasImpresasEnTexto("En (Propedéutico en Lenguaje, p. 14) y manual 2027, p. 14 y (manual 2027, p. 14).")).toBe(
+      "En (Propedéutico en Lenguaje, p. 10) y manual 2027, p. 10 y (manual 2027, p. 10).",
     );
     expect(paginasImpresasEnTexto("Explicación (p. 14).\n\nFuente: material del curso (p. 12, p. 14).")).toBe(
       "Explicación (p. 10).\n\nFuente: material del curso (p. 8, p. 10).",
@@ -88,15 +116,47 @@ describe("paginasImpresasEnTexto", () => {
     expect(paginasImpresasEnTexto("Ver `p. 15` y ```\np. 15\n```.")).toBe("Ver `p. 15` y ```\np. 15\n```.");
   });
 
-  it("durante el streaming no muestra un número incompleto que luego cambia", () => {
-    expect(paginasImpresasEnTexto("La tilde (p. 1", true)).toBe("La tilde (p. ");
-    expect(paginasImpresasEnTexto("La tilde (p. 14", true)).toBe("La tilde (p. ");
+  it("en vivo, letra por letra, ningún número visible cambia nunca y al terminar se ve todo", () => {
+    const casos: [string, string][] = [
+      ["(p. 14).", "(p. 10)."],
+      ["La tilde está aquí (p. 14).", "La tilde está aquí (p. 10)."],
+      ["Revisa la página 15 de tu ensayo", "Revisa la página 15 de tu ensayo"],
+      ["Revisa la página 15 de tu ensayo.", "Revisa la página 15 de tu ensayo."],
+      ["Mira la p. 12 del libro", "Mira la p. 12 del libro"],
+      ["Mira la p. 12 del libro.", "Mira la p. 12 del libro."],
+      ["Rango inválido pp. 150–200 aquí.", "Rango inválido pp. 150–200 aquí."],
+      ["Lista inválida (p. 14, p. 157) aquí.", "Lista inválida (p. 14, p. 157) aquí."],
+      ['Escribiste "algo (p. 14)" y luego (p. 15).', 'Escribiste "algo (p. 14)" y luego (p. 11).'],
+      ['Escribiste "sin cerrar (p. 14).', 'Escribiste "sin cerrar (p. 10).'],
+      ["Escribiste «en la p. 15» y luego (p. 14).", "Escribiste «en la p. 15» y luego (p. 10)."],
+      ["Ver `codigo (p. 14)` y luego (p. 15).", "Ver `codigo (p. 14)` y luego (p. 11)."],
+      ["Ver `sin cerrar (p. 14).", "Ver `sin cerrar (p. 10)."],
+      ["Consulta página **14** del manual.", "Consulta página **10** del manual."],
+      ["Revisa p. 14 y 15 del manual.", "Revisa p. 10 y 11 del manual."],
+    ];
+    for (const [entrada, esperado] of casos) {
+      verificarLetraPorLetra(entrada, esperado);
+    }
+
+    // Al llegar el cierre de paréntesis ya se decide y muestra (sin esperar al final del mensaje).
+    expect(paginasImpresasEnTexto("La tilde (p. 14", true)).toBe("La tilde (");
     expect(paginasImpresasEnTexto("La tilde (p. 14)", true)).toBe("La tilde (p. 10)");
-    expect(paginasImpresasEnTexto("La tilde (p. 14, p. 1", true)).toBe("La tilde (p. 10, p. ");
+    expect(paginasImpresasEnTexto("La tilde (p. 14, p. 1", true)).toBe("La tilde (");
     expect(paginasImpresasEnTexto("La tilde (p. 14, p. 17)", true)).toBe("La tilde (p. 10, p. 13)");
-    expect(paginasImpresasEnTexto("Escribiste «en la p. 15", true)).toBe("Escribiste «en la p. 15");
-    // Al terminar el streaming, una cita al final del texto sí se convierte.
-    expect(paginasImpresasEnTexto("La tilde p. 14", false)).toBe("La tilde p. 10");
-    expect(paginasImpresasEnTexto("La tilde (p. 1", false)).toBe("La tilde (p. 1");
+  });
+
+  it("corre en tiempo lineal con 300 000 caracteres y miles de citas en una sola línea", () => {
+    const trozo = "Consulta (p. 14) y p. 15 del manual. ";
+    const largo = trozo.repeat(Math.ceil(300_000 / trozo.length));
+    expect(largo.length).toBeGreaterThanOrEqual(300_000);
+
+    const inicio = performance.now();
+    const res = paginasImpresasEnTexto(largo, false);
+    const resVivo = paginasImpresasEnTexto(largo, true);
+    const ms = performance.now() - inicio;
+
+    expect(ms).toBeLessThan(500);
+    expect(res.startsWith("Consulta (p. 10) y p. 11 del manual. ")).toBe(true);
+    expect(resVivo.startsWith("Consulta (p. 10) y p. 11 del manual. ")).toBe(true);
   });
 });

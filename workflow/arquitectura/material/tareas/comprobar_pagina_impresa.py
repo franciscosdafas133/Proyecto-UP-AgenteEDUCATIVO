@@ -33,25 +33,42 @@ def cargar_corpus() -> dict[str, dict]:
     }
 
 
+def _texto_partes(msg: dict) -> str:
+    return "".join(str(p.get("text") or "") for p in msg.get("parts") or [])
+
+
 class TestPaginaImpresa(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.corpus = cargar_corpus()
+        cls.id_por_pagina = {fila["page"]: pid for pid, fila in cls.corpus.items()}
 
     def setUp(self):
         self.orig_indice = RP.indice
-        self.orig_recuperar = RP.recuperar
         self.orig_pedir_flujo = RP.pedir_flujo
-        self.orig_config = (config.FLUJO, config.PISO, config.K_PASAJES)
+        self.orig_config = (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ)
         RP.indice = lambda: {"corpus": self.corpus, "version_indice": "prueba"}
         RP._cache_busqueda.clear()
+        config.FLUJO = "agente"
+        config.JUEZ = False
 
     def tearDown(self):
         RP.indice = self.orig_indice
-        RP.recuperar = self.orig_recuperar
         RP.pedir_flujo = self.orig_pedir_flujo
-        config.FLUJO, config.PISO, config.K_PASAJES = self.orig_config
+        config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ = self.orig_config
         RP._cache_busqueda.clear()
+
+    def _correr_agente(self, messages: list[dict], prueba: dict | None = None) -> tuple[list[dict], list[dict]]:
+        capturado: list[dict] = []
+
+        def falso_stream(body):
+            capturado.append(body)
+            yield {"text": "Respuesta de prueba [P1]."}
+            yield {"fin": "STOP", "uso": {}}
+
+        RP.pedir_flujo = falso_stream
+        eventos = list(agente.fluir({"messages": messages, "prueba": prueba or {}}))
+        return capturado[0]["contents"], eventos
 
     def test_corpus_completo_y_testigos(self):
         self.assertEqual(len(self.corpus), 152)
@@ -69,133 +86,153 @@ class TestPaginaImpresa(unittest.TestCase):
         for mala in (-1, 0, 153, 155, 200, False):
             self.assertIsNone(PI.a_pdf(mala))
 
-    def test_pregunta_del_alumno_a_pdf_y_exclusiones(self):
-        self.assertEqual(PI.pregunta_a_pdf("¿qué dice la página 11?"), "¿qué dice la página 15?")
-        self.assertEqual(PI.pregunta_a_pdf("no entiendo la p. 11"), "no entiendo la p. 15")
-        self.assertEqual(PI.pregunta_a_pdf("Explícame las pp. 8–10 del manual."), "Explícame las pp. 12–14 del manual.")
-        self.assertEqual(PI.paginas_pedidas("¿qué dice la página 10?"), [14])
-        self.assertEqual(PI.paginas_pedidas("Explícame las pp. 8–10 del manual."), [12, 13, 14])
-
-        # Páginas fuera de rango impreso (153–156 no existen impresas): no se convierten ni se piden como PDF.
-        for fuera in ("¿qué dice la página 0?", "¿qué dice la página 153?", "¿qué dice la página 155?", "¿qué dice la p. 200?"):
-            self.assertEqual(PI.pregunta_a_pdf(fuera), fuera)
-            self.assertEqual(PI.paginas_pedidas(fuera), [])
-
-        # Citas de otros libros y referencias bibliográficas intactas.
-        for ajena in (
-            "¿Está bien la cita (Vargas Llosa, 2010, p. 45)?",
-            "Según Vargas Llosa (2010), p. 45, la novela cambia.",
-            "En (RAE, p. 45) aparece otra definición.",
-            "¿Qué dice la página 11 del libro Don Quijote?",
-            "No entiendo la página 11 de mi ensayo.",
-            "Revisa la página 11 de la novela.",
-        ):
-            self.assertEqual(PI.pregunta_a_pdf(ajena), ajena)
-            self.assertEqual(PI.paginas_pedidas(ajena), [])
-
-        # Citas textuales del alumno intactas.
-        con_cita = "Corrige esta oración: «En la página 11 se dice que no había problemas»."
-        self.assertEqual(PI.pregunta_a_pdf(con_cita), con_cita)
-        self.assertEqual(PI.paginas_pedidas(con_cita), [])
-
-        # Párrafos del alumno intactos (3+ oraciones o >= 200 caracteres).
-        parrafo = (
-            "La lectura académica mejora la escritura universitaria. "
-            "En la página 11 del informe se describe el avance del ciclo. "
-            "Por eso conviene practicar todos los días."
-        )
-        self.assertEqual(PI.pregunta_a_pdf(parrafo), parrafo)
-        self.assertEqual(PI.paginas_pedidas(parrafo), [])
-
-        # Pedido de revisión con párrafo pegado: solo se traduce el pedido antes de «:», nunca el párrafo.
-        con_pedido = "Revisa mi párrafo según la página 3: En la página 11 del texto hay comas mal puestas."
-        self.assertEqual(
-            PI.pregunta_a_pdf(con_pedido),
-            "Revisa mi párrafo según la página 7: En la página 11 del texto hay comas mal puestas.",
-        )
-
-        # Texto adjunto intacto.
-        con_adj = "¿Qué dice la página 10?\n\n<<<ARCHIVO ADJUNTO: ensayo.pdf>>>\nEn la página 11 del ensayo.\n<<<FIN ARCHIVO ADJUNTO>>>"
-        self.assertEqual(
-            PI.pregunta_a_pdf(con_adj),
-            "¿Qué dice la página 14?\n\n<<<ARCHIVO ADJUNTO: ensayo.pdf>>>\nEn la página 11 del ensayo.\n<<<FIN ARCHIVO ADJUNTO>>>",
-        )
-
-    def test_entender_flujo_main_y_agente_sin_doble_conversion(self):
-        mensajes = [
-            {"role": "user", "content": "¿Qué dice la página 10?"},
-            {"role": "assistant", "content": "La tilde diacrítica está en (p. 14)."},
-            {"role": "user", "content": "No entiendo la p. 11"},
+    def test_paginas_en_texto_patron_amplio_y_adjunto(self):
+        casos = [
+            ("p. 11", [11]),
+            ("p.11", [11]),
+            ("pp. 10–12", [10, 11, 12]),
+            ("pag 11", [11]),
+            ("pág 11", [11]),
+            ("págs 10 y 11", [10, 11]),
+            ("pg 11", [11]),
+            ("página 11", [11]),
+            ("páginas 10 a 12", [10, 11, 12]),
+            ("hoja 11", [11]),
+            ("página número 11", [11]),
+            ("página n.º 11", [11]),
+            ("página: 11", [11]),
+            ("Hola. No entiendo la página 11. ¿Me ayudas?", [11]),
+            ("la página 11 del libro", [11]),
+            ("página 10 y 11", [10, 11]),
+            ("¿qué dice la página 153?", [153]),
         ]
-        # entender.pedido convierte preguntas del alumno, nunca turnos de EDÜKA.
-        pedido = entender.pedido(mensajes, None)
-        self.assertIn("¿Qué dice la página 14?", pedido)
-        self.assertIn("No entiendo la p. 15", pedido)
-        self.assertIn("EDÜKA: La tilde diacrítica está en (p. 14).", pedido)
-        self.assertNotIn("página 18", pedido)
-        self.assertEqual(entender.minima("¿Qué dice la página 10?")["consultas"], ["¿Qué dice la página 14?"])
+        for texto, esperado in casos:
+            with self.subTest(texto=texto):
+                self.assertEqual(PI.paginas_en_texto(texto), esperado)
 
-        # responder_pluma.buscar y preparar: trae PDF 14 y no toca el adjunto.
-        RP.recuperar = lambda consulta, k=5: [
-            {"passage_id": "material-nivelacion-2027-0:p5:0001", "page": 5, "title": "Párrafo", "text": "x", "score": 0.4}
+        con_adjunto = (
+            "¿Qué dice la página 10?\n\n"
+            "<<<ARCHIVO ADJUNTO: ensayo.pdf>>>\nEn la página 11 del ensayo.\n<<<FIN ARCHIVO ADJUNTO>>>"
+        )
+        self.assertEqual(PI.paginas_en_texto(con_adjunto), [10])
+        solo_adjunto = "Revisa mi ensayo\n\n<<<ARCHIVO ADJUNTO: ensayo.pdf>>>\nEn la página 11.\n<<<FIN ARCHIVO ADJUNTO>>>"
+        self.assertEqual(PI.paginas_en_texto(solo_adjunto), [])
+
+    def test_agente_cada_forma_del_informe_con_modelo_simulado(self):
+        casos = [
+            ("pag 11", [11], [15]),
+            ("pág 11", [11], [15]),
+            ("Hola. No entiendo la página 11. ¿Me ayudas?", [11], [15]),
+            ("¿Qué dice la página 11 del libro?", [11], [15]),
+            ("No entiendo la página número 11", [11], [15]),
+            ("No entiendo la hoja 11", [11], [15]),
+            ("Explícame la página 10 y 11", [10, 11], [14, 15]),
+            ("¿Qué dice la p. 11?", [11], [15]),
+            ("Explícame las pp. 10–12", [10, 11, 12], [14, 15]),
+            ("No entiendo la pg 11", [11], [15]),
+            ("Mira págs 10 y 11", [10, 11], [14, 15]),
+            ("No entiendo la página n.º 11", [11], [15]),
+            ("Mira página: 11", [11], [15]),
+            ("Lee de la página 10 a 12", [10, 11, 12], [14, 15]),
         ]
-        hallados = RP.buscar("¿Qué dice la página 10?")
-        self.assertEqual(hallados[0]["page"], 14)
-        self.assertIn("TILDE DIACRÍTICA", hallados[0]["title"])
+        for mensaje, impresas, pdfs_cargadas in casos:
+            with self.subTest(mensaje=mensaje):
+                contents, _ = self._correr_agente([{"role": "user", "content": mensaje}])
+                texto_usuario = _texto_partes(contents[0])
+                nota = _texto_partes(contents[-1])
 
-        prep = RP.preparar(
-            [{"role": "user", "content": "¿Qué dice la página 10?"}],
-            hallados,
-            adjunto={"nombre": "ensayo.txt", "tipo": "texto", "texto": "En la página 11 de mi ensayo escribí esto."},
+                # El mensaje del alumno llega intacto (idéntico a RP.contenidos_api sin reescritura).
+                esperado = RP.contenidos_api([{"role": "user", "content": mensaje}], [], "")[0]["parts"][0]["text"]
+                esperado = esperado.split("<<</MATERIAL>>>", 1)[-1].lstrip()
+                self.assertEqual(texto_usuario, esperado)
+
+                # La nota explica la correspondencia y las páginas cargadas.
+                self.assertIn("El estudiante nombró páginas:", nota)
+                self.assertIn("las páginas de tus notas llevan esa numeración y así se citan", nota)
+                primera = impresas[0]
+                self.assertIn(f"página {PI.a_pdf(primera)}", nota)
+                for idx, pdf in enumerate(pdfs_cargadas, start=1):
+                    self.assertIn(f"[P{idx}] página {pdf}", nota)
+                self.assertNotIn("[P3]", nota)
+
+    def test_agente_pagina_inexistente_153(self):
+        mensaje = "¿Qué dice la página 153?"
+        contents, _ = self._correr_agente([{"role": "user", "content": mensaje}])
+        self.assertIn(mensaje, _texto_partes(contents[0]))
+        nota = _texto_partes(contents[-1])
+        self.assertIn("no existe en el manual", nota)
+        self.assertIn("1 a la 152", nota)
+        self.assertIn("153", nota)
+        self.assertNotIn("[P1]", nota)
+
+    def test_agente_con_ejercicio_abierto_solo_linea_sin_cargar(self):
+        abierto = "Corrige esta oración: «El examen fue facil»."
+        pregunta = "¿Qué dice la página 10?"
+        prueba = {
+            "agente": {
+                "ejercicio": agente.nuevo_ejercicio(entender.huella(abierto)),
+                "pasajes": [self.id_por_pagina[12]],
+            }
+        }
+        messages = [
+            {"role": "user", "content": abierto},
+            {"role": "assistant", "content": "¿Qué palabra necesita tilde?"},
+            {"role": "user", "content": pregunta},
+        ]
+        contents, _ = self._correr_agente(messages, prueba=prueba)
+        nota = _texto_partes(contents[-1])
+
+        self.assertIn(pregunta, _texto_partes(contents[-2]))
+        self.assertIn("la página impresa 10 es la que recibes marcada como página 14", nota)
+        # Con ejercicio abierto no se precarga la página 14; se conserva la 12 que ya estaba.
+        self.assertIn("[P1] página 12", nota)
+        self.assertNotIn("[P1] página 14", nota)
+        self.assertNotIn("[P2] página 14", nota)
+
+    def test_agente_lista_de_30_carga_maximo_dos_y_conserva_previas(self):
+        lista = "Revisa las páginas " + ", ".join(str(i) for i in range(1, 31))
+        previas = [self.id_por_pagina[80], self.id_por_pagina[81]]
+        contents, _ = self._correr_agente(
+            [{"role": "user", "content": lista}],
+            prueba={"agente": {"pasajes": previas}},
         )
-        volcado = json.dumps(prep["contenidos"], ensure_ascii=False)
-        self.assertIn("¿Qué dice la página 14?", volcado)
-        self.assertIn("En la página 11 de mi ensayo escribí esto.", volcado)
-        self.assertNotIn("página 18", volcado)
+        nota = _texto_partes(contents[-1])
 
-        # flujo.buscar_ancho y preparar: trae PDF 14 aunque consultas no diga el número, y no suma +4 dos veces.
-        config.FLUJO, config.PISO, config.K_PASAJES = "nuevo", "0.40", 5
-        ficha_sin_num = {"consultas": ["acentuación"], "seccion": None, "quiere": "explicar", "sigue_tema": False}
-        pasajes_a, parecido_a, _ = flujo.buscar_ancho(ficha_sin_num, {"pasajes": []}, paginas_pedidas=PI.paginas_pedidas("¿Qué dice la página 10?"))
-        self.assertEqual(pasajes_a[0]["page"], 14)
-        self.assertEqual(parecido_a, 1.0)
+        self.assertIn(lista, _texto_partes(contents[0]))
+        self.assertIn("El estudiante nombró páginas:", nota)
+        # Máximo 2 páginas nuevas (PDF 5 y 6) y se conservan las 2 previas (PDF 80 y 81).
+        self.assertIn("[P1] página 5", nota)
+        self.assertIn("[P2] página 6", nota)
+        self.assertIn("[P3] página 80", nota)
+        self.assertIn("[P4] página 81", nota)
+        self.assertNotIn("[P5]", nota)
 
-        ficha_con_pdf = {"consultas": ["página 14 del manual"], "seccion": None, "quiere": "explicar", "sigue_tema": False}
-        pasajes_b, _, _ = flujo.buscar_ancho(ficha_con_pdf, {"pasajes": []})
-        self.assertEqual(pasajes_b[0]["page"], 14)
-        self.assertNotEqual(pasajes_b[0]["page"], 18)
+    def test_agente_sin_paginas_identico_a_produccion(self):
+        messages = [{"role": "user", "content": "¿Qué es una palabra aguda?"}]
+        contents, _ = self._correr_agente(messages)
 
-        prep_flujo = flujo.preparar(
-            [{"role": "user", "content": "¿Qué dice la página 10?"}],
-            ficha_con_pdf,
-            pasajes_b,
-            "explicar",
-            True,
-            "",
-            None,
+        esperado_usuario = RP.contenidos_api(messages, [], "")
+        esperado_usuario[-1]["parts"][0]["text"] = (
+            esperado_usuario[-1]["parts"][0]["text"].split("<<</MATERIAL>>>", 1)[-1].lstrip()
         )
-        self.assertIn("¿Qué dice la página 14?", json.dumps(prep_flujo["contenidos"], ensure_ascii=False))
+        self.assertEqual(contents[:-1], esperado_usuario)
 
-        # agente.fluir y agente.buscar: precarga PDF 14, envía página 14 y buscar_manual("página 14") no duplica.
-        capturado = {}
+        nota = _texto_partes(contents[-1])
+        self.assertNotIn("nombró páginas", nota)
+        self.assertNotIn("[P1]", nota)
+        nota_base = agente._nota_inicial(
+            messages,
+            {"ejercicio": None, "pendientes": [], "aclaro": False, "archivo": False, "aparte": False},
+            [],
+        )
+        self.assertEqual(nota, nota_base)
 
-        def falso_stream(body):
-            capturado["contents"] = body["contents"]
-            yield {"text": "En esa página se explica la tilde diacrítica [P1]."}
-            yield {"fin": "STOP", "uso": {}}
-
-        RP.pedir_flujo = falso_stream
-        config.FLUJO = "agente"
-        list(agente.fluir({"messages": [{"role": "user", "content": "¿Qué dice la página 10?"}], "prueba": {}}))
-        texto_agente = json.dumps(capturado["contents"], ensure_ascii=False)
-        self.assertIn("¿Qué dice la página 14?", texto_agente)
-        self.assertIn("[P1] página 14", texto_agente)
-        self.assertNotIn("página 18", texto_agente)
-
-        usados = []
-        bloque = agente.buscar("página 14", usados, False)
-        self.assertIn("[P1] página 14", bloque)
-        self.assertEqual(usados[0]["page"], 14)
+    def test_agente_no_altera_oracion_del_alumno(self):
+        mensaje = "Corrige esta oración: «En la página 11 se dice que no había problemas»."
+        contents, _ = self._correr_agente([{"role": "user", "content": mensaje}])
+        texto_usuario = _texto_partes(contents[0])
+        self.assertIn("«En la página 11 se dice que no había problemas»", texto_usuario)
+        self.assertNotIn("«En la página 15", texto_usuario)
 
     def test_modelo_no_ve_titulo_pagina_impresa_contradictorio(self):
         for fila in self.corpus.values():

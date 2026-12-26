@@ -120,15 +120,21 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     })));
     expect(contenedor.textContent).toContain("No entiendo la p. 14 ni la página 11");
 
-    // Streaming: número incompleto al final no se muestra ni cambia luego.
+    // Streaming: la cita incompleta al final espera antes de mostrarse y aparece ya convertida al cerrarse.
     await act(async () => raiz.render(h(MessageBubble, {
       message: { id: "s1", role: "assistant", content: "La regla está en (p. 14", createdAt: 3 },
       streaming: true,
     })));
     const streamTexto = contenedor.querySelector(".prose-chat")?.textContent ?? "";
-    expect(streamTexto).toContain("La regla está en (p.");
+    expect(streamTexto).toBe("La regla está en (");
     expect(streamTexto).not.toContain("14");
     expect(streamTexto).not.toContain("10");
+
+    await act(async () => raiz.render(h(MessageBubble, {
+      message: { id: "s1", role: "assistant", content: "La regla está en (p. 14).", createdAt: 3 },
+      streaming: true,
+    })));
+    expect(contenedor.querySelector(".prose-chat")?.textContent ?? "").toBe("La regla está en (p. 10).");
   });
 
   it("práctica paso a paso (Practica): muestra la página impresa en la cita, la ayuda y los mensajes", async () => {

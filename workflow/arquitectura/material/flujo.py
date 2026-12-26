@@ -31,7 +31,6 @@ import config
 import entender
 import filtro_salida
 import juez
-import pagina_impresa
 import pedagogia
 import quiz
 import responder_pluma as RP
@@ -720,16 +719,12 @@ def manual_de_la_tarea(sesion: dict, tipo_tarea: str | None) -> str:
     return "\n\n".join(f"(p. {p['page']}) {saneo.recortar(p['text'], MAX_TEXTO_MANUAL)}" for p in teoria[:MAX_MANUAL])
 
 
-def buscar_ancho(ficha: dict, sesion: dict, paginas_pedidas: list[int] | None = None) -> tuple[list[dict], float, list[dict]]:
+def buscar_ancho(ficha: dict, sesion: dict) -> tuple[list[dict], float, list[dict]]:
     """(pasajes para PLUMA, mejor parecido de la búsqueda nueva, pasajes del tema abierto)."""
     k = config.K_PASAJES
     mejor: dict[str, dict] = {}
-    pedidas: list[int] = list(paginas_pedidas or [])
     for consulta in ficha["consultas"]:
         consulta = RP.consulta_busqueda(RP.adjuntos.consulta_para_busqueda(consulta))
-        for p in pagina_impresa.paginas_pdf_en_consulta(consulta):
-            if p not in pedidas:
-                pedidas.append(p)
         clave = f"k{k}:{consulta}"
         hallados = RP._leer_cache(clave)
         if hallados is None:
@@ -743,11 +738,6 @@ def buscar_ancho(ficha: dict, sesion: dict, paginas_pedidas: list[int] | None = 
             if previo is None or pasaje["score"] > previo["score"]:
                 mejor[pasaje["passage_id"]] = dict(pasaje)
     nuevos = sorted(mejor.values(), key=lambda p: -p["score"])
-    if pedidas:
-        directos = pagina_impresa.pasajes_por_pagina(pedidas, RP.indice()["corpus"], score=1.0)
-        if directos:
-            vistas_dir = {p["page"] for p in directos}
-            nuevos = [*directos, *[p for p in nuevos if p["page"] not in vistas_dir]]
     parecido = nuevos[0]["score"] if nuevos else 0.0
     nuevos = emparejar(ficha, nuevos, k)
     previos = pasajes_guardados(sesion) if ficha.get("sigue_tema") else []
@@ -1007,7 +997,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     # El texto de un archivo no está en la conversación: para ver su estructura va entero, como cuando lo subió.
     estado = (rev or {}).get("estado") or {}
     entero = es_por_tema(estado) and revision.pide_estructura(estado) and not revision.error_actual(estado, []) and estado.get("texto")
-    contenidos = RP.contenidos_api(pagina_impresa.mensajes_a_pdf(messages), etiquetados, rae,
+    contenidos = RP.contenidos_api(messages, etiquetados, rae,
                                    bloque_adjunto=RP.adjuntos.formatear_bloque({"texto": entero}) if entero else "")
     extra = f"Política de este turno: {politica}."
     if politica == "social":
@@ -1270,7 +1260,7 @@ def fluir(data: dict):
         previos = pasajes_guardados(sesion)
         materiales, parecido = previos, max((p["score"] for p in previos), default=0.0)
     else:
-        materiales, parecido, previos = buscar_ancho(ficha, sesion, paginas_pedidas=pagina_impresa.paginas_pedidas(mensaje))
+        materiales, parecido, previos = buscar_ancho(ficha, sesion)
     # T60: primero se lista lo que está mal (la revisión) y se leen las páginas de esas reglas. Buscar con el
     # párrafo tal cual trae páginas que «se parecen» al tema del texto, no a sus errores.
     rev = resuelta if resuelta is not None else RP.resolver_revision(tarea_revision)

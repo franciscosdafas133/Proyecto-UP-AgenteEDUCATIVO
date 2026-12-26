@@ -236,6 +236,36 @@ def _pasaje_por_id(pid: str, score: float = 0.0) -> dict | None:
     return {"passage_id": pid, "page": src["page"], "title": src["title"], "text": src["text"], "score": score}
 
 
+def _pasaje_por_pagina(pagina: int) -> dict | None:
+    for pid, src in RP.indice()["corpus"].items():
+        if src.get("page") == pagina:
+            return {"passage_id": pid, "page": src["page"], "title": src["title"], "text": src["text"], "score": 0.0}
+    return None
+
+
+def _nota_paginas(nombradas: list[int]) -> str:
+    if not nombradas:
+        return ""
+    validas = [(n, pdf) for n in nombradas if (pdf := pagina_impresa.a_pdf(n)) is not None]
+    invalidas = [n for n in nombradas if pagina_impresa.a_pdf(n) is None]
+    partes: list[str] = []
+    if len(validas) == 1:
+        n, pdf = validas[0]
+        partes.append(f"si se refiere al manual, la página impresa {n} es la que recibes marcada como página {pdf} "
+                      "(las páginas de tus notas llevan esa numeración y así se citan)")
+    elif validas:
+        pares = ", ".join(f"{n} → página {pdf}" for n, pdf in validas[:6])
+        extra = f" y {len(validas) - 6} más (impresa + {pagina_impresa.DESFASE})" if len(validas) > 6 else ""
+        partes.append(f"si se refiere al manual, estas páginas impresas son las que recibes marcadas así: "
+                      f"{pares}{extra} (las páginas de tus notas llevan esa numeración y así se citan)")
+    if invalidas:
+        lista = ", ".join(str(n) for n in invalidas[:6])
+        extra = f" y {len(invalidas) - 6} más" if len(invalidas) > 6 else ""
+        partes.append(f"no existe en el manual (el manual impreso va de la {pagina_impresa.MIN_IMPRESA} "
+                      f"a la {pagina_impresa.MAX_IMPRESA}): {lista}{extra}")
+    return "- El estudiante nombró páginas: " + "; ".join(partes) + "."
+
+
 def _bloque(pasajes: list[dict], desde: int) -> str:
     import flujo
     partes = []
@@ -867,7 +897,8 @@ def _delegar(data: dict, estado: dict, revisar: bool = False):
         yield evento
 
 
-def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str:
+def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict],
+                  paginas_nombradas: list[int] | None = None) -> str:
     lineas = ["Notas del sistema para este turno (no las menciones):"]
     ejercicio = estado["ejercicio"]
     if ejercicio:
@@ -889,6 +920,9 @@ def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict]) -> str
     if estado.get("aparte"):
         lineas.append("- El texto del archivo que subió antes sigue guardado. Si quiere volver a él, dile que escriba «Sigue con mi "
                       "archivo»; no le pidas que lo suba de nuevo.")
+    nota_pag = _nota_paginas(paginas_nombradas or [])
+    if nota_pag:
+        lineas.append(nota_pag)
     if usados:
         lineas.append("- Páginas del manual del tema que venían trabajando (úsalas si sirven; puedes buscar otras):\n"
                       + _bloque(usados, 1))
@@ -994,18 +1028,19 @@ def fluir(data: dict):
 
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
-    pedidas = pagina_impresa.paginas_pedidas(RP.ultimo_usuario(messages))
-    if pedidas:
-        directos = pagina_impresa.pasajes_por_pagina(pedidas, RP.indice()["corpus"], score=1.0)
-        if directos:
-            vistas_dir = {p["page"] for p in directos}
-            usados = [*directos, *[p for p in usados if p["page"] not in vistas_dir]][:MAX_PAGINAS]
-    contenidos = RP.contenidos_api(pagina_impresa.mensajes_a_pdf(messages), [], "")
+    nombradas = pagina_impresa.paginas_en_texto(RP.ultimo_usuario(messages))
+    if nombradas and not estado["ejercicio"]:
+        vistas = {p["page"] for p in usados}
+        pedidas = [pdf for n in nombradas if (pdf := pagina_impresa.a_pdf(n)) is not None][:2]
+        nuevas = [p for pdf in pedidas if pdf not in vistas and (p := _pasaje_por_pagina(pdf))]
+        if nuevas:
+            usados = [*nuevas, *usados][:MAX_PAGINAS]
+    contenidos = RP.contenidos_api(messages, [], "")
     # El bloque vacío de material que agrega contenidos_api no sirve aquí: las páginas llegan por las notas.
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
         contenidos[-1]["parts"][0]["text"] = texto.split("<<</MATERIAL>>>", 1)[-1].lstrip()
-    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados)}]})
+    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados, nombradas)}]})
 
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""
@@ -1138,7 +1173,7 @@ def fluir(data: dict):
                     # El caso tal como lo escribió: si el manual tiene ese ejercicio, la búsqueda trae su teoría
                     # (emparejar). La IA puede equivocarse de regla; el caso no (prueba real del caso B2).
                     busquedas += 1
-                    paginas = buscar(saneo.neutralizar(pagina_impresa.pregunta_a_pdf(RP.ultimo_usuario(messages)))[:300], usados, True)
+                    paginas = buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, True)
                     salida += ("\n\nPáginas del manual que se parecen a su caso (la teoría que va con ese ejercicio "
                                "suele ser la regla que lo resuelve; cita la teoría, no el ejercicio, y no le digas que "
                                "su caso está en el manual):\n" + paginas)
@@ -1153,7 +1188,7 @@ def fluir(data: dict):
                         busquedas += 1
                         salida += ("\n\nPregunta el significado de una palabra y no se pudo consultar la RAE: dilo y no le "
                                    "atribuyas nada. Da lo que diga el manual de esa palabra, con su [P#]. Si no dice nada, "
-                                   "empieza con [SIN_SOPORTE].\n" + buscar(saneo.neutralizar(pagina_impresa.pregunta_a_pdf(RP.ultimo_usuario(messages)))[:300], usados, False))
+                                   "empieza con [SIN_SOPORTE].\n" + buscar(saneo.neutralizar(RP.ultimo_usuario(messages))[:300], usados, False))
                     if not estado["ejercicio"]:
                         politica = "citar_rae"
                 sys.stderr.write(f"agente: registro {json.dumps({k: registrado.get(k) for k in ('accion', 'ejercicio', 'juicio')})} "
@@ -1199,7 +1234,7 @@ def fluir(data: dict):
     if (busquedas == 0 and not rae and politica not in ("social", "felicitar", "pista", "explicar_solucion")
             and not pedagogia.es_social(pedido) and not pide_claves(pedido) and rechaza_sin_soporte(crudo)):
         busquedas += 1
-        paginas = buscar(saneo.neutralizar(pagina_impresa.pregunta_a_pdf(pedido))[:300], usados, False)
+        paginas = buscar(saneo.neutralizar(pedido)[:300], usados, False)
         if paginas.startswith("[P"):
             sys.stderr.write("agente: rechazaba sin buscar y el manual trajo páginas; se rehace\n")
             crudo = _rehacer(contenidos, crudo, (

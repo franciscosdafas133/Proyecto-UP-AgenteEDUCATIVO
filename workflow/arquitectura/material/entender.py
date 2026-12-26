@@ -16,7 +16,6 @@ from concurrent.futures import TimeoutError as PlazoVencido
 
 import config
 import esquemas
-import pagina_impresa
 import saneo
 import temas_manual
 
@@ -107,9 +106,9 @@ def _usuarios(messages: list[dict]) -> list[str]:
 def pedido(messages: list[dict], tema_abierto: str | None, tarea: str = "", manual: str = "", clave: str = "") -> str:
     previos = [m for m in messages[:-1] if str(m.get("content") or "").strip()][-TURNOS_PREVIOS:]
     # Lo del estudiante va neutralizado y entre etiquetas; los turnos de EDÜKA, tal cual.
-    lineas = [f"Estudiante: {saneo.marcar(pagina_impresa.pregunta_a_pdf(str(m.get('content')))[:MAX_PREVIO])}" if m.get("role") == "user"
+    lineas = [f"Estudiante: {saneo.marcar(str(m.get('content'))[:MAX_PREVIO])}" if m.get("role") == "user"
               else f"EDÜKA: {str(m.get('content'))[:MAX_PREVIO]}" for m in previos]
-    ultimo = saneo.marcar(pagina_impresa.pregunta_a_pdf(_usuarios(messages)[-1])) if _usuarios(messages) else ""
+    ultimo = saneo.marcar(_usuarios(messages)[-1]) if _usuarios(messages) else ""
     return (
         "<<<ANTERIORES>>>\n" + ("\n".join(lineas) or "(no hay)") + "\n"
         + "<<<TAREA ABIERTA>>>\n" + (tarea[:MAX_TAREA] if tarea else "(ninguna)") + "\n"
@@ -122,7 +121,7 @@ def pedido(messages: list[dict], tema_abierto: str | None, tarea: str = "", manu
 
 def minima(mensaje: str) -> dict:
     """Ficha cuando la llamada 1 falla o tarda: se busca con el mensaje tal cual y PLUMA lee."""
-    return {"quiere": None, "sigue_tema": False, "tema": None, "seccion": None, "consultas": [pagina_impresa.pregunta_a_pdf(mensaje)],
+    return {"quiere": None, "sigue_tema": False, "tema": None, "seccion": None, "consultas": [mensaje],
             "palabra": None, "respuesta": None, "motivo": None, "corrige": [], "revisar_temas": [], "falta": None,
             "avanza": False, "tildes": [], "analisis": None, "minima": True}
 
