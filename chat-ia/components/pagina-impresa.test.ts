@@ -197,6 +197,22 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
     })));
     expect(contenedor.textContent).toContain("quinto párrafo de la página 133.");
     expect(contenedor.textContent).not.toContain("página 137");
+
+    // Frase por completar, y «Para repasar» al terminar.
+    const pintar = async (v: Vista) => {
+      vi.stubGlobal("fetch", vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify({ practicaId: null }), { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ practicaId: "p3", version: 1, vista: v }), { status: 200 })));
+      await act(async () => raiz.unmount());
+      raiz = createRoot(contenedor);
+      await act(async () => raiz.render(h(Practica, { tema: TEMAS[1], onSalir: vi.fn(), onOtro: vi.fn(), onQuiz: vi.fn() })));
+      return contenedor.textContent ?? "";
+    };
+    const hueco = await pintar({ ...vistaPista, nivel: 3, ayuda: { nivel: 3, tipo: "hueco", texto: "Según la página 137, la idea es ___." } });
+    expect(hueco).toContain("Completa la frase: Según la página 133, la idea es ___.");
+    const fin = await pintar({ ...vistaPista, fase: "fin", ayuda: null, repasar: [{ texto: "Relee la página 138.", estado: "construida" }] });
+    expect(fin).toContain("Para repasar");
+    expect(fin).toContain("Relee la página 134.");
   });
 
   it("foto manuscrita (FotoManuscrita): convierte comentario, página y pregunta, pero nunca el fragmento del alumno", async () => {

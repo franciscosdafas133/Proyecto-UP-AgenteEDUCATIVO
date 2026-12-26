@@ -43,6 +43,7 @@ import temas_manual
 MAX_RONDAS = 5           # llamadas al modelo en un turno (herramientas incluidas)
 MAX_BUSQUEDAS = 3
 MAX_PAGINAS = 12         # páginas del manual que puede tener a la vista en un turno
+SIN_BUSCAR = 99          # lugar de una página que pidió el alumno y ninguna búsqueda trajo
 MAX_PENDIENTES = 3       # ejercicios abiertos que esperan mientras trabaja otro (vuelve con «la primera»)
 MAX_CERRADAS = 10
 MAX_VISTOS = 20
@@ -236,34 +237,38 @@ def _pasaje_por_id(pid: str, score: float = 0.0) -> dict | None:
     return {"passage_id": pid, "page": src["page"], "title": src["title"], "text": src["text"], "score": score}
 
 
-def _pasaje_por_pagina(pagina: int) -> dict | None:
-    for pid, src in RP.indice()["corpus"].items():
-        if src.get("page") == pagina:
-            return {"passage_id": pid, "page": src["page"], "title": src["title"], "text": src["text"], "score": 0.0}
-    return None
+def _agregar_pedidas(usados: list[dict], nombradas: list[int]) -> None:
+    """Las dos primeras páginas que pidió el alumno, después de las que ya había. «lugar» las ordena al cerrar."""
+    vistas = {p["page"] for p in usados}
+    paginas = [pdf for n in nombradas if (pdf := pagina_impresa.a_pdf(n))][:2]
+    ids = {src["page"]: pid for pid, src in RP.indice()["corpus"].items() if src["page"] in paginas}
+    usados.extend({**_pasaje_por_id(ids[p]), "lugar": SIN_BUSCAR} for p in paginas if p in ids and p not in vistas)
 
 
-def _nota_paginas(nombradas: list[int]) -> str:
-    if not nombradas:
-        return ""
-    validas = [(n, pdf) for n in nombradas if (pdf := pagina_impresa.a_pdf(n)) is not None]
-    invalidas = [n for n in nombradas if pagina_impresa.a_pdf(n) is None]
-    partes: list[str] = []
-    if len(validas) == 1:
-        n, pdf = validas[0]
-        partes.append(f"si se refiere al manual, la página impresa {n} es la que recibes marcada como página {pdf} "
-                      "(las páginas de tus notas llevan esa numeración y así se citan)")
-    elif validas:
-        pares = ", ".join(f"{n} → página {pdf}" for n, pdf in validas[:6])
-        extra = f" y {len(validas) - 6} más (impresa + {pagina_impresa.DESFASE})" if len(validas) > 6 else ""
-        partes.append(f"si se refiere al manual, estas páginas impresas son las que recibes marcadas así: "
-                      f"{pares}{extra} (las páginas de tus notas llevan esa numeración y así se citan)")
-    if invalidas:
-        lista = ", ".join(str(n) for n in invalidas[:6])
-        extra = f" y {len(invalidas) - 6} más" if len(invalidas) > 6 else ""
-        partes.append(f"no existe en el manual (el manual impreso va de la {pagina_impresa.MIN_IMPRESA} "
-                      f"a la {pagina_impresa.MAX_IMPRESA}): {lista}{extra}")
-    return "- El estudiante nombró páginas: " + "; ".join(partes) + "."
+def _por_lugar(usados: list[dict]) -> list[dict]:
+    """Las páginas en el orden en que habrían llegado sin el pedido: una que solo pidió el alumno va al final."""
+    return [p for _, p in sorted(enumerate(usados), key=lambda par: par[1].get("lugar", par[0]))]
+
+
+def _renumerar(crudo: str, usados: list[dict], orden: list[dict]) -> str:
+    """Cambia los [P#] de `crudo` de la numeración de `usados` a la de `orden`."""
+    nuevo = {n: orden.index(p) + 1 for n, p in enumerate(usados, 1) if p in orden}
+    cambiar = lambda m: f"P{nuevo.get(int(m.group(1)), m.group(1))}"
+    return re.sub(r"\[[^\[\]]*\]", lambda b: re.sub(r"\bP ?(\d{1,3})\b", cambiar, b.group(0), flags=re.I), crudo)
+
+
+def _nota_paginas(nombradas: list[int]) -> list[str]:
+    """Líneas para las páginas que nombró el alumno. La web resta 4 a todo «página N»: el modelo nunca escribe el impreso."""
+    pares = [f"{n} → {pdf}" for n in nombradas if (pdf := pagina_impresa.a_pdf(n))]
+    lineas = []
+    if pares:
+        lineas.append(f"- El estudiante nombró páginas. Si se refiere al manual, usa el número que llevan en tus notas: el impreso más "
+                      f"{pagina_impresa.DESFASE} ({', '.join(pares[:6])}). Cítalas con [P#] o con ese número, aunque sean de ejercicios. "
+                      "No escribas nunca el número impreso, ni al repetir su pregunta: di «esa página». Di «el manual», no «el libro».")
+    if len(pares) < len(nombradas):
+        lineas.append(f"- El estudiante nombró una página que no existe en el manual. Dile que no está en el manual, que tiene "
+                      f"{pagina_impresa.MAX_IMPRESA} páginas. No repitas el número que escribió ni pongas otro después de «página» o «p.».")
+    return lineas
 
 
 def _bloque(pasajes: list[dict], desde: int) -> str:
@@ -290,7 +295,13 @@ def buscar(consulta: str, usados: list[dict], en_ejercicio: bool) -> str:
         return ("Nada del manual se parece a esta búsqueda. Si el tema no es del curso, empieza tu respuesta con "
                 "[SIN_SOPORTE]. Si es del curso, prueba con otras palabras.")
     vistas = {p["page"] for p in usados}
-    nuevas = [p for p in hallados if p["page"] not in vistas][:max(0, MAX_PAGINAS - len(usados))]
+    propias = sum(p.get("lugar") != SIN_BUSCAR for p in usados)      # las que pidió el alumno no quitan espacio
+    nuevas = [p for p in hallados if p["page"] not in vistas][:max(0, MAX_PAGINAS - propias)]
+    paginas = [p["page"] for p in hallados]
+    for p in usados:
+        if p.get("lugar") == SIN_BUSCAR and p["page"] in paginas:
+            antes = paginas[:paginas.index(p["page"])]
+            p["lugar"] = len(usados) + sum(n["page"] in antes for n in nuevas) - 0.5
     if not nuevas:
         return "Esa búsqueda trae las mismas páginas que ya tienes."
     desde = len(usados) + 1
@@ -898,7 +909,7 @@ def _delegar(data: dict, estado: dict, revisar: bool = False):
 
 
 def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict],
-                  paginas_nombradas: list[int] | None = None) -> str:
+                  nombradas: list[int] | tuple = ()) -> str:
     lineas = ["Notas del sistema para este turno (no las menciones):"]
     ejercicio = estado["ejercicio"]
     if ejercicio:
@@ -920,12 +931,13 @@ def _nota_inicial(messages: list[dict], estado: dict, usados: list[dict],
     if estado.get("aparte"):
         lineas.append("- El texto del archivo que subió antes sigue guardado. Si quiere volver a él, dile que escriba «Sigue con mi "
                       "archivo»; no le pidas que lo suba de nuevo.")
-    nota_pag = _nota_paginas(paginas_nombradas or [])
-    if nota_pag:
-        lineas.append(nota_pag)
-    if usados:
+    lineas.extend(_nota_paginas(nombradas))
+    previas = [p for p in usados if "lugar" not in p]
+    if previas:
         lineas.append("- Páginas del manual del tema que venían trabajando (úsalas si sirven; puedes buscar otras):\n"
-                      + _bloque(usados, 1))
+                      + _bloque(previas, 1))
+    if len(previas) < len(usados):
+        lineas.append("- Páginas que el alumno pidió:\n" + _bloque(usados[len(previas):], len(previas) + 1))
     return "\n".join(lineas)
 
 
@@ -1029,12 +1041,8 @@ def fluir(data: dict):
     aclaro_antes, estado["aclaro"] = estado["aclaro"], False
     usados = [p for p in (_pasaje_por_id(i) for i in estado["pasajes"]) if p]
     nombradas = pagina_impresa.paginas_en_texto(RP.ultimo_usuario(messages))
-    if nombradas and not estado["ejercicio"]:
-        vistas = {p["page"] for p in usados}
-        pedidas = [pdf for n in nombradas if (pdf := pagina_impresa.a_pdf(n)) is not None][:2]
-        nuevas = [p for pdf in pedidas if pdf not in vistas and (p := _pasaje_por_pagina(pdf))]
-        if nuevas:
-            usados = [*nuevas, *usados][:MAX_PAGINAS]
+    if not estado["ejercicio"]:
+        _agregar_pedidas(usados, nombradas)
     contenidos = RP.contenidos_api(messages, [], "")
     # El bloque vacío de material que agrega contenidos_api no sirve aquí: las páginas llegan por las notas.
     if contenidos and contenidos[-1]["role"] == "user":
@@ -1304,16 +1312,24 @@ def fluir(data: dict):
     if not crudo:
         raise error_proveedor.ErrorProveedor("agente: el modelo no escribió respuesta")
 
-    # T6: el cierre de siempre.
+    # T6: el cierre de siempre. Una pista sin cita se orienta a la primera teoría de `usados` (T63): una página que
+    # solo pidió el alumno y que la respuesta no cita no entra ahí.
+    orden = _por_lugar(usados)
+    if politica == "pista":
+        citadas = {p["page"] for p in RP.citados_por_marca(crudo, usados)} | {int(n) for n in RP._PAGINA_CITADA.findall(crudo)}
+        orden = [p for p in orden if p.get("lugar") != SIN_BUSCAR or p["page"] in citadas]
+        crudo, usados = _renumerar(crudo, usados, orden), orden
     if usados:
-        estado["pasajes"] = [p["passage_id"] for p in usados][:config.K_PASAJES]
+        solo_pedidas = [p["passage_id"] for p in orden if p.get("lugar") == SIN_BUSCAR]
+        otras = [p["passage_id"] for p in orden if p.get("lugar") != SIN_BUSCAR]
+        estado["pasajes"] = [*otras[:config.K_PASAJES - len(solo_pedidas)], *solo_pedidas]
         if estado["ejercicio"]:
             estado["ejercicio"]["pasajes"] = list(dict.fromkeys([*estado["ejercicio"].get("pasajes", []), *estado["pasajes"]]))[:4]
     prep = {"rae": rae, "politica": politica, "usados": usados,
             "ultimo": RP.ultimo_usuario(messages), "usuarios": usuarios, "tapar": _tapar(politica, messages),
             "en_tarea": bool(estado["ejercicio"]) and politica in ("pista", "explicar_solucion")}
     cuerpo, cierre = RP.cerrar(prep, crudo)
-    cuerpo, cambio = citar_teoria(cuerpo, usados)
+    cuerpo, cambio = citar_teoria(cuerpo, orden, {pagina_impresa.a_pdf(n) for n in nombradas})
     if cambio and not RP.es_rechazo(cuerpo):
         cierre = RP.fuente_por_paginas(cuerpo, usados, bool(rae)) or cierre
     if sin_rae and not rae and not prep.get("bloqueo") and "no pude consultar" not in RP._fold(cuerpo):
@@ -1338,9 +1354,10 @@ def fluir(data: dict):
 _CITA = re.compile(r"\b(p(?:p|ág|ag)?\.\s*)(\d{1,3})", re.I)
 
 
-def citar_teoria(cuerpo: str, usados: list[dict]) -> tuple[str, bool]:
+def citar_teoria(cuerpo: str, usados: list[dict], pedidas: set[int | None] = frozenset()) -> tuple[str, bool]:
     """Una cita a una página de ejercicio pasa a la teoría de su tema: el alumno no va al ejercicio del manual
-    (la IA lo citaba: «este caso está en la p. 68»). La teoría preferida es la enviada en el turno."""
+    (la IA lo citaba: «este caso está en la p. 68»). La teoría preferida es la enviada en el turno.
+    Una página que nombró el alumno se queda."""
     import temas_manual
     tipos = temas_manual.paginas()
     enviadas = [p["page"] for p in usados]
@@ -1360,7 +1377,7 @@ def citar_teoria(cuerpo: str, usados: list[dict]) -> tuple[str, bool]:
     def cambiar(m: re.Match) -> str:
         nonlocal cambio
         pagina = int(m.group(2))
-        if (tipos.get(pagina) or {}).get("tipo") != "ejercicio":
+        if pagina in pedidas or (tipos.get(pagina) or {}).get("tipo") != "ejercicio":
             return m.group(0)
         nueva = teoria_de(pagina)
         if nueva is None:

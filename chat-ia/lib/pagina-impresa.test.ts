@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { MAX_PAGINA_PDF, MIN_PAGINA_PDF, paginaImpresa, paginasImpresasEnTexto } from "./pagina-impresa";
+import { paginaImpresa, paginasImpresasEnTexto } from "./pagina-impresa";
 
 const CORPUS_RUTA = path.resolve(__dirname, "../../workflow/arquitectura/material/extraido/corpus-grafo.jsonl");
 
@@ -43,8 +43,8 @@ describe("paginaImpresa", () => {
     for (const invalida of [-1, 0, 1, 2, 3, 4, 157, 200, 14.5, Number.NaN]) {
       expect(paginaImpresa(invalida)).toBeNull();
     }
-    expect(paginaImpresa(MIN_PAGINA_PDF)).toBe(1);
-    expect(paginaImpresa(MAX_PAGINA_PDF)).toBe(152);
+    expect(paginaImpresa(5)).toBe(1);
+    expect(paginaImpresa(156)).toBe(152);
   });
 });
 
@@ -116,6 +116,40 @@ describe("paginasImpresasEnTexto", () => {
     expect(paginasImpresasEnTexto("Ver `p. 15` y ```\np. 15\n```.")).toBe("Ver `p. 15` y ```\np. 15\n```.");
   });
 
+  it("una palabra con mayúscula antes de la coma es del manual; un año o dos mayúsculas son de otra obra", () => {
+    const casos: [string, string][] = [
+      ["(Tilde, p. 14)", "(Tilde, p. 10)"],
+      ["(Regla general, p. 14)", "(Regla general, p. 10)"],
+      ["(Párrafo, p. 7)", "(Párrafo, p. 3)"],
+      ["(Tilde Diacrítica, p. 14)", "(Tilde Diacrítica, p. 10)"],
+      ["(Ver Acentuación, p. 14)", "(Ver Acentuación, p. 10)"],
+      ["(Vargas Llosa, p. 45, p. 46)", "(Vargas Llosa, p. 45, p. 46)"],
+      ["(García, 2010, p. 45)", "(García, 2010, p. 45)"],
+      ["(García, 2010, capítulo 2, p. 45)", "(García, 2010, capítulo 2, p. 45)"],
+      ["La página 45 del texto de Vargas Llosa.", "La página 45 del texto de Vargas Llosa."],
+      ["La página 45 del texto.", "La página 41 del texto."],
+    ];
+    for (const [entrada, esperado] of casos) expect(paginasImpresasEnTexto(entrada)).toBe(esperado);
+  });
+
+  it("convierte enteras las listas y los rangos, y deja los números que cuentan otra cosa", () => {
+    const casos: [string, string][] = [
+      ["Está en la p. 14 o 15.", "Está en la p. 10 o 11."],
+      ["La página 14 o 15 lo explica.", "La página 10 o 11 lo explica."],
+      ["Lee de la p. 14 hasta 16.", "Lee de la p. 10 hasta 12."],
+      ["Lee de la página 14 hasta la 16.", "Lee de la página 10 hasta la 12."],
+      ["Mira la p. 14/15.", "Mira la p. 10/11."],
+      ["En las páginas 14 y 15 tienes la regla.", "En las páginas 10 y 11 tienes la regla."],
+      ["Lee la p. 14 y 10 ejercicios.", "Lee la p. 10 y 10 ejercicios."],
+      ["Lee la p.   14  y  15.", "Lee la p.   10  y  11."],
+      ["En la p. 14, 20 de ellos.", "En la p. 10, 20 de ellos."],
+      ["Lee las pp. 18-15.", "Lee las pp. 18-15."],
+      ["Mira la p. 14.5 y la p. 014.", "Mira la p. 14.5 y la p. 014."],
+      ["El manual tiene 152 páginas.", "El manual tiene 152 páginas."],
+    ];
+    for (const [entrada, esperado] of casos) expect(paginasImpresasEnTexto(entrada)).toBe(esperado);
+  });
+
   it("en vivo, letra por letra, ningún número visible cambia nunca y al terminar se ve todo", () => {
     const casos: [string, string][] = [
       ["(p. 14).", "(p. 10)."],
@@ -138,6 +172,19 @@ describe("paginasImpresasEnTexto", () => {
       verificarLetraPorLetra(entrada, esperado);
     }
 
+    // Combinadas de muchas formas: lo que ya se ve es siempre el comienzo de lo que quedará.
+    const trozos = ["p. 14", "pp. 15–18", "página **14**", "(", "(Vargas Llosa, ", " 2010, ", ")", ", ", " y ", " o 15", " hasta 16",
+      " a la 20", " del libro", " de tu ensayo", " del texto de Vargas", " 10 ejercicios", ". ", "\n", "«", "»", '"', "`", "**",
+      " y p. 157", " explica la regla de la tilde en monosílabos", "; ", "-"];
+    for (let caso = 0; caso < 2000; caso += 1) {
+      const texto = [7, 31, 101, 307, 11].map((primo, i) => trozos[(caso * primo + i * caso + (caso >> (i + 2))) % trozos.length]).join("");
+      const final = paginasImpresasEnTexto(texto);
+      for (let i = 1; i <= texto.length; i += 1) {
+        const parcial = paginasImpresasEnTexto(texto.slice(0, i), true);
+        if (!final.startsWith(parcial)) expect.fail(`«${texto.slice(0, i)}» muestra «${parcial}» y termina en «${final}»`);
+      }
+    }
+
     // Al llegar el cierre de paréntesis ya se decide y muestra (sin esperar al final del mensaje).
     expect(paginasImpresasEnTexto("La tilde (p. 14", true)).toBe("La tilde (");
     expect(paginasImpresasEnTexto("La tilde (p. 14)", true)).toBe("La tilde (p. 10)");
@@ -151,6 +198,8 @@ describe("paginasImpresasEnTexto", () => {
     expect(largo.length).toBeGreaterThanOrEqual(300_000);
 
     const inicio = performance.now();
+    paginasImpresasEnTexto(`p. ${" ".repeat(300_000)}x`);
+    paginasImpresasEnTexto(`pp. 14${", 14".repeat(75_000)}`);
     const res = paginasImpresasEnTexto(largo, false);
     const resVivo = paginasImpresasEnTexto(largo, true);
     const ms = performance.now() - inicio;
