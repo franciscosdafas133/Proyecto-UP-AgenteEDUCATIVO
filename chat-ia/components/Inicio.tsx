@@ -62,7 +62,7 @@ export default function Inicio({ usuarioId, datos, listo, onPick, onPracticar, o
         <span className="pluma-welcome-icon"><AvatarEduka /></span>
         <div className="pluma-welcome-copy">
           <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
-          <p>Pregunta sobre Nivelación en Lenguaje. EDÜKA responde con el material del curso.</p>
+          <p>Pregunta sobre Propedéutico en Lenguaje. EDÜKA responde con el material del curso.</p>
           <div className="pluma-welcome-institucional">
             <LogoUpHorizontal tono="claro" className="pluma-welcome-up-logo" />
             <span className="pluma-welcome-up-sep" aria-hidden="true" />

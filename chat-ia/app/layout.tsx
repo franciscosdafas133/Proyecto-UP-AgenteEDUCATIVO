@@ -31,7 +31,7 @@ const body = localFont({
 
 export const metadata: Metadata = {
   title: "EDÜKA",
-  description: "Tu copiloto universitario. Tutor de Nivelación en Lenguaje de la Universidad del Pacífico.",
+  description: "Tu copiloto universitario. Tutor de Propedéutico en Lenguaje de la Universidad del Pacífico.",
 };
 
 export const viewport: Viewport = {
