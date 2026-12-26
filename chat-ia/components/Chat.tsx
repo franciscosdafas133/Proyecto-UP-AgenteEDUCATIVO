@@ -645,7 +645,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   const [largo, setLargo] = useState(0);
   const medir = useCallback(() => {
     const nuevo = largoMensaje(cajaRef.current?.querySelector("textarea")?.value ?? "");
-    if (tramoContador(nuevo) !== tramoContador(largoRef.current) && textoContador(nuevo)) anunciar(textoContador(nuevo));
+    if (tramoContador(nuevo) !== tramoContador(largoRef.current)) anunciar(textoContador(nuevo));
     largoRef.current = nuevo;
     setLargo(nuevo);
   }, [anunciar]);
@@ -896,16 +896,18 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
                   {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
                   {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
                   {error && (
-                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                    <div role="alert" className="flex flex-wrap items-center gap-x-5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
-                      {error === ERRORES.sesion && (
-                        <><a href="/login" target="_blank" rel="noopener" className="font-medium underline">Entra otra vez</a>{" "}</>
-                      )}
-                      <button type="button" onClick={reintentar} className="font-medium underline">Reintentar</button>
+                      <span className="flex gap-x-5">
+                        {error === ERRORES.sesion && (
+                          <><a href="/login" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-medium underline">Entra otra vez</a>{" "}</>
+                        )}
+                        <button type="button" onClick={reintentar} className="min-h-11 font-medium underline">Reintentar</button>
+                      </span>
                     </div>
                   )}
                   {!error && sinRespuesta && (
-                    <button type="button" onClick={reintentar} className="text-sm font-medium underline">Reintentar</button>
+                    <button type="button" onClick={reintentar} className="min-h-11 text-sm font-medium underline">Reintentar</button>
                   )}
                 </div>
               )}
@@ -913,7 +915,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
 
             <div ref={cajaRef} onChange={medir} className="contents">
               {textoContador(largo) && (
-                <p className={`mx-auto w-full max-w-[52rem] shrink-0 px-4 text-right text-sm ${
+                <p className={`mx-auto w-full max-w-[52rem] shrink-0 px-[clamp(1rem,4vw,2rem)] pt-2 text-right text-sm ${
                   largo > MAX_MENSAJE ? "text-red-700 dark:text-red-300" : "text-[var(--pluma-muted)]"}`}>
                   {textoContador(largo)}
                 </p>

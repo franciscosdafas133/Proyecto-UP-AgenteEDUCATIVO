@@ -182,6 +182,13 @@ describe("límite del mensaje", () => {
     expect(contenedor.textContent).not.toContain("de 4000");
   });
 
+  it("al borrar lo escrito, el lector de pantalla deja de decir cuánto sobra", async () => {
+    await escribir("a".repeat(4002));
+    expect(anuncio()).toBe("Sobran 2 caracteres");
+    await escribir("");
+    expect(anuncio()).toBe("");
+  });
+
   it("pasado el límite no se envía, dice cuánto sobra y deja lo escrito en el cuadro", async () => {
     responder = buena;
     // La familia mide 5: los 4000 justos entran y uno más ya no.
