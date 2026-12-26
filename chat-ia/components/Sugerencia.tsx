@@ -86,6 +86,7 @@ export function BotonSugerencia({
   const botonRef = useRef<HTMLButtonElement>(null);
   const dialogoRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const enviarRef = useRef<HTMLButtonElement>(null);
   const cerrarExitoRef = useRef<HTMLButtonElement>(null);
   const enviandoRef = useRef(false);
@@ -116,12 +117,15 @@ export function BotonSugerencia({
   }, [abierta, enviada]);
 
   useEffect(() => {
-    if (!focoFallo || !abierta || enviando || !error) return;
-    if (enviarRef.current && !enviarRef.current.disabled) {
-      enviarRef.current.focus();
-    } else {
-      campoRef.current?.focus();
+    if (!abierta || enviando || !error) return;
+    if (focoFallo) {
+      if (enviarRef.current && !enviarRef.current.disabled) {
+        enviarRef.current.focus({ preventScroll: true });
+      } else {
+        campoRef.current?.focus({ preventScroll: true });
+      }
     }
+    errorRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [focoFallo, abierta, enviando, error]);
 
   useEffect(() => {
@@ -329,7 +333,7 @@ export function BotonSugerencia({
                       if (error) setError(null);
                     }}
                   />
-                  {error && <p role="alert" className="sugerencia-error">{error}</p>}
+                  {error && <p ref={errorRef} role="alert" className="sugerencia-error">{error}</p>}
                 </div>
                 <div className="sugerencia-acciones">
                   <button

@@ -54,6 +54,7 @@ const ACEPTADO: Record<string, string> = {
   "2026-12-24": "e44a6baef713526f727553f632b67af65b30572d89d06fe2ebc0ce2bf2bcd2e3",
   "2026-12-25": "591082b24faf6ce937122543e421d723c4cf5f90b6fb4d9a2900d8acb0a14854",
   "2026-12-26": "6c415ad311fa8e10fc0a36b8689098d420a6230794de28e6b8aa4661a71c55e6",
+  "2026-12-27": "4dcb4b6d6a0cf9e17b233fb22b4307794194c47fcddc3953a63b52e0430fb3a4",
 };
 
 describe("política de privacidad", () => {
@@ -82,6 +83,7 @@ describe("política de privacidad", () => {
   it("dice qué se guarda y quién lo ve", () => {
     const seccion = (titulo: string) => POLITICA.find((parte) => parte.titulo === titulo)!.texto;
     expect(seccion("Tus datos personales")).toMatch(/tus conversaciones con el tutor.*Las fotos y los archivos que subes no se guardan, pero sí el texto que contienen, para que EDÜKA pueda seguir corrigiéndolo, y la respuesta del tutor/);
+    expect(seccion("Tus datos personales")).toContain("las sugerencias que nos envíes");
     expect(seccion("Quién puede verlos")).toContain("Tu docente puede ver tus resultados, qué opciones marcaste y de qué temas preguntas, y saber quién eres. No ve tus conversaciones ni lo que escribes.");
     expect(seccion("Quién puede verlos")).toContain("El equipo de EDÜKA puede leer lo que se guarda, incluidas tus conversaciones.");
   });

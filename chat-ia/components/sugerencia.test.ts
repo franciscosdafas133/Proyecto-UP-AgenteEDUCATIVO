@@ -140,24 +140,37 @@ describe("BotonSugerencia", () => {
     expect(dialogo.textContent).toContain("Guardamos tu sugerencia");
   });
 
-  it("tras un fallo de red o dos fallos seguidos no deja el foco en BODY y lo lleva a Reintentar", async () => {
+  it("tras un fallo de red o dos fallos seguidos lleva el aviso a la vista y mantiene el foco en Reintentar", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
+    const vistos: Array<{ el: Element; arg: unknown }> = [];
+    const scrollOriginal = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, arg?: unknown) {
+      vistos.push({ el: this, arg });
+    };
 
-    await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat" } })));
-    await act(async () => contenedor.querySelector("button")!.click());
+    try {
+      await act(async () => raiz.render(h(BotonSugerencia, { contexto: { pantalla: "chat" } })));
+      await act(async () => contenedor.querySelector("button")!.click());
 
-    const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
-    const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
-    await act(async () => escribir(campo, "Se corta al enviar"));
-    const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const dialogo = document.querySelector<HTMLElement>('[role="dialog"]')!;
+      const campo = dialogo.querySelector<HTMLTextAreaElement>("textarea")!;
+      await act(async () => escribir(campo, "Se corta al enviar"));
+      const botonEnviar = dialogo.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
-    for (let i = 0; i < 2; i += 1) {
-      // Simula el foco perdido en BODY cuando el botón se desactiva al enviar.
-      document.body.focus();
-      await act(async () => dialogo.querySelector("form")!.requestSubmit());
-      expect(botonEnviar.textContent).toBe("Reintentar");
-      expect(document.activeElement).not.toBe(document.body);
-      expect(document.activeElement).toBe(botonEnviar);
+      for (let i = 0; i < 2; i += 1) {
+        // Simula el foco perdido en BODY cuando el botón se desactiva al enviar.
+        document.body.focus();
+        await act(async () => dialogo.querySelector("form")!.requestSubmit());
+        const alerta = dialogo.querySelector('[role="alert"]');
+        expect(alerta).not.toBeNull();
+        expect(botonEnviar.textContent).toBe("Reintentar");
+        expect(document.activeElement).not.toBe(document.body);
+        expect(document.activeElement).toBe(botonEnviar);
+        expect(vistos.at(-1)).toEqual({ el: alerta, arg: { block: "nearest" } });
+      }
+      expect(vistos).toHaveLength(2);
+    } finally {
+      Element.prototype.scrollIntoView = scrollOriginal;
     }
   });
 
@@ -195,5 +208,7 @@ describe("BotonSugerencia", () => {
     expect(css).toMatch(/\.sugerencia-cerrar\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/);
     expect(css).toMatch(/\.sugerencia-btn\s*\{[^}]*min-height:\s*44px;[^}]*min-width:\s*44px;/);
     expect(css).toContain(".sugerencia-trigger-cabecera .sugerencia-etiqueta");
+    const corteCabecera = css.match(/@media\s*\(max-width:\s*(\d+)px\)\s*\{[^}]*\.pluma-exit\.sugerencia-trigger-cabecera/);
+    expect(Number(corteCabecera?.[1])).toBeGreaterThanOrEqual(900);
   });
 });
