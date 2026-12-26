@@ -35,6 +35,7 @@ describe("volver a donde ibas", () => {
     ["una ruta de datos", "/api/historial", PAGINA],
     ["una precarga", "/", { accept: "*/*" }],
     ["una página pública", "/privacidad", PAGINA],
+    ["la pantalla de quien no está en la lista", "/sin-acceso", PAGINA],
   ])("%s no cambia el destino", async (_caso, ruta, cabeceras) => {
     usuario = null;
     expect((await pedir(ruta, cabeceras)).cookies.has(GALLETA_DESTINO)).toBe(false);

@@ -58,8 +58,8 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/login";
     url.search = "";
     const redir = NextResponse.redirect(url);
-    // Solo las páginas que abre el alumno: los pedidos de datos y las precargas no piden text/html.
-    if (!ruta.startsWith("/api/") && request.headers.get("accept")?.includes("text/html")) {
+    // Solo las páginas que abre el alumno: los pedidos de datos y las precargas no piden text/html. /sin-acceso no es un destino.
+    if (!ruta.startsWith("/api/") && ruta !== "/sin-acceso" && request.headers.get("accept")?.includes("text/html")) {
       redir.cookies.set(GALLETA_DESTINO, `${ruta}${request.nextUrl.search}`, { httpOnly: true, sameSite: "lax", maxAge: 15 * 60 });
     }
     return redir;

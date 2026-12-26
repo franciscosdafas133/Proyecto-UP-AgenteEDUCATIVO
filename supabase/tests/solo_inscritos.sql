@@ -13,6 +13,35 @@ begin
   end if;
 end;
 $$;
+
+-- Si la API ya ejecuta otra función antes de cada pedido, la migración se detiene y no deja nada.
+-- Aquí los errores son lo esperado: su commit final deshace todo.
+alter role authenticator set pgrst.db_pre_request = 'public.otra_funcion';
+\set ON_ERROR_STOP off
+\ir ../migrations/20261227110000_solo_inscritos.sql
+\set ON_ERROR_STOP on
+do $$
+begin
+  if to_regclass('privado.acceso') is not null
+    or not exists (select 1 from pg_roles where rolname = 'authenticator' and 'pgrst.db_pre_request=public.otra_funcion' = any (rolconfig)) then
+    raise exception 'Fallo: la migración pisa la función que ya ejecuta la API';
+  end if;
+end;
+$$;
+alter role authenticator reset pgrst.db_pre_request;
+
+-- Volver a aplicarla no falla ni apaga lo encendido.
+\ir ../migrations/20261227110000_solo_inscritos.sql
+select privado.solo_inscritos(true);
+\ir ../migrations/20261227110000_solo_inscritos.sql
+do $$
+begin
+  if (select solo_inscritos from privado.acceso) is not true then
+    raise exception 'Fallo: volver a aplicar la migración apagó el control';
+  end if;
+end;
+$$;
+\ir ../rollback/20261227110000_solo_inscritos.sql
 \ir ../migrations/20261227110000_solo_inscritos.sql
 
 begin;
@@ -49,11 +78,17 @@ $$;
 -- Cuentas: el nombre dice por qué pasa.
 insert into privado.docentes_correo values ('si-docente@up.edu.pe');
 insert into auth.users (id, email)
-select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['si-inscrito', 'si-pegado', 'si-ajeno', 'si-demo', 'si-ensayo', 'si-google']) n
+select md5(n)::uuid, n || '@alum.up.edu.pe' from unnest(array['si-inscrito', 'si-pegado', 'si-ajeno', 'si-demo', 'si-ensayo', 'si-google', 'si-cambiado', 'si-sin-google']) n
 union all select md5(n)::uuid, n || '@up.edu.pe' from unnest(array['si-docente', 'si-docente-tarde', 'si-desarrolla', 'si-probador']) n;
-update auth.users set email = '  SI-Inscrito@ALUM.up.edu.pe ' where id = md5('si-inscrito')::uuid;
+-- Tienen Google todas menos tres: la docente (pasa por su rol), la de demostración y si-sin-google.
+insert into auth.identities (user_id, provider, identity_data)
+select id, 'google', jsonb_build_object('email', case email
+  when 'si-inscrito@alum.up.edu.pe' then '  SI-Inscrito@ALUM.up.edu.pe ' when 'si-google@alum.up.edu.pe' then 'SI-Otro-Correo@alum.up.edu.pe' else email end)
+from auth.users where email like 'si-%' and email not in ('si-docente@up.edu.pe', 'si-demo@alum.up.edu.pe', 'si-sin-google@alum.up.edu.pe');
+-- El correo de la cuenta es de alguien del equipo; el de Google, no.
+update auth.users set email = 'si-desarrolla@up.edu.pe' where id = md5('si-cambiado')::uuid;
 insert into auth.identities (user_id, provider, identity_data) values
-  (md5('si-google')::uuid, 'google', '{"email": "SI-Otro-Correo@alum.up.edu.pe"}'),
+  (md5('si-sin-google')::uuid, 'email', '{"email": "si-sin-google@alum.up.edu.pe", "email_verified": false}'),
   -- Una identidad que no es de Google no prueba de quién es el correo.
   (md5('si-ajeno')::uuid, 'email', '{"email": "si-inscrito@alum.up.edu.pe"}');
 update public.perfiles set es_demo = true where user_id = md5('si-demo')::uuid;
@@ -61,7 +96,7 @@ insert into public.cursos (id, nombre, version_material, fin_semestre) values (m
 insert into public.secciones (id, curso_id, nombre, docente_id) values (md5('si-a')::uuid, md5('si-curso')::uuid, 'A', md5('si-docente')::uuid);
 
 create temp table cuentas as select unnest(array['si-inscrito', 'si-pegado', 'si-ajeno', 'si-demo', 'si-ensayo', 'si-google',
-  'si-docente', 'si-docente-tarde', 'si-desarrolla', 'si-probador']) as cuenta;
+  'si-cambiado', 'si-sin-google', 'si-docente', 'si-docente-tarde', 'si-desarrolla', 'si-probador']) as cuenta;
 
 -- ---------- Apagado o con la lista vacía: igual que hoy ----------
 delete from public.matriculas;
@@ -78,20 +113,21 @@ select pg_temp.comprobar((select bool_and(pg_temp.api(cuenta) = 'pasa') from cue
 insert into public.matriculas (seccion_id, correo) values
   (md5('si-a')::uuid, 'si-inscrito@alum.up.edu.pe'),
   (md5('si-a')::uuid, U&'si-pegado@alum.up.edu.pe\00A0\0009'),
-  (md5('si-a')::uuid, 'si-otro-correo@alum.up.edu.pe');
+  (md5('si-a')::uuid, 'si-otro-correo@alum.up.edu.pe'),
+  (md5('si-a')::uuid, 'si-sin-google@alum.up.edu.pe');
 insert into privado.docentes_correo values (' SI-Docente-Tarde@up.edu.pe');
 insert into privado.equipo_correo values ('si-desarrolla@up.edu.pe');
 insert into privado.probador_correo values ('si-probador@up.edu.pe');
 insert into public.prueba_config (momento, codigo_sal, codigo_hash, seccion_id, ensayo_correos, encuesta, encuesta_version)
 values ('entrada', 'sal-inventada-0001', repeat('a', 64), md5('si-a')::uuid, array[' SI-Ensayo@alum.up.edu.pe'], '{"preguntas": []}', 'h1')
 on conflict (momento) do update set ensayo_correos = excluded.ensayo_correos;
-select pg_temp.comprobar(privado.solo_inscritos(true) like 'Encendido: entran los 3 inscritos%', 'encender dice cuántos hay');
+select pg_temp.comprobar(privado.solo_inscritos(true) like 'Encendido: entran los 4 inscritos%', 'encender dice cuántos hay');
 do $$
 declare
   c record;
 begin
   for c in select cuenta, pg_temp.api(cuenta) as da from cuentas loop
-    perform pg_temp.comprobar(c.da = case c.cuenta when 'si-ajeno' then '42501 no inscrito' else 'pasa' end, c.cuenta || ' dio «' || c.da || '»');
+    perform pg_temp.comprobar(c.da = case when c.cuenta in ('si-ajeno', 'si-cambiado', 'si-sin-google') then '42501 no inscrito' else 'pasa' end, c.cuenta || ' dio «' || c.da || '»');
   end loop;
 end;
 $$;
@@ -147,6 +183,8 @@ rollback;
 -- Cada uno con su propia conexión: por eso estas cuentas se guardan y al final se borran.
 insert into auth.users (id, email) select md5('si-' || n)::uuid, 'si-' || n || '@alum.up.edu.pe' from generate_series(1, 30) n
 union all select md5('si-docente')::uuid, 'si-docente@up.edu.pe';
+insert into auth.identities (user_id, provider, identity_data)
+select id, 'google', jsonb_build_object('email', email) from auth.users where email like 'si-%';
 insert into public.cursos (id, nombre, version_material, fin_semestre) values (md5('si-curso')::uuid, 'Curso inventado', 'x', current_date);
 insert into public.secciones (id, curso_id, nombre, docente_id) values (md5('si-a')::uuid, md5('si-curso')::uuid, 'A', md5('si-docente')::uuid);
 insert into public.matriculas (seccion_id, correo) select md5('si-a')::uuid, 'si-' || n || '@alum.up.edu.pe' from generate_series(1, 500) n;

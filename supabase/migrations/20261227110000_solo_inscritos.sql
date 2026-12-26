@@ -5,21 +5,36 @@
 begin;
 set local lock_timeout = '5s';
 
-create table privado.acceso (
+-- La API ejecuta una sola función antes de cada pedido: si ya hay otra, no se reemplaza.
+do $$
+declare
+  otra text := (
+    select split_part(c, '=', 2) from pg_db_role_setting s, unnest(s.setconfig) c
+    where s.setrole = 'authenticator'::regrole and s.setdatabase in (0, (select oid from pg_database where datname = current_database()))
+      and c like 'pgrst.db_pre_request=%' and c <> 'pgrst.db_pre_request=public.exigir_inscrito' limit 1
+  );
+begin
+  if otra is not null then
+    raise exception 'No cambié nada: la API ya ejecuta «%» antes de cada pedido (pgrst.db_pre_request). Hay que unir las dos funciones antes de aplicar esto.', otra;
+  end if;
+end;
+$$;
+
+create table if not exists privado.acceso (
   unica boolean primary key default true check (unica),
   solo_inscritos boolean not null default false
 );
-insert into privado.acceso default values;
+insert into privado.acceso default values on conflict do nothing;
 alter table privado.acceso enable row level security;
 revoke all on privado.acceso from public, anon, authenticated, service_role;
 
 -- Personas en la lista. Las cuentas de demostración también tienen matrícula: si solo están ellas, la lista está vacía.
-create view privado.inscritos as
+create or replace view privado.inscritos as
 select distinct m.correo from public.matriculas m left join public.perfiles p on p.user_id = m.user_id
 where p.es_demo is not true;
 revoke all on privado.inscritos from public, anon, authenticated, service_role;
 
-create function privado.solo_inscritos(p_encender boolean)
+create or replace function privado.solo_inscritos(p_encender boolean)
 returns text
 language plpgsql set search_path to ''
 as $$
@@ -37,7 +52,7 @@ $$;
 
 -- El único control. Falla con «no inscrito» si la cuenta no puede usar EDÜKA. La llama el servidor antes de cada página y ruta, y la
 -- API de la base antes de cada pedido (abajo): así cubre todas las tablas y funciones, también las que se agreguen después.
-create function public.exigir_inscrito()
+create or replace function public.exigir_inscrito()
 returns void
 language plpgsql stable security definer set search_path to ''
 as $$
@@ -50,9 +65,8 @@ begin
   if current_setting('role') <> 'authenticated' or (select a.solo_inscritos from privado.acceso a) is not true then
     return;
   end if;
+  -- Solo el correo que comprobó Google, como en privado.es_equipo().
   correos := array(
-    select lower(regexp_replace(u.email, blancos, '', 'g')) from auth.users u where u.id = auth.uid()
-    union
     select lower(regexp_replace(i.identity_data ->> 'email', blancos, '', 'g')) from auth.identities i
     where i.user_id = auth.uid() and i.provider = 'google'
   );

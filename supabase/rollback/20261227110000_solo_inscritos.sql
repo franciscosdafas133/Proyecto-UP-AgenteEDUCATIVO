@@ -5,6 +5,8 @@ begin;
 alter role authenticator reset pgrst.db_pre_request;
 notify pgrst, 'reload config';
 commit;
+-- La espera no asegura que la API ya recargó. En la base real, ejecuta los dos bloques por separado y, antes del segundo,
+-- comprueba en los registros de la API (PostgREST) que recargó su configuración.
 select pg_sleep(2);
 
 begin;

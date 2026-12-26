@@ -59,6 +59,12 @@ describe("comprobarAcceso", () => {
     expect(await con(async () => respuesta)).toBe(esperado);
   });
 
+  it("espera a la base 5 segundos como máximo", async () => {
+    const limite = vi.spyOn(AbortSignal, "timeout");
+    await con(async () => PASA);
+    expect(limite).toHaveBeenCalledExactlyOnceWith(5_000);
+  });
+
   it("si la llamada revienta, no pasa ni queda como no inscrita", async () => {
     expect(await con(async () => { throw new Error("corte"); })).toBe("sin respuesta");
   });
