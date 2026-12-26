@@ -163,6 +163,15 @@ class EjerciciosTest(unittest.TestCase):
                      {"titulo": "Puntuación", "puntos": 3, "items": [coma]}]
         resultados = quiz.corregir(secciones, {i["id"]: i["soluciones"][0] for i in (sintaxis, coma)}, None, None)
         self.assertEqual([r["puntos"] for r in resultados], [3, 3])
+        # Con «grupos», quiz.corregir conserva el detalle de grupos y el formato de clave.
+        por_grupos = quiz.corregir(
+            [secciones[0]],
+            {sintaxis["id"]: {"limite": "1 S/P", "grupos": "0-0:N;1-1:N"}},
+            None, None,
+        )[0]
+        self.assertEqual(por_grupos["puntos"], 3)
+        self.assertEqual(por_grupos["clave"], {"limite": "1 S/P", "grupos": "0-0:N;1-1:N"})
+        self.assertEqual(len(por_grupos["grupos"]), 2)
 
     def test_selecciona_siete_items_sin_repetir_el_intento_anterior(self):
         banco = [e.preparar({
