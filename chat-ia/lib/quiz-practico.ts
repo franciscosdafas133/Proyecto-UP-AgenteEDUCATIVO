@@ -68,6 +68,8 @@ const grupoResultado = z.object({
   fin: z.number().int().min(0),
   sigla: z.string(),
   puntos: z.number(),
+  // La consigna no pedía esa función: no suma ni descuenta. Los resultados anteriores no lo traen.
+  noPedido: z.boolean().optional(),
 });
 const resultado = z.object({
   id: z.string(), tema: z.string(), formato, puntos: z.number(), maximo: z.number(), tipoError: z.string(),

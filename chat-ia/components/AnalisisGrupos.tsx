@@ -22,10 +22,11 @@ import {
 import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
 import "./analisis-grupos.css";
 
-const ETIQUETA_ESTADO: Record<EstadoGrupo, string> = {
+const ETIQUETA_ESTADO: Record<EstadoGrupo | "no-pedido", string> = {
   bien: "✓ Correcto",
   medias: "~ A medias",
   mal: "✗ Incorrecto",
+  "no-pedido": "No se pedía",
 };
 
 function corteAntes(indice: number, sujeto: Sujeto | null, totalPalabras: number): string | null {
@@ -372,7 +373,7 @@ export function ResultadoGrupos({ item, respuesta, resultado }: {
       </div>
       {gruposAlumno.length > 0 ? <ul className="ag-res-lista">
         {gruposAlumno.map((grupo, idx) => {
-          const estado = estadoDePuntos(grupo.puntos);
+          const estado = grupo.noPedido ? "no-pedido" : estadoDePuntos(grupo.puntos);
           const frase = textoTramo(palabras, grupo.inicio, grupo.fin);
           return <li className="ag-res-linea" data-estado={estado} key={`${grupo.inicio}-${grupo.fin}-${idx}`}>
             <span className="ag-estado" data-estado={estado}>{ETIQUETA_ESTADO[estado]}</span>
