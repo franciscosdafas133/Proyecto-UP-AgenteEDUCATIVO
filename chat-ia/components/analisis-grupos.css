@@ -1,0 +1,501 @@
+/* Análisis sintáctico por grupos: usa las variables de pluma.css (claro y oscuro). */
+.ag-raiz,
+.ag-resultado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--pluma-font-body);
+  color: var(--pluma-ink);
+}
+
+.ag-barra {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 12px;
+  background: var(--pluma-bg);
+}
+
+.ag-ayuda {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--pluma-muted);
+}
+
+.ag-ayuda strong {
+  color: var(--pluma-ink);
+}
+
+.ag-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ag-sujeto-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ag-sujeto-texto {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--pluma-ink);
+  overflow-wrap: anywhere;
+}
+
+.ag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--pluma-line);
+  border-radius: 999px;
+  background: var(--pluma-surface);
+  color: var(--pluma-ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ag-btn:hover:not(:disabled) {
+  border-color: var(--pluma-accent);
+  color: var(--pluma-accent-ink);
+}
+
+.ag-btn[aria-pressed="true"] {
+  background: var(--pluma-accent);
+  border-color: var(--pluma-accent);
+  color: var(--pluma-on-accent);
+}
+
+.ag-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ag-btn:focus-visible,
+.ag-palabra:focus-visible,
+.ag-raiz select:focus-visible {
+  outline: 2px solid var(--pluma-accent);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.ag-oracion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  /* La separación entre palabras es el margen de cada una: dentro de un grupo pasa a ser relleno. */
+  --ag-sep: 0.3rem;
+  row-gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1rem 0.75rem 0.75rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 12px;
+  background: var(--pluma-bg);
+}
+
+.ag-corte {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  margin-right: var(--ag-sep);
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pluma-accent);
+  background: var(--pluma-surface);
+  color: var(--pluma-accent-ink);
+  font-family: var(--pluma-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ag-palabra {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  margin-right: var(--ag-sep);
+  min-height: 38px;
+  padding: 0.3rem 0.55rem;
+  border: 1.5px solid var(--pluma-line);
+  border-radius: 0.5rem;
+  background: var(--pluma-surface);
+  color: var(--pluma-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.ag-palabra:hover:not(:disabled) {
+  border-top-color: var(--pluma-accent);
+  border-inline-color: var(--pluma-accent);
+}
+
+.ag-palabra:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ag-palabra-lectura {
+  cursor: default;
+}
+
+/* Distinción sujeto/predicado sin depender solo del color: borde inferior continuo vs punteado.
+   Ese borde es solo de la zona: el grupo pinta arriba y a los lados. */
+.ag-palabra[data-zona="sujeto"] {
+  border-bottom: 3px solid var(--pluma-accent);
+}
+
+.ag-palabra[data-zona="predicado"] {
+  border-bottom: 3px dotted var(--pluma-muted);
+}
+
+.ag-palabra.ag-marcada {
+  background: var(--pluma-soft);
+  border-top-color: var(--pluma-accent);
+  border-inline-color: var(--pluma-accent);
+}
+
+.ag-palabra.ag-marcada[data-grupo-par="1"] {
+  border-top-style: dashed;
+  border-inline-style: dashed;
+}
+
+/* Un grupo es una sola caja. Lo que pierde en margen y borde lo gana en relleno: ninguna palabra cambia de ancho ni de línea.
+   Si el grupo pasa de línea, el lado que continúa queda abierto. */
+.ag-palabra[data-grupo="inicio"],
+.ag-palabra[data-grupo="medio"] {
+  margin-right: 0;
+  padding-right: calc(0.55rem + 1.5px + var(--ag-sep));
+  border-right-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.ag-palabra[data-grupo="medio"],
+.ag-palabra[data-grupo="fin"] {
+  padding-left: calc(0.55rem + 1.5px);
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.ag-palabra.ag-inicio,
+.ag-palabra.ag-pendiente {
+  background: var(--pluma-accent);
+  border-top-color: var(--pluma-accent);
+  border-inline-color: var(--pluma-accent);
+  color: var(--pluma-on-accent);
+}
+
+/* Sobre el borde de arriba, como el título de un recuadro: nombra todo el grupo. */
+.ag-palabra-sigla {
+  position: absolute;
+  top: -0.55rem;
+  left: 0.3rem;
+  white-space: nowrap;
+  padding: 0.02rem 0.35rem;
+  border-radius: 999px;
+  background: var(--pluma-accent);
+  color: var(--pluma-on-accent);
+  font-family: var(--pluma-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.ag-leyenda {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--pluma-muted);
+}
+
+.ag-menu-funcion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px solid var(--pluma-accent);
+  border-radius: 12px;
+  background: var(--pluma-soft);
+}
+
+.ag-menu-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pluma-ink);
+  overflow-wrap: anywhere;
+}
+
+.ag-menu-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+/* `.ag-raiz` delante para ganarle a `.quiz select`. */
+.ag-raiz .ag-menu-controles select,
+.ag-raiz .ag-lista-item select {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0.35rem 1.8rem 0.35rem 0.55rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 0.5rem;
+  /* Safari ignora el alto de un menú nativo: se dibuja aquí, con su flecha. */
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--pluma-muted) 50%) right 0.95rem center / 0.35rem 0.35rem no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--pluma-muted) 50%) right 0.6rem center / 0.35rem 0.35rem no-repeat,
+    var(--pluma-surface);
+  color: var(--pluma-ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.ag-aviso {
+  min-height: 1.25em;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--pluma-accent-ink);
+}
+
+.ag-aviso[data-error] {
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid #b91c1c;
+  border-radius: 10px;
+  color: var(--pluma-ink);
+}
+
+.dark .ag-aviso[data-error] {
+  border-color: #f87171;
+}
+
+.ag-lista-bloque {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.ag-lista-titulo {
+  margin: 0;
+  font-family: var(--pluma-font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pluma-muted);
+}
+
+.ag-lista,
+.ag-res-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ag-lista-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 10px;
+  background: var(--pluma-bg);
+}
+
+.ag-lista-frase {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Resultados por grupo */
+.ag-resultado-bloque {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 12px;
+  background: var(--pluma-bg);
+}
+
+.ag-resultado-bloque h3 {
+  margin: 0;
+  font-family: var(--pluma-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pluma-muted);
+}
+
+.ag-res-sujeto,
+.ag-vacio {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--pluma-ink);
+}
+
+.ag-vacio {
+  color: var(--pluma-muted);
+}
+
+.ag-res-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--pluma-line);
+  border-radius: 10px;
+  background: var(--pluma-surface);
+}
+
+.ag-res-texto {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ag-estado {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ag-estado[data-estado="bien"] {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.ag-estado[data-estado="medias"] {
+  background: #b45309;
+  color: #ffffff;
+}
+
+.ag-estado[data-estado="mal"] {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.ag-estado[data-estado="no-pedido"] {
+  background: #475569;
+  color: #ffffff;
+}
+
+.ag-res-linea[data-estado="bien"] {
+  border-left: 4px solid #15803d;
+}
+
+.ag-res-linea[data-estado="medias"] {
+  border-left: 4px dashed #b45309;
+}
+
+.ag-res-linea[data-estado="mal"] {
+  border-left: 4px double #b91c1c;
+}
+
+.ag-res-linea[data-estado="no-pedido"] {
+  border-left: 4px dotted #64748b;
+}
+
+.dark .ag-estado[data-estado="bien"] {
+  background: #166534;
+  color: #dcfce7;
+}
+
+.dark .ag-estado[data-estado="medias"] {
+  background: #92400e;
+  color: #fef3c7;
+}
+
+.dark .ag-estado[data-estado="mal"] {
+  background: #991b1b;
+  color: #fee2e2;
+}
+
+.dark .ag-estado[data-estado="no-pedido"] {
+  background: #3f4b5f;
+  color: #f1f5f9;
+}
+
+.dark .ag-res-linea[data-estado="bien"] {
+  border-left-color: #4ade80;
+}
+
+.dark .ag-res-linea[data-estado="medias"] {
+  border-left-color: #fbbf24;
+}
+
+.dark .ag-res-linea[data-estado="mal"] {
+  border-left-color: #f87171;
+}
+
+.dark .ag-res-linea[data-estado="no-pedido"] {
+  border-left-color: #94a3b8;
+}
+
+@media (max-width: 40rem), (pointer: coarse) {
+  .ag-btn,
+  .ag-palabra,
+  .ag-raiz .ag-menu-controles select,
+  .ag-raiz .ag-lista-item select {
+    min-height: 44px;
+  }
+
+  /* La función, en su propia fila: junto a «Quitar» se cortaban los nombres largos. */
+  .ag-raiz .ag-lista-item select {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  button.ag-palabra {
+    min-width: 44px;
+  }
+
+  button.ag-palabra[data-grupo="inicio"],
+  button.ag-palabra[data-grupo="medio"] {
+    min-width: calc(44px + var(--ag-sep));
+  }
+
+  .ag-oracion {
+    padding: 1rem 0.6rem 0.6rem;
+  }
+}

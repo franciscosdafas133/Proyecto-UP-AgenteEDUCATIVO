@@ -1,12 +1,13 @@
 import path from "node:path";
 import { respuestaApagada } from "@/lib/apagado";
-import { anonimizar, anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
-import { exigirAviso } from "@/lib/aviso";
+import { anonimizar, anonimizarSesion, SIN_TERCEROS } from "@/lib/anonimizar";
+import { avisoVigente } from "@/lib/aviso";
+import { turnoPrueba, type TurnoPrueba } from "@/lib/fecha-prueba";
 import { armarHistorial } from "@/lib/historial";
 import { validarCuerpo, type AdjuntoValido, type MensajeValido } from "@/lib/validar";
-import { ejecutarPython, mensajeAlumno, soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
+import { cupoChat, ejecutarPython, mensajeAlumno } from "@/lib/pluma-proceso";
 import { abrirFlujo, usarServidor } from "@/lib/pluma-servicio";
-import { cupoUnico } from "@/lib/cupo";
+import { conTurno, type Cupo } from "@/lib/cupo";
 import { leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { trasReemplazo } from "@/lib/reemplazo";
 import { NDJSON_CHAT, type EventoChat, type Persistencia, type TerminalChat } from "@/lib/flujo-chat";
@@ -38,14 +39,38 @@ type Respuesta = {
 // responde PGRST204 o 42703: se guarda el turno sin ella en vez de perderlo.
 const COLUMNA_FALTANTE = new Set(["PGRST204", "42703"]);
 
+// Con qué versión de EDÜKA se dio la respuesta, para comparar antes y después de un cambio: commit publicado y flujo.
+function versionPublicada(): string | null {
+  return [process.env.RENDER_GIT_COMMIT?.slice(0, 7), process.env.PLUMA_FLUJO].filter(Boolean).join(" ") || null;
+}
+
 const textHeaders = {
   "Content-Type": "text/plain; charset=utf-8",
   "Cache-Control": "no-cache",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const OCUPADA = "Hay muchas consultas en este momento. Intenta en unos segundos.";
+const EN_CURSO = "Todavía estoy respondiendo tu mensaje anterior. Espera a que termine y vuelve a enviar este.";
 const MAX_CUERPO_CHAT = 5_000_000;
+
+// Arranca la consulta (también si es un builder de Supabase) y evita rechazos sin capturar si luego se descarta.
+function adelantar<T>(consulta: PromiseLike<T>): Promise<T> {
+  const promesa = Promise.resolve(consulta);
+  promesa.catch(() => {});
+  return promesa;
+}
+
+function subDeToken(token: unknown) {
+  if (typeof token !== "string") return undefined;
+  const partes = token.split(".");
+  if (partes.length !== 3 || !partes[1]) return undefined;
+  try {
+    const { sub } = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
+    return typeof sub === "string" ? sub || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function POST(req: Request) {
   // Interruptor de mantenimiento: antes del cuerpo, del cupo, de la concurrencia y del motor.
@@ -62,37 +87,61 @@ export async function POST(req: Request) {
   if (!validado.ok) return new Response("Cuerpo inválido", { status: 400 });
 
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
-  const sinAviso = await exigirAviso(supabase, user.id);
-  if (sinAviso) return sinAviso;
-  const { data: perfil, error: errorPerfil } = await supabase
+  const sesionId = UUID.test(validado.sesionId) ? validado.sesionId : validado.solicitudId ?? crypto.randomUUID();
+  const leerPerfil = (userId: string) => supabase
     .from("perfiles")
-    .select("rol, es_demo")
-    .eq("user_id", user.id)
+    .select("rol, es_demo, consentimiento_en, consentimiento_version")
+    .eq("user_id", userId)
     .maybeSingle();
-  if (errorPerfil) {
-    console.error("chat perfil", errorPerfil.code);
-    return new Response("No se pudo abrir el chat", { status: 500 });
-  }
-  // Un alumno ocupa a lo más uno de los cupos globales: no puede dejar al resto sin chat.
-  if (!tomarCupo(user.id)) return new Response(OCUPADA, { status: 429 });
-  const cupo = cupoUnico(() => soltarCupo(user.id));
+  const leerCurso = () => supabase.from("cursos").select("id").limit(1).maybeSingle();
+  const leerSesion = (userId: string) => supabase
+    .from("sesiones")
+    .select("id")
+    .eq("id", sesionId)
+    .eq("user_id", userId)
+    .maybeSingle();
 
+  // Adelanto solo para lanzar las lecturas a la vez; la identidad siempre la confirma getUser.
+  let adelanto: string | undefined;
   try {
+    const sesion = await supabase.auth.getSession?.();
+    if (!sesion?.error) adelanto = subDeToken(sesion?.data?.session?.access_token);
+  } catch {}
+  const authP = Promise.resolve(supabase.auth.getUser()).catch(() => null);
+  const perfilP = adelanto ? adelantar(leerPerfil(adelanto)) : null;
+  const cursoP = adelanto ? adelantar(leerCurso()) : null;
+  const sesionP = adelanto ? adelantar(leerSesion(adelanto)) : null;
+
+  const auth = await authP;
+  const user = auth && !auth.error ? auth.data?.user ?? null : null;
+  if (!user) return new Response("Entra con tu correo de la universidad", { status: 401 });
+
+  const coincide = Boolean(adelanto && user.id === adelanto);
+  const perfilFinalP = coincide && perfilP ? perfilP : adelantar(leerPerfil(user.id));
+  const cursoFinalP = coincide && cursoP ? cursoP : adelantar(leerCurso());
+  const sesionFinalP = coincide && sesionP ? sesionP : adelantar(leerSesion(user.id));
+
+  const { data: perfil, error: errorPerfil } = await perfilFinalP;
+  if (errorPerfil) {
+    console.error("aviso perfil", errorPerfil.code);
+    return Response.json({ error: "No pude comprobar tu cuenta. Inténtalo otra vez." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  if (!avisoVigente(perfil)) {
+    return Response.json({ error: "aviso" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  // Un alumno ocupa a lo más un lugar (en curso o en la cola): no puede dejar al resto sin chat.
+  const turno = cupoChat.pedir(user.id, req.signal);
+  if (!turno) return new Response(EN_CURSO, { status: 429 });
+  return conTurno(req, turno, async (cupo: Cupo) => {
     const servicio = crearServicio();
     const escritura = servicio ?? supabase;
-    const { data: curso, error: errorCurso } = await supabase.from("cursos").select("id").limit(1).maybeSingle();
+    const { data: curso, error: errorCurso } = await cursoFinalP;
     if (errorCurso || !curso) return new Response("No hay curso configurado", { status: 500 });
 
-    const sesionId = UUID.test(validado.sesionId) ? validado.sesionId : validado.solicitudId ?? crypto.randomUUID();
-    const leerSesion = () => supabase
-      .from("sesiones")
-      .select("id")
-      .eq("id", sesionId)
-      .eq("user_id", user.id)
-      .maybeSingle();
-    const { data: propia, error: errorPropia } = await leerSesion();
+    const { data: propia, error: errorPropia } = await sesionFinalP;
     if (errorPropia) {
       console.error("chat sesion", errorPropia.code);
       return new Response("No se pudo abrir el chat", { status: 500 });
@@ -107,7 +156,7 @@ export async function POST(req: Request) {
       };
       const { error } = await supabase.from("sesiones").insert(fila);
       // Dos intentos simultáneos pueden crear la misma conversación. Solo reutilizamos la propia.
-      if (error && (error.code !== "23505" || !(await leerSesion()).data)) {
+      if (error && (error.code !== "23505" || !(await leerSesion(user.id)).data)) {
         console.error("chat crear sesion", error.code);
         return new Response("No se pudo abrir la conversación", { status: 500 });
       }
@@ -144,7 +193,9 @@ export async function POST(req: Request) {
     const consultaMotor = anonimizar(ultimo.content);
     let historial: MensajeValido[] = armarHistorial(guardados, consultaMotor, reutiliza);
 
-    const { data: reservado, error: errorReserva } = await supabase.rpc("reservar_uso");
+    const reservaP = adelantar(supabase.rpc("reservar_uso"));
+    const pruebaP = adelantar(supabase.rpc("leer_prueba", { p_sesion: sesionId }));
+    const { data: reservado, error: errorReserva } = await reservaP;
     if (errorReserva) {
       console.error("chat cupo", errorReserva.code);
       return new Response("No se pudo abrir el chat", { status: 500 });
@@ -154,7 +205,7 @@ export async function POST(req: Request) {
       return new Response("Llegaste al máximo de mensajes de esta hora", { status: 429 });
     }
 
-    const { data: prueba, error: errorPrueba } = await supabase.rpc("leer_prueba", { p_sesion: sesionId });
+    const { data: prueba, error: errorPrueba } = await pruebaP;
     if (errorPrueba) {
       console.error("chat leer_prueba", errorPrueba.code);
       return new Response("No se pudo abrir el chat", { status: 500 });
@@ -187,8 +238,9 @@ export async function POST(req: Request) {
       }
     }
     const ndjson = req.headers.get("accept")?.split(",").some((tipo) => tipo.trim() === NDJSON_CHAT) ?? false;
+    const turnoFecha = await turnoPrueba(perfil);
     const entregar = usarServidor() ? responderServidor : responder;
-    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? null : estadoDe(prueba), validado.adjunto, cabeceras, ndjson, async (respuesta) => {
+    return cupo.retener(await entregar(historial, req.signal, validado.regenerar ? paraRegenerar(estadoDe(prueba)) : estadoDe(prueba), validado.adjunto, turnoFecha, cabeceras, ndjson, async (respuesta) => {
       // T15: el motor bloqueó el turno (detector o filtro de salida). Sin texto y sin esperar el guardado.
       const intento = intentoDeBloqueo(respuesta.bloqueo, respuesta.bloqueo_categoria);
       if (intento) void registrarIntento({ ...intento, ruta: "chat", usuarioId: user.id }, servicio);
@@ -199,8 +251,9 @@ export async function POST(req: Request) {
         paginas_recuperadas: { recuperados: respuesta.pasajes ?? [], ...("traza_pasajes" in respuesta ? respuesta.traza_pasajes as Record<string, Json> : {}), pregunta_id: preguntaId },
         latencia_ms: respuesta.latencia_ms ?? null,
       };
-      // pregunta_id exige la migración; si la columna aún no está, se guarda igual el turno.
+      // version y pregunta_id exigen su migración; si la columna aún no está, se guarda igual el turno.
       const intentos = [
+        { ...base, politica: respuesta.politica ?? null, pregunta_id: preguntaId, version: versionPublicada() },
         { ...base, politica: respuesta.politica ?? null, pregunta_id: preguntaId },
         { ...base, politica: respuesta.politica ?? null },
         base,
@@ -227,7 +280,7 @@ export async function POST(req: Request) {
           ? await servicio.rpc("guardar_prueba_servidor", {
             p_sesion: sesionId,
             p_usuario: user.id,
-            p_estado: anonimizarDatos(estado, SIN_TERCEROS) as Json,
+            p_estado: anonimizarSesion(estado) as Json,
             p_version: versionDe(prueba) ?? undefined,
           })
           : null;
@@ -240,9 +293,7 @@ export async function POST(req: Request) {
       }
       return "guardada";
     }));
-  } finally {
-    cupo.soltarSiLibre();
-  }
+  });
 }
 
 type GuardarRespuesta = (respuesta: Respuesta) => Promise<Persistencia>;
@@ -263,8 +314,18 @@ function adjuntoMotor(adjunto: AdjuntoValido): AdjuntoValido {
   return { ...adjunto, nombre };
 }
 
-function cuerpoMotor(messages: MensajeValido[], prueba: unknown, adjunto: AdjuntoValido | null): string {
-  return JSON.stringify(adjunto ? { messages, prueba: prueba ?? null, adjunto: adjuntoMotor(adjunto) } : { messages, prueba: prueba ?? null });
+function cuerpoMotor(
+  messages: MensajeValido[],
+  prueba: unknown,
+  adjunto: AdjuntoValido | null,
+  turno: TurnoPrueba,
+): string {
+  return JSON.stringify({
+    messages,
+    prueba: prueba ?? null,
+    ...(adjunto ? { adjunto: adjuntoMotor(adjunto) } : {}),
+    ...turno,
+  });
 }
 
 async function responder(
@@ -272,11 +333,12 @@ async function responder(
   signal: AbortSignal,
   prueba: unknown,
   adjunto: AdjuntoValido | null,
+  turno: TurnoPrueba,
   cabeceras: Record<string, string>,
   ndjson: boolean,
   guardar: GuardarRespuesta,
 ) {
-  const salida = await ejecutarPython(RESPONDER, cuerpoMotor(messages, prueba, adjunto), signal);
+  const salida = await ejecutarPython(RESPONDER, cuerpoMotor(messages, prueba, adjunto, turno), signal);
   if (salida.errorArranque) console.error("chat arranque", salida.errorArranque);
   if (signal.aborted) return new Response(null, { status: 499 });
   if (salida.code !== 0 || !salida.stdout.trim()) {
@@ -304,13 +366,14 @@ async function responderServidor(
   signal: AbortSignal,
   prueba: unknown,
   adjunto: AdjuntoValido | null,
+  turno: TurnoPrueba,
   cabeceras: Record<string, string>,
   ndjson: boolean,
   guardar: GuardarRespuesta,
 ) {
   let flujo: Awaited<ReturnType<typeof abrirFlujo>>;
   try {
-    flujo = await abrirFlujo(cuerpoMotor(messages, prueba, adjunto), signal);
+    flujo = await abrirFlujo(cuerpoMotor(messages, prueba, adjunto, turno), signal);
   } catch {
     if (signal.aborted) return new Response(null, { status: 499, headers: cabeceras });
     console.error("chat servidor");
@@ -415,6 +478,20 @@ function emitir(
 function estadoDe(prueba: unknown): unknown {
   if (prueba && typeof prueba === "object" && "estado" in prueba) return prueba.estado;
   return prueba;
+}
+
+/**
+ * Al regenerar, el motor recibe el texto en revisión y el que quedó aparte (el del archivo no está en ningún otro lado) y la
+ * memoria del ejercicio de antes de ese turno: la de después lo contaría dos veces. El quiz no.
+ */
+function paraRegenerar(estado: unknown): unknown {
+  if (!estado || typeof estado !== "object") return null;
+  const { agente } = estado as { agente?: { antes?: unknown } | null };
+  const pedido = {
+    ...("revision" in estado && { revision: estado.revision, ...("revision_aparte" in estado && { revision_aparte: estado.revision_aparte }) }),
+    ...(agente?.antes ? { agente_antes: agente.antes } : {}),
+  };
+  return Object.keys(pedido).length ? pedido : null;
 }
 
 function versionDe(prueba: unknown): number | null {

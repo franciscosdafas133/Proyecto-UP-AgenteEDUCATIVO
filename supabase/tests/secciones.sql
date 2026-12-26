@@ -16,7 +16,13 @@ insert into claves
 select nombre, md5('pr02-' || nombre)::uuid
 from unnest(array['curso', 'otro curso', 'docente', 'otro docente', 'sin autorizar', 'pendiente',
   'A', 'B', 'C', 'ajena', 'a01-sesion', 'b01-sesion', 'c01-sesion', 'ajena-sesion', 'curso-sesion', 'a02-sesion']) nombre;
-grant select on claves to authenticated;
+grant select on claves to authenticated, service_role;
+
+-- Turnos, pruebas y práctica traen texto de alumnos: solo los lee el servidor, a nombre de la docente que ya identificó.
+create function pg_temp.sala(docente text, que text, seccion text default null)
+returns setof jsonb language sql as $$
+  select public.sala_docente((select id from claves where nombre = docente), que, (select id from claves where nombre = seccion));
+$$;
 
 insert into public.cursos (id, nombre, version_material, fin_semestre)
 select id, nombre, 'pr02', current_date from claves where nombre in ('curso', 'otro curso');
@@ -87,48 +93,51 @@ select s.user_id, s.curso_id, s.id::text, 'corregida', '[{"tema":"tema","tipo":"
 from public.sesiones s join claves c on c.id = s.id where c.nombre like '%-sesion';
 insert into public.foto_metricas (comprobante, estado, errores) values ('histórica', 'corregida', '[{"tema":"tema","tipo":"error"}]');
 
+set local role service_role;
+select pg_temp.comprobar((select count(*) = 4 from pg_temp.sala('docente', 'turnos')), 'sin sección: turnos de todas las propias');
+select pg_temp.comprobar((select count(*) = 2 from pg_temp.sala('docente', 'turnos', 'A')), 'turnos filtrados en SQL');
+select pg_temp.comprobar((select count(*) = 1 from pg_temp.sala('docente', 'pruebas', 'B')), 'pruebas filtradas');
+select pg_temp.comprobar((select count(*) = 1 from pg_temp.sala('docente', 'practicas', 'C')), 'práctica filtrada');
+select pg_temp.comprobar((select count(*) = 4 from pg_temp.sala('docente', 'pruebas')), 'sin sección: pruebas de todas las propias');
+select pg_temp.comprobar((select count(*) = 0 from pg_temp.sala('docente', 'turnos', 'ajena')), 'una sección ajena no devuelve turnos');
+select pg_temp.comprobar((select count(*) = 1 and min(f ->> 'alumno') = 'pr02.ajeno@alum.up.edu.pe' from pg_temp.sala('otro docente', 'turnos') f), 'el segundo docente solo ve a su alumno');
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', (select id::text from claves where nombre = 'docente'), true);
 select pg_temp.comprobar((select count(*) = 3 from public.secciones), 'el docente solo ve A, B y C');
 select pg_temp.comprobar((select count(*) = 90 and count(user_id) = 90 from public.matriculas), 'el docente ve sus 90 alumnos y todos están vinculados');
-select pg_temp.comprobar((select count(*) = 4 from public.turnos_docente()), 'firma original: turnos de todas las propias');
-select pg_temp.comprobar((select count(*) = 2 from public.turnos_docente(p_seccion => (select id from claves where nombre = 'A'))), 'turnos filtrados en SQL');
-select pg_temp.comprobar((select count(*) = 1 from public.pruebas_docente((select id from claves where nombre = 'B'))), 'pruebas filtradas');
-select pg_temp.comprobar((select count(*) = 1 from public.practicas_docente(p_seccion => (select id from claves where nombre = 'C'))), 'práctica filtrada');
 select pg_temp.comprobar((select sum(presentados) = 2 from public.quiz_practico_docente(p_seccion => (select id from claves where nombre = 'A'))), 'quiz filtrado antes de agregar');
 select pg_temp.comprobar((select count(*) = 2 from public.activos_quiz_docente(p_seccion => (select id from claves where nombre = 'A'))), 'activos del quiz filtrados por sección');
-select pg_temp.comprobar((select count(*) = 4 from public.pruebas_docente()), 'firma sin sección: pruebas de todas las propias');
 select pg_temp.comprobar((select sum(total) = 2 from public.fotos_docente((select id from claves where nombre = 'A'))), 'fotos filtradas antes de agregar');
 select pg_temp.comprobar((select sum(total) = 4 from public.foto_errores_docente()), 'errores de foto excluyen históricas, ajenas y otro curso');
-select pg_temp.comprobar((select count(*) = 1 from public.conversaciones_docente((select id from claves where nombre = 'B'))), 'listado de conversaciones filtrado');
-select pg_temp.comprobar((select count(*) = 0 from public.turnos_docente(p_seccion => (select id from claves where nombre = 'ajena'))), 'una sección ajena no devuelve turnos');
-select pg_temp.comprobar((select count(*) = 0 from public.hilo_docente((select id from claves where nombre = 'ajena-sesion'))), 'un enlace directo a un alumno ajeno no devuelve texto');
-select pg_temp.comprobar((select count(*) = 0 from public.hilo_docente(p_seccion => (select id from claves where nombre = 'B'), p_sesion => (select id from claves where nombre = 'a01-sesion'))), 'un enlace de otra sección propia queda filtrado');
-select pg_temp.comprobar((select count(*) = 1 from public.hilo_docente((select id from claves where nombre = 'a01-sesion'))), 'el hilo del alumno propio sigue accesible');
 select pg_temp.comprobar(not has_function_privilege('public.usuarios_para_listas(text[])', 'execute'), 'la búsqueda administrativa no es pública');
 
+-- La docente ya no lee conversaciones ni confirma errores, tampoco los de su propio alumno.
 do $$
+declare
+  orden text;
 begin
-  perform public.validar_etiqueta((select id from claves where nombre = 'a01-sesion'), true);
-  begin
-    perform public.validar_etiqueta((select id from claves where nombre = 'ajena-sesion'), true);
-    raise exception 'se pudo validar un turno ajeno';
-  exception when raise_exception then
-    if sqlerrm <> 'sin etiqueta' then raise; end if;
-  end;
+  foreach orden in array array[
+    'select * from public.turnos_docente()', 'select * from public.hilo_docente(''%s''::uuid)', 'select * from public.conversaciones_docente()',
+    'select public.validar_etiqueta(''%s''::uuid, true)'] loop
+    begin
+      execute format(orden, (select id from claves where nombre = 'a01-sesion'));
+      raise exception 'la docente pudo ejecutar: %', orden;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
 end;
 $$;
 
 select set_config('request.jwt.claim.sub', (select id::text from claves where nombre = 'otro docente'), true);
 select pg_temp.comprobar((select count(*) = 1 and min(nombre) = 'ajena' from public.secciones), 'el segundo docente solo ve su propia sección');
-select pg_temp.comprobar((select count(*) = 1 and min(alumno) = 'pr02.ajeno@alum.up.edu.pe' from public.turnos_docente()), 'el segundo docente solo ve a su alumno');
 
 select set_config('request.jwt.claim.sub', md5('pr02.a01@alum.up.edu.pe')::uuid::text, true);
 select pg_temp.comprobar((select count(*) = 0 from public.secciones), 'el alumno no accede al listado de secciones docentes');
 select pg_temp.comprobar((select count(*) = 1 and min(correo) = 'pr02.a01@alum.up.edu.pe' from public.matriculas), 'el alumno solo ve su matrícula');
 do $$
 begin
-  perform public.turnos_docente();
+  perform public.activos_quiz_docente();
   raise exception 'un alumno pudo consultar el panel';
 exception when raise_exception then
   if sqlerrm <> 'no docente' then raise; end if;

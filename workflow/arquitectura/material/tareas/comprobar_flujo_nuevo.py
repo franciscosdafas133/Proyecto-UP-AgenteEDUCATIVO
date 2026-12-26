@@ -5,16 +5,21 @@ toma su rama y usa las llamadas al LLM previstas. El modelo, la búsqueda y la R
 import json
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import calendario_curso  # noqa: E402
 import comprension  # noqa: E402
 import config  # noqa: E402
 import entender  # noqa: E402
 import flujo  # noqa: E402
 import responder_pluma as RP  # noqa: E402
 import temas_manual  # noqa: E402
+
+# Lo visto depende del calendario: la prueba no puede cambiar según el día en que se corre.
+calendario_curso.hoy = lambda: date(2027, 2, 13)
 
 CORPUS = {f"m:p{n}:{n:04d}": {"id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}", "text": f"texto de la página {n}"}
           for n in range(1, 30)}
@@ -489,8 +494,11 @@ class FlujoNuevo(unittest.TestCase):
     def test_pluma_ve_el_tipo_de_cada_pagina(self):
         _, d = self._par("pista")
         pedido = json.dumps(d.pedido_pluma, ensure_ascii=False)
-        self.assertIn("Ejercicio · Página 1", pedido)
-        self.assertIn("Teoría · Página 5", pedido)
+        self.assertIn("Ejercicio\\n", pedido)
+        self.assertIn("Teoría\\n", pedido)
+        self.assertNotIn("Página 1", pedido)
+        self.assertNotIn("Página 5", pedido)
+        self.assertEqual(flujo.titulo_para_modelo({"page": 5, "title": "I. PÁRRAFO"}), "Teoría · I. PÁRRAFO")
 
     def test_seccion_que_no_existe_se_descarta(self):
         f = entender.validar({**ficha(seccion="inventada:x")}, "x")

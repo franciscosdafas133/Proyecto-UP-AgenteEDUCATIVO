@@ -1,6 +1,6 @@
 # AGENTE AI TUTOR
 
-Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; EDÜKA recupera pasajes del material y responde con el criterio pedagógico del curso. El docente tiene una sala donde lee las conversaciones guardadas; las métricas del curso están en desarrollo.
+Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno pregunta en un chat; EDÜKA recupera pasajes del material y responde con el criterio pedagógico del curso. El docente tiene una sala donde ve los resultados del curso y de cada alumno, sin el texto que escriben.
 
 **Actualizado:** 2026-12-03.
 
@@ -20,7 +20,7 @@ Tutor de Nivelación en Lenguaje de la Universidad del Pacífico. El alumno preg
 1. El alumno entra con correo `@alum.up.edu.pe`. El docente, con `@up.edu.pe`. El rol lo pone la base de datos, no el cliente.
 2. El chat guarda turnos anonimizados y llama al recuperador.
 3. El recuperador carga el índice una vez en un proceso Python persistente y devuelve el texto en streaming (`streamGenerateContent`).
-4. La sala docente lee las conversaciones solo si el rol es docente. Un alumno no lee los turnos de otro.
+4. La sala docente muestra los resultados, sin el texto de los alumnos, solo si el rol es docente. Un alumno no lee los turnos de otro.
 
 La confirmación de correo está preparada y **apagada** (DEC-05, tarea 3.7). Hay una cuenta demo `demo@alum.up.edu.pe`.
 

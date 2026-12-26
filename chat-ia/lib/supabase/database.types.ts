@@ -433,6 +433,7 @@ export type Database = {
           rol: string
           sesion_id: string
           texto_anonimizado: string | null
+          version: string | null
         }
         ComputedFields: never
         Insert: {
@@ -446,6 +447,7 @@ export type Database = {
           rol: string
           sesion_id: string
           texto_anonimizado?: string | null
+          version?: string | null
         }
         Update: {
           creado?: string
@@ -458,6 +460,7 @@ export type Database = {
           rol?: string
           sesion_id?: string
           texto_anonimizado?: string | null
+          version?: string | null
         }
         Relationships: [
           {
@@ -540,6 +543,38 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["alias_alumno"]["Insert"]>
         Relationships: []
       }
+      sugerencias: {
+        Row: {
+          id: string
+          creado: string
+          user_id: string
+          pantalla: string
+          texto: string
+          turno_id: string | null
+          quiz_id: string | null
+          pregunta_id: string | null
+          practica_id: string | null
+          tema: string | null
+          solicitud_clave: string | null
+          de_demo: boolean
+        }
+        Insert: {
+          id?: string
+          creado?: string
+          user_id: string
+          pantalla: string
+          texto: string
+          turno_id?: string | null
+          quiz_id?: string | null
+          pregunta_id?: string | null
+          practica_id?: string | null
+          tema?: string | null
+          solicitud_clave?: string | null
+          de_demo?: boolean
+        }
+        Update: Partial<Database["public"]["Tables"]["sugerencias"]["Insert"]>
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -549,6 +584,7 @@ export type Database = {
         Args: { p_correos: string[]; p_seccion?: string }
         Returns: { correo: string; nombre: string; apellido: string; codigo: string }[]
       }
+      exigir_inscrito: { Args: Record<PropertyKey, never>; Returns: undefined }
       fotos_docente: {
         Args: { p_dias?: number; p_incluir_demo?: boolean; p_seccion?: string }
         Returns: { estado: string; total: number }[]
@@ -666,6 +702,23 @@ export type Database = {
         Returns: { dia: string; tipo: string; total: number }[]
       }
       purgar_intentos_seguridad: { Args: Record<PropertyKey, never>; Returns: number }
+      // Prueba de entrada (20261224100000): solo el servidor; sus tablas no están abiertas a nadie.
+      prueba_entrar: { Args: { p_usuario: string; p_codigo: string }; Returns: Json }
+      prueba_estado: { Args: { p_usuario: string; p_id?: string }; Returns: Json }
+      prueba_guardar: {
+        Args: {
+          p_editor: string
+          p_entregar?: boolean
+          p_id: string
+          p_parte: string
+          p_paso: number
+          p_posicion: number
+          p_respuestas: Json
+          p_usuario: string
+          p_version: number
+        }
+        Returns: Json
+      }
       reservar_uso: { Args: Record<PropertyKey, never>; Returns: boolean }
       reservar_uso_ruta: { Args: { p_ruta: string }; Returns: boolean }
       turnos_docente: {
@@ -688,6 +741,125 @@ export type Database = {
           valoracion: number | null
           vector: Json | null
         }[]
+      }
+      // Vista del desarrollador (20261224200000): cada función comprueba que quien llama es del equipo y entró con Google.
+      es_equipo: { Args: Record<PropertyKey, never>; Returns: boolean }
+      equipo_turnos: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_sesion?: string }
+        Returns: {
+          alumno: number
+          causa: string | null
+          creado: string
+          detalle: string | null
+          ensayo: boolean
+          nota: string | null
+          paginas: Json
+          politica: string | null
+          resuelta: boolean | null
+          rol: string
+          sesion_id: string
+          texto: string | null
+          tipo_error: string | null
+          turno_id: string
+          validado: boolean | null
+          valoracion: number | null
+          version: string | null
+        }[]
+      }
+      equipo_marcadas: {
+        Args: { p_desde?: number; p_limite?: number }
+        Returns: {
+          alumno: number
+          causa: string
+          creado: string
+          ensayo: boolean
+          nota: string
+          resuelta: boolean
+          sesion_id: string
+          texto: string | null
+          turno_id: string
+          version: string | null
+        }[]
+      }
+      equipo_marcar: {
+        Args: { p_causa: string | null; p_nota?: string; p_resuelta?: boolean; p_turno: string }
+        Returns: undefined
+      }
+      equipo_encuesta: {
+        Args: Record<PropertyKey, never>
+        Returns: { ensayos: number; momento: string; preguntas: Json; respondieron: number; totales: Json | null }[]
+      }
+      equipo_entregas: { Args: { p_ensayos?: boolean }; Returns: { alumno: number; momento: string }[] }
+      equipo_practica: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_limite?: number }
+        Returns: {
+          ayudas: Json
+          banco_id: string
+          detenidos: Json
+          ejercicio: number
+          empezaron: number
+          es_cierre: boolean
+          para_repasar: number
+          pregunta: string | null
+          tema: string
+          terminaron: number
+          vieron_solucion: number
+        }[]
+      }
+      equipo_quiz: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_limite?: number }
+        Returns: {
+          enunciado: string | null
+          formato: string
+          id: string
+          intentos: number
+          maximo: number
+          omitidos: number
+          puntos: number
+          tema: string
+          texto: string | null
+        }[]
+      }
+      centro_alumnos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alumno: number | null
+          codigo: string | null
+          conversaciones: number
+          correo: string | null
+          ensayo: boolean
+          errores: number
+          escribio: string | null
+          mensajes: number
+          nombre: string | null
+          practicas: number
+          quizzes: number
+          ultima: string | null
+        }[]
+      }
+      centro_inicio: { Args: { p_ensayos?: boolean }; Returns: Json }
+      centro_alumno: { Args: { p_alumno: number }; Returns: Json }
+      centro_encuesta: {
+        Args: { p_ensayos?: boolean }
+        Returns: { momento: string; preguntas: Json; respondieron: number; respuestas: Json; totales: Json }[]
+      }
+      centro_marcadas: {
+        Args: { p_desde?: number; p_ensayos?: boolean; p_limite?: number; p_resueltas?: boolean }
+        Returns: Database["public"]["Functions"]["equipo_marcadas"]["Returns"]
+      }
+      centro_marcar: {
+        Args: { p_antes: Json; p_causa: string | null; p_nota?: string; p_resuelta?: boolean; p_turno: string }
+        Returns: Json
+      }
+      centro_turnos: {
+        Args: Database["public"]["Functions"]["equipo_turnos"]["Args"]
+        Returns: (Database["public"]["Functions"]["equipo_turnos"]["Returns"][number] & { sin_respaldo: boolean })[]
+      }
+      centro_pulso: { Args: Record<PropertyKey, never>; Returns: string }
+      // Solo el servidor: lee, a nombre de la docente ya identificada, lo que hace falta para calcular su sala.
+      sala_docente: {
+        Args: { p_dias?: number; p_docente: string; p_que: string; p_seccion?: string }
+        Returns: Json[]
       }
       validar_etiqueta: {
         Args: { p_ok: boolean | null; p_turno: string }

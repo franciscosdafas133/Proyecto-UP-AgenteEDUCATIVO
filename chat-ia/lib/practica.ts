@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { crearSemaforo, cupoDe } from "@/lib/semaforo";
 import { temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 
 // Práctica socrática: el motor vive en Python (workflow/arquitectura/material/socratico.py).
@@ -43,17 +44,8 @@ export function validarPractica(entrada: unknown): { ok: true; pedido: PedidoPra
   };
 }
 
-// Cupo propio: las llamadas son cortas y no deben quitarle lugar al chat (2 cupos).
-const MAXIMO = 6;
-let enCurso = 0;
-export function tomarCupoPractica(): boolean {
-  if (enCurso >= MAXIMO) return false;
-  enCurso += 1;
-  return true;
-}
-export function soltarCupoPractica(): void {
-  enCurso = Math.max(0, enCurso - 1);
-}
+// Cupo propio, compartido por la práctica, el quiz y la foto: no deben quitarle lugar al chat.
+export const cupoPractica = crearSemaforo("practica", () => cupoDe("PLUMA_CUPO_PRACTICA"));
 
 // Si generar el banco de un tema falla, no se vuelve a pagar (hasta 32k tokens de salida) en cada
 // «iniciar»: el tema queda en pausa unos minutos en este proceso.

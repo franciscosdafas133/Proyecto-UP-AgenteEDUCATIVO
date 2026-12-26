@@ -1,32 +1,42 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { ejecutarPython, soltarCupo, tomarCupo } from "./pluma-proceso";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cupoChat, ejecutarPython } from "./pluma-proceso";
 
-describe("cupo de procesos", () => {
-  it("deja pasar dos y rechaza el tercero", () => {
-    expect(tomarCupo()).toBe(true);
-    expect(tomarCupo()).toBe(true);
-    expect(tomarCupo()).toBe(false);
-    soltarCupo();
-    soltarCupo();
+describe("cupo del chat", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function llenar() {
+    const turnos = [];
+    for (let i = 0; cupoChat.enCola() === 0; i += 1) turnos.push(cupoChat.pedir(`alumno-${i}`)!);
+    const entraron = cupoChat.enCurso();
+    for (const turno of turnos.reverse()) turno.soltar();
+    expect(cupoChat.enCurso()).toBe(0);
+    return entraron;
+  }
+
+  it("con el servidor persistente caben 40 y sin él, dos", () => {
+    vi.stubEnv("PLUMA_SERVIDOR", "1");
+    expect(llenar()).toBe(40);
+    vi.stubEnv("PLUMA_CUPO_CHAT", "7");
+    expect(llenar()).toBe(7);
+    vi.stubEnv("PLUMA_SERVIDOR", "");
+    expect(llenar()).toBe(2);
   });
 
-  it("deja a cada alumno un solo pedido a la vez y conserva el tope global", () => {
-    expect(tomarCupo("a")).toBe(true);
-    expect(tomarCupo("a")).toBe(false);
-    expect(tomarCupo("b")).toBe(true);
-    expect(tomarCupo("c")).toBe(false);
-    soltarCupo("a");
-    expect(tomarCupo("c")).toBe(true);
-    expect(tomarCupo("a")).toBe(false);
-    soltarCupo("b");
-    expect(tomarCupo("a")).toBe(true);
-    soltarCupo("a");
-    soltarCupo("c");
-    expect(tomarCupo("a")).toBe(true);
-    soltarCupo("a");
+  it("deja a cada alumno un solo chat a la vez, en curso o en la cola", () => {
+    vi.stubEnv("PLUMA_SERVIDOR", "");
+    const [a, b, c] = ["a", "b", "c"].map((alumno) => cupoChat.pedir(alumno)!);
+    expect(cupoChat.enCola()).toBe(1);
+    expect(cupoChat.pedir("a")).toBeNull();
+    expect(cupoChat.pedir("c")).toBeNull();
+    a.soltar();
+    expect(cupoChat.enCola()).toBe(0);
+    const otra = cupoChat.pedir("a")!;
+    expect(otra.delante()).toBe(0);
+    for (const turno of [otra, b, c]) turno.soltar();
+    expect(cupoChat.enCurso()).toBe(0);
   });
 });
 

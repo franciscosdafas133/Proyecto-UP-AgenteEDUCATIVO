@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anonimizar, anonimizarEstado } from "./anonimizar";
+import { anonimizar, anonimizarEstado, anonimizarSesion } from "./anonimizar";
 
 const casos: Array<[string, string]> = [
   ["soy Ana Torres", "soy [nombre]"],
@@ -98,3 +98,59 @@ describe("anonimizar con textos raros (T56)", () => {
   });
 });
 
+describe("anonimizarSesion: el texto de una foto o un Word", () => {
+  const guardar = (texto: string, fragmento: string, correccion: string) => {
+    const estado = { fase: "x", revision: { huella: "9123456780000000", texto, errores: [{ fragmento, correccion, estado: "pendiente" }] } };
+    return (anonimizarSesion(estado) as typeof estado).revision;
+  };
+
+  it.each([
+    ["El profesor Carranza dictaron.", "Carranza dictaron", "Carranza dictó", "[nombre] dictaron", "[nombre] dictó"],
+    ["Mi tía Rosa Huamán ayudaron a Juan ayer.", "Huamán ayudaron a Juan", "Huamán ayudó a Juan", "[nombre] ayudaron a [nombre]", "[nombre] ayudó a [nombre]"],
+    ["Mi primo Tomas lee mas.", "mas", "más", "mas", "más"],
+    ["Vive en Jesús María es bonito.", "María es", "María, es", "María es", "María, es"],
+    ["Ayer vino maria y Maria.", "Maria", "María", "[nombre]", "[nombre]"],
+  ])("%s", (texto, fragmento, correccion, nuevo, corregido) => {
+    const revision = guardar(texto, fragmento, correccion);
+    expect(revision.texto).toBe(anonimizar(texto));
+    expect(revision.errores[0]).toEqual({ fragmento: nuevo, correccion: corregido, estado: "pendiente" });
+    expect(revision.texto).toContain(nuevo);
+    expect(revision.huella).toBe("9123456780000000");
+  });
+
+  it.each([
+    ["El profesor Garcia dictaron.", "Garcia", "García", "[nombre]"],
+    ["Mi amiga Pilar Rojas vino.", "Pilar Rojas", "Pilar, Rojas", "[nombre]"],
+    ["El profesor Garcia dictaron.", "Garcia dictaron", "García dictó", "[nombre] dictaron"],
+    ["El profesor Carranza dictaron.", "Carranza dictaron", "Carranza dictó", "[nombre] dictó"],
+  ])("resuelto, no queda el nombre corregido: %s", (texto, fragmento, correccion, queda) => {
+    const pendiente = guardar(texto, fragmento, correccion);
+    const [error] = pendiente.errores;
+    const cerrar = (estado: string) =>
+      (anonimizarSesion({ revision: { ...pendiente, errores: [{ ...error, estado }] } }) as { revision: typeof pendiente }).revision.errores[0];
+    expect(cerrar("pendiente")).toEqual(error); // para reconocer la respuesta hace falta la corrección
+    expect(cerrar("resuelto").correccion).toBe(queda);
+    expect(cerrar("mostrado").correccion).toBe(queda);
+  });
+
+  it("la regla y el caso no conservan el nombre del texto", () => {
+    const error = { fragmento: "Garcia", correccion: "García", regla: "García es aguda; Pilar García lleva tilde.", caso: "tilde en Garcia", estado: "pendiente" };
+    const { revision } = anonimizarSesion({ revision: { huella: "x", texto: "Mi tía Pilar Garcia vino.", errores: [error] } }) as { revision: { errores: (typeof error)[] } };
+    expect(revision.errores[0].regla).toBe("[nombre] es aguda; [nombre] lleva tilde.");
+    expect(revision.errores[0].caso).toBe("tilde en [nombre]");
+  });
+
+  it("la revisión que quedó aparte se limpia con las mismas reglas", () => {
+    const error = { fragmento: "Carranza dictaron", correccion: "Carranza dictó", regla: "Carranza es uno solo.", estado: "pendiente" };
+    const revision = { huella: "ab912345678cdef0", texto: "El profesor Carranza dictaron.", errores: [error] };
+    const sinTexto = { huella: revision.huella, errores: [] };
+    const guardado = anonimizarSesion({ revision: sinTexto, revision_aparte: revision }) as Record<string, unknown>;
+    expect(guardado).toEqual({ revision: sinTexto, revision_aparte: (anonimizarSesion({ revision }) as { revision: unknown }).revision });
+    expect(JSON.stringify(guardado)).not.toContain("Carranza");
+  });
+
+  it("sin texto guardado, el filtro de siempre", () => {
+    expect(anonimizarSesion({ revision: { errores: [{ fragmento: "Ana ven" }] } })).toEqual({ revision: { errores: [{ fragmento: "[nombre] ven" }] } });
+    expect(anonimizarSesion({ revision: null, correo: "a@b.pe" })).toEqual({ revision: null, correo: "[correo]" });
+  });
+});

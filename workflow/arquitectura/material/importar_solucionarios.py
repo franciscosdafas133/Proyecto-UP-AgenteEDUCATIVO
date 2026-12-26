@@ -218,7 +218,14 @@ def relaciones(marcado: str) -> tuple[str, dict]:
     return " ".join(palabras_), clave
 
 
-def combinaciones(listas: list[list[str]]) -> list[dict]:
+def combinaciones(listas: list[list[str]], emparejadas: bool = False) -> list[dict]:
+    """Claves alternativas completas. `emparejadas`: la alternativa n de un campo solo vale con la n de los demás
+    («sea… sea», «el margen → los márgenes»); los campos con una sola respuesta valen con todas."""
+    if emparejadas:
+        largo = max(len(o) for o in listas)
+        if any(len(o) not in (1, largo) for o in listas):
+            raise Problema("las alternativas emparejadas no tienen el mismo número de opciones")
+        return [{str(i): (o[n] if len(o) > 1 else o[0]) for i, o in enumerate(listas)} for n in range(largo)]
     total = 1
     for opciones in listas:
         total *= len(opciones)
@@ -237,6 +244,53 @@ SIN_TABLA = {
         ("Consigne los tres verboides del verbo conjugado.",
          {"infinitivo": "Infinitivo", "participio": "Participio", "gerundio": "Gerundio"}),
 }
+
+# Consignas del Word que en el quiz piden otra cosa o quedan mal en singular: (formato, consigna) → la que ve el
+# alumno. Un ejercicio del quiz trae una sola palabra u oración, y solo pide lo que el quiz corrige.
+CONSIGNA_QUIZ = {
+    ("texto", "Reglas generales de acentuación. Clasifique las siguientes palabras en agudas, graves, esdrújulas, "
+              "sobresdrújulas y monosílabos, y añada tildes en los casos en que sea necesario."):
+        "Reglas generales de acentuación. Escriba la palabra con tilde si la necesita y clasifíquela según su acento.",
+    ("texto", "Diptongos y hiatos. Separe silábicamente las siguientes palabras, indique si presentan diptongo o hiato, "
+              "y añada tildes en los casos en que sea necesario."):
+        "Diptongos y hiatos. Separe la palabra en sílabas, con tilde si la necesita, e indique si presenta diptongo o hiato.",
+    ("texto", "Triptongos. Separe silábicamente las siguientes palabras, indique si presentan diptongo, hiato o triptongo, "
+              "y añada tildes en los casos en que sea necesario."):
+        "Triptongos. Separe la palabra en sílabas, con tilde si la necesita, e indique si presenta diptongo, hiato o triptongo.",
+    ("texto", "Clasifique por la forma las siguientes oraciones (simples o compuestas)."):
+        "Clasifique la siguiente oración por su forma: simple o compuesta.",
+    ("texto", "Clasifique las siguientes frases o locuciones en sustantivas, adjetivas, adverbiales, verbales, conjuntivas "
+              "o preposicionales."):
+        "Clasifique la siguiente locución: sustantiva, adjetiva, adverbial, verbal, conjuntiva o preposicional.",
+    ("texto", "Clasifique las siguientes oraciones según la forma en bimembres o unimembres."):
+        "Clasifique la siguiente oración en bimembre o unimembre, e indique cómo es su sujeto.",
+    ("proposiciones", "Proposiciones coordinadas. Identifique las conjunciones o elementos coordinantes presentes en las "
+                      "siguientes oraciones, y encierre entre paréntesis las proposiciones coordinadas (  )."):
+        "Encierre entre paréntesis las proposiciones coordinadas de la siguiente oración. El elemento coordinante queda fuera.",
+    ("proposiciones", "Proposiciones subordinadas. Identifique las conjunciones o pronombres subordinantes presentes en las "
+                      "siguientes oraciones, y encierre entre paréntesis las proposiciones subordinadas (  )."):
+        "Encierre entre paréntesis la proposición subordinada de la siguiente oración. El elemento subordinante queda dentro.",
+    ("proposiciones", "Identifique los elementos coordinantes y subordinantes (conjunciones, pronombres, signos de puntuación) "
+                      "en las siguientes oraciones, y encierre entre paréntesis las proposiciones coordinadas y subordinadas (  )."):
+        "Encierre entre paréntesis las proposiciones coordinadas o subordinadas de la siguiente oración.",
+    ("proposiciones", "Distinga en el siguiente párrafo entre oraciones y proposiciones. Use para las primeras corchetes [  ]; "
+                      "para las segundas, paréntesis (  )."):
+        "Encierre entre paréntesis las proposiciones coordinadas y subordinadas del siguiente párrafo. "
+        "Las oraciones simples quedan sin paréntesis.",
+    ("sintaxis", "Analice sintácticamente las siguientes oraciones activas, y conviértalas a la primera y a la segunda forma "
+                 "de la voz pasiva."):
+        "Analice sintácticamente la siguiente oración activa.",
+    ("sintaxis", "Distinga las oraciones en segunda forma de la voz pasiva de las unimembres, y corrija la concordancia verbal "
+                 "en los casos en que sea necesario."):
+        "Analice sintácticamente la siguiente oración. Distinga si está en la segunda forma de la voz pasiva (MP) "
+        "o si es unimembre (M.Imp.).",
+    ("texto", "Corrección. Añada b o v a las palabras incompletas de las siguientes oraciones."):
+        "Corrección. Añada b o v a las palabras incompletas de la siguiente oración. En un espacio puede faltar más de una letra.",
+    ("texto", "Corrección. Añada c, s, z o x a las palabras incompletas de las siguientes oraciones."):
+        "Corrección. Añada c, s, z o x a las palabras incompletas de la siguiente oración. "
+        "En un espacio puede faltar más de una letra.",
+}
+CONSIGNA_QUIZ = {(formato, " ".join(consigna.split())): nueva for (formato, consigna), nueva in CONSIGNA_QUIZ.items()}
 
 # Frases que mandan a escribir en la tabla del Word: en el quiz la respuesta va en los campos.
 TABLA_EN_CONSIGNA = [
@@ -289,6 +343,13 @@ def ajustar_consigna(convertido: dict) -> dict:
     """
     enunciado = convertido.get("enunciado") or ""
     salida = dict(convertido)
+    # «y», «ya que»: el solucionario anota solo el enlace; suelto como explicación no se entiende.
+    if convertido.get("formato") == "proposiciones" and 0 < len(str(convertido.get("explicacion") or "").split()) <= 4:
+        salida["explicacion"] = f"Elemento de enlace: «{str(convertido['explicacion']).strip()}»."
+    propia = CONSIGNA_QUIZ.get((convertido.get("formato"), " ".join(enunciado.split())))
+    if propia:
+        salida["enunciado"] = propia
+        return salida
     if enunciado in SIN_TABLA:
         nuevo, etiquetas = SIN_TABLA[enunciado]
         salida["enunciado"] = nuevo
@@ -529,6 +590,9 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
         campos = [{"etiqueta": et} for et in _deduplicar_etiquetas(etiquetas)]
         # Clases cerradas (cardinal / ordinal…, indicativo / subjuntivo…): el campo pasa a ser un selector.
         for i, valores in enumerate(listas):
+            if respuestas[i].get("opciones"):  # selector propio de la revisión
+                campos[i]["opciones"] = [str(o) for o in respuestas[i]["opciones"]]
+                continue
             cerrado = opciones_cerradas(valores, tema)
             if cerrado:
                 opciones, mapa = cerrado
@@ -537,8 +601,8 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
         # Se comprueban todas las claves escritas (la principal y las alternativas), no solo la primera.
         # Una pregunta escrita en el Word («¿Cuántos párrafos…?») también ancla su clave, que va debajo.
         preguntas = [et for et in etiquetas_crudas if "?" in et and len(et.split()) >= 3]
-        return ({**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)},
-                [texto, *preguntas], todas)
+        soluciones = combinaciones(listas, bool(crudo.get("emparejadas")))
+        return ({**base, "texto": texto, "campos": campos, "soluciones": soluciones}, [texto, *preguntas], todas)
     if formato == "normativa":
         casos = crudo.get("casos")
         if not isinstance(casos, list) or not casos:
@@ -596,8 +660,12 @@ def convertir(crudo: dict) -> tuple[dict, list[str], list[str]]:
             raise Problema("la cantidad de espacios no coincide con las respuestas")
         campos = [{"etiqueta": f"Espacio {i + 1}"} for i in range(len(respuestas))]
         listas = [_expandir_opciones([r]) for r in respuestas]
-        return ({**base, "texto": texto, "campos": campos, "soluciones": combinaciones(listas)},
-                [texto], respuestas)
+        # Clase y tipo de la conjunción que pide la consigna: selectores que agrega la revisión.
+        for extra in crudo.get("selectores") or []:
+            campos.append({"etiqueta": extra["pregunta"], "opciones": extra["opciones"]})
+            listas.append([extra["correcta"]])
+        return ({**base, "texto": texto, "campos": campos,
+                 "soluciones": combinaciones(listas, bool(crudo.get("emparejadas")))}, [texto], respuestas)
     if formato == "puntuacion":
         texto, claves, completa = puntuacion_completa(str(crudo.get("marcado") or ""))
         return {**base, "texto": texto, "soluciones": claves, "signos_word": completa}, [texto], []
@@ -1194,7 +1262,7 @@ def agregar_tramos(item: dict, indice: dict) -> None:
         item["tramos"] = candidatos[0]
 
 
-COLUMNAS = ["total", "listo", "partes extra", "verificado por revisión", "dudoso", "no se pudo convertir", "no pasa la validación del quiz",
+COLUMNAS = ["total", "listo", "nuevas", "partes extra", "verificado por revisión", "dudoso", "no se pudo convertir", "no pasa la validación del quiz",
             "no se ubicó en el Word", "no coincide con el Word", "problemas de calidad", "repetido", "tema no válido"]
 
 
@@ -1306,6 +1374,16 @@ def procesar(crudo: dict, original: dict, tema: str, seccion: "Fuente", fuente: 
     hallazgos = [h for h in auditor.auditar_item(item, tema) if h["severidad"] == "error"]
     if hallazgos:
         return "problemas de calidad", "calidad (" + "; ".join(f"{h['regla']}: {h['detalle']}" for h in hallazgos) + ")"
+    # Erratas del Word que corrige la revisión: el texto ya se comparó con el Word; el alumno ve el corregido.
+    erratas = [e_ for e_ in (revision or {}).get("erratas") or [] if e_[0] in str(convertido.get("texto") or "")]
+    if erratas:
+        for mal, bien in erratas:
+            convertido["texto"] = convertido["texto"].replace(mal, bien)
+        if convertido["formato"] in e.POR_PALABRA and len(convertido["texto"].split()) != len(item["texto"].split()):
+            return "no pasa la validación del quiz", "la errata cambia el número de palabras y desplaza la clave"
+        item = e.preparar(convertido, tema)
+        if not item:
+            return "no pasa la validación del quiz", "no pasa la validación después de corregir la errata"
     if revision:
         item["origen"] = "revision"
     return "listo", item
@@ -1320,6 +1398,9 @@ def cargar_revision(entrada: Path) -> dict:
       sigue comprobando contra el Word.
     - claves: la clave no está escrita en el Word (la clase la indica el resaltado) y se aceptó en revisión.
     - quitar_dudoso: el extractor lo marcó dudoso y la revisión lo resolvió.
+    - erratas: [["texto del Word", "texto corregido"]], se aplica después de comparar con el Word.
+    En un reemplazo, «emparejadas» une la alternativa n de cada campo (sea… sea) y «selectores» agrega
+    campos con opciones a los ejercicios de conjunciones.
     """
     ruta = entrada / "_revision.json"
     if not ruta.is_file():
@@ -1347,8 +1428,10 @@ def imagen_de_revision(entrada: Path, imagen: dict) -> dict:
             "alt": str(imagen.get("alt") or "")}
 
 
-def importar(local: Path) -> tuple[dict, dict, dict]:
-    """Bancos por tema, conteos por tema y problemas por solucionario (lo que va a revisión humana)."""
+def importar(local: Path, nuevas: bool = True) -> tuple[dict, dict, dict]:
+    """Bancos por tema, conteos por tema y problemas por solucionario (lo que va a revisión humana).
+
+    Con `nuevas`, agrega las preguntas propias de `_quiz/_nuevas` (preguntas_nuevas.py)."""
     entrada = local / "_quiz"
     resumen = defaultdict(Counter)
     problemas = defaultdict(list)
@@ -1416,6 +1499,17 @@ def importar(local: Path) -> tuple[dict, dict, dict]:
                 agregar_tramos(item, tramos)
                 bancos[tema][item["id"]] = item
                 cuenta["listo"] += 1
+    if nuevas and (entrada / "_nuevas").is_dir():
+        import preguntas_nuevas
+        textos = [i["texto"] for items in bancos.values() for i in items.values()]
+        propias, faltas = preguntas_nuevas.cargar(entrada / "_nuevas", textos)
+        if faltas:
+            raise SystemExit("preguntas nuevas con problemas (python preguntas_nuevas.py):\n" + "\n".join(faltas[:20]))
+        for tema, items in propias.items():
+            for item in items:
+                if item["id"] not in bancos[tema]:
+                    bancos[tema][item["id"]] = item
+                    resumen[tema]["nuevas"] += 1
     salida = {tema: {"estado": "aprobado", "tema": tema, "origen": "solucionarios del curso",
                      "ejercicios": list(items.values())}
               for tema, items in bancos.items() if items}

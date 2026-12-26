@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armado, avisoArmado, desfaseServidor, enlaceQuiz, MAX_ITEMS_RESPUESTAS, modoDelPedido, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz } from "./quiz-practico";
+import { armado, avisoArmado, corregido, desfaseServidor, enlaceQuiz, estadoQuiz, limpiarRespuestas, MAX_ITEMS_RESPUESTAS, modoDelPedido, modoQuiz, PALABRA_QUIZ, pedidoQuiz, pideFoto, pideQuiz, restanteQuiz, simulacros, type EstadoQuiz } from "./quiz-practico";
 
 describe("entrada desde el chat", () => {
   it.each([
@@ -32,6 +32,30 @@ describe("entrada desde el chat", () => {
     expect(modoDelPedido("Quiero un quiz sobre los signos al final de una oración")).toBe("temas");
     expect(pideQuiz("¿Cuándo termina el párrafo?")).toBe(false);
     expect(pideFoto("¿Qué categoría gramatical tiene la palabra foto?")).toBe(false);
+  });
+});
+
+describe("simulacros", () => {
+  it.each([
+    ["PC1", "practica-1"], ["pc 3", "practica-3"], ["Quiero practicar para mi práctica calificada número 2", "practica-2"],
+    ["Simulacro de la Práctica 1", "practica-1"], ["parcial", "parcial"], ["Hazme un quiz del parcial", "parcial"],
+    ["Quiero dar un final", "final"], ["Simulacro del final", "final"],
+    ["Quiero practicar 3 ejercicios de coma", "temas"], ["PC4", "temas"], ["Quiz de tildes", "temas"],
+    ["mañana es mi parcial, hazme un quiz", "parcial"], ["quiz sobre el parcial", "parcial"],
+    ["Simulacro del parcial de mañana", "parcial"], ["Para mi final de Lenguaje", "final"], ["Simulacro del final por favor", "final"],
+    ["Quiero un simulacro del examen final", "final"],
+    ["práctica calificada n.° 2", "practica-2"], ["PC-1", "practica-1"], ["PC n.º 3", "practica-3"],
+    ["Quiz de la práctica 1 de mañana", "practica-1"],
+    ["hazme un final feliz", "temas"], ["final de la oración", "temas"], ["quiz final de acentuación", "temas"],
+    ["quiz sobre el final de la oración", "temas"], ["hazme un quiz de práctica 3 preguntas de tildes", "temas"],
+  ])("«%s» arma %s", (pedido, modo) => expect(modoDelPedido(pedido)).toBe(modo));
+
+  it("ofrece las cinco evaluaciones del calendario, con la próxima primero", () => {
+    const modos = (proxima: string | null) => simulacros(proxima).map((s) => s.modo);
+    expect(modos(null)).toEqual(["practica-1", "parcial", "practica-2", "practica-3", "final"]);
+    expect(modos("practica-2")).toEqual(["practica-2", "practica-3", "final", "practica-1", "parcial"]);
+    expect([...modos(null), "temas"].sort()).toEqual([...modoQuiz.options].sort());
+    expect(simulacros(null)[0].nombre).toBe("Simulacro de la Práctica 1 · 13 de enero");
   });
 });
 
@@ -128,5 +152,90 @@ describe("topes de las respuestas", () => {
     expect(pedido({ i1: Object.fromEntries(Array.from({ length: 401 }, (_, i) => [String(i), "x"])) }).success).toBe(false);
     const largos = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`i${i}`, { respuesta: "a".repeat(5000) }]));
     expect(pedido(largos).success).toBe(false);
+  });
+});
+
+describe("esquema y limpieza de grupos en análisis sintáctico", () => {
+  const resultadoConGrupos = {
+    id: "s1",
+    tema: "sujeto",
+    formato: "sintaxis" as const,
+    puntos: 0.75,
+    maximo: 1,
+    tipoError: "Análisis sintáctico",
+    fraccion: 0.75,
+    mal: ["4-7"],
+    faltas: [],
+    clave: { limite: "2 S/P", grupos: "0-0:MD;1-1:N;3-7:C" },
+    explicacion: "Análisis por grupos.",
+    grupos: [
+      { inicio: 0, fin: 0, sigla: "MD", puntos: 1 },
+      { inicio: 1, fin: 1, sigla: "N", puntos: 1 },
+      { inicio: 4, fin: 7, sigla: "C", puntos: 0.5 },
+      { inicio: 2, fin: 2, sigla: "PO", puntos: -0.5 },
+      { inicio: 3, fin: 3, sigla: "PS", puntos: 0, noPedido: true },
+    ],
+  };
+
+  it("conserva `grupos` en `corregido` y `estadoQuiz`, y lo acepta ausente en intentos anteriores", () => {
+    const ok = corregido.safeParse({ ok: true, resultados: [resultadoConGrupos] });
+    expect(ok.success).toBe(true);
+    if (ok.success) expect(ok.data.resultados[0].grupos).toEqual(resultadoConGrupos.grupos);
+
+    const sinGrupos = { ...resultadoConGrupos };
+    delete (sinGrupos as Partial<typeof resultadoConGrupos>).grupos;
+    const viejo = corregido.safeParse({ ok: true, resultados: [sinGrupos] });
+    expect(viejo.success).toBe(true);
+    if (viejo.success) expect(viejo.data.resultados[0].grupos).toBeUndefined();
+
+    const estado = estadoQuiz.safeParse({
+      secciones: [{ titulo: "Sintaxis", puntos: 1, items: [{ id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra." }] }],
+      tiempos: [10, 5, 1],
+      vistas: [{ id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra.", campos: [] }],
+      respuestas: { s1: { limite: "2 S/P", limite2: "", grupos: "0-0:MD" } },
+      posicion: 0, restante: 0, finaliza: null,
+      resultados: [resultadoConGrupos],
+      entregado: true,
+    });
+    expect(estado.success).toBe(true);
+    if (estado.success) expect(estado.data.resultados?.[0].grupos).toEqual(resultadoConGrupos.grupos);
+  });
+
+  it("limpiarRespuestas conserva `grupos` (incluso vacío) solo cuando viene en la respuesta", () => {
+    const estado: EstadoQuiz = {
+      secciones: [{ titulo: "Sintaxis", puntos: 1, items: [{ id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra." }] }],
+      tiempos: [10, 5, 1],
+      vistas: [{
+        id: "s1", tema: "sujeto", formato: "sintaxis", enunciado: "Analice.", texto: "El perro ladra.",
+        campos: [
+          { id: "limite", etiqueta: "Límite", opciones: ["1 S/P", "2 S/P", "1 P/S", "2 P/S", "ST/P", "OU – P"] },
+          { id: "limite2", etiqueta: "Vuelta", opciones: ["1 S/P", "2 S/P"] },
+          { id: "0", etiqueta: "El", opciones: ["MD", "N"] },
+          { id: "1", etiqueta: "perro", opciones: ["MD", "N"] },
+          { id: "2", etiqueta: "ladra.", opciones: ["MD", "N"] },
+        ],
+      }],
+      respuestas: {}, posicion: 0, restante: 60_000, finaliza: Date.now() + 60_000,
+      resultados: null, entregado: false, pausas: 0,
+    };
+
+    const conGrupos = limpiarRespuestas(estado, { s1: { limite: "2 S/P", limite2: "", grupos: "0-0:MD;1-1:N" } });
+    expect(conGrupos.s1.grupos).toBe("0-0:MD;1-1:N");
+
+    const conGruposVacio = limpiarRespuestas(estado, { s1: { limite: "ST/P", limite2: "", grupos: "" } });
+    expect("grupos" in conGruposVacio.s1).toBe(true);
+    expect(conGruposVacio.s1.grupos).toBe("");
+
+    const guardado = (grupos: string) => limpiarRespuestas(estado, { s1: { limite: "2 S/P", grupos } }).s1.grupos;
+    expect(guardado("esto no sirve; 9-9:N; 0-0:XX")).toBe("");
+    expect(guardado("basura; 1-1:N ;0-0:MD;")).toBe("0-0:MD;1-1:N");
+    // El tope cuenta el texto recibido, aunque empiece con un grupo legible.
+    expect(guardado("0-0:MD".padEnd(2000, ";"))).toBe("0-0:MD");
+    expect(guardado("0-0:MD".padEnd(2001, ";"))).toBe("");
+    expect(guardado("0-0:MD".padEnd(5000, " "))).toBe("");
+
+    const intentoViejo = limpiarRespuestas(estado, { s1: { limite: "2 S/P", "0": "MD", "1": "N" } });
+    expect("grupos" in intentoViejo.s1).toBe(false);
+    expect(intentoViejo.s1["0"]).toBe("MD");
   });
 });

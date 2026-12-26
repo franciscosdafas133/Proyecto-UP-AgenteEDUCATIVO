@@ -149,15 +149,29 @@ class EjerciciosTest(unittest.TestCase):
             return '{"soluciones":[{"0":"y"}]}'
         self.assertFalse(e.verificado(item, [], generar))
 
-    def test_temarios_cubren_las_ocho_secciones_con_temas_validos(self):
-        for secciones in e.TEMARIOS.values():
-            self.assertEqual(set(secciones), {s[0] for s in e.SECCIONES})
-            for formato, temas in secciones.items():
-                self.assertTrue(all(formato in e.FORMATOS[tema] for tema in temas))
+    def test_opciones_tema_reconoce_varios_temas(self):
         self.assertEqual(e.opciones_tema("Quiz de punto y coma, voz pasiva y acentuación"),
                          ["punto-y-coma", "voz-pasiva", "acentuacion"])
-        self.assertEqual(e.opciones_tema("Para mi práctica calificada número 2"), e.PRACTICAS_CALIFICADAS["2"])
-        self.assertEqual(e.opciones_tema("PC1"), e.PRACTICAS_CALIFICADAS["1"])
+
+    def test_un_simulacro_empezado_antes_se_corrige_igual(self):
+        # Así quedó guardado con las secciones anteriores: análisis sintáctico y 3 puntos en una sola pregunta.
+        sintaxis = e.preparar({"formato": "sintaxis", "enunciado": "Analiza.", "texto": "Ana lee",
+                               "soluciones": [{"limite": "1 S/P", "0": "N", "1": "N"}]}, "sujeto")
+        coma = e.preparar({"formato": "puntuacion", "enunciado": "Puntúa.", "texto": "Si llueve mañana iremos",
+                           "soluciones": [{"3": ","}]}, "coma")
+        secciones = [{"titulo": "Análisis de sujeto y predicado", "puntos": 3, "items": [sintaxis]},
+                     {"titulo": "Puntuación", "puntos": 3, "items": [coma]}]
+        resultados = quiz.corregir(secciones, {i["id"]: i["soluciones"][0] for i in (sintaxis, coma)}, None, None)
+        self.assertEqual([r["puntos"] for r in resultados], [3, 3])
+        # Con «grupos», quiz.corregir conserva el detalle de grupos y el formato de clave.
+        por_grupos = quiz.corregir(
+            [secciones[0]],
+            {sintaxis["id"]: {"limite": "1 S/P", "grupos": "0-0:N;1-1:N"}},
+            None, None,
+        )[0]
+        self.assertEqual(por_grupos["puntos"], 3)
+        self.assertEqual(por_grupos["clave"], {"limite": "1 S/P", "grupos": "0-0:N;1-1:N"})
+        self.assertEqual(len(por_grupos["grupos"]), 2)
 
     def test_selecciona_siete_items_sin_repetir_el_intento_anterior(self):
         banco = [e.preparar({
@@ -399,7 +413,7 @@ class EjerciciosTest(unittest.TestCase):
 
         def generar_ok(sistema, _pedido):
             if "Califica" in sistema:
-                return json.dumps({"criterios": [
+                return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [
                     {"puntaje": 1, "observacion": "cumple"},
                     {"puntaje": 1, "observacion": "cumple"},
                     {"puntaje": 0.5, "observacion": "casi"},
@@ -596,21 +610,22 @@ class EjerciciosTest(unittest.TestCase):
         item = e.preparar({
             "formato": "texto",
             "enunciado": "Coloque las tildes que falten en la oración.",
-            "texto": "Se tolerante y ganaras amigos.",
+            "texto": "Se prudente y llegaras lejos.",
             "campos": [{"etiqueta": "Texto con tildes"}],
-            "soluciones": [{"0": "Sé tolerante y ganarás amigos."}],
+            "soluciones": [{"0": "Sé prudente y llegarás lejos."}],
         }, "acentuacion")
-        mitad = e.comparar(item, {"0": "Sé tolerante."})
+        mitad = e.comparar(item, {"0": "Sé prudente."})
         self.assertEqual(mitad["fraccion"], 0.0)
         self.assertEqual(mitad["mal"], ["0"])
         self.assertEqual(mitad["revisar"], ["0"])
 
-        invertida = e.comparar(item, {"0": "ganarás amigos y Sé tolerante"})
+        invertida = e.comparar(item, {"0": "llegarás lejos y Sé prudente"})
         self.assertEqual(invertida["fraccion"], 0.0)
         self.assertEqual(invertida["mal"], ["0"])
 
-        sin_tilde = e.comparar(item, {"0": "Sé tolerante y ganaras amigos."})
-        self.assertEqual(sin_tilde["fraccion"], 0.0)
+        # Una de las dos tildes: la mitad.
+        sin_tilde = e.comparar(item, {"0": "Sé prudente y llegaras lejos."})
+        self.assertEqual(sin_tilde["fraccion"], 0.5)
         self.assertEqual(sin_tilde["mal"], ["0"])
 
         # Una oración completa con comas tampoco puede reordenar sus cláusulas.
@@ -643,6 +658,38 @@ class EjerciciosTest(unittest.TestCase):
         }, "acentuacion")
         self.assertEqual(auditor.auditar_item(item, "acentuacion"), [])
 
+
+    def test_limites_de_lo_que_el_corrector_perdona(self):
+        def nota(tema, formato, enunciado, texto, etiquetas, clave, *escrito):
+            item = e.preparar({"formato": formato, "enunciado": enunciado, "texto": texto,
+                               "campos": [{"etiqueta": c} for c in etiquetas],
+                               "soluciones": [{str(i): v for i, v in enumerate(clave)}]}, tema)
+            return round(e.comparar(item, {str(i): v for i, v in enumerate(escrito)})["fraccion"], 2)
+
+        sin_error = ("verbo", "normativa", "Corrija el error. Si no hay error, escriba CORRECTA.",
+                     "Mi prima llegó temprano.", ("Error", "Corrección"), ("CORRECTA", "CORRECTA"))
+        self.assertEqual(nota(*sin_error, "", ""), 0)
+        self.assertEqual(nota(*sin_error, "CORRECTA", "llegaba"), .5)
+        self.assertEqual(nota(*sin_error, "llegó", "CORRECTA"), .5)
+
+        silabas = ("acentuacion", "texto", "Separe la palabra en sílabas, con tilde si la necesita.", "camion",
+                   ("Separación silábica",), ("ca|mión",))
+        for escrita in ("camión", "cam ión", "ca mi ón", "ca mion", "mión ca"):
+            self.assertEqual(nota(*silabas, escrita), 0, escrita)
+
+        copia = ("acentuacion", "texto", "Coloque las tildes.", "¿Tu sabes, Ines, donde esta?", ("Texto con tildes",),
+                 ("¿Tú sabes, Inés, dónde está?",))
+        for escrita in ("¿Tú sabes dónde está?", "Inés, ¿tú sabes dónde está?"):
+            self.assertEqual(nota(*copia, escrita), 0, escrita)
+
+        # En un campo escrito que no evalúa la tilde se mantiene el descuento de siempre.
+        self.assertEqual(nota("sustantivo", "texto", "Escriba el sustantivo colectivo.", "Muchas naves juntas.",
+                              ("Colectivo",), ("expedición",), "expedicion"), .75)
+        # En una lista de artículos cuenta cada aparición.
+        articulos = ("articulo", "texto", "Reconozca los artículos.", "La niña vio la luna y el mar.",
+                     ("Artículos (sepáralos con comas)",), ("La, la, el",))
+        self.assertEqual(nota(*articulos, "el, la, la"), 1)
+        self.assertEqual(nota(*articulos, "la, el"), .67)
 
     def test_corpus_del_quiz_se_lee_una_vez(self):
         import responder_pluma as rp

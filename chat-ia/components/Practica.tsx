@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { TEMAS, type Tema } from "@/lib/temas";
+import { gruposDeTemas } from "@/lib/temas-vistos";
 import type { Accion, Ayuda, Vista } from "@/lib/practica";
+import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import "./practica.css";
 
 const ESCALERA = ["Una pregunta", "Más directa", "Completa la frase", "La respuesta"];
@@ -20,7 +22,11 @@ const ESTADO_IDEA: Record<string, string> = {
   para_repasar: "Para repasar",
 };
 
-export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) => void; onCerrar: () => void }) {
+export function SelectorTema({ fecha, onElegir, onCerrar }: {
+  fecha?: string;
+  onElegir: (tema: Tema) => void;
+  onCerrar: () => void;
+}) {
   const bloques = [...new Set(TEMAS.map((t) => t.bloque))];
   return (
     <section className="practica" aria-labelledby="practica-elegir">
@@ -32,30 +38,49 @@ export function SelectorTema({ onElegir, onCerrar }: { onElegir: (tema: Tema) =>
         </div>
         <button type="button" className="practica-btn" onClick={onCerrar}>Volver al chat</button>
       </header>
-      {bloques.map((bloque) => (
-        <div key={bloque} className="practica-bloque">
-          <h3>{bloque}</h3>
-          <div className="practica-temas">
-            {TEMAS.filter((t) => t.bloque === bloque).map((tema) => (
-              <button key={tema.id} type="button" onClick={() => onElegir(tema)}>{tema.nombre}</button>
+      {gruposDeTemas(fecha).map(({ titulo, temas }) => {
+        const Subtitulo = titulo ? "h4" : "h3";
+        return (
+          <Fragment key={titulo ?? "todos"}>
+            {titulo && <h3 className="practica-grupo">{titulo}</h3>}
+            {bloques.filter((bloque) => temas.some((t) => t.bloque === bloque)).map((bloque) => (
+              <div key={bloque} className="practica-bloque">
+                <Subtitulo>{bloque}</Subtitulo>
+                <div className="practica-temas">
+                  {temas.filter((t) => t.bloque === bloque).map((tema) => (
+                    <button key={tema.id} type="button" onClick={() => onElegir(tema)}>{tema.nombre}</button>
+                  ))}
+                </div>
+              </div>
             ))}
-          </div>
-        </div>
-      ))}
+          </Fragment>
+        );
+      })}
     </section>
   );
 }
 
-export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
-  tema: Tema; onSalir: () => void; onOtro: () => void; onQuiz: (pedido: string) => void;
+export default function Practica({ tema, onSalir, onOtro, onQuiz, onContexto }: {
+  tema: Tema;
+  onSalir: () => void;
+  onOtro: () => void;
+  onQuiz: (pedido: string) => void;
+  onContexto?: (ctx: { practicaId?: string }) => void;
 }) {
   const [vista, setVista] = useState<Vista | null>(null);
   const intento = useRef<{ practicaId: string; version: number } | null>(null);
   const pendiente = useRef<{ gesto: string; operacion: string } | null>(null);
   const bloqueo = useRef(false);
   const [texto, setTexto] = useState("");
+  // La respuesta que EDÜKA acaba de evaluar: se lee junto al comentario.
+  const [evaluada, setEvaluada] = useState<string | null>(null);
+  // Cambia con cada vista: un comentario igual al anterior también se anuncia y corre su foco/desplazamiento.
+  const [vuelta, setVuelta] = useState<{ n: number; paso: "pregunta" | Accion | null }>({ n: 0, paso: null });
+  const anterior = useRef<Vista | null>(null);
   const [cargando, setCargando] = useState<Accion | null>("iniciar");
   const [error, setError] = useState<string | null>(null);
+  // Puesto en la cola cuando el servidor está lleno (null: no espera).
+  const [puesto, setPuesto] = useState<number | null>(null);
   const [conflicto, setConflicto] = useState(false);
   const pregunta = useRef<HTMLHeadingElement>(null);
   const caja = useRef<HTMLTextAreaElement>(null);
@@ -72,11 +97,11 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
     setError(null);
     try {
       async function pedir(cuerpo: Record<string, unknown>) {
-        const res = await fetch("/api/practica", {
+        const res = await pedirConEspera("/api/practica", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ temaId: tema.id, ...cuerpo }),
-        });
+        }, setPuesto);
         if (await faltaAviso(res)) return null;
         const data = await res.json().catch(() => ({}));
         if (res.status === 409) setConflicto(true);
@@ -100,26 +125,44 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
       if (!data) return;
       if (!data.vista) throw new Error("EDÜKA no pudo responder. Inténtalo otra vez.");
       intento.current = { practicaId: data.practicaId, version: data.version };
+      onContexto?.({ practicaId: data.practicaId });
       pendiente.current = null;
       setConflicto(false);
-      setVista((previa) => {
-        if (previa?.pregunta !== data.vista.pregunta) setTimeout(() => pregunta.current?.focus(), 0);
-        // E5: la ayuda recién abierta se muestra donde el alumno está mirando.
-        else if ((data.vista.nivel ?? 0) > (previa?.nivel ?? 0)) setTimeout(() => {
-          const destino = ayudaRef.current ?? mensajesRef.current;
-          destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          destino?.focus({ preventScroll: true });
-        }, 0);
-        return data.vista;
-      });
-      if (accion === "responder" || accion === "siguiente" || accion === "parecido" || accion === "repasar" || accion === "saltar") setTexto("");
+      const previa = anterior.current;
+      anterior.current = data.vista;
+      const cambioPregunta = previa?.pregunta !== data.vista.pregunta;
+      if (cambioPregunta) {
+        // Lo escrito se conserva para corregirlo; la caja se vacía solo al cambiar de pregunta.
+        setTexto("");
+      }
+      setVista(data.vista);
+      setVuelta((v) => ({ n: v.n + 1, paso: cambioPregunta ? "pregunta" : accion !== "abrir" ? accion : null }));
+      setEvaluada(accion === "responder" ? extra.texto ?? null : null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "EDÜKA no pudo responder.");
     } finally {
       bloqueo.current = false;
       setCargando(null);
     }
-  }, [tema.id]);
+  }, [onContexto, tema.id]);
+
+  useEffect(() => () => { onContexto?.({}); }, [onContexto]);
+
+  useEffect(() => {
+    const paso = vuelta.paso;
+    if (!paso) return;
+    if (paso === "pregunta") {
+      pregunta.current?.focus();
+      return;
+    }
+    // E5: el comentario o la ayuda recién abierta se muestra donde el alumno está mirando.
+    const destino = (paso === "ayuda" ? ayudaRef.current : null) ?? mensajesRef.current;
+    destino?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Al responder no se enfoca: aria-live ya lo anuncia y el foco sigue en la caja para corregir. Si la caja
+    // se fue porque el ejercicio terminó, el foco va a la pregunta y no se pierde.
+    const foco = paso !== "responder" ? destino : caja.current ? null : pregunta.current;
+    foco?.focus({ preventScroll: true });
+  }, [vuelta]);
 
   useEffect(() => {
     if (iniciado.current) return;
@@ -142,7 +185,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             <p className="practica-kicker">Paso a paso · {tema.nombre}</p>
             <h2 id="practica-pregunta" tabIndex={-1}>{error ? "No se pudo empezar" : "Preparando tu práctica…"}</h2>
             <p className="practica-sub" role={error ? "alert" : "status"}>
-              {error ?? "EDÜKA arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto."}
+              {error ?? (puesto !== null ? textoEspera(puesto) : "EDÜKA arma las preguntas con el material del curso. La primera vez en un tema puede tardar hasta un minuto.")}
             </p>
           </div>
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
@@ -165,6 +208,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
           </div>
           <button type="button" className="practica-btn" onClick={onSalir}>Volver al chat</button>
         </header>
+        {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
         <div className="practica-acciones">
           <button type="button" className="practica-btn principal" disabled={ocupado} onClick={() => setAMedias(false)}>Continuar</button>
           <button type="button" className="practica-btn" disabled={ocupado} aria-busy={cargando === "iniciar"}
@@ -203,8 +247,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         )}
 
         <div aria-live="polite" className="practica-mensajes" ref={mensajesRef} tabIndex={-1}>
+          {evaluada && <p className="practica-evaluada"><strong>Tu respuesta:</strong> {evaluada}</p>}
           {vista.mensajes.map((m, i) => (
-            <p key={i} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
+            <p key={`${vuelta.n}-${i}`} className={`practica-msg ${m.tipo}`}>{m.texto}</p>
           ))}
           {vista.cita && (
             <blockquote className="practica-cita">
@@ -214,56 +259,61 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         </div>
 
         {!fin && vista.fase !== "cierre" && (() => {
+          const mostrarEscalera = vista.acciones.includes("responder");
+          const mostrarAyuda = Boolean(vista.ayuda && !yaDicha(vista) && (mostrarEscalera || vista.ayuda.tipo === "respuesta"));
+          if (!mostrarEscalera && !mostrarAyuda) return null;
           const actual = vista.nivel ?? 0;
           return (
             <div className="practica-ayuda" role="region" aria-label="Ayuda">
-              <div className="practica-escalera-bloque">
-                <div className="practica-ayuda-cab">
-                  <span className="practica-ayuda-titulo">Camino de pistas</span>
-                  <span className="practica-ayuda-cuenta" data-activo={actual > 0 ? "" : undefined}>
-                    {actual > 0 ? `Paso ${actual} de ${ESCALERA.length}` : "Sin pistas aún"}
-                  </span>
+              {mostrarEscalera && (
+                <div className="practica-escalera-bloque">
+                  <div className="practica-ayuda-cab">
+                    <span className="practica-ayuda-titulo">Camino de pistas</span>
+                    <span className="practica-ayuda-cuenta" data-activo={actual > 0 ? "" : undefined}>
+                      {actual > 0 ? `Paso ${actual} de ${ESCALERA.length}` : "Sin pistas aún"}
+                    </span>
+                  </div>
+                  <ol className="practica-escalera" aria-label={`Ayuda ${actual} de ${ESCALERA.length}`}>
+                    {ESCALERA.map((nombre, i) => {
+                      const nivel = i + 1;
+                      const disponible = Boolean(vista.niveles?.includes(nivel));
+                      const estado = !disponible
+                        ? "fuera"
+                        : nivel === actual
+                          ? "actual"
+                          : nivel < actual
+                            ? "hecho"
+                            : "pendiente";
+                      return (
+                        <li
+                          key={nombre}
+                          className="practica-paso"
+                          data-estado={estado}
+                          data-activo={actual >= nivel && disponible ? "" : undefined}
+                          data-fuera={disponible ? undefined : ""}
+                          data-alcanzado={actual >= nivel ? "" : undefined}
+                          data-superado={actual > nivel ? "" : undefined}
+                          aria-current={estado === "actual" ? "step" : undefined}
+                        >
+                          <span className="practica-paso-nodo" aria-hidden="true">
+                            {estado === "hecho" ? (
+                              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M3.5 8.5 6.5 11.5 12.5 5" />
+                              </svg>
+                            ) : (
+                              nivel
+                            )}
+                          </span>
+                          <span className="practica-paso-texto">{nombre}</span>
+                          {estado === "hecho" && <span className="sr-only"> (completado)</span>}
+                          {estado === "fuera" && <span className="sr-only"> (no disponible)</span>}
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
-                <ol className="practica-escalera" aria-label={`Ayuda ${actual} de ${ESCALERA.length}`}>
-                  {ESCALERA.map((nombre, i) => {
-                    const nivel = i + 1;
-                    const disponible = Boolean(vista.niveles?.includes(nivel));
-                    const estado = !disponible
-                      ? "fuera"
-                      : nivel === actual
-                        ? "actual"
-                        : nivel < actual
-                          ? "hecho"
-                          : "pendiente";
-                    return (
-                      <li
-                        key={nombre}
-                        className="practica-paso"
-                        data-estado={estado}
-                        data-activo={actual >= nivel && disponible ? "" : undefined}
-                        data-fuera={disponible ? undefined : ""}
-                        data-alcanzado={actual >= nivel ? "" : undefined}
-                        data-superado={actual > nivel ? "" : undefined}
-                        aria-current={estado === "actual" ? "step" : undefined}
-                      >
-                        <span className="practica-paso-nodo" aria-hidden="true">
-                          {estado === "hecho" ? (
-                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M3.5 8.5 6.5 11.5 12.5 5" />
-                            </svg>
-                          ) : (
-                            nivel
-                          )}
-                        </span>
-                        <span className="practica-paso-texto">{nombre}</span>
-                        {estado === "hecho" && <span className="sr-only"> (completado)</span>}
-                        {estado === "fuera" && <span className="sr-only"> (no disponible)</span>}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-              {vista.ayuda && !yaDicha(vista) && (
+              )}
+              {mostrarAyuda && vista.ayuda && (
                 <CajaAyuda ref={ayudaRef} ayuda={vista.ayuda} />
               )}
             </div>
@@ -276,7 +326,9 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             <textarea id="practica-texto" ref={caja} value={texto} rows={3} maxLength={1500}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                // Como en el chat: en el teléfono Enter baja de línea y se envía con el botón.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing
+                  && !window.matchMedia?.("(pointer: coarse)").matches) {
                   e.preventDefault();
                   responder();
                 }
@@ -290,6 +342,7 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
         )}
 
         {error && <p role="alert" className="practica-msg aviso">{error}</p>}
+        {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
         {conflicto && <button type="button" className="practica-btn" disabled={ocupado}
           onClick={() => void enviar("abrir")}>Volver a abrir</button>}
 
@@ -298,7 +351,13 @@ export default function Practica({ tema, onSalir, onOtro, onQuiz }: {
             <>
               <button type="button" className="practica-btn principal" disabled={ocupado}
                 aria-busy={cargando === "siguiente"} onClick={() => void enviar("siguiente")}>
-                {cargando === "siguiente" ? "…" : "Siguiente ejercicio"}
+                {cargando === "siguiente"
+                  ? "…"
+                  : vista.fase === "cierre"
+                    ? "Terminar práctica"
+                    : vista.caso >= vista.total
+                      ? "Ir al cierre"
+                      : "Siguiente ejercicio"}
               </button>
               {vista.acciones.includes("parecido") && (
                 <button type="button" className="practica-btn" disabled={ocupado} aria-busy={cargando === "parecido"}

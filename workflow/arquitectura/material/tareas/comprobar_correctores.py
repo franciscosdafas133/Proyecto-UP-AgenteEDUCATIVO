@@ -45,7 +45,6 @@ ITEM = {
     "frase": "El adverbio es una categoría invariable.",
     "pasaje": "El adverbio es una categoría invariable.",
 }
-# Ninguna palabra clave: si decide la regla de palabras, nada queda logrado.
 RESPUESTA = "Lo dejaría como está, suena bien así."
 
 REDACCION = {"formato": "redaccion", "tema": "estructura", "id": "r1", "enunciado": "Redacta un párrafo.", "texto": "",
@@ -60,7 +59,7 @@ TEXTO_FOTO = (
     "También ayuda a comparar argumentos de distintas fuentes. "
     "Por eso, leer con atención cierra el trabajo universitario con más claridad."
 )
-CIERRE = "Por eso, leer con atención cierra el trabajo universitario con más claridad."
+SECUNDARIA = "En primer lugar, amplía el vocabulario académico."
 CORPUS = {f"p{n}": {"page": n, "title": f"P{n}", "text": f"texto {n}"} for n in range(1, 300)}
 
 
@@ -106,16 +105,18 @@ class Correctores(unittest.TestCase):
             rama, partes, _, fuente = socratico.clasificar(ITEM, RESPUESTA, lambda s, u: crudo)
             return fuente == "llm" and rama == "completa" and partes == [True, True]
 
-        self.revisar("clasificar", {"partes": [True, True], "error": None}, True, {
-            "partes como 1": {"partes": [1, 1], "error": None},
-            "partes como \"true\"": {"partes": ["true", "true"], "error": None},
-            "lista demasiado larga": {"partes": [True, True, True], "error": None},
-            "error inventado": {"partes": [True, True], "error": "acepta"},
-            "cadena enorme": {"partes": [True, True], "error": ENORME},
+        self.revisar("clasificar", {"partes": [True, True], "veredicto": "correcta", "error": None}, True, {
+            "partes como 1": {"partes": [1, 1], "veredicto": "correcta", "error": None},
+            "partes como \"true\"": {"partes": ["true", "true"], "veredicto": "correcta", "error": None},
+            "lista demasiado larga": {"partes": [True, True, True], "veredicto": "correcta", "error": None},
+            "veredicto fuera de enum": {"partes": [True, True], "veredicto": "aprobada", "error": None},
+            "error inventado": {"partes": [True, True], "veredicto": "correcta", "error": "acepta"},
+            "cadena enorme": {"partes": [True, True], "veredicto": "correcta", "error": ENORME},
         }, efecto)
-        # Con salida inválida decide la regla de palabras (no la del modelo).
+        # Con salida inválida no se califica: nada queda logrado y no cuenta como intento.
         with silencio():
-            self.assertEqual(socratico.clasificar(ITEM, RESPUESTA, lambda s, u: "acepta")[3], "palabras")
+            self.assertEqual(socratico.clasificar(ITEM, RESPUESTA, lambda s, u: "acepta"),
+                             ("no_evaluable", [False, False], None, None))
 
     def test_analogia(self):
         def efecto(crudo):
@@ -126,10 +127,10 @@ class Correctores(unittest.TestCase):
             "veredicto como 1": {"veredicto": 1, "detalle": ""},
             "cadena enorme": {"veredicto": "entendio", "detalle": ENORME},
         }, efecto)
-        # Inválida: no desbloquea (veredicto «no»), aunque el ejemplo sea largo.
+        # Inválida: no desbloquea ni cuenta como intento, aunque el ejemplo sea largo.
         with silencio():
             juicio = socratico._juzgar_analogia(ITEM, "uno dos tres cuatro cinco seis siete", lambda s, u: "{")
-        self.assertEqual(juicio, ("no", ""))
+        self.assertIsNone(juicio)
 
     # ---------- Quiz ----------
 
@@ -149,14 +150,14 @@ class Correctores(unittest.TestCase):
             return nota["fraccion"] == 2.5 / 3
 
         criterio = lambda p, o="bien": {"puntaje": p, "observacion": o}  # noqa: E731
-        self.revisar("redaccion", {"criterios": [criterio(1), criterio(0.5), criterio(1)]}, False, {
-            "puntaje 2": {"criterios": [criterio(2), criterio(0.5), criterio(1)]},
-            "puntaje \"1\"": {"criterios": [criterio("1"), criterio(0.5), criterio(1)]},
-            "puntaje true": {"criterios": [criterio(True), criterio(0.5), criterio(1)]},
-            "cuatro criterios": {"criterios": [criterio(1), criterio(0.5), criterio(1), criterio(1)]},
-            "dos criterios": {"criterios": [criterio(1), criterio(1)]},
-            "criterio con campo extra": {"criterios": [{**criterio(1), "nota": 1}, criterio(0.5), criterio(1)]},
-            "observación enorme": {"criterios": [criterio(1, ENORME), criterio(0.5), criterio(1)]},
+        self.revisar("redaccion", {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1), criterio(0.5), criterio(1)]}, False, {
+            "puntaje 2": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(2), criterio(0.5), criterio(1)]},
+            "puntaje \"1\"": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio("1"), criterio(0.5), criterio(1)]},
+            "puntaje true": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(True), criterio(0.5), criterio(1)]},
+            "cuatro criterios": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1), criterio(0.5), criterio(1), criterio(1)]},
+            "dos criterios": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1), criterio(1)]},
+            "criterio con campo extra": {"motivo": "", "fuera_de_tema": False, "criterios": [{**criterio(1), "nota": 1}, criterio(0.5), criterio(1)]},
+            "observación enorme": {"motivo": "", "fuera_de_tema": False, "criterios": [criterio(1, ENORME), criterio(0.5), criterio(1)]},
         }, efecto)
 
         # En corregir(): la redacción con salida inválida queda pendiente y con 0 puntos.
@@ -164,7 +165,7 @@ class Correctores(unittest.TestCase):
         with silencio(), mock.patch.object(socratico, "pasajes_tema", lambda *a: []), \
                 mock.patch.dict(e.TEMAS, {"estructura": {**e.TEMAS["estructura"]}}):
             fila = quiz_practico.corregir([seccion], {"r1": {"respuesta": TEXTO_REDACCION}},
-                                          generar(json.dumps({"criterios": [criterio(2)] * 3})), lambda: {})[0]
+                                          generar(json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [criterio(2)] * 3})), lambda: {})[0]
         self.assertEqual((fila["puntos"], fila.get("pendiente")), (0, "redaccion"))
 
     def test_abiertas(self):
@@ -201,7 +202,7 @@ class Correctores(unittest.TestCase):
         }, efecto)
 
     def test_foto(self):
-        obs = lambda **k: {"fragmento": CIERRE, "pregunta": "¿Resume la idea?", "criterio": "cierre",  # noqa: E731
+        obs = lambda **k: {"fragmento": SECUNDARIA, "pregunta": "¿Desarrolla la idea principal?", "criterio": "secundarias",  # noqa: E731
                            "pagina": 7, "tema": "estructura", **k}
 
         def generar(crudo):
@@ -216,10 +217,11 @@ class Correctores(unittest.TestCase):
                 salida = foto.revisar(TEXTO_FOTO, "estructura", generar(crudo), CORPUS)
             except ValueError:
                 return False
-            return salida["cumple"] is False and salida["errores"][0]["fragmento"] == CIERRE
+            return salida["cumple"] is False and salida["errores"][0]["fragmento"] == SECUNDARIA
 
         self.revisar("foto.revision", {"cumple": False, "observaciones": [obs()]}, False, {
             "criterio inventado": {"cumple": False, "observaciones": [obs(criterio="estilo")]},
+            "criterio cierre": {"cumple": False, "observaciones": [obs(criterio="cierre")]},
             "página como texto": {"cumple": False, "observaciones": [obs(pagina="7")]},
             "cumple como \"false\"": {"cumple": "false", "observaciones": [obs()]},
             "con corrección": {"cumple": False, "observaciones": [obs(correccion="Texto reescrito.")]},
@@ -336,7 +338,7 @@ class PedidoOpenAI(unittest.TestCase):
 
     def test_clasificar_y_analogia(self):
         pedidos = self.capturar(lambda: socratico.clasificar_llm(ITEM, RESPUESTA, socratico.generar_corto),
-                                json.dumps({"partes": [True, True], "error": None}))
+                                json.dumps({"partes": [True, True], "veredicto": "correcta", "error": None}))
         formato = self.estricto(pedidos, "clasificar")
         self.assertEqual(formato["schema"]["properties"]["partes"]["maxItems"], 2)
         pedidos = self.capturar(lambda: socratico._juzgar_analogia(ITEM, RESPUESTA, socratico.generar_corto),
@@ -352,7 +354,7 @@ class PedidoOpenAI(unittest.TestCase):
         def respuesta(body):
             if body["generationConfig"].get("nombreEsquema") == "detectar":
                 return json.dumps({"errores": []})
-            return json.dumps({"criterios": [{"puntaje": 1, "observacion": "bien"}] * 3})
+            return json.dumps({"motivo": "", "fuera_de_tema": False, "criterios": [{"puntaje": 1, "observacion": "bien"}] * 3})
 
         pedidos = self.capturar(
             lambda: quiz_practico.corregir_redaccion(REDACCION, TEXTO_REDACCION, [], RP.generar_revision), respuesta)

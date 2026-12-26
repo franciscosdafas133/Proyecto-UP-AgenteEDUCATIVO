@@ -1,0 +1,26 @@
+{
+ "ocr": "no",
+ "motivo_ocr": "Hay capa de texto o la página está vacía. No son lecciones en imagen.",
+ "paginas": [
+  {
+   "page": 1,
+   "motivo": "sin_numero_impreso",
+   "palabras": 6
+  },
+  {
+   "page": 2,
+   "motivo": "sin_numero_impreso",
+   "palabras": 25
+  },
+  {
+   "page": 3,
+   "motivo": "sin_numero_impreso",
+   "palabras": 109
+  },
+  {
+   "page": 4,
+   "motivo": "vacia",
+   "palabras": 0
+  }
+ ]
+}

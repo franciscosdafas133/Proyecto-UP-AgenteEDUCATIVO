@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "muy clara",
+            "tipo": "respuesta",
             "claves": [
               "clara"
             ],
@@ -21,6 +22,7 @@
           },
           {
             "texto": "califica al sujeto La nueva practicante",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "sujeto",
@@ -54,7 +56,7 @@
         "pasaje": "PREDICADO III – PREDICATIVO SUBJETIVO Y PREDICATIVO OBJETIVO – I. PREDICATIVO SUBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al sujeto de la oración, incluso si este es tácito: Tus amigas S/P son muy altas. N PS Aquel mueble S/P parecía de madera. N PS ST/P Estarás atiborrado de trabajo. N PS Los verbos copulativos absolutos ser, estar y parecer —salvo excepciones— presentan predicativo subjetivo1, y este es reemplazable por el pronombre átono neutro lo:2 Tus amigas S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo…",
         "mini": [
           "Si dices \"El atleta llegó cansado a la meta\", ¿quién está cansado? ¿Qué función cumple esa persona en la oración respecto al verbo?",
-          "En la oración de tu ejercicio, ¿qué función cumple \"La nueva practicante\" en relación con el verbo \"expuso\"?"
+          "En la oración, ¿qué adjetivo concuerda con un sustantivo que no está a su lado? ¿Qué función cumple ese sustantivo?"
         ]
       },
       "comprobacion": {
@@ -63,6 +65,7 @@
         "partes": [
           {
             "texto": "pensativo",
+            "tipo": "respuesta",
             "claves": [
               "pensati"
             ],
@@ -70,6 +73,7 @@
           },
           {
             "texto": "califica al sujeto El médico encargado de Emergencias",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "sujeto",
@@ -115,6 +119,7 @@
         "partes": [
           {
             "texto": "intranquila",
+            "tipo": "respuesta",
             "claves": [
               "intranq"
             ],
@@ -122,6 +127,7 @@
           },
           {
             "texto": "califica al objeto directo a la población costeña",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "objeto",
@@ -143,7 +149,7 @@
               "alerta",
               "tsunami"
             ],
-            "repregunta": "¿Es la alerta la que está intranquila, o es la población la que se encuentra en ese estado?"
+            "repregunta": "¿La alerta de tsunami es la que queda en ese estado?"
           }
         ],
         "pista": "Busque el adjetivo que describe el estado en que queda el objeto directo debido a la acción del verbo.",
@@ -168,6 +174,7 @@
         "partes": [
           {
             "texto": "culpable de asesinato",
+            "tipo": "respuesta",
             "claves": [
               "culpabl",
               "asesina"
@@ -176,6 +183,7 @@
           },
           {
             "texto": "califica al objeto directo al acusado",
+            "tipo": "respuesta",
             "claves": [
               "calific",
               "objeto",
@@ -196,7 +204,7 @@
               "miembro",
               "jurado"
             ],
-            "repregunta": "¿Son los miembros del jurado los que son culpables de asesinato?"
+            "repregunta": "¿Los miembros del jurado son los que reciben esa calificación?"
           }
         ],
         "pista": "Busque la condición o estado que se le atribuye al acusado tras el hallazgo del jurado.",
@@ -223,6 +231,7 @@
         "partes": [
           {
             "texto": "forma parte del objeto directo",
+            "tipo": "respuesta",
             "claves": [
               "forma",
               "parte",
@@ -244,7 +253,7 @@
             "repregunta": "¿\"intranquila\" está describiendo a la \"alerta de tsunami\"?"
           }
         ],
-        "pista": "Revise la definición de predicativo objetivo respecto a si este debe o no estar dentro de la estructura del objeto directo.",
+        "pista": "Piense si el predicativo objetivo está dentro o fuera del objeto directo.",
         "opciones": [
           "No es predicativo objetivo porque califica directamente al sujeto \"La alerta de tsunami\".",
           "No es predicativo objetivo porque en la segunda oración funciona como un circunstancial de modo.",
@@ -257,7 +266,7 @@
         "pasaje": "…S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este: Nosotros S/P creíamos más inteligente a José. N PO OD Nosotros S/P lo creíamos más inteligente. OD N PO Hoy P/S el jefe S/P me ha nombrado supervisor de limpieza. OD N PO 1 Son excepciones, por ejemplo, los usos impersonales de ser y estar, o cualquier conjugación de parecerse (distinto de parecer): Ya será muy tarde para salir; Estaba lloviendo a mares; Él se parece a su papá. 2 No es el pronombre masculino singular de objeto directo. Los verbos ser, estar y…",
         "mini": [
           "Si comparas \"Compré baratas las manzanas\" con \"Compré manzanas baratas\", ¿en cuál de las dos \"baratas\" es solo una característica que ya venía con el objeto dentro de un mismo grupo de palabras?",
-          "En la segunda oración de tu ejercicio, ¿\"intranquila\" es un estado provocado por la alerta o es una característica que ya define directamente a \"la gente\" dentro de su mismo grupo?"
+          "En la segunda oración, reemplaza el objeto directo por «la». ¿Qué palabras desaparecen?"
         ]
       },
       "comprobacion": {
@@ -266,6 +275,7 @@
         "partes": [
           {
             "texto": "forma parte del objeto directo",
+            "tipo": "respuesta",
             "claves": [
               "forma",
               "parte",
@@ -301,7 +311,7 @@
         "pasaje": "…S/P lo son. PS N Aquel mueble S/P lo parecía. PS N ST/P Lo estarás. PS N El predicativo subjetivo también puede aparecer con verbos no copulativos, si bien en estos casos su presencia no es en absoluto obligatoria: El cantante S/P murió. El cantante S/P murió joven. N N PS II. PREDICATIVO OBJETIVO Es un modificador bivalente del núcleo del predicado que, además, califica al objeto directo de la oración, pero no forma parte de este: Nosotros S/P creíamos más inteligente a José. N PO OD Nosotros S/P lo creíamos más inteligente. OD N PO Hoy P/S el jefe S/P me ha nombrado supervisor de limpieza. OD N PO 1 Son excepciones, por ejemplo, los usos impersonales de ser y estar, o cualquier conjugación de parecerse (distinto de parecer): Ya será muy tarde para salir; Estaba lloviendo a mares; Él se parece a su papá. 2 No es el pronombre masculino singular de objeto directo. Los verbos ser, estar y…",
         "mini": [
           "Si comparas \"Llevo sucios los zapatos\" con \"Llevo sucios zapatos\", ¿en cuál de las dos \"sucios\" funciona simplemente como un adjetivo pegado que acompaña al sustantivo dentro de su mismo grupo?",
-          "En \"Tengo claras ideas\", ¿está \"claras\" dentro del mismo bloque del objeto directo o funciona de manera externa a este?"
+          "En \"Tengo claras ideas sobre política\", reemplaza el objeto directo por «las». ¿Qué palabras desaparecen?"
         ]
       }
     }
@@ -312,6 +322,7 @@
     "partes": [
       {
         "texto": "el predicativo subjetivo califica al sujeto",
+        "tipo": "respuesta",
         "claves": [
           "predica",
           "subjeti",
@@ -322,6 +333,7 @@
       },
       {
         "texto": "el predicativo objetivo califica al objeto directo",
+        "tipo": "respuesta",
         "claves": [
           "predica",
           "objetiv",

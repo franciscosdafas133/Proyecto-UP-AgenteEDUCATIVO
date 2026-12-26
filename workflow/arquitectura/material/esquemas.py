@@ -5,7 +5,7 @@ tiene aquí su esquema: campos exactos, tipos, enumeraciones, largos máximos y 
 
 - Con OpenAI, el esquema viaja en el pedido como Structured Outputs (text.format json_schema, strict).
 - Al volver, `leer` valida localmente. Lo que no cumple se descarta: el corrector toma el resultado
-  más seguro (nota 0, no correcta, sin avance o la regla de siempre) y se registra en stderr una línea
+  más seguro (nota 0, no correcta, sin avance o sin calificar) y se registra en stderr una línea
   JSON sin texto del estudiante.
 
 El validador cubre solo el subconjunto que usan estos esquemas (type, enum, anyOf, properties,
@@ -46,9 +46,10 @@ def _uno_de(valores, nulo: bool = False) -> dict:
 
 
 def clasificar(partes: int, errores: list[str]) -> dict:
-    """socratico.clasificar_llm: una casilla por parte y el id del error frecuente (o null)."""
+    """socratico.clasificar_llm: una casilla por parte, el veredicto y el id del error frecuente (o null)."""
     return _objeto({
         "partes": {"type": "array", "items": {"type": "boolean"}, "minItems": partes, "maxItems": partes},
+        "veredicto": {"type": "string", "enum": ["correcta", "incompleta", "incorrecta", "no_evaluable"]},
         "error": _uno_de(errores, nulo=True),
     })
 
@@ -59,6 +60,9 @@ ANALOGIA = _objeto({
 })
 
 REDACCION = _objeto({
+    # El motivo va primero: el modelo dice de qué trata el texto antes de decidir si es de otro tema.
+    "motivo": _texto(1500),
+    "fuera_de_tema": {"type": "boolean"},
     "criterios": {
         "type": "array", "minItems": 3, "maxItems": 3,
         "items": _objeto({"puntaje": {"type": "number", "enum": [0, 0.5, 1]}, "observacion": _texto(1500)}),
@@ -151,6 +155,9 @@ def comprension(intenciones) -> dict:
     })
 
 
+MAX_REVISAR_TEMAS = 10
+
+
 def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
     """entender.entender: la ficha del flujo nuevo."""
     return _objeto({
@@ -165,7 +172,7 @@ def ficha(quiere, secciones, temas_revision=("todos",)) -> dict:
         "respuesta": {"type": ["string", "null"], "enum": ["correcta", "parcial", "incorrecta", None]},
         "motivo": {"type": ["string", "null"], "maxLength": 300},
         "corrige": {"type": "array", "maxItems": 20, "items": {"type": "integer"}},
-        "revisar_temas": {"type": "array", "maxItems": len(temas_revision), "items": {"type": "string", "enum": sorted(temas_revision)}},
+        "revisar_temas": {"type": "array", "maxItems": MAX_REVISAR_TEMAS, "items": {"type": "string", "enum": sorted(temas_revision)}},
         "revisar_dice": {"type": ["string", "null"], "maxLength": 120},
         # T11: lo que el alumno pide revisar y no es un tema del manual (no se cambia por el tema más parecido).
         "revisar_fuera": {"type": ["string", "null"], "maxLength": 120},

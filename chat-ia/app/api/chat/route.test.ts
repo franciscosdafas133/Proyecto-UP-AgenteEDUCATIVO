@@ -10,9 +10,8 @@ const crearServicio = vi.fn();
 const usarServidor = vi.fn(() => false);
 const abrirFlujo = vi.fn();
 
-vi.mock("@/lib/pluma-proceso", () => ({
-  tomarCupo: (usuario?: string) => tomarCupo(usuario),
-  soltarCupo: (usuario?: string) => soltarCupo(usuario),
+vi.mock("@/lib/pluma-proceso", async () => ({
+  cupoChat: (await import("@/lib/pruebas/cupo")).cupoFalso((usuario) => tomarCupo(usuario), (usuario) => soltarCupo(usuario)),
   ejecutarPython: (...args: unknown[]) => ejecutarPython(...args),
   mensajeAlumno: () => "EDÜKA no pudo responder. Inténtalo otra vez.",
 }));
@@ -268,7 +267,7 @@ describe("POST /api/chat", () => {
     expect(servicio.rpc).not.toHaveBeenCalled();
   });
 
-  it("responde 429 si la instancia ya tiene dos procesos", async () => {
+  it("responde 429 si venció la espera en la cola", async () => {
     tomarCupo.mockReturnValue(false);
     createClient.mockResolvedValue(cliente({ user: { id: "u1" }, perfil: aviso }));
     const { POST } = await import("./route");
@@ -535,6 +534,51 @@ describe("POST /api/chat", () => {
     expect(turnos.find((t) => t.id === preguntaId)?.valoracion).toBeNull();
   });
 
+  it("guarda el avance y al regenerar manda solo la memoria de antes de ese turno, sin guardar otra vez", async () => {
+    const { supabase, turnos } = memoriaTurnos();
+    const antes = { turno: "a12345b", ejercicio: { abre: "0f", pasos: 1, errores: [{ fragmento: "correo@example.com" }] }, pendientes: [], cerradas: [] };
+    const despues = { ejercicio: { abre: "0f", pasos: 2 }, antes };
+    const servicio = { from: supabase.from, rpc: vi.fn(async (_nombre: string, _datos: { p_estado: unknown }) => ({ data: true, error: null })) };
+    const rpcAlumno = supabase.rpc;
+    createClient.mockResolvedValue({
+      ...supabase,
+      rpc: async (nombre: string) => nombre === "leer_prueba"
+        ? { data: servicio.rpc.mock.calls.length ? { estado: servicio.rpc.mock.calls[0][1].p_estado, version: 1 } : null, error: null }
+        : rpcAlumno(nombre),
+    });
+    crearServicio.mockReturnValue(servicio);
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "Una ayuda", prueba: { preguntas: [1], agente: despues } }), stderr: "" });
+    turnos.unshift({ id: "q0", rol: "user", texto_anonimizado: "Revisa mi oración" }, { id: "r0", rol: "assistant", texto_anonimizado: "¿Qué ves?" });
+    turnos.reverse();
+    const cuerpo = {
+      messages: [{ role: "user", content: "otra pista" }],
+      sesionId: "22222222-2222-4222-8222-222222222222",
+      solicitudId: "11111111-1111-4111-8111-111111111111",
+    };
+    await (await postChat(cuerpo)).text();
+    await (await postChat({ ...cuerpo, turnoId: cuerpo.solicitudId, regenerar: true })).text();
+    await (await postChat({ ...cuerpo, turnoId: cuerpo.solicitudId, regenerar: true })).text();
+    const [normal, ...otras] = ejecutarPython.mock.calls.map((llamada) => JSON.parse(llamada[1] as string));
+    expect(otras).toHaveLength(2);
+    for (const otra of otras) {
+      // Los mismos dos últimos mensajes: de ahí sale la huella con la que el motor acepta la copia.
+      expect(otra.messages.slice(-2)).toEqual(normal.messages.slice(-2));
+      expect(otra.messages.slice(-2)).toHaveLength(2);
+      expect(otra.prueba).toEqual({ agente_antes: { ...antes, ejercicio: { ...antes.ejercicio, errores: [{ fragmento: "[correo]" }] } } });
+    }
+    expect(servicio.rpc).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ agente: { ejercicio: { pasos: 2 } } }, { agente: null }, { preguntas: [1] }])("al regenerar con un avance sin copia no manda nada: %j", async (estado) => {
+    const { supabase, turnos } = memoriaTurnos();
+    const turnoId = "11111111-1111-4111-8111-111111111111";
+    turnos.unshift({ id: turnoId, rol: "user", texto_anonimizado: "otra pista" });
+    createClient.mockResolvedValue({ ...supabase, rpc: async (nombre: string) => ({ data: nombre === "leer_prueba" ? { estado, version: 1 } : true, error: null }) });
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "ok" }), stderr: "" });
+    await (await postChat({ messages: [{ role: "user", content: "otra pista" }], sesionId: "22222222-2222-4222-8222-222222222222", turnoId, regenerar: true })).text();
+    expect(JSON.parse(ejecutarPython.mock.calls[0][1] as string).prueba).toBeNull();
+  });
+
   it("si falla la regeneración conserva la valoración previa del turno del alumno", async () => {
     const { supabase, turnos } = memoriaTurnos();
     const preguntaId = "11111111-1111-4111-8111-111111111111";
@@ -594,6 +638,42 @@ describe("POST /api/chat", () => {
     const reintento = await postChat(cuerpo);
     expect(reintento.status).toBe(200);
     expect(turnos.filter((t) => t.rol === "user")).toHaveLength(1);
+  });
+
+  // Lo que se intenta guardar de una respuesta, en orden. `faltan` son columnas que la base todavía no tiene.
+  async function respuestasGuardadas(faltan: string[] = []) {
+    const { supabase } = memoriaTurnos();
+    const intentos: Record<string, unknown>[] = [];
+    const insert = async (fila: Record<string, unknown>) => {
+      if (fila.rol !== "assistant") return { error: null };
+      intentos.push(fila);
+      return { error: faltan.some((columna) => columna in fila) ? { code: "PGRST204" } : null };
+    };
+    createClient.mockResolvedValue({ ...supabase, from: (tabla: string) => tabla === "turnos" ? { ...supabase.from(tabla), insert } : supabase.from(tabla) });
+    const { fin } = await finDe(await postChat({ messages: [{ role: "user", content: "¿Qué es un verbo?" }] }));
+    expect(fin).toMatchObject({ estado: "ok", persistencia: "guardada" });
+    return intentos;
+  }
+
+  it("guarda con qué versión de EDÜKA se dio la respuesta", async () => {
+    vi.stubEnv("RENDER_GIT_COMMIT", "0123456789abcdef");
+    vi.stubEnv("PLUMA_FLUJO", "v2");
+    expect(await respuestasGuardadas()).toEqual([expect.objectContaining({ version: "0123456 v2" })]);
+    vi.unstubAllEnvs();
+  });
+
+  it("fuera de Render la versión queda vacía", async () => {
+    vi.stubEnv("RENDER_GIT_COMMIT", undefined);
+    vi.stubEnv("PLUMA_FLUJO", undefined);
+    expect(await respuestasGuardadas()).toEqual([expect.objectContaining({ version: null })]);
+    vi.unstubAllEnvs();
+  });
+
+  it("si la base no tiene la columna version, guarda la respuesta sin ella y sin perder lo demás", async () => {
+    const intentos = await respuestasGuardadas(["version"]);
+    expect(intentos).toHaveLength(2);
+    expect(intentos[1]).not.toHaveProperty("version");
+    expect(intentos[1]).toHaveProperty("pregunta_id");
   });
 
   it("rechaza un adjunto inválido antes de consultar Supabase", async () => {

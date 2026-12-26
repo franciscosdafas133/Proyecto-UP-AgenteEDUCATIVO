@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Es una oración compuesta.",
+            "tipo": "respuesta",
             "claves": [
               "compues"
             ],
@@ -21,6 +22,7 @@
           },
           {
             "texto": "Presenta más de un verbo.",
+            "tipo": "porque",
             "claves": [
               "present",
               "verbo"
@@ -64,6 +66,7 @@
         "partes": [
           {
             "texto": "Es una oración compuesta.",
+            "tipo": "respuesta",
             "claves": [
               "compues"
             ],
@@ -71,6 +74,7 @@
           },
           {
             "texto": "Presenta más de un verbo.",
+            "tipo": "porque",
             "claves": [
               "present",
               "verbo"
@@ -115,6 +119,7 @@
         "partes": [
           {
             "texto": "La locución es «ají de gallina».",
+            "tipo": "respuesta",
             "claves": [
               "locucio",
               "gallina"
@@ -123,6 +128,7 @@
           },
           {
             "texto": "Es una locución sustantiva.",
+            "tipo": "respuesta",
             "claves": [
               "locucio",
               "sustant"
@@ -142,7 +148,7 @@
               "verbo",
               "comer"
             ],
-            "repregunta": "¿Qué categoría gramatical reemplaza la frase 'ají de gallina' en la oración?"
+            "repregunta": "¿Qué clase de palabra podría reemplazar a toda la locución en la oración?"
           }
         ],
         "pista": "Busca un grupo de palabras que funcione como un solo nombre o sustantivo.",
@@ -167,6 +173,7 @@
         "partes": [
           {
             "texto": "La locución es «De vez en cuando».",
+            "tipo": "respuesta",
             "claves": [
               "locucio"
             ],
@@ -174,6 +181,7 @@
           },
           {
             "texto": "Es una locución adverbial.",
+            "tipo": "respuesta",
             "claves": [
               "locucio",
               "adverbi"
@@ -181,7 +189,7 @@
             "pregunta": "¿A qué categoría gramatical equivale esta frase fija?"
           }
         ],
-        "hueco": "La expresión fija de varias palabras que equivale a un adverbio de tiempo como «ocasionalmente» es «___».",
+        "hueco": "La expresión fija de varias palabras que podrías cambiar por «ocasionalmente» es «___».",
         "errores": [
           {
             "id": "e1",
@@ -207,17 +215,18 @@
         "pasaje": "…ta de dos oraciones porque presentan autonomía sintáctica. [Lo resolveremos]. [Ayúdanos]. IV. DEFINICIÓN DE LOCUCIÓN La locución es una construcción estable y fija que funciona como una categoría gramatical. Comí ají de gallina. [locución sustantiva] Produce un programa en vivo. [locución adjetiva] De vez en cuando nos visitaba. [locución adverbial] Ambos se dieron cuenta de la trampa. [locución verbal] Es fácil; en consecuencia, se resolverá. [locución conjuntiva] Lo había dejado junto al escritorio. [locución preposicional] V. TIPOS DE ORACIÓN COMPUESTA 1. Oración compuesta por coordinación • conjunciones coordinantes (copulativas, disyuntivas, adversativas, consecutivas): (Los alumnos no entregaron el informe) ni (tampoco habían leído los textos). ¿(Lo harás tú solo) u (otros participarán también)? (Ojalá se haya solucionado pronto); sin embargo, (nadie lo cree probable). (Ello casi n…",
         "mini": [
           "Si te preguntan cuándo vas al cine y respondes «mañana», ¿qué tipo de información estás dando? ¿Esa palabra une dos oraciones o indica una circunstancia de tiempo?",
-          "En la frase «De vez en cuando nos visitaba», ¿qué información nos aporta el grupo de palabras «De vez en cuando» respecto a la acción de visitar?"
+          "En la oración del ejercicio, ¿qué grupo de palabras funciona como una sola pieza fija y qué información aporta sobre la visita?"
         ]
       }
     }
   ],
   "cierre": {
-    "pregunta": "Explique qué es una proposición según el texto y escriba un ejemplo original.",
-    "reformulacion": "¿Cómo define el texto una proposición y qué ejemplo podría dar?",
+    "pregunta": "Explique qué es una proposición y escriba un ejemplo original.",
+    "reformulacion": "¿Cómo definiría una proposición y qué ejemplo podría dar?",
     "partes": [
       {
         "texto": "Es una unidad de sentido sin autonomía sintáctica.",
+        "tipo": "respuesta",
         "claves": [
           "unidad",
           "sentido",
@@ -228,6 +237,7 @@
       },
       {
         "texto": "Forma parte de una oración compuesta.",
+        "tipo": "respuesta",
         "claves": [
           "forma",
           "parte",

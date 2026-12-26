@@ -35,7 +35,7 @@ _EJERCICIO = re.compile(
 # Un texto que empieza como consigna («Añada b o v a…», «II. Corrija…»).
 CONSIGNA = re.compile(rf"^\W*(?:[IVX]{{1,4}}\.\s+)?{_TITULO}(?:{VERBOS_CONSIGNA})\b")
 # Del CONTENIDO del manual: las lecturas del anexo «Textos» no están en ejercicios.TEMAS.
-_EXTRA = [{"id": "textos", "nombre": "Textos (lecturas del anexo)", "bloque": "Texto", "desde": 134, "hasta": 156}]
+_EXTRA = [{"id": "textos", "nombre": "Textos (lecturas del anexo)", "bloque": "Texto", "desde": 134, "hasta": 144}]
 
 
 def construir() -> list[dict]:

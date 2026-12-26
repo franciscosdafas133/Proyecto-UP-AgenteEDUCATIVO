@@ -13,15 +13,28 @@ Reglas del registro:
 |---|---|
 | Rama desplegada | `produccion-enero` |
 | Flujo del tutor | `agente` (lo fija el `Dockerfile`; una variable `PLUMA_FLUJO` en Render manda sobre él) |
-| Proveedor e índice | OpenAI (`PLUMA_PROVEEDOR=openai`), índice `2026-12-18-openai` (`text-embedding-3-large`) |
-| Último respaldo | `respaldo/produccion-enero-2026-12-26` → `41d7688` (flujo agente, antes de T9-T12) |
+| Proveedor e índice | OpenAI (`PLUMA_PROVEEDOR=openai`), índice `2027-0-openai` (`text-embedding-3-large`) |
+| Último respaldo | `respaldo/produccion-enero-2026-12-26` → `31014f5` (antes de la revisión de párrafos T9-T12) |
 
 ## Cambios en `produccion-enero`
 
 | Fecha | PR | Merge | Qué cambió | Dónde está explicado | Fuera de git |
 |---|---|---|---|---|---|
 | 26/12/2026 | (este PR) | (este PR) | **Revisión de párrafos (T9-T12):** solo se explica un error si el manual trae su regla (cita textual comprobada por el código; sin cita no se marca), también en los casos de un ejercicio; cada error con su tema verdadero y sin tope de temas; la guardia revisa la pista de un texto; lo pedido que no es tema del manual se le dice al alumno; las pp. 127-130 (letras) pasan a ejercicio en el índice; el respaldo va en paralelo (turno de pista 15-18 s en vez de 21-31 s). | `documentacion/ia-decide/tareas.md` (T9-T12) | Ninguno. `PLUMA_GUARDIA_REVISION=0` en Render apaga la guardia de la pista |
-| 23/12/2026 | — | (este PR) | Este historial de cambios y la decisión DEC-26 en `workflow/ejecucion/decisiones.md`. | `documentacion/historial-cambios.md` | — |
+| 26/12/2026 | #93 | `ee35ea0` | Práctica corregida y que no regala la respuesta, temas por lo visto en clase, mensajes del chat, reintento ante límites de OpenAI, reenviar confirmación, y acceso solo para inscritos (apagado). | PR #93, `workflow/borrar-datos.md` | Migraciones `20261226210000_borrar_datos.sql` y `20261227110000_solo_inscritos.sql` en Supabase |
+| 26/12/2026 | #92 | `083bfdc` | Redacciones del quiz: criterios propios de cada ejercicio y solo lo visto en clase. | PR #92 | — |
+| 26/12/2026 | #91 | `6afd184` | Inicio: avance del ciclo. | PR #91 | — |
+| 26/12/2026 | #90 | `60b2825` | Sintaxis: nota más justa por función. | PR #90 | — |
+| 26/12/2026 | #89 | `7f82694` | Botón de sugerencias en chat, quiz y práctica. | PR #89 | Migración de sugerencias en Supabase |
+| 26/12/2026 | #88 | `77df3ad` | El tutor usa el manual 2027-0. | PR #88 | Secret File `pluma_indice_url` en Render y secreto `PLUMA_INDICE_URL` en GitHub |
+| 26/12/2026 | #87 | `a986dc8` | Chat: menos esperas a la base antes de responder. | PR #87 | — |
+| 25/12/2026 | #86 | `45080eb` | Quiz: guardado más rápido y redacciones corregidas en paralelo. | PR #86 | — |
+| 25/12/2026 | #85 | `74a8762` | Corrección de párrafos: solo lo visto en clase según el calendario, menos avisos falsos y más errores encontrados. | `workflow/fichas/2026-12-24-parrafos.md` | — |
+| 24/12/2026 | #84 | `bd92b30` | Tanda D (cierre del PR 2): vista del desarrollador, nombres en la sala docente, centro de control, diagnóstico y modo de pruebas. | PR #84 (`integracion/tanda-d`) | — |
+| 24/12/2026 | #83 | `a4fa5d4` | Tanda C: práctica socrática, simulacros, inicio en celular y archivos del índice del manual 2027-0. | PR #83, `workflow/formato-indice.md` | — |
+| 24/12/2026 | #82 | `e3e623d` | Tanda B: prueba de entrada y encuesta de hábitos. | PR #82 | Migración `20261224100000_prueba_entrada.sql` en Supabase |
+| 24/12/2026 | #81 | `43aacb1` | Tanda A: calendario del curso, cupos de concurrencia, corrector del quiz e ingreso con términos. | PR #81, `workflow/privacidad.md` | Variables opcionales de cupo (`chat-ia/.env.example`) |
+| 23/12/2026 | #80 | `41d7688` | Este historial de cambios y la decisión DEC-26 en `workflow/ejecucion/decisiones.md`. | `documentacion/historial-cambios.md` | — |
 | 23/12/2026 | #79 | `0b9f7de` | **Flujo agente (DEC-26):** una IA lee la conversación y decide; el código cuenta intentos y ayudas, comprueba los errores del caso con el manual, frena la solución anticipada y los errores inventados, y comprueba aguda/llana/esdrújula. Pasa a ser el flujo de producción. | `documentacion/ia-decide/` (`decision.md`, `tareas.md`, `migracion.md`) | Ninguno. Para volver: `PLUMA_FLUJO=nuevo` en Render |
 | 23/12/2026 | — | `3902c7b` | Commit vacío para probar el auto-deploy de Render. | — | Render conectado a GitHub (app de Render instalada) |
 | 23/12/2026 | #78 | `b0a4f29` | Capa de contexto, juez aparte y método del ejercicio (T73–T96). | `documentacion/arquitectura-nueva/arquitectura.md`, `tareas.md` | — |

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { esRespuestaAntigua } from "@/lib/analisis-grupos";
 import type { ItemQuiz } from "@/lib/quiz-practico";
 import { buscarEnSopa, filasSopa, palabraEnTramo, palabrasDeValor, tramoSopa, type Celda } from "@/lib/quiz-sopa";
+import AnalisisGrupos from "./AnalisisGrupos";
 
 export function ImagenQuiz({ item }: { item: ItemQuiz }) {
   if (!item.imagen?.src) return null;
@@ -82,6 +84,17 @@ function SopaLetras({ item, valor, elegir, ocupado }: {
   </>;
 }
 
+const LARGO_PARRAFO = 280;
+
+function esCampoParrafo(item: ItemQuiz, campo: ItemQuiz["campos"][number]): boolean {
+  if (campo.opciones.length > 0) return false;
+  if (item.formato === "redaccion") return true;
+  if (item.formato === "conjunciones" || placeholderCampo(campo.etiqueta)) return false;
+  const libres = item.campos.filter((c) => !c.opciones.length);
+  const largo = item.texto.trim().length;
+  return largo / libres.length >= LARGO_PARRAFO;
+}
+
 export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
   item: ItemQuiz; valores: Record<string, string>; elegir: (id: string, valor: string) => void; ocupado: boolean;
 }) {
@@ -99,6 +112,9 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
   };
 
   if (item.formato === "sintaxis") {
+    if (!esRespuestaAntigua(valores)) {
+      return <AnalisisGrupos key={item.id} item={item} valores={valores} elegir={elegir} ocupado={ocupado} />;
+    }
     return <>
       <label className="quiz-campo">Límite entre sujeto y predicado {selector("limite")}</label>
       {valores.limite?.endsWith(" P/S") && <label className="quiz-campo">Vuelta al predicado (si corresponde)
@@ -148,7 +164,7 @@ export default function RespuestaQuiz({ item, valores, elegir, ocupado }: {
     {item.texto && <p className="practica-cita quiz-texto">{item.texto}</p>}
     {item.campos.map((campo) => <label className="quiz-campo" key={campo.id}>
       {campo.etiqueta}
-      {campo.opciones.length ? selector(campo.id) : item.formato === "redaccion"
+      {campo.opciones.length ? selector(campo.id) : esCampoParrafo(item, campo)
         ? <textarea maxLength={5000} value={valores[campo.id] ?? ""} disabled={ocupado}
             onChange={(evento) => elegir(campo.id, evento.target.value)} rows={7} />
         : <input type="text" autoComplete="off" maxLength={800} placeholder={placeholderCampo(campo.etiqueta)}

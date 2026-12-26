@@ -9,10 +9,13 @@ La clave sale de OPENAI_API_KEY o de chat-ia/.env.local. Nunca se escribe en un 
 """
 from __future__ import annotations
 
+import email.utils
 import http.client
 import json
 import os
+import random
 import re
+import sys
 import threading
 import time
 import urllib.parse
@@ -30,6 +33,11 @@ URL_EMBED = f"{_BASE}/v1/embeddings"
 _CLAVE_EN_TEXTO = re.compile(r"sk-[A-Za-z0-9_\-]{8,}")
 # Niveles de razonamiento de la configuración (los de Gemini) → los de OpenAI.
 _ESFUERZO = {"": None, "none": "none", "minimal": "none", "low": "low", "medium": "medium", "high": "high"}
+
+_REINTENTABLES = (429, 500, 502, 503, 504)
+# El reintento de una llamada empieza, como mucho, a estos segundos de haberla hecho: cabe en el plazo más corto
+# de quienes llaman (comprension.PLAZO_S, 4 s).
+REINTENTO_MAX_S = 3.0
 
 # Tokens gastados en este proceso, por modelo: lo leen los scripts de medición para cuidar el presupuesto.
 USO: list[dict] = []
@@ -169,11 +177,53 @@ def armar_pedido(body: dict, modelo: str, stream: bool) -> dict:
     return pedido
 
 
+def _tipo_http(estado: int, error) -> str:
+    """Tipo del fallo según el estado y el código del cuerpo. La falta de saldo también llega como 429."""
+    codigos = (error.get("code"), error.get("type")) if isinstance(error, dict) else ()
+    if "insufficient_quota" in codigos:
+        return "saldo"
+    if estado == 429 or "rate_limit_exceeded" in codigos:
+        return "limite"
+    if estado in _REINTENTABLES or "server_error" in codigos or "server_is_overloaded" in codigos:
+        return "sobrecarga"
+    return "otro"
+
+
+def _tipo_excepcion(exc: Exception) -> str:
+    if isinstance(exc, TimeoutError):
+        return "plazo"
+    return "red" if isinstance(exc, (OSError, http.client.HTTPException)) else "otro"
+
+
+def _registrar(suceso: str, modelo: str, tipo: str, reintento: bool) -> None:
+    """Línea para contar los fallos. Nunca lleva el mensaje del proveedor: puede repetir texto del alumno."""
+    sys.stderr.write(f"openai: {suceso} modelo={modelo} tipo={tipo} reintento={'si' if reintento else 'no'}\n")
+
+
+def _fallo(mensaje: str, tipo: str, modelo: str, reintento: bool) -> error_proveedor.ErrorProveedor:
+    _registrar("fallo", modelo, tipo, reintento)
+    return error_proveedor.ErrorProveedor(mensaje, tipo)
+
+
+def _retry_after(valor: str | None) -> float:
+    """Segundos que pide Retry-After (número o fecha HTTP); 0 si falta o está mal escrito."""
+    valor = (valor or "").strip()
+    if re.fullmatch(r"[0-9]+(\.[0-9]+)?", valor):
+        return float(valor)
+    try:
+        fecha = email.utils.parsedate_tz(valor)
+        return max(0.0, email.utils.mktime_tz(fecha) - time.time()) if fecha else 0.0
+    except (ValueError, OverflowError):
+        return 0.0
+
+
 class _Respuesta:
     """Respuesta HTTP abierta: se lee entera (read) o por líneas (for). Cierra la conexión al salir."""
 
     def __init__(self, conexion: http.client.HTTPConnection, respuesta: http.client.HTTPResponse):
         self._conexion, self._respuesta = conexion, respuesta
+        self.pausa = _retry_after(respuesta.getheader("Retry-After"))
+        self.reintento = False  # llegó en un segundo intento
 
     def read(self) -> bytes:
         return self._respuesta.read()
@@ -211,24 +261,48 @@ def _abrir(url: str, datos: bytes, cabeceras: dict, conexion: float, lectura: fl
 
 def _post(url: str, pedido: dict, reintentos: int, plazo: float | None = None):
     """`plazo`: segundos de lectura (por defecto config.PLAZO_LECTURA_S). La conexión usa
-    config.PLAZO_CONEXION_S. Cualquier fallo de red o de plazo sale como ErrorProveedor."""
+    config.PLAZO_CONEXION_S. Cualquier fallo de red o de plazo sale como ErrorProveedor.
+
+    Con `reintentos` 0 repite una vez un límite o una sobrecarga, sin alargar el plazo de la llamada: el segundo
+    intento solo tiene el tiempo que queda. Quien pide más reintentos conserva sus esperas de 4, 8… segundos."""
     lectura = config.PLAZO_LECTURA_S if plazo is None else plazo
     datos = json.dumps(pedido).encode()
-    ultimo = ""
-    for intento in range(max(1, reintentos + 1)):
+    modelo, inicio, tipo = pedido["model"], time.monotonic(), ""
+    esperas = [min(4 * (i + 1), 20) for i in range(reintentos)]
+    # Tiempo para esperar: lo que ya esperaba quien pide reintentos, o el comienzo de la llamada en los demás.
+    cupo = sum(esperas) if esperas else min(REINTENTO_MAX_S, lectura / 2)
+    # Al azar: una clase entera que choca con el límite no vuelve a chocar toda a la vez.
+    pausas = esperas or [random.uniform(0.5, 1.5)]
+    gastado = 0.0
+    for intento in range(len(pausas) + 1):
         cabeceras = {"Authorization": f"Bearer {cargar_clave()}", "Content-Type": "application/json"}
+        restante = lectura if esperas or not intento else lectura - (time.monotonic() - inicio)
         try:
-            estado, respuesta = _abrir(url, datos, cabeceras, config.PLAZO_CONEXION_S, lectura)
+            estado, respuesta = _abrir(url, datos, cabeceras, config.PLAZO_CONEXION_S, max(restante, 0.1))
             if estado < 400:
+                respuesta.reintento = intento > 0
+                if intento:  # OpenAI aceptó el reintento; si luego falla la lectura, sale además su línea de fallo
+                    _registrar("recuperado", modelo, tipo, True)
                 return respuesta
             with respuesta:
-                ultimo = _limpiar(respuesta.read().decode(errors="replace"))
+                crudo = respuesta.read().decode(errors="replace")
         except (OSError, http.client.HTTPException) as exc:  # TimeoutError es OSError
-            raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {_limpiar(str(exc))}") from exc
-        if estado not in (429, 500, 503) or intento >= reintentos:
-            raise error_proveedor.ErrorProveedor(f"HTTP {estado}: {ultimo}")
-        time.sleep(min(4 * (intento + 1), 20))
-    raise error_proveedor.ErrorProveedor(f"HTTP 429: {ultimo}")
+            raise _fallo(f"{type(exc).__name__}: {_limpiar(str(exc))}", _tipo_excepcion(exc), modelo, intento > 0) from exc
+        try:
+            tipo = _tipo_http(estado, json.loads(crudo)["error"])
+        except (ValueError, KeyError, TypeError):  # cuerpo sin la forma de OpenAI (p. ej. HTML de un 502)
+            tipo = _tipo_http(estado, None)
+        if not esperas:
+            gastado = time.monotonic() - inicio
+        if estado in _REINTENTABLES and tipo != "saldo" and intento < len(pausas):
+            # Si OpenAI pidió esperar más, la espera siguiente se acorta para no perder un intento que cabía.
+            propia = min(pausas[intento], cupo - gastado) if esperas else pausas[intento]
+            pausa = max(propia, respuesta.pausa)
+            if gastado + pausa <= cupo:
+                time.sleep(pausa)
+                gastado += pausa
+                continue
+        raise _fallo(f"HTTP {estado}: {_limpiar(crudo)}", tipo, modelo, intento > 0)
 
 
 def _anotar_uso(modelo: str, uso: dict | None) -> None:
@@ -271,7 +345,9 @@ def completar(body: dict, modelo: str, reintentos: int = 0, plazo: float | None 
         with respuesta:
             payload = json.loads(respuesta.read().decode())
     except (OSError, http.client.HTTPException, ValueError) as exc:
-        raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {_limpiar(str(exc))}") from exc
+        raise _fallo(f"{type(exc).__name__}: {_limpiar(str(exc))}", _tipo_excepcion(exc), modelo, respuesta.reintento) from exc
+    if payload.get("status") == "failed":  # llega con HTTP 200 y sin texto
+        _registrar("fallo", modelo, _tipo_http(200, payload.get("error")), respuesta.reintento)
     _anotar_uso(modelo, payload.get("usage"))
     return {"candidates": [{"finishReason": _motivo(payload), "content": {"parts": _partes(payload)}}]}
 
@@ -283,8 +359,9 @@ def stream(body: dict, modelo: str):
     try:
         with respuesta:
             yield from _leer_stream(respuesta, modelo)
-    except (OSError, http.client.HTTPException) as exc:  # silencio más largo que el plazo o conexión caída
-        raise error_proveedor.ErrorProveedor(f"stream: {type(exc).__name__}: {_limpiar(str(exc))}") from exc
+    except (OSError, http.client.HTTPException, ValueError) as exc:  # silencio más largo que el plazo o conexión caída
+        raise _fallo(f"stream: {type(exc).__name__}: {_limpiar(str(exc))}", _tipo_excepcion(exc), modelo,
+                     respuesta.reintento) from exc
 
 
 def _leer_stream(respuesta, modelo: str):
@@ -310,9 +387,11 @@ def _leer_stream(respuesta, modelo: str):
                                                   "razonamiento": (uso.get("output_tokens_details") or {}).get("reasoning_tokens")}}
             terminado = True
         elif tipo in ("response.failed", "error"):
-            error = evento.get("error") or (evento.get("response") or {}).get("error") or {}
-            raise error_proveedor.ErrorProveedor(_limpiar(str(error.get("message") or error)))
+            # El evento «error» trae el código y el mensaje sueltos, sin «error» adentro.
+            error = evento.get("error") or (evento.get("response") or {}).get("error") or evento
+            raise _fallo(_limpiar(str(error.get("message") or error)), _tipo_http(0, error), modelo, respuesta.reintento)
     if not terminado:
+        _registrar("fallo", modelo, "red", respuesta.reintento)  # se cortó sin cierre: quien llama lo ve en «fin»
         yield {"fin": "", "uso": {}}
 
 
@@ -325,10 +404,10 @@ def embedir(textos: list[str], modelo: str, dimensiones: int) -> list[list[float
         with respuesta:
             payload = json.loads(respuesta.read().decode())
     except (OSError, http.client.HTTPException, ValueError) as exc:
-        raise error_proveedor.ErrorProveedor(f"{type(exc).__name__}: {_limpiar(str(exc))}") from exc
+        raise _fallo(f"{type(exc).__name__}: {_limpiar(str(exc))}", _tipo_excepcion(exc), modelo, respuesta.reintento) from exc
     filas = sorted(payload.get("data") or [], key=lambda fila: fila.get("index", 0))
     if len(filas) != len(textos):
-        raise error_proveedor.ErrorProveedor("embeddings incompletos")
+        raise _fallo("embeddings incompletos", "otro", modelo, respuesta.reintento)
     with _uso_lock:
         USO.append({"modelo": modelo, "entrada": int((payload.get("usage") or {}).get("total_tokens") or 0), "cache": 0, "salida": 0})
     return [fila["embedding"] for fila in filas]

@@ -200,3 +200,15 @@ Errores explicados sin regla del manual: 0 en todas. Con regla y descartado: 1 (
 la regla de la p. 120 no siempre llega). Primer turno: 2-3 s. Turno de pista: P1 15-18 s, P3 10-13 s, P5 13-15 s,
 P7 13,5 s, P6 15-20 s (con una reescritura de la guardia). Sin red: `comprobar_revision_tema.py` 86 y el resto igual
 que antes del cambio.
+
+**Integración con produccion-enero (26/12/2026, PR #81-#100).** Entraron el manual 2027-0, la revisión según lo
+visto en clase (calendario del curso) y la auditoría 1 de párrafos (Johao). Al combinar:
+- La pregunta del tema es la del calendario (solo lo visto en clase); T11 le antepone el aviso de lo que no es tema
+  del manual («la cohesión»). Se quitó la lista de todos los temas de T11.
+- «La concordancia» se revisa en sujeto, verbo y adjetivo (decisión de la auditoría); con T11 solo se explica con la
+  cita del manual que dice la regla (en el manual anterior, pp. 25 y 120).
+- Tope de temas: el de la auditoría (`esquemas.MAX_REVISAR_TEMAS = 10`), en vez de sin tope.
+- La detección usa el tema verdadero de T10 y las clases de tilde de la auditoría (`_clases_de`).
+- `comprobar_parrafos.py`: su ficha lleva `revisar_fuera`; su doble responde la cita del manual; los errores de letras
+  (sin regla en el manual) ya no se esperan marcados (`con_regla`).
+- En el manual 2027-0 las pp. 127-130 (letras) siguen siendo solo consignas: pasan a ejercicio en el índice.

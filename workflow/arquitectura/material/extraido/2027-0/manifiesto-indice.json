@@ -1,0 +1,18 @@
+{
+ "version": "2027-0-openai",
+ "nota": "Índice del manual 2027-0: text-embedding-3-large (3072 dims, 152 fragmentos). embeddings.json y el PDF no van en git.",
+ "archivos": [
+  {
+   "ruta": "embeddings.json",
+   "sha256": "5bfaa004b664fae0ba797a10825f5e5a8cadea7bdcf305e856aef5d4208fbb05",
+   "bytes": 10474428,
+   "obligatorio": true
+  },
+  {
+   "ruta": "0. Propedéutico en Lenguaje 2027-0 material (2).pdf",
+   "sha256": "2f6be83a1ce3190514e7f6d27c70bd399680323cb7960e82b6dbe9ba2e562774",
+   "bytes": 7360318,
+   "obligatorio": false
+  }
+ ]
+}

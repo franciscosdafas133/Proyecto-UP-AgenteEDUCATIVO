@@ -18,16 +18,14 @@ vi.mock("@/lib/pluma-servicio", () => ({
   abrirFlujo: (...args: unknown[]) => abrirFlujo(...args),
   usarServidor: () => true,
 }));
-vi.mock("@/lib/pluma-proceso", () => ({
+vi.mock("@/lib/pluma-proceso", async () => ({
   ejecutarPython: (...args: unknown[]) => ejecutarPython(...args),
-  tomarCupo: () => tomarCupo(),
-  soltarCupo: () => undefined,
+  cupoChat: (await import("@/lib/pruebas/cupo")).cupoFalso(() => tomarCupo()),
   mensajeAlumno: () => "error",
 }));
 vi.mock("@/lib/practica", async (original) => ({
   ...(await original<typeof import("@/lib/practica")>()),
-  tomarCupoPractica: () => tomarCupoPractica(),
-  soltarCupoPractica: () => undefined,
+  cupoPractica: (await import("@/lib/pruebas/cupo")).cupoFalso(() => tomarCupoPractica()),
 }));
 vi.mock("@/lib/supabase/servicio", () => ({ crearServicio: () => crearServicio() }));
 vi.mock("@/lib/supabase/server", () => ({

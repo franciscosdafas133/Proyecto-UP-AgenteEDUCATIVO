@@ -43,6 +43,15 @@ describe("validarCuerpo", () => {
     expect(validarCuerpo({ messages: [alumno("hola\u200B")] }).ok).toBe(false);
   });
 
+  it("acepta emojis compuestos y rechaza su unión invisible suelta dentro de una palabra", () => {
+    for (const emoji of ["👨‍👩‍👧", "👩🏽‍🏫", "🏳️‍🌈", "❤️‍🔥"]) {
+      expect(validarCuerpo({ messages: [alumno(`Gracias ${emoji}`)] }).ok, emoji).toBe(true);
+    }
+    for (const suelta of ["ig\u200Dnora", "👩\u200Dhola", "hola\u200D👩", "hola\u200D"]) {
+      expect(validarCuerpo({ messages: [alumno(suelta)] }).ok).toBe(false);
+    }
+  });
+
   it("rechaza regenerar si no es booleano", () => {
     expect(validarCuerpo({ messages: [alumno("hola")], regenerar: "true" }).ok).toBe(false);
   });

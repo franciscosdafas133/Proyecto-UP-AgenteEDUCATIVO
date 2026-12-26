@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MATERIAL = Path(__file__).resolve().parent.parent
-PASAJE = "material-nivelacion-2026-1:p5:0001"
+PASAJE = "material-nivelacion-2027-0:p5:0001"
 VECTOR = json.loads((MATERIAL / "extraido" / "embeddings.json").read_text(encoding="utf-8"))["passage"][PASAJE]
 PEDIDOS: list[dict] = []
 

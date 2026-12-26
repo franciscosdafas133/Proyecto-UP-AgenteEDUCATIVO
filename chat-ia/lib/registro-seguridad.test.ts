@@ -8,19 +8,25 @@ import { ETIQUETA_PIMIENTA, huellaUsuario, intentoDeBloqueo, registrarIntento } 
 
 const ID = "11111111-2222-4333-8444-555555555555";
 
-function servicio(error: { code: string } | null = null) {
+function servicio(error: { code: string } | null = null, perfil: { data: { es_demo: boolean } | null; error?: object } | "lanza" = { data: { es_demo: false } }) {
   const filas: Record<string, unknown>[] = [];
   const s = {
     filas,
-    from: (tabla: string) => ({
+    from: (tabla: string) => tabla === "perfiles" ? {
+      select: () => ({ eq: (columna: string, id: string) => ({ maybeSingle: async () => {
+        expect([columna, id]).toEqual(["user_id", ID]);
+        if (perfil === "lanza") throw new Error("sin red");
+        return perfil;
+      } }) }),
+    } : {
       insert: async (fila: Record<string, unknown>) => {
         expect(tabla).toBe("intentos_seguridad");
         filas.push(fila);
         return { error };
       },
-    }),
+    },
   };
-  return s as typeof s & Parameters<typeof registrarIntento>[1];
+  return s as unknown as typeof s & Parameters<typeof registrarIntento>[1];
 }
 
 describe("registro-seguridad", () => {
@@ -71,6 +77,19 @@ describe("registro-seguridad", () => {
       { tipo: "detector", ruta: "chat", categoria: null, usuario_hash: huellaUsuario(ID) },
       { tipo: "cupo", ruta: "quiz", categoria: null, usuario_hash: null },
     ]);
+  });
+
+  it("no guarda los de una cuenta de demostración; si no puede saberlo, guarda", async () => {
+    const guardados = async (perfil: Parameters<typeof servicio>[1]) => {
+      const s = servicio(null, perfil);
+      await registrarIntento({ tipo: "detector", ruta: "chat", usuarioId: ID }, s);
+      return s.filas.length;
+    };
+    expect(await guardados({ data: { es_demo: true } })).toBe(0);
+    expect(await guardados({ data: { es_demo: false } })).toBe(1);
+    expect(await guardados({ data: null })).toBe(1);
+    expect(await guardados({ data: null, error: { code: "57014" } })).toBe(1);
+    expect(await guardados("lanza")).toBe(1);
   });
 
   it("sin servicio o con error no lanza y solo deja el código", async () => {

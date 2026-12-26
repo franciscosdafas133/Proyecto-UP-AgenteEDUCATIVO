@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Consentimiento from "@/components/Consentimiento";
+import { avisoVigente } from "@/lib/aviso";
 import { armarVistaRepaso, cargarRepaso, ESCALAS } from "@/lib/repaso";
 import { obtenerPerfil } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
+import { BotonSugerencia } from "@/components/Sugerencia";
 import { paginasDeTema, temaPorId } from "@/lib/temas";
 
-// «Tu repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
+// «Mi repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
 // (Wise 2014: la analítica le sirve al alumno cuando se integra en su actividad).
 
 function pct(valor: number) {
@@ -25,6 +28,7 @@ export default async function Repaso() {
   const { user, perfil } = await obtenerPerfil();
   if (!user) redirect("/login");
   if (perfil?.rol === "docente") redirect("/docente");
+  if (!avisoVigente(perfil)) return <Consentimiento />;
 
   const vista = armarVistaRepaso(await cargarRepaso(await createClient(), user.id));
   const { temas, conPractica, porReforzar, sinPracticar, confirmados, practicas, quizzes } = vista;
@@ -33,25 +37,28 @@ export default async function Repaso() {
   return (
     <main className="min-h-dvh bg-[#f5f8ff] text-[#00286b] dark:bg-[#0b1530] dark:text-zinc-100" style={{ fontFamily: "var(--font-body)" }}>
       <div className="mx-auto max-w-3xl space-y-6 px-5 py-8">
-        <header className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
             <AvatarEduka className="h-14 w-14 shrink-0" />
-            <div>
+            <div className="min-w-0">
               <NombreEduka className="h-4" />
-              <h1 className="text-2xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Tu repaso</h1>
+              <h1 className="text-2xl font-bold uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>Mi repaso</h1>
               <p className="mt-1 text-sm text-[#44608f] dark:text-zinc-400">Lo que consultaste y practicaste, y qué conviene repasar.</p>
             </div>
           </div>
-          <Link href="/#chat" className="shrink-0 rounded-full bg-[#0061ff] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0050d4]">
-            Volver al chat
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <BotonSugerencia contexto={{ pantalla: "repaso" }} variante="repaso" />
+            <Link href="/#chat" className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[#0061ff] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0050d4]">
+              Volver al chat
+            </Link>
+          </div>
         </header>
 
         {vista.fallos.turnos && <ErrorSeccion titulo="Temas que consultaste" />}
         {vista.fallos.pruebas && <ErrorSeccion titulo="Pruebas del chat" />}
         {vista.fallos.practicas && <ErrorSeccion titulo="Prácticas paso a paso" />}
         {vista.fallos.quizzes && <ErrorSeccion titulo="Tus quizzes" />}
-        {vista.fallos.errores && <ErrorSeccion titulo="Errores que revisó tu docente" />}
+        {vista.fallos.errores && <ErrorSeccion titulo="Errores que revisó el equipo de EDÜKA" />}
 
         {vista.vacio ? (
           <Tarjeta titulo="Todavía no hay nada que repasar">
@@ -138,7 +145,7 @@ export default async function Repaso() {
             )}
 
             {confirmados.length > 0 && (
-              <Tarjeta titulo="Errores que revisó tu docente">
+              <Tarjeta titulo="Errores que revisó el equipo de EDÜKA">
                 <ul className="space-y-3">
                   {confirmados.slice(0, 10).map((error) => (
                     <li key={error.turno_id} className="text-sm leading-6">

@@ -1,10 +1,15 @@
+import { cookies } from "next/headers";
+import { GALLETA_DESTINO } from "@/lib/ingreso";
 import { redirigir } from "@/lib/redirigir";
+import { lugarDe } from "@/lib/probador";
+import { accesoPruebas, borrarPropia, conLimite, marcarBoton } from "@/lib/probador-servidor";
 import { siguienteSeguro } from "@/lib/siguiente";
 import { correoUp } from "@/lib/correo";
 import { createClient } from "@/lib/supabase/server";
 
-function rechazoDeAlta(parametros: URLSearchParams): boolean {
-  // GoTrue responde así cuando el trigger solo_correo_up rechaza el alta.
+function falloDeAlta(parametros: URLSearchParams): boolean {
+  // GoTrue responde lo mismo si solo_correo_up rechaza el correo que si falla otra parte del alta,
+  // y no dice qué cuenta era: el aviso tiene que servir para los dos casos.
   const detalle = (parametros.get("error_description") ?? "")
     .replace(/[\u0000-\u001F\u007F]/g, " ")
     .slice(0, 200)
@@ -17,13 +22,15 @@ export async function GET(request: Request) {
   // Solo se leen los parámetros: el origen de request.url es el interno del servidor.
   const parametros = new URL(request.url).searchParams;
   if (parametros.get("error")) {
-    return redirigir(rechazoDeAlta(parametros) ? "/login?error=dominio" : "/login?error=acceso");
+    return redirigir(falloDeAlta(parametros) ? "/login?error=alta" : "/login?error=acceso");
   }
   const code = parametros.get("code");
   if (!code) return redirigir("/login?error=codigo");
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return redirigir("/login?error=acceso");
+  // Entró otra vez con Google: la sesión que quedó guardada al probar ya no hace falta.
+  await borrarPropia();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return redirigir("/login?error=acceso");
   if (!correoUp(user.email ?? "")) {
@@ -31,11 +38,14 @@ export async function GET(request: Request) {
     if (cierre) console.warn("auth callback: no se pudo cerrar la sesión ajena");
     return redirigir("/login?error=dominio");
   }
-  const { data: perfil } = await supabase
-    .from("perfiles")
-    .select("rol")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const destino = perfil?.rol === "docente" ? "/docente" : siguienteSeguro(parametros.get("next"));
-  return redirigir(destino);
+  // Sin respuesta sobre el permiso de pruebas, la persona entra igual, sin el botón.
+  const [{ data: perfil }, acceso] = await Promise.all([
+    supabase.from("perfiles").select("rol").eq("user_id", user.id).maybeSingle(),
+    conLimite(accesoPruebas()),
+  ]);
+  const pedido = parametros.get("next") ?? (await cookies()).get(GALLETA_DESTINO)?.value ?? null;
+  const siguiente = siguienteSeguro(pedido);
+  await marcarBoton(Boolean(acceso));
+  // Cada página comprueba el permiso y devuelve al inicio a quien no lo tiene.
+  return redirigir(siguiente !== "/" ? siguiente : lugarDe(acceso, perfil?.rol));
 }

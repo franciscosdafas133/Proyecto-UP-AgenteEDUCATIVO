@@ -1,50 +1,71 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as Clic } from "react";
+import { useRouter } from "next/navigation";
 import { uid, type AdjuntoMensaje, type Conversation, type Message } from "@/lib/types";
 import { faltaAviso } from "@/lib/aviso-cliente";
+import { ERRORES, MAX_MENSAJE, errorDeRespuesta, largoMensaje, textoContador, tramoContador } from "@/lib/errores-chat";
+import { hoy } from "@/lib/calendario";
 import { alCambiarConversacion } from "@/lib/cierre-vista";
 import { aplicarEventoHistorial, cargarHistorial, claveHistorial, guardarConversacion, leerConversaciones } from "@/lib/conversaciones";
 import { fusionarHistorial } from "@/lib/historial-servidor";
 import { NDJSON_CHAT, leerRespuestaChat, puedeValorarRespuesta } from "@/lib/flujo-chat";
 import { CONSULTA_ADJUNTO_DEFECTO, prepararAdjunto, type AdjuntoPayload } from "@/lib/preparar-adjunto";
 import { trasReemplazo } from "@/lib/reemplazo";
+import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
+import type { Inicio as DatosInicio } from "@/lib/inicio";
 import FormSalir from "./FormSalir";
 import Sidebar from "./Sidebar";
 import Composer from "./Composer";
+import Inicio from "./Inicio";
 import MessageBubble, { type EstadoValoracion } from "./MessageBubble";
 import Practica, { SelectorTema } from "./Practica";
 import QuizPractico from "./QuizPractico";
-import { AvatarEduka, LogoUpHorizontal, NombreEduka } from "./Marca";
+import { BotonSugerencia } from "./Sugerencia";
+import type { ContextoSugerencia } from "@/lib/sugerencias";
+import { AvatarEduka, NombreEduka } from "./Marca";
 import { MenuIcon, MoonIcon, SunIcon } from "./icons";
 import "./pluma.css";
 
 const SIN_MENSAJES: Message[] = [];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PLAZO_HISTORIAL_MS = 5000;
+const INACTIVIDAD_DIA_MS = 4 * 60 * 60 * 1000;
+// Lo más que tarda en empezar una respuesta: 60 s de cola y 100 s del motor, con holgura.
+const ESPERA_RESPUESTA_MS = 3 * 60 * 1000;
 
 function idEstable(actual?: string): string {
   return actual && UUID.test(actual) ? actual : crypto.randomUUID();
 }
 
-const SUGGESTIONS = [
-  "¿Qué es una oración simple?",
-  "¿Cuándo llevan tilde las palabras agudas?",
-  "Revisa esta oración: Los libros de Vargas Llosa, son muy buenos.",
-  "Hazme un quiz sobre acentuación.",
-];
+function sigueActiva(conv: Conversation, fechaHoy = hoy(), ahora = Date.now()): boolean {
+  return hoy(new Date(conv.updatedAt)) >= fechaHoy || ahora - conv.updatedAt < INACTIVIDAD_DIA_MS;
+}
+
+function activaDeHoy(lista: Conversation[], fechaHoy = hoy(), ahora = Date.now()): string | null {
+  const ultima = [...lista]
+    .filter((c) => c.messages.length > 0 && Number.isFinite(c.updatedAt))
+    .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  return ultima && sigueActiva(ultima, fechaHoy, ahora) ? ultima.id : null;
+}
 
 // «Practiquemos el sujeto paso a paso» abre la práctica guiada; «Explícame paso a paso…» va al tutor.
 function pidePasoAPaso(texto: string): Tema | undefined {
   return pidePracticaGuiada(texto) ? temaDeTexto(texto) : undefined;
 }
 
-export default function Chat({ usuarioId }: { usuarioId: string }) {
+export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?: DatosInicio }) {
+  const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
+  const [contextoQuiz, setContextoQuiz] = useState<{ quizId?: string; preguntaId?: string; tema?: string }>({});
+  const [contextoPractica, setContextoPractica] = useState<{ practicaId?: string }>({});
   const [preparandoAdjunto, setPreparandoAdjunto] = useState(false);
   const [focoAdjuntar, setFocoAdjuntar] = useState(0);
   // Adjuntos procesados en sesión (por solicitudId) para reintentar/regenerar sin guardar base64 en localStorage.
@@ -69,9 +90,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const timersValoracionRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Puesto en la cola cuando el servidor está lleno (null: no espera).
+  const [puesto, setPuesto] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [historialListo, setHistorialListo] = useState(false);
+  // Si el alumno ya escribió, preguntó o eligió vista antes de que llegue /api/historial, no se cambia su conversación.
+  const usuarioInteractuoRef = useRef(false);
+  const sesionesEnviadasRef = useRef<Set<string>>(new Set());
+  const marcarActividad = useCallback(() => { usuarioInteractuoRef.current = true; }, []);
+  const borradorPendienteRef = useRef(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -101,14 +130,73 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? SIN_MENSAJES;
 
+  const diaInicialRef = useRef<string | null>(null);
+  if (diaInicialRef.current === null) diaInicialRef.current = hoy();
+  const fechaInicioRef = useRef(inicio?.fecha ?? diaInicialRef.current);
+  fechaInicioRef.current = inicio?.fecha ?? diaInicialRef.current;
+  const vistaRef = useRef(vista);
+  vistaRef.current = vista;
+  const ocupado = streamingId !== null || preparandoAdjunto;
+  const ocupadoRef = useRef(false);
+  ocupadoRef.current = ocupado;
+  const activeRef = useRef<Conversation | null>(null);
+  activeRef.current = active;
+
+  /* Al volver a la pestaña otro día en Lima (o al reaparecer el inicio), muestra el inicio y refresca solo si no hay
+     nada abierto ni sin enviar: si router.refresh() falla, Next recarga la página entera y borraría borradores. */
+  const comprobarDia = useCallback(() => {
+    if (document.visibilityState !== "visible") return;
+    const actual = hoy();
+    if (actual <= fechaInicioRef.current) return;
+    if (vistaRef.current || borradorPendienteRef.current || ocupadoRef.current) return;
+    const activa = activeRef.current;
+    let enInicio = !activa || activa.messages.length === 0;
+    if (!enInicio && activa && Number.isFinite(activa.updatedAt) && !sigueActiva(activa, actual)) {
+      for (const timer of timersValoracionRef.current.values()) clearTimeout(timer);
+      timersValoracionRef.current.clear();
+      setEstadosValoracion((prev) => {
+        const enVuelo = Object.entries(prev).filter(([, estado]) => estado.tipo === "guardando");
+        return enVuelo.length ? Object.fromEntries(enVuelo) : {};
+      });
+      estabaEnInicioRef.current = true;
+      setActiveId(null);
+      setError(null);
+      stickToBottom.current = true;
+      enInicio = true;
+    }
+    if (enInicio && navigator.onLine !== false) routerRef.current.refresh();
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("visibilitychange", comprobarDia);
+    window.addEventListener("pageshow", comprobarDia);
+    return () => {
+      document.removeEventListener("visibilitychange", comprobarDia);
+      window.removeEventListener("pageshow", comprobarDia);
+    };
+  }, [comprobarDia]);
+
+  const enInicio = !vista && messages.length === 0;
+  const estabaEnInicioRef = useRef(enInicio);
+  const estabaOcupadoRef = useRef(ocupado);
+  useEffect(() => {
+    const volvio = enInicio && !estabaEnInicioRef.current;
+    const seLibero = enInicio && estabaOcupadoRef.current && !ocupado;
+    estabaEnInicioRef.current = enInicio;
+    estabaOcupadoRef.current = ocupado;
+    if (volvio || seLibero) comprobarDia();
+  }, [enInicio, ocupado, comprobarDia]);
+
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
+    usuarioInteractuoRef.current = false;
+    setHistorialListo(false);
     let lista: Conversation[] = [];
     try {
       lista = cargarHistorial(localStorage, storageKey);
     } catch {}
     mostrarHistorial(lista);
-    setActiveId([...lista].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id ?? null);
+    setActiveId(activaDeHoy(lista));
     const sincronizar = (evento: StorageEvent) => {
       if (evento.storageArea !== localStorage) return;
       const cambio = aplicarEventoHistorial(historialRef.current, storageKey, {
@@ -126,30 +214,49 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
     /* El servidor guarda cada conversación: al volver a entrar o desde otro equipo se recupera. */
     let vigente = true;
-    fetch("/api/historial", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((cuerpo: { conversaciones?: unknown } | null) => {
-        if (!vigente || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
-        const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones));
-        // Una conversación que está respondiendo nunca tiene menos mensajes que el servidor: no se reemplaza.
+    const control = new AbortController();
+    const plazo = setTimeout(() => {
+      if (vigente) setHistorialListo(true);
+    }, PLAZO_HISTORIAL_MS);
+    void (async () => {
+      try {
+        const res = await fetch("/api/historial", { cache: "no-store", signal: control.signal });
+        const cuerpo: { conversaciones?: unknown } | null = res.ok ? await res.json() : null;
+        if (!vigente || control.signal.aborted || !cuerpo || !Array.isArray(cuerpo.conversaciones)) return;
+        const remotas = leerConversaciones(JSON.stringify(cuerpo.conversaciones))
+          .filter((c) => !c.sesionId || !sesionesEnviadasRef.current.has(c.sesionId));
+        // Lo enviado o regenerado en esta pestaña no se reemplaza con un historial que llega después.
         const { lista: unida, cambiadas } = fusionarHistorial(historialRef.current, remotas, valoradosLocalRef.current);
         if (!cambiadas.length) return;
         for (const fila of cambiadas) {
           try { guardarConversacion(localStorage, storageKey, fila); } catch {}
         }
         mostrarHistorial(unida);
-        setActiveId((actual) => actual ?? [...unida].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id ?? null);
-      })
-      .catch(() => {});
+        if (!usuarioInteractuoRef.current) {
+          const deHoy = activaDeHoy(unida);
+          if (deHoy) setActiveId((actual) => actual ?? deHoy);
+        }
+      } catch {
+      } finally {
+        clearTimeout(plazo);
+        if (vigente) setHistorialListo(true);
+      }
+    })();
     return () => {
       vigente = false;
+      clearTimeout(plazo);
+      control.abort();
       window.removeEventListener("storage", sincronizar);
     };
   }, [mostrarHistorial, storageKey]);
 
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
-    if (!vista && stickToBottom.current) desplazarAlFinal();
+    const el = scrollRef.current;
+    if (vista || !el) return;
+    // El inicio se lee desde arriba: al final quedarían a la vista solo las sugerencias.
+    if (!messages.length) el.scrollTop = 0;
+    else if (stickToBottom.current) desplazarAlFinal();
   }, [messages, vista, streamingId, error, desplazarAlFinal]);
 
   const onScroll = () => {
@@ -200,6 +307,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     if (pregunta && !pregunta.solicitudId) pregunta.solicitudId = crypto.randomUUID();
     const adjuntoAEnviar = adjunto ?? (pregunta?.solicitudId ? adjuntosRef.current.get(pregunta.solicitudId) : undefined);
     const sesion = idEstable(sesionId);
+    sesionesEnviadasRef.current.add(sesion);
     const assistant: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now() };
     updateConv(convId, (c) => ({
       ...c,
@@ -214,9 +322,19 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const fallar = (texto: string) => {
+      marcarIncompleta(convId, assistant.id);
+      // Si el alumno ya pasó a otra conversación, el aviso no es de la que está viendo.
+      if (activeIdRef.current === convId) setError(texto);
+    };
+    // Al recargar o cerrar, esta pestaña deja de esperar: la pregunta queda lista para reintentar.
+    // Si el navegador guarda la página en memoria (persisted), la respuesta todavía puede llegar.
+    const alSalir = (e: PageTransitionEvent) => { if (!e.persisted) marcarIncompleta(convId, assistant.id); };
+    window.addEventListener("pagehide", alSalir);
+    let recibida = false;
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await pedirConEspera("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: NDJSON_CHAT },
         signal: controller.signal,
@@ -228,21 +346,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
           solicitudId: pregunta?.solicitudId,
           ...(adjuntoAEnviar ? { adjunto: adjuntoAEnviar } : {}),
         }),
-      });
-      if (await faltaAviso(res)) throw new Error("Falta aceptar el aviso");
-      if (!res.ok || !res.body) {
-        if (res.status === 429) throw new Error((await res.text()) || "Hay muchas consultas en este momento. Intenta en unos segundos.");
-        if (res.status === 413) throw new Error((await res.text()) || "El archivo adjunto es demasiado grande.");
-        if (res.status === 503) {
-          const detalle = (await res.text()).trim();
-          if (detalle.startsWith("Esta función está en pausa")) throw new Error(detalle);
-        }
-        if (res.status === 409) {
-          const detalle = (await res.text()).trim();
-          if (detalle.startsWith("Vuelve a adjuntar")) throw new Error(detalle);
-        }
-        throw new Error("No se pudo obtener respuesta");
-      }
+      }, setPuesto);
+      recibida = true;
+      if (await faltaAviso(res)) return fallar(ERRORES.general);
+      const fallo = await errorDeRespuesta(res);
+      if (fallo || !res.body) return fallar(fallo ?? ERRORES.general);
       const nuevaSesion = res.headers.get("x-sesion-id");
       const turnoId = res.headers.get("x-turno-id");
       if (nuevaSesion || turnoId) {
@@ -259,25 +367,12 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         if (terminal.persistencia === "fallida") setError("No se pudo guardar la respuesta en el historial.");
         return;
       }
-      marcarIncompleta(convId, assistant.id);
-      setError(terminal.estado === "cortado" ? "La respuesta quedó incompleta." : "No se pudo obtener respuesta");
+      fallar(terminal.estado === "cortado" ? ERRORES.cortada : ERRORES.general);
     } catch (e) {
-      if ((e as Error).name === "AbortError") {
-        marcarIncompleta(convId, assistant.id);
-        setError("Detuviste la respuesta.");
-      } else {
-        const texto = e instanceof Error ? e.message : "";
-        const aviso = texto.startsWith("Llegaste")
-          || texto.startsWith("Hay muchas consultas")
-          || texto.startsWith("El archivo adjunto")
-          || texto.startsWith("Vuelve a adjuntar")
-          || texto.startsWith("Esta función está en pausa")
-          ? texto
-          : "No se pudo obtener respuesta";
-        setError(aviso);
-        marcarIncompleta(convId, assistant.id);
-      }
+      if ((e as Error).name === "AbortError") fallar("Detuviste la respuesta.");
+      else fallar(!recibida && e instanceof TypeError ? ERRORES.internet : ERRORES.cortada);
     } finally {
+      window.removeEventListener("pagehide", alSalir);
       if (abortRef.current === controller) {
         abortRef.current = null;
         setStreamingId((actual) => (actual === assistant.id ? null : actual));
@@ -286,6 +381,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const abrirQuiz = (apertura: AperturaQuiz = { pedido: "" }) => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     stop();
     setPractica(null);
@@ -294,6 +390,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const practicar = (tema: Tema | "elegir") => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     setQuiz(null);
     setPractica(tema);
@@ -310,6 +407,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const send = (text: string, nueva = false) => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     const guiada = pidePasoAPaso(text);
     if (guiada) {
@@ -352,9 +450,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const enviarMensaje = async (text: string, archivo?: File): Promise<boolean | string> => {
+    usuarioInteractuoRef.current = true;
+    const largoTexto = largoMensaje(text);
+    if (largoTexto > MAX_MENSAJE) {
+      setBorrador({ texto: text, id: Date.now() }); // El compositor ya vació el cuadro: se devuelve lo escrito.
+      anunciar(textoContador(largoTexto));
+      return false;
+    }
     const nueva = nuevaPorPedido.current;
     nuevaPorPedido.current = false;
     if (!archivo) {
+      setBorrador(null); // Ya se envió: no vuelve a salir escrito al regresar del quiz.
       send(text, nueva);
       return true;
     }
@@ -418,6 +524,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
         sesionId: sesionNueva,
       };
       guardar(conv);
+      activeIdRef.current = conv.id; // Un fallo inmediato puede llegar antes del siguiente dibujo.
       setActiveId(conv.id);
       convId = conv.id;
       history = [userMsg];
@@ -426,6 +533,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       history = [...actual.messages, userMsg];
     }
 
+    setBorrador(null);
     void streamReply(convId!, history, sesionParaEnviar, false, payload);
     return true;
   };
@@ -441,6 +549,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     const pedido = url.searchParams.get("pedir")?.trim().slice(0, 300);
     if (!pedido) return;
     pedidoHecho.current = true;
+    usuarioInteractuoRef.current = true;
     url.searchParams.delete("pedir");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     nuevaPorPedido.current = true;
@@ -454,7 +563,10 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     if (!url.searchParams.has("practicar")) return;
     url.searchParams.delete("practicar");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    if (tema && tema.id !== SIN_TEMA.id) setPractica(tema);
+    if (tema && tema.id !== SIN_TEMA.id) {
+      usuarioInteractuoRef.current = true;
+      setPractica(tema);
+    }
   }, []);
 
   /* /quiz redirige aquí con ?quiz=<pedido> o ?quizId=<intento>: el quiz se abre dentro del chat.
@@ -462,6 +574,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.has("foto")) {
+      usuarioInteractuoRef.current = true;
       url.searchParams.delete("foto");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
       setQuiz(null);
@@ -470,6 +583,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
       return;
     }
     if (!url.searchParams.has("quiz") && !url.searchParams.has("quizId")) return;
+    usuarioInteractuoRef.current = true;
     const pedido = (url.searchParams.get("quiz") ?? "").slice(0, 300);
     const id = url.searchParams.get("quizId") ?? undefined;
     url.searchParams.delete("quiz");
@@ -501,7 +615,11 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     const msgs = [...active.messages];
     while (msgs.length && msgs[msgs.length - 1].role === "assistant") msgs.pop();
     if (!msgs.length) return;
-    if (faltaPayloadAdjunto(msgs)) {
+    // El botón desaparece al pulsarlo: sin esto, el teclado pierde el foco.
+    document.getElementById(tituloVista)?.focus({ preventScroll: true });
+    // La pregunta que volvió del servidor solo trae el nombre del archivo, escrito en el texto.
+    const ultima = msgs[msgs.length - 1];
+    if (faltaPayloadAdjunto(msgs) || (!ultima.adjunto && ultima.content.startsWith("[Adjunto: "))) {
       setError("Vuelve a adjuntar el archivo para reintentar.");
       return;
     }
@@ -530,6 +648,27 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
     anuncioRef.current = texto;
     setAnuncio(texto);
   }, []);
+
+  // Largo de lo escrito, leído del cuadro. Al lector de pantalla se le avisa al cambiar de tramo, no en cada tecla.
+  const cajaRef = useRef<HTMLDivElement>(null);
+  const largoRef = useRef(0);
+  const [largo, setLargo] = useState(0);
+  const medir = useCallback(() => {
+    const nuevo = largoMensaje(cajaRef.current?.querySelector("textarea")?.value ?? "");
+    if (tramoContador(nuevo) !== tramoContador(largoRef.current)) anunciar(textoContador(nuevo));
+    largoRef.current = nuevo;
+    setLargo(nuevo);
+  }, [anunciar]);
+  const marcarPendiente = useCallback((hay: boolean) => {
+    borradorPendienteRef.current = hay;
+    medir();
+  }, [medir]);
+  // El borrador devuelto sigue lo que se escribe: al volver del quiz o la práctica no reaparece el texto viejo.
+  const alEscribir = () => {
+    medir();
+    const texto = cajaRef.current?.querySelector("textarea")?.value ?? "";
+    setBorrador((actual) => (actual && actual.texto !== texto ? { ...actual, texto } : actual));
+  };
 
   useEffect(() => {
     montadoRef.current = true;
@@ -623,6 +762,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   }, [anunciar, updateConv]);
 
   const cambiarConversacion = (id: string | null) => {
+    usuarioInteractuoRef.current = true;
     contextoEnvioRef.current += 1;
     nuevaPorPedido.current = false;
     stop();
@@ -653,6 +793,25 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
   };
 
   const isStreaming = streamingId !== null;
+  // También al volver a abrir la página: lo que quedó sin respuesta completa se puede pedir otra vez.
+  const ultimo = messages.at(-1);
+  // Una respuesta vacía puede estar llegando a otra pestaña: se ofrece reintentar cuando ya no puede llegar.
+  const vacia = ultimo?.role === "assistant" && !ultimo.content ? ultimo.id : null;
+  const vaciaDesde = ultimo?.createdAt ?? 0;
+  const [vencida, setVencida] = useState<string | null>(null);
+  useEffect(() => {
+    if (!vacia) return;
+    const timer = setTimeout(() => setVencida(vacia), Math.max(0, vaciaDesde + ESPERA_RESPUESTA_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [vacia, vaciaDesde]);
+  const sinRespuesta = historialListo && !isStreaming && !preparandoAdjunto && ultimo
+    && (ultimo.role === "user" || ultimo.interrumpido || (vacia !== null && vacia === vencida));
+  const ultimoTurnoId = [...messages].reverse().find((m) => m.turnoId)?.turnoId;
+  const contextoSugerencia: ContextoSugerencia = quiz
+    ? { pantalla: "quiz", ...contextoQuiz }
+    : practica
+      ? { pantalla: "practica", ...contextoPractica, ...(practica !== "elegir" ? { tema: practica.id } : {}) }
+      : { pantalla: "chat", ...(ultimoTurnoId ? { turnoId: ultimoTurnoId } : {}) };
 
   return (
     <div className="pluma-shell">
@@ -670,7 +829,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <span className="pluma-brand-icon"><AvatarEduka /></span>
             <span>
               <NombreEduka tono="claro" className="pluma-brand-name" />
-              <small>Nivelación en Lenguaje · Universidad del Pacífico</small>
+              <small>Propedéutico en Lenguaje · Universidad del Pacífico</small>
             </span>
           </a>
           <div className="pluma-header-actions">
@@ -679,6 +838,7 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <button type="button" className="pluma-exit" onClick={() => { stop(); practicar("elegir"); }}
               title="Practica un tema con preguntas guiadas">Practicar</button>
             <a href="/repaso" className="pluma-exit" title="Tus temas, tus prácticas y qué repasar">Mi repaso</a>
+            <BotonSugerencia contexto={contextoSugerencia} variante="cabecera" />
             <button type="button" className="pluma-icon-button" onClick={toggleTheme}
               aria-label={dark ? "Activar modo claro" : "Activar modo oscuro"}
               title={dark ? "Modo claro" : "Modo oscuro"}>
@@ -707,17 +867,17 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)}
-                  guardarAlCerrar={guardarQuiz} />
+                  guardarAlCerrar={guardarQuiz} onContexto={setContextoQuiz} />
               </div>
             </div>
           ) : practica ? (
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 {practica === "elegir" ? (
-                  <SelectorTema onElegir={setPractica} onCerrar={() => setPractica(null)} />
+                  <SelectorTema fecha={inicio?.fecha} onElegir={setPractica} onCerrar={() => setPractica(null)} />
                 ) : (
                   <Practica key={practica.id} tema={practica} onSalir={() => setPractica(null)} onOtro={() => setPractica("elegir")}
-                    onQuiz={(pedido) => abrirQuiz({ pedido })} />
+                    onQuiz={(pedido) => abrirQuiz({ pedido })} onContexto={setContextoPractica} />
                 )}
               </div>
             </div>
@@ -735,7 +895,8 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
 
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
               {messages.length === 0 ? (
-                <EmptyState onPick={send} onPracticar={() => practicar("elegir")} />
+                <Inicio usuarioId={usuarioId} datos={inicio} listo={historialListo} onPick={send} onPracticar={practicar}
+                  onQuiz={(pedido) => abrirQuiz({ pedido })} />
               ) : (
                 <div className="pluma-chat-content space-y-6">
                   {messages.map((m, i) => {
@@ -758,26 +919,45 @@ export default function Chat({ usuarioId }: { usuarioId: string }) {
                       />
                     );
                   })}
+                  {puesto !== null && <p role="status" className="practica-msg info">{textoEspera(puesto)}</p>}
                   {!isStreaming && <Oferta messages={messages} onPracticar={practicar} />}
                   {error && (
-                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                    <div role="alert" className="flex flex-wrap items-center gap-x-5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                       {error}{" "}
-                      <button onClick={reintentar} className="font-medium underline">Reintentar</button>
+                      <span className="flex gap-x-5">
+                        {error === ERRORES.sesion && (
+                          <><a href="/login" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-medium underline">Entra otra vez</a>{" "}</>
+                        )}
+                        <button type="button" onClick={reintentar} className="min-h-11 font-medium underline">Reintentar</button>
+                      </span>
                     </div>
+                  )}
+                  {!error && sinRespuesta && (
+                    <button type="button" onClick={reintentar} className="min-h-11 text-sm font-medium underline">Reintentar</button>
                   )}
                 </div>
               )}
             </div>
 
-            <Composer
-              onSend={enviarMensaje}
-              onStop={stop}
-              isStreaming={isStreaming}
-              visible
-              preparando={preparandoAdjunto}
-              focoAdjuntar={focoAdjuntar}
-              borrador={borrador}
-            />
+            <div ref={cajaRef} onChange={alEscribir} className="contents">
+              {textoContador(largo) && (
+                <p className={`mx-auto w-full max-w-[52rem] shrink-0 px-[clamp(1rem,4vw,2rem)] pt-2 text-right text-sm ${
+                  largo > MAX_MENSAJE ? "text-red-700 dark:text-red-300" : "text-[var(--pluma-muted)]"}`}>
+                  {textoContador(largo)}
+                </p>
+              )}
+              <Composer
+                onSend={enviarMensaje}
+                onStop={stop}
+                isStreaming={isStreaming}
+                visible
+                preparando={preparandoAdjunto}
+                focoAdjuntar={focoAdjuntar}
+                borrador={borrador}
+                onActividad={marcarActividad}
+                onPendiente={marcarPendiente}
+              />
+            </div>
             <p className="sr-only" aria-live="polite">{anuncio}</p>
           </div>
           )}
@@ -803,36 +983,5 @@ function Oferta({ messages, onPracticar }: { messages: Message[]; onPracticar: (
         Practicar «{tema.nombre}» paso a paso
       </button>
     </div>
-  );
-}
-
-function EmptyState({ onPick, onPracticar }: { onPick: (t: string) => void; onPracticar: () => void }) {
-  return (
-    <section className="pluma-welcome" aria-labelledby="pluma-welcome-title">
-      <div className="pluma-welcome-intro">
-        <span className="pluma-welcome-icon"><AvatarEduka /></span>
-        <div className="pluma-welcome-copy">
-          <h2 id="pluma-welcome-title">¿Qué quieres entender hoy?</h2>
-          <p>Pregunta sobre Nivelación en Lenguaje. EDÜKA responde con el material del curso.</p>
-          <div className="pluma-welcome-institucional">
-            <LogoUpHorizontal tono="claro" className="pluma-welcome-up-logo" />
-            <span className="pluma-welcome-up-sep" aria-hidden="true" />
-            <span className="pluma-welcome-up-nota">Material del curso</span>
-          </div>
-        </div>
-      </div>
-      <div className="pluma-suggestions" aria-label="Preguntas sugeridas">
-        {SUGGESTIONS.map((s) => (
-          <button key={s} type="button" onClick={() => onPick(s)}>
-            {s}
-            <span aria-hidden="true">↗</span>
-          </button>
-        ))}
-        <button type="button" onClick={onPracticar}>
-          Practicar un tema paso a paso, con preguntas guiadas
-          <span aria-hidden="true">↗</span>
-        </button>
-      </div>
-    </section>
   );
 }

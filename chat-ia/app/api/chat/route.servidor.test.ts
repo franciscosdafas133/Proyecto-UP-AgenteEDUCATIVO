@@ -1,12 +1,14 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { VERSION_AVISO } from "@/lib/perfil";
-import { soltarCupo, tomarCupo } from "@/lib/pluma-proceso";
+import { cupoChat } from "@/lib/pluma-proceso";
 import { apagarDoble, liberar, salud, usarDoble } from "@/lib/pruebas/doble";
+import { pedirConEspera } from "@/lib/semaforo-cliente";
 
 // Ruta real con el cupo real y pluma-servicio real contra el doble del servidor Python.
 // Solo Supabase es un doble.
 
 // Cada pedido es de otro alumno salvo que la prueba fije uno: el tope por alumno es 1.
+const fetchReal = globalThis.fetch;
 let siguiente = 0;
 let alumnoFijo: string | null = null;
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => cliente(alumnoFijo ?? `u${(siguiente += 1)}`) }));
@@ -42,19 +44,14 @@ function cliente(id: string) {
   };
 }
 
-// Cupos libres sin alterar el contador (2 - en curso).
-function libres(): number {
-  let tomados = 0;
-  while (tomarCupo()) tomados += 1;
-  for (let i = 0; i < tomados; i += 1) soltarCupo();
-  return tomados;
-}
+const libres = () => 2 - cupoChat.enCurso();
 
-async function preguntar(modo: string, signal?: AbortSignal) {
+async function preguntar(modo: string, signal?: AbortSignal, headers?: HeadersInit) {
   const { POST } = await import("./route");
   return POST(new Request("https://pluma.local/api/chat", {
     method: "POST",
     signal,
+    headers,
     body: JSON.stringify({ messages: [{ role: "user", content: modo }] }),
   }));
 }
@@ -63,11 +60,17 @@ describe("POST /api/chat con el servidor persistente", () => {
   beforeAll(() => usarDoble());
   beforeEach(() => {
     alumnoFijo = null;
+    vi.stubEnv("PLUMA_CUPO_CHAT", "2");
+    vi.stubEnv("PLUMA_ESPERA_CUPO_MS", "0");
     vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
   afterAll(() => apagarDoble());
 
-  it("mantiene el cupo mientras transmite: el tercero recibe 429 hasta que uno termina", async () => {
+  it("mantiene el cupo mientras transmite: el tercero recibe 429 al vencer la espera", async () => {
     const a = await preguntar("esperar:a");
     const b = await preguntar("esperar:b");
     expect(a.status).toBe(200);
@@ -101,7 +104,7 @@ describe("POST /api/chat con el servidor persistente", () => {
     expect(a.status).toBe(200);
     const segunda = await preguntar("rapido");
     expect(segunda.status).toBe(429);
-    expect(await segunda.text()).toMatch(/muchas consultas/);
+    expect(await segunda.text()).toMatch(/^Todavía estoy respondiendo tu mensaje anterior/);
     expect(libres()).toBe(1);
     alumnoFijo = null;
     const otro = await preguntar("rapido");
@@ -113,6 +116,49 @@ describe("POST /api/chat con el servidor persistente", () => {
     const despues = await preguntar("rapido");
     expect(despues.status).toBe(200);
     await despues.text();
+    expect(libres()).toBe(2);
+  });
+
+  it("sin lugar ve su puesto en la cola y, cuando le toca, recibe la respuesta de siempre", async () => {
+    vi.stubEnv("PLUMA_ESPERA_CUPO_MS", "20000");
+    const a = await preguntar("esperar:q1");
+    const b = await preguntar("esperar:q2");
+    const puestos: (number | null)[][] = [[], []];
+    vi.stubGlobal("fetch", (ruta: string, opciones: RequestInit) => (String(ruta).startsWith("/api/")
+      ? preguntar("rapido", undefined, opciones.headers) : fetchReal(ruta, opciones)));
+    const c = pedirConEspera("/api/chat", {}, (n) => puestos[0].push(n));
+    await vi.waitFor(() => expect(puestos[0]).toEqual([0]));
+    const d = pedirConEspera("/api/chat", {}, (n) => puestos[1].push(n));
+    await vi.waitFor(() => expect(puestos[1]).toEqual([1]));
+    await liberar("q1");
+    await a.text();
+    const res = await c;
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-sesion-id")).toBeTruthy();
+    expect(await res.text()).toMatch(/^hola pid:\d+$/);
+    expect(puestos[0]).toEqual([0, null]);
+    expect(await (await d).text()).toMatch(/^hola pid:\d+$/);
+    expect(puestos[1].at(-1)).toBeNull();
+    await liberar("q2");
+    await b.text();
+    expect(libres()).toBe(2);
+  });
+
+  it("si cierra la página en la cola, deja su puesto y puede volver a preguntar", async () => {
+    vi.stubEnv("PLUMA_ESPERA_CUPO_MS", "20000");
+    const a = await preguntar("esperar:s1");
+    const b = await preguntar("esperar:s2");
+    alumnoFijo = "se-va";
+    const espera = await preguntar("rapido", undefined, { "x-espera": "1" });
+    expect(cupoChat.enCola()).toBe(1);
+    expect((await preguntar("rapido")).status).toBe(429);
+    await espera.body!.cancel();
+    expect(cupoChat.enCola()).toBe(0);
+    await liberar("s1");
+    await a.text();
+    expect(await (await preguntar("rapido")).text()).toMatch(/^hola pid:\d+$/);
+    await liberar("s2");
+    await b.text();
     expect(libres()).toBe(2);
   });
 

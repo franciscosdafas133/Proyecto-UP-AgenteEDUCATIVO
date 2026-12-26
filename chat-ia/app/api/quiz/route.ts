@@ -1,11 +1,14 @@
 import { respuestaApagada } from "@/lib/apagado";
 import { anonimizarDatos, SIN_TERCEROS } from "@/lib/anonimizar";
 import { exigirAviso } from "@/lib/aviso";
+import { proximaEvaluacion } from "@/lib/calendario";
+import { conTurno, OCUPADA } from "@/lib/cupo";
 import { DEMASIADO_GRANDE, leerJsonAcotado } from "@/lib/cuerpo-acotado";
 import { reservarRuta } from "@/lib/cupo-ruta";
+import { fechaDelTurno, leerFechaPrueba, turnoPrueba } from "@/lib/fecha-prueba";
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
-import { soltarCupoPractica, tomarCupoPractica } from "@/lib/practica";
-import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, pedidoQuiz, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
+import { cupoPractica } from "@/lib/practica";
+import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, modoDelPedido, pedidoQuiz, TITULO_SIMULACRO, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
 import { guardarRespuestas, leerRespuestas } from "@/lib/quiz-respuestas";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +27,39 @@ function json(cuerpo: unknown, status = 200) {
 }
 
 type Servicio = NonNullable<ReturnType<typeof crearServicio>>;
+
+// Arranca la consulta (también si es un builder de Supabase) y evita rechazos sin capturar si luego se descarta.
+function adelantar<T>(consulta: PromiseLike<T>): Promise<T> {
+  const promesa = Promise.resolve(consulta);
+  promesa.catch(() => {});
+  return promesa;
+}
+
+function subDeToken(token: unknown) {
+  if (typeof token !== "string") return undefined;
+  const partes = token.split(".");
+  if (partes.length !== 3 || !partes[1]) return undefined;
+  try {
+    const { sub } = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
+    return typeof sub === "string" ? sub || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function leerIntento(servicio: Servicio, usuario: string, id: string) {
+  return servicio.from("quiz_intentos").select("id, titulo, estado, version, de_prueba")
+    .eq("id", id).eq("user_id", usuario).maybeSingle();
+}
+
+async function leerEsDemo(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  try {
+    const { data, error } = await supabase.from("perfiles").select("es_demo").eq("user_id", userId).maybeSingle();
+    return error ? null : data;
+  } catch {
+    return null;
+  }
+}
 
 async function persistir(servicio: Servicio, usuario: string, id: string, version: number, estado: EstadoQuiz) {
   const terminado = estado.resultados !== null && estado.resultados.every((r) => !r.pendiente);
@@ -46,8 +82,12 @@ export async function GET() {
   if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
   const servicio = crearServicio();
   if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
-  const { data: abiertos, error: errorAbiertos } = await servicio.from("quiz_intentos").select("id, version, estado")
-    .eq("user_id", user.id).eq("terminado", false).order("actualizado", { ascending: false }).limit(15);
+  const conFecha = Boolean(await leerFechaPrueba());
+  const [{ data: abiertos, error: errorAbiertos }, perfil] = await Promise.all([
+    servicio.from("quiz_intentos").select("id, version, estado")
+      .eq("user_id", user.id).eq("terminado", false).order("actualizado", { ascending: false }).limit(15),
+    conFecha ? leerEsDemo(supabase, user.id) : null,
+  ]);
   if (errorAbiertos) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
   const limite = Date.now() - GRACIA_ENTREGA_MS;
   const cierres = await Promise.all((abiertos ?? []).map(({ id, version, estado }) => {
@@ -61,7 +101,7 @@ export async function GET() {
   const { data, error } = await servicio.from("quiz_intentos").select("id, titulo, terminado, actualizado")
     .eq("user_id", user.id).order("actualizado", { ascending: false }).limit(15);
   if (error) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
-  return json({ intentos: data });
+  return json({ intentos: data, proxima: proximaEvaluacion(await fechaDelTurno(perfil))?.id ?? null });
 }
 
 export async function POST(req: Request) {
@@ -74,20 +114,27 @@ export async function POST(req: Request) {
   if (!pedido.success) return json({ error: "No pude leer ese pedido." }, 400);
   const entrada = pedido.data;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
-  const sinAviso = await exigirAviso(supabase, user.id);
-  if (sinAviso) return sinAviso;
-  const servicio = crearServicio();
-  if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
+  const salidas = {
+    ocupada: () => json({ error: OCUPADA }, 429),
+    fallo: () => (req.signal.aborted ? json({ error: "Solicitud cancelada." }, 499)
+      : json({ error: "EDÜKA no pudo completar el pedido. Puedes reintentar." }, 502)),
+  };
 
-  try {
-    if (entrada.accion === "armar") {
+  if (entrada.accion === "armar") {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
+    const sinAviso = await exigirAviso(supabase, user.id);
+    if (sinAviso) return sinAviso;
+    const servicio = crearServicio();
+    if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
+    try {
       if (!usarServidor()) return json({ error: "El quiz no está disponible." }, 503);
       const temas = [...new Set(entrada.temas)];
       if (temas.some((id) => id === "lecturas" || id === "sin-tema" || !temaPorId(id))) {
         return json({ error: "Elige temas del quiz. Puedes trabajar Lecturas en la práctica paso a paso." }, 400);
       }
+      // «PC1» escrito en el chat, sin temas marcados, es el mismo simulacro que el de la pantalla.
+      const modo = entrada.modo === "temas" && !temas.length ? modoDelPedido(entrada.pedido ?? "") : entrada.modo;
       const [{ data: curso, error: errorCurso }, { data: perfil, error: errorPerfil }, { data: previos, error: errorPrevios }] = await Promise.all([
         supabase.from("cursos").select("id").limit(1).maybeSingle(),
         supabase.from("perfiles").select("rol, es_demo").eq("user_id", user.id).maybeSingle(),
@@ -95,35 +142,59 @@ export async function POST(req: Request) {
           .order("actualizado", { ascending: false }).limit(8),
       ]);
       if (errorCurso || errorPerfil || errorPrevios || !curso) return json({ error: "No pude abrir el quiz." }, 502);
-      const reserva = await reservarRuta(supabase, "quiz");
-      if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
-      if (!tomarCupoPractica()) return json({ error: "Hay muchas consultas en este momento. Intenta en unos segundos." }, 429);
-      let motor: unknown;
-      try {
+      return await conTurno(req, cupoPractica.pedir(user.id, req.signal)!, async () => {
+        // El tope por hora se descuenta al entrar: esperar en la cola no gasta un quiz.
+        const reserva = await reservarRuta(supabase, "quiz");
+        if (!reserva.ok) return json({ error: reserva.error }, reserva.status);
         const anteriores = previos?.flatMap((p) => {
           const estado = estadoQuiz.safeParse(p.estado);
           return estado.success ? estado.data.vistas.map((i) => i.id) : [];
         }) ?? [];
-        motor = await pedirJSON("/v1/quiz", { ...entrada, temas, anteriores }, req.signal, plazo);
-      } finally {
-        soltarCupoPractica();
-      }
-      const datos = armado.safeParse(motor);
-      if (!datos.success) return json({ error: avisoArmado(motor) }, 422);
-      const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false, pausas: 0 };
-      const titulo = entrada.modo === "temas"
-        ? `Quiz de ${estado.secciones.map((s) => s.titulo).join(", ")}`
-        : `Simulacro de ${entrada.modo}`;
-      const { data: intento, error } = await servicio.from("quiz_intentos").insert({
-        user_id: user.id, curso_id: curso.id, titulo, estado: estado as Json,
-        de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,
-      }).select("id, version").single();
-      if (error || !intento) return json({ error: "No pude guardar el quiz." }, 502);
-      return json(vistaQuiz(intento.id, titulo, intento.version, estado));
+        const motor = await pedirJSON("/v1/quiz", {
+          ...entrada, modo, temas, anteriores, ...(await turnoPrueba(perfil)),
+        }, req.signal, plazo);
+        const datos = armado.safeParse(motor);
+        if (!datos.success) return json({ error: avisoArmado(motor) }, 422);
+        const estado = { ...datos.data, respuestas: {}, posicion: 0, restante: null, finaliza: null, resultados: null, entregado: false, pausas: 0 };
+        const titulo = modo === "temas"
+          ? `Quiz de ${estado.secciones.map((s) => s.titulo).join(", ")}`
+          : TITULO_SIMULACRO[modo];
+        const { data: intento, error } = await servicio.from("quiz_intentos").insert({
+          user_id: user.id, curso_id: curso.id, titulo, estado: estado as Json,
+          de_prueba: perfil?.rol === "docente" || perfil?.es_demo === true,
+        }).select("id, version").single();
+        if (error || !intento) return json({ error: "No pude guardar el quiz." }, 502);
+        return json(vistaQuiz(intento.id, titulo, intento.version, estado));
+      }, salidas);
+    } catch {
+      return salidas.fallo();
     }
+  }
 
-    const { data: intento, error } = await servicio.from("quiz_intentos").select("id, titulo, estado, version")
-      .eq("id", entrada.id).eq("user_id", user.id).maybeSingle();
+  try {
+    // Adelanto solo para lanzar las tres lecturas a la vez; la identidad siempre la confirma getUser.
+    let adelanto: string | undefined;
+    try {
+      const sesion = await supabase.auth.getSession();
+      if (!sesion?.error) adelanto = subDeToken(sesion?.data?.session?.access_token);
+    } catch {}
+    const servicio = crearServicio();
+    const authP = Promise.resolve(supabase.auth.getUser()).catch(() => null);
+    const avisoP = adelanto ? adelantar(exigirAviso(supabase, adelanto)) : null;
+    const intentoP = adelanto && servicio ? adelantar(leerIntento(servicio, adelanto, entrada.id)) : null;
+
+    const auth = await authP;
+    const user = auth && !auth.error ? auth.data?.user ?? null : null;
+    if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
+
+    const coincide = Boolean(adelanto && user.id === adelanto);
+    const sinAviso = coincide && avisoP ? await avisoP : await exigirAviso(supabase, user.id);
+    if (sinAviso) return sinAviso;
+    if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
+
+    const { data: intento, error } = coincide && intentoP
+      ? await intentoP
+      : await leerIntento(servicio, user.id, entrada.id);
     if (error) return json({ error: "No pude cargar este quiz." }, 502);
     if (!intento) return json({ error: "No encontré ese quiz." }, 404);
     const parseado = estadoQuiz.safeParse(intento.estado);
@@ -139,7 +210,8 @@ export async function POST(req: Request) {
     if (estado.entregado && (entrada.accion !== "entregar" || estado.resultados?.every((r) => !r.pendiente))) {
       return vista();
     }
-    if (entrada.accion === "abrir" && !vencido) return vista();
+    // En la gracia, abrir no cierra: la última respuesta todavía puede entrar.
+    if (entrada.accion === "abrir" && (!vencido || aceptaRespuestas(estado, ahora))) return vista();
 
     if ("version" in entrada && entrada.version !== versionBase) {
       return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
@@ -163,23 +235,29 @@ export async function POST(req: Request) {
         versionBase += 1;
       }
       // Sin cupo (de la hora o de la instancia) la corrección queda pendiente: «Entregar» la reintenta.
-      if (!usarServidor() || !(await reservarRuta(supabase, "quiz")).ok || !tomarCupoPractica()) return vista();
-      try {
-        const motor = corregido.safeParse(await pedirJSON("/v1/quiz", {
-          accion: "corregir", secciones: estado.secciones, respuestas: leerRespuestas(intento.id, estado),
-          finalizados: estado.resultados?.filter((r) => !r.pendiente) ?? [],
-        }, req.signal, plazo));
-        if (!motor.success) return vista();
-        estado.resultados = anonimizarDatos(motor.data.resultados, SIN_TERCEROS) as ResultadoQuiz[];
-      } catch {
+      if (!usarServidor()) return vista();
+      return await conTurno(req, cupoPractica.pedir(user.id, req.signal)!, async () => {
+        const [reserva, perfil] = await Promise.all([
+          reservarRuta(supabase, "quiz"),
+          intento.de_prueba === false ? null : leerEsDemo(supabase, user.id),
+        ]);
+        if (!reserva.ok) return vista();
+        try {
+          const motor = corregido.safeParse(await pedirJSON("/v1/quiz", {
+            accion: "corregir", secciones: estado.secciones, respuestas: leerRespuestas(intento.id, estado),
+            finalizados: estado.resultados?.filter((r) => !r.pendiente) ?? [],
+            ...(await turnoPrueba(perfil)),
+          }, req.signal, plazo));
+          if (!motor.success) return vista();
+          estado.resultados = anonimizarDatos(motor.data.resultados, SIN_TERCEROS) as ResultadoQuiz[];
+        } catch {
+          return vista();
+        }
+        const errorCorreccion = await persistir(servicio, user.id, intento.id, versionBase, estado);
+        if (errorCorreccion) return errorCorreccion;
+        versionBase += 1;
         return vista();
-      } finally {
-        soltarCupoPractica();
-      }
-      const errorCorreccion = await persistir(servicio, user.id, intento.id, versionBase, estado);
-      if (errorCorreccion) return errorCorreccion;
-      versionBase += 1;
-      return vista();
+      }, { ...salidas, ocupada: vista });
     }
 
     if (entrada.accion === "reloj") {
@@ -207,7 +285,6 @@ export async function POST(req: Request) {
     versionBase += 1;
     return vista();
   } catch {
-    if (req.signal.aborted) return json({ error: "Solicitud cancelada." }, 499);
-    return json({ error: "EDÜKA no pudo completar el pedido. Puedes reintentar." }, 502);
+    return salidas.fallo();
   }
 }

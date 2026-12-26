@@ -14,6 +14,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"el aula\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "aula"
@@ -21,16 +22,15 @@
             "pregunta": "¿Cómo se escribe correctamente la expresión?"
           },
           {
-            "texto": "El artículo femenino \"el\" antecede a sustantivos femeninos que comienzan con \"a\" tónica.",
+            "texto": "El sustantivo es femenino y comienza con \"a\" tónica.",
+            "tipo": "porque",
             "claves": [
-              "articul",
-              "femenin",
-              "anteced",
               "sustant",
               "femenin",
-              "comienz"
+              "comienz",
+              "tonica"
             ],
-            "pregunta": "¿Qué característica tiene el sustantivo \"aula\" en su inicio y género que exige este cambio?"
+            "pregunta": "¿Qué género tiene \"aula\" y con qué sonido empieza?"
           }
         ],
         "hueco": "Cuando un sustantivo femenino empieza con el sonido \"a\" acentuado, el artículo femenino singular que se coloca justo antes cambia su forma a ___.",
@@ -69,6 +69,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"el hada\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "hada"
@@ -77,6 +78,7 @@
           },
           {
             "texto": "Comienza con \"a\" tónica aunque tenga una \"h\" antes.",
+            "tipo": "porque",
             "claves": [
               "comienz",
               "tonica",
@@ -125,6 +127,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"la temible aula\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "temible",
@@ -133,15 +136,14 @@
             "pregunta": "¿Cómo se escribe correctamente la frase?"
           },
           {
-            "texto": "Si entre ambos hay una o más palabras, se emplea simplemente el artículo femenino \"la\".",
+            "texto": "Entre el artículo y el sustantivo hay otra palabra.",
+            "tipo": "porque",
             "claves": [
-              "ambos",
-              "emplea",
-              "simplem",
               "articul",
-              "femenin"
+              "sustant",
+              "otra"
             ],
-            "pregunta": "¿Qué pasa con el artículo cuando se interpone un adjetivo entre este y el sustantivo?"
+            "pregunta": "¿Qué hay entre el artículo y el sustantivo?"
           }
         ],
         "hueco": "La regla de cambiar el artículo femenino solo se aplica si está pegado al sustantivo; si hay un adjetivo en medio, se debe usar la forma regular: ___.",
@@ -156,7 +158,7 @@
               "empieza",
               "tonica"
             ],
-            "repregunta": "¿Por qué usarías \"el\" si el sustantivo ya no está inmediatamente después del artículo?"
+            "repregunta": "¿Qué palabra va justo después del artículo?"
           }
         ],
         "pista": "Mira si el artículo está justo al lado del sustantivo \"aula\" o si hay otra palabra en medio.",
@@ -181,6 +183,7 @@
         "partes": [
           {
             "texto": "Debe escribirse \"la pequeña hada\".",
+            "tipo": "respuesta",
             "claves": [
               "escribi",
               "pequena",
@@ -190,6 +193,7 @@
           },
           {
             "texto": "Hay una palabra interpuesta entre el artículo y el sustantivo.",
+            "tipo": "porque",
             "claves": [
               "interpu",
               "articul",
@@ -209,7 +213,7 @@
               "hada",
               "empieza"
             ],
-            "repregunta": "¿Es correcto usar \"el\" si el adjetivo \"pequeña\" se interpone?"
+            "repregunta": "¿Qué palabra va justo después del artículo?"
           }
         ],
         "pista": "Revisa si el artículo \"el\" está modificando directamente y de forma adyacente a \"hada\".",
@@ -236,6 +240,7 @@
         "partes": [
           {
             "texto": "El primer \"la\" es artículo y el segundo es pronombre.",
+            "tipo": "respuesta",
             "claves": [
               "primer",
               "articul",
@@ -246,6 +251,7 @@
           },
           {
             "texto": "El primero es modificador directo de un sustantivo y el segundo es proclítico antes de un verbo conjugado.",
+            "tipo": "porque",
             "claves": [
               "primero",
               "modific",
@@ -268,7 +274,7 @@
               "misma",
               "forma"
             ],
-            "repregunta": "¿Por qué el segundo \"la\" sería artículo si acompaña al verbo \"camino\"?"
+            "repregunta": "¿Qué clase de palabra acompaña a cada \"la\"? ¿Un artículo puede acompañar a las dos?"
           }
         ],
         "pista": "Fíjate en qué tipo de palabra sigue inmediatamente a cada \"la\" (un sustantivo o un verbo conjugado).",
@@ -293,6 +299,7 @@
         "partes": [
           {
             "texto": "El primer \"los\" es artículo y el segundo es pronombre.",
+            "tipo": "respuesta",
             "claves": [
               "primer",
               "articul",
@@ -303,6 +310,7 @@
           },
           {
             "texto": "El primero modifica al sustantivo \"dulces\" y el segundo es proclítico antes del verbo \"como\".",
+            "tipo": "porque",
             "claves": [
               "primero",
               "modific",
@@ -352,6 +360,7 @@
     "partes": [
       {
         "texto": "El artículo modifica a un sustantivo y el pronombre acompaña a un verbo.",
+        "tipo": "respuesta",
         "claves": [
           "articul",
           "modific",
@@ -364,6 +373,7 @@
       },
       {
         "texto": "Ejemplos propios como \"la mesa\" (artículo) y \"la compré\" (pronombre).",
+        "tipo": "respuesta",
         "claves": [
           "ejemplo",
           "propios",

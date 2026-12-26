@@ -1,5 +1,5 @@
 -- Lo mínimo de Supabase para aplicar las migraciones en un Postgres vacío (CI y pruebas locales).
--- No es una copia de Supabase: solo los roles, auth.users, auth.uid() y auth.role(),
+-- No es una copia de Supabase: solo los roles, auth.users, auth.identities, auth.uid() y auth.role(),
 -- y los permisos por defecto que Supabase da en public (las migraciones los recortan).
 -- Nunca correr esto contra la base real.
 
@@ -18,6 +18,13 @@ create table auth.users (
   raw_user_meta_data jsonb not null default '{}'::jsonb,
   last_sign_in_at timestamptz,
   created_at timestamptz not null default now()
+);
+
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  provider text not null,
+  identity_data jsonb not null default '{}'::jsonb
 );
 
 create function auth.uid() returns uuid language sql stable as $$

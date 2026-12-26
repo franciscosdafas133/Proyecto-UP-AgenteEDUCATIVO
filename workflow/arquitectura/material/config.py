@@ -35,7 +35,7 @@ MODELO_LLM = os.environ.get("PLUMA_MODELO_LLM", "gpt-5.6-luna" if _OPENAI else "
 # Paso 1: la ficha es corta y va antes de responder.
 MODELO_FICHA = os.environ.get("PLUMA_MODELO_FICHA", "gpt-5.6-luna" if _OPENAI else "gemini-3.5-flash-lite")
 UMBRAL_SINONIMIA = float(os.environ.get("PLUMA_UMBRAL_SINONIMIA", "0.95"))
-INDICE_VERSION = os.environ.get("PLUMA_INDICE_VERSION", "2026-12-18-openai")
+INDICE_VERSION = os.environ.get("PLUMA_INDICE_VERSION", "2027-0-openai")
 # dpr | grafo. La fase 2 lo deja en dpr si D1 elige la opción (c).
 CAMINO = os.environ.get("PLUMA_CAMINO", "dpr")
 # Prefijo Instruct/Query de HippoRAG: sirve a Gemini; OpenAI no tiene instrucción aparte
@@ -110,6 +110,26 @@ PLAZO_BANCO_S = float(os.environ.get("PLUMA_PLAZO_BANCO", "20"))
 # hasta 30 s) queda por debajo de PLUMA_PLAZO_MS de Node (100 s): Python cierra con el error controlado
 # antes de que Node corte el proceso.
 PLAZO_TURNO_S = float(os.environ.get("PLUMA_PLAZO_TURNO", "60"))
+
+# ---------- Cupos y grupos de hilos ----------
+# Pedidos que se atienden a la vez. Los usa también la página (chat-ia/lib/semaforo.ts lee las mismas variables,
+# con los mismos valores por defecto): quien no tiene lugar espera allí, en una cola que el alumno ve.
+
+
+def _cupo(nombre: str, defecto: int) -> int:
+    crudo = os.environ.get(nombre, "").strip()
+    return int(crudo) if re.fullmatch(r"[1-9][0-9]{0,3}", crudo) else defecto
+
+
+CUPO_CHAT = _cupo("PLUMA_CUPO_CHAT", 40)
+CUPO_PRACTICA = _cupo("PLUMA_CUPO_PRACTICA", 40)  # práctica, quiz y foto juntos
+# Los hilos pasan el tiempo esperando al modelo. Con menos hilos que pedidos, la tarea vence su plazo en la cola y el
+# turno sigue sin juez, sin detector o con la regla de palabras, sin que nadie vea un error. Un chat pide a lo más
+# cuatro tareas a la vez a un mismo grupo (agente.errores_del_caso: dos detecciones, y puede correr dos veces); la
+# práctica pide una, y el doble cubre las que siguen ocupando su hilo después de vencer el plazo. Python crea cada
+# hilo cuando hace falta: un número alto no gasta memoria sin uso.
+HILOS_CHAT = 4 * CUPO_CHAT
+HILOS_PRACTICA = 2 * CUPO_PRACTICA
 
 # ---------- Aviso de modelos sin fecha (T18) ----------
 _CON_FECHA = re.compile(r"-\d{4}-\d{2}-\d{2}$")

@@ -13,16 +13,21 @@ El modelo, la búsqueda y PLUMA son dobles.
 import json
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import calendario_curso  # noqa: E402
 import config  # noqa: E402
 import flujo  # noqa: E402
 import responder_pluma as RP  # noqa: E402
 import respaldo  # noqa: E402
 import revision  # noqa: E402
 import temas_manual  # noqa: E402
+
+# Lo visto depende del calendario: la prueba no puede cambiar según el día en que se corre.
+calendario_curso.hoy = lambda: date(2027, 2, 13)
 
 CORPUS = {f"m:p{n}:{n:04d}": {"id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}", "text": f"texto de la página {n}"}
           for n in range(1, 170)}
@@ -172,7 +177,7 @@ class RevisionPorTema(unittest.TestCase):
         self.assertNotEqual(fines[2]["politica"], "pedir_tema")
         self.assertEqual(doble.detecciones, 1)              # se buscan los errores de verdad, una vez
         self.assertEqual(fines[2]["prueba"]["revision"]["elegidos"], ["todos"])
-        self.assertIn("revisas todos los errores", json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False))
+        self.assertIn("revisas todo lo que ya vieron en clase", json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False))
 
     def test_con_el_tema_una_sola_busqueda_y_pluma_guia_el_error(self):
         doble = Doble([ficha(), ficha("intento", ["acentuacion"], sigue=True, dice="las tildes")])
@@ -191,7 +196,9 @@ class RevisionPorTema(unittest.TestCase):
         self.assertIn("Error actual (trabaja solo este): Acentuación (tilde en palabra aguda)", pedido)
         self.assertIn("Regla del manual (p. 12): «texto de la regla de la página 12»", pedido)
         self.assertIn("La palabra es aguda (su sílaba fuerte es la última) y termina en vocal.", pedido)
-        self.assertIn("Página 12", pedido)
+        self.assertIn("pagina=12", pedido)
+        self.assertIn("texto de la regla de la página 12", pedido)   # el texto del pasaje (T11: citable)
+        self.assertNotIn("Página 12", pedido)
         self.assertIn("p. 12", segundo["texto"])
         estado = segundo["prueba"]["revision"]
         self.assertEqual(estado["elegidos"], ["acentuacion"])
@@ -241,7 +248,7 @@ class RevisionPorTema(unittest.TestCase):
         self.assertEqual(fin["politica"], "pedir_tema")
 
     def test_no_habla_de_un_tema_sin_errores_si_otro_si_tiene(self):
-        estado = {"por_tema": True, "elegidos": ["coma", "punto-y-coma"], "errores": [
+        estado = {"por_tema": True, "elegidos": ["coma", "punto-y-coma"], "detectados": ["coma", "punto-y-coma"], "errores": [
             {"tema": "coma", "tipo": "puntuacion", "fragmento": "estudiantes, deben", "correccion": "estudiantes deben",
              "estado": "pendiente", "caso": "coma entre sujeto y verbo", "regla": "x", "clase": "puntuacion"}]}
         nota = revision.nota_revision(estado, ["Los estudiantes, deben estudiar."], "pista", texto_explicito="Los estudiantes, deben estudiar.")
@@ -330,8 +337,10 @@ class RevisionPorTema(unittest.TestCase):
         temas = ["verbo", "pronombres", "nexos", "articulo", "adverbio", "acentuacion"]
         ficha_ = entender.validar({**ficha("revisar", temas), "revisar_dice": mensaje[8:]}, mensaje)
         self.assertEqual(ficha_["revisar_temas"], temas)        # antes quedaban 3
-        maximo = entender.esquema()["properties"]["revisar_temas"]["maxItems"]
-        self.assertGreaterEqual(maximo, len(temas_manual.temas_revisables()))
+        import esquemas
+        # El tope del equipo (auditoría 1 de párrafos): 10 temas, más de los que nombra un alumno.
+        self.assertEqual(entender.esquema()["properties"]["revisar_temas"]["maxItems"], esquemas.MAX_REVISAR_TEMAS)
+        self.assertGreaterEqual(esquemas.MAX_REVISAR_TEMAS, len(temas))
 
     def test_esquema_de_la_ficha_lista_los_temas(self):
         import entender
@@ -552,20 +561,24 @@ class SoloLoQueDiceElManual(unittest.TestCase):
 
     def test_lo_que_no_es_tema_del_manual_no_se_cambia_por_otro(self):
         import entender
-        mensaje = "Revisa la concordancia de mi texto"
+        mensaje = "Revisa la cohesión de mi texto"
         base = {**ficha("revisar"), "revisar_dice": None}
-        self.assertEqual(entender.validar({**base, "revisar_fuera": "la concordancia"}, mensaje)["revisar_fuera"],
-                         "la concordancia")
-        self.assertIsNone(entender.validar({**base, "revisar_fuera": "la cohesión"}, mensaje)["revisar_fuera"])  # no lo dijo
+        self.assertEqual(entender.validar({**base, "revisar_fuera": "la cohesión"}, mensaje)["revisar_fuera"],
+                         "la cohesión")
+        self.assertIsNone(entender.validar({**base, "revisar_fuera": "el estilo"}, mensaje)["revisar_fuera"])  # no lo dijo
         self.assertIn("revisar_fuera", entender.esquema()["properties"])
-        self.assertEqual(flujo.frase_fuera("la concordancia"),
-                         "«la concordancia» no es un tema del manual del curso, así que no puedo revisarlo.")
+        self.assertEqual(flujo.frase_fuera("la cohesión"),
+                         "«la cohesión» no es un tema del manual del curso, así que no puedo revisarlo.")
 
     def test_la_pregunta_ofrece_solo_temas_del_manual(self):
-        for id_tema in temas_manual.temas_detectables():
-            nombre = temas_manual.tema(id_tema)["tema"].split(":")[-1].strip().lower()
-            self.assertIn(nombre[:12], flujo.PREGUNTA_TEMA.lower())
-        self.assertNotIn("concordancia", flujo.PREGUNTA_TEMA)
+        # La pregunta sale del calendario del curso (lo ya visto en clase): solo nombres de temas del manual.
+        from datetime import date
+        pregunta = flujo.pregunta_de_tema(date(2027, 2, 13))
+        self.assertTrue(pregunta.startswith(flujo.PREGUNTA_TEMA))
+        nombres = {t["tema"].lower() for t in temas_manual._temas()}
+        for nombre in revision.nombres_vistos(date(2027, 2, 13)):
+            self.assertIn(nombre, nombres)
+        self.assertNotIn("concordancia", pregunta)
 
 
 class EjerciciosYTextosPegados(unittest.TestCase):
@@ -612,13 +625,13 @@ class EjerciciosYTextosPegados(unittest.TestCase):
 
 
 class TemaFueraDelManualEnLaConversacion(RevisionPorTema):
-    """El flujo con dobles: «revisa la concordancia» no se cambia por otro tema."""
+    """El flujo con dobles: «revisa la cohesión» (no es un tema del manual) no se cambia por otro tema."""
 
     def test_pide_un_tema_que_no_es_del_manual(self):
-        doble = Doble([{**ficha(), "revisar_fuera": "la concordancia"}])
-        fin, = self.conversar(doble, ["Revisa la concordancia: " + TEXTO.split(": ", 1)[1]])
+        doble = Doble([{**ficha(), "revisar_fuera": "la cohesión"}])
+        fin, = self.conversar(doble, ["Revisa la cohesión: " + TEXTO.split(": ", 1)[1]])
         self.assertEqual(fin["politica"], "pedir_tema")
-        self.assertTrue(fin["texto"].startswith("«la concordancia» no es un tema del manual del curso"))
+        self.assertTrue(fin["texto"].startswith("«la cohesión» no es un tema del manual del curso"))
         self.assertIn(flujo.PREGUNTA_LISTA, fin["texto"])
         self.assertEqual(doble.detecciones, 0)
 
@@ -630,8 +643,10 @@ class TemaFueraDelManualEnLaConversacion(RevisionPorTema):
         self.assertIn("que no es un tema del manual del curso: díselo en una frase", pedido)
 
     def test_se_cuenta_como_pregunta_de_tema(self):
+        from datetime import date
+        pregunta = flujo.pregunta_de_tema(date(2027, 2, 13)).split("Ya tengo tu texto. ", 1)[-1]
         mensajes = [{"role": "assistant", "content": "«x» no es un tema del manual del curso, así que no puedo revisarlo. "
-                     + flujo.PREGUNTA_TEMAS}, {"role": "user", "content": "y"}]
+                     + pregunta}, {"role": "user", "content": "y"}]
         self.assertEqual(flujo.preguntas_de_tema(mensajes), 1)
 
 
