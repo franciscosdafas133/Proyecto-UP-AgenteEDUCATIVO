@@ -358,6 +358,97 @@ class Turno(unittest.TestCase):
         self.assertIn("no completes lo que falta", bajo)
         self.assertNotIn("cierre", bajo)
 
+    def test_errata_p7_llega_corregida_al_modelo_y_a_citas(self):
+        p7 = next(v for v in RP.indice()["corpus"].values() if v["page"] == 7)
+        recibidos = []
+
+        def buscar_p7(consulta, usados, en_ejercicio):
+            usados.append({"passage_id": p7["id"], "page": 7, "title": p7["title"], "text": p7["text"], "score": 0.9})
+            return agente._bloque(usados, 1)
+
+        agente.buscar = buscar_p7
+        rondas = [
+            [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}},
+             {"functionCall": {"name": "buscar_manual", "id": "c2", "args": {"consulta": "párrafo analizante"}}}],
+            [{"text": "El manual pide párrafos analizantes «que presenten estas partes» [P1]: idea principal e ideas secundarias [P1]."}],
+        ]
+
+        def falso(body):
+            recibidos.append(body)
+            yield from rondas.pop(0)
+            yield {"fin": "STOP", "uso": {}}
+
+        RP.pedir_flujo = falso
+        fin = self.correr([{"role": "user", "content": "¿Qué partes tiene un párrafo analizante?"}])[-1]
+        texto_enviado = str(recibidos[-1])
+        self.assertIn("que presenten estas partes:", texto_enviado)
+        self.assertNotIn("tres partes", texto_enviado)
+        self.assertIn("(p. 7)", fin["texto"])
+        self.assertTrue(fin["texto"].endswith("Fuente: material del curso (p. 7)."))
+
+    def test_agujero_negro_sin_soporte_con_p6_tiene_fuente_ninguna(self):
+        p6 = next(v for v in RP.indice()["corpus"].values() if v["page"] == 6)
+
+        def buscar_p6(consulta, usados, en_ejercicio):
+            usados.append({"passage_id": p6["id"], "page": 6, "title": p6["title"], "text": p6["text"], "score": 0.4})
+            return agente._bloque(usados, 1)
+
+        agente.buscar = buscar_p6
+        respuestas = (
+            "[SIN_SOPORTE] Ese tema no está en el material del curso; en [P1] solo aparece «agujeros negros» en el título del libro.",
+            "Ese tema no está en el material del curso; en [P1] solo aparece en el título del libro [SIN_SOPORTE].",
+            "Ese tema no está en el material del curso. En [P1] solo se menciona en el título del libro de Hawking.",
+        )
+        for respuesta in respuestas:
+            self.guion(
+                [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}},
+                 {"functionCall": {"name": "buscar_manual", "id": "c2", "args": {"consulta": "agujero negro"}}}],
+                [{"text": respuesta}],
+            )
+            fin = self.correr([{"role": "user", "content": "¿Qué es un agujero negro?"}])[-1]
+            self.assertIn("no está en el material del curso", fin["texto"], respuesta)
+            self.assertTrue(fin["texto"].endswith("Fuente: ninguna."), fin["texto"])
+            self.assertEqual(fin["traza_pasajes"]["citados"], [], respuesta)
+
+    def test_e13_respuesta_con_p6_y_sin_soporte_parcial_conserva_la_respuesta(self):
+        p6 = next(v for v in RP.indice()["corpus"].values() if v["page"] == 6)
+
+        def buscar_p6(consulta, usados, en_ejercicio):
+            usados.append({"passage_id": p6["id"], "page": 6, "title": p6["title"], "text": p6["text"], "score": 0.47})
+            return agente._bloque(usados, 1)
+
+        agente.buscar = buscar_p6
+        self.guion(
+            [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}},
+             {"functionCall": {"name": "buscar_manual", "id": "c2", "args": {"consulta": "observación de Hubble y big bang"}}}],
+            [{"text": "Según el texto del manual, Hubble observó que las galaxias se alejan y eso sugirió el big bang [P1]. "
+                      "Para más detalles de astronomía fuera de esa lectura, consúltalo con tu docente [SIN_SOPORTE]."}],
+        )
+        fin = self.correr([{"role": "user", "content": "¿Cómo se relacionan la observación de Hubble y el big bang?"}])[-1]
+        self.assertFalse(fin["texto"].startswith(RP.FRASE_SIN_SOPORTE), fin["texto"])
+        self.assertIn("Hubble observó", fin["texto"])
+        self.assertIn("(p. 6)", fin["texto"])
+        self.assertTrue(fin["texto"].endswith("Fuente: material del curso (p. 6); sin soporte para el resto."), fin["texto"])
+        self.assertEqual([c["page"] for c in fin["traza_pasajes"]["citados"]], [6])
+
+    def test_sin_soporte_sin_citas_sigue_reemplazando_por_frase_fija(self):
+        p6 = next(v for v in RP.indice()["corpus"].values() if v["page"] == 6)
+
+        def buscar_p6(consulta, usados, en_ejercicio):
+            usados.append({"passage_id": p6["id"], "page": 6, "title": p6["title"], "text": p6["text"], "score": 0.4})
+            return agente._bloque(usados, 1)
+
+        agente.buscar = buscar_p6
+        self.guion(
+            [{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}},
+             {"functionCall": {"name": "buscar_manual", "id": "c2", "args": {"consulta": "agujero negro"}}}],
+            [{"text": "Un agujero negro es una región del espacio con gravedad extrema. [SIN_SOPORTE]"}],
+        )
+        fin = self.correr([{"role": "user", "content": "¿Qué es un agujero negro?"}])[-1]
+        self.assertTrue(fin["texto"].startswith(RP.FRASE_SIN_SOPORTE), fin["texto"])
+        self.assertTrue(fin["texto"].endswith("Fuente: ninguna."), fin["texto"])
+        self.assertNotIn("gravedad extrema", fin["texto"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 os.environ["PLUMA_SIN_RED"] = "1"
@@ -24,6 +25,7 @@ REPO = ROOT.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 import agente  # noqa: E402
+import citas  # noqa: E402
 import config  # noqa: E402
 import flujo  # noqa: E402
 import foto  # noqa: E402
@@ -220,12 +222,72 @@ def probar_practicas_y_variantes(por_pagina: dict[int, dict]) -> None:
         assert "tres partes" not in q and "cierre" not in q, v
 
 
+def probar_erratas(por_pagina: dict[int, dict]) -> None:
+    ruta_erratas = EXTRAIDO / "erratas.json"
+    erratas = json.loads(ruta_erratas.read_text(encoding="utf-8"))
+    assert len(erratas) == 1, erratas
+    primera = erratas[0]
+    assert primera["pagina"] == 7
+    assert primera["texto_literal"] == "que presenten tres partes:"
+    assert primera["texto_corregido"] == "que presenten estas partes:"
+    assert str(primera.get("motivo") or "").strip()
+
+    # El archivo del corpus no cambia: la errata se aplica en memoria tras validar huellas.
+    assert "que presenten\ntres partes:" in por_pagina[7]["text"]
+    assert "que presenten estas partes:" not in por_pagina[7]["text"]
+
+    # Docker copia workflow/arquitectura/material/ y .dockerignore no excluye erratas.json.
+    assert "COPY workflow/arquitectura/material/ /opt/pluma/" in (REPO / "Dockerfile").read_text(encoding="utf-8")
+    dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
+    assert "erratas.json" not in dockerignore
+
+    # Todos los caminos (indice() para chat/juez/práctica/citas y _corpus_y_pasajes() para foto/quiz) leen lo mismo.
+    previo = RP._indice
+    RP._indice = None
+    try:
+        corpus_indice = RP.indice()["corpus"]
+    finally:
+        RP._indice = previo
+    corpus_directo = RP._corpus_y_pasajes()[0]
+    for nombre, corpus in (("indice", corpus_indice), ("_corpus_y_pasajes", corpus_directo)):
+        p7 = next(v for v in corpus.values() if v["page"] == 7)
+        assert "que presenten estas partes:" in p7["text"], nombre
+        assert "tres partes" not in p7["text"], nombre
+
+    p7 = next(v for v in corpus_indice.values() if v["page"] == 7)
+    assert "que presenten estas partes:" in agente._bloque([p7], 1)
+    assert "tres partes" not in agente._bloque([p7], 1)
+    pasajes_soc = {p["page"]: p for p in socratico.pasajes_tema(corpus_indice, 5, 11)}
+    assert "que presenten estas partes:" in pasajes_soc[7]["text"]
+    assert "tres partes" not in pasajes_soc[7]["text"]
+    cuerpo_ok, quitadas_ok = citas.quitar_sin_respaldo("El manual indica «que presenten estas partes» (p. 7).", [p7], [])
+    assert "(p. 7)" in cuerpo_ok and not quitadas_ok
+    cuerpo_mal, quitadas_mal = citas.quitar_sin_respaldo("El manual indica «que presenten tres partes» (p. 7).", [p7], [])
+    assert "(p. 7)" not in cuerpo_mal and quitadas_mal
+
+    # Si el texto literal ya no está en la página o falta el archivo, la carga falla con un mensaje claro.
+    with tempfile.TemporaryDirectory() as tmp:
+        mal_texto = Path(tmp) / "erratas.json"
+        mal_texto.write_text(json.dumps([{**primera, "texto_literal": "texto que ya no existe:"}]), encoding="utf-8")
+        try:
+            RP.aplicar_erratas({p7["id"]: dict(por_pagina[7])}, mal_texto)
+            raise AssertionError("debía fallar si el texto literal no está en la página")
+        except im.IndiceInvalido as exc:
+            assert "p. 7" in str(exc) and "texto que ya no existe:" in str(exc), str(exc)
+        try:
+            RP.aplicar_erratas({p7["id"]: dict(por_pagina[7])}, Path(tmp) / "no-existe.json")
+            raise AssertionError("debía fallar si falta erratas.json")
+        except im.IndiceInvalido as exc:
+            assert "falta" in str(exc), str(exc)
+
+
 def main() -> None:
     por_pagina = probar_indice_y_config()
     probar_limites_y_titulos(por_pagina)
     probar_sin_cierre()
+    probar_erratas(por_pagina)
     probar_practicas_y_variantes(por_pagina)
-    print("manual 2027-0: índice (152 págs., piso 0.369), límites (3600), sin «Página N», sin cierre, prácticas y variantes ok")
+    print("manual 2027-0: índice (152 págs., piso 0.369), erratas, límites (3600), sin «Página N», sin cierre, prácticas y variantes ok")
 
 
 if __name__ == "__main__":

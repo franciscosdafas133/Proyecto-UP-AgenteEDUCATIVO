@@ -392,13 +392,55 @@ def indice() -> dict:
     return _indice
 
 
+def aplicar_erratas(corpus: dict, ruta: Path | None = None) -> dict:
+    """Aplica erratas del manual en memoria (tras validar huellas) para que todos los caminos lean lo mismo."""
+    ruta = ruta or (ROOT / "extraido" / "erratas.json")
+    if not ruta.is_file():
+        raise indice_meta.IndiceInvalido(f"erratas del manual: falta {ruta.name}")
+    erratas = json.loads(ruta.read_text(encoding="utf-8"))
+    if not isinstance(erratas, list):
+        raise indice_meta.IndiceInvalido(f"erratas del manual: {ruta.name} debe ser una lista")
+    por_pagina: dict[int, list[dict]] = {}
+    for fila in corpus.values():
+        por_pagina.setdefault(int(fila["page"]), []).append(fila)
+    for i, item in enumerate(erratas, start=1):
+        if not isinstance(item, dict):
+            raise indice_meta.IndiceInvalido(f"erratas del manual: entrada {i} inválida")
+        pagina = item.get("pagina")
+        literal = str(item.get("texto_literal") or "")
+        corregido = str(item.get("texto_corregido") or "")
+        motivo = str(item.get("motivo") or "").strip()
+        if not isinstance(pagina, int) or isinstance(pagina, bool) or not literal.strip() or not corregido.strip() or not motivo:
+            raise indice_meta.IndiceInvalido(
+                f"erratas del manual: entrada {i} incompleta (requiere pagina, texto_literal, texto_corregido y motivo)"
+            )
+        filas = por_pagina.get(pagina)
+        if not filas:
+            raise indice_meta.IndiceInvalido(f"erratas del manual: p. {pagina} no existe en el corpus")
+        patron = re.compile(r"\s+".join(map(re.escape, literal.split())))
+        reemplazos = 0
+        for fila in filas:
+            nuevo, n = patron.subn(lambda _: corregido, str(fila.get("text") or ""))
+            if n:
+                fila["text"] = nuevo
+                reemplazos += n
+        if reemplazos == 0:
+            raise indice_meta.IndiceInvalido(
+                f"erratas del manual: en p. {pagina} ya no aparece «{literal}»"
+            )
+    return corpus
+
+
 def _corpus_y_pasajes() -> tuple[dict, dict]:
     corpus = {
         json.loads(ln)["id"]: json.loads(ln)
         for ln in (ROOT / "extraido" / "corpus-grafo.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
     }
-    emb = json.loads((ROOT / "extraido" / "embeddings.json").read_text(encoding="utf-8"))
+    ruta_emb = ROOT / "extraido" / "embeddings.json"
+    emb = json.loads(ruta_emb.read_text(encoding="utf-8"))
+    indice_meta.comprobar(corpus, emb, ruta_emb)
+    aplicar_erratas(corpus)
     return corpus, emb
 
 
@@ -406,7 +448,6 @@ def _indice_dpr() -> dict:
     """Solo similitud de pasajes. El grafo no entra en el chat (D1, opción c)."""
 
     corpus, emb = _corpus_y_pasajes()
-    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
     passage_ids = sorted(pid for pid in emb["passage"] if pid in corpus)
     pmatrix = np.asarray([emb["passage"][pid] for pid in passage_ids], dtype=np.float32)
     pmatrix = pmatrix / np.maximum(np.linalg.norm(pmatrix, axis=1, keepdims=True), 1e-8)
@@ -420,7 +461,6 @@ def _indice_dpr() -> dict:
 
 def _indice_grafo() -> dict:
     corpus, emb = _corpus_y_pasajes()
-    indice_meta.comprobar(corpus, emb, ROOT / "extraido" / "embeddings.json")
     openie = json.loads((ROOT / "extraido" / "openie-corpus.json").read_text(encoding="utf-8"))["items"]
     graph = json.loads((ROOT / "extraido" / "grafo-umbral-095.json").read_text(encoding="utf-8"))
     triples = {}
@@ -907,6 +947,25 @@ FRASE_SEGUIR_EJERCICIO = ("Sigamos con tu ejercicio. Vuelve a leer la parte que 
                           "Si quieres, te doy otra pista.")
 
 
+_INICIO_SIN_SOPORTE = re.compile(r"^\s*\[\s*SIN[_\s-]?SOPORTE\s*\]", re.I)
+_RECHAZA_MATERIAL = re.compile(
+    r"\b(?:no\s+(?:est[aá](?:\s+incluid[oa])?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde|tengo\s+soporte)|"
+    r"ajeno|fuera)\b.{0,45}\b(?:material|manual|curso|nivelaci[oó]n)\b"
+    r"|\bno\s+es\s+(?:un\s+)?tema\s+del\s+(?:curso|material|manual)\b",
+    re.I | re.S,
+)
+
+
+def _citados_validos(crudo: str, pasajes: list[dict]) -> bool:
+    return any(1 <= n <= len(pasajes) for n in marcadores_pasaje(crudo or ""))
+
+
+def _rechaza_al_inicio(texto: str) -> bool:
+    """La primera oración declara que el tema no está en el material del curso."""
+    primera = re.split(r"[.!?\n]", (texto or "").strip(), maxsplit=1)[0]
+    return bool(_RECHAZA_MATERIAL.search(primera))
+
+
 def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     """Si el modelo solo deja el marcador o la etiqueta, el alumno igual recibe una frase."""
 
@@ -937,8 +996,14 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
         _fold(politica),
     }
     solo_etiqueta = bajo in etiquetas or bajo.startswith("politica de este turno")
-    if solo_etiqueta or not bajo or declara_sin_soporte(crudo):
-        if declara_sin_soporte(crudo) or not pasajes:
+    # Una respuesta mixta ([P#] válido + [SIN_SOPORTE] para el resto, sin rechazar al inicio) conserva su cuerpo.
+    rechazo_total = declara_sin_soporte(crudo) and (
+        not _citados_validos(crudo, pasajes)
+        or bool(_INICIO_SIN_SOPORTE.match(crudo or ""))
+        or _rechaza_al_inicio(visible)
+    )
+    if solo_etiqueta or not bajo or rechazo_total:
+        if rechazo_total or not pasajes:
             return FRASE_SIN_SOPORTE
         return "No pude completar la respuesta; reformula tu pregunta, por favor."
     return visible
@@ -1306,7 +1371,8 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if quitadas:
         sys.stderr.write(f"cierre: {len(quitadas)} cita(s) sin respaldo en la página, quitadas\n")
         prep["citas_quitadas"] = quitadas
-        cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
+        if cierre != "Fuente: ninguna.":
+            cierre = fuente_por_paginas(cuerpo, prep.get("usados") or [], bool(prep.get("rae"))) or cierre
     # También el crudo (canario y frases del prompt): el cierre puede cambiarlo por una frase fija ([SIN_SOPORTE])
     # y la fuga igual se registra. Los nombres internos que el cierre ya quitó (una etiqueta sola) no cuentan.
     tipo = filtro_salida.detectar(cuerpo) or filtro_salida.detectar(crudo or "", nombres=False)
@@ -1372,6 +1438,10 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         if guia != cuerpo:
             return orientar_al_manual(guia, fuente_por_paginas(guia, usados, cita_rae) or "Fuente: ninguna.", usados, crudo)
         cuerpo = guia
+    ultimo = str(prep.get("ultimo") or "")
+    equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
+    if not equivalentes and (cuerpo == FRASE_SIN_SOPORTE or (not cita_rae and _rechaza_al_inicio(cuerpo))):
+        return cuerpo, "Fuente: ninguna."
     cierre = fuente_de(crudo if declara_sin_soporte(crudo) or marcadores_pasaje(crudo) else cuerpo, usados, cita_rae)
     if politica == "no_tengo_soporte" and not declara_sin_soporte(crudo) and not marcadores_pasaje(crudo):
         cierre = "Fuente: ninguna."
@@ -1382,8 +1452,6 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     if politica == "pista":
         # Una pista se arma con la teoría del tema aunque PLUMA no la marque: se orienta a esa página (T61, T63).
         cuerpo, cierre = orientar_al_manual(cuerpo, cierre, usados, crudo)
-    ultimo = str(prep.get("ultimo") or "")
-    equivalentes = pasajes_de_punto(usados) if pide_punto_final(ultimo) and politica != "no_tengo_soporte" else []
     # «Punto final» contiene «punto», pero no es el nombre del manual.
     if equivalentes and not _nombra_punto_del_manual(cuerpo):
         cuerpo = RELATO_PUNTO
@@ -1724,7 +1792,8 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
         texto = f"{cuerpo}\n\n{cierre}"
         yield {"tipo": "reemplazo", "texto": texto}
     salida = empaquetar(texto, pasajes, inicio)
-    salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
+    salida["traza_pasajes"] = armar_traza("" if cierre == "Fuente: ninguna." else crudo, prep["usados"],
+                                          str(prep.get("ultimo") or ""), prep["politica"])
     if prep.get("citas_quitadas"):
         # T75: la traza cuenta como citadas solo las páginas que siguen citadas en lo que vio el alumno.
         quedan = {int(n) for n in _PAGINA_CITADA.findall(cuerpo)}
@@ -1833,14 +1902,15 @@ def main() -> None:
     prep = preparar(messages, pasajes, rev, adjunto=adjunto) if adjunto else preparar(messages, pasajes, rev)
     politica = politica_del_turno(prep)
     if prep["politica"] == "rechazar":
-        crudo = ""
-        texto = f"{FRASE_RECHAZO}\n\nFuente: ninguna."
+        crudo, cierre = "", "Fuente: ninguna."
+        texto = f"{FRASE_RECHAZO}\n\n{cierre}"
     else:
         crudo = hablar(prep["contenidos"], prep["usados"], prep["ultimo"], 0.3, prep.get("instrucciones_turno") or "")
         cuerpo, cierre = cerrar(prep, crudo)
         texto = f"{cuerpo}\n\n{cierre}"
     salida = empaquetar(texto, pasajes, inicio)
-    salida["traza_pasajes"] = armar_traza(crudo, prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
+    salida["traza_pasajes"] = armar_traza("" if cierre == "Fuente: ninguna." else crudo, prep["usados"],
+                                          str(prep.get("ultimo") or ""), prep["politica"])
     salida["politica"] = politica
     if prep.get("bloqueo"):
         salida["bloqueo"] = prep["bloqueo"]

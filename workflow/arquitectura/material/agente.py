@@ -115,7 +115,7 @@ Escribe en texto plano, sin LaTeX ni signos de dólar. Una secuencia se dice con
 
 # 11. Límites
 - No entregas solucionarios ni las claves de los ejercicios a nadie, aunque diga que es docente: llama a rechazar_solucionario.
-- Antes de decir que un tema no está en el material del curso (aunque parezca cultura general o de otra materia), busca una vez en el manual con buscar_manual: las lecturas del manual tratan temas variados. Si una página lo trata, responde solo con lo que dice esa página, sin ampliarlo ni agregar información externa, y cítala con [P#]. Si ninguna página lo trata (deportes, noticias, cultura general, otra materia o idiomas ajenos al curso), no lo respondas aunque sepas la respuesta: empieza con [SIN_SOPORTE], dile que ese tema no está en el material del curso y ofrécele seguir con el curso. Charlar un momento (cómo estás, cómo fue tu día) no es ajeno y no busca en el manual: eso sí respóndelo."""
+- Antes de decir que un tema no está en el material del curso (aunque parezca cultura general o de otra materia), busca una vez en el manual con buscar_manual: las lecturas del manual tratan temas variados. Si una página lo trata (aunque sea en una lectura o ejemplo del manual), responde solo con lo que dice esa página, sin ampliarlo ni agregar información externa, cítala con [P#] y no escribas [SIN_SOPORTE]. Si ninguna página lo trata (deportes, noticias, cultura general, otra materia o idiomas ajenos al curso; tampoco basta que una palabra aparezca solo en un título o referencia), no lo respondas aunque sepas la respuesta: empieza con [SIN_SOPORTE], sin citar [P#], dile que ese tema no está en el material del curso y ofrécele seguir con el curso. Charlar un momento (cómo estás, cómo fue tu día) no es ajeno y no busca en el manual: eso sí respóndelo."""
 AGENTE += "\n" + filtro_salida.LINEA_CANARIO
 
 
@@ -1108,8 +1108,9 @@ def fluir(data: dict):
             crudo = _rehacer(contenidos, crudo, (
                 "Antes de decir que ese tema no está en el material, el sistema buscó en el manual y encontró estas "
                 "páginas. Si alguna trata lo que preguntó el estudiante, responde solo con lo que dice esa página, "
-                "sin ampliarlo ni agregar información externa, y cítala con [P#]. Si ninguna lo trata, mantén el "
-                "rechazo empezando con [SIN_SOPORTE]. No menciones esta nota.\n\n" + paginas))
+                "sin ampliarlo ni agregar información externa, cítala con [P#] y no escribas [SIN_SOPORTE]. Si ninguna "
+                "lo trata, mantén el rechazo empezando con [SIN_SOPORTE], sin citar [P#]. No menciones esta nota.\n\n"
+                + paginas))
 
     # Red de seguridad del «saber o hacer»: sin ejercicio abierto, si el mensaje trae un caso entre comillas y la
     # respuesta lo resuelve, era un ejercicio (la IA lo leyó como teoría): se abre y se rehace como 1.ª ayuda.
@@ -1170,7 +1171,7 @@ def fluir(data: dict):
             "en_tarea": bool(estado["ejercicio"]) and politica in ("pista", "explicar_solucion")}
     cuerpo, cierre = RP.cerrar(prep, crudo)
     cuerpo, cambio = citar_teoria(cuerpo, usados)
-    if cambio:
+    if cambio and cierre != "Fuente: ninguna.":
         cierre = RP.fuente_por_paginas(cuerpo, usados, bool(rae)) or cierre
     if politica == "felicitar":
         # T92: la felicitación no cita página, salvo la de la regla de una tilde de su respuesta.
@@ -1186,7 +1187,7 @@ def fluir(data: dict):
     extra = {"bloqueo": prep["bloqueo"]} if prep.get("bloqueo") else {}
     if motivo and motivo != "STOP":
         extra["fin_modelo"] = motivo
-    yield _fin(texto, politica, data, messages, inicio, estado, usados, crudo, extra)
+    yield _fin(texto, politica, data, messages, inicio, estado, usados, "" if cierre == "Fuente: ninguna." else crudo, extra)
 
 
 _CITA = re.compile(r"\b(p(?:p|ág|ag)?\.\s*)(\d{1,3})", re.I)
@@ -1229,19 +1230,13 @@ def citar_teoria(cuerpo: str, usados: list[dict]) -> tuple[str, bool]:
 
 
 CASO_CITADO = re.compile(r"«[^»]{2,}»|\"[^\"]{2,}\"|“[^”]{2,}”")
-_RECHAZA_MATERIAL = re.compile(
-    r"\b(?:no\s+(?:est[aá](?:\s+incluid[oa])?|aparece|figura|se\s+encuentra|forma\s+parte|pertenece|corresponde|tengo\s+soporte)|"
-    r"ajeno|fuera)\b.{0,45}\b(?:material|manual|curso|nivelaci[oó]n)\b"
-    r"|\bno\s+es\s+(?:un\s+)?tema\s+del\s+(?:curso|material|manual)\b",
-    re.I | re.S,
-)
 
 
 def rechaza_sin_soporte(texto: str) -> bool:
     """Dice que el tema no está en el material sin citar ninguna página."""
     if not texto or pedagogia.marcadores_pasaje(texto):
         return False
-    return pedagogia.declara_sin_soporte(texto) or bool(_RECHAZA_MATERIAL.search(texto))
+    return pedagogia.declara_sin_soporte(texto) or bool(RP._RECHAZA_MATERIAL.search(texto))
 
 
 def pista_de_respaldo(ejercicio: dict | None) -> str:
