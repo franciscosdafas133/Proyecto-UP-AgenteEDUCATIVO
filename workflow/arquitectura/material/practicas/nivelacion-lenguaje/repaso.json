@@ -63,7 +63,7 @@
               "concord",
               "genero"
             ],
-            "repregunta": "¿El término «medio» aquí funciona como un adjetivo que califica o como un adverbio que modifica la intensidad de «lenta»?"
+            "repregunta": "¿La palabra que acompaña a «lenta» califica a «arquera» o indica cuán lenta es? ¿Qué clase de palabra hace eso?"
           },
           {
             "id": "e2",
@@ -79,7 +79,7 @@
             "repregunta": "¿Los sufijos partitivos como «-avo» sirven para indicar orden o para señalar las partes en que se divide una unidad?"
           }
         ],
-        "pista": "Fíjate en la categoría gramatical de «medio» cuando acompaña a un adjetivo y en la diferencia entre ordinales y partitivos.",
+        "pista": "Fíjate en qué clase de palabra modifica a un adjetivo y en la diferencia entre ordinales y partitivos.",
         "opciones": [
           "Debe ser «medio lenta» porque «medio» es un adverbio invariable, y «undécimo» porque se necesita un ordinal para indicar orden.",
           "Debe ser «media lenta» para que concuerde con arquera, y «onceavo» porque es el número que sigue al décimo.",
@@ -91,7 +91,7 @@
         "pagina": 148,
         "pasaje": "…que anote en el cuadro. a) La tienda donde venden los álbums queda en el veinteavo piso; sin embargo, esa joven medio loca siempre sube por las escaleras. b) Su sala y cocina recién remodelados eran la envidia de los vecinos, quienes todo el tiempo estuvieron demasiados atentos a los resultados. c) La arquera de nuestro equipo es media lenta porque cuando hacemos carreras siempre llega en onceavo lugar; sin embargo, nadie logra atajar los penales con tanta destreza como ella. d) A pesar de que su carta está escrita en unos carácteres casi ilegibles, los menús que ofrece ese restaurante son muy riquísimos: ayer comí un pollo al horno y una sopa deliciosos. ERROR CORRECCIÓN VII. ORTOGRAFÍA 1. Marque con un aspa (X) la alternativa que no presente ningún error ortográfico. I. Tomó la fatal decisión de dirigirse a lo profundo de la selva con escacez de recursos. II. La exhuberancia de la selv…",
         "mini": [
-          "Si dices que tus amigas están \"medio cansadas\", ¿por qué no dices \"medias cansadas\"? ¿Qué tipo de palabra es la que acompaña a \"cansadas\" en ese caso?",
+          "Si cambias \"un amigo muy cansado\" por \"unas amigas muy cansadas\", ¿qué palabras varían y cuál no? ¿Qué tipo de palabra es la que no varía?",
           "En la oración del ejercicio, ¿qué tipo de palabra es \"lenta\" y qué relación tiene con \"media\"? Además, si divides un pastel en once partes, ¿cómo llamas a cada porción y cómo llamas al que llega en ese puesto en una carrera?"
         ]
       },
@@ -124,7 +124,7 @@
               "genero",
               "joven"
             ],
-            "repregunta": "¿Cambia de forma el adverbio «medio» según el género del adjetivo al que acompaña?"
+            "repregunta": "¿La palabra que acompaña a «loca» es un adjetivo o un adverbio? ¿Esa clase de palabra cambia con el género?"
           }
         ],
         "pista": "Piensa si un adverbio cambia de género y qué numeral indica el orden de los pisos.",

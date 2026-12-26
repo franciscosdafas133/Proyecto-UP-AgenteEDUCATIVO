@@ -115,8 +115,8 @@
         "pagina": 45,
         "pasaje": "IV. NORMATIVA a) Los pronombres posesivos solo poseen función adjetiva o sustantiva. En ese sentido, es incorrecto que modifiquen a un adverbio, ya que ello significaría que su función es adverbial. En estos casos, lo correcto es emplear una preposición y un pronombre personal terminal: detrás mío ✗ detrás de mí ✓ cerca tuyo ✗ cerca de ti ✓ delante suyo ✗ delante de sí ✓ * Son correctos otros casos similares en que un posesivo funciona como adjetivo porque modifica a un sustantivo: al lado tuyo al costado mío ✓ b) En las conjugaciones de la locución verbal volver en sí, el pronombre personal terminal debe concordar con la persona del sujeto: Yo volví en sí ✗ Yo volví en mí ✓ Volviste en sí ✗ Volviste en ti ✓ María volvió en sí ✓ c) Los relativos cuyo, cuya, cuyos y cuyas tienen función adjetiva y valor posesivo. Emplear, en lugar de estos, el relativo que y el posesivo su(s) es un error…",
         "mini": [
-          "Si dices \"ella tiene el problema encima suyo\", ¿cómo expresarías esa misma idea usando la preposición \"de\" y un pronombre?",
-          "En la oración, ¿a quién se refiere la palabra \"suyo\" y qué pronombre deberías usar después de \"encima de\" para mantener la referencia al propio empleado?"
+          "Si alguien dice \"el perro está detrás tuyo\", ¿cómo lo corregirías sin usar un posesivo?",
+          "En la oración, ¿a quién se refiere la palabra \"suyo\"? ¿Qué pronombre nombra a esa misma persona sin ser posesivo?"
         ]
       }
     },
@@ -193,7 +193,7 @@
             "pregunta": "¿Cuál es el pronombre terminal reflexivo de tercera persona que corresponde a la locución?"
           }
         ],
-        "hueco": "Cuando el sujeto realiza la acción sobre sí mismo en tercera persona (como «ella volvió en...»), se requiere la forma tónica que refiere al propio sujeto: ___.",
+        "hueco": "Cuando el sujeto es de tercera persona y la acción recae en él mismo (como en «ella volvió en...»), se usa la forma tónica reflexiva: ___.",
         "errores": [
           {
             "id": "e1",
@@ -206,7 +206,7 @@
               "persona",
               "sujeto"
             ],
-            "repregunta": "¿Es «él» el pronombre terminal reflexivo que se utiliza en la locución estándar «volver en sí» para la tercera persona?"
+            "repregunta": "¿«Él» se refiere aquí al mismo sujeto que realiza la acción, o hay otro pronombre para eso?"
           }
         ],
         "pista": "Busca el pronombre terminal reflexivo de tercera persona que se usa en la locución original.",
@@ -313,7 +313,7 @@
             "pregunta": "¿Necesita algún cambio la oración?"
           }
         ],
-        "hueco": "Como la palabra «donde» se refiere de manera precisa a un lugar físico (el pueblo), la oración no necesita ninguna ___.",
+        "hueco": "En esta oración, «donde» se refiere a ___; por eso, su uso es ___.",
         "errores": [
           {
             "id": "e1",
@@ -321,7 +321,7 @@
             "claves": [
               "cambiar"
             ],
-            "repregunta": "Si «donde» indica lugar, ¿es incorrecto usarlo para referirse a «pueblo huaracino»?"
+            "repregunta": "¿A qué palabra se refiere «donde»? ¿Esa palabra nombra a una persona, un momento o un lugar?"
           }
         ],
         "pista": "Analiza si el antecedente «pueblo huaracino» es un lugar y si el relativo «donde» es el adecuado para referirse a él.",

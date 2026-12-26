@@ -289,7 +289,7 @@
             "pregunta": "¿Qué relación temporal tiene la evaluación del currículo respecto a la contratación?"
           }
         ],
-        "hueco": "Si comparamos el momento en que la empresa contrata con el momento en que evalúa el currículo, notamos que la evaluación ocurre ___ de la contratación, lo cual valida este uso del gerundio.",
+        "hueco": "La evaluación ocurre ___ de la contratación; por eso, el uso de este gerundio es ___.",
         "errores": [
           {
             "id": "e1",

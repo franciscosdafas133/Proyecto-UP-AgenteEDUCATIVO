@@ -853,6 +853,8 @@ def _acumular(estado: dict, item: dict, rama: str, partes: list[bool], texto: st
         if error or cierre:
             # Un error frecuente no puede dejar el ejercicio resuelto para el mensaje siguiente.
             acumuladas, completa = previas, False
+        elif not any(p.get("tipo") == "porque" for p in item["partes"]):
+            acumuladas, completa = partes, False  # sin porqué que errar, se contradijo: vale lo que acertó ahora
         else:
             rama = "otro_motivo"  # dio la parte que faltaba: se reconoce igual que si acierta de una vez
     estado["logradas"] = acumuladas

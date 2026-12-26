@@ -86,7 +86,7 @@
             "pregunta": "¿Qué relación lógica establece esta palabra entre irse y ser reportados?"
           }
         ],
-        "hueco": "Para saber si se escribe en una o dos palabras, prueba a introducir un pronombre entre ambas (por ejemplo, «si nosotros no nos vamos»); como esta inserción es perfectamente posible, significa que la estructura original se compone de ___ palabras.",
+        "hueco": "Para saber si se escribe en una o en dos palabras, prueba a poner «nosotros» en medio de la expresión; según si la oración sigue teniendo sentido o no, se escribe en ___.",
         "errores": [
           {
             "id": "e1",
@@ -122,7 +122,7 @@
     {
       "principal": {
         "pregunta": "En la oración «Nos dijo de que no iría de ninguna manera a la boda», ¿cuál es el error y cómo debe corregirse?",
-        "reformulacion": "¿Qué elemento sobra en «Nos dijo de que no iría...» y cómo queda la oración correcta?",
+        "reformulacion": "¿Qué tiene de incorrecto «Nos dijo de que no iría...» y cómo queda la oración correcta?",
         "partes": [
           {
             "texto": "Debe escribirse «Nos dijo que no iría de ninguna manera a la boda».",
@@ -151,7 +151,7 @@
             "pregunta": "¿Cómo se llama el error de usar la preposición «de» antes de «que» cuando no es necesaria?"
           }
         ],
-        "hueco": "Si conviertes la idea subordinada en una pregunta, la respuesta correcta a «¿Qué dijo?» es «Dijo ___» (sin preposición).",
+        "hueco": "Si conviertes la idea subordinada en una pregunta, la respuesta a «¿Qué dijo?» es «Dijo ___».",
         "errores": [
           {
             "id": "e1",
@@ -183,7 +183,7 @@
       },
       "comprobacion": {
         "pregunta": "En la oración «Espero que se dé cuenta que todos nos preocupamos por él», ¿cuál es el error y cómo debe corregirse?",
-        "reformulacion": "¿Qué palabra falta en «Espero que se dé cuenta que...» y cómo debe reescribirse?",
+        "reformulacion": "¿Qué tiene de incorrecto «Espero que se dé cuenta que...» y cómo debe reescribirse?",
         "partes": [
           {
             "texto": "Debe escribirse «Espero que se dé cuenta de que todos nos preocupamos por él».",
@@ -211,7 +211,7 @@
             "pregunta": "¿Qué preposición exige la frase «darse cuenta» antes de introducir la subordinada?"
           }
         ],
-        "hueco": "Si conviertes la frase en una pregunta para verificar la preposición, la estructura correcta es «¿De qué se dio cuenta?»; por lo tanto, al responder, se debe mantener la preposición antes del nexo: «se dio cuenta ___».",
+        "hueco": "Reemplaza la idea subordinada por «eso»: «Espero que se dé cuenta ___ eso». Lo mismo hace falta delante de «que».",
         "errores": [
           {
             "id": "e1",
@@ -238,7 +238,7 @@
         "pasaje": "Lo había dejado junto a la puerta. Cerca de ahí, hay mucha delincuencia. Pronto nos iremos lejos de acá. Muchos estaban en contra de lo que propuso. De acuerdo con ella, es mucho peor. Llegó a la cabaña a través del bosque. Acaso lo logre gracias a nuestra ayuda. Tu ensayo acerca de Trilce les interesará. en base a con base en sobre la base de [‘basado(s)/basada(s) en’] a base de [elemento constitutivo] V. QUEÍSMO Y DEQUEÍSMO • queísmo Me di cuenta que vendría. = Me di cuenta algo/eso. ✗ Me di cuenta de que vendría. = Me di cuenta de algo/eso. ✓ • dequeísmo Me dijo de que vendría. = Me dijo de algo/eso. ✗ Me dijo que vendría. = Me dijo algo/eso. ✓ 68",
         "mini": [
           "Si estás hablando de un error, ¿dices \"Me di cuenta el error\" o \"Me di cuenta del error\"? ¿Qué pequeña palabra necesitas añadir ahí?",
-          "En la frase sobre preocuparse por él, ¿qué pasa si intentas decir \"Él se dio cuenta... eso\"? ¿Qué conector falta entre esas dos partes?"
+          "En la oración del ejercicio, reemplaza por «eso» todo lo que sigue a «se dé cuenta»: ¿cómo lo dices?"
         ]
       }
     },

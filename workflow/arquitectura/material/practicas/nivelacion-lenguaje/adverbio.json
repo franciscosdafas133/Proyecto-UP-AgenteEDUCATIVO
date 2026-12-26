@@ -64,7 +64,7 @@
         "pasaje": "…niño sumamente torpe sustantivo adverbio adjetivo concepto concepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es…",
         "mini": [
           "Si dices que unas manzanas están \"bastante maduras\", ¿por qué no dices que están \"bastantes maduras\"?",
-          "En la frase sobre la naranja, ¿qué palabra describe la intensidad de \"pelada\" y por qué no debería cambiar de género?"
+          "En la frase sobre la naranja, ¿qué palabra indica cuán pelada está? ¿Las palabras de esa clase cambian de género?"
         ]
       },
       "comprobacion": {
@@ -123,7 +123,7 @@
         "pagina": 37,
         "pasaje": "…ncepto concepto independiente dependiente dependiente Los adverbios modifican a las siguientes categorías gramaticales: Verbo: María corrió rápidamente. Adjetivo: María es muy rápida. Adverbio: María corrió muy rápidamente. II. ACCIDENTES A diferencia de otras categorías, el adverbio es invariable. Carece de accidentes gramaticales, por lo que no puede tener una terminación que sugiera género o número: Mi vecina es media loca. ✗ Mi vecina es medio loca. ✓ III. APÓCOPE Ciertos adverbios apocopan —es decir, forman apócope— ante el adjetivo o el adverbio: tanto tan mucho muy* * Excepto ante menos, más, mejor y peor cuanto cuan Esos adverbios apocopan solo delante de adjetivos o de adverbios, mas no delante de verbos: tan es así ✗ tanto es así ✓ En este caso, la apócope es obligada antes del adverbio así: tanto así es ✗ tan así es ✓ 1 Carlos Gatti Murriel y Jorge Wiesse Rebagliati. Elementos…",
         "mini": [
-          "Si dices que tus amigos están \"medio dormidos\", ¿por qué no dices \"medios dormidos\"? ¿Qué clase de palabra es \"medio\" en ese caso para que no varíe?",
+          "Si cambias \"una manzana muy madura\" por \"unas manzanas muy maduras\", ¿qué palabras varían y cuál no? ¿Qué clase de palabra es la que no varía?",
           "En la oración sobre los alumnos, ¿a qué palabra está modificando \"medios\" y qué categoría gramatical tiene esa palabra modificada?"
         ]
       }
@@ -168,7 +168,7 @@
               "intensi",
               "verbo"
             ],
-            "repregunta": "¿Permite la regla gramatical apocopar \"tanto\" directamente antes del verbo \"es\"?"
+            "repregunta": "¿Qué clase de palabra va justo después de «tan» en esta expresión? ¿La forma corta de un adverbio se usa delante de esa clase?"
           }
         ],
         "pista": "Fíjate en qué clase de palabra va justo después de «tan».",

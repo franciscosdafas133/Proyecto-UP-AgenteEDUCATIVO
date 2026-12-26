@@ -124,12 +124,12 @@ def prueba_ningun_comentario_regala_ni_niega():
     comentarios = 0
     for donde, banco, inicio, item in ejercicios():
         cierre, total = inicio["fase"] == "cierre", len(item["partes"])
-        errores = [None, item["errores"][0]["id"]]
+        errores = [None, *(e["id"] for e in item["errores"])]
         combinaciones = list(itertools.product([True, False], repeat=total))
         for previas in combinaciones:
             if not s._faltan(item, previas, cierre):
                 continue
-            for avance in ({}, {"nivel": 2, "parcial": 1, "alt": True, "errores": {"e1": 1}, "mejor": total}):
+            for avance in ({}, {"nivel": 1, "parcial": 1}, {"nivel": 2, "parcial": 1, "alt": True, "errores": {"e1": 1}, "mejor": total}):
                 estado = {**inicio, **avance, "logradas": list(previas)}
                 pasos = [(partes, veredicto, error) for partes in combinaciones for veredicto in VEREDICTOS for error in errores]
                 for caso in [None, *pasos]:
@@ -147,13 +147,18 @@ def prueba_ningun_comentario_regala_ni_niega():
                     porques = [ok for p, ok in zip(item["partes"], logradas) if p["tipo"] == "porque"]
                     if "el motivo no es el que diste" in dicho:
                         assert veredicto == "incorrecta" and porques and not any(porques), (aqui, dicho)
+                    # Sin porqué que errar, completar con una «incorrecta» lo ya logrado es contradecirse.
+                    contradice = (veredicto == "incorrecta" and not error and not porques and completa
+                                  and s._faltan(item, partes, cierre))
+                    if contradice and not cierre:
+                        assert not final["listo"] and final["logradas"] == list(partes), (aqui, "cerró una contradicción", dicho)
                     if final["listo"]:
                         continue
                     sin_pista = dicho.replace("si no sabes cómo empezar", "")  # aviso fijo; «si no» es la respuesta de nexos 1
                     assert not regalo(item, final["logradas"], sin_pista), (aqui, dicho)
                     if cierre:
                         continue
-                    assert error or not completa, (aqui, "negó el acierto", dicho)
+                    assert error or contradice or not completa, (aqui, "negó el acierto", dicho)
                     if not completa:
                         assert final["logradas"] == list(logradas), (aqui, "olvidó una parte")
                     if TODAVIA in dicho.lower():
@@ -305,13 +310,21 @@ def prueba_todavia_no_solo_con_incorrecta():
                 assert (TODAVIA in dicho.lower()) == (veredicto == "incorrecta" and not acierta), (donde, veredicto, dicho)
 
 
-def prueba_el_error_frecuente_no_deja_resuelto_el_ejercicio():
-    """Lo logrado en varios mensajes se suma, pero un error frecuente no completa lo que faltaba."""
-    banco, estado, _ = en("sujeto")
-    estado, _, _ = responde(banco, "buenos amigos", juez([True, False], "incompleta"), estado)
-    estado, _, evento = responde(banco, "los fines de semana, núcleo amigos", juez([False, True], "incorrecta", "e1"), estado)
-    assert evento["rama"] == "error"
-    assert responde(banco, "algo", juez([False, False], "incompleta"), estado)[2]["rama"] == "parcial"
+def prueba_una_incorrecta_no_deja_resuelto_el_ejercicio():
+    """Lo logrado en varios mensajes se suma, pero lo que faltaba no se completa con un error frecuente ni contradiciéndose."""
+    for error in ("e1", None):
+        banco, estado, _ = en("sujeto")
+        estado, _, _ = responde(banco, "buenos amigos", juez([True, False], "incompleta"), estado)
+        estado, _, evento = responde(banco, "los fines de semana, núcleo amigos", juez([False, True], "incorrecta", error), estado)
+        assert evento["rama"] == "error" and not estado["listo"]
+        assert responde(banco, "algo", juez([False, False], "incompleta"), estado)[2]["rama"] == "parcial"
+    # «En ambas es directo» y luego «en ambas es indirecto»: se le reconoce solo lo que acertó ahora.
+    banco, estado, item = en("objetos", 2)
+    estado, _, _ = responde(banco, "en ambas es directo", juez([True, False], "incorrecta", "e1"), estado)
+    estado, dicho, evento = responde(banco, "entonces en ambas es indirecto", juez([False, True], "incorrecta"), estado)
+    assert evento["rama"] == "error" and not estado["listo"] and estado["logradas"] == [False, True], estado
+    assert dicho.startswith(f"Todavía no, pero ya tienes: {item['partes'][1]['texto'].rstrip('.')}. "), dicho
+    assert responde(banco, "en la primera es directo", juez([True, False], "incompleta"), estado)[2]["rama"] == "completa"
 
 
 def prueba_en_el_cierre_cuenta_todo():

@@ -43,7 +43,7 @@
             "pregunta": "¿Cuál es la regla de acentuación para este tipo de palabras?"
           }
         ],
-        "hueco": "Dado que la sílaba tónica es la penúltima y la palabra termina en 'r', se clasifica como llana y debe llevar tilde, por lo que se escribe ___.",
+        "hueco": "La sílaba tónica es la penúltima y la palabra termina en -r; según la regla de las palabras graves, se escribe ___.",
         "errores": [
           {
             "id": "e1",
@@ -349,7 +349,7 @@
             "pregunta": "¿Qué clase de palabra es cada una?"
           }
         ],
-        "hueco": "Como la bebida se distingue del pronombre con tilde, el pronombre de segunda persona nunca la lleva, y el pronombre personal de primera persona sí la requiere, las formas correctas son ___.",
+        "hueco": "La tilde diacrítica distingue palabras que se escriben igual, pero cumplen funciones distintas; según lo que hace cada una en esta oración, las tres se escriben ___.",
         "errores": [
           {
             "id": "e1",
