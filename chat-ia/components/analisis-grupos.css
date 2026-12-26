@@ -78,12 +78,6 @@
   color: var(--pluma-on-accent);
 }
 
-.ag-btn.ag-guardar:not(:disabled) {
-  background: var(--pluma-accent);
-  border-color: var(--pluma-accent);
-  color: var(--pluma-on-accent);
-}
-
 .ag-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;

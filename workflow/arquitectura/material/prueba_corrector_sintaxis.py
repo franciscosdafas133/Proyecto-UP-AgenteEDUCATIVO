@@ -920,6 +920,15 @@ class SiglasEquivalentesTest(unittest.TestCase):
         for grupo in ("1-5:MD", "2-5:MD"):
             self.assertEqual(puntos(pide, grupo), (0.8, [0.0]), grupo)
 
+    def test_md_fuera_de_la_aposicion_descuenta(self):
+        # Oración inventada: 0:Nora 1:Paz, 2:jefa 3:limeña, 4:cantaba.
+        clave = {"limite": "4 S/P", "0": "N", "2": "MD (Ap.)", "4": "N"}
+        tramos = [{"sigla": s, "inicio": a, "fin": b} for s, a, b in (("N", 0, 1), ("MD (Ap.)", 2, 3), ("N", 4, 4))]
+        item = item_sintaxis("sujeto", self.ANALICE, "Nora Paz, jefa limeña, cantaba.", clave, tramos=tramos)
+        for grupo, pts in (("1-1:MD", -0.5), ("3-3:MD", 0.0)):
+            res = e.comparar(item, {"limite": "4 S/P", "grupos": f"{grupo};4-4:N"})
+            self.assertEqual(res["grupos"][0]["puntos"], pts, grupo)
+
     def test_comparativa_con_mi_mal_cortado_no_descuenta(self):
         # Oración inventada: 0:Un 1:barco 2:como 3:una 4:montaña 5:zarpó.
         clave = {"limite": "5 S/P", "0": "MD", "1": "N", "4": "MI (c.c.)", "5": "N"}

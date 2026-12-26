@@ -512,3 +512,79 @@ it("al reabrir un quiz entregado, muestra por grupos los resultados con `grupos`
   expect([...viejo.querySelectorAll("li")].map((li) => li.textContent?.split(" · ")[0]))
     .toEqual(["tarde.", "Llegó", "tarde.", "Límite entre sujeto y predicado"]);
 });
+
+const ID_SINTAXIS = "7f9c2a8e-1b2c-4d3e-8f4a-5b6c7d8e9f12";
+
+/** Abre un quiz de dos preguntas de sintaxis con el sujeto ya marcado y anota cada envío que no es borrador. */
+async function abrirSintaxis(restante = 600_000) {
+  const envios: { accion: string; respuestas: Record<string, Record<string, string>> }[] = [];
+  const texto = "Lucía compró flores rojas ayer.";
+  const vistas = ["uno", "dos"].map((id) => ({
+    id, tema: "predicado", formato: "sintaxis", enunciado: `Analice ${id}.`, texto,
+    campos: [{ id: "limite", etiqueta: "Límite", opciones: ["1 S/P"] },
+      ...texto.split(" ").map((palabra, i) => ({ id: String(i), etiqueta: palabra, opciones: ["N", "OD", "C"] }))],
+  }));
+  let estado = estadoQuiz.parse({
+    secciones: [{ titulo: "Sintaxis", puntos: 2, items: vistas }], vistas, tiempos: [10, 15, 20],
+    respuestas: { uno: { limite: "1 S/P", limite2: "", grupos: "" } },
+    posicion: 0, restante, finaliza: Date.now() + restante, resultados: null,
+  });
+  let version = 1;
+  vi.stubGlobal("fetch", vi.fn(async (_: string, opciones: RequestInit = {}) => {
+    if (opciones.method !== "POST") return Response.json({ intentos: [], proxima: null });
+    const cuerpo = JSON.parse(String(opciones.body));
+    if (cuerpo.accion !== "abrir") {
+      version += 1;
+      if (cuerpo.accion !== "borrador") envios.push(cuerpo);
+      estado = { ...estado, respuestas: cuerpo.respuestas, posicion: cuerpo.posicion, entregado: cuerpo.accion === "entregar",
+        finaliza: cuerpo.accion === "pausar" ? null : estado.finaliza };
+    }
+    return Response.json(vistaQuiz(ID_SINTAXIS, "Quiz de sintaxis", version, estado));
+  }));
+  await act(async () => raiz.render(h(QuizPractico, { pedido: "", idInicial: ID_SINTAXIS, onSalir: vi.fn() })));
+  return envios;
+}
+
+const pulsar = (texto: string) => act(async () =>
+  [...contenedor.querySelectorAll("button")].find((b) => b.textContent === texto)!.click());
+const tocarPalabra = (i: number) => act(async () =>
+  contenedor.querySelectorAll<HTMLButtonElement>("button.ag-palabra")[i].click());
+/** Cambia el menú que tiene el foco, como las flechas del teclado en Windows. */
+const cambiarEnfocado = (valor: string) => act(async () => {
+  const menu = document.activeElement as HTMLSelectElement;
+  expect(menu.tagName).toBe("SELECT");
+  menu.value = valor;
+  menu.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+it.each([
+  ["Siguiente", "guardar", () => pulsar("Siguiente")],
+  ["Pausar", "pausar", () => pulsar("Pausar")],
+  ["Entregar", "entregar", async () => { await pulsar("Entregar"); await pulsar("Confirmar entrega"); }],
+  ["fin del tiempo", "entregar", () => act(async () => { await vi.advanceTimersByTimeAsync(1_000); })],
+] as const)("tras elegir la función, %s envía el grupo sin otro paso", async (nombre, accion, seguir) => {
+  vi.useFakeTimers();
+  try {
+    const envios = await abrirSintaxis(nombre === "fin del tiempo" ? 300 : undefined);
+    await tocarPalabra(2);
+    await tocarPalabra(3);
+    await cambiarEnfocado("OD");
+    expect(envios).toEqual([]);
+    await seguir();
+    expect(envios.map((e) => [e.accion, e.respuestas.uno.grupos])).toEqual([[accion, "2-3:OD"]]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("cambiar varias veces seguidas la función deja un solo grupo con el último valor", async () => {
+  const envios = await abrirSintaxis();
+  await tocarPalabra(4);
+  await tocarPalabra(4);
+  await cambiarEnfocado("N");
+  await cambiarEnfocado("OD");
+  await cambiarEnfocado("C");
+  expect(contenedor.querySelectorAll(".ag-lista-item")).toHaveLength(1);
+  await pulsar("Siguiente");
+  expect(envios[0].respuestas.uno.grupos).toBe("4-4:C");
+});

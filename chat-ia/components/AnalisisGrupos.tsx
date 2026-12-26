@@ -82,11 +82,14 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
   const [modo, setModo] = useState<"sujeto" | "grupos">(() => (sujeto ? "grupos" : "sujeto"));
   const [inicioSujeto, setInicioSujeto] = useState<number | null>(null);
   const [inicioGrupo, setInicioGrupo] = useState<number | null>(null);
-  const [tramoPendiente, setTramoPendiente] = useState<GrupoMarcado | null>(null);
+  const [tramoPendiente, setTramoPendiente] = useState<Pick<GrupoMarcado, "inicio" | "fin"> | null>(null);
   const [aviso, setAviso] = useState({ texto: "", error: false });
   const avisar = (texto: string, error = false) => setAviso({ texto, error });
   const menuRef = useRef<HTMLSelectElement | null>(null);
   const oracionRef = useRef<HTMLDivElement | null>(null);
+  // Primera palabra del grupo recién guardado: su menú de la lista toma el foco al aparecer. Con las flechas de Windows,
+  // que cambian el valor sin abrir el menú, se sigue cambiando ese mismo grupo.
+  const recienGuardado = useRef<number | null>(null);
   // Las palabras nunca se desmontan: recogen el foco antes de que desaparezca el control que se tocó.
   const enfocarPalabra = (indice: number) =>
     oracionRef.current?.querySelectorAll("button")[indice]?.focus({ preventScroll: true });
@@ -130,8 +133,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
 
   function avisoTramoPerdido(): string {
     if (!tramoPendiente) return "";
-    const falta = tramoPendiente.sigla ? "faltaba tocar «Guardar»" : "faltaba su función";
-    return `No se guardó «${textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}»: ${falta}. `;
+    return `No se guardó «${textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}»: faltaba su función. `;
   }
 
   function tocarPalabra(indice: number) {
@@ -163,15 +165,15 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       avisar("Ese grupo pisa otro que ya marcaste.", true);
       return;
     }
-    setTramoPendiente({ inicio, fin, sigla: "" });
-    avisar(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función y toca «Guardar».`);
+    setTramoPendiente({ inicio, fin });
+    avisar(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función.`);
   }
 
-  function guardarGrupoNuevo() {
-    if (ocupado || !tramoPendiente?.sigla) return;
-    const { inicio, fin, sigla } = tramoPendiente;
-    guardar(sujeto, [...grupos, tramoPendiente]);
-    enfocarPalabra(inicio);
+  function guardarGrupoNuevo(sigla: string) {
+    if (ocupado || !sigla || !tramoPendiente) return;
+    const { inicio, fin } = tramoPendiente;
+    guardar(sujeto, [...grupos, { inicio, fin, sigla }]);
+    recienGuardado.current = inicio;
     setTramoPendiente(null);
     avisar(`Grupo guardado: «${textoTramo(palabras, inicio, fin)}» (${etiquetaSigla(sigla)}).`);
   }
@@ -294,14 +296,12 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
           ref={menuRef}
           id={`ag-nueva-${item.id}`}
           disabled={ocupado}
-          value={tramoPendiente.sigla}
-          onChange={(e) => setTramoPendiente({ ...tramoPendiente, sigla: e.target.value })}
+          value=""
+          onChange={(e) => guardarGrupoNuevo(e.target.value)}
         >
           <option value="">Elige una función…</option>
           {siglas.map((sigla) => <option key={sigla} value={sigla}>{etiquetaSigla(sigla)}</option>)}
         </select>
-        <button type="button" className="ag-btn ag-guardar" disabled={ocupado || !tramoPendiente.sigla}
-          onClick={guardarGrupoNuevo}>Guardar</button>
         <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
       </div>
     </div>}
@@ -321,6 +321,11 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
           return <li className="ag-lista-item" key={`${grupo.inicio}-${grupo.fin}`}>
             <span className="ag-lista-frase">«{frase}»</span>
             <select
+              ref={(menu) => {
+                if (!menu || recienGuardado.current !== grupo.inicio) return;
+                recienGuardado.current = null;
+                menu.focus({ preventScroll: true });
+              }}
               aria-label={`Función de «${frase}»`}
               disabled={ocupado}
               value={grupo.sigla}

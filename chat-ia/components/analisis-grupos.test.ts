@@ -70,10 +70,8 @@ const cambiarSelect = (el: HTMLSelectElement | null, valor: string) => act(async
 
 const boton = (texto: string) => [...contenedor.querySelectorAll("button")].find((b) => b.textContent === texto) ?? null;
 
-const elegirFuncion = async (sigla: string) => {
-  await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), sigla);
-  await clic(boton("Guardar"));
-};
+const elegirFuncion = (sigla: string) =>
+  cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), sigla);
 
 describe("conversión exacta de formato (ida y vuelta)", () => {
   it("convierte sujeto en los tres lugares, una palabra, tácito y unimembre con ida y vuelta exacta", () => {
@@ -335,18 +333,26 @@ describe("AnalisisGrupos · interacción completa", () => {
     expect(ui.aviso()).toContain("Se quitaron 2 grupos que cruzaban el nuevo límite: «el vecino», «frente a la plaza principal».");
   });
 
-  it("no guarda el grupo nuevo hasta tocar «Guardar», aunque se recorra el menú con las flechas", async () => {
+  it("guarda el grupo al elegir su función, sin botón, y su menú de la lista toma el foco sin mover la página", async () => {
+    const enfocar = vi.spyOn(HTMLElement.prototype, "focus");
     const ui = await montarControlado(crearItemSintaxis(ORACION), { limite: "4 S/P", limite2: "", grupos: "" });
     await clic(ui.palabras()[5]);
     await clic(ui.palabras()[9]);
-    const menu = contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select");
-    expect(boton("Guardar")!.disabled).toBe(true);
-    await cambiarSelect(menu, "N");
-    await cambiarSelect(menu, "C");
+    expect(boton("Guardar")).toBeNull();
     expect(ui.valores().grupos).toBe("");
-    expect(menu!.value).toBe("C");
-    await clic(boton("Guardar"));
-    expect(ui.valores().grupos).toBe("5-9:C");
+    await elegirFuncion("N");
+    expect(ui.valores().grupos).toBe("5-9:N");
+    await ui.repintar();
+    expect(contenedor.querySelector(".ag-menu-funcion")).toBeNull();
+    expect(ui.aviso()).toBe("Grupo guardado: «frente a la plaza principal» (N · núcleo).");
+    const menu = contenedor.querySelector('select[aria-label="Función de «frente a la plaza principal»"]');
+    expect(document.activeElement).toBe(menu);
+    expect(enfocar).toHaveBeenLastCalledWith({ preventScroll: true });
+
+    // Solo al guardar: volver a pintar la lista no le quita el foco a lo que se toque después.
+    ui.palabras()[0].focus();
+    await ui.repintar();
+    expect(document.activeElement).toBe(ui.palabras()[0]);
   });
 
   it("avisa qué tramo se descarta si toca otra palabra o cambia el sujeto con el menú abierto", async () => {
@@ -358,9 +364,8 @@ describe("AnalisisGrupos · interacción completa", () => {
     expect(contenedor.querySelector(".ag-menu-funcion")).toBeNull();
 
     await clic(ui.palabras()[4]);
-    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "N");
     await clic(boton("Cambiar sujeto"));
-    expect(ui.aviso()).toContain("No se guardó «saludó»: faltaba tocar «Guardar».");
+    expect(ui.aviso()).toContain("No se guardó «saludó»: faltaba su función.");
     expect(ui.valores().grupos).toBe("");
   });
 
@@ -377,8 +382,8 @@ describe("AnalisisGrupos · interacción completa", () => {
 
     await clic(ui.palabras()[9]);
     await clic(ui.palabras()[5]);
-    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "C");
-    await tocar(boton("Guardar"), 5);
+    await elegirFuncion("C");
+    await ui.repintar();
     await tocar(boton("Quitar"), 5);
     await clic(ui.palabras()[7]);
     await tocar(boton("Cancelar"), 7);
