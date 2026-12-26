@@ -139,6 +139,7 @@ describe("Foco del chat", () => {
 describe("Inicio de la semana", () => {
   const abrir = (fecha: string) => act(async () => raiz.render(h(Chat, { usuarioId: "prueba", inicio: inicioDe(fecha) })));
   const guia = () => contenedor.querySelector<HTMLDetailsElement>("details.pluma-guia")!;
+  const tituloSemana = () => [...contenedor.querySelectorAll(".ciclo-titulo, .ciclo-rango")].map((t) => t.textContent);
   const escribir = async (texto: string) => {
     const caja = contenedor.querySelector<HTMLTextAreaElement>("textarea")!;
     await act(async () => {
@@ -154,15 +155,33 @@ describe("Inicio de la semana", () => {
 
   it("muestra la clase de hoy, la próxima evaluación y la semana antes que la guía", async () => {
     await abrir("2027-01-11");
-    const semana = contenedor.querySelector(".pluma-semana")!;
-    expect(semana.querySelector("h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
-    expect([...semana.querySelectorAll("dl > div")].map((fila) => [...fila.children].map((c) => c.textContent))).toEqual([
-      ["Hoy", "Grados del adjetivo", "Artículo"],
-      ["Próxima evaluación", "Práctica calificada 1 · miércoles 13 de enero"],
-      ["Esta semana", "Grados del adjetivo", "Artículo", "Adverbio", "Pronombre"],
+    const semana = contenedor.querySelector(".ciclo")!;
+    expect(tituloSemana()).toEqual(["Semana 2 de 7", "del 11 al 17 de enero"]);
+    const lineas = [...semana.querySelectorAll(":scope > h2, :scope > p")];
+    expect(lineas.slice(2).map((linea) => linea.textContent)).toEqual([
+      "Hoy: Grados del adjetivo · Artículo",
+      "Próxima evaluación: Práctica calificada 1 · miércoles 13 de enero",
     ]);
-    expect(escondido(semana)).toEqual([]);
+    expect(lineas.flatMap(escondido)).toEqual([]);
+    // Va primero, encima del recuadro de bienvenida y de la guía, con títulos del mismo nivel.
+    expect(contenedor.querySelector(".pluma-welcome")!.firstElementChild).toBe(semana);
     expect(semana.compareDocumentPosition(guia()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect([...contenedor.querySelectorAll(".pluma-welcome :is(h1, h2, h3, h4)")].map((t) => `${t.tagName} ${t.textContent}`))
+      .toEqual(["H2 Semana 2 de 7", "H2 ¿Qué quieres entender hoy?"]);
+    // Los temas de la semana se leen día por día en el calendario; abrirlo no mueve el foco ni el chat.
+    const scroller = contenedor.querySelector(".pluma-chat-scroll")!;
+    scroller.scrollTop = 40;
+    const abrirCalendario = semana.querySelector<HTMLButtonElement>(".ciclo-abrir")!;
+    await act(async () => { abrirCalendario.focus(); abrirCalendario.click(); });
+    expect(document.activeElement).toBe(abrirCalendario);
+    expect(scroller.scrollTop).toBe(40);
+    const temas: (string | null)[] = [];
+    for (const dia of semana.querySelectorAll<HTMLButtonElement>(".ciclo-dias button")) {
+      if (!/ 1[1-5] de enero/.test(dia.getAttribute("aria-label")!)) continue;
+      await act(async () => dia.click());
+      temas.push(semana.querySelector(".ciclo-detalle p")!.textContent);
+    }
+    expect(temas).toEqual(["Grados del adjetivo · Artículo", "Adverbio", "Práctica calificada 1", "Pronombre", "No hay clase"]);
     const css = readFileSync(resolve(__dirname, "pluma.css"), "utf8");
     expect(css).toMatch(/\.pluma-guia summary\s*\{[^}]*min-height:\s*44px;/);
   });
@@ -330,7 +349,7 @@ describe("Inicio de la semana", () => {
     }));
 
     await abrir("2027-01-11");
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
     expect(document.getElementById("chat-title")?.textContent).toBe("Nueva conversación");
     // No crea conversaciones vacías guardadas y la de ayer sigue en el historial.
     const claves = Object.keys(localStorage).filter((k) => k.startsWith("chat-ia:conversations:prueba:"));
@@ -347,7 +366,7 @@ describe("Inicio de la semana", () => {
       messages: [{ id: "m2", role: "user", content: "Sigo con el artículo", createdAt: hoyLima }],
     }));
     await abrir("2027-01-11");
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Sigo con el artículo");
   });
 
@@ -369,7 +388,7 @@ describe("Inicio de la semana", () => {
     }));
 
     await abrir("2027-01-11");
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
     const claves = Object.keys(localStorage).filter((k) => k.startsWith("chat-ia:conversations:prueba:"));
     expect(claves).toEqual(["chat-ia:conversations:prueba:s-ayer"]);
     await clic("Duda del servidor ayer");
@@ -392,7 +411,7 @@ describe("Inicio de la semana", () => {
       return Response.json({ intentos: [] });
     }));
     await abrir("2027-01-11");
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Texto de hoy");
   });
 
@@ -420,7 +439,7 @@ describe("Inicio de la semana", () => {
         messages: [{ id: "u1", role: "user", content: "Consulta anterior", createdAt: ahora }],
       }],
     })));
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
     expect(caja.value).toBe("Mi nueva consulta");
     expect(contenedor.textContent).toContain("Conversación previa de hoy");
 
@@ -503,7 +522,7 @@ describe("Inicio de la semana", () => {
       }],
     })));
     expect(contenedor.textContent).toContain("Otra charla tardía");
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
     expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Ya empecé a escribir");
     expect(contenedor.textContent).not.toContain("No debe reemplazar el borrador");
   });
@@ -698,7 +717,7 @@ describe("Inicio de la semana", () => {
         expect(contenedor.textContent).not.toContain("Mensaje remoto de hoy");
         await clic("Volver al chat");
       }
-      expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+      expect(contenedor.querySelector(".ciclo")).not.toBeNull();
       expect(contenedor.textContent).not.toContain("Mensaje remoto de hoy");
       expect(contenedor.textContent).toContain("Charla remota de hoy");
     } finally {
@@ -832,21 +851,21 @@ describe("Inicio de la semana", () => {
     }));
 
     await abrir("2027-01-22");
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Duda del 22");
 
     // Al cambiar de día con borrador sin enviar, no abandona la conversación ni refresca.
     await escribir("Sigo escribiendo");
     vi.setSystemTime(new Date("2027-01-23T15:00:00Z"));
     await volverAPestana();
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Duda del 22");
     expect(refresh).not.toHaveBeenCalled();
 
     // Al vaciar el borrador y volver a la pestaña, muestra el inicio y refresca; la charla sigue en el historial.
     await escribir("");
     await volverAPestana();
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
     expect(document.getElementById("chat-title")?.textContent).toBe("Nueva conversación");
     expect(refresh).toHaveBeenCalledTimes(1);
 
@@ -879,13 +898,13 @@ describe("Inicio de la semana", () => {
     }));
 
     await abrir("2027-01-22");
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("borrador.pdf");
 
     // Vuelve a las 00:02 del 23/1 (4 minutos después, sin borrador pendiente): sigue en su charla con el adjunto.
     vi.setSystemTime(new Date("2027-01-23T05:02:00Z"));
     await volverAPestana();
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Revisa mi párrafo adjunto");
     expect(contenedor.textContent).toContain("borrador.pdf");
     expect(refresh).not.toHaveBeenCalled();
@@ -893,7 +912,7 @@ describe("Inicio de la semana", () => {
     // A las 04:00 del 23/1 (4 horas y 2 minutos después): ahora sí vuelve al inicio y refresca.
     vi.setSystemTime(new Date("2027-01-23T09:00:00Z"));
     await volverAPestana();
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
@@ -909,7 +928,7 @@ describe("Inicio de la semana", () => {
     // Recarga a las 00:02 del 23/1 (4 min después): sigue en la charla activa.
     vi.setSystemTime(new Date("2027-01-23T05:02:00Z"));
     await abrir("2027-01-23");
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Sigo estudiando tarde");
 
     // También al recargar en otro navegador desde /api/historial dentro de las 4 horas.
@@ -928,7 +947,7 @@ describe("Inicio de la semana", () => {
       return Response.json({ intentos: [] });
     }));
     await abrir("2027-01-23");
-    expect(contenedor.querySelector(".pluma-semana")).toBeNull();
+    expect(contenedor.querySelector(".ciclo")).toBeNull();
     expect(contenedor.textContent).toContain("Sigo estudiando tarde");
 
     // A las 04:00 del 23/1 (4 horas y 2 minutos después): ahora sí abre el inicio.
@@ -936,7 +955,7 @@ describe("Inicio de la semana", () => {
     raiz = createRoot(contenedor);
     vi.setSystemTime(new Date("2027-01-23T09:00:00Z"));
     await abrir("2027-01-23");
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
   });
 
   it("entrar por /?pedir=…, abrir el quiz sin enviar y volver otro día no refresca con el borrador puesto", async () => {
@@ -1014,7 +1033,7 @@ describe("Inicio de la semana", () => {
       await clic("Nueva conversación");
 
       expect(refresh).toHaveBeenCalledTimes(1);
-      expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+      expect(tituloSemana()).toEqual(["Semana 3 de 7", "del 18 al 24 de enero"]);
     } finally {
       refresh.mockReset();
     }
@@ -1042,10 +1061,10 @@ describe("Inicio de la semana", () => {
 
         await abrir("2027-01-17");
         if (origen === "práctica") {
-          expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+          expect(tituloSemana()).toEqual(["Semana 2 de 7", "del 11 al 17 de enero"]);
           await clic("Practicar");
         } else if (origen === "quiz") {
-          expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+          expect(tituloSemana()).toEqual(["Semana 2 de 7", "del 11 al 17 de enero"]);
           await clic("Quiz");
         } else {
           expect(contenedor.textContent).toContain("Consulta del domingo");
@@ -1057,7 +1076,7 @@ describe("Inicio de la semana", () => {
         else await clic("Volver al chat");
 
         expect(refresh).toHaveBeenCalledTimes(1);
-        expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+        expect(tituloSemana()).toEqual(["Semana 3 de 7", "del 18 al 24 de enero"]);
       } finally {
         refresh.mockReset();
       }
@@ -1066,10 +1085,10 @@ describe("Inicio de la semana", () => {
 
   it("actualiza el inicio al llegar datos nuevos sin borrar el borrador", async () => {
     await abrir("2027-01-11");
-    expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 2 · del 11 al 17 de enero");
+    expect(tituloSemana()).toEqual(["Semana 2 de 7", "del 11 al 17 de enero"]);
     await escribir("Borrador sin enviar");
     await abrir("2027-01-18");
-    expect(contenedor.querySelector(".pluma-semana h3")?.textContent).toBe("Semana 3 · del 18 al 24 de enero");
+    expect(tituloSemana()).toEqual(["Semana 3 de 7", "del 18 al 24 de enero"]);
     expect(contenedor.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Borrador sin enviar");
   });
 
@@ -1078,7 +1097,7 @@ describe("Inicio de la semana", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("bloqueado"); });
     await abrir("2027-01-04");
     expect(guia().open).toBe(true);
-    expect(contenedor.querySelector(".pluma-semana")).not.toBeNull();
+    expect(contenedor.querySelector(".ciclo")).not.toBeNull();
   });
 });
 
