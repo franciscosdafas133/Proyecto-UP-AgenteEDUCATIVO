@@ -11,6 +11,7 @@ import {
   serializarGrupos,
   SIGLAS_SINTAXIS,
   sujetoALimites,
+  textoTramo,
   type Sujeto,
 } from "@/lib/analisis-grupos";
 import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
@@ -108,6 +109,13 @@ describe("conversión exacta de formato (ida y vuelta)", () => {
       { inicio: 0, fin: 1, sigla: "MD" },
       { inicio: 3, fin: 4, sigla: "MI (c.c.)" },
     ]);
+  });
+
+  it("cita un tramo sin la puntuación que lo cierra y conserva la de dentro", () => {
+    const palabras = ["El", "Sr.", "Paz,", "ayer,", "fue", "a", "la", "esquina."];
+    expect(textoTramo(palabras, 5, 7)).toBe("a la esquina");
+    expect(textoTramo(palabras, 1, 1)).toBe("Sr.");
+    expect(textoTramo(palabras, 2, 3)).toBe("Paz, ayer");
   });
 
   it("detecta respuestas antiguas por palabra sin `grupos`", () => {
@@ -257,6 +265,44 @@ describe("AnalisisGrupos · interacción completa", () => {
     expect(ui.valores().limite).toBe("1 P/S");
   });
 
+  it("entre el primer toque y el segundo no cambia nada encima de la oración, y Cancelar sale debajo", async () => {
+    const ui = await montarControlado(crearItemSintaxis(ORACION));
+    const cancelar = () => [...contenedor.querySelectorAll("button")].find((b) => b.textContent === "Cancelar");
+    for (const fin of [3, 5]) { // primero el sujeto (0 a 3) y después un grupo
+      const barra = contenedor.querySelector(".ag-barra")!.innerHTML;
+      await clic(ui.palabras()[fin === 3 ? 0 : 4]);
+      expect(contenedor.querySelector(".ag-barra")!.innerHTML).toBe(barra);
+      const oracion = contenedor.querySelector(".ag-oracion")!;
+      expect(oracion.compareDocumentPosition(cancelar()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      await clic(ui.palabras()[fin]);
+      await ui.repintar();
+    }
+    expect(contenedor.querySelector(".ag-menu-funcion")).not.toBeNull();
+  });
+
+  it("une las palabras del grupo, explica los cortes y distingue el error de un aviso de éxito", async () => {
+    const ui = await montarControlado(crearItemSintaxis(`${ORACION}.`));
+    await clic(ui.palabras()[3]);
+    await clic(ui.palabras()[1]);
+    await ui.repintar();
+    expect(ui.aviso()).toBe("Guardado. Sujeto: «el vecino amable».");
+    expect(contenedor.querySelector(".ag-aviso")!.hasAttribute("data-error")).toBe(false);
+    expect(contenedor.querySelector(".ag-leyenda")!.textContent)
+      .toBe("P/S: termina el predicado y empieza el sujeto.S/P: termina el sujeto y empieza el predicado.");
+
+    await clic(ui.palabras()[7]);
+    await clic(ui.palabras()[9]);
+    await cambiarSelect(contenedor.querySelector<HTMLSelectElement>(".ag-menu-funcion select"), "C");
+    await ui.repintar();
+    expect(ui.aviso()).toContain("«la plaza principal»");
+    expect(ui.palabras().slice(6).map((p) => p.dataset.grupo)).toEqual([undefined, "inicio", "medio", "fin"]);
+
+    await clic(ui.palabras()[3]);
+    await clic(ui.palabras()[4]);
+    expect(ui.aviso()).toMatch(/^No se guardó\. /);
+    expect(contenedor.querySelector(".ag-aviso")!.hasAttribute("data-error")).toBe(true);
+  });
+
   it("al cambiar el sujeto conserva los grupos válidos y quita solo los que cruzan el nuevo límite", async () => {
     const item = crearItemSintaxis(ORACION);
     const ui = await montarControlado(item, { limite: "1 P/S", limite2: "4 S/P", grupos: "0-0:C;5-9:C" });
@@ -370,6 +416,8 @@ describe("ResultadoGrupos", () => {
     expect(estados).toContain("✓ Correcto");
     expect(estados).toContain("~ A medias");
     expect(estados.filter((t) => t === "✗ Incorrecto")).toHaveLength(2);
+
+    expect(contenedor.querySelector<HTMLElement>(".ag-res-linea")!.dataset.estado).toBe("bien"); // la fila del sujeto
 
     const bloques = contenedor.querySelectorAll(".ag-resultado-bloque");
     expect(bloques).toHaveLength(2);

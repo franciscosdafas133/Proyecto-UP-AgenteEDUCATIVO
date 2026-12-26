@@ -38,7 +38,7 @@ function corteAntes(indice: number, sujeto: Sujeto | null, totalPalabras: number
   return null;
 }
 
-function posicionEnGrupo(indice: number, grupo: GrupoMarcado): "unico" | "inicio" | "medio" | "fin" {
+function posicionEnGrupo(indice: number, grupo: Pick<GrupoMarcado, "inicio" | "fin">): "unico" | "inicio" | "medio" | "fin" {
   if (grupo.inicio === grupo.fin) return "unico";
   if (indice === grupo.inicio) return "inicio";
   if (indice === grupo.fin) return "fin";
@@ -52,6 +52,20 @@ function grupoDePalabra(indice: number, grupos: readonly GrupoMarcado[]): { grup
     }
   }
   return null;
+}
+
+const SIGNIFICADO_CORTE: Record<string, string> = {
+  "S/P": "termina el sujeto y empieza el predicado",
+  "P/S": "termina el predicado y empieza el sujeto",
+};
+
+function LeyendaCortes({ sujeto, total }: { sujeto: Sujeto | null; total: number }) {
+  const cortes = Array.from({ length: total }, (_, i) => corteAntes(i, sujeto, total))
+    .filter((c): c is string => c !== null && c in SIGNIFICADO_CORTE);
+  if (!cortes.length) return null;
+  return <p className="ag-leyenda">
+    {cortes.map((corte) => <span key={corte}><strong>{corte}:</strong> {SIGNIFICADO_CORTE[corte]}.</span>)}
+  </p>;
 }
 
 export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
@@ -69,7 +83,8 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
   const [inicioSujeto, setInicioSujeto] = useState<number | null>(null);
   const [inicioGrupo, setInicioGrupo] = useState<number | null>(null);
   const [tramoPendiente, setTramoPendiente] = useState<{ inicio: number; fin: number } | null>(null);
-  const [aviso, setAviso] = useState("");
+  const [aviso, setAviso] = useState({ texto: "", error: false });
+  const avisar = (texto: string, error = false) => setAviso({ texto, error });
   const menuRef = useRef<HTMLSelectElement | null>(null);
 
   const modoEfectivo: "sujeto" | "grupos" = sujeto ? modo : "sujeto";
@@ -91,7 +106,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     if (ocupado) return;
     if (!sujetoALimites(nuevo, palabras.length)) {
       setInicioSujeto(null);
-      setAviso("El sujeto no puede ser toda la oración. Deja al menos una palabra para el predicado o elige «Oración unimembre».");
+      avisar("El sujeto no puede ser toda la oración. Deja al menos una palabra para el predicado o elige «Oración unimembre».", true);
       return;
     }
     const validos = grupos.filter((g) => !cruzaLimite(g.inicio, g.fin, nuevo, palabras.length));
@@ -101,9 +116,9 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     setInicioGrupo(null);
     setTramoPendiente(null);
     setModo("grupos");
-    setAviso(quitados > 0
+    avisar(quitados > 0
       ? `Sujeto actualizado. Se ${quitados === 1 ? "quitó 1 grupo que cruzaba" : `quitaron ${quitados} grupos que cruzaban`} el nuevo límite.`
-      : `Sujeto guardado: ${etiquetaSujeto(nuevo, palabras)}.`);
+      : `Guardado. ${etiquetaSujeto(nuevo, palabras)}.`);
   }
 
   function tocarPalabra(indice: number) {
@@ -111,7 +126,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     if (modoEfectivo === "sujeto") {
       if (inicioSujeto === null) {
         setInicioSujeto(indice);
-        setAviso(`Primera palabra del sujeto: «${palabras[indice]}». Toca la última palabra (o la misma si es una sola).`);
+        avisar(`Primera palabra del sujeto: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
         return;
       }
       aplicarSujeto({ tipo: "tramo", inicio: Math.min(inicioSujeto, indice), fin: Math.max(inicioSujeto, indice) });
@@ -121,27 +136,27 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     if (tramoPendiente !== null) {
       setTramoPendiente(null);
       setInicioGrupo(indice);
-      setAviso(`Inicio del grupo: «${palabras[indice]}». Toca la última palabra (o la misma si es una sola).`);
+      avisar(`Inicio del grupo: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
       return;
     }
     if (inicioGrupo === null) {
       setInicioGrupo(indice);
-      setAviso(`Inicio del grupo: «${palabras[indice]}». Toca la última palabra (o la misma si es una sola).`);
+      avisar(`Inicio del grupo: «${textoTramo(palabras, indice, indice)}». Toca la última palabra (o la misma si es una sola).`);
       return;
     }
     const inicio = Math.min(inicioGrupo, indice);
     const fin = Math.max(inicioGrupo, indice);
     setInicioGrupo(null);
     if (cruzaLimite(inicio, fin, sujeto, palabras.length)) {
-      setAviso("Un grupo no puede cruzar entre el sujeto y el predicado.");
+      avisar("Un grupo no puede cruzar entre el sujeto y el predicado.", true);
       return;
     }
     if (pisaOtroGrupo(inicio, fin, grupos)) {
-      setAviso("Ese grupo pisa otro que ya marcaste.");
+      avisar("Ese grupo pisa otro que ya marcaste.", true);
       return;
     }
     setTramoPendiente({ inicio, fin });
-    setAviso(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función.`);
+    avisar(`Grupo seleccionado: «${textoTramo(palabras, inicio, fin)}». Elige su función.`);
   }
 
   function asignarFuncionPendiente(sigla: string) {
@@ -149,21 +164,21 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     const frase = textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin);
     guardar(sujeto, [...grupos, { ...tramoPendiente, sigla }]);
     setTramoPendiente(null);
-    setAviso(`Grupo guardado: «${frase}» (${etiquetaSigla(sigla)}).`);
+    avisar(`Grupo guardado: «${frase}» (${etiquetaSigla(sigla)}).`);
   }
 
   function cambiarFuncionGrupo(indiceGrupo: number, sigla: string) {
     if (ocupado || !sigla || !grupos[indiceGrupo]) return;
     const actual = grupos[indiceGrupo];
     guardar(sujeto, grupos.map((g, i) => (i === indiceGrupo ? { ...g, sigla } : g)));
-    setAviso(`Función cambiada: «${textoTramo(palabras, actual.inicio, actual.fin)}» (${etiquetaSigla(sigla)}).`);
+    avisar(`Función cambiada: «${textoTramo(palabras, actual.inicio, actual.fin)}» (${etiquetaSigla(sigla)}).`);
   }
 
   function quitarGrupo(indiceGrupo: number) {
     if (ocupado || !grupos[indiceGrupo]) return;
     const actual = grupos[indiceGrupo];
     guardar(sujeto, grupos.filter((_, i) => i !== indiceGrupo));
-    setAviso(`Grupo quitado: «${textoTramo(palabras, actual.inicio, actual.fin)}».`);
+    avisar(`Grupo quitado: «${textoTramo(palabras, actual.inicio, actual.fin)}».`);
   }
 
   function abrirModoSujeto() {
@@ -172,7 +187,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     setInicioSujeto(null);
     setInicioGrupo(null);
     setTramoPendiente(null);
-    setAviso("");
+    avisar("");
   }
 
   function cancelarSeleccion() {
@@ -180,17 +195,16 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
     setInicioSujeto(null);
     setInicioGrupo(null);
     setTramoPendiente(null);
-    setAviso("");
+    avisar("");
   }
 
   return <div className="ag-raiz" onKeyDown={(e) => { if (e.key === "Escape") cancelarSeleccion(); }}>
+    {/* Entre el primer toque y el segundo, nada de aquí cambia: si cambiara de alto, la oración se movería bajo el dedo. */}
     <div className="ag-barra">
       {modoEfectivo === "sujeto" ? <>
         <p className="ag-ayuda">
           <strong>Paso 1 · Sujeto:</strong>{" "}
-          {inicioSujeto === null
-            ? "toca su primera y su última palabra (dos veces si es una sola), o elige una opción."
-            : `empezaste en «${palabras[inicioSujeto]}». Toca la última palabra del sujeto.`}
+          toca su primera y su última palabra (dos veces si es una sola), o elige una opción.
         </p>
         <div className="ag-acciones">
           <button type="button" className="ag-btn" disabled={ocupado}
@@ -199,10 +213,8 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
           <button type="button" className="ag-btn" disabled={ocupado}
             aria-pressed={sujeto?.tipo === "unimembre"}
             onClick={() => aplicarSujeto({ tipo: "unimembre" })}>Oración unimembre</button>
-          {inicioSujeto !== null && <button type="button" className="ag-btn" disabled={ocupado}
-            onClick={cancelarSeleccion}>Cancelar</button>}
           {sujeto && <button type="button" className="ag-btn" disabled={ocupado}
-            onClick={() => { setModo("grupos"); setInicioSujeto(null); setAviso(""); }}>Volver a grupos</button>}
+            onClick={() => { setModo("grupos"); setInicioSujeto(null); avisar(""); }}>Volver a grupos</button>}
         </div>
       </> : <>
         <div className="ag-sujeto-resumen">
@@ -211,15 +223,8 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
         </div>
         <p className="ag-ayuda">
           <strong>Paso 2 · Grupos:</strong>{" "}
-          {tramoPendiente
-            ? `elige la función para «${textoTramo(palabras, tramoPendiente.inicio, tramoPendiente.fin)}».`
-            : inicioGrupo === null
-              ? "toca la primera y la última palabra de un grupo (en cualquier orden)."
-              : `empezaste en «${palabras[inicioGrupo]}». Toca la última palabra del grupo.`}
+          toca la primera y la última palabra de un grupo (en cualquier orden).
         </p>
-        {inicioGrupo !== null && <div className="ag-acciones">
-          <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
-        </div>}
       </>}
     </div>
 
@@ -231,6 +236,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
           || (modoEfectivo === "grupos" && inicioGrupo === i);
         const esPendiente = modoEfectivo === "grupos" && tramoPendiente !== null
           && i >= tramoPendiente.inicio && i <= tramoPendiente.fin;
+        const tramo = marca?.grupo ?? (esPendiente ? tramoPendiente : null);
         const zona = sujeto ? (enSujeto(i, sujeto) ? "sujeto" : "predicado") : "";
         const descripcion = [
           palabra,
@@ -247,7 +253,7 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
             aria-pressed={esInicio || esPendiente}
             aria-label={descripcion}
             data-zona={zona || undefined}
-            data-grupo={marca ? posicionEnGrupo(i, marca.grupo) : undefined}
+            data-grupo={tramo ? posicionEnGrupo(i, tramo) : undefined}
             data-grupo-par={marca ? String(marca.orden % 2) : undefined}
             className={[
               "ag-palabra",
@@ -263,6 +269,8 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
         </Fragment>;
       })}
     </div>
+
+    <LeyendaCortes sujeto={sujeto} total={palabras.length} />
 
     {tramoPendiente && <div className="ag-menu-funcion">
       <label className="ag-menu-label" htmlFor={`ag-nueva-${item.id}`}>
@@ -283,7 +291,12 @@ export default function AnalisisGrupos({ item, valores, elegir, ocupado }: {
       </div>
     </div>}
 
-    <p className="ag-aviso" role="status" aria-live="polite">{aviso}</p>
+    <p className="ag-aviso" role="status" aria-live="polite" data-error={aviso.error || undefined}>
+      {aviso.error && <strong>No se guardó. </strong>}{aviso.texto}
+    </p>
+    {(inicioSujeto !== null || inicioGrupo !== null) && <div className="ag-acciones">
+      <button type="button" className="ag-btn" disabled={ocupado} onClick={cancelarSeleccion}>Cancelar</button>
+    </div>}
 
     {grupos.length > 0 && <div className="ag-lista-bloque">
       <p className="ag-lista-titulo">Tus grupos ({grupos.length})</p>
@@ -333,7 +346,7 @@ export function ResultadoGrupos({ item, respuesta, resultado }: {
   return <div className="ag-resultado">
     <div className="ag-resultado-bloque">
       <h3>Tu análisis</h3>
-      <div className="ag-res-linea">
+      <div className="ag-res-linea" data-estado={limiteMal ? "mal" : "bien"}>
         <span className="ag-estado" data-estado={limiteMal ? "mal" : "bien"}>
           {limiteMal ? ETIQUETA_ESTADO.mal : ETIQUETA_ESTADO.bien}
         </span>
@@ -375,6 +388,7 @@ export function ResultadoGrupos({ item, respuesta, resultado }: {
           </Fragment>;
         })}
       </div>
+      <LeyendaCortes sujeto={sujetoClave} total={palabras.length} />
       {gruposClave.length > 0 && <ul className="ag-res-lista">
         {gruposClave.map((grupo) => <li className="ag-res-linea ag-res-clave-item" key={`${grupo.inicio}-${grupo.fin}`}>
           <span className="ag-res-texto">

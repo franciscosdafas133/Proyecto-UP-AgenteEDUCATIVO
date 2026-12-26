@@ -167,8 +167,10 @@ export function parsearGrupos(
   return resultado.sort((a, b) => a.inicio - b.inicio || a.fin - b.fin);
 }
 
+/** Texto para citar entre «»: sin la coma ni el punto que cierran la oración (los de una abreviatura se quedan). */
 export function textoTramo(palabras: readonly string[], inicio: number, fin: number): string {
-  return palabras.slice(Math.max(0, inicio), Math.min(palabras.length, fin + 1)).join(" ");
+  const texto = palabras.slice(Math.max(0, inicio), fin + 1).join(" ").replace(/[,;:]$/, "");
+  return fin >= palabras.length - 1 ? texto.replace(/(?<!\.)\.$/, "") : texto;
 }
 
 export function etiquetaSujeto(sujeto: Sujeto | null, palabras: readonly string[]): string {
