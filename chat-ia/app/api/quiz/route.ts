@@ -27,6 +27,30 @@ function json(cuerpo: unknown, status = 200) {
 
 type Servicio = NonNullable<ReturnType<typeof crearServicio>>;
 
+// Arranca la consulta (también si es un builder de Supabase) y evita rechazos sin capturar si luego se descarta.
+function adelantar<T>(consulta: PromiseLike<T>): Promise<T> {
+  const promesa = Promise.resolve(consulta);
+  promesa.catch(() => {});
+  return promesa;
+}
+
+function subDeToken(token: unknown) {
+  if (typeof token !== "string") return undefined;
+  const partes = token.split(".");
+  if (partes.length !== 3 || !partes[1]) return undefined;
+  try {
+    const { sub } = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
+    return typeof sub === "string" ? sub || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function leerIntento(servicio: Servicio, usuario: string, id: string) {
+  return servicio.from("quiz_intentos").select("id, titulo, estado, version")
+    .eq("id", id).eq("user_id", usuario).maybeSingle();
+}
+
 async function persistir(servicio: Servicio, usuario: string, id: string, version: number, estado: EstadoQuiz) {
   const terminado = estado.resultados !== null && estado.resultados.every((r) => !r.pendiente);
   const { data, error } = await servicio.from("quiz_intentos").update({
@@ -76,20 +100,20 @@ export async function POST(req: Request) {
   if (!pedido.success) return json({ error: "No pude leer ese pedido." }, 400);
   const entrada = pedido.data;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
-  const sinAviso = await exigirAviso(supabase, user.id);
-  if (sinAviso) return sinAviso;
-  const servicio = crearServicio();
-  if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
   const salidas = {
     ocupada: () => json({ error: OCUPADA }, 429),
     fallo: () => (req.signal.aborted ? json({ error: "Solicitud cancelada." }, 499)
       : json({ error: "EDÜKA no pudo completar el pedido. Puedes reintentar." }, 502)),
   };
 
-  try {
-    if (entrada.accion === "armar") {
+  if (entrada.accion === "armar") {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
+    const sinAviso = await exigirAviso(supabase, user.id);
+    if (sinAviso) return sinAviso;
+    const servicio = crearServicio();
+    if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
+    try {
       if (!usarServidor()) return json({ error: "El quiz no está disponible." }, 503);
       const temas = [...new Set(entrada.temas)];
       if (temas.some((id) => id === "lecturas" || id === "sin-tema" || !temaPorId(id))) {
@@ -126,10 +150,35 @@ export async function POST(req: Request) {
         if (error || !intento) return json({ error: "No pude guardar el quiz." }, 502);
         return json(vistaQuiz(intento.id, titulo, intento.version, estado));
       }, salidas);
+    } catch {
+      return salidas.fallo();
     }
+  }
 
-    const { data: intento, error } = await servicio.from("quiz_intentos").select("id, titulo, estado, version")
-      .eq("id", entrada.id).eq("user_id", user.id).maybeSingle();
+  try {
+    // Adelanto solo para lanzar las tres lecturas a la vez; la identidad siempre la confirma getUser.
+    let adelanto: string | undefined;
+    try {
+      const sesion = await supabase.auth.getSession();
+      if (!sesion?.error) adelanto = subDeToken(sesion?.data?.session?.access_token);
+    } catch {}
+    const servicio = crearServicio();
+    const authP = Promise.resolve(supabase.auth.getUser()).catch(() => null);
+    const avisoP = adelanto ? adelantar(exigirAviso(supabase, adelanto)) : null;
+    const intentoP = adelanto && servicio ? adelantar(leerIntento(servicio, adelanto, entrada.id)) : null;
+
+    const auth = await authP;
+    const user = auth && !auth.error ? auth.data?.user ?? null : null;
+    if (!user) return json({ error: "Entra con tu correo de la universidad." }, 401);
+
+    const coincide = Boolean(adelanto && user.id === adelanto);
+    const sinAviso = coincide && avisoP ? await avisoP : await exigirAviso(supabase, user.id);
+    if (sinAviso) return sinAviso;
+    if (!servicio) return json({ error: "El quiz no está disponible." }, 503);
+
+    const { data: intento, error } = coincide && intentoP
+      ? await intentoP
+      : await leerIntento(servicio, user.id, entrada.id);
     if (error) return json({ error: "No pude cargar este quiz." }, 502);
     if (!intento) return json({ error: "No encontré ese quiz." }, 404);
     const parseado = estadoQuiz.safeParse(intento.estado);

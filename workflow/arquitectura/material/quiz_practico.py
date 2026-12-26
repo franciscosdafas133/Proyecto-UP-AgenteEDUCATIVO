@@ -1,5 +1,6 @@
 """Composición y corrección de evaluaciones con el banco privado."""
 
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
 import http.client
@@ -26,6 +27,7 @@ OBJETO_BANCO = "solucionarios/banco-quiz.json"
 REINTENTO_BANCO_S = 300
 _remoto: dict = {"banco": None, "intento": 0.0}
 _candado_remoto = threading.Lock()
+_hilos = ThreadPoolExecutor(max_workers=config.HILOS_PRACTICA)
 
 
 def _descargar_banco() -> dict | None:
@@ -230,44 +232,67 @@ class _Pendiente(NamedTuple):
     extras: int
 
 
+_ERRORES_REDACCION = (
+    error_proveedor.ErrorProveedor, SystemExit, ValueError,
+    OSError, KeyError, IndexError, AttributeError,
+)
+
+
+def _fila(item: dict, valor: float, resultado: dict) -> dict:
+    return {"id": item["id"], "tema": item["tema"], "formato": item["formato"],
+            "puntos": valor * resultado["fraccion"], "maximo": valor,
+            "tipoError": e.tipo_error(item["tema"]), **resultado}
+
+
+def _corregir_item_redaccion(item: dict, respuesta, corpus, generar) -> dict:
+    try:
+        rango = e.TEMAS[item["tema"]]
+        fuentes = socratico.pasajes_tema(corpus(), rango["desde"], rango["hasta"], 9000)
+        return corregir_redaccion(item, respuesta.get("respuesta", ""), fuentes, generar)
+    except _ERRORES_REDACCION as exc:
+        sys.stderr.write(f"quiz: redacción pendiente ({type(exc).__name__})\n")
+        return {"fraccion": 0, "mal": ["respuesta"], "faltas": [], "pendiente": "redaccion",
+                "explicacion": "No pude corregir esta redacción. Lo demás ya quedó calificado: puedes reintentarla."}
+
+
 def corregir(secciones, respuestas, generar, corpus, finalizados=None):
     hechos = {}
     for previo in finalizados or []:
         if isinstance(previo, dict) and previo.get("id") and not previo.get("pendiente"):
             hechos[previo["id"]] = previo
-    resultados = []
+    resultados: list = []
     pendientes: list[_Pendiente] = []
-    for seccion in secciones:
-        valor = seccion["puntos"] / len(seccion["items"])
-        for item in seccion["items"]:
-            if item["id"] in hechos:
-                resultados.append(hechos[item["id"]])
-                continue
-            respuesta = respuestas.get(item["id"], {})
-            try:
+    redacciones: list[tuple[int, float, dict, Future]] = []
+    try:
+        for seccion in secciones:
+            valor = seccion["puntos"] / len(seccion["items"])
+            for item in seccion["items"]:
+                if item["id"] in hechos:
+                    resultados.append(hechos[item["id"]])
+                    continue
+                respuesta = respuestas.get(item["id"], {})
                 if item["formato"] == "redaccion":
-                    rango = e.TEMAS[item["tema"]]
-                    fuentes = socratico.pasajes_tema(corpus(), rango["desde"], rango["hasta"], 9000)
-                    resultado = corregir_redaccion(item, respuesta.get("respuesta", ""), fuentes, generar)
-                else:
-                    resultado = e.comparar(item, respuesta)
-            except (
-                error_proveedor.ErrorProveedor, SystemExit, ValueError,
-                OSError, KeyError, IndexError, AttributeError,
-            ) as exc:
-                if item["formato"] != "redaccion":
-                    raise
-                sys.stderr.write(f"quiz: redacción pendiente ({type(exc).__name__})\n")
-                resultado = {"fraccion": 0, "mal": ["respuesta"], "faltas": [], "pendiente": "redaccion",
-                             "explicacion": "No pude corregir esta redacción. Lo demás ya quedó calificado: puedes reintentarla."}
-            fila = {"id": item["id"], "tema": item["tema"], "formato": item["formato"],
-                    "puntos": valor * resultado["fraccion"], "maximo": valor,
-                    "tipoError": e.tipo_error(item["tema"]), **resultado}
-            aportes = fila.pop("aportes", None)
-            extras = fila.pop("extras", 0)
-            if fila.pop("revisar", None):
-                pendientes.append(_Pendiente(fila, item, respuesta, resultado["revisar"], aportes, extras))
-            resultados.append(fila)
+                    texto = respuesta.get("respuesta", "") if isinstance(respuesta, dict) else None
+                    if isinstance(texto, str) and not texto.strip():
+                        resultados.append(_fila(item, valor, corregir_redaccion(item, texto, [], generar)))
+                    else:
+                        redacciones.append((len(resultados), valor, item,
+                                            _hilos.submit(_corregir_item_redaccion, item, respuesta, corpus, generar)))
+                        resultados.append(None)
+                    continue
+                resultado = e.comparar(item, respuesta)
+                fila = _fila(item, valor, resultado)
+                aportes = fila.pop("aportes", None)
+                extras = fila.pop("extras", 0)
+                if fila.pop("revisar", None):
+                    pendientes.append(_Pendiente(fila, item, respuesta, resultado["revisar"], aportes, extras))
+                resultados.append(fila)
+        for indice, valor, item, futuro in redacciones:
+            resultados[indice] = _fila(item, valor, futuro.result())
+    except BaseException:
+        for _, _, _, futuro in redacciones:
+            futuro.cancel()
+        raise
     revisar_pendientes(pendientes, generar, corpus)
     return resultados
 
