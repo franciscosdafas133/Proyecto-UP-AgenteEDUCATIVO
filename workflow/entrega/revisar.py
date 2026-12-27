@@ -2,7 +2,7 @@
 """Comprueba una tarea de TAREAS.md y escribe su comprobante. No se edita: su sello sale en cada comprobante.
 
   python3 revisar.py T1                                          mientras trabajas
-  python3 revisar.py T1 --pr 102 --auditoria informe-T1.md            para cerrar la tarea
+  python3 revisar.py T1 --pr NÚMERO --auditoria informe-T1.md            para cerrar la tarea
   python3 revisar.py T3 --con-modelo                             mide las redacciones: gasta saldo
 
 Las pruebas generales (tipos, estilo, página, Python, base de datos) las corre GitHub en el PR; con --pr se exige que

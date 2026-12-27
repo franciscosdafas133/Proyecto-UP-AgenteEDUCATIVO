@@ -48,10 +48,10 @@ python3 workflow/entrega/revisar.py T1
 **4. Cierra la tarea:**
 
 ```bash
-python3 workflow/entrega/revisar.py T1 --pr 102 --auditoria ~/eduka-privado/informe-T1.md
+python3 workflow/entrega/revisar.py T1 --pr NÚMERO --auditoria ~/eduka-privado/informe-T1.md
 ```
 
-Debe decir `PASA`. Cualquier commit posterior invalida el comprobante, también traer cambios nuevos de `produccion-enero`: repite los pasos 2 a 4.
+`NÚMERO` es el de tu PR. Debe decir `PASA`. Cualquier commit posterior invalida el comprobante, también traer cambios nuevos de `produccion-enero`: repite los pasos 2 a 4.
 
 **5. Publica.** Pega en el PR `~/eduka-privado/comprobante-T1.md`, intégralo, espera a que Render termine y repite en la página los casos a mano de la tarea.
 
