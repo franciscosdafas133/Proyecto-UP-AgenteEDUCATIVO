@@ -197,12 +197,14 @@ describe("paginasImpresasEnTexto", () => {
     const largo = trozo.repeat(Math.ceil(300_000 / trozo.length));
     expect(largo.length).toBeGreaterThanOrEqual(300_000);
 
-    const inicio = performance.now();
+    // Tiempo de procesador: una pausa del equipo no cuenta.
+    const inicio = process.cpuUsage();
     paginasImpresasEnTexto(`p. ${" ".repeat(300_000)}x`);
     paginasImpresasEnTexto(`pp. 14${", 14".repeat(75_000)}`);
     const res = paginasImpresasEnTexto(largo, false);
     const resVivo = paginasImpresasEnTexto(largo, true);
-    const ms = performance.now() - inicio;
+    const uso = process.cpuUsage(inicio);
+    const ms = (uso.user + uso.system) / 1000;
 
     expect(ms).toBeLessThan(500);
     expect(res.startsWith("Consulta (p. 10) y p. 11 del manual. ")).toBe(true);

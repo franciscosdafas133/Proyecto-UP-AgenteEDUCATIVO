@@ -156,11 +156,11 @@ class TestPaginaImpresa(unittest.TestCase):
         self.assertEqual(PI.paginas_en_texto(solo_adjunto), [])
 
     def test_texto_largo_no_tarda(self):
-        inicio = time.perf_counter()
+        inicio = time.process_time()      # una pausa del equipo no cuenta
         for texto in ("página " + " " * 200_000 + "x", "p. 1 " * 40_000, "página 1" + ", 1" * 60_000, "página 5 de " * 20_000,
                       "en la " * 40_000 + "página 3"):
             PI.paginas_en_texto(texto)
-        self.assertLess(time.perf_counter() - inicio, 3)
+        self.assertLess(time.process_time() - inicio, 3)
 
     def test_agente_cada_forma_del_informe_con_modelo_simulado(self):
         casos = [
