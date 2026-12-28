@@ -14,7 +14,8 @@ que no se puede romper:
 Quedan por el camino de siempre: adjuntos, fotos y el quiz en curso (responder_pluma._fluir), y la revisión de
 un texto del alumno (flujo.fluir, revisión por tema de TASK-64), mientras tenga errores pendientes.
 
-La memoria va en prueba["agente"] y no guarda texto del alumno: huellas de mensajes, ids de páginas y conteos.
+La memoria va en prueba["agente"]: huellas de mensajes, ids de páginas y conteos. El único texto del alumno que guarda
+es el enunciado del ejercicio abierto (A4, decisión de Francisco del 28/12/2026; se va al cerrarlo).
 """
 from __future__ import annotations
 
@@ -237,9 +238,9 @@ MAX_ENUNCIADO = 2000   # A4: lo que se guarda del reto (lo mismo que ve el juez)
 
 
 def nuevo_ejercicio(abre: str, reto: dict | None = None, enunciado: str = "") -> dict:
-    """A4: un reto del banco guarda su enunciado (texto público del banco, no del alumno): en una conversación larga el
-    mensaje que lo planteó sale del historial y sin él el juez no sabe qué se resuelve. Se va con el ejercicio.
-    Un caso que trajo el alumno no se guarda: la memoria no guarda texto del alumno (ver arriba)."""
+    """A4: el ejercicio guarda su enunciado: el reto del banco o el caso que trajo el alumno (ya anonimizado por la ruta).
+    En una conversación larga el mensaje que lo planteó sale del historial y sin él el juez no sabe qué se resuelve.
+    Se va con el ejercicio: al cerrarlo, no queda."""
     return {"abre": abre, "pasos": 0, "fallidos": 0, "avances": 0, "explico": False, "pasajes": [],
             **({"reto": reto} if reto else {}),
             **({"enunciado": str(enunciado).strip()[:MAX_ENUNCIADO]} if str(enunciado or "").strip() else {})}
@@ -455,10 +456,11 @@ def texto_de_tarea(messages: list[dict], ejercicio: dict) -> str:
     i = _indice_de(messages, ejercicio["abre"])
     if i is None:
         # A4: el mensaje que lo abrió ya no está en el historial: vale el enunciado guardado.
-        enunciado = str(ejercicio.get("enunciado") or "").strip() if ejercicio.get("reto") else ""
+        enunciado = str(ejercicio.get("enunciado") or "").strip()
         if not enunciado:
             return ""
-        lineas = [f"Reto que planteó EDÜKA (antes en esta conversación): {saneo.citar(enunciado, MAX_ENUNCIADO)}"]
+        etiqueta = "Reto que planteó EDÜKA" if ejercicio.get("reto") else "Ejercicio o pedido del estudiante"
+        lineas = [f"{etiqueta} (antes en esta conversación): {saneo.citar(enunciado, MAX_ENUNCIADO)}"]
         ultimo = next((str(m.get("content") or "").strip() for m in reversed(messages[:-1]) if m.get("role") == "assistant"), "")
         if ultimo:
             lineas.append(f"Lo último que preguntó EDÜKA: {ultimo[:2000]}")
@@ -573,7 +575,7 @@ def paso_del_metodo(registro: dict, estado: dict, veredicto: dict | None, messag
     if accion == "abre_ejercicio":
         if estado["ejercicio"]:
             estado["pendientes"] = [*estado["pendientes"], estado["ejercicio"]][-MAX_PENDIENTES:]
-        estado["ejercicio"] = nuevo_ejercicio(huella)
+        estado["ejercicio"] = nuevo_ejercicio(huella, enunciado=mensaje)
         return "pista", ("Paso del método: el estudiante plantea un ejercicio. Es la 1.ª ayuda.\n" + flujo.AVISO_PISTA)
 
     ejercicio = estado["ejercicio"]
@@ -1324,7 +1326,8 @@ def fluir(data: dict):
         revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), "")
         if revela:
             sys.stderr.write("agente: resolvía un caso que el estudiante trajo; se abre como ejercicio\n")
-            estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)))
+            estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)),
+                                                  enunciado=RP.ultimo_usuario(messages))
             estado["ejercicio"].update(errores=errores_listos(), temas=nombrados, fecha=fecha)
             politica, guardar = "pista", True
             crudo = _rehacer(contenidos, crudo, (

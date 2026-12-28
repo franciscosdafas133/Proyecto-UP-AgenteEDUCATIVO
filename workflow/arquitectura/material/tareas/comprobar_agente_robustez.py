@@ -187,11 +187,18 @@ RETO = "Corrige la oración: «Los alumnos estaba cansados»."
 
 
 class A4Enunciado(unittest.TestCase):
-    def test_un_caso_del_alumno_no_guarda_su_texto(self):
+    def test_un_caso_del_alumno_guarda_su_enunciado(self):
         estado = agente._estado({})
         agente.paso_del_metodo(registro("abre_ejercicio", "ninguno"), estado, None, [{"role": "user", "content": EJERCICIO}])
-        self.assertNotIn("enunciado", estado["ejercicio"])          # la memoria no guarda texto del alumno
-        self.assertNotIn("cartero", json.dumps(estado, ensure_ascii=False))
+        self.assertEqual(estado["ejercicio"]["enunciado"], EJERCICIO)
+        self.assertEqual(agente.nuevo_ejercicio("h", {"tema": "verbo", "id": "r1"}, enunciado=RETO)["enunciado"], RETO)
+
+    def test_en_una_conversacion_larga_el_juez_sigue_teniendo_el_caso_del_alumno(self):
+        ejercicio = agente.nuevo_ejercicio(entender.huella(EJERCICIO), enunciado=EJERCICIO)
+        larga = conversacion(*[f"otra cosa {n}" for n in range(20)], "y regresó a su casa")   # EJERCICIO ya no está
+        tarea = agente.texto_de_tarea(larga, ejercicio)
+        self.assertIn("regresando a su casa dos horas después", tarea)
+        self.assertIn("Lo último que preguntó EDÜKA", tarea)
 
     def test_en_una_conversacion_larga_el_juez_sigue_teniendo_el_reto(self):
         ejercicio = agente.nuevo_ejercicio("h", {"tema": "verbo", "id": "r1"}, enunciado=RETO)
@@ -200,14 +207,11 @@ class A4Enunciado(unittest.TestCase):
         self.assertIn("Los alumnos estaba cansados", tarea)
         self.assertIn("Lo último que preguntó EDÜKA", tarea)
 
-    def test_un_enunciado_sin_reto_no_se_usa(self):
-        ejercicio = {**agente.nuevo_ejercicio("h"), "enunciado": "texto del alumno de un estado viejo"}
-        self.assertEqual(agente.texto_de_tarea(conversacion("hola", "y regresó"), ejercicio), "")
-
     def test_sin_enunciado_guardado_queda_como_antes(self):
         ejercicio = agente.nuevo_ejercicio(entender.huella(EJERCICIO))
         self.assertNotIn("enunciado", ejercicio)
         self.assertEqual(agente.texto_de_tarea(conversacion("hola", "y regresó"), ejercicio), "")
+
 
     def test_el_enunciado_tiene_tope(self):
         largo = "x" * 5000
