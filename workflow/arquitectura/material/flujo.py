@@ -1095,7 +1095,7 @@ def _revision_en_curso(previo) -> bool:
     """A6: hay un texto en revisión con algo pendiente (errores, el tema por elegir o temas sin revisar)."""
     if not isinstance(previo, dict):
         return False
-    if es_por_tema(previo) and (not previo.get("elegidos") or revision.sin_buscar(previo)):
+    if es_por_tema(previo) and (not previo.get("elegidos") or revision.sin_buscar(previo) or por_comprobar(previo)):
         return True
     return any(e.get("estado") == "pendiente" for e in errores_del_texto(previo))
 

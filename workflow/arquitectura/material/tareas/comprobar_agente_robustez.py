@@ -280,6 +280,15 @@ class A6FichaDelAgente(unittest.TestCase):
         self.assertFalse(flujo._revision_en_curso({"por_tema": True, "elegidos": ["acentuacion"], "detectados": ["acentuacion"],
                                                    "errores": [{"tema": "acentuacion", "estado": "corregido"}]}))
 
+    def test_lo_que_no_se_pudo_comprobar_vuelve_a_la_revision(self):
+        # PR #103: tras «No pude revisar ahora…», el mensaje siguiente tiene que llegar a la revisión para reintentar.
+        previo = {"por_tema": True, "elegidos": ["acentuacion"], "detectados": ["acentuacion"], "texto": "",
+                  "errores": [{"tema": "acentuacion", "fragmento": "mama", "estado": "pendiente", "respaldo": "sin_comprobar"}]}
+        self.assertTrue(agente._texto_pendiente({"prueba": {"revision": previo}}))
+        self.assertTrue(flujo._revision_en_curso(previo))
+        previo["errores"][0]["respaldo"] = "no"          # buscó y el manual no la trae: ya no queda nada
+        self.assertFalse(agente._texto_pendiente({"prueba": {"revision": previo}}))
+
     def test_revisar_texto_declara_temas_y_fuera(self):
         decl = next(d for d in agente.herramientas()[0]["functionDeclarations"] if d["name"] == "revisar_texto")
         self.assertEqual(sorted(decl["parameters"]["properties"]), ["fuera", "temas"])

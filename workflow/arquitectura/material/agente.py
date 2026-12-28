@@ -877,6 +877,8 @@ def _texto_pendiente(data: dict) -> bool:
         return True                      # le preguntó de qué tema revisar y espera la respuesta
     if flujo.es_por_tema(previo) and revision.sin_buscar(previo):
         return True                      # el detector falló: se intenta otra vez con este mensaje
+    if flujo.es_por_tema(previo) and flujo.por_comprobar(previo):
+        return True                      # PR #103: la regla del manual no se pudo buscar; se intenta con este mensaje
     # Con la fecha del último turno: si hoy ya vieron otro tema, un texto terminado no se reabre solo.
     return any(e.get("estado") == "pendiente" for e in flujo.errores_del_texto(previo))
 
