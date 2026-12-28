@@ -516,11 +516,26 @@ def _pide_revision(mensaje: str) -> bool:
     return bool(PIDE_REVISION.search(mensaje if len(mensaje) < MIN_TEXTO else mensaje[:160]))
 
 
-def texto_en_revision(usuarios: list[str]) -> str | None:
+def clave_recorte(mensaje: str) -> str:
+    """T14: la clave del mensaje en «recortes». 7 cifras: con 8 o 9 seguidas, la anonimización de Node las taparía."""
+    return huella(mensaje)[:7]
+
+
+def recortar(mensaje: str, recortes) -> str:
+    """T14: la parte del mensaje que es su texto (la ubicó la IA: «hola profe, revísame…» queda fuera)."""
+    tramo = recortes.get(clave_recorte(mensaje)) if isinstance(recortes, dict) else None
+    if (isinstance(tramo, list) and len(tramo) == 2 and all(isinstance(n, int) for n in tramo)
+            and 0 <= tramo[0] < tramo[1] <= len(mensaje)):
+        return mensaje[tramo[0]:tramo[1]]
+    return mensaje
+
+
+def texto_en_revision(usuarios: list[str], recortes=None) -> str | None:
     """El último texto del alumno, si en el hilo pidió revisarlo.
 
     Con la intención conocida (comprension.py) vale cualquier forma de pedirlo y un texto corto;
     sin ella, como antes: un texto de MIN_TEXTO caracteres y un pedido con las palabras de PIDE_REVISION.
+    recortes (T14): si la IA ubicó el texto dentro del mensaje, solo esa parte.
     """
     textos = [i for i, t in enumerate(usuarios) if _es_texto(t) or tras_la_frase(usuarios[: i + 1])
               or i and len(t) >= MIN_TEXTO_CORTO and _anuncia_texto(usuarios[i - 1]) and not t.startswith("[Adjunto: ")]
@@ -530,7 +545,7 @@ def texto_en_revision(usuarios: list[str]) -> str | None:
     contexto = usuarios[max(0, i - 2) : i + 2]   # el pedido puede venir justo después
     if not any(_pide_revision(t) for t in contexto):
         return None
-    return usuarios[i]
+    return recortar(usuarios[i], recortes)
 
 
 # ---------- El texto de un archivo o una foto ----------
@@ -538,7 +553,9 @@ def texto_en_revision(usuarios: list[str]) -> str | None:
 
 def texto_guardado(usuarios: list[str], previo) -> str | None:
     """El texto que se revisa: el del archivo guardado o, si no hay, el que escribió en el chat."""
-    return (previo.get("texto") if isinstance(previo, dict) else None) or texto_en_revision(usuarios)
+    if not isinstance(previo, dict):
+        return texto_en_revision(usuarios)
+    return previo.get("texto") or texto_en_revision(usuarios, previo.get("recortes"))
 
 
 _DEL_ARCHIVO = re.compile(r"\b(archivo|foto|imagen|documento|adjunt\w*|mand[eé]|envi[eé]|sub[ií]|otra vez|de nuevo|nuevamente)\b", re.I)
@@ -840,7 +857,7 @@ def nota_vistos(estado: dict) -> str:
 
 def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explicito: str | None = None) -> str:
     """Lo que el modelo recibe para redactar. Las cantidades salen solo de aquí."""
-    texto = texto_explicito if texto_explicito is not None else (estado.get("texto") or texto_en_revision(usuarios) or "")
+    texto = texto_explicito if texto_explicito is not None else (texto_guardado(usuarios, estado) or "")
     if estado.get("por_tema"):
         return _nota_por_tema(estado, usuarios, politica, texto)
     lineas = ["Revisión verificada del texto del alumno (la hizo el sistema; no busques otros errores de tildes por tu cuenta):"]
@@ -1031,7 +1048,8 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
                 **({"diacriticas_pendientes": pendientes} if pendientes else {})}
     # Lo que el alumno corrigió ya lo marcó flujo.aplicar_correcciones, que también se lo reconoce.
     estado = json.loads(json.dumps(previo)) if mismo and previo.get("por_tema") else {
-        "huella": huella(texto), "errores": [], "por_tema": True, "elegidos": [], "detectados": []}
+        "huella": huella(texto), "errores": [], "por_tema": True, "elegidos": [], "detectados": [],
+        **({"recortes": dict(previo["recortes"])} if isinstance(previo, dict) and isinstance(previo.get("recortes"), dict) else {})}
     if len(texto) > MAX_TEXTO:
         estado["parcial"] = True
     faltan = [t for t in temas_a_detectar(temas) if t not in estado.get("detectados", [])]

@@ -122,6 +122,15 @@ def _decibles() -> list[str]:
             seccion = linea
         if linea.startswith(_LINEAS_DE_CONTENIDO) or (seccion.startswith("# 7.") and linea.startswith("- ")):
             salida.append(linea)
+    # T20: de la instrucción del agente, el método (sección 4) y el estilo (sección 10) son lo que EDÜKA enseña y dice
+    # al explicar («sepárala en sílabas y ubica la sílaba tónica»), igual que las convenciones del curso: no bloquean.
+    import agente
+    seccion = ""
+    for linea in agente.AGENTE.splitlines():
+        if linea.startswith("# "):
+            seccion = linea
+        elif seccion.startswith(("# 4.", "# 10.")) or linea.startswith("- Solo usa una convención del curso"):
+            salida.append(linea)
     for fuente in _fuentes():
         salida.extend(re.findall(r"«([^»]*)»", fuente))
     for nombre in ("corpus-grafo.jsonl", "pasajes.jsonl"):
