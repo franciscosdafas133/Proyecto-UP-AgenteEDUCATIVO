@@ -233,3 +233,10 @@ con el porqué. Cambia quién lee al alumno: lo hace la IA, no una lista de etiq
 | T21 | **Medición.** Pruebas sin red de cada tarea; corrida con el modelo real de las conversaciones del banco que fallaron (local, fuera del repo). | Se sabe cuántas mejoran y si algo se rompió. |
 
 Orden: T13 → T14 → T15 → T16 → T17 → T18 → T19 → T20, y T21 al final.
+
+**Estado (28/12/2026).** T13–T20 hechos en `mejora/ia-entiende`. Sin red: `comprobar_ia_conversa.py` (29, nuevo),
+`comprobar_parrafos.py` (92), `comprobar_revision_tema.py` (137), `comprobar_agente_robustez.py` (31) y
+`comprobar_agente.py` (49; 13 fallan solo por el índice local, igual que antes del cambio). Pruebas que cambiaron
+a propósito: la objeción ya no da la solución en el acto (T16), el rechazo lo escribe la IA (T19), sin tema
+nombrado no hay menú (T15: las de párrafos nombran el tema al pegar o prueban la pregunta del calendario aparte).
+Pendiente: T21 con el modelo real.
