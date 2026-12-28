@@ -658,6 +658,12 @@ def nota_de_contexto(messages: list[dict], tipo_tarea: str | None, abre: str | N
     return ""
 
 
+IDENTIFICO_SIN_CORREGIR = (
+    "El estudiante respondió bien lo que le preguntaste: encontró el error que se está trabajando, pero todavía no lo "
+    "corrigió. Empieza reconociéndoselo en una frase («¡Bien, lo identificaste!…»; puedes repetir lo que él escribió, "
+    "tal como lo escribió) y pídele que escriba esa parte ya corregida. No la escribas tú ni le des la corrección.")
+
+
 def _nota_de_tarea(ficha: dict, corregidos: list[dict]) -> str:
     if corregidos:
         hechas = "; ".join(f"{saneo.citar(e['fragmento'], 80)} → {saneo.citar(e['correccion'], 80)}" for e in corregidos)
@@ -1628,6 +1634,10 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
     nota = nota_de_tarea(ficha, corregidos)
+    if actual is not None and not corregidos and ficha.get("respuesta") == "correcta":
+        # Prueba real del 28/12: «¿qué palabra debería llevar tilde?» → «mama». Respondió bien la pregunta (encontró el
+        # error), pero el error sigue sin corregir: se le reconoce y se le pide el paso que falta, no se sigue de largo.
+        nota = IDENTIFICO_SIN_CORREGIR
     if todos:
         nota = (nota + "\n" if nota else "") + AVISO_TODOS
     if fuera:
@@ -1658,8 +1668,10 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str) -> dict
              f"{revision.nombre_error(actual).lower()}):\n{saneo.citar(texto, revision.MAX_TEXTO)}\n"
              "En esta pista EDÜKA sí puede decir el tipo de error, la regla del manual con su página, el dato exacto que "
              "calculó el sistema (por ejemplo, que la palabra es aguda y termina en «s», o que hay un hiato) y citar la "
-             "oración donde está el error tal como la escribió el estudiante. Eso no revela la solución. Sí la revela "
-             "nombrar o señalar la palabra o el fragmento con error, o escribir la corrección.")
+             "oración donde está el error tal como la escribió el estudiante. Eso no revela la solución. Si el "
+             "estudiante ya nombró en su último mensaje la palabra o el fragmento con error, confirmarle que es ese "
+             "(«sí, es esa») tampoco la revela: ya lo encontró él. Sí la revela "
+             "nombrar o señalar una palabra o fragmento con error que él todavía no dijo, o escribir la corrección.")
     clave = agente.texto_de_errores(pendientes, solucion=True)
     del_tema = [e for e in pendientes if e.get("tema") == actual.get("tema")]
     return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
