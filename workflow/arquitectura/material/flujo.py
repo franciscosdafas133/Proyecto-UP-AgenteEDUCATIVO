@@ -1502,6 +1502,12 @@ def buscar_una(consulta: str) -> list[dict]:
     return hallados
 
 
+def por_comprobar(estado: dict) -> list[dict]:
+    """Pendientes de lo pedido que todavía no tienen respaldo: nuevos, o que no se pudieron comprobar antes."""
+    return [e for e in revision.de_lo_pedido(estado) if e.get("estado") == "pendiente"
+            and e.get("respaldo") in (None, "", "sin_comprobar")]
+
+
 def respaldar(estado: dict) -> list[dict]:
     """T11: cada error de los temas elegidos se explica solo con una cita del manual que dice su regla.
 
@@ -1510,7 +1516,7 @@ def respaldar(estado: dict) -> list[dict]:
     el del error actual primero.
     """
     import respaldo
-    sin_mirar = [e for e in revision.visibles(estado) if e.get("estado") == "pendiente" and not e.get("respaldo")]
+    sin_mirar = por_comprobar(estado)
     if sin_mirar:
         respaldo.citar(sin_mirar, lambda consulta: buscar_una(consulta)[:config.K_PASAJES], RP.generar_revision)
     actual = revision.error_actual(estado, [])
@@ -1579,14 +1585,21 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     # Lo que corrigió en este mensaje se le reconoce también cuando el turno sale con una frase fija.
     bien = _bien(corregidos)
     materiales = []
-    for _ in range(MAX_BUSQUEDAS_TEMA):
-        if revision.error_actual(estado, usuarios) is None:
+    for vuelta in range(MAX_BUSQUEDAS_TEMA):
+        # Lo que no se pudo comprobar se intenta una vez por mensaje (respaldo.citar ya repite una falla pasajera):
+        # si OpenAI está caído, el alumno no espera varias vueltas; se vuelve a mirar en su mensaje siguiente.
+        if revision.error_actual(estado, usuarios) is None and (vuelta or not por_comprobar(estado)):
             break
         materiales = respaldar(estado)
         if materiales:
             break
     actual = revision.error_actual(estado, usuarios)
     sys.stderr.write(f"flujo nuevo: revision por tema {json.dumps({'elegidos': estado.get('elegidos'), 'errores': len(estado.get('errores') or []), 'visibles': len(errores_del_texto(estado)), 'actual': bool(actual)})}\n")
+    if actual is None and por_comprobar(estado):
+        # No se pudo buscar la regla en el manual (falló la búsqueda o la llamada): no se dice que el manual no la trae.
+        yield from _directo(bien + NO_PUDE_REVISAR.format(revision.del_texto(estado)), "pedir_tema", data, messages, inicio,
+                            _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
+        return
     if actual is None and revision.sin_buscar(estado):
         aviso = NO_PUDE_TILDES if revision.sin_buscar(estado) == ["acentuacion"] else NO_PUDE_REVISAR
         yield from _directo(bien + aviso.format(revision.del_texto(estado)), "pedir_tema", data, messages, inicio,
