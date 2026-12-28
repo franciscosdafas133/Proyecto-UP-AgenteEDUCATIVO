@@ -238,7 +238,9 @@ class A6FichaDelAgente(unittest.TestCase):
                          ("revisar", ["acentuacion"], "la cohesión"))
         sin_nombrar = agente.ficha_de_revision({"temas": [{"tema": "verbo", "palabras": "los verbos"}], "fuera": ""},
                                                "Corrige mi párrafo: Ayer fui al cine.")
-        self.assertEqual((sin_nombrar["revisar_temas"], sin_nombrar["revisar_fuera"]), ([], None))
+        # T15: sin un tema nombrado no hay menú: se revisa lo visto en clase («todos») y se le avisa.
+        self.assertEqual((sin_nombrar["revisar_temas"], sin_nombrar["revisar_fuera"], sin_nombrar.get("todos_por_defecto")),
+                         (["todos"], None, True))
 
     def test_una_oracion_suelta_se_lee_como_siempre(self):
         llamadas = []
@@ -291,7 +293,8 @@ class A6FichaDelAgente(unittest.TestCase):
 
     def test_revisar_texto_declara_temas_y_fuera(self):
         decl = next(d for d in agente.herramientas()[0]["functionDeclarations"] if d["name"] == "revisar_texto")
-        self.assertEqual(sorted(decl["parameters"]["properties"]), ["fuera", "temas"])
+        # T14: también dónde empieza y termina su texto (el saludo y el pedido quedan fuera).
+        self.assertEqual(sorted(decl["parameters"]["properties"]), ["fin", "fuera", "inicio", "temas"])
         self.assertIn("todos", json.dumps(decl, ensure_ascii=False))
 
 
@@ -307,11 +310,12 @@ PARRAFO = "Revisa las tildes de mi párrafo: Ayer fui al cine con mi mama y desp
 class R1LeePrimero(Base):
     def setUp(self):
         super().setUp()
-        self.delegados = []
+        self.delegados, self.lecturas = [], []
         self.delegar = agente._delegar
 
-        def falso(data, estado, revisar=False, ficha=None, temas=None):
+        def falso(data, estado, revisar=False, ficha=None, temas=None, lectura=None, recorte=None):
             self.delegados.append({"revisar": revisar, "temas": temas})
+            self.lecturas.append(lectura)
             yield {"tipo": "fin", "texto": "(revisión)", "politica": "pista", "estado": "ok"}
         agente._delegar = falso
 
@@ -333,7 +337,7 @@ class R1LeePrimero(Base):
         self.correr(*self.con_texto("quiero tocar temas ahora de verbo"))
         self.assertEqual(self.delegados[0]["temas"], ["verbo"])
 
-    def test_la_nota_le_dice_que_hay_un_texto_en_revision_sin_las_palabras(self):
+    def test_la_nota_le_dice_que_hay_un_texto_en_revision_con_sus_errores(self):
         notas = []
 
         def falso(body):
@@ -342,9 +346,11 @@ class R1LeePrimero(Base):
             yield {"fin": "STOP", "uso": {}}
         RP.pedir_flujo = falso
         self.correr(*self.con_texto("no sé"))
+        # T13: la IA ve los errores comprobados, numerados y con su corrección, para leer lo que responde el alumno.
         self.assertIn("Hay un texto suyo en revisión", notas[0])
         self.assertIn("acentuación", notas[0].lower())
-        self.assertNotIn("mamá", notas[0])
+        self.assertIn("1. [por corregir; es el que se trabaja ahora]", notas[0])
+        self.assertIn("mamá", notas[0])
 
     def test_si_pregunta_otra_cosa_responde_y_la_revision_no_se_pierde(self):
         self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],

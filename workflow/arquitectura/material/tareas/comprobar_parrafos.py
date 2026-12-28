@@ -406,6 +406,13 @@ class Base(unittest.TestCase):
         self.abrir()
         return self.decir(parrafo, ficha(), guion=[llamada("revisar_texto")], **kw)
 
+    def pegar_con_tema(self, parrafo, tema, palabras, **kw):
+        """T15: el alumno nombra el tema al pegar su párrafo («Revisa las tildes de mi párrafo: …»); la IA lo declara."""
+        self.abrir()
+        cuerpo = parrafo.split(": ", 1)[1] if parrafo.startswith("Revisa mi párrafo: ") else parrafo
+        return self.decir(f"Revisa {palabras} de mi párrafo: {cuerpo}", ficha(),
+                          guion=[llamada("revisar_texto", temas=[{"tema": tema, "palabras": palabras}], fuera="")], **kw)
+
     def pedir_tema(self, dice, *temas):
         return self.decir(dice, ficha("intento", temas, dice))
 
@@ -474,8 +481,9 @@ class SoloLoVisto(Base):
                  "2027-01-08": (["acentuación", "ortografía de letras", "sustantivo", "adjetivo (clases)"], ["coma", "verbo", "grados"]),
                  "2027-01-30": (["la coma", "punto y coma", "nexos"], ["sujeto", "pasiva", "correo"])}
         for dia, (si, no) in casos.items():
-            self.fijar(dia)
-            texto = self.pegar(PARRAFO)["texto"]
+            # T15: con el agente ya no hay menú (sin tema nombrado se revisa lo visto); la pregunta del calendario
+            # sigue en la revisión de siempre (flujo nuevo, archivos).
+            texto = flujo.pregunta_de_tema(date.fromisoformat(dia))
             for nombre in si:
                 self.assertIn(nombre, texto, dia)
             for nombre in no:
@@ -485,9 +493,8 @@ class SoloLoVisto(Base):
         hoy_real, calendario_curso.hoy = calendario_curso.hoy, lambda: date(2026, 12, 28)
         self.fijar(None)
         try:
+            # T15: sin tema nombrado se revisa lo visto, que todavía es nada: lo dice sin menú.
             self.assertIn("Todavía no han visto temas en clase", self.pegar(PARRAFO)["texto"])
-            fin = self.pedir_tema("todo", "todos")
-            self.assertIn("Todavía no han visto temas en clase", fin["texto"])
             self.assertIsNone(self.actual())
         finally:
             calendario_curso.hoy = hoy_real
@@ -495,8 +502,7 @@ class SoloLoVisto(Base):
     def test_si_se_quito_algo_dice_que_reviso(self):
         self.fijar("2027-01-05")
         self.propuestas = [propuesta(*ERRORES[1])]
-        self.pegar(PARRAFO)
-        self.pedir_tema("todo", "todos")
+        self.pegar(PARRAFO)              # T15: sin tema nombrado, lo visto en clase («todos») desde el primer mensaje
         self.assertIn("Se corrige solo lo que ya vieron en clase (párrafo y oración)", self.notas[-1])
         self.assertIn("no digas que el texto está libre de errores", self.notas[-1])
         self.assertIn("cinco o seis oraciones", self.notas[-1])     # la estructura sí se vio
@@ -592,9 +598,8 @@ class FechaDePrueba(Base):
 
 class SinInventar(Base):
     def test_detector_caido_lo_dice_y_lo_intenta_en_el_siguiente(self):
-        self.pegar(PARRAFO)
         self.caido = True
-        fin = self.pedir_tema("las tildes", "acentuacion")
+        fin = self.pegar_con_tema(PARRAFO, "acentuacion", "las tildes")
         self.assertTrue(fin["texto"].startswith("No pude revisar ahora"))
         self.assertNotIn("No encontré errores", fin["texto"])
         self.assertEqual(self.prueba["revision"]["detectados"], [])
@@ -611,11 +616,10 @@ class SinInventar(Base):
         self.assertIsNone(revision.detectar("texto", lambda *a: "no es json"))
         self.assertIsNone(revision.detectar("texto", lambda *a: '{"errores": "x"}'))
         self.assertEqual(revision.detectar("texto", lambda *a: '{"errores": []}'), [])
-        self.pegar(PARRAFO)
         original = RP.resolver_revision
         RP.resolver_revision = lambda tarea: {"estado": None, "nota": RP.REVISION_CAIDA}
         try:
-            fin = self.pedir_tema("las tildes", "acentuacion")
+            fin = self.pegar_con_tema(PARRAFO, "acentuacion", "las tildes")
         finally:
             RP.resolver_revision = original
         self.assertTrue(fin["texto"].startswith("No pude revisar ahora"))
@@ -921,8 +925,7 @@ class ReconocerYCerrar(Base):
     def concordancia(self):
         self.propuestas = [propuesta("sujeto", "concordancia sujeto y verbo", "concordancia", "ambos metodos es grande",
                                      "ambos métodos son grandes")]
-        self.pegar(GIULIANA)
-        self.assertEqual(self.pedir_tema("la concordancia", "sujeto")["politica"], "pista")
+        self.assertEqual(self.pegar_con_tema(GIULIANA, "sujeto", "la concordancia")["politica"], "pista")
 
     def abrir_caso(self, tema, caso, tipo, frag, corr, parrafo):
         err = propuesta(tema, caso, tipo, frag, corr)
@@ -1921,11 +1924,11 @@ class ConLaSesionGuardada(Base):
     def test_una_marca_en_la_correccion_no_estorba(self):
         self.propuestas, self.solo_tildes = [propuesta("coma", "vocativo", "puntuacion", "Juan ven", "Juan, ven")], []
         for respuesta, cierra in (("Juan, ven", True), ("no va Juan, ven", False)):
-            self.abrir()
-            self.decir("Revisa mi párrafo: " + self.node(texto="Juan ven a la pizarra cuando termines la tarea."), ficha(),
-                       guion=[llamada("revisar_texto")])
+            # T15: nombra el tema al pegar; el detector ve el texto ya anonimizado.
             self.propuestas = [propuesta("coma", "vocativo", "puntuacion", "[nombre] ven", "[nombre], ven")]
-            self.pedir_tema("las comas", "coma")
+            self.abrir()
+            self.decir("Revisa las comas de mi párrafo: " + self.node(texto="Juan ven a la pizarra cuando termines la tarea."),
+                       ficha(), guion=[llamada("revisar_texto", temas=[{"tema": "coma", "palabras": "las comas"}], fuera="")])
             fin = self.decir(self.node(texto=respuesta), ficha("intento", corrige=[1]))
             self.assertEqual(fin["politica"] == "felicitar", cierra, respuesta)
 
