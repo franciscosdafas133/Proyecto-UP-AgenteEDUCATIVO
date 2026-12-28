@@ -123,6 +123,10 @@ class T13Lectura(unittest.TestCase):
         self.assertEqual(self.ficha("ni idea", accion="pide_ayuda")["quiere"], "pista")
         self.assertEqual(self.ficha("dime ya", accion="pide_solucion")["quiere"], "solucion")
 
+    def test_el_numero_puede_venir_como_decimal(self):
+        lectura = {"accion": "responde_ejercicio", "texto_revision": [{"n": 1.0, "hizo": "corrige"}]}
+        self.assertEqual(flujo.ficha_de_lectura(lectura, "lápiz", self.previo)["corrige"], [1])
+
     def test_un_numero_que_no_existe_no_cuenta(self):
         ficha = self.ficha("lápiz", (7, "corrige"))
         self.assertEqual(ficha["corrige"], [])

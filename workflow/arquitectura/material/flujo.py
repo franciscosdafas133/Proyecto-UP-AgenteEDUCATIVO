@@ -489,8 +489,13 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
     que lo encontró (si nombró la palabra del error) o como un intento que no resuelve.
     """
     lista = errores_del_texto(previo)
-    pasos = [p for p in lectura.get("texto_revision") or [] if isinstance(p, dict) and p.get("hizo") in HIZO
-             and isinstance(p.get("n"), int) and 1 <= p["n"] <= len(lista)]
+    pasos = []
+    for p in lectura.get("texto_revision") or []:
+        n = p.get("n") if isinstance(p, dict) else None
+        if isinstance(n, float) and n.is_integer():
+            n = int(n)
+        if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(lista) and p.get("hizo") in HIZO:
+            pasos.append({"n": n, "hizo": p["hizo"]})
     plano = _fichas(mensaje, False)
     corrige, encuentra, intenta, sin_confirmar = [], False, False, []
     for paso in pasos:

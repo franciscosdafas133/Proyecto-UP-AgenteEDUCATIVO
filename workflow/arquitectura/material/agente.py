@@ -1437,7 +1437,9 @@ def fluir(data: dict):
                 if revision_abierta:
                     # La revisión ya distingue otro texto de un pedido sobre el que está abierto (archivo incluido):
                     # se le pasan solo los temas que nombró, si nombró alguno.
-                    yield from _delegar(data, estado, temas=ficha["revisar_temas"] or None, recorte=recorte)
+                    # Solo los temas que nombró: sin tema nombrado, la revisión abierta decide como siempre.
+                    nombrados_texto = None if ficha.get("todos_por_defecto") else ficha["revisar_temas"] or None
+                    yield from _delegar(data, estado, temas=nombrados_texto, recorte=recorte)
                 else:
                     yield from _delegar(data, estado, revisar=True, ficha=ficha, recorte=recorte)
                 return
