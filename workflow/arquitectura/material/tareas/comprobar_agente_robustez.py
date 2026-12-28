@@ -295,5 +295,115 @@ class A6FichaDelAgente(unittest.TestCase):
         self.assertIn("todos", json.dumps(decl, ensure_ascii=False))
 
 
+# ---------- R1 · con un texto en revisión, la IA lee primero cada mensaje ----------
+
+REVISION_ABIERTA = {"por_tema": True, "elegidos": ["acentuacion"], "detectados": ["acentuacion"], "huella": "h", "fecha": "2027-02-13",
+                    "errores": [{"tema": "acentuacion", "caso": "tilde en palabra aguda", "tipo": "tilde", "fragmento": "mama",
+                                 "correccion": "mamá", "estado": "pendiente", "respaldo": "si", "pagina": 12,
+                                 "cita": "Las palabras agudas llevan tilde cuando terminan en vocal, n o s."}]}
+PARRAFO = "Revisa las tildes de mi párrafo: Ayer fui al cine con mi mama y despues comimos."
+
+
+class R1LeePrimero(Base):
+    def setUp(self):
+        super().setUp()
+        self.delegados = []
+        self.delegar = agente._delegar
+
+        def falso(data, estado, revisar=False, ficha=None, temas=None):
+            self.delegados.append({"revisar": revisar, "temas": temas})
+            yield {"tipo": "fin", "texto": "(revisión)", "politica": "pista", "estado": "ok"}
+        agente._delegar = falso
+
+    def tearDown(self):
+        agente._delegar = self.delegar
+        super().tearDown()
+
+    def con_texto(self, *usuarios):
+        return conversacion(PARRAFO, *usuarios), {"revision": json.loads(json.dumps(REVISION_ABIERTA)), "flujo": {"x": 1}}
+
+    def test_si_sigue_con_su_texto_pasa_a_la_revision(self):
+        self.guion([{"functionCall": {"name": "seguir_revision", "id": "c1", "args": {}}}])
+        self.correr(*self.con_texto("mama"))
+        self.assertEqual(self.delegados, [{"revisar": False, "temas": None}])
+
+    def test_si_pide_otro_tema_la_revision_recibe_esos_temas(self):
+        args = {"temas": [{"tema": "verbo", "palabras": "verbo"}], "fuera": ""}
+        self.guion([{"functionCall": {"name": "revisar_texto", "id": "c1", "args": args}}])
+        self.correr(*self.con_texto("quiero tocar temas ahora de verbo"))
+        self.assertEqual(self.delegados[0]["temas"], ["verbo"])
+
+    def test_la_nota_le_dice_que_hay_un_texto_en_revision_sin_las_palabras(self):
+        notas = []
+
+        def falso(body):
+            notas.append(json.dumps(body["contents"], ensure_ascii=False))
+            yield {"functionCall": {"name": "seguir_revision", "id": "c1", "args": {}}}
+            yield {"fin": "STOP", "uso": {}}
+        RP.pedir_flujo = falso
+        self.correr(*self.con_texto("no sé"))
+        self.assertIn("Hay un texto suyo en revisión", notas[0])
+        self.assertIn("acentuación", notas[0].lower())
+        self.assertNotIn("mamá", notas[0])
+
+    def test_si_pregunta_otra_cosa_responde_y_la_revision_no_se_pierde(self):
+        self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
+                   [{"text": "Un verbo expresa una acción, un estado o un proceso [P1]."}])
+        mensajes, prueba = self.con_texto("¿qué es un verbo?")
+        fin = self.correr(mensajes, prueba)[-1]
+        self.assertEqual(self.delegados, [])
+        self.assertIn("Un verbo expresa", fin["texto"])
+        self.assertEqual(fin["prueba"]["revision"], REVISION_ABIERTA)        # el guardado reemplaza todo: se conserva
+        self.assertEqual(fin["prueba"]["flujo"], {"x": 1})
+        self.assertIn("mamá", "".join(self.revisados) + json.dumps(REVISION_ABIERTA, ensure_ascii=False))
+
+    def test_si_su_respuesta_revela_la_correccion_no_sale(self):
+        claves = []
+        agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (claves.append(clave) or "mamá" in texto, "la corrección")
+        rehacer = agente._rehacer
+        agente._rehacer = lambda contenidos, crudo, nota, respaldo=agente.PISTA_FIJA: "Se escribe mamá, con tilde."
+        try:
+            self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
+                       [{"text": "En tu texto, «mama» se escribe mamá."}])
+            fin = self.correr(*self.con_texto("¿cómo se escribe mama?"))[-1]
+        finally:
+            agente._rehacer = rehacer
+        self.assertIn("mamá", claves[0])                                    # la guardia conoce la corrección pendiente
+        self.assertTrue(fin["texto"].startswith(agente.TEXTO_EN_ESPERA))
+        self.assertNotIn("mamá", fin["texto"])
+
+    def test_sin_veredicto_tampoco_sale(self):
+        agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (None, "")
+        self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("conversa", "ninguno")}}],
+                   [{"text": "¡Claro! Cuando quieras seguimos."}])
+        fin = self.correr(*self.con_texto("gracias"))[-1]
+        self.assertTrue(fin["texto"].startswith(agente.TEXTO_EN_ESPERA))
+
+    def test_sin_texto_en_revision_seguir_revision_no_delega(self):
+        self.guion([{"functionCall": {"name": "seguir_revision", "id": "c1", "args": {}}}],
+                   [{"text": "¡Hola! ¿Qué tema quieres trabajar?"}])
+        fin = self.correr([{"role": "user", "content": "hola"}])[-1]
+        self.assertEqual(self.delegados, [])
+        self.assertIn("¿Qué tema quieres trabajar?", fin["texto"])
+
+
+class R1TemasEnLaRevision(unittest.TestCase):
+    setUp = CRT.RevisionPorTema.setUp
+    tearDown = CRT.RevisionPorTema.tearDown
+
+    def test_los_temas_que_leyo_el_agente_cambian_los_de_la_revision(self):
+        # «quiero tocar temas ahora de verbo»: ENTENDER lo leyó como «explicar», pero la IA del agente leyó el tema.
+        doble = CRT.Doble([CRT.ficha(), CRT.ficha("intento", ["acentuacion"], sigue=True, dice="las tildes"), CRT.ficha("explicar")])
+        _, segundo = self.conversar_dos(doble)
+        mensajes = [{"role": "user", "content": CRT.TEXTO}, {"role": "assistant", "content": "¿Qué reviso?"},
+                    {"role": "user", "content": "las tildes"}, {"role": "assistant", "content": segundo["texto"]},
+                    {"role": "user", "content": "quiero tocar temas ahora de verbo"}]
+        fin = list(flujo.fluir({"messages": mensajes, "prueba": segundo["prueba"], "temas_agente": ["verbo"]}))[-1]
+        self.assertEqual(fin["prueba"]["revision"]["elegidos"], ["verbo"])
+
+    def conversar_dos(self, doble):
+        return CRT.RevisionPorTema.conversar(self, doble, [CRT.TEXTO, "las tildes"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

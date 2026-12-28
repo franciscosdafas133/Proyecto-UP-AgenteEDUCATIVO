@@ -1153,6 +1153,9 @@ def fluir(data: dict):
     if data.get("agente_revisar") or con_frase:
         # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar. O escribió la frase.
         ficha = {**ficha, "quiere": "revisar", "minima": None, "respuesta": None}
+    if data.get("temas_agente"):
+        # R1: con un texto en revisión, la IA del agente leyó que pide otros temas («ahora los verbos»): mandan esos.
+        ficha = {**ficha, "quiere": "revisar", "revisar_temas": list(data["temas_agente"]), "respuesta": None, "corrige": []}
     # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
     # Elegir qué revisar («las tildes») no es responder un ejercicio.
     if (config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea")

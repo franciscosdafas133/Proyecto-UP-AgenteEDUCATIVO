@@ -374,7 +374,13 @@ class Base(unittest.TestCase):
     def pedir_flujo(self, body):
         self.instrucciones = json.dumps(body, ensure_ascii=False)
         self.notas.append(json.dumps([c for c in body["contents"] if c["role"] != "model"], ensure_ascii=False))
-        yield self.guion.pop(0) if self.guion else {"text": "Mira esa oración: ¿qué cambiarías? [P1]"}
+        if self.guion:
+            yield self.guion.pop(0)
+        elif "Hay un texto suyo en revisión" in self.notas[-1]:
+            # R1 (28/12/2026): con un texto en revisión el agente lee primero el mensaje; aquí sigue con el texto.
+            yield llamada("seguir_revision")
+        else:
+            yield {"text": "Mira esa oración: ¿qué cambiarías? [P1]"}
         yield {"fin": "STOP", "uso": {}}
 
     # ---------- Conversación ----------
@@ -1620,7 +1626,11 @@ class ConLaSesionGuardada(Base):
     def escribir(self, texto, quiere="revisar", temas=()):
         """Pasa por el anonimizador, como en la app. El modelo no llama a revisar_texto: las frases no dependen de él."""
         texto = self.node(texto=texto)
-        return texto, self.decir(texto, ficha(quiere, temas), guion=[registro("conversa", ejercicio="ninguno"), {"text": "Dime."}])
+        # R1 (28/12/2026): con un texto en revisión el agente lee primero el mensaje y sigue con el texto (el doble llama
+        # a seguir_revision); sin texto abierto, conversa.
+        abierto = agente._texto_pendiente({"prueba": self.prueba})
+        guion = [] if abierto else [registro("conversa", ejercicio="ninguno"), {"text": "Dime."}]
+        return texto, self.decir(texto, ficha(quiere, temas), guion=guion)
 
     def test_las_dos_frases_funcionan_siempre(self):
         formas = [(f.format(p),) for p in (self.MINUSCULA, self.CORTO, self.CORTO.lower()) for f in (
