@@ -741,8 +741,16 @@ def visibles(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
     Revisión de siempre (adjuntos): los de lo visto en clase y los del tipo por el que preguntó («pedidos»); sin la
     fecha del turno (fuera del chat) no se filtra.
     Revisión por tema (TASK-64): los de los temas que nombró el alumno; con «todos», los de lo visto en clase.
-    Y solo los que el manual respalda.
+    Y solo los que el manual respalda: sin «no» (se buscó y no trae la regla) ni «sin_comprobar» (no se pudo buscar).
     """
+    errores = de_lo_pedido(estado, usuarios)
+    if not estado.get("por_tema"):
+        return errores
+    return [e for e in errores if e.get("respaldo") not in ("no", "sin_comprobar")]
+
+
+def de_lo_pedido(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
+    """Los errores de lo que pidió el alumno (temas elegidos o lo visto en clase), antes de mirar su respaldo."""
     del usuarios
     fecha = fecha_de(estado)
     errores = [e for e in estado.get("errores") or [] if isinstance(e, dict)]
@@ -752,8 +760,7 @@ def visibles(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
     elegidos = set(estado.get("elegidos") or [])
     if "coma" in elegidos:
         elegidos.add("estructura")  # quien pide la puntuación también espera el punto y seguido
-    return [e for e in errores if e.get("respaldo") != "no"
-            and (e.get("tema") in elegidos or ("todos" in elegidos and visto(e, fecha)))]
+    return [e for e in errores if e.get("tema") in elegidos or ("todos" in elegidos and visto(e, fecha))]
 
 
 def nombre_error(error: dict) -> str:
