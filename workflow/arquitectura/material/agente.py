@@ -89,6 +89,11 @@ Puede preguntar teoría, pedir un ejemplo o conversar en medio: respóndele lo q
 
 # 6. Textos del estudiante
 Si pega un texto suyo (un párrafo, un correo, una redacción) para que lo revises o lo corrijas, llama a revisar_texto. El sistema verifica los errores y te los da uno a uno.
+Si ya hay un texto suyo en revisión (te lo dicen las notas del sistema), lee su mensaje con la conversación y decide:
+- Sigue con ese texto (responde lo que le preguntaste, propone una corrección, dice que no sabe o pide una pista, pregunta por un error de su texto, elige qué temas revisar o pide seguir): llama solo a seguir_revision.
+- Quiere revisar otros temas de ese texto o cambiar de tema («ahora los verbos», «quiero ver las comas»): llama a revisar_texto con los temas que nombra.
+- Pega otro texto suyo para revisar: llama a revisar_texto.
+- Quiere otra cosa (una pregunta de teoría, charla, practicar): atiéndela tú, sin escribir la corrección de los errores de su texto ni decir dónde están, y al final invítalo a seguir con su texto.
 
 # 7. Retos y quiz
 - Si quiere practicar («quiero practicar…», «dame un ejercicio», «ponme un reto», o te dice que sí cuando le ofreciste practicar), llama a pedir_reto con el tema, sin explicar antes. El reto sale del banco aprobado del curso. Nunca inventes tú un ejercicio, una pregunta de práctica ni opciones para elegir.
@@ -204,6 +209,8 @@ def herramientas() -> list[dict]:
                    "Si pide revisar algo que no es uno de esos temas («la cohesión», «el estilo»), esas palabras "
                    "copiadas tal cual. Si no, cadena vacía.")}},
               ["temas", "fuera"]),
+        _decl("seguir_revision", ("Solo si hay un texto suyo en revisión: su mensaje sigue con ese texto (responde, corrige, "
+                                  "pide ayuda, elige temas o pregunta por un error de su texto). Termina el turno."), {}, []),
         _decl("rechazar_solucionario", "Piden el solucionario, la clave o todas las respuestas. Termina el turno.", {}, []),
     ]}]
 
@@ -916,12 +923,69 @@ def ficha_de_revision(args: dict, mensaje: str) -> dict:
             "revisar_temas": temas, "revisar_fuera": fuera}
 
 
-def _delegar(data: dict, estado: dict, revisar: bool = False, ficha: dict | None = None):
-    """El turno lo atiende el flujo nuevo; la memoria del agente viaja intacta en el evento final."""
+TEXTO_EN_ESPERA = ("Eso te lo respondo enseguida, pero primero sigamos con tu texto: ¿qué cambiarías en el error que "
+                   "estábamos viendo?")
+
+
+def nota_de_revision(previo: dict | None) -> str:
+    """R1: lo que la IA sabe del texto en revisión para decidir. Sin las palabras con error ni su corrección."""
     import flujo
-    pedido = {**data, "agente_revisar": True} if revisar else data
+    if not isinstance(previo, dict):
+        return "- Hay un texto suyo en revisión."
+    elegidos = [t for t in previo.get("elegidos") or [] if t]
+    pendientes = [e for e in flujo.errores_del_texto(previo) if e.get("estado") == "pendiente"]
+    actual = revision.error_actual(previo, [])
+    linea = "- Hay un texto suyo en revisión"
+    if flujo.es_por_tema(previo) and not elegidos:
+        return linea + ": le preguntaste qué temas quiere revisar y espera su respuesta."
+    if elegidos:
+        linea += f" (temas elegidos: {flujo._nombres(elegidos)})"
+    if actual is not None:
+        linea += f"; ahora se trabaja un error de {revision.nombre_error(actual).lower()}"
+    return linea + f"; quedan {len(pendientes)} error(es) por corregir."
+
+
+def cuidar_texto_en_revision(contenidos: list[dict], crudo: str, previo: dict | None, usados: list[dict],
+                             usuarios: list[str], sin_tiempo) -> tuple[str, bool]:
+    """R1: lo que la IA responde por su cuenta con un texto en revisión no trae la corrección de sus errores.
+
+    Misma guardia que T5/T9 con la lista de errores pendientes. Sin veredicto o si insiste, sale TEXTO_EN_ESPERA.
+    (crudo, fijo).
+    """
+    import flujo
+    pendientes = [e for e in flujo.errores_del_texto(previo) if e.get("estado") == "pendiente"] if previo else []
+    if not pendientes:
+        return crudo, False
+    tarea = ("Texto del estudiante en revisión (lo corrige él, un error a la vez). En este mensaje EDÜKA responde otra "
+             "cosa que pidió el estudiante: no puede escribir la corrección de los errores de su texto ni señalar en qué "
+             "palabra o fragmento están. Explicar una regla en general, con ejemplos distintos de su texto, no la revela.\n"
+             + saneo.citar(revision.texto_en_revision(usuarios) or str(previo.get("texto") or ""), revision.MAX_TEXTO))
+    ultimo = usuarios[-1] if usuarios else ""
+    clave = texto_de_errores(pendientes, solucion=True)
+    revela, que = (None, "") if sin_tiempo() else revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, ultimo)
+    if revela is True and not sin_tiempo():
+        sys.stderr.write(f"agente: con un texto en revisión, la respuesta revelaba su corrección ({que[:80]}); se rehace\n")
+        crudo = _rehacer(contenidos, crudo, nota_rehacer(que))
+        revela, que = (None, "") if sin_tiempo() else revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, ultimo)
+    if revela is not False:
+        sys.stderr.write("agente: con un texto en revisión, la respuesta no pasó la guardia; sale el texto de espera\n")
+        return TEXTO_EN_ESPERA, True
+    return crudo, False
+
+
+def _delegar(data: dict, estado: dict, revisar: bool = False, ficha: dict | None = None, temas: list[str] | None = None):
+    """El turno lo atiende el flujo nuevo; la memoria del agente viaja intacta en el evento final.
+
+    temas (R1): con un texto ya en revisión, los temas que la IA leyó en el mensaje («ahora los verbos»).
+    """
+    import flujo
+    pedido = {k: v for k, v in data.items() if k != "conservar_revision"}
+    if revisar:
+        pedido["agente_revisar"] = True
     if ficha is not None:
-        pedido = {**pedido, "ficha_agente": ficha}
+        pedido["ficha_agente"] = ficha
+    if temas:
+        pedido["temas_agente"] = list(temas)
     for evento in flujo.fluir(pedido):
         if evento.get("tipo") == "fin" and "prueba" in data:
             base = dict(evento.get("prueba") or {}) if isinstance(evento.get("prueba"), dict) else {}
@@ -989,6 +1053,9 @@ def _fin(texto: str, politica: str, data: dict, messages: list[dict], inicio: fl
     if "prueba" in data:
         base = RP.estado_sesion(None, RP.mensajes_usuario(messages), politica)
         base = dict(base) if isinstance(base, dict) else {}
+        if data.get("conservar_revision") and isinstance(data.get("prueba"), dict):
+            # R1: la IA atendió otra cosa con un texto en revisión: la revisión queda tal cual (el guardado reemplaza todo).
+            base.update({k: data["prueba"][k] for k in ("revision", "revision_aparte", "flujo") if k in data["prueba"]})
         base["agente"] = estado
         salida["prueba"] = base
     return salida
@@ -1041,11 +1108,17 @@ def fluir(data: dict):
     guardado = data.get("prueba") or {}
     archivo, aparte = bool((guardado.get("revision") or {}).get("texto")), bool(guardado.get("revision_aparte"))
     # Las frases que EDÜKA enseña para cambiar de texto las atiende el código, también con el archivo terminado.
-    if (_texto_pendiente(data) or revision.al_inicio(revision.SIGUE_CON_ARCHIVO, usuarios[-1])
-            or (archivo or aparte) and revision.tras_la_frase(usuarios)):
+    if revision.al_inicio(revision.SIGUE_CON_ARCHIVO, usuarios[-1]) or (archivo or aparte) and revision.tras_la_frase(usuarios):
         yield from _delegar(data, estado)
         return
-    if _texto_nuevo(usuarios[-1], estado):
+    # R1 (28/12/2026): con un texto en revisión, la IA lee primero cada mensaje y decide si sigue con el texto
+    # (seguir_revision), si cambia de temas (revisar_texto) o si es otra cosa, que atiende ella. Antes todo mensaje
+    # iba directo a la revisión y «quiero tocar temas ahora de verbo» seguía con las tildes.
+    previo_rev = guardado.get("revision") if isinstance(guardado.get("revision"), dict) else None
+    revision_abierta = _texto_pendiente(data)
+    if revision_abierta:
+        data = {**data, "conservar_revision": True}
+    if not revision_abierta and _texto_nuevo(usuarios[-1], estado):
         # T11: prueba real del 26/12 (P3): la IA abrió como ejercicio un párrafo pegado para corregir y lo explicó
         # por el camino del ejercicio. Un texto de párrafo con pedido de revisión va a la revisión de textos.
         yield from _delegar(data, estado, revisar=True)
@@ -1068,7 +1141,10 @@ def fluir(data: dict):
     if contenidos and contenidos[-1]["role"] == "user":
         texto = contenidos[-1]["parts"][0]["text"]
         contenidos[-1]["parts"][0]["text"] = texto.split("<<</MATERIAL>>>", 1)[-1].lstrip()
-    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados)}]})
+    nota = _nota_inicial(messages, {**estado, "aclaro": aclaro_antes, "archivo": archivo, "aparte": aparte and not archivo}, usados)
+    if revision_abierta:
+        nota += "\n" + nota_de_revision(previo_rev)
+    contenidos.append({"role": RP.ROL_SERVIDOR, "parts": [{"text": nota}]})
 
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""
@@ -1112,7 +1188,7 @@ def fluir(data: dict):
             sys.stderr.write(f"agente: plazo del turno vencido en la vuelta {ronda + 1}; responde el código\n")
             crudo, fijo = "", True
             break
-        transmitir = registrado is not None and not guardar and not con_caso and not sin_rae
+        transmitir = registrado is not None and not guardar and not con_caso and not sin_rae and not revision_abierta
         if transmitir and guardia is None:
             guardia = filtro_salida.Guardia(transformar=_tapar(politica, messages))
             emisor = RP.Emisor(usados)
@@ -1151,8 +1227,17 @@ def fluir(data: dict):
             if nombre == "rechazar_solucionario":
                 yield from _directo(RP.FRASE_RECHAZO, "rechazar", data, messages, inicio, estado)
                 return
+            if nombre == "seguir_revision" and revision_abierta:
+                yield from _delegar(data, estado)
+                return
             if nombre == "revisar_texto":
-                yield from _delegar(data, estado, revisar=True, ficha=ficha_de_revision(args, RP.ultimo_usuario(messages)))
+                ficha = ficha_de_revision(args, RP.ultimo_usuario(messages))
+                if revision_abierta:
+                    # La revisión ya distingue otro texto de un pedido sobre el que está abierto (archivo incluido):
+                    # se le pasan solo los temas que nombró, si nombró alguno.
+                    yield from _delegar(data, estado, temas=ficha["revisar_temas"] or None)
+                else:
+                    yield from _delegar(data, estado, revisar=True, ficha=ficha)
                 return
             if nombre == "pedir_reto":
                 eventos = _reto(str(args.get("tema") or ""), data, messages, inicio, estado)
@@ -1237,6 +1322,8 @@ def fluir(data: dict):
                 guardar = bool(estado["ejercicio"]) and politica in ("pista", "explicar") and not estado["ejercicio"].get("explico")
             elif nombre == "registrar_turno":
                 salida = "Ya registraste este turno."
+            elif nombre == "seguir_revision":
+                salida = "No hay ningún texto suyo en revisión: responde tú lo que pide."
             elif nombre == "buscar_manual":
                 busquedas += 1
                 salida = (buscar(str(args.get("consulta") or ""), usados, bool(estado["ejercicio"]))
@@ -1368,6 +1455,8 @@ def fluir(data: dict):
     if guardar and crudo != revisado and not fijo and (sin_tiempo() or revela_solucion(
             tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))[0] is not False):
         crudo = pista_de_respaldo(estado["ejercicio"])
+    if revision_abierta and crudo and not fijo:
+        crudo, fijo = cuidar_texto_en_revision(contenidos, crudo, previo_rev, usados, usuarios, sin_tiempo)
     avisar_corte = cortado is not None and crudo == cortado and not fijo
     # La línea de fuente la pone el sistema: si el modelo la copió de los turnos anteriores, se quita.
     crudo = re.sub(r"(?im)^\s*Fuente:.*$", "", crudo).strip()
