@@ -14,7 +14,8 @@ que no se puede romper:
 Quedan por el camino de siempre: adjuntos, fotos y el quiz en curso (responder_pluma._fluir), y la revisión de
 un texto del alumno (flujo.fluir, revisión por tema de TASK-64), mientras tenga errores pendientes.
 
-La memoria va en prueba["agente"] y no guarda texto del alumno: huellas de mensajes, ids de páginas y conteos.
+La memoria va en prueba["agente"]: huellas de mensajes, ids de páginas y conteos. El único texto del alumno que guarda
+es el enunciado del ejercicio abierto (A4, decisión de Francisco del 28/12/2026; se va al cerrarlo).
 """
 from __future__ import annotations
 
@@ -190,7 +191,19 @@ def herramientas() -> list[dict]:
               {"tema": {"type": "STRING", "enum": _temas_banco(), "description": "Tema del reto: " + temas}},
               ["tema"]),
         hacer_quiz,
-        _decl("revisar_texto", "El estudiante pegó un texto suyo para revisar o corregir. Termina el turno.", {}, []),
+        _decl("revisar_texto", "El estudiante pegó un texto suyo para revisar o corregir. Termina el turno.",
+              {"temas": {"type": "ARRAY", "description": (
+                  "Los tipos de error que el estudiante NOMBRA para que se los revisen, cada uno con las palabras "
+                  "exactas con que lo nombró («las tildes» → acentuacion; «la puntuación» → coma y punto-y-coma; "
+                  "«la concordancia» → sujeto, verbo y adjetivo; «todo», «todos los errores» → todos). No adivines el "
+                  "tema por los errores que veas ni por el tema del texto: «corrige mi párrafo» no nombra ninguno → []."),
+                  "items": {"type": "OBJECT", "properties": {
+                      "tema": {"type": "STRING", "enum": entender.temas_revision()},
+                      "palabras": {"type": "STRING"}}, "required": ["tema", "palabras"]}},
+               "fuera": {"type": "STRING", "description": (
+                   "Si pide revisar algo que no es uno de esos temas («la cohesión», «el estilo»), esas palabras "
+                   "copiadas tal cual. Si no, cadena vacía.")}},
+              ["temas", "fuera"]),
         _decl("rechazar_solucionario", "Piden el solucionario, la clave o todas las respuestas. Termina el turno.", {}, []),
     ]}]
 
@@ -221,9 +234,16 @@ def _estado(data: dict) -> dict:
     return estado
 
 
-def nuevo_ejercicio(abre: str, reto: dict | None = None) -> dict:
+MAX_ENUNCIADO = 2000   # A4: lo que se guarda del reto (lo mismo que ve el juez)
+
+
+def nuevo_ejercicio(abre: str, reto: dict | None = None, enunciado: str = "") -> dict:
+    """A4: el ejercicio guarda su enunciado: el reto del banco o el caso que trajo el alumno (ya anonimizado por la ruta).
+    En una conversación larga el mensaje que lo planteó sale del historial y sin él el juez no sabe qué se resuelve.
+    Se va con el ejercicio: al cerrarlo, no queda."""
     return {"abre": abre, "pasos": 0, "fallidos": 0, "avances": 0, "explico": False, "pasajes": [],
-            **({"reto": reto} if reto else {})}
+            **({"reto": reto} if reto else {}),
+            **({"enunciado": str(enunciado).strip()[:MAX_ENUNCIADO]} if str(enunciado or "").strip() else {})}
 
 
 # ---------- Páginas del manual ----------
@@ -435,7 +455,16 @@ def texto_de_tarea(messages: list[dict], ejercicio: dict) -> str:
     """El ejercicio para el juez y para la nota del turno: el mensaje que lo abrió y lo que respondió EDÜKA."""
     i = _indice_de(messages, ejercicio["abre"])
     if i is None:
-        return ""
+        # A4: el mensaje que lo abrió ya no está en el historial: vale el enunciado guardado.
+        enunciado = str(ejercicio.get("enunciado") or "").strip()
+        if not enunciado:
+            return ""
+        etiqueta = "Reto que planteó EDÜKA" if ejercicio.get("reto") else "Ejercicio o pedido del estudiante"
+        lineas = [f"{etiqueta} (antes en esta conversación): {saneo.citar(enunciado, MAX_ENUNCIADO)}"]
+        ultimo = next((str(m.get("content") or "").strip() for m in reversed(messages[:-1]) if m.get("role") == "assistant"), "")
+        if ultimo:
+            lineas.append(f"Lo último que preguntó EDÜKA: {ultimo[:2000]}")
+        return "\n".join(lineas)
     lineas = [f"Ejercicio o pedido del estudiante: {saneo.citar(str(messages[i].get('content') or ''), 2000)}"]
     respuestas = [str(m.get("content") or "").strip() for m in messages[i + 1:-1] if m.get("role") == "assistant"]
     if respuestas:
@@ -546,7 +575,7 @@ def paso_del_metodo(registro: dict, estado: dict, veredicto: dict | None, messag
     if accion == "abre_ejercicio":
         if estado["ejercicio"]:
             estado["pendientes"] = [*estado["pendientes"], estado["ejercicio"]][-MAX_PENDIENTES:]
-        estado["ejercicio"] = nuevo_ejercicio(huella)
+        estado["ejercicio"] = nuevo_ejercicio(huella, enunciado=mensaje)
         return "pista", ("Paso del método: el estudiante plantea un ejercicio. Es la 1.ª ayuda.\n" + flujo.AVISO_PISTA)
 
     ejercicio = estado["ejercicio"]
@@ -791,13 +820,17 @@ def nota_rehacer(que: str) -> str:
 def _esquema_revisor() -> dict:
     import esquemas
     return esquemas._objeto({"revela": {"type": "boolean"}, "que": {"type": ["string", "null"], "maxLength": 300}})
+# A2: sin tiempo para otra vuelta y sin ejercicio abierto (con ejercicio sale pista_de_respaldo).
+SIN_TIEMPO = ("Me estoy demorando más de lo normal en responderte. ¿Me lo escribes de nuevo en un momento? "
+              "Así lo reviso con calma.")
 SIN_RETO = ("Todavía no tengo retos aprobados de ese tema. Si quieres, te explico el tema con ejemplos del manual, "
             "revisamos una oración tuya o practicamos otro tema.")
 PISTA_FIJA = ("Vamos paso a paso con tu ejercicio. Vuelve a leer tu caso con calma: ¿qué parte te parece que no "
               "sigue la regla del tema? Dime qué cambiarías y por qué.")
 
 
-def revela_solucion(tarea: str, texto: str, clave: str, pregunta: str = "") -> tuple[bool, str]:
+def revela_solucion(tarea: str, texto: str, clave: str, pregunta: str = "") -> tuple[bool | None, str]:
+    """(revela, qué). revela es None si el revisor no dio veredicto: quien llama no lo toma como «no revela» (A3)."""
     import esquemas
     ajuste = {"responseMimeType": "application/json", "maxOutputTokens": config.TOPES["juez"],
               "thinkingConfig": {"thinkingLevel": config.PENSAMIENTO_JUEZ}}
@@ -813,10 +846,13 @@ def revela_solucion(tarea: str, texto: str, clave: str, pregunta: str = "") -> t
         payload = RP.pedir(body, url=RP.FICHA_URL)
         partes = (payload.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
         dato = json.loads("".join(p.get("text") or "" for p in partes).strip() or "{}")
-    except (Exception, SystemExit) as exc:  # noqa: BLE001 — si el revisor falla, vale la guardia del cierre
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 — el revisor nunca tumba el turno
         sys.stderr.write(f"agente: revisor sin veredicto ({type(exc).__name__})\n")
-        return False, ""
-    return dato.get("revela") is True, str(dato.get("que") or "")
+        return None, ""
+    if not isinstance(dato.get("revela"), bool):
+        sys.stderr.write("agente: revisor sin veredicto (respuesta sin «revela»)\n")
+        return None, ""
+    return dato["revela"], str(dato.get("que") or "")
 
 
 # ---------- Turno ----------
@@ -841,6 +877,8 @@ def _texto_pendiente(data: dict) -> bool:
         return True                      # le preguntó de qué tema revisar y espera la respuesta
     if flujo.es_por_tema(previo) and revision.sin_buscar(previo):
         return True                      # el detector falló: se intenta otra vez con este mensaje
+    if flujo.es_por_tema(previo) and flujo.por_comprobar(previo):
+        return True                      # PR #103: la regla del manual no se pudo buscar; se intenta con este mensaje
     # Con la fecha del último turno: si hoy ya vieron otro tema, un texto terminado no se reabre solo.
     return any(e.get("estado") == "pendiente" for e in flujo.errores_del_texto(previo))
 
@@ -851,10 +889,40 @@ def _texto_nuevo(mensaje: str, estado: dict) -> bool:
             and revision._es_texto(mensaje) and revision._pide_revision(mensaje))
 
 
-def _delegar(data: dict, estado: dict, revisar: bool = False):
+def ficha_de_revision(args: dict, mensaje: str) -> dict:
+    """A6: lo que la IA ya entendió al llamar a revisar_texto, en la forma de la ficha de entender.
+
+    Mismas reglas que entender.validar: un tema vale solo si las palabras con que lo nombró están en el mensaje, y
+    lo que no es tema del manual también. Así la revisión no vuelve a llamar al modelo para entender el pedido.
+    """
+    plano = " ".join(str(mensaje or "").split()).casefold()
+    validos = entender.temas_revision()
+    temas = []
+    for t in args.get("temas") or []:
+        if not isinstance(t, dict):
+            continue
+        dice = " ".join(str(t.get("palabras") or "").split()).casefold()
+        if t.get("tema") in validos and dice and dice in plano and t["tema"] not in temas:
+            temas.append(t["tema"])
+    fuera = " ".join(str(args.get("fuera") or "").split())[:80]
+    if not fuera or fuera.casefold() not in plano:
+        fuera = None
+    import esquemas
+    temas = temas[:esquemas.MAX_REVISAR_TEMAS]
+    # La búsqueda de la estructura usa «consultas»: el nombre del tema busca mejor que el párrafo entero.
+    nombres = [(temas_manual.tema(t) or {}).get("tema") for t in temas if t != "todos"]
+    consultas = [", ".join(n for n in nombres if n)[:200]] if any(nombres) else ["revisión de un texto"]
+    return {**entender.minima(mensaje), "quiere": "revisar", "minima": None, "consultas": consultas,
+            "revisar_temas": temas, "revisar_fuera": fuera}
+
+
+def _delegar(data: dict, estado: dict, revisar: bool = False, ficha: dict | None = None):
     """El turno lo atiende el flujo nuevo; la memoria del agente viaja intacta en el evento final."""
     import flujo
-    for evento in flujo.fluir({**data, "agente_revisar": True} if revisar else data):
+    pedido = {**data, "agente_revisar": True} if revisar else data
+    if ficha is not None:
+        pedido = {**pedido, "ficha_agente": ficha}
+    for evento in flujo.fluir(pedido):
         if evento.get("tipo") == "fin" and "prueba" in data:
             base = dict(evento.get("prueba") or {}) if isinstance(evento.get("prueba"), dict) else {}
             base["agente"] = estado
@@ -948,7 +1016,8 @@ def _reto(tema: str, data: dict, messages: list[dict], inicio: float, estado: di
     mensaje = RP.mensajes_usuario(messages)[-1]
     if estado["ejercicio"]:
         estado["pendientes"] = [*estado["pendientes"], estado["ejercicio"]][-MAX_PENDIENTES:]
-    estado["ejercicio"] = nuevo_ejercicio(entender.huella(mensaje), {"tema": tema, "id": item["id"]})
+    estado["ejercicio"] = nuevo_ejercicio(entender.huella(mensaje), {"tema": tema, "id": item["id"]},
+                                          enunciado=flujo.texto_del_reto(item))
     estado["antes"]["reto"] = estado["ejercicio"]["reto"]
     estado["retos_vistos"] = [*estado["retos_vistos"], item["id"]][-MAX_VISTOS:]
     pagina = TEMAS[tema]["desde"]
@@ -1004,6 +1073,12 @@ def fluir(data: dict):
     politica, guardar, rae, registrado, busquedas = "explicar", False, "", None, 0
     crudo, enviado = "", ""
     guardia = None
+    # A2: el turno tiene un plazo (PLUMA_PLAZO_TURNO, 60 s): vencido, no se empieza otra llamada al modelo y sale una
+    # respuesta armada por el código. Node corta a los 100 s y el alumno vería un error.
+    limite = inicio + config.PLAZO_TURNO_S
+    sin_tiempo = lambda: time.perf_counter() > limite  # noqa: E731
+    fijo = False          # crudo es un texto armado por el código: no se rehace ni se revisa con el modelo
+    cortado = None        # A1: el texto del modelo tal como quedó si OpenAI lo cortó
     # Sin ejercicio abierto, un caso entre comillas puede ser un ejercicio: esa respuesta espera la revisión.
     con_caso = not estado["ejercicio"] and bool(CASO_CITADO.search(RP.ultimo_usuario(messages) or ""))
     # Los errores de un caso nuevo se comprueban en paralelo mientras la IA lee el turno (no suma espera).
@@ -1033,6 +1108,10 @@ def fluir(data: dict):
             return None
 
     for ronda in range(MAX_RONDAS):
+        if ronda and sin_tiempo():
+            sys.stderr.write(f"agente: plazo del turno vencido en la vuelta {ronda + 1}; responde el código\n")
+            crudo, fijo = "", True
+            break
         transmitir = registrado is not None and not guardar and not con_caso and not sin_rae
         if transmitir and guardia is None:
             guardia = filtro_salida.Guardia(transformar=_tapar(politica, messages))
@@ -1061,6 +1140,8 @@ def fluir(data: dict):
             return
         if not llamadas:
             crudo = "".join(textos).strip()
+            if motivo in ("MAX_TOKENS", ""):
+                cortado = crudo
             break
         contenidos.append({"role": "model", "parts": [{"functionCall": ll} for ll in llamadas]})
         respuestas = []
@@ -1071,7 +1152,7 @@ def fluir(data: dict):
                 yield from _directo(RP.FRASE_RECHAZO, "rechazar", data, messages, inicio, estado)
                 return
             if nombre == "revisar_texto":
-                yield from _delegar(data, estado, revisar=True)
+                yield from _delegar(data, estado, revisar=True, ficha=ficha_de_revision(args, RP.ultimo_usuario(messages)))
                 return
             if nombre == "pedir_reto":
                 eventos = _reto(str(args.get("tema") or ""), data, messages, inicio, estado)
@@ -1181,6 +1262,24 @@ def fluir(data: dict):
     else:
         crudo = crudo or "".join(textos).strip()
 
+    def respuesta_del_codigo() -> str:
+        """A2/A3: lo que sale sin el modelo: con un ejercicio sin resolver, la pista armada con los errores comprobados."""
+        if estado["ejercicio"] and not estado["ejercicio"].get("explico"):
+            return pista_de_respaldo(estado["ejercicio"])
+        return SIN_TIEMPO
+
+    def volver_a_antes() -> None:
+        """A2: el alumno no recibió este paso («escríbelo de nuevo»): la memoria queda como antes del mensaje, para que
+        al reescribirlo no se dé por explicada una solución que no vio ni se cierre un ejercicio sin felicitarlo."""
+        for clave in ("ejercicio", "pendientes", "pasajes", "cerradas", "retos_vistos", "aclaro"):
+            estado[clave] = copy.deepcopy(estado["antes"][clave])
+
+    if fijo:
+        volver_a_antes()
+        crudo = respuesta_del_codigo()
+        if estado["ejercicio"] and not estado["ejercicio"].get("explico"):
+            politica = "pista"
+
     if registrado is None:
         # La IA no registró el turno: con un ejercicio abierto, se cuida como una pista.
         guardar = bool(estado["ejercicio"]) and not estado["ejercicio"].get("explico")
@@ -1190,7 +1289,7 @@ def fluir(data: dict):
     # Antes de rechazar un tema como ajeno al curso, busca una vez en el manual (las lecturas tratan temas variados).
     pedido = RP.ultimo_usuario(messages)
     # Con un ejercicio abierto también, si preguntó teoría: en una pista o en la solución no hay tema que rechazar.
-    if (busquedas == 0 and not rae and politica not in ("social", "felicitar", "pista", "explicar_solucion")
+    if (not fijo and not sin_tiempo() and busquedas == 0 and not rae and politica not in ("social", "felicitar", "pista", "explicar_solucion")
             and not pedagogia.es_social(pedido) and not pide_claves(pedido) and rechaza_sin_soporte(crudo)):
         busquedas += 1
         paginas = buscar(saneo.neutralizar(pedido)[:300], usados, False)
@@ -1206,8 +1305,14 @@ def fluir(data: dict):
     # Lo que diga de una palabra (aguda, llana, esdrújula) se comprueba con su sílaba tónica (acentuacion.py): darle la
     # razón al alumno en algo falso es un error grave (prueba real: el tutor le dio la razón al alumno en una clasificación
     # falsa). Va antes de la red y de la guardia para que revisen el texto ya rehecho.
-    falsas = clasificaciones_falsas(RP.texto_visible(crudo, usados))
-    if falsas:
+    falsas = [] if fijo else clasificaciones_falsas(RP.texto_visible(crudo, usados))
+    if falsas and sin_tiempo():
+        sys.stderr.write("agente: clasificación equivocada y sin tiempo para rehacer; responde el código\n")
+        volver_a_antes()
+        crudo, fijo = respuesta_del_codigo(), True
+        if estado["ejercicio"] and not estado["ejercicio"].get("explico"):
+            politica = "pista"
+    elif falsas:
         sys.stderr.write(f"agente: clasificación de palabra equivocada ({len(falsas)}); se rehace\n")
         crudo = _rehacer(contenidos, crudo, ("En ese mensaje hay un dato falso sobre la acentuación: " + " ".join(falsas)
                                              + " Corrígelo (si el estudiante dijo lo contrario, no le des la razón en eso) "
@@ -1216,14 +1321,15 @@ def fluir(data: dict):
 
     # Red de seguridad del «saber o hacer»: sin ejercicio abierto, si el mensaje trae un caso entre comillas y la
     # respuesta lo resuelve, era un ejercicio (la IA lo leyó como teoría): se abre y se rehace como 1.ª ayuda.
-    caso = (not guardar and crudo and not estado["ejercicio"] and politica in ("explicar", "social")
+    caso = (not fijo and not sin_tiempo() and not guardar and crudo and not estado["ejercicio"] and politica in ("explicar", "social")
             and CASO_CITADO.search(RP.ultimo_usuario(messages) or ""))
     if caso:
         tarea = f"Ejercicio o pedido del estudiante: {saneo.citar(RP.ultimo_usuario(messages), 2000)}"
         revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), "")
         if revela:
             sys.stderr.write("agente: resolvía un caso que el estudiante trajo; se abre como ejercicio\n")
-            estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)))
+            estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)),
+                                                  enunciado=RP.ultimo_usuario(messages))
             estado["ejercicio"].update(errores=errores_listos(), temas=nombrados, fecha=fecha)
             politica, guardar = "pista", True
             crudo = _rehacer(contenidos, crudo, (
@@ -1231,29 +1337,38 @@ def fluir(data: dict):
                 + (f" ({que})" if que else "") + ". Escríbelo de nuevo como la 1.ª ayuda del método, sin la solución. "
                 "No menciones esta nota.\n" + __import__("flujo").AVISO_PISTA + "\n"
                 + nota_del_caso(estado["ejercicio"])))
-    if guardar and crudo:
+    if guardar and crudo and not fijo:
         ejercicio = estado["ejercicio"]
         tarea = texto_de_tarea(messages, ejercicio)
         clave = CLAVE_OCULTA if todo_oculto(ejercicio) else clave_del_ejercicio(ejercicio)
         if not tarea:
             tarea = f"Ejercicio o pedido del estudiante: {saneo.citar(RP.ultimo_usuario(messages), 2000)}"
-        revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))
+        # A2/A3: sin tiempo para revisarla, o si el revisor no da veredicto, no sale una respuesta sin revisar.
+        revela, que = (None, "") if sin_tiempo() else revela_solucion(tarea, RP.texto_visible(crudo, usados), clave,
+                                                                      RP.ultimo_usuario(messages))
         for _ in range(2):
-            if not revela:
+            if not revela or sin_tiempo():
                 break
             sys.stderr.write(f"agente: la respuesta no podía salir así ({que[:80]}); se rehace\n")
             crudo = _rehacer(contenidos, crudo, nota_rehacer(que))
-            revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))
-        if revela or crudo != comprobado and clasificaciones_falsas(RP.texto_visible(crudo, usados)):
-            crudo = pista_de_respaldo(ejercicio)
+            revela, que = (None, "") if sin_tiempo() else revela_solucion(tarea, RP.texto_visible(crudo, usados), clave,
+                                                                          RP.ultimo_usuario(messages))
+        if revela is None:
+            sys.stderr.write("agente: sin veredicto de la guardia (revisor caído o sin tiempo); sale la pista de respaldo\n")
+        if revela is not False or crudo != comprobado and clasificaciones_falsas(RP.texto_visible(crudo, usados)):
+            crudo, fijo = pista_de_respaldo(ejercicio), True
     revisado = crudo
-    if sin_rae and not rae and RP.atribuye_rae(crudo):
+    if sin_rae and not rae and RP.atribuye_rae(crudo) and (fijo or sin_tiempo()):
+        crudo = SIN_RAE
+    elif sin_rae and not rae and RP.atribuye_rae(crudo):
         crudo = _rehacer(contenidos, crudo, ("En este turno no se pudo consultar la RAE: escribe el mensaje de nuevo sin atribuirle "
                                              "nada, solo con lo que diga el manual y su [P#]. No menciones esta nota."), respaldo=SIN_RAE)
         crudo = SIN_RAE if RP.atribuye_rae(crudo) else crudo
     # Lo rehecho después de la guardia se revisa una vez más, al final.
-    if guardar and crudo != revisado and revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))[0]:
+    if guardar and crudo != revisado and not fijo and (sin_tiempo() or revela_solucion(
+            tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))[0] is not False):
         crudo = pista_de_respaldo(estado["ejercicio"])
+    avisar_corte = cortado is not None and crudo == cortado and not fijo
     # La línea de fuente la pone el sistema: si el modelo la copió de los turnos anteriores, se quita.
     crudo = re.sub(r"(?im)^\s*Fuente:.*$", "", crudo).strip()
     if not crudo:
@@ -1273,6 +1388,10 @@ def fluir(data: dict):
         cierre = RP.fuente_por_paginas(cuerpo, usados, bool(rae)) or cierre
     if sin_rae and not rae and not prep.get("bloqueo") and "no pude consultar" not in RP._fold(cuerpo):
         cuerpo = f"{SIN_RAE} {cuerpo}"
+    if avisar_corte and not RP.es_rechazo(cuerpo) and not prep.get("bloqueo"):
+        # A1: OpenAI cortó la respuesta (tope de salida o se cortó sin cierre): como en el camino de siempre, se avisa.
+        sys.stderr.write(f"agente: respuesta cortada por el modelo ({motivo or 'sin cierre'}); se avisa\n")
+        cuerpo = f"{cuerpo}\n\n{RP.AVISO_CORTE}"
     if politica == "felicitar":
         # T92: la felicitación no cita página, salvo la de la regla de una tilde de su respuesta.
         pagina_tilde = pagina_de_tildes(tildes)

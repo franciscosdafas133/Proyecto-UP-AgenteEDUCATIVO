@@ -128,7 +128,9 @@ class Regenerar(Base):
             self.assertNotIn("antes", guardada["agente"]["antes"])
         largos = [len(json.dumps(t[3])) for t in turnos[2:]]
         self.assertLess(max(largos) - min(largos), 5)
-        self.assertNotIn("condor", json.dumps(turnos[-1][3]))
+        # A4: el único texto del alumno en la memoria es el enunciado del ejercicio abierto; nada más.
+        sin_enunciado = json.loads(json.dumps(turnos[-1][3]), object_hook=lambda d: {k: v for k, v in d.items() if k != "enunciado"})
+        self.assertNotIn("condor", json.dumps(sin_enunciado))
 
     def test_la_copia_de_otro_mensaje_o_sin_copia_no_vale(self):
         turnos = self.jugar([(CONDOR, "abre_ejercicio", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica")])

@@ -1091,6 +1091,15 @@ def abrir_ficha_main(messages: list[dict], sesion: dict, ficha: dict) -> None:
                                           "palabra": ficha.get("palabra")})
 
 
+def _revision_en_curso(previo) -> bool:
+    """A6: hay un texto en revisión con algo pendiente (errores, el tema por elegir o temas sin revisar)."""
+    if not isinstance(previo, dict):
+        return False
+    if es_por_tema(previo) and (not previo.get("elegidos") or revision.sin_buscar(previo) or por_comprobar(previo)):
+        return True
+    return any(e.get("estado") == "pendiente" for e in errores_del_texto(previo))
+
+
 def fluir(data: dict):
     """Turno completo con el flujo nuevo. Mismos eventos que responder_pluma._fluir."""
     inicio = time.perf_counter()
@@ -1123,7 +1132,17 @@ def fluir(data: dict):
     sesion["manual"] = manual_de_la_tarea(sesion, tipo_tarea)
     sesion["clave"] = clave_del_reto(sesion, abre)
 
-    ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
+    # A6: si la IA del agente ya entendió el pedido de revisar un texto nuevo, no se le pregunta de nuevo al modelo.
+    # Con una revisión en curso (correcciones, archivo) se lee el mensaje como siempre.
+    ficha_agente = data.get("ficha_agente") if data.get("agente_revisar") else None
+    # Solo con un texto de verdad: una oración suelta («revisa esta oración: …») busca en el manual con las consultas
+    # que arma entender, y la ficha del agente no las trae.
+    if (isinstance(ficha_agente, dict) and not archivo and not _revision_en_curso(previo)
+            and revision._es_texto(mensaje)):
+        ficha = ficha_agente
+        sys.stderr.write("flujo nuevo: ficha del agente (sin llamar al modelo)\n")
+    else:
+        ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
     con_frase = vuelve or (archivo or guardado.get("revision_aparte")) and revision.tras_la_frase(usuarios)
     if data.get("agente_revisar") or con_frase:
         # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar. O escribió la frase.

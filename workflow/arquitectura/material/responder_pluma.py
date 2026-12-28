@@ -1777,6 +1777,8 @@ def con_guardia(prep: dict) -> tuple[str, str | None]:
     crudo, motivo = _completa(prep)
     frena, que = guardia["revisar"](texto_visible(crudo, prep["usados"]))
     for _ in range(2):
+        if frena is None:
+            break            # A3: sin veredicto no sale una pista sin revisar
         if not frena:
             return crudo, motivo
         sys.stderr.write(f"flujo: la guardia frenó la pista del texto ({que[:80]}); se rehace\n")
@@ -1786,6 +1788,9 @@ def con_guardia(prep: dict) -> tuple[str, str | None]:
                                {"role": ROL_SERVIDOR, "parts": [{"text": guardia["nota"](que)}]}]}
         crudo, motivo = _completa(otra)
         frena, que = guardia["revisar"](texto_visible(crudo, prep["usados"]))
+    if frena is None:
+        sys.stderr.write("flujo: la guardia no dio veredicto (revisor caído); sale la pista de respaldo\n")
+        return guardia["respaldo"], "STOP"
     if frena:
         sys.stderr.write("flujo: la guardia frenó tres veces; sale la pista de respaldo\n")
         return guardia["respaldo"], "STOP"
