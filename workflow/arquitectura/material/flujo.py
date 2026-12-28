@@ -1135,7 +1135,10 @@ def fluir(data: dict):
     # A6: si la IA del agente ya entendió el pedido de revisar un texto nuevo, no se le pregunta de nuevo al modelo.
     # Con una revisión en curso (correcciones, archivo) se lee el mensaje como siempre.
     ficha_agente = data.get("ficha_agente") if data.get("agente_revisar") else None
-    if isinstance(ficha_agente, dict) and not archivo and not _revision_en_curso(previo):
+    # Solo con un texto de verdad: una oración suelta («revisa esta oración: …») busca en el manual con las consultas
+    # que arma entender, y la ficha del agente no las trae.
+    if (isinstance(ficha_agente, dict) and not archivo and not _revision_en_curso(previo)
+            and revision._es_texto(mensaje)):
         ficha = ficha_agente
         sys.stderr.write("flujo nuevo: ficha del agente (sin llamar al modelo)\n")
     else:

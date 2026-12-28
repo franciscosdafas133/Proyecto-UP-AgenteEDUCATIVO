@@ -131,6 +131,17 @@ class A2Plazo(Base):
         self.assertEqual(fin["politica"], "pista")
         self.assertEqual(self.revisados, [])      # no se gasta otra llamada en revisar un texto del código
 
+    def test_sin_tiempo_la_memoria_no_avanza(self):
+        # Le tocaba la solución (3.er pedido de ayuda): vencido el plazo no la recibe, así que no queda como explicada.
+        config.PLAZO_TURNO_S = 0
+        prueba = con_ejercicio(pasos=2)
+        self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pide_ayuda")}}],
+                   [{"text": "no debería llegar a pedirse"}])
+        fin = self.correr(conversacion(EJERCICIO, "no sé", "sigo sin saber", "ni idea"), prueba)[-1]
+        ejercicio = fin["prueba"]["agente"]["ejercicio"]
+        self.assertFalse(ejercicio["explico"])
+        self.assertEqual(ejercicio["pasos"], 2)
+
     def test_con_tiempo_todo_sigue_igual(self):
         config.PLAZO_TURNO_S = 60
         self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("pregunta_teoria", "ninguno")}}],
@@ -172,18 +183,26 @@ class A3RevisorCaido(Base):
             RP._completa = original
 
 
+RETO = "Corrige la oración: «Los alumnos estaba cansados»."
+
+
 class A4Enunciado(unittest.TestCase):
-    def test_abrir_un_ejercicio_guarda_su_enunciado(self):
+    def test_un_caso_del_alumno_no_guarda_su_texto(self):
         estado = agente._estado({})
         agente.paso_del_metodo(registro("abre_ejercicio", "ninguno"), estado, None, [{"role": "user", "content": EJERCICIO}])
-        self.assertEqual(estado["ejercicio"]["enunciado"], EJERCICIO)
+        self.assertNotIn("enunciado", estado["ejercicio"])          # la memoria no guarda texto del alumno
+        self.assertNotIn("cartero", json.dumps(estado, ensure_ascii=False))
 
-    def test_en_una_conversacion_larga_el_juez_sigue_teniendo_el_ejercicio(self):
-        ejercicio = agente.nuevo_ejercicio(entender.huella(EJERCICIO), enunciado=EJERCICIO)
-        larga = conversacion(*[f"otra cosa {n}" for n in range(20)], "y regresó a su casa")   # EJERCICIO ya no está
+    def test_en_una_conversacion_larga_el_juez_sigue_teniendo_el_reto(self):
+        ejercicio = agente.nuevo_ejercicio("h", {"tema": "verbo", "id": "r1"}, enunciado=RETO)
+        larga = conversacion(*[f"otra cosa {n}" for n in range(20)], "los alumnos estaban cansados")
         tarea = agente.texto_de_tarea(larga, ejercicio)
-        self.assertIn("regresando a su casa dos horas después", tarea)
+        self.assertIn("Los alumnos estaba cansados", tarea)
         self.assertIn("Lo último que preguntó EDÜKA", tarea)
+
+    def test_un_enunciado_sin_reto_no_se_usa(self):
+        ejercicio = {**agente.nuevo_ejercicio("h"), "enunciado": "texto del alumno de un estado viejo"}
+        self.assertEqual(agente.texto_de_tarea(conversacion("hola", "y regresó"), ejercicio), "")
 
     def test_sin_enunciado_guardado_queda_como_antes(self):
         ejercicio = agente.nuevo_ejercicio(entender.huella(EJERCICIO))
@@ -217,6 +236,21 @@ class A6FichaDelAgente(unittest.TestCase):
                                                "Corrige mi párrafo: Ayer fui al cine.")
         self.assertEqual((sin_nombrar["revisar_temas"], sin_nombrar["revisar_fuera"]), ([], None))
 
+    def test_una_oracion_suelta_se_lee_como_siempre(self):
+        llamadas = []
+        original = entender.entender
+        entender.entender = lambda messages, llamar, sesion: llamadas.append(1) or original(messages, llamar, sesion)
+        try:
+            RP.pedir = lambda body, reintentos=None, url=RP.LLM_URL: {"candidates": []}
+            ficha = agente.ficha_de_revision({"temas": [], "fuera": ""}, "Revisa esta oración: «Los libros, son buenos.»")
+            list(flujo.fluir({"messages": [{"role": "user", "content": "Revisa esta oración: «Los libros, son buenos.»"}],
+                              "prueba": {}, "agente_revisar": True, "ficha_agente": ficha}))
+        except Exception:  # noqa: BLE001 — aquí solo importa si se llamó a entender
+            pass
+        finally:
+            entender.entender = original
+        self.assertEqual(llamadas, [1])
+
     def test_la_revision_usa_la_ficha_del_agente_sin_llamar_al_modelo(self):
         doble = CRT.Doble([])          # sin fichas: si la revisión llamara a entender, se notaría
         llamadas_ficha = []
@@ -224,9 +258,12 @@ class A6FichaDelAgente(unittest.TestCase):
         doble.pedir = lambda body, reintentos=None, url=RP.LLM_URL: llamadas_ficha.append(url) or original(body)
         RP.pedir, RP.pedir_flujo, RP.recuperar = doble.pedir, doble.pedir_flujo, doble.recuperar
         RP.generar_revision = doble.generar_revision
-        ficha = agente.ficha_de_revision({"temas": [{"tema": "acentuacion", "palabras": "las tildes"}], "fuera": ""},
-                                         CRT.TEXTO.replace("Revisa mi texto", "Revisa las tildes de mi texto"))
-        mensajes = [{"role": "user", "content": CRT.TEXTO.replace("Revisa mi texto", "Revisa las tildes de mi texto")}]
+        # Un párrafo (más de 200 caracteres): la ficha del agente vale solo con un texto de verdad.
+        parrafo = ("Fíjate solo en las tildes de esto que escribí: " + CRT.TEXTO.split(": ", 1)[1]
+                   + " Después volvimos caminando a la casa y conversamos sobre la historia durante un buen rato.")
+        self.assertGreaterEqual(len(parrafo), 200)
+        ficha = agente.ficha_de_revision({"temas": [{"tema": "acentuacion", "palabras": "las tildes"}], "fuera": ""}, parrafo)
+        mensajes = [{"role": "user", "content": parrafo}]
         fin = list(flujo.fluir({"messages": mensajes, "prueba": {}, "agente_revisar": True, "ficha_agente": ficha}))[-1]
         self.assertEqual(llamadas_ficha, [])
         self.assertEqual(fin["politica"], "pista")

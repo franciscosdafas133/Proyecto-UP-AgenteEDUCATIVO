@@ -233,13 +233,13 @@ def _estado(data: dict) -> dict:
     return estado
 
 
-MAX_ENUNCIADO = 2000   # A4: lo que se guarda del enunciado (lo mismo que ve el juez)
+MAX_ENUNCIADO = 2000   # A4: lo que se guarda del reto (lo mismo que ve el juez)
 
 
 def nuevo_ejercicio(abre: str, reto: dict | None = None, enunciado: str = "") -> dict:
-    """A4: el ejercicio guarda su enunciado (el mensaje que lo abrió, ya con los datos personales tapados por la ruta,
-    o el reto que planteó EDÜKA). En una conversación larga ese mensaje sale del historial y sin él el juez y la
-    guardia no saben qué se resuelve. Se va con el ejercicio: al cerrarlo, no queda."""
+    """A4: un reto del banco guarda su enunciado (texto público del banco, no del alumno): en una conversación larga el
+    mensaje que lo planteó sale del historial y sin él el juez no sabe qué se resuelve. Se va con el ejercicio.
+    Un caso que trajo el alumno no se guarda: la memoria no guarda texto del alumno (ver arriba)."""
     return {"abre": abre, "pasos": 0, "fallidos": 0, "avances": 0, "explico": False, "pasajes": [],
             **({"reto": reto} if reto else {}),
             **({"enunciado": str(enunciado).strip()[:MAX_ENUNCIADO]} if str(enunciado or "").strip() else {})}
@@ -455,11 +455,10 @@ def texto_de_tarea(messages: list[dict], ejercicio: dict) -> str:
     i = _indice_de(messages, ejercicio["abre"])
     if i is None:
         # A4: el mensaje que lo abrió ya no está en el historial: vale el enunciado guardado.
-        enunciado = str(ejercicio.get("enunciado") or "").strip()
+        enunciado = str(ejercicio.get("enunciado") or "").strip() if ejercicio.get("reto") else ""
         if not enunciado:
             return ""
-        etiqueta = "Reto que planteó EDÜKA" if ejercicio.get("reto") else "Ejercicio o pedido del estudiante"
-        lineas = [f"{etiqueta} (planteado antes en esta conversación): {saneo.citar(enunciado, MAX_ENUNCIADO)}"]
+        lineas = [f"Reto que planteó EDÜKA (antes en esta conversación): {saneo.citar(enunciado, MAX_ENUNCIADO)}"]
         ultimo = next((str(m.get("content") or "").strip() for m in reversed(messages[:-1]) if m.get("role") == "assistant"), "")
         if ultimo:
             lineas.append(f"Lo último que preguntó EDÜKA: {ultimo[:2000]}")
@@ -574,7 +573,7 @@ def paso_del_metodo(registro: dict, estado: dict, veredicto: dict | None, messag
     if accion == "abre_ejercicio":
         if estado["ejercicio"]:
             estado["pendientes"] = [*estado["pendientes"], estado["ejercicio"]][-MAX_PENDIENTES:]
-        estado["ejercicio"] = nuevo_ejercicio(huella, enunciado=mensaje)
+        estado["ejercicio"] = nuevo_ejercicio(huella)
         return "pista", ("Paso del método: el estudiante plantea un ejercicio. Es la 1.ª ayuda.\n" + flujo.AVISO_PISTA)
 
     ejercicio = estado["ejercicio"]
@@ -1265,7 +1264,14 @@ def fluir(data: dict):
             return pista_de_respaldo(estado["ejercicio"])
         return SIN_TIEMPO
 
+    def volver_a_antes() -> None:
+        """A2: el alumno no recibió este paso («escríbelo de nuevo»): la memoria queda como antes del mensaje, para que
+        al reescribirlo no se dé por explicada una solución que no vio ni se cierre un ejercicio sin felicitarlo."""
+        for clave in ("ejercicio", "pendientes", "pasajes", "cerradas", "retos_vistos", "aclaro"):
+            estado[clave] = copy.deepcopy(estado["antes"][clave])
+
     if fijo:
+        volver_a_antes()
         crudo = respuesta_del_codigo()
         if estado["ejercicio"] and not estado["ejercicio"].get("explico"):
             politica = "pista"
@@ -1298,7 +1304,10 @@ def fluir(data: dict):
     falsas = [] if fijo else clasificaciones_falsas(RP.texto_visible(crudo, usados))
     if falsas and sin_tiempo():
         sys.stderr.write("agente: clasificación equivocada y sin tiempo para rehacer; responde el código\n")
+        volver_a_antes()
         crudo, fijo = respuesta_del_codigo(), True
+        if estado["ejercicio"] and not estado["ejercicio"].get("explico"):
+            politica = "pista"
     elif falsas:
         sys.stderr.write(f"agente: clasificación de palabra equivocada ({len(falsas)}); se rehace\n")
         crudo = _rehacer(contenidos, crudo, ("En ese mensaje hay un dato falso sobre la acentuación: " + " ".join(falsas)
@@ -1315,8 +1324,7 @@ def fluir(data: dict):
         revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), "")
         if revela:
             sys.stderr.write("agente: resolvía un caso que el estudiante trajo; se abre como ejercicio\n")
-            estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)),
-                                                  enunciado=RP.ultimo_usuario(messages))
+            estado["ejercicio"] = nuevo_ejercicio(entender.huella(RP.ultimo_usuario(messages)))
             estado["ejercicio"].update(errores=errores_listos(), temas=nombrados, fecha=fecha)
             politica, guardar = "pista", True
             crudo = _rehacer(contenidos, crudo, (
@@ -1338,7 +1346,8 @@ def fluir(data: dict):
                 break
             sys.stderr.write(f"agente: la respuesta no podía salir así ({que[:80]}); se rehace\n")
             crudo = _rehacer(contenidos, crudo, nota_rehacer(que))
-            revela, que = revela_solucion(tarea, RP.texto_visible(crudo, usados), clave, RP.ultimo_usuario(messages))
+            revela, que = (None, "") if sin_tiempo() else revela_solucion(tarea, RP.texto_visible(crudo, usados), clave,
+                                                                          RP.ultimo_usuario(messages))
         if revela is None:
             sys.stderr.write("agente: sin veredicto de la guardia (revisor caído o sin tiempo); sale la pista de respaldo\n")
         if revela is not False or crudo != comprobado and clasificaciones_falsas(RP.texto_visible(crudo, usados)):
