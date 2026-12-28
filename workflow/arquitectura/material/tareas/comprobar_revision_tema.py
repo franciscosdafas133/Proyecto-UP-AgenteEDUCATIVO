@@ -400,7 +400,7 @@ class GuardiaDeLaPista(RevisionPorTema):
         self.assertNotIn("habían", revision_["clave"])            # el tema no elegido no entra
         self.assertEqual(revision_["pregunta"], "las tildes")
         self.assertIn("EDÜKA sí puede decir el tipo de error, la regla del manual", revision_["tarea"])   # T12
-        self.assertIn("Sí la revela nombrar o señalar la palabra", revision_["tarea"])
+        self.assertIn("Sí la revela nombrar o señalar una palabra", revision_["tarea"])
 
     def test_si_sigue_inventando_sale_la_pista_de_respaldo(self):
         doble, (_, segundo) = self.turnos([INVENTA, INVENTA, INVENTA])
@@ -738,6 +738,49 @@ class NoPoderBuscarNoEsNoEncontrar(RevisionPorTema):
         self.assertNotIn("no explica", segundo["texto"])
         self.assertEqual(len(doble.pedidos_pluma), 1)           # el tercero ya guía con la regla del manual
         self.assertEqual(tercero["politica"], "pista")
+
+
+class IdentificaOCorrige(RevisionPorTema):
+    """Prueba real del 28/12: «¿qué palabra debería llevar tilde?» → «mama». Encontrar el error no es corregirlo:
+    se le reconoce y se le pide escribirlo corregido. Si lo corrige («mamá»), se le felicita y se sigue como siempre."""
+
+    def tercer_turno(self, ficha_tercera, mensaje):
+        doble = Doble([ficha(), ficha("intento", ["acentuacion"], sigue=True, dice="las tildes"), ficha_tercera])
+        fines = self.conversar(doble, [TEXTO, "las tildes", mensaje])
+        return doble, fines[-1]
+
+    def test_la_encontro_pero_no_la_corrigio(self):
+        doble, fin = self.tercer_turno({**ficha("intento", sigue=True), "respuesta": "correcta",
+                                        "motivo": "Es la palabra aguda que termina en vocal."}, "mama")
+        pedido = json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False)
+        self.assertIn("encontró el error que se está trabajando, pero todavía no lo corrigió", pedido)
+        self.assertIn("pídele que escriba esa parte ya corregida", pedido)
+        self.assertEqual(fin["politica"], "pista")
+        pendientes = [e["fragmento"] for e in fin["prueba"]["revision"]["errores"] if e["estado"] == "pendiente"]
+        self.assertIn("mama", pendientes)                      # sigue pendiente hasta que la escriba corregida
+
+    def test_la_corrigio_se_felicita_y_sigue(self):
+        doble, fin = self.tercer_turno({**ficha("intento", sigue=True, corrige=[1]), "respuesta": "correcta"}, "mamá")
+        pedido = json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False)
+        self.assertIn("acaba de corregir bien", pedido)
+        self.assertNotIn("todavía no lo corrigió", pedido)
+        pendientes = [e["fragmento"] for e in fin["prueba"]["revision"]["errores"] if e["estado"] == "pendiente"]
+        self.assertNotIn("mama", pendientes)
+
+    def test_la_guardia_deja_confirmar_lo_que_el_ya_nombro(self):
+        import agente
+        tareas = []
+        revela = agente.revela_solucion
+        agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (tareas.append((tarea, pregunta)) and False, "")
+        config.GUARDIA_REVISION = True
+        try:
+            self.tercer_turno({**ficha("intento", sigue=True), "respuesta": "correcta"}, "mama")
+        finally:
+            agente.revela_solucion = revela
+        tarea, pregunta = tareas[-1]
+        self.assertIn("confirmarle que es ese", tarea)
+        self.assertIn("que él todavía no dijo", tarea)
+        self.assertEqual(pregunta, "mama")                     # el revisor ve lo que escribió el estudiante
 
 
 if __name__ == "__main__":
