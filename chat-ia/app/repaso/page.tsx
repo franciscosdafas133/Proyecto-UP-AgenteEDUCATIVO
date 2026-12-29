@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Consentimiento from "@/components/Consentimiento";
 import { avisoVigente } from "@/lib/aviso";
-import { armarVistaRepaso, cargarRepaso, ESCALAS } from "@/lib/repaso";
+import { armarVistaRepaso, cargarRepaso, ESCALAS, numero } from "@/lib/repaso";
 import { obtenerPerfil } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
@@ -72,7 +72,7 @@ export default async function Repaso() {
                 <ul className="space-y-3">
                   {porReforzar.map((fila) => (
                     <Sugerencia key={fila.tema.id} tema={fila.tema.nombre} temaId={fila.tema.id}
-                      motivo={`Acertaste el ${pct(fila.tasa ?? 0)} en tus prácticas (${fila.aciertos} de ${fila.respuestas}). Repasa ${paginasDeTema(fila.tema)} del manual.`} />
+                      motivo={`Acertaste el ${pct(fila.tasa ?? 0)} en tus pruebas y quizzes (${numero.format(fila.aciertos)} de ${fila.respuestas}). Repasa ${paginasDeTema(fila.tema)} del manual.`} />
                   ))}
                   {sinPracticar.map((fila) => (
                     <Sugerencia key={fila.tema.id} tema={fila.tema.nombre} temaId={fila.tema.id}
