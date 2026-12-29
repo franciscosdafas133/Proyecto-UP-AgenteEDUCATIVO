@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 import config
+import error_proveedor
 import responder_pluma as RP
 import temas_manual
 
@@ -23,7 +24,7 @@ CAMINO_DEL_PISO, PREFIJO_DEL_PISO = "dpr", False
 
 
 class IndiceCaido(RuntimeError):
-    """El índice o su piso no se pueden usar. Nunca se responde con una lista vacía."""
+    """El índice, su piso o los embeddings de la duda no se pueden usar. Nunca se responde con una lista vacía."""
 
 
 class TemaDesconocido(ValueError):
@@ -94,7 +95,11 @@ def buscar(duda: str) -> dict:
         return {"encontrado": False}
     minimo = piso()
     _corpus()   # carga el índice aquí para que su caída salga como IndiceCaido
-    hallados = [p for p in RP.recuperar(duda, k=CANDIDATOS) if float(p.get("score") or 0.0) >= minimo]
+    try:
+        recuperados = RP.recuperar(duda, k=CANDIDATOS)
+    except error_proveedor.ErrorProveedor as exc:   # límite, plazo o red al embeber la duda
+        raise IndiceCaido(f"no se pudo embeber la duda ({exc.tipo}): {exc}") from exc
+    hallados = [p for p in recuperados if float(p.get("score") or 0.0) >= minimo]
     if not hallados:
         return {"encontrado": False}
     tipos = temas_manual.paginas()

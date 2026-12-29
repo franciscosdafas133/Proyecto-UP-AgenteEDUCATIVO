@@ -7,15 +7,24 @@ la política que sale de las herramientas, lo anotado en la mesa y que un fallo 
 """
 import json
 import os
+import re
 import sys
+import tempfile
 from pathlib import Path
 
 os.environ.setdefault("PLUMA_SIN_RED", "1")
 MATERIAL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MATERIAL))
 
+import numpy as np  # noqa: E402
+
 import config  # noqa: E402
+import error_proveedor  # noqa: E402
+import proveedor_openai as PO  # noqa: E402
+import responder_pluma as RP  # noqa: E402
 from tutor import manual, mesa, modelo, traza, turno  # noqa: E402
+
+BUSCAR_REAL = manual.buscar
 
 PROMPT = MATERIAL / "tutor" / "prompts" / "eduka.txt"
 PAGINA_13 = {"id": "m:p13", "pagina": 13, "titulo": "El hiato", "texto": "Hay hiato cuando…", "tipo": "teoria",
@@ -202,32 +211,74 @@ def prueba_explicado_sin_repetir_y_con_tope() -> None:
 def prueba_fallo_del_modelo_responde_honesto() -> None:
     guardada = mesa.guardar({**mesa.vacia(), "explicado": [{"duda": "antes", "paginas": [9]}]})
     for fallo in (modelo.Caida("x"), modelo.SinTiempo("x"), modelo.Limite("x")):
-        con(Luna(fallo))
+        luna = con(Luna(fallo))
         salida = fin(charla("hola"), {"otra": 1, "tutor": guardada})
-        assert salida["texto"].endswith("\n\nFuente: ninguna.") and len(salida["texto"]) < 200, salida["texto"]
+        assert len(luna.pedidos) == 1, "Luna sí fue llamada"
+        assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna.", "la frase honesta sale por el fallo"
         assert salida["politica"] == "conversar" and salida["pasajes"] == []
         assert salida["prueba"] == {"otra": 1, "tutor": guardada}, "la mesa queda como estaba"
 
 
 def prueba_fallo_despues_de_buscar() -> None:
-    con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), modelo.SinTiempo("x")))
+    luna = con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), modelo.SinTiempo("x")))
     salida = fin(charla("qué es un hiato"))
+    assert len(luna.pedidos) == 2 and salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."
     assert salida["texto"].endswith("Fuente: ninguna.") and salida["pasajes"] == []
     assert salida["politica"] == "conversar" and salida["prueba"]["tutor"]["explicado"] == []
 
 
 def prueba_indice_caido_responde_honesto() -> None:
-    con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), escribe("No está en el material.")),
-        Manual(manual.IndiceCaido("sin índice")))
+    buscar = Manual(manual.IndiceCaido("sin índice"))
+    luna = con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), escribe("No está en el material.")), buscar)
     salida = fin(charla("qué es un hiato"))
+    assert len(luna.pedidos) == 1 and buscar.dudas == ["¿Qué es un hiato?"]
+    assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."
     assert "No está en el material" not in salida["texto"], "no se inventa que el manual no lo trata"
     assert salida["politica"] == "conversar" and salida["texto"].endswith("Fuente: ninguna.")
 
 
 def prueba_ultima_vuelta_vacia_responde_honesto() -> None:
-    con(Luna(escribe("")))
+    luna = con(Luna(escribe("\n\nFuente: ninguna.")))
     salida = fin(charla("hola"))
-    assert salida["texto"].strip() != "Fuente: ninguna." and salida["texto"].endswith("Fuente: ninguna.")
+    assert len(luna.pedidos) == 1 and salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."
+
+
+def _manual_doble() -> None:
+    """El manual.buscar real sobre un índice pequeño; los embeddings, un doble de PO.embedir que falla."""
+    config.CAMINO, config.PREFIJO_EMBED, config.PISO, config.PROVEEDOR = "dpr", False, "", "openai"
+    corpus = {"m:p13": {"id": "m:p13", "page": 13, "title": "El hiato", "text": "Hay hiato cuando…"}}
+    RP._indice = {"corpus": corpus, "passage_ids": ["m:p13"], "pmatrix": np.asarray([[1.0, 0.0]], dtype=np.float32),
+                  "version_indice": "doble"}
+    meta = Path(tempfile.mkdtemp()) / "embeddings-meta.json"
+    meta.write_text(json.dumps({"modelo": config.MODELO_EMBED, "piso": 0.3}), encoding="utf-8")
+    manual.META = meta
+
+
+def prueba_embeddings_caidos_responden_honesto() -> None:
+    _manual_doble()
+    antes = PO.embedir
+    for tipo in ("limite", "plazo", "red"):
+        def embedir(*args, **opciones):
+            raise error_proveedor.ErrorProveedor(f"falla de {tipo}", tipo)
+        PO.embedir = embedir
+        try:
+            luna = con(Luna(pide("buscar_manual", {"duda": f"¿Qué es un hiato? ({tipo})"}), escribe("Un hiato es…")),
+                       BUSCAR_REAL)
+            salida = fin(charla("qué es un hiato"))
+        finally:
+            PO.embedir = antes
+        assert len(luna.pedidos) == 1, "la búsqueda falló: no se sigue sin el manual"
+        assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna.", salida["texto"]
+        assert salida["politica"] == "conversar" and salida["prueba"]["tutor"]["explicado"] == []
+
+
+def prueba_citados_son_los_de_la_fuente() -> None:
+    buscar = Manual({"encontrado": True, "paginas": [PAGINA_13, PAGINA_14]})
+    con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), escribe("Un hiato es…")), buscar)
+    salida = fin(charla("qué es un hiato"))
+    en_fuente = [int(n) for n in re.findall(r"p\. (\d+)", salida["texto"].rsplit("Fuente:", 1)[1])]
+    assert [p["page"] for p in salida["traza_pasajes"]["citados"]] == en_fuente == [13, 14]
+    assert [p["passage_id"] for p in salida["traza_pasajes"]["citados"]] == ["m:p13", "m:p14"]
 
 
 def prueba_cada_herramienta_queda_en_la_traza() -> None:

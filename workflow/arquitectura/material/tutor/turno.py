@@ -54,6 +54,7 @@ def fluir(data: dict):
     texto = respuesta + "\n\n" + cerebro.fuente(halladas)
     yield {"tipo": "trozo", "texto": texto}
     anotar.cerrar(texto)
+    # Hoy todo lo recuperado se envía y va en la Fuente; citados sale de las mismas páginas que la línea Fuente.
     fichas = [_ficha(p) for p in halladas]
     yield {"tipo": "fin", "estado": "ok", "texto": texto,
            "pasajes": [{"page": p["pagina"], "title": p["titulo"]} for p in halladas],
