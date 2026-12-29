@@ -462,10 +462,18 @@ def _seguidas(parte: list[str], todo: list[str]) -> bool:
     return bool(parte) and any(todo[i:i + largo] == parte for i in range(len(todo) - largo + 1))
 
 
-def correccion_escrita(error: dict, mensaje: str) -> bool:
+def _nombrada(pieza: list[str], mensaje: str) -> bool:
+    """La palabra se menciona, no se usa en una oración: la sigue pegado un signo, el final o «y», «o», «porque»."""
+    return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, pieza)) + r"(?:\s*$|[^\w\s«“¿¡(\[]|\s+(?:y|o|porque)\b)",
+                          _nfc(mensaje).casefold(), re.M))
+
+
+def correccion_escrita(error: dict, mensaje: str, texto: str = "") -> bool:
     """¿El mensaje trae escrita la corrección del error? Tal cual, con sus tildes y signos (sin mayúsculas).
 
-    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección, o solo en una respuesta corta).
+    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»). Una
+    palabra larga o con tilde vale en cualquier parte, salvo que venga copiada de otra oración de su texto; una corta
+    («en», «al») no, porque sale en cualquier oración.
     Signos: la corrección completa, seguida.
     Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida.
     """
@@ -486,6 +494,8 @@ def correccion_escrita(error: dict, mensaje: str) -> bool:
     if not cambios:
         return _seguidas(despues, dicho)
 
+    suyo = _fichas(texto, False)
+
     def en_su_sitio(ini: int, fin: int) -> bool:
         pieza = despues[ini:fin]
         if ini == 0 and fin == len(despues):
@@ -493,8 +503,13 @@ def correccion_escrita(error: dict, mensaje: str) -> bool:
         vecinas = ([despues[ini - 1:fin]] if ini > 0 else []) + ([despues[ini:fin + 1]] if fin < len(despues) else [])
         if any(_seguidas(v, dicho) for v in vecinas):
             return True
-        tope = 6 if len(pieza) > 1 or max(map(len, pieza)) > 3 else 2
-        return len(dicho) <= tope and _seguidas(pieza, dicho)
+        if _nombrada(pieza, mensaje):
+            return True
+        if not any(len(t) > 3 or acentuacion.sin_tildes(t) != t for t in pieza):
+            return False
+        largo = len(pieza)
+        return any(dicho[i:i + largo] == pieza and not _seguidas(dicho[max(0, i - 1):i + largo + 1], suyo)
+                   for i in range(len(dicho)))
 
     return all(en_su_sitio(ini, fin) for ini, fin in cambios)
 
@@ -504,7 +519,7 @@ ACCION_A_QUIERE = {"pide_ayuda": "pista", "pide_solucion": "solucion", "pregunta
 HIZO = ("corrige", "encuentra", "intenta")
 
 
-def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
+def ficha_de_lectura(lectura: dict, mensaje: str, previo, texto: str = "") -> dict:
     """La ficha del turno armada con lo que leyó la IA del agente, en la forma de entender.validar.
 
     lectura: {accion, lectura, tildes, texto_revision: [{n, hizo}]} (la n es la de errores_del_texto, desde 1).
@@ -525,7 +540,8 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
         error = lista[paso["n"] - 1]
         if error.get("estado") != "pendiente":
             continue
-        if paso["hizo"] == "corrige" and correccion_escrita(error, mensaje):
+        abiertos.append({"fragmento": error.get("fragmento"), "tema": error.get("tema"), "hizo": paso["hizo"]})
+        if paso["hizo"] == "corrige" and correccion_escrita(error, mensaje, texto):
             corrige.append(paso["n"])
         elif paso["hizo"] == "corrige":
             sin_confirmar.append(error)
@@ -1331,7 +1347,7 @@ def fluir(data: dict):
         sys.stderr.write("flujo nuevo: ficha del agente (sin llamar al modelo)\n")
     elif lectura is not None and _revision_en_curso(previo):
         # T13: con un texto en revisión, la IA del agente ya leyó el mensaje con la conversación y la lista de errores.
-        ficha = ficha_de_lectura(lectura, mensaje, previo)
+        ficha = ficha_de_lectura(lectura, mensaje, previo, revision.texto_guardado(usuarios, previo) or "")
         sys.stderr.write(f"flujo nuevo: lectura del agente {json.dumps({k: ficha.get(k) for k in ('quiere', 'respuesta', 'corrige')})}"
                          f" sin confirmar {len(ficha.get('sin_confirmar') or [])}\n")
     else:
