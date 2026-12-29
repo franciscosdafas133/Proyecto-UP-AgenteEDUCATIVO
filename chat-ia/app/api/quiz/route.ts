@@ -9,6 +9,7 @@ import { fechaDelTurno, leerFechaPrueba, turnoPrueba } from "@/lib/fecha-prueba"
 import { pedirJSON, usarServidor } from "@/lib/pluma-servicio";
 import { cupoPractica } from "@/lib/practica";
 import { aceptaRespuestas, armado, avisoArmado, corregido, estadoQuiz, GRACIA_ENTREGA_MS, limpiarRespuestas, MAX_PAUSAS, modoDelPedido, pedidoQuiz, TITULO_SIMULACRO, vistaQuiz, type EstadoQuiz, type ResultadoQuiz } from "@/lib/quiz-practico";
+import { QUIZ_CAMBIADO } from "@/lib/quiz-en-curso";
 import { guardarRespuestas, leerRespuestas } from "@/lib/quiz-respuestas";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -67,7 +68,7 @@ async function persistir(servicio: Servicio, usuario: string, id: string, versio
     estado: estado as Json, version: version + 1, actualizado: new Date().toISOString(), terminado,
   }).eq("id", id).eq("user_id", usuario).eq("version", version).select("id").maybeSingle();
   if (error) return json({ error: "No pude guardar el avance del quiz." }, 502);
-  if (!data) return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
+  if (!data) return json({ error: QUIZ_CAMBIADO }, 409);
   return null;
 }
 
@@ -90,8 +91,10 @@ export async function GET() {
   ]);
   if (errorAbiertos) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
   const limite = Date.now() - GRACIA_ENTREGA_MS;
+  const estados = new Map<string, EstadoQuiz>();
   const cierres = await Promise.all((abiertos ?? []).map(({ id, version, estado }) => {
     const parseado = estadoQuiz.safeParse(estado);
+    if (parseado.success) estados.set(id, parseado.data);
     if (!parseado.success || parseado.data.entregado || parseado.data.resultados || parseado.data.finaliza === null
       || parseado.data.finaliza > limite) return null;
     cerrar(parseado.data);
@@ -101,7 +104,14 @@ export async function GET() {
   const { data, error } = await servicio.from("quiz_intentos").select("id, titulo, terminado, actualizado")
     .eq("user_id", user.id).order("actualizado", { ascending: false }).limit(15);
   if (error) return json({ error: "No se pudieron cargar tus quizzes." }, 502);
-  return json({ intentos: data, proxima: proximaEvaluacion(await fechaDelTurno(perfil))?.id ?? null });
+  const intentos = data.map((intento) => {
+    const estado = estados.get(intento.id);
+    return { ...intento,
+      entregado: intento.terminado || Boolean(estado?.entregado || estado?.resultados),
+      sinEmpezar: !intento.terminado && (estado?.restante ?? null) === null,
+    };
+  });
+  return json({ intentos, proxima: proximaEvaluacion(await fechaDelTurno(perfil))?.id ?? null });
 }
 
 export async function POST(req: Request) {
@@ -214,7 +224,7 @@ export async function POST(req: Request) {
     if (entrada.accion === "abrir" && (!vencido || aceptaRespuestas(estado, ahora))) return vista();
 
     if ("version" in entrada && entrada.version !== versionBase) {
-      return json({ error: "Este quiz cambió en otra pestaña. Ábrelo de nuevo." }, 409);
+      return json({ error: QUIZ_CAMBIADO }, 409);
     }
 
     // El borrador dentro del plazo (incluida la gracia) solo guarda. Pasada la gracia, se cierra

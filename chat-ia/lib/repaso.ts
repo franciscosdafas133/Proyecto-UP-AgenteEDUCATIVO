@@ -1,8 +1,11 @@
 import { z } from "zod";
+import { fechaDelTurno, leerFechaPrueba } from "@/lib/fecha-prueba";
 import { armarPanel, type FilaTema } from "@/lib/panel";
+import { quizPorTema, type QuizPorTema } from "@/lib/quiz-por-tema";
 import type { createClient } from "@/lib/supabase/server";
 import { crearServicio } from "@/lib/supabase/servicio";
 import { SIN_TEMA } from "@/lib/temas";
+import { gruposDeTemas } from "@/lib/temas-vistos";
 
 type Cliente = Awaited<ReturnType<typeof createClient>>;
 type Lectura<T> = { data: T | null; error: { code: string } | null };
@@ -42,6 +45,10 @@ export type DatosRepaso = {
   errores: ErrorRepaso[] | null;
   practicas: PracticaRepaso[] | null;
   quizzes: QuizRepaso[] | null;
+  // Lo respondido en esos mismos quizzes, por tema. Vacío si no se pudieron leer.
+  quizTemas?: QuizPorTema[];
+  // Ids de los temas vistos en clase, con el criterio de la práctica: todos si aún no hay ninguno.
+  vistos?: string[];
 };
 
 async function cargar<T, U>(
@@ -62,8 +69,17 @@ async function cargar<T, U>(
   }
 }
 
-export async function cargarRepaso(supabase: Cliente, usuarioId: string) {
-  const [turnos, pruebas, errores, practicas, quizzes] = await Promise.all([
+async function temasVistos(supabase: Cliente, usuarioId: string) {
+  // La fecha de prueba solo vale en cuentas de demostración: sin ella no hace falta leer el perfil.
+  const perfil = await leerFechaPrueba()
+    ? await cargar("perfil", () => supabase.from("perfiles").select("es_demo").eq("user_id", usuarioId).maybeSingle(),
+      (fila) => fila)
+    : null;
+  return gruposDeTemas(await fechaDelTurno(perfil))[0].temas.map((tema) => tema.id);
+}
+
+export async function cargarRepaso(supabase: Cliente, usuarioId: string): Promise<DatosRepaso> {
+  const [turnos, pruebas, errores, practicas, quizzes, vistos] = await Promise.all([
     cargar("turnos", () => supabase
       .from("turnos")
       .select("sesion_id, rol, texto_anonimizado, paginas_recuperadas, creado")
@@ -96,9 +112,10 @@ export async function cargarRepaso(supabase: Cliente, usuarioId: string) {
       const { data, error } = await servicio.from("quiz_intentos").select("id, titulo, terminado, estado")
         .eq("user_id", usuarioId).order("actualizado", { ascending: false }).limit(15);
       return { data, error };
-    }, (filas) => filas.map(filaQuiz)),
+    }, (filas) => ({ lista: filas.map(filaQuiz), temas: quizPorTema(filas.map((fila) => fila.estado)) })),
+    temasVistos(supabase, usuarioId),
   ]);
-  return { turnos, pruebas, errores, practicas, quizzes };
+  return { turnos, pruebas, errores, practicas, quizzes: quizzes?.lista ?? null, quizTemas: quizzes?.temas ?? [], vistos };
 }
 
 const casoPractica = z.object({ caso: z.number().int().nonnegative() }).partial();
@@ -133,16 +150,39 @@ export function filaQuiz(fila: { id: string; titulo: string; terminado: boolean;
   };
 }
 
+const DOMINADO = 0.7;
+const esFloja = (fila: FilaTema) => fila.tasa !== null && fila.respuestas >= 2 && fila.tasa < DOMINADO;
+
+function sumarQuizzes(pruebas: FilaTema[], quizzes: QuizPorTema[]): FilaTema[] {
+  const filas = new Map(pruebas.map((fila) => [fila.tema.id, fila]));
+  for (const { tema, ...quiz } of quizzes) {
+    const previa = filas.get(tema.id)
+      ?? { tema, preguntas: 0, alumnos: 1, respuestas: 0, aciertos: 0, tasa: null, fallos: [], pedidos: [] };
+    const respuestas = previa.respuestas + quiz.respuestas;
+    const aciertos = previa.aciertos + quiz.aciertos;
+    filas.set(tema.id, { ...previa, respuestas, aciertos, tasa: aciertos / respuestas });
+  }
+  return [...filas.values()].sort((a, b) => (a.tasa ?? 1) - (b.tasa ?? 1));
+}
+
 export function armarVistaRepaso(datos: DatosRepaso) {
   const temas = datos.turnos ?? [];
   const conPractica = (datos.pruebas?.temas ?? [])
     .filter((fila) => fila.respuestas > 0)
     .sort((a, b) => (a.tasa ?? 1) - (b.tasa ?? 1));
-  const porReforzar = conPractica.filter((fila) => fila.tasa !== null && fila.respuestas >= 2 && fila.tasa < 0.7);
-  const sinPracticar = datos.pruebas
+  const consultados = datos.pruebas
     ? temas.filter((fila) => fila.preguntas >= 2
-      && !conPractica.some((prueba) => prueba.tema.id === fila.tema.id)).slice(0, 3)
+      && !conPractica.some((prueba) => prueba.tema.id === fila.tema.id))
     : [];
+  // Los quizzes suman a los temas vistos en clase y a los que ya se recomendaban sin ellos; no agregan uno por ver.
+  const recomendables = new Set([...(datos.vistos ?? []), ...[...conPractica.filter(esFloja), ...consultados].map((fila) => fila.tema.id)]);
+  const practicados = sumarQuizzes(conPractica, datos.quizTemas ?? []);
+  const porReforzar = practicados.filter((fila) => esFloja(fila) && recomendables.has(fila.tema.id));
+  // Un solo fallo en un quiz no alcanza para «por reforzar»: el tema consultado se sigue ofreciendo.
+  const sinPracticar = consultados.filter((fila) => {
+    const practica = practicados.find((otra) => otra.tema.id === fila.tema.id);
+    return !practica || (!esFloja(practica) && (practica.tasa ?? 1) < DOMINADO);
+  }).slice(0, 3);
   const preguntasFalladas = conPractica.flatMap((fila) => fila.fallos.map((fallo) => ({ ...fallo, tema: fila.tema })));
   const listasVacias = [datos.turnos, datos.errores, datos.practicas, datos.quizzes]
     .every((lista) => lista?.length === 0);

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { palabrasDeOracion, type EstadoGrupo } from "@/lib/analisis-grupos";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import type { ItemQuiz, ResultadoQuiz } from "@/lib/quiz-practico";
 import { palabrasDeValor } from "@/lib/quiz-sopa";
 import { temaPorId } from "@/lib/temas";
@@ -223,7 +224,7 @@ export default function ResultadoPregunta({ item, respuesta = {}, resultado, chi
           <Campos item={item} respuesta={respuesta} resultado={resultado} estados={estados} sinResponder={sinResponder} />
           <Faltas faltas={ubicarFaltas(item, respuesta, resultado).filter((u) => !u.segura).map((u) => u.falta)} />
         </> : <SinColores item={item} respuesta={respuesta} resultado={resultado} />}
-    {resultado.explicacion && <p className="quiz-texto">{resultado.explicacion}</p>}
+    {resultado.explicacion && <p className="quiz-texto">{paginasImpresasEnTexto(resultado.explicacion)}</p>}
     {children}
   </article>;
 }

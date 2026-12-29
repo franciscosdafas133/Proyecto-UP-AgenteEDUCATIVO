@@ -32,6 +32,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => raiz.unmount());
   contenedor.remove();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -51,7 +52,8 @@ it("ofrece las cinco evaluaciones con su fecha y la próxima primero", async () 
 it("al pedir «PC1» en el chat arma el simulacro de la Práctica 1 y dice qué no trae", async () => {
   await abrir("PC1", "practica-1");
   expect(marcada()).toBe("Simulacro de la Práctica 1 · 13 de enero · Próxima");
-  expect(contenedor.textContent).toContain("no incluye redacción ni análisis sintáctico");
+  expect(contenedor.textContent).toContain("no incluye redacción");
+  expect(contenedor.textContent).not.toContain("análisis sintáctico");
   await act(async () => contenedor.querySelector("form")!.requestSubmit());
   expect(enviado).toMatchObject({ accion: "armar", modo: "practica-1" });
 });

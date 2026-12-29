@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { RevisionFoto } from "@/app/api/foto/route";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { MAX_CONSULTA_FOTO, PEDIR_CONSULTA_FOTO } from "@/lib/consulta-foto";
+import { paginaImpresa, paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { prepararFoto, TIPOS_FOTO } from "@/lib/preparar-foto";
 import { temaPorId } from "@/lib/temas";
 
@@ -129,12 +130,15 @@ export default function FotoManuscrita({ usarTexto, tema, desactivado = false, a
       </div>
     </>}
     {resultado && <>
-      <h3>Revisión</h3><p className="quiz-texto">{resultado.comentario}</p>
-      {resultado.errores.map((e, i) => <div key={i} className="practica-msg info">
-        <b>{e.tipo}</b>{temaPorId(e.tema)?.nombre !== e.tipo ? ` · ${temaPorId(e.tema)?.nombre ?? e.tema}` : ""}{` · p. ${e.pagina}`}
-        <p>{e.fragmento}</p>
-        <p>{e.pregunta}</p>
-      </div>)}
+      <h3>Revisión</h3><p className="quiz-texto">{paginasImpresasEnTexto(resultado.comentario)}</p>
+      {resultado.errores.map((e, i) => {
+        const pag = paginaImpresa(e.pagina);
+        return <div key={i} className="practica-msg info">
+          <b>{e.tipo}</b>{temaPorId(e.tema)?.nombre !== e.tipo ? ` · ${temaPorId(e.tema)?.nombre ?? e.tema}` : ""}{pag !== null ? ` · p. ${pag}` : ""}
+          <p>{e.fragmento}</p>
+          <p>{paginasImpresasEnTexto(e.pregunta)}</p>
+        </div>;
+      })}
     </>}
   </div>;
 }

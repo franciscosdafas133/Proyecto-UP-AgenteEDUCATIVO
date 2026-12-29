@@ -1,6 +1,7 @@
 // Portada de la sala del docente: qué llevar a la próxima clase y a quién mirar.
 // Funciones puras sobre lo que ya calcula armarPanel; la vista solo las pinta.
 
+import { paginasImpresasEnTexto } from "./pagina-impresa";
 import type { Fallo, FilaAlumno, FilaTema, Panel } from "./panel";
 import type { PanelPractica } from "./practica-panel";
 import { paginasDeTema, SIN_TEMA, type Tema } from "./temas";
@@ -171,7 +172,7 @@ export function erroresParaClase(temas: FilaTema[], cantidad = 8): ErrorClase[] 
 
 export function textoParaCopiar(error: ErrorClase): string {
   const partes = [error.enunciado, "", `Respuesta correcta: ${error.correcta}`];
-  if (error.porQue) partes.push(error.porQue);
+  if (error.porQue) partes.push(paginasImpresasEnTexto(error.porQue));
   partes.push("", `Manual: ${error.tema.nombre}, ${paginasDeTema(error.tema)}.`);
   return partes.join("\n");
 }

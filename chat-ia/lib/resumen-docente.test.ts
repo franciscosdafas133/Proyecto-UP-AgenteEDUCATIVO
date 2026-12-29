@@ -72,7 +72,7 @@ describe("focoDeClase", () => {
     const foco = focoDeClase(datos)!;
     expect(foco.tema.id).toBe("acentuacion");
     expect(foco.titulo).toBe("Repasa Acentuación en la próxima clase");
-    expect(foco.detalle).toBe("Acentuación reúne el 33 % de las preguntas y en las prácticas se acierta el 25 % (1 de 4). Manual, pp. 12–19.");
+    expect(foco.detalle).toBe("Acentuación reúne el 33 % de las preguntas y en las prácticas se acierta el 25 % (1 de 4). Manual, pp. 8–15.");
   });
 
   it("sin prácticas suficientes, usa el tema más preguntado y nunca el sin tema", () => {
@@ -131,7 +131,10 @@ describe("erroresParaClase", () => {
       tema(SIN_TEMA, { fallos: [fallo("c", "Otra"), fallo("d", "Otra"), fallo("e", "Otra")] }),
     ]);
     expect(lista.map((fila) => [fila.enunciado, fila.veces, fila.alumnos])).toEqual([["¿Hiato?", 2, 2], ["¿Aguda?", 1, 1]]);
-    expect(textoParaCopiar(lista[0])).toBe("¿Hiato?\n\nRespuesta correcta: a) y\nPorque sí.\n\nManual: Acentuación, pp. 12–19.");
+    expect(textoParaCopiar(lista[0])).toBe("¿Hiato?\n\nRespuesta correcta: a) y\nPorque sí.\n\nManual: Acentuación, pp. 8–15.");
+    expect(textoParaCopiar({ ...lista[0], porQue: "Lleva tilde (p. 14)." })).toBe(
+      "¿Hiato?\n\nRespuesta correcta: a) y\nLleva tilde (p. 10).\n\nManual: Acentuación, pp. 8–15.",
+    );
   });
 });
 

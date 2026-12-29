@@ -299,7 +299,7 @@ it("con el ejercicio resuelto oculta la escalera de pistas y cambia el texto del
   );
   expect(contenedor.querySelector(".practica-escalera-bloque")).toBeNull();
   expect(contenedor.textContent).toContain("Las novelas concuerdan con el verbo.");
-  expect(contenedor.textContent).toContain("La respuesta, p. 40");
+  expect(contenedor.textContent).toContain("La respuesta, p. 36");
 
   // Resuelto tras una ayuda de otro tipo: esa ya no hace falta y se va con la escalera.
   for (const ayuda of [{ nivel: 2, tipo: "pista", texto: "Fíjate en el verbo." }, { nivel: 3, tipo: "hueco", texto: "El verbo es ____." }] as const) {

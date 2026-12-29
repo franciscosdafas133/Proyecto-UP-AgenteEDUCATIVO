@@ -540,7 +540,7 @@ class NotaPorGruposTest(unittest.TestCase):
         vista = e.publico(valido)
         self.assertNotIn("tramos", vista)
         self.assertNotIn("valen", vista)
-        self.assertIn("sintaxis", e.FUERA_DEL_SIMULACRO)
+        self.assertNotIn("sintaxis", e.FUERA_DEL_SIMULACRO)
 
         malos_valen = [
             None,

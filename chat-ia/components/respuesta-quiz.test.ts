@@ -231,7 +231,7 @@ describe("Aviso del simulacro", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ intentos: [], proxima: "practica-1" })));
     await act(async () => raiz.render(h(QuizPractico, { pedido: "PC1", onSalir: vi.fn() })));
     expect(contenedor.textContent).toContain(
-      "Por ahora no incluye redacción ni análisis sintáctico: en este simulacro, esos puntos se reparten entre las demás preguntas.",
+      "Por ahora no incluye redacción: en este simulacro, esos puntos se reparten entre las demás preguntas.",
     );
     expect(contenedor.textContent).not.toMatch(/preguntas cerradas/i);
   });

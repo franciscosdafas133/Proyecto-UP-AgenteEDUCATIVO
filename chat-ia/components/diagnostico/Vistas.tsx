@@ -6,6 +6,7 @@ import {
   type Acierto, type Correccion, type Decision, type FormaPrueba, type Item, type Persona, type Situacion,
 } from "@/lib/diagnostico";
 import type { Momento } from "@/lib/diagnostico-datos";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 
 // Lo que pinta la página de resultados de la prueba. Se dibuja en el servidor; solo Decidir corre en el navegador.
 
@@ -296,7 +297,7 @@ export function Alumno({ prueba: { persona, correccion }, formas }: { prueba: Co
                   <p className="mt-2 text-sm text-[#44608f]">{pregunta.tipo === "opcion" ? "Marcó" : "Escribió"}</p>
                   <Escrito>{!respuesta ? "Sin responder" : texto(respuesta)}</Escrito>
                   {clave && <Clave valores={clave.clave.map(texto)} />}
-                  {clave && <p className={suave}>{clave.porque}</p>}
+                  {clave && <p className={suave}>{paginasImpresasEnTexto(clave.porque)}</p>}
                   {item && (pregunta.tipo === "opcion"
                     ? <p className="mt-2"><Marca tono={item.acierto ? "bien" : "mal"}>{item.acierto ? "Correcta" : "Incorrecta"}</Marca></p>
                     : <Estado intento={intento.id} item={item} si="Correcta" no="Incorrecta" />)}

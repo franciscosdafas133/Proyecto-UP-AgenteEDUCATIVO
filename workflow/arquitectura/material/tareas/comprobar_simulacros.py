@@ -21,6 +21,7 @@ NUEVOS = {
     "practica-3": {"sujeto", "objetos", "circunstancial", "predicativos"},
     "final": {"voz-pasiva"},
 }
+CON_SINTAXIS = {"practica-3", "final"}
 FALTA_PREDICATIVO = ("Entra en tu evaluación, pero todavía no sale en este simulacro: predicativo subjetivo. "
                      "Repásalo aparte.")
 SUBJETIVO, OBJETIVO = "predicativos:predicativo subjetivo", "predicativos:predicativo objetivo"
@@ -80,9 +81,29 @@ def prueba_armar() -> None:
             assert len({i["id"] for i in salen}) == 20
             usados = {uso for i in salen for uso in e.usos(i)}
             assert usados == espera, (evaluacion, usados ^ espera)
-            assert not {i["formato"] for i in salen} & {"redaccion", "sintaxis"}, evaluacion
+            formatos = {i["formato"] for i in salen}
+            assert "redaccion" not in formatos, evaluacion
+            assert ("sintaxis" in formatos) == (evaluacion in CON_SINTAXIS), evaluacion
             assert not {i["id"] for i in salen} & set(anteriores), f"{evaluacion}: repite el intento anterior"
             anteriores = [i["id"] for i in salen]
+
+
+def prueba_sintaxis_siempre() -> None:
+    """Con dos análisis en todo el banco, sale siempre uno, y primero el que no salió en el intento anterior."""
+    analisis = {tema: next(i for i in BANCO[tema] if i["formato"] == "sintaxis") for tema in ("sujeto", "circunstancial")}
+    escaso = {tema: [i for i in lista if i["formato"] != "sintaxis"] + [i for i in [analisis.get(tema)] if i]
+              for tema, lista in BANCO.items()}
+    ids = {tema: item["id"] for tema, item in analisis.items()}
+    for evaluacion in CON_SINTAXIS:
+        for semilla in range(200):
+            random.seed(semilla)
+            anteriores = [[], [ids["sujeto"]], [ids["circunstancial"]], list(ids.values())][semilla % 4]
+            armado = q.armar(evaluacion, [], anteriores, banco=escaso.get)
+            salen = items(armado)
+            con = {i["id"] for i in salen if i["formato"] == "sintaxis"}
+            assert con, (evaluacion, semilla)
+            assert len(anteriores) != 1 or con - set(anteriores), (evaluacion, semilla, "repite el análisis anterior")
+            assert sum(s["puntos"] for s in armado["secciones"]) == 20 and len({i["id"] for i in salen}) == 20
 
 
 def prueba_avisa_lo_que_falta() -> None:
@@ -143,6 +164,7 @@ def main() -> None:
     random.seed(20270104)
     prueba_calendario_y_secciones()
     prueba_armar()
+    prueba_sintaxis_siempre()
     prueba_avisa_lo_que_falta()
     prueba_solo_lo_que_no_entra()
     prueba_marca_del_banco()

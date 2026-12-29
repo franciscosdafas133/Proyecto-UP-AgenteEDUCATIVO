@@ -2,6 +2,7 @@
 // Los rangos salen de los encabezados de sección del manual. Cada curso nuevo
 // trae su propio curso.json: el panel, el repaso y la práctica solo dependen de esta forma.
 import curso from "./curso.json";
+import { paginaImpresa } from "./pagina-impresa";
 
 export type Tema = {
   id: string;
@@ -92,5 +93,8 @@ export function temaDeError(tipo: string | null | undefined): Tema | undefined {
 }
 
 export function paginasDeTema(tema: Tema): string {
-  return tema.desde === tema.hasta ? `p. ${tema.desde}` : `pp. ${tema.desde}–${tema.hasta}`;
+  const desde = paginaImpresa(tema.desde);
+  const hasta = paginaImpresa(tema.hasta);
+  if (desde === null || hasta === null) return "";
+  return desde === hasta ? `p. ${desde}` : `pp. ${desde}–${hasta}`;
 }
