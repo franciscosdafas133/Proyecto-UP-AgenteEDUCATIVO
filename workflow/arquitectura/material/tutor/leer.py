@@ -11,7 +11,9 @@ Solo entra lo ya visto, como lo define `calendario_curso.corregibles`. De un tem
 no enseñan un subtema aún no visto. «letras» no se revisa aquí porque no tiene páginas de teoría que citar.
 
 Un error sin una página del MANUAL enviado, o con una cita que no está en esa página, no se acepta: cuenta como dudoso,
-para que nunca se diga «bien escrito» sin estar seguro.
+para que nunca se diga «bien escrito» sin estar seguro. La etiqueta de tema que pone la lectura no decide: el tema del
+error es el de la página que cita (medición del 29/12: la concordancia venía etiquetada «sujeto» con su regla en «voz
+pasiva» y se perdía).
 """
 from __future__ import annotations
 
@@ -156,7 +158,8 @@ def _lugar(fragmento: str, oracion: dict | None) -> tuple[int | None, int | None
 # --- La lectura ---
 
 def _aceptable(error, enviadas: dict[int, dict]) -> bool:
-    """Cumple el esquema y su regla está en una página enviada de su tema, con la cita dentro de esa página."""
+    """Cumple el esquema y su regla está en una página enviada, con la cita dentro de esa página. La etiqueta de tema
+    de la lectura no decide (no es confiable): el tema del error pasa a ser el de su página."""
     if not isinstance(error, dict) or any(c not in error for c in CAMPOS):
         return False
     if not all(isinstance(error[c], str) for c in ("fragmento", "correccion", "cita", "por_que")):
@@ -165,8 +168,7 @@ def _aceptable(error, enviadas: dict[int, dict]) -> bool:
         return False
     pagina = enviadas.get(error["pagina"]) if type(error["pagina"]) is int else None
     cita = citas.plano(error["cita"])
-    return bool(pagina and cita and pagina["tema"] == error["tema"]
-                and f" {cita} " in f" {citas.plano(pagina['texto'])} ")
+    return bool(pagina and cita and f" {cita} " in f" {citas.plano(pagina['texto'])} ")
 
 
 def leer(texto: str, fecha: date) -> dict:
@@ -199,5 +201,6 @@ def leer(texto: str, fecha: date) -> dict:
             dudosos += 1
             continue
         inicio, fin, veces = _lugar(error["fragmento"], por_numero.get(error["oracion"]))
-        errores.append({**{c: error[c] for c in CAMPOS}, "inicio": inicio, "fin": fin, "veces": veces})
+        errores.append({**{c: error[c] for c in CAMPOS}, "tema": enviadas[error["pagina"]]["tema"],
+                        "inicio": inicio, "fin": fin, "veces": veces})
     return {"errores": errores, "dudosos": dudosos, "temas": temas}

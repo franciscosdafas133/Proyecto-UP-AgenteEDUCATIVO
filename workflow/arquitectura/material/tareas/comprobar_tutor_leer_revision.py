@@ -75,13 +75,21 @@ def prueba_sin_pagina_o_cita_del_manual_es_dudoso() -> None:
              error(fragmento="llego", correccion="llegó", pagina=99),
              error(fragmento="llego", correccion="llegó", pagina=12, cita="Una regla que no está en la página."),
              error(fragmento="llego", correccion="llegó", pagina=12, cita=""),
-             error(fragmento="llego", correccion="llegó", pagina=20, cita="Nombra seres."),
              error(fragmento="llego", correccion="llegó", tema="coma", pagina=80, cita=CITA_COMA),
              {"oracion": 1, "fragmento": "llego"}]
     for malo in malos:
         preparar({"errores": [malo]})
         salida = leer.leer("Ayer llego mi tío.", ENERO_20)
         assert salida["errores"] == [] and salida["dudosos"] == 1, (malo, salida)
+
+
+def prueba_cita_en_pagina_enviada_de_otro_tema_vale() -> None:
+    """La etiqueta de tema de la lectura no es confiable (medición del 29/12: la concordancia venía como «sujeto» con
+    la regla en una página de «voz pasiva»). Decide la página: enviada y con la cita dentro. El tema es el de la página."""
+    preparar({"errores": [error(fragmento="llego", correccion="llegó", tema="adjetivo", pagina=20, cita="Nombra seres.")]})
+    salida = leer.leer("Ayer llego mi tío.", ENERO_20)
+    assert len(salida["errores"]) == 1 and salida["dudosos"] == 0, salida
+    assert salida["errores"][0]["tema"] == "sustantivo", salida
 
 
 def prueba_cita_con_otra_caja_o_sin_tildes_vale() -> None:
