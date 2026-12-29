@@ -312,3 +312,17 @@ dos versiones; la nueva ya no se cae (T11), no dice «no encontré errores» con
 como ejercicio (T08), la 1.ª pista de «baul» dice «hiato» (T10), la duda de b/v con un texto abierto sale como espera
 (T11), la coma nueva que mete el alumno no se revisa (P03) y citas de regla equivocadas (P01). Gasto de las pruebas:
 0,67 USD. Sin red: `comprobar_fase4.py` (10, nuevo) y todas las suites pasan.
+
+**Para seguir (29/12).** Lo importante que sigue fallando, con su causa vista en los registros:
+
+| Falla | Causa vista | Siguiente paso |
+|---|---|---|
+| «¿rio va sin tilde?» se vuelve ejercicio (T08) | La IA o el detector ven «río» sin mirar el sentido de la oración | Ver en el registro quién lo marca y darle la oración a esa pieza |
+| La 1.ª pista de «¿baul lleva tilde?» dice «hiato» (T10) | La IA sigue dando el dato aunque la nota ya no lo pide; la guardia no lo frena | Que la guardia mire el dato en la 1.ª ayuda |
+| La duda de b/v con un texto abierto sale como «primero sigamos con tu texto» (T11) | La explicación usaba ejemplos de su error (tubo/tuvo) y la guardia, con razón, la frenó dos veces | Rehacer sin ejemplos de su texto; si falla, responder la regla general |
+| La coma nueva que mete el alumno al corregir no se revisa (P03) | Los errores se calculan una vez, sobre la oración original | Revisar también su versión corregida |
+| Explica un error de enumeración como «sujeto y verbo» (P01) | El respaldo citó la regla de otra coma | Revisar cómo elige la cita `respaldo.citar` |
+| Le da la razón al alumno en un dato falso (T06) | Por ver | Registro de T06 |
+
+Antes de un merge: ajustar la prueba T30 de `comprobar_ia_conversa.py` (falla a propósito por T40) y volver a correr
+`comprobar_parrafos.py`. Decidir si se publica para la ronda 4 de Grok (carpeta lista fuera del repo).
