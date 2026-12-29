@@ -45,11 +45,12 @@ class Contexto:
     antes: dict | None = None                           # la mesa del inicio del turno, para deshacer y regenerar
     previo: dict | None = None                          # el `antes` que llegó: el inicio del turno anterior
     subio: bool = False                                 # siguiente_ayuda ya subió un nivel en este turno
+    archivo: str = ""                                   # el texto del archivo que adjuntó en este turno (tarea 20)
 
 
-def nuevo(actual: dict, escrito: list[str], fecha: date) -> Contexto:
+def nuevo(actual: dict, escrito: list[str], fecha: date, archivo: str = "") -> Contexto:
     """El contexto del turno. `antes` es la mesa del inicio, aunque el turno no cambie nada."""
-    ctx = Contexto(M.guardar(actual), [e for e in reversed(escrito) if isinstance(e, str)], fecha)
+    ctx = Contexto(M.guardar(actual), [e for e in reversed(escrito) if isinstance(e, str)], fecha, archivo=archivo)
     ctx.previo, ctx.antes = ctx.mesa["antes"], M.recordar_antes(ctx.mesa)["antes"]
     _poner(ctx, ctx.mesa)
     return ctx

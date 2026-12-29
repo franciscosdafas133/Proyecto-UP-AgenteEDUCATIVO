@@ -78,12 +78,13 @@ def prueba_regenerar() -> None:
     assert sin_antes(otra["prueba"]["tutor"]) == sin_antes(primero["prueba"]["tutor"])
 
 
-def prueba_archivo_lo_atiende_y_avisa() -> None:
+def prueba_archivo_lo_atiende_luna() -> None:
+    # Desde la tarea 20 el archivo lo lee el tutor y responde Luna (aquí, el doble); los detalles en comprobar_tutor_archivos.
     con_flujo("tutor")
-    data = {**HOLA, "adjunto": {"nombre": "tarea.docx", "texto": "El baul"}}
+    data = {**HOLA, "adjunto": {"nombre": "tarea.txt", "tipo": "texto", "texto": "El baul"}}
     assert turno.usa(data), "los archivos los atiende la misma versión"
     fin = eventos(data)[-1]
-    assert "todavía no" in fin["texto"] and "archivo" in fin["texto"]
+    assert fin["texto"].startswith(RESPUESTA) and fin["estado"] == "ok"
 
 
 def prueba_quiz_en_curso_no_usa_tutor() -> None:

@@ -25,6 +25,7 @@ from __future__ import annotations
 import temas_manual
 from tutor import mesa as M
 from tutor import revisar, versiones
+from tutor.archivo import MARCA as MARCA_ARCHIVO
 from tutor.herramientas_trabajo import (Contexto, _abierto_de, _avanzar, _ayuda_actual, _contar, _politica_de, _poner,
                                         _trabajos)
 from tutor.herramientas_trabajo import comprobar_respuesta as _comprobar_respuesta
@@ -38,8 +39,11 @@ AVISO_SOBRA = ("Lo copiado trae, al inicio o al final, algo que no estaba en su 
 
 
 def _ubicar(ctx: Contexto, copiado: str) -> str | None:
-    """El texto tal como lo escribió el alumno: en su último mensaje o, si no, en uno anterior."""
-    for escrito in ctx.escrito:
+    """El texto tal como lo escribió el alumno: en su último mensaje, en uno anterior o en el archivo que adjuntó en
+    este turno (tarea 20). «ARCHIVO» es el archivo entero, sin que Luna lo copie; sin archivo, no está."""
+    if copiado.strip() == MARCA_ARCHIVO:
+        return ctx.archivo or None
+    for escrito in [*ctx.escrito, *([ctx.archivo] if ctx.archivo else [])]:
         ubicado = revisar.ubicar(escrito, copiado)
         if ubicado:
             return ubicado["texto"]

@@ -1,8 +1,9 @@
 """Entrada de la versión nueva: usa(data) decide si atiende el turno y fluir(data) emite el trozo y el fin.
 
 Contrato con la página en PLAN/2-CONTRATOS.md. Luna conversa, busca en el manual y trabaja un texto (cerebro); la
-fecha del turno (calendario_curso.fecha_del_turno) dice qué se puede corregir. Los archivos todavía
-no se leen (tarea 20): se avisa con una frase fija. Si la IA o el manual fallan, el alumno recibe una respuesta corta
+fecha del turno (calendario_curso.fecha_del_turno) dice qué se puede corregir. Un archivo adjunto se lee
+(archivo.leer) y su texto va a Luna como del alumno, por el mismo proceso que un texto pegado (tarea 20); si no se pudo
+leer, Luna lo dice y la mesa queda igual. El archivo no se guarda. Si la IA o el manual fallan, el alumno recibe una respuesta corta
 y honesta, sin contenido inventado, y la mesa queda como estaba, con su inicio en `antes` (como todo turno). Al
 regenerar, la página manda `tutor_antes` (la mesa del inicio del turno que se regenera, porque la guardada ya lo
 contó): se parte de ahí y no se devuelve aparte.
@@ -14,9 +15,8 @@ import time
 import calendario_curso
 import config
 import quiz
-from tutor import cerebro, mesa, traza
+from tutor import archivo, cerebro, mesa, traza
 
-FRASE_ARCHIVO = "Versión nueva conectada. Esta versión todavía no lee archivos."
 FRASE_FALLO = "Perdona, tuve un problema técnico y no pude responderte esta vez. ¿Me lo escribes de nuevo en un momento?"
 
 
@@ -29,16 +29,14 @@ def usa(data: dict) -> bool:
     return not quiz.en_curso()
 
 
-def _trae_archivo(data: dict) -> bool:
-    return bool(data.get("adjunto"))
-
-
 def _responder(data: dict, abierta: dict, anotar) -> tuple[str, list[dict], str, dict]:
     """(texto de Luna, páginas de este turno, política, mesa nueva)."""
-    if _trae_archivo(data):
-        return FRASE_ARCHIVO, [], "conversar", mesa.recordar_antes(abierta)
+    leido = archivo.leer(data.get("adjunto"))
+    if leido is not None:
+        anotar.paso("archivo", {"foto": leido["foto"], "cortado": leido["cortado"]},
+                    f"{len(leido['texto'])} letras" if leido["texto"] else "no se pudo leer")
     try:
-        hecho = cerebro.conversar(data.get("messages"), abierta, anotar, calendario_curso.fecha_del_turno(data))
+        hecho = cerebro.conversar(data.get("messages"), abierta, anotar, calendario_curso.fecha_del_turno(data), leido)
     except cerebro.FALLOS as exc:
         anotar.paso("fallo", None, type(exc).__name__)
         return FRASE_FALLO, [], "conversar", mesa.recordar_antes(abierta)

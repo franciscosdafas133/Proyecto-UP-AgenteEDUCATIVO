@@ -138,3 +138,10 @@ def objeto(instrucciones: str, entrada: list[dict], nombre: str, esquema: dict, 
     if not isinstance(valor, dict) or any(clave not in valor for clave in esquema.get("required", [])):
         raise Caida("la respuesta no cumple el esquema")
     return valor
+
+
+def pedir_formato_viejo(body: dict) -> dict:
+    """Para foto.transcribir (tarea 20), que arma el pedido con la forma anterior ({"contents": …}): lo manda
+    proveedor_openai.completar con el modelo de «revisar». Un fallo sube como ErrorProveedor: adjuntos lo toma como
+    una foto que no se pudo leer."""
+    return PO.completar(body, _elegir("revisar")[0], 0, PLAZO_S)

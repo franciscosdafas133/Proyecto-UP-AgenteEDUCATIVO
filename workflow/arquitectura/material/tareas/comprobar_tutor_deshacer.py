@@ -133,6 +133,7 @@ def prueba_regenerar_un_turno_caido_da_la_ayuda_siguiente() -> None:
 def prueba_regenerar_un_turno_con_archivo_parte_de_su_inicio() -> None:
     con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Otra pista.")))
     t1 = turno_de(charla(*HABLA, "no sé"), con_trabajo())
+    con(Luna(escribe("No pude leer el archivo.")))   # tarea 20: con archivo también responde Luna
     eventos = list(turno.fluir({"messages": charla(*HABLA, "no sé", "Otra pista.", "mira"), "prueba": t1["prueba"],
                                 "adjunto": {"x": 1}, "fecha_prueba": "2027-02-13"}))
     antes = _regenerar(eventos[-1])["tutor_antes"]

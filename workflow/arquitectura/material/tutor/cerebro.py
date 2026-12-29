@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 
 import calendario_curso
-from tutor import herramientas, mesa, mirada, modelo
+from tutor import archivo, herramientas, mesa, mirada, modelo
 
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "eduka.txt").read_text(encoding="utf-8")
 MAX_VUELTAS = 4
@@ -60,15 +60,20 @@ def _partes(messages) -> tuple[list[dict], str]:
     return historia[-MAX_HISTORIA:], validos[ultimo]["content"]
 
 
-def entrada(messages, actual: dict) -> list[dict]:
+def entrada(messages, actual: dict, nota_archivo: str = "") -> list[dict]:
+    """La conversación, la MESA, el archivo de este turno si lo hay (tarea 20, archivo.nota) y el mensaje."""
     historia, mensaje = _partes(messages)
-    return [*historia, {"role": "developer", "content": "MESA\n" + mesa.vista(actual)}, modelo.usuario(mensaje)]
+    archivo = [{"role": "developer", "content": nota_archivo}] if nota_archivo else []
+    return [*historia, {"role": "developer", "content": "MESA\n" + mesa.vista(actual)}, *archivo,
+            modelo.usuario(mensaje)]
 
 
-def conversar(messages, actual: dict, anotar, fecha: date | None = None) -> Resultado:
-    """Las vueltas con Luna. Un fallo del modelo o del manual sube como uno de FALLOS. `fecha`: la del turno."""
-    pedido, busquedas = entrada(messages, actual), []
-    del_turno = herramientas.contexto(actual, escrito(messages), fecha or calendario_curso.hoy())
+def conversar(messages, actual: dict, anotar, fecha: date | None = None, leido: dict | None = None) -> Resultado:
+    """Las vueltas con Luna. Un fallo del modelo o del manual sube como uno de FALLOS. `fecha`: la del turno.
+    `leido`: el archivo de este turno (archivo.leer); su texto también lo escribió el alumno."""
+    pedido, busquedas = entrada(messages, actual, archivo.nota(leido) if leido else ""), []
+    texto_archivo = (leido or {}).get("texto") or ""
+    del_turno = herramientas.contexto(actual, escrito(messages), fecha or calendario_curso.hoy(), texto_archivo)
     for n in range(MAX_VUELTAS):
         ultima = n == MAX_VUELTAS - 1
         vuelta = modelo.vuelta(INSTRUCCIONES, pedido, None if ultima else herramientas.ofrecer(), uso="cerebro")
@@ -76,7 +81,8 @@ def conversar(messages, actual: dict, anotar, fecha: date | None = None) -> Resu
             texto = sin_fuente(vuelta.texto)
             if not texto:
                 raise SinRespuesta("la última vuelta no trajo texto")
-            texto = cuidar(texto, [*pedido, *vuelta.items], herramientas.para_mirar(del_turno.mesa), messages, anotar)
+            texto = cuidar(texto, [*pedido, *vuelta.items], herramientas.para_mirar(del_turno.mesa), messages, anotar,
+                           texto_archivo)
             texto = herramientas.mostrar_completo(texto, del_turno)
             return Resultado(texto, busquedas, del_turno.mesa, del_turno.politicas,
                              herramientas.trabajo.paginas(del_turno))
@@ -114,11 +120,11 @@ def _reescribir(pedido: list[dict], suya: str) -> str:
         return ""
 
 
-def cuidar(texto: str, pedido: list[dict], actual: dict, messages, anotar) -> str:
+def cuidar(texto: str, pedido: list[dict], actual: dict, messages, anotar, de_archivo: str = "") -> str:
     """Si revela un punto pendiente, Luna reescribe una vez; lo nuevo lo mira solo el código (sin otra lectura). Si
     insiste, o si la reescritura no llegó, se quitan las frases que revelan. Si no se puede saber qué quitar, no se
-    envía: sube SinRespuesta."""
-    suyo = escrito(messages)
+    envía: sube SinRespuesta. `de_archivo`: el texto del archivo de este turno, que también escribió el alumno."""
+    suyo = [*escrito(messages), *([de_archivo] if de_archivo else [])]
     visto = mirada.mirar(texto, actual, suyo, oracion_de=herramientas.trabajo.oracion)
     if not visto["revela"]:
         return texto
