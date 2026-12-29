@@ -129,10 +129,52 @@ def escritos(escrito, mesa: dict) -> list[str]:
     return limpios
 
 
+# --- La respuesta de un análisis (tarea 18) --------------------------------------------------------------------
+
+DESTACADO = re.compile(r"«([^«»]+)»|“([^”]+)”|\"([^\"]+)\"|\*\*([^*]+)\*\*|\*([^*]+)\*|_([^_]+)_")
+FRASE = re.compile(r"[^.!?¿¡\n]+")
+ALTERNATIVA = {"o", "u"}
+
+
+def _plano(texto: str) -> str:
+    sin = "".join(c for c in unicodedata.normalize("NFD", nfc(texto).lower()) if not unicodedata.combining(c))
+    return " ".join(re.findall(r"[^\W_]+", sin))
+
+
+def _contiene(mayor: str, menor: str) -> bool:
+    return bool(menor) and f" {menor} " in f" {mayor} "
+
+
+def respuesta_afirmada(texto: str, trabajo: dict, punto: dict) -> tuple[int, int] | None:
+    """Dónde afirma la respuesta de un punto `respuesta`: destacada (comillas, negrita o cursiva) igual a ella; o,
+    si no es una parte de la oración (una clase o una función), nombrada en una frase que no ofrece otra opción («o»).
+    Citar la oración entera, o nombrar una parte suya sin destacarla, no la afirma."""
+    respuesta = _plano(punto["correccion"])
+    if not respuesta:
+        return None
+    for m in DESTACADO.finditer(texto):
+        if _plano(next(g for g in m.groups() if g is not None)) == respuesta:
+            return m.start(), m.end()
+    if _contiene(_plano(trabajo["texto"]), respuesta):
+        return None
+    for m in FRASE.finditer(texto):
+        frase = _plano(m.group())
+        if _contiene(frase, respuesta) and not ALTERNATIVA & set(frase.split()):
+            return m.start(), m.end()
+    return None
+
+
 def encontrar(respuesta: str, pend: list, escritos_: list[str]) -> dict | None:
-    """{"revela": True, "parte", "punto", "trabajo"} con lo primero que revela, o None."""
+    """{"revela": True, "parte", "punto", "trabajo"} con lo primero que revela, o None. La respuesta de un análisis
+    (no la clave de un reto) se busca con `respuesta_afirmada`, aunque el alumno ya la haya nombrado entre otras opciones."""
     texto = nfc(respuesta)
     for trabajo, punto in pend:
+        if trabajo["clase"] == "analisis" and punto["tipo"] == "respuesta":
+            lugar = respuesta_afirmada(texto, trabajo, punto)
+            if lugar:
+                return {"revela": True, "parte": texto[lugar[0]:lugar[1]], "punto": punto["n"],
+                        "trabajo": trabajo["id"]}
+            continue
         con_vecina, nuevas = agujas(trabajo, punto)
         lugar = next((s for a in con_vecina if not _ya_escrita(escritos_, aguja=a)
                       for s in [_seguida_en(texto, a)] if s), None)

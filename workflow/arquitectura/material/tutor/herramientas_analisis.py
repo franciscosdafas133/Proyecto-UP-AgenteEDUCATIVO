@@ -5,7 +5,9 @@ mesa del turno, la escalera). La respuesta la consigue analisis.py; Luna recibe 
 un texto. Lo que puede devolver sigue las formas del contrato: `hay_que_trabajar`, `sin_errores_seguros` con
 `tema_no_visto`, `no_se_pudo` y, si el manual no lo trata, `{"encontrado": false}` como `buscar_manual`.
 
-La misma pregunta sobre el mismo texto, con su punto abierto, se retoma con sus cuentas: no se resuelve de nuevo.
+La misma pregunta sobre el mismo texto, con su punto abierto, se retoma con sus cuentas: no se resuelve de nuevo. Dicha
+de otra forma también: si un trabajo `analisis` abierto o en pausa tiene ese texto y el tema de la pregunta (la página
+que trae `manual.buscar`) es el suyo, se retoma.
 """
 from __future__ import annotations
 
@@ -17,9 +19,11 @@ from tutor import mesa as M
 AVISO_PREGUNTA = "Falta «pregunta»: escribe qué pregunta el estudiante sobre el texto."
 
 
-def _ya_en_la_mesa(ctx: T.Contexto, texto: str, pregunta: str) -> dict | None:
-    trabajo = next((t for t in T._trabajos(ctx.mesa) if t["clase"] == "analisis" and t["texto"] == texto
-                    and t["pregunta"] == pregunta and T._abierto_de(t)), None)
+def _del_texto(ctx: T.Contexto, texto: str) -> list[dict]:
+    return [t for t in T._trabajos(ctx.mesa) if t["clase"] == "analisis" and t["texto"] == texto and T._abierto_de(t)]
+
+
+def _retomar(ctx: T.Contexto, trabajo: dict | None) -> dict | None:
     if trabajo is None:
         return None
     if (ctx.mesa["abierto"] or {}).get("id") != trabajo["id"]:
@@ -60,7 +64,17 @@ def analizar(args: dict, ctx: T.Contexto) -> dict:
         return {"aviso": X.AVISO_NO_ESTA}
     clave = ("analizar", texto, pregunta)
     if clave not in ctx.revisados:
-        ctx.revisados[clave] = (_ya_en_la_mesa(ctx, texto, pregunta)
-                                or _de_analisis(ctx, texto, pregunta, analisis.resolver_analisis(texto, pregunta,
-                                                                                                 ctx.fecha)))
+        ctx.revisados[clave] = _resolver(ctx, texto, pregunta)
     return ctx.revisados[clave]
+
+
+def _resolver(ctx: T.Contexto, texto: str, pregunta: str) -> dict:
+    """Retoma el trabajo de esa pregunta (igual, o del mismo tema sobre el mismo texto) o resuelve una nueva."""
+    del_texto = _del_texto(ctx, texto)
+    igual = _retomar(ctx, next((t for t in del_texto if t["pregunta"] == pregunta), None))
+    if igual:
+        return igual
+    hallada = analisis.teoria(pregunta) if del_texto else None
+    mismo = _retomar(ctx, next((t for t in del_texto if hallada and t["tema"] == hallada[0]), None))
+    return mismo or _de_analisis(ctx, texto, pregunta,
+                                 analisis.resolver_analisis(texto, pregunta, ctx.fecha, hallada=hallada))

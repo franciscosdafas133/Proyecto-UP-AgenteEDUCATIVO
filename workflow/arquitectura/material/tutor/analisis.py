@@ -4,6 +4,9 @@
    el tema del análisis y se usa su teoría completa (`manual.teoria_de`), no solo las páginas que llegaron: la regla
    puede estar en una página que la búsqueda dejó fuera. Si el manual no lo trata, no hay análisis. Un tema que aún no
    se vio ese día (`calendario_curso.corregibles`, como al revisar) tampoco se analiza.
+   Riesgo: si la página más parecida es de otro tema (la pregunta nombra poco el tema, o dos temas comparten palabras),
+   se resuelve con la teoría equivocada: lo más probable es que la teoría no alcance o que las dos no coincidan, pero
+   podrían coincidir en una respuesta de otro tema. El tema elegido queda en el trabajo y en la traza.
 2. Dos resoluciones a la vez, con razonamiento alto (uso «revisar») y solo esa teoría, con prompts/analizar.txt. Si
    las dos responden lo mismo (sin mayúsculas, tildes, comillas ni signos), esa es la respuesta del punto. Si no
    coinciden, o una falla, el punto queda sin respuesta: nadie puede decir que el alumno acierta. Si las dos dicen que
@@ -88,10 +91,11 @@ def _punto(oracion: str, tema: str, respuesta: str, cita: str, pagina, por_que: 
             "ayudas": 0, "fallos": 0}
 
 
-def resolver_analisis(oracion: str, pregunta: str, fecha: date) -> dict:
+def resolver_analisis(oracion: str, pregunta: str, fecha: date, hallada: tuple | None = None) -> dict:
     """{"tema", "punto", "coinciden"}; {"encontrado": False} si el manual no lo trata o su teoría no alcanza;
-    {"tema_no_visto": True} si el tema aún no se vio; {"no_se_pudo": True} si fallaron las dos resoluciones."""
-    hallada = teoria(pregunta)
+    {"tema_no_visto": True} si el tema aún no se vio; {"no_se_pudo": True} si fallaron las dos resoluciones.
+    `hallada`: la (tema, páginas) de `teoria(pregunta)` si quien llama ya la buscó."""
+    hallada = hallada or teoria(pregunta)
     if hallada is None:
         return {"encontrado": False}
     tema, paginas = hallada

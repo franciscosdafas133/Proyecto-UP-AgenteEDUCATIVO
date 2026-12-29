@@ -45,7 +45,8 @@ REVISAR_TEXTO = {
             "texto": {"type": "string", "description": (
                 "El texto del estudiante copiado tal cual de su mensaje, sin corregir nada ni agregar comillas.")},
             "pide": {"type": "string", "enum": ["corregir", "analizar"], "description": (
-                "corregir: buscar sus errores. analizar: responder una pregunta sobre el texto.")},
+                "corregir: buscar sus errores; también para saber si algo está bien escrito. analizar: responder "
+                "una pregunta sobre el texto, como identificar una parte, una función o la clase de una palabra.")},
             "pregunta": {"type": ["string", "null"], "description": (
                 "Si pide analizar, la pregunta sobre el texto; si no, null.")},
         },

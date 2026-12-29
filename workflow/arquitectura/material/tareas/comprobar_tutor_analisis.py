@@ -257,6 +257,62 @@ def prueba_sin_respuesta_la_escalera_no_inventa_solucion() -> None:
     assert ayuda["regla"] == LEIDA["cita"] and ayuda["pagina"] == 98, "guía con la teoría"
 
 
+# --- Arreglos de la revisión R1 ------------------------------------------------------------------------------------
+
+def _con_punto(respuesta):
+    from tutor import mesa as M
+    punto = {**analisis._punto(ORACION, "sujeto", respuesta, "cita", 98, "pq"), "ayudas": 1}
+    return M.abrir_trabajo(M.vacia(), {"clase": "analisis", "texto": ORACION, "pregunta": "q", "tema": "sujeto",
+                                       "puntos": [punto]})
+
+
+def prueba_mirada_ve_la_respuesta_destacada() -> None:
+    from tutor import mirada
+    m, chat = _con_punto(RESPUESTA), [PIDE]
+    for revela in ("El sujeto es «Los niños del barrio».", "El sujeto es **los niños del barrio**.",
+                   'Sería "los niños del barrio", ¿no?'):
+        assert mirada.mirar(revela, m, chat, leer=False)["revela"], revela
+    for pasa in (f"Lee otra vez: «{ORACION}» ¿Quién juega?", "Pregúntate quién juega: ¿los niños?",
+                 "El núcleo es «niños».", "¿Qué palabra concuerda con «juegan»?"):
+        assert not mirada.mirar(pasa, m, chat, leer=False)["revela"], pasa
+
+
+def prueba_mirada_ve_la_clase_afirmada() -> None:
+    from tutor import mirada
+    m = _con_punto("adverbio")
+    for chat in ("¿qué clase de palabra es «en el parque»?", "¿es adverbio o adjetivo en el parque?"):
+        assert mirada.mirar("Es un adverbio.", m, [chat], leer=False)["revela"], chat
+        assert mirada.mirar("Es un *adverbio*, mira.", m, [chat], leer=False)["revela"], chat
+    for pasa in ("¿Crees que es un adverbio o un adjetivo?", "Piensa qué clase de palabra modifica al verbo."):
+        assert not mirada.mirar(pasa, m, ["¿qué clase es?"], leer=False)["revela"], pasa
+
+
+def prueba_la_misma_pregunta_dicha_de_otra_forma_se_retoma() -> None:
+    salida, _, _ = abrir(LEIDA, LEIDA)
+    objeto = Objeto()
+    luna = con(Luna(pide(("revisar_texto", {"texto": ORACION, "pide": "analizar", "pregunta": "¿Quién es el sujeto?"})),
+                    escribe("Sigamos.")), objeto)
+    otra = turno_de(charla(PIDE, "Veamos.", f"no entiendo, quién era el sujeto en {ORACION}"), salida["prueba"])
+    tutor = otra["prueba"]["tutor"]
+    assert objeto.veces("analizar") == 0 and tutor["abierto"]["id"] == abierto(salida)["id"] and tutor["pausa"] == []
+    assert salidas(luna.pedidos[1])[0]["ayuda"]["nivel"] == 1
+
+
+def prueba_otra_pregunta_de_otro_tema_abre_otro() -> None:
+    salida, _, _ = abrir(LEIDA, LEIDA)
+    objeto = Objeto({**LEIDA, "respuesta": "fútbol"}, {**LEIDA, "respuesta": "fútbol"})
+    con(Luna(pide(("revisar_texto", {"texto": ORACION, "pide": "analizar", "pregunta": "¿Cuál es el sustantivo?"})),
+             escribe("Veamos.")), objeto, buscar=lambda duda: {"encontrado": True, "paginas": [P20]})
+    otra = turno_de(charla(PIDE, "Veamos.", f"y el sustantivo de {ORACION}"), salida["prueba"])
+    assert objeto.veces("analizar") == 2 and abierto(otra)["tema"] == "sustantivo"
+
+
+def prueba_pide_describe_analizar_y_corregir() -> None:
+    from tutor import herramientas
+    pide = herramientas.REVISAR_TEXTO["parameters"]["properties"]["pide"]["description"].lower()
+    assert "clase de una palabra" in pide and "bien escrito" in pide and "corregir" in pide
+
+
 if __name__ == "__main__":
     pruebas = [v for k, v in sorted(globals().items()) if k.startswith("prueba_")]
     fallas = 0
