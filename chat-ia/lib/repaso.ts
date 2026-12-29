@@ -150,8 +150,9 @@ export function filaQuiz(fila: { id: string; titulo: string; terminado: boolean;
   };
 }
 
-const DOMINADO = 0.7;
-const esFloja = (fila: FilaTema) => fila.tasa !== null && fila.respuestas >= 2 && fila.tasa < DOMINADO;
+// Se compara el porcentaje redondeado, el mismo que ve el alumno: nada que diga «70 %» sale como flojo.
+const dominado = (fila: FilaTema) => fila.tasa === null || Math.round(fila.tasa * 100) >= 70;
+const esFloja = (fila: FilaTema) => fila.respuestas >= 2 && !dominado(fila);
 
 function sumarQuizzes(pruebas: FilaTema[], quizzes: QuizPorTema[]): FilaTema[] {
   const filas = new Map(pruebas.map((fila) => [fila.tema.id, fila]));
@@ -181,7 +182,7 @@ export function armarVistaRepaso(datos: DatosRepaso) {
   // Un solo fallo en un quiz no alcanza para «por reforzar»: el tema consultado se sigue ofreciendo.
   const sinPracticar = consultados.filter((fila) => {
     const practica = practicados.find((otra) => otra.tema.id === fila.tema.id);
-    return !practica || (!esFloja(practica) && (practica.tasa ?? 1) < DOMINADO);
+    return !practica || (!esFloja(practica) && !dominado(practica));
   }).slice(0, 3);
   const preguntasFalladas = conPractica.flatMap((fila) => fila.fallos.map((fallo) => ({ ...fallo, tema: fila.tema })));
   const listasVacias = [datos.turnos, datos.errores, datos.practicas, datos.quizzes]
@@ -207,7 +208,7 @@ export function armarVistaRepaso(datos: DatosRepaso) {
 }
 
 const resultadosQuiz = z.array(z.object({ puntos: z.number(), maximo: z.number().positive() })).min(1);
-const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
+export const numero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
 
 export function puntajeQuiz(resultados: unknown) {
   const filas = resultadosQuiz.safeParse(resultados);

@@ -19,11 +19,15 @@ const contar = (...estados: unknown[]) =>
   Object.fromEntries(quizPorTema(estados).map((fila) => [fila.tema.id, [fila.aciertos, fila.respuestas]]));
 
 describe("quizPorTema", () => {
-  it("suma por tema entre intentos; solo el puntaje completo es acierto", () => {
+  it("suma por tema entre intentos la parte del puntaje de cada respuesta", () => {
     expect(contar(
       estado([{ puntos: 2 }, { puntos: 1.5 }, { tema: "sujeto", puntos: 2 }]),
       estado([{ puntos: 0 }]),
-    )).toEqual({ coma: [1, 3], sujeto: [1, 1] });
+    )).toEqual({ coma: [1.75, 3], sujeto: [1, 1] });
+  });
+
+  it("cada respuesta suma entre 0 y 1, aunque el puntaje guardado se salga del rango", () => {
+    expect(contar(estado([{ puntos: 5 }, { puntos: -1 }, { puntos: 1 }]))).toEqual({ coma: [1.5, 3] });
   });
 
   it("no cuenta lo pendiente, lo que quedó en blanco ni un quiz sin entregar", () => {
