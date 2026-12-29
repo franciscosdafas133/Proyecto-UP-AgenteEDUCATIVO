@@ -206,7 +206,8 @@ def prueba_sin_duplicados() -> None:
 def prueba_vista_sin_lineas_de_mas() -> None:
     reto = {**trabajo("r", clase="reto", puntos=[punto(1), punto(2)]), "tema": "hiato"}
     v = mesa.vista(mesa.abrir_trabajo(mesa.vacia(), reto))
-    assert "Quedan" not in v and "Tema del ejercicio" not in v and "hiato" not in v, v
+    # «Quedan N errores confirmados» volvió el 29/12 (banco ronda 4): sin la cuenta, Luna inventaba otros errores.
+    assert "Tema del ejercicio" not in v and "hiato" not in v, v
 
 
 def _azar(r: random.Random, hondo: int = 0):
@@ -246,6 +247,18 @@ def prueba_mil_mesas_al_azar() -> None:
         mesa.vista(abierta)
         mesa.punto_actual(abierta)
         mesa.deshacer(mesa.pausar(abierta))
+
+
+def prueba_vista_dice_cuantos_errores_confirmados_quedan() -> None:
+    """29/12, banco ronda 4: sin saber cuántos errores había, Luna inventó un segundo («los dos verbos»)."""
+    puntos = [{"n": 1, "tipo": "tilde", "tema": "acentuacion", "inicio": 0, "fin": 5, "fragmento": "grito",
+               "correccion": "gritó", "estado": "pendiente"},
+              {"n": 2, "tipo": "signo", "tema": "coma", "inicio": 6, "fin": 9, "fragmento": "Ana mi",
+               "correccion": "Ana, mi", "estado": "pendiente"}]
+    m = mesa.abrir_trabajo(mesa.vacia(), {"id": "c", "clase": "texto", "texto": "grito Ana mi prima.", "puntos": puntos})
+    v = mesa.vista(m)
+    assert "2 errores confirmados" in v and "únicos" in v, v
+    assert "gritó" not in v and "Ana, mi" not in v and "acentuacion" not in v, v
 
 
 if __name__ == "__main__":

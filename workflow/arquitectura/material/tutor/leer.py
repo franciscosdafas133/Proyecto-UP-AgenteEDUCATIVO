@@ -32,7 +32,14 @@ from tutor.revisar import oraciones
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "revisar.txt").read_text(encoding="utf-8")
 TIPOS = ["tilde", "signo", "concordancia", "otro"]
 CAMPOS = ["oracion", "fragmento", "correccion", "tipo", "tema", "pagina", "cita", "por_que"]
-PLAZO_S = 15.0       # medido: una lectura tarda 3–7 s; a 15 s, una lectura cortada cabe reintentarse una vez en el turno de 45 s (tarea 21)
+PLAZO_S = 15.0       # medido: una oración tarda 3–7 s; a 15 s, una lectura cortada cabe reintentarse en el turno (21)
+PLAZO_MAX = 32.0     # un párrafo largo tarda más (29/12: P09 de 400 letras pasó de 15 s); el turno es de 45 s
+LETRAS_POR_SEGUNDO = 25
+
+
+def plazo_para(texto: str) -> float:
+    """El plazo de una lectura crece con el largo del texto: 15 s para una oración, hasta 32 s para un párrafo."""
+    return min(PLAZO_MAX, max(PLAZO_S, PLAZO_S + (len(texto) - 200) / LETRAS_POR_SEGUNDO))
 MAX_SALIDA = 16000   # el razonamiento cuenta dentro de la salida
 FALLOS = (modelo.SinTiempo, modelo.Limite, modelo.Caida, manual.IndiceCaido, manual.TemaDesconocido)
 # Secciones de temas_manual.secciones() que enseña cada subtema del calendario, en los temas que el calendario parte en
@@ -157,6 +164,22 @@ def _lugar(fragmento: str, oracion: dict | None) -> tuple[int | None, int | None
 
 # --- La lectura ---
 
+def _pagina_de_la_cita(error: dict, enviadas: dict[int, dict]) -> int | None:
+    """La página enviada donde está la cita: la que dio la lectura o, si no está ahí, una página enviada vecina (±1)
+    que la contenga (29/12: la lectura citaba bien la regla con la página de al lado y el error se perdía como
+    dudoso). Nunca otra página lejana: un error de coma no puede «citar» la regla de las tildes."""
+    cita = citas.plano(error["cita"])
+    if not cita or type(error["pagina"]) is not int:
+        return None
+    dada = error["pagina"]
+    for numero in (dada, dada - 1, dada + 1):
+        if numero not in enviadas:
+            continue
+        if f" {cita} " in f" {citas.plano(enviadas[numero]['texto'])} ":
+            return numero
+    return None
+
+
 def _aceptable(error, enviadas: dict[int, dict]) -> bool:
     """Cumple el esquema y su regla está en una página enviada, con la cita dentro de esa página. La etiqueta de tema
     de la lectura no decide (no es confiable): el tema del error pasa a ser el de su página."""
@@ -166,9 +189,7 @@ def _aceptable(error, enviadas: dict[int, dict]) -> bool:
         return False
     if not isinstance(error["oracion"], int) or error["tipo"] not in TIPOS:
         return False
-    pagina = enviadas.get(error["pagina"]) if type(error["pagina"]) is int else None
-    cita = citas.plano(error["cita"])
-    return bool(pagina and cita and f" {cita} " in f" {citas.plano(pagina['texto'])} ")
+    return _pagina_de_la_cita(error, enviadas) is not None
 
 
 def leer(texto: str, fecha: date) -> dict:
@@ -189,7 +210,7 @@ def leer(texto: str, fecha: date) -> dict:
         if not temas:
             return {"sin_temas_vistos": True}
         respuesta = modelo.objeto(INSTRUCCIONES, [modelo.usuario(de_manual), modelo.usuario(_texto(partes))],
-                                  "errores", _esquema(temas), uso="revisar", plazo=PLAZO_S, max_salida=MAX_SALIDA)
+                                  "errores", _esquema(temas), uso="revisar", plazo=plazo_para(texto), max_salida=MAX_SALIDA)
     except FALLOS as exc:
         return {"no_se_pudo": True, "motivo": f"{type(exc).__name__}: {exc}"[:300],
                 "por_tiempo": isinstance(exc, modelo.SinTiempo)}
@@ -203,6 +224,7 @@ def leer(texto: str, fecha: date) -> dict:
             dudosos += 1
             continue
         inicio, fin, veces = _lugar(error["fragmento"], por_numero.get(error["oracion"]))
-        errores.append({**{c: error[c] for c in CAMPOS}, "tema": enviadas[error["pagina"]]["tema"],
+        pagina = _pagina_de_la_cita(error, enviadas)
+        errores.append({**{c: error[c] for c in CAMPOS}, "pagina": pagina, "tema": enviadas[pagina]["tema"],
                         "inicio": inicio, "fin": fin, "veces": veces})
     return {"errores": errores, "dudosos": dudosos, "temas": temas}

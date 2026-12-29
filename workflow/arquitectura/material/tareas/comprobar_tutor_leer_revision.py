@@ -92,6 +92,22 @@ def prueba_cita_en_pagina_enviada_de_otro_tema_vale() -> None:
     assert salida["errores"][0]["tema"] == "sustantivo", salida
 
 
+def prueba_cita_en_otra_pagina_enviada_vale_y_corrige_la_pagina() -> None:
+    """29/12, banco ronda 4: la lectura citó la regla con la página vecina y el error se perdía como dudoso."""
+    preparar({"errores": [error(fragmento="llego", correccion="llegó", pagina=13,
+                                cita="Las palabras agudas llevan tilde cuando terminan en vocal, n o s.")]})
+    salida = leer.leer("Ayer llego mi tío.", ENERO_20)
+    assert len(salida["errores"]) == 1 and salida["dudosos"] == 0, salida
+    assert salida["errores"][0]["pagina"] == 12, salida
+
+
+def prueba_plazo_crece_con_el_largo_del_texto() -> None:
+    """29/12: un párrafo largo tardó más de 15 s, una lectura se cortó y todo quedó dudoso."""
+    corto = leer.plazo_para("Ayer llego mi tío.")
+    largo = leer.plazo_para("Una oración bastante larga del párrafo, " * 12)
+    assert corto == leer.PLAZO_S and leer.PLAZO_S < largo <= leer.PLAZO_MAX, (corto, largo)
+
+
 def prueba_cita_con_otra_caja_o_sin_tildes_vale() -> None:
     preparar({"errores": [error(fragmento="llego", correccion="llegó", cita="las palabras agudas llevan tilde")]})
     salida = leer.leer("Ayer llego mi tío.", ENERO_20)

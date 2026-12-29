@@ -243,6 +243,15 @@ def _vista_puntos(trabajo: dict) -> list[str]:
         # Con un punto abierto no se da ningún subtipo: uno ya resuelto del mismo tema lo delataría.
         tema = f", {p['tema']}" if actual is None and p["tema"] else ""
         lineas.append(f"- Punto {p['n']} ({p['tipo']}{tema}): {p['estado']}.")
+    abiertos = [p for p in trabajo["puntos"] if p["estado"] in ABIERTOS]
+    if abiertos:
+        # 29/12: sin saber cuántos había, Luna inventaba otros errores al conversar. Solo cuántos y de qué tipo.
+        tipos = {}
+        for p in abiertos:
+            tipos[p["tipo"]] = tipos.get(p["tipo"], 0) + 1
+        detalle = ", ".join(f"{n} de {t}" for t, n in tipos.items())
+        lineas.append(f"Quedan {len(abiertos)} errores confirmados por resolver ({detalle}). Son los únicos errores "
+                      "confirmados del texto: no señales otros.")
     if actual is not None:
         oracion = _oracion(trabajo["texto"], actual["inicio"], actual["fin"])
         lineas.append(f"Punto actual {actual['n']}: tipo {actual['tipo']}, {actual['estado']}; oración: «{oracion}»; "
