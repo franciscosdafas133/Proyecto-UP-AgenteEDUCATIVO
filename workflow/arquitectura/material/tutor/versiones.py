@@ -132,6 +132,17 @@ def dentro(anterior: str, fragmento: str) -> list[tuple[int, int]]:
     return [(viejas[k][1], viejas[k + n - 1][2]) for k in range(len(viejas) - n + 1) if claves[k:k + n] == nuevas]
 
 
+def pregunta_por(anterior: str, fragmento: str, lugar: tuple[int, int]) -> bool:
+    """¿`fragmento`, que está en `lugar` de `anterior`, pregunta por lo ya revisado? Sí si es una palabra o se parece
+    (PARECIDA) a las oraciones de `anterior` que toca. Varias palabras poco parecidas a ellas son otro texto: «El
+    examen fue dificil.» dentro de la oración «El examen fue dificil. y bueno la otra…» (ante minúscula no se corta)."""
+    from tutor.revisar import oraciones   # revisar.py importa este módulo al final
+    if sum(m.group()[:1].isalnum() for m in _PIEZA.finditer(fragmento)) <= 1:
+        return True
+    tocadas = [o for o in oraciones(anterior) if o["inicio"] < lugar[1] and lugar[0] < o["fin"]]
+    return bool(tocadas) and _parecido(anterior[tocadas[0]["inicio"]:tocadas[-1]["fin"]], fragmento) >= PARECIDA
+
+
 def reescrita(anterior: str, fragmento: str, con_bordes: bool = False) -> dict | None:
     """Si `fragmento` son algunas oraciones seguidas de `anterior` (no todas) escritas de nuevo, con la misma regla de
     parecido: {"texto": `anterior` con esas oraciones reemplazadas, "sobra": [tramos de los bordes que no son de esas

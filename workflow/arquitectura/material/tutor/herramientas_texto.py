@@ -13,7 +13,9 @@ que se trabaja de a uno, en el orden del texto, cada uno con su cuenta (metodo.p
   Por eso una oración corregida y pegada entera hace dos lecturas (las de su oración), no cero: es el precio de ver
   también lo nuevo que traiga. Un punto cuya oración desapareció queda resuelto en silencio (no va en `corrigio`).
 - Una palabra u oración que ya está tal cual dentro de un texto de la mesa se responde con lo ya revisado, sin abrir
-  otro trabajo (_consulta): así Luna puede comprobar lo que pregunta sin juzgarlo de memoria.
+  otro trabajo (_consulta): así Luna puede comprobar lo que pregunta sin juzgarlo de memoria. Varias palabras que son
+  solo un trozo poco parecido de una oración del trabajo son otro texto (versiones.pregunta_por): un trabajo con el
+  comentario del alumno pegado a su oración no se retoma por cada oración que Luna copie de nuevo (29/12).
 - Unas oraciones de un texto de la mesa (no todas), escritas de nuevo, son una versión nueva de ese texto: el texto
   entero con ellas (versiones.reescrita). Antes eran otro texto y el punto que corrigió quedaba pendiente.
 - Si lo copiado trae, en sus bordes, un tramo con palabras que no estaba en el texto, la primera vez Luna recibe un
@@ -85,13 +87,15 @@ def _cuantos(puntos: list[dict]) -> dict:
 
 
 def _retomar(ctx: Contexto, trabajo: dict) -> dict:
-    """El trabajo con puntos abiertos vuelve a estar abierto, con sus cuentas, y Luna recibe la ayuda que toca."""
+    """El trabajo con puntos abiertos vuelve a estar abierto, con sus cuentas, y Luna recibe la ayuda que toca y
+    cuántos errores quedan (nunca cuáles), como al abrirlo."""
     if ctx.mesa["abierto"] is None or ctx.mesa["abierto"]["id"] != trabajo["id"]:
         _poner(ctx, M.retomar(ctx.mesa, trabajo["id"]))
     ctx.politicas.append("pista")
+    errores = _cuantos([p for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS])
     if _abierto_de(trabajo)["ayudas"] == 0:
-        return {"hay_que_trabajar": True, "ayuda": _avanzar(ctx, trabajo, "abre")}
-    return {"hay_que_trabajar": True, "ayuda": _ayuda_actual(trabajo)}
+        return {"hay_que_trabajar": True, "errores": errores, "ayuda": _avanzar(ctx, trabajo, "abre")}
+    return {"hay_que_trabajar": True, "errores": errores, "ayuda": _ayuda_actual(trabajo)}
 
 
 def _ya_en_la_mesa(ctx: Contexto, texto: str) -> dict | None:
@@ -138,7 +142,8 @@ def _consulta(ctx: Contexto, texto: str) -> dict | None:
     toca (nunca dice cuál); si no toca ninguno, está bien o, si la revisión de ese texto dudó, no hay nada seguro. Si
     toca un punto ya cerrado, None: se revisa como siempre."""
     for trabajo in (t for t in _trabajos(ctx.mesa) if t["clase"] == "texto"):
-        lugares = versiones.dentro(trabajo["texto"], texto)
+        lugares = [lugar for lugar in versiones.dentro(trabajo["texto"], texto)
+                   if versiones.pregunta_por(trabajo["texto"], texto, lugar)]
         tocados = [p for p in trabajo["puntos"] if any(_toca(p, *lugar) for lugar in lugares)]
         if any(p["estado"] in M.ABIERTOS for p in tocados):
             return _retomar(ctx, trabajo)

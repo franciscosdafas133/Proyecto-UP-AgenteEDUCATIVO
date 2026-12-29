@@ -9,6 +9,9 @@
 3. Dos lecturas que marcan un signo en el mismo lugar, con signos distintos, dan un punto seguro: queda la corrección
    con cita válida (o la que nombra su signo en la regla citada; si empatan, la de la primera lectura) y la otra vale
    como corrección alternativa al comprobar.
+4. Dos oraciones que Luna copia de un mismo mensaje son textos nuevos con solo esas oraciones, aunque en la pausa haya
+   un trabajo con esas oraciones y el comentario del alumno pegado; la misma oración reescrita sigue siendo versión.
+   Retomar un trabajo dice cuántos errores quedan.
 """
 import json
 import os
@@ -120,8 +123,9 @@ def prueba_palabra_de_un_punto_abierto_no_abre_otro_trabajo() -> None:
     primera, _, _ = P._abierto_el_parrafo()
     salida, luna, lector = _pregunta("tia", primera["prueba"], "¿tia está bien escrito?")
     assert lector.pedidos == [], "ya está revisada en la mesa"
-    assert salidas(luna.pedidos[1])[0] == {"hay_que_trabajar": True,
-                                           "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": P.S1}}
+    resultado = salidas(luna.pedidos[1])[0]
+    assert resultado.pop("errores")["total"] == 3, "retomar también dice cuántos quedan (29/12)"
+    assert resultado == {"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": P.S1}}
     assert salida["prueba"]["tutor"]["abierto"]["texto"] == P.TEXTO and salida["prueba"]["tutor"]["pausa"] == []
     P._nada_pendiente(luna, salida)
 
@@ -224,6 +228,60 @@ def prueba_la_alternativa_se_guarda_y_no_llega_a_luna() -> None:
     for nivel in (1, 2, 3):
         ayuda = metodo.ayuda_para(punto, nivel, PEGADAS)
         assert "alternativas" not in ayuda and "; luego" not in json.dumps(ayuda, ensure_ascii=False), ayuda
+
+
+# --- 4. Dos oraciones de un mismo mensaje (prueba de Francisco, 29/12) ------------------------------------------
+
+DOS = "mira estas dos: El examen fue dificil. y bueno la otra creo q tambien: Los niños jugo en el parque"
+EX, NI = "El examen fue dificil.", "Los niños jugo en el parque"
+ERRORES_DOS = [("tilde", "acentuacion", r"\b(dificil)\b", "difícil", 13),
+               ("tilde", "acentuacion", r"\b(tambien)\b", "también", 13),
+               ("concordancia", "sustantivo", r"\b(jugo)\b", "jugaron", 20)]
+
+
+def _con_el_trozo_en_pausa():
+    """La mesa de la traza: el turno anterior Luna copió el trozo entero, con el comentario, y lo deshizo; el texto
+    del alumno quedó en la pausa (deshacer no lo borra)."""
+    trozo = DOS.split(": ", 1)[1]
+    puntos = P.Lector(errores=ERRORES_DOS)(trozo, P.FECHA)["puntos"]
+    tutor = mesa.abrir_trabajo(mesa.vacia(), {"id": "t8", "clase": "texto", "texto": trozo, "puntos": puntos})
+    return {"tutor": mesa.guardar(mesa.pausar(tutor))}
+
+
+def _dos_llamadas(prueba, segunda=NI, mensaje=DOS):
+    lector = P.Lector(errores=ERRORES_DOS)
+    luna = con(Luna(pide(("revisar_texto", {"texto": EX, "pide": "corregir", "pregunta": None})),
+                    pide(("revisar_texto", {"texto": segunda, "pide": "corregir", "pregunta": None})),
+                    escribe("Vamos por partes.")), lector)
+    salida = turno_de(charla(mensaje), prueba)
+    return salida, [salidas(p)[-1] for p in luna.pedidos[1:3]], lector
+
+
+def prueba_dos_oraciones_de_un_mensaje_son_textos_nuevos() -> None:
+    for prueba in ({}, _con_el_trozo_en_pausa()):
+        salida, (uno, dos), lector = _dos_llamadas(prueba)
+        assert lector.pedidos == [EX, NI], lector.pedidos
+        assert uno == {"hay_que_trabajar": True, "errores": {"total": 1, "por_tipo": {"tilde": 1}},
+                       "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": EX}}, uno
+        assert dos == {"hay_que_trabajar": True, "errores": {"total": 1, "por_tipo": {"concordancia": 1}},
+                       "ayuda": {"nivel": 1, "tipo": "concordancia", "oracion": NI}}, dos
+        tutor = salida["prueba"]["tutor"]
+        assert tutor["abierto"]["texto"] == NI and EX in [t["texto"] for t in tutor["pausa"]]
+
+
+def prueba_la_misma_oracion_reescrita_sigue_siendo_version() -> None:
+    bien = "El examen fue difícil."
+    salida, (uno, dos), lector = _dos_llamadas({}, bien, f"mira: {EX} y ya la corregí: {bien}")
+    assert lector.pedidos == [EX, bien] and uno["errores"]["total"] == 1
+    assert dos["corrigio"][0]["tipo"] == "tilde" and dos["bien_escrito"] is True, dos
+    tutor = salida["prueba"]["tutor"]
+    assert tutor["abierto"]["texto"] == bien and tutor["pausa"] == [], "la versión nueva reemplaza, sin pausarlo"
+
+
+def prueba_retomar_dice_cuantos_errores_quedan() -> None:
+    salida, luna, _ = _pregunta("tia", P._abierto_el_parrafo()[0]["prueba"], "¿tia está bien escrito?")
+    assert salidas(luna.pedidos[1])[0]["errores"] == {"total": 3, "por_tipo": {"tilde": 1, "signo": 1,
+                                                                                "concordancia": 1}}
 
 
 if __name__ == "__main__":
