@@ -66,12 +66,13 @@ def _partes(messages) -> tuple[list[dict], str]:
     return historia[-MAX_HISTORIA:], validos[ultimo]["content"]
 
 
-def entrada(messages, actual: dict, nota_archivo: str = "") -> list[dict]:
-    """La conversación, la MESA, el archivo de este turno si lo hay (tarea 20, archivo.nota) y el mensaje."""
+def entrada(messages, actual: dict, leido: dict | None = None) -> list[dict]:
+    """La conversación, la MESA, el aviso del archivo si lo hay y el mensaje; el texto del archivo va en el mensaje del
+    alumno, entre marcas (tarea 20, archivo.nota y archivo.mensaje)."""
     historia, mensaje = _partes(messages)
-    archivo = [{"role": "developer", "content": nota_archivo}] if nota_archivo else []
-    return [*historia, {"role": "developer", "content": "MESA\n" + mesa.vista(actual)}, *archivo,
-            modelo.usuario(mensaje)]
+    aviso = [{"role": "developer", "content": archivo.nota(leido)}] if leido else []
+    return [*historia, {"role": "developer", "content": "MESA\n" + mesa.vista(actual)}, *aviso,
+            modelo.usuario(archivo.mensaje(mensaje, leido) if leido else mensaje)]
 
 
 class _Luna:
@@ -100,9 +101,9 @@ class _Luna:
 
 def conversar(messages, actual: dict, anotar, fecha: date | None = None, leido: dict | None = None) -> Resultado:
     """Las vueltas con Luna. Un fallo del modelo sube como uno de FALLOS (tras un segundo intento); el de una
-    herramienta llega a Luna como no_se_pudo. `fecha`: la del turno. `leido`: el archivo de este turno
-    (archivo.leer); su texto también lo escribió el alumno."""
-    pedido, busquedas, luna = entrada(messages, actual, archivo.nota(leido) if leido else ""), [], _Luna(anotar)
+    herramienta llega a Luna como no_se_pudo. `fecha`: la del turno. `leido`: el archivo de este turno (archivo.leer)
+    o el de un trabajo de la mesa; su texto lo escribió el alumno y va en su mensaje, entre marcas."""
+    pedido, busquedas, luna = entrada(messages, actual, leido), [], _Luna(anotar)
     texto_archivo = (leido or {}).get("texto") or ""
     del_turno = herramientas.contexto(actual, escrito(messages), fecha or calendario_curso.hoy(), texto_archivo)
     for n in range(MAX_VUELTAS):

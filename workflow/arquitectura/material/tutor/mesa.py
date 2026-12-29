@@ -14,6 +14,7 @@ TIPOS = ("tilde", "signo", "concordancia", "otro", "respuesta")
 ESTADOS = ("pendiente", "encontrado", "resuelto", "explicado")
 ABIERTOS = ("pendiente", "encontrado")
 MAX_AYUDAS, MAX_FALLOS = 3, 2
+MAX_ARCHIVO = 6000   # letras del texto de un archivo adjunto que se guardan en su trabajo (tarea 20)
 
 
 def vacia() -> dict:
@@ -54,7 +55,8 @@ def _trabajo(crudo) -> dict | None:
     puntos = [p for p in map(_punto, _lista(crudo.get("puntos"))) if p]
     return {"id": crudo["id"], "clase": crudo["clase"], "texto": _texto(crudo.get("texto")),
             "pregunta": _texto(crudo.get("pregunta")), "tema": _texto(crudo.get("tema")), "puntos": puntos,
-            "dudosos": max(0, _entero(crudo.get("dudosos"))), "reto_id": _texto(crudo.get("reto_id"))}
+            "dudosos": max(0, _entero(crudo.get("dudosos"))), "reto_id": _texto(crudo.get("reto_id")),
+            **({"archivo": _texto(crudo.get("archivo"))[:MAX_ARCHIVO]} if _texto(crudo.get("archivo")) else {})}
 
 
 def _ultimos(valores: list, clave) -> list:

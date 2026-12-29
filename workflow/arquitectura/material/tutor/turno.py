@@ -38,8 +38,10 @@ def _responder(data: dict, abierta: dict, anotar) -> tuple[str, list[dict], str,
     """(texto de Luna, páginas de este turno, política, mesa nueva)."""
     leido = archivo.leer(data.get("adjunto"))
     if leido is not None:
-        anotar.paso("archivo", {"foto": leido["foto"], "cortado": leido["cortado"]},
+        anotar.paso("archivo", {"foto": leido["foto"], "cortado": leido["cortado"], "avisos": leido["avisos"]},
                     f"{len(leido['texto'])} letras" if leido["texto"] else "no se pudo leer")
+    else:   # el archivo de un trabajo que sigue en la mesa vuelve a estar a mano (revisión R1)
+        leido = archivo.de_la_mesa(abierta)
     try:
         hecho = cerebro.conversar(data.get("messages"), abierta, anotar, calendario_curso.fecha_del_turno(data), leido)
     except cerebro.FALLOS as exc:

@@ -39,8 +39,9 @@ AVISO_SOBRA = ("Lo copiado trae, al inicio o al final, algo que no estaba en su 
 
 
 def _ubicar(ctx: Contexto, copiado: str) -> str | None:
-    """El texto tal como lo escribió el alumno: en su último mensaje, en uno anterior o en el archivo que adjuntó en
-    este turno (tarea 20). «ARCHIVO» es el archivo entero, sin que Luna lo copie; sin archivo, no está."""
+    """El texto tal como lo escribió el alumno: en su último mensaje, en uno anterior o en su archivo (el de este
+    turno o el de un trabajo de la mesa, tarea 20). «ARCHIVO» es el archivo entero, sin que Luna lo copie; sin archivo,
+    no está."""
     if copiado.strip() == MARCA_ARCHIVO:
         return ctx.archivo or None
     for escrito in [*ctx.escrito, *([ctx.archivo] if ctx.archivo else [])]:
@@ -56,9 +57,14 @@ def _regla(temas) -> str:
         "Revisado con los temas vistos hasta hoy."
 
 
+def de_archivo(ctx: Contexto, texto: str) -> dict:
+    """{"archivo": texto del archivo} si `texto` sale de él: el trabajo lo guarda para los turnos siguientes."""
+    return {"archivo": ctx.archivo} if ctx.archivo and texto in ctx.archivo else {}
+
+
 def _abrir(ctx: Contexto, texto: str, hallado: dict) -> dict:
     m = M.abrir_trabajo(ctx.mesa, {"clase": "texto", "texto": texto, "puntos": hallado["puntos"],
-                                   "dudosos": hallado.get("dudosos") or 0})
+                                   "dudosos": hallado.get("dudosos") or 0, **de_archivo(ctx, texto)})
     _poner(ctx, m)
     ctx.politicas.append("pista")
     return {"hay_que_trabajar": True, "ayuda": _avanzar(ctx, ctx.mesa["abierto"], "abre")}

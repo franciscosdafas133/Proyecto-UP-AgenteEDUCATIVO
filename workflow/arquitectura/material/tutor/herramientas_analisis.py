@@ -36,7 +36,7 @@ def _retomar(ctx: T.Contexto, trabajo: dict | None) -> dict | None:
 
 def _abrir(ctx: T.Contexto, texto: str, pregunta: str, hecho: dict) -> dict:
     trabajo = {"clase": "analisis", "texto": texto, "pregunta": pregunta, "tema": hecho["tema"],
-               "puntos": [hecho["punto"]]}
+               "puntos": [hecho["punto"]], **X.de_archivo(ctx, texto)}
     T._poner(ctx, M.abrir_trabajo(ctx.mesa, trabajo))
     ctx.politicas.append("pista")
     return {"hay_que_trabajar": True, "ayuda": T._avanzar(ctx, ctx.mesa["abierto"], "abre")}
