@@ -1775,7 +1775,22 @@ def con_guardia(prep: dict) -> tuple[str, str | None]:
     """
     guardia = prep["guardia_salida"]
     crudo, motivo = _completa(prep)
-    frena, que = guardia["revisar"](texto_visible(crudo, prep["usados"]))
+    if guardia.get("revisar_metodo"):
+        # T30: la primera revisión mira también el método. Una falla de método pide una sola reescritura; si la nueva
+        # no pasa limpia (revela o sin veredicto), sale la versión que ya no revelaba nada: nunca la pista de respaldo.
+        frena, que, falla = guardia["revisar_metodo"](texto_visible(crudo, prep["usados"]))
+        if frena is False and falla:
+            sys.stderr.write(f"flujo: la pista del texto no seguía el método ({falla[:80]}); se rehace\n")
+            otra = {**prep, "instrucciones_turno": "",
+                    "contenidos": [*con_instrucciones(prep["contenidos"], prep.get("instrucciones_turno") or ""),
+                                   {"role": "model", "parts": [{"text": crudo}]},
+                                   {"role": ROL_SERVIDOR, "parts": [{"text": guardia["nota_metodo"](falla)}]}]}
+            rehecho, motivo_rehecho = _completa(otra)
+            if guardia["revisar"](texto_visible(rehecho, prep["usados"]))[0] is False:
+                return rehecho, motivo_rehecho
+            return crudo, motivo
+    else:
+        frena, que = guardia["revisar"](texto_visible(crudo, prep["usados"]))
     for _ in range(2):
         if frena is None:
             break            # A3: sin veredicto no sale una pista sin revisar

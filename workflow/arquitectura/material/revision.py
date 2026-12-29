@@ -26,6 +26,7 @@ from pathlib import Path
 import acentuacion
 import calendario_curso
 import comprension
+import config
 import error_proveedor
 import esquemas
 import revision_manual
@@ -763,7 +764,9 @@ def visibles(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
     errores = de_lo_pedido(estado, usuarios)
     if not estado.get("por_tema"):
         return errores
-    return [e for e in errores if e.get("respaldo") not in ("no", "sin_comprobar")]
+    # T27: sin regla en el manual, solo si una segunda revisión confirmó que es un error seguro (PLUMA_SIN_REGLA=rae).
+    return [e for e in errores if e.get("respaldo") != "sin_comprobar"
+            and (e.get("respaldo") != "no" or (config.SIN_REGLA == "rae" and e.get("confirmado") is True))]
 
 
 def de_lo_pedido(estado: dict, usuarios: list[str] | None = None) -> list[dict]:
@@ -817,6 +820,11 @@ def cortar(texto: str) -> list[str]:
 
 def _oracion_de(fragmento: str, texto: str) -> tuple[int, str]:
     oraciones = [o.strip() for o in cortar(texto) if o.strip()]
+    # Palabra entera: «mi» no está en «amigo» (ronda 2, T05: señaló la oración equivocada).
+    patron = re.compile(r"(?<!\w)" + re.escape(fragmento) + r"(?!\w)")
+    for n, oracion in enumerate(oraciones, start=1):
+        if patron.search(oracion):
+            return n, oracion
     for n, oracion in enumerate(oraciones, start=1):
         if fragmento in oracion:
             return n, oracion
@@ -846,6 +854,13 @@ def duda_diacritica_activa(estado: dict) -> bool:
                 or visto({"tema": "acentuacion", "clase": "diacrítica"}, fecha))
     elegidos = estado.get("elegidos") or []
     return "acentuacion" in elegidos or ("todos" in elegidos and visto({"tema": "acentuacion", "clase": "diacrítica"}, fecha))
+
+
+SIN_REGLA_EN_MANUAL = (
+    "Este error es real (lo comprobó el sistema), pero el manual del curso no trae una regla para él. Guíalo igual, sin "
+    "citar el manual ni una página para este error y sin escribir [SIN_SOPORTE]: explícalo con el significado o la forma "
+    "de cada palabra (por ejemplo, de qué verbo viene). No digas «según la RAE». Si pregunta por la regla, dile con "
+    "claridad que el manual del curso no trae una para este caso.")
 
 
 def nota_vistos(estado: dict) -> str:
@@ -977,6 +992,7 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
                       "di, por ejemplo, «Revisemos esta oración». Si das una cantidad, que sea la de esta lista.")
         # T11: la regla es la cita del manual (respaldo.citar), no la frase con que el detector describió el error.
         regla = (f"Regla del manual (p. {actual['pagina']}): «{saneo.recortar(actual['cita'], 600)}»" if actual.get("cita")
+                 else "Sin regla en el manual del curso" if actual.get("respaldo") == "no"
                  else f"Regla: {saneo.recortar(actual.get('regla') or '') or 'la del manual'}")
         lineas.append(
             f"- Error actual (trabaja solo este): {nombre_error(actual)} ({saneo.recortar(actual.get('caso') or '', 120)}), "
@@ -985,8 +1001,12 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
         )
         if actual.get("dato"):
             lineas.append(f"- Dato exacto de esa palabra (lo calculó el sistema; úsalo tal cual y no lo cambies): {actual['dato']}")
-        lineas.append("- Explica el error solo con esa regla del manual y cita su pasaje con su [P#]. No agregues reglas, "
-                      "excepciones ni explicaciones que no estén en esa regla o en su pasaje, aunque las sepas.")
+        if actual.get("respaldo") == "no":
+            # PLUMA_SIN_REGLA=rae: el revisor lo comprobó, pero el manual no trae su regla (b/v, h, verbos irregulares).
+            lineas.append("- " + SIN_REGLA_EN_MANUAL)
+        else:
+            lineas.append("- Explica el error solo con esa regla del manual y cita su pasaje con su [P#]. No agregues reglas, "
+                          "excepciones ni explicaciones que no estén en esa regla o en su pasaje, aunque las sepas.")
         if politica == "explicar_solucion":
             lineas.append("- Con esta política, muéstrale ese error, su corrección y la regla.")
         else:

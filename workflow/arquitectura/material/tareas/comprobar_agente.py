@@ -15,8 +15,10 @@ from unittest.mock import patch
 
 os.environ["PLUMA_SIN_RED"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agente  # noqa: E402
+import doble_revisor  # noqa: E402
 import config  # noqa: E402
 import entender  # noqa: E402
 import responder_pluma as RP  # noqa: E402
@@ -211,9 +213,11 @@ class Turno(unittest.TestCase):
         agente.errores_del_caso = lambda caso: []
         self.revisados = []
         agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (self.revisados.append(texto) or False, "")
+        self.revisar_real, agente.revisar = agente.revisar, doble_revisor.adaptador(agente)
 
     def tearDown(self):
         RP.pedir_flujo, agente.buscar, agente.revela_solucion, config.JUEZ, agente.juzgar = self.guardado
+        agente.revisar = self.revisar_real
         agente.errores_del_caso = self.errores
 
     def guion(self, *rondas):
@@ -283,25 +287,37 @@ class Turno(unittest.TestCase):
         self.assertTrue(eventos[-1]["texto"].startswith(agente.RECHAZO_FIJO))
         self.assertNotIn("docente", eventos[-1]["texto"])
 
-    def test_un_caso_sin_errores_se_vuelve_a_leer_antes_de_abrirlo(self):
-        # T17: «¿por qué canción lleva tilde?»: el caso no tiene errores; la IA lo vuelve a registrar como teoría.
+    def turno_caso(self, args_registro):
         capturado = []
 
         def falso(body):
             capturado.append(json.dumps(body["contents"], ensure_ascii=False))
             if len(capturado) == 1:
                 yield {"functionCall": {"name": "registrar_turno", "id": "c1",
-                                        "args": {**registro("abre_ejercicio", "ninguno"), "caso": "canción"}}}
-            elif len(capturado) == 2:
-                yield {"functionCall": {"name": "registrar_turno", "id": "c2", "args": registro("pregunta_teoria", "ninguno")}}
+                                        "args": {**registro("abre_ejercicio", "ninguno"), **args_registro}}}
             else:
                 yield {"text": "«Canción» es aguda: can-ción, la tónica es la última y termina en n (p. 12)."}
             yield {"fin": "STOP", "uso": {}}
         RP.pedir_flujo = falso
-        fin = self.correr([{"role": "user", "content": "por que «canción» lleva tilde?"}])[-1]
-        self.assertIn("no tiene errores de normativa", capturado[1])
+        return self.correr([{"role": "user", "content": "por que «canción» lleva tilde?"}])[-1], capturado
+
+    def test_bien_escrito_segun_el_revisor_y_la_ia_se_responde_directo(self):
+        # T25/T26: corregir, sin errores comprobados y la IA tampoco ve uno: no hay nada que resolver.
+        fin, capturado = self.turno_caso({"caso": "canción", "tipo_caso": "corregir", "ve_error": False})
+        self.assertIn("Respóndele directo que está bien", capturado[1])
         self.assertIsNone(fin["prueba"]["agente"]["ejercicio"])
-        self.assertIn("aguda", fin["texto"])
+        self.assertEqual(len(capturado), 2)                  # sin vuelta extra al modelo
+
+    def test_si_la_ia_ve_un_error_que_el_revisor_no_vio_se_guia(self):
+        # M10 de la ronda 2: el revisor no vio «maria»; la IA sí. Se guía (no se suelta la respuesta).
+        fin, _ = self.turno_caso({"caso": "canción", "tipo_caso": "corregir", "ve_error": True})
+        self.assertIsNotNone(fin["prueba"]["agente"]["ejercicio"])
+        self.assertEqual(fin["politica"], "pista")
+
+    def test_un_analisis_sin_errores_es_ejercicio(self):
+        # G08/G09 de la ronda 2: «¿es predicativo subjetivo u objetivo?» no tiene errores y sí es ejercicio.
+        fin, _ = self.turno_caso({"caso": "canción", "tipo_caso": "analizar", "ve_error": False})
+        self.assertIsNotNone(fin["prueba"]["agente"]["ejercicio"])
 
     def test_no_pide_aclaracion_dos_veces(self):
         self.guion([{"functionCall": {"name": "registrar_turno", "id": "c1", "args": registro("otro", "ninguno")}}],

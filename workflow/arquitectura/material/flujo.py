@@ -472,7 +472,7 @@ def correccion_escrita(error: dict, mensaje: str) -> bool:
     nuevas = [t for op in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
               if op[0] in ("replace", "insert") for t in despues[op[3]:op[4]]]
     if not nuevas:
-        return _seguidas(despues, dicho) or (not _seguidas(antes, dicho) and bool(set(despues) & set(dicho)))
+        return _seguidas(despues, dicho)
     return all(t in dicho for t in nuevas)
 
 
@@ -1687,7 +1687,7 @@ def frase_sin_pendientes(estado: dict) -> str:
     duda, donde = revision.duda_diacritica_activa(estado), revision.nombre_texto(estado)
     # T11: errores que el modelo vio pero cuya regla no está en el manual: se dice que existen, no se explican.
     pedidos = estado.get("elegidos") or []
-    sin_regla = [e for e in estado.get("errores") or [] if e.get("respaldo") == "no"
+    sin_regla = [e for e in estado.get("errores") or [] if e.get("respaldo") == "no" and not e.get("confirmado")
                  and ("todos" in pedidos or e.get("tema") in pedidos)]
     aparte = ""
     if sin_regla:
@@ -1787,7 +1787,11 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         nota = (nota + "\n" if nota else "") + AVISO_FUERA.format(fuera=saneo.citar(ficha.get("revisar_fuera"), 120))
     prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota)
     if actual is not None and politica == "pista" and config.GUARDIA_REVISION:
-        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje)
+        # T30: la guardia también mira el método: que reconozca lo que corrigió o encontró y no repita la pista.
+        logro_txt = ("corrigió " + "; ".join(f"{e['fragmento']} → {e['correccion']}" for e in corregidos) if corregidos else
+                     "encontró el error que se trabaja (todavía no lo escribe corregido)" if IDENTIFICO_SIN_CORREGIR in nota
+                     else "")
+        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje, messages=messages, logro=logro_txt)
     for evento in RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                      sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro)):
         if evento.get("tipo") == "fin" and actual is not None and str(evento.get("texto") or "").startswith(RP.FRASE_SIN_SOPORTE):
@@ -1797,7 +1801,8 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         yield evento
 
 
-def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str) -> dict:
+def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, messages: list[dict] | None = None,
+                        logro: str = "") -> dict:
     """T9: la guardia de T5 (agente.revela_solucion) para la pista de un texto del alumno.
 
     Recibe los errores pendientes de los temas elegidos, con su corrección: son todos los que se pueden señalar.
@@ -1817,8 +1822,15 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str) -> dict
              "nombrar o señalar una palabra o fragmento con error que él todavía no dijo, o escribir la corrección.")
     clave = agente.texto_de_errores(pendientes, solucion=True)
     del_tema = [e for e in pendientes if e.get("tema") == actual.get("tema")]
+    metodo = {"anterior": agente.mensaje_anterior(messages or []), "logro": logro}
+
+    def revisar_metodo(visible: str):
+        # T30: la primera revisión mira también el método (RP.con_guardia: una sola reescritura por método).
+        veredicto = agente.revisar(tarea, visible, clave, mensaje, metodo=metodo)
+        return veredicto["revela"], veredicto["que"], "" if veredicto["metodo_ok"] else veredicto["falla"]
+
     return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
-            "nota": agente.nota_rehacer,
+            "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
             "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual]})}
 
 
@@ -1827,6 +1839,7 @@ def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
     for error in estado.get("errores") or []:
         if error is actual or (error.get("fragmento"), error.get("tema")) == (actual.get("fragmento"), actual.get("tema")):
             error["respaldo"] = "no"
+            error.pop("confirmado", None)      # T27: si no se pudo explicar, no vuelve en cada mensaje
     if revision.error_actual(estado, []) is not None:
         texto = (f"Revisé {_nombres(estado.get('elegidos') or [])} en {revision.nombre_texto(estado)} y encontré un punto que el manual del "
                  "curso no explica, así que no lo voy a marcar. ¿Seguimos con lo siguiente?")
