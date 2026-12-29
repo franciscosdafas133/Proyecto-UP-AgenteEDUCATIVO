@@ -244,9 +244,9 @@ def _leidas(texto: str, lecturas: list[dict], partes: dict) -> tuple:
 
 def _leer(texto: str, fecha) -> dict:
     """Una lectura; si se cae por lo que sea, cuenta como fallida y la otra sigue valiendo."""
-    from tutor import leer   # leer usa revisar.oraciones: se importa aquí para no hacer un ciclo
+    from tutor import leer, por_partes   # leer usa revisar.oraciones: se importa aquí para no hacer un ciclo
     try:
-        return leer.leer(texto, fecha)
+        return por_partes.leer(texto, fecha, leer.leer)
     except Exception as exc:   # noqa: BLE001 - una lectura rota no tumba la revisión
         return {"no_se_pudo": True, "motivo": f"{type(exc).__name__}: {exc}"[:300],
                 "por_tiempo": isinstance(exc, modelo.SinTiempo)}
