@@ -17,8 +17,9 @@ from tutor import manual
 BUSCAR_MANUAL = {
     "type": "function",
     "name": "buscar_manual",
-    "description": ("Busca en el manual del curso las páginas que tratan una duda y devuelve su página, título y "
-                    "texto. Si el manual no trata esa duda, devuelve {\"encontrado\": false}."),
+    "description": ("Trae la teoría del manual del curso sobre una duda general: página, título y texto. No trae la "
+                    "respuesta sobre una oración concreta del estudiante. Si el manual no trata esa duda, devuelve "
+                    "{\"encontrado\": false}."),
     "parameters": {
         "type": "object",
         "properties": {"duda": {"type": "string", "description": (
@@ -31,11 +32,12 @@ BUSCAR_MANUAL = {
 REVISAR_TEXTO = {
     "type": "function",
     "name": "revisar_texto",
-    "description": ("Revisa un texto que escribió el estudiante con lo visto del curso hasta hoy. Si tiene errores "
-                    "seguros, lo abre como trabajo en la MESA y devuelve la primera ayuda; si está bien escrito, dice "
-                    "con qué se revisó; si no hay errores seguros, lo dice sin afirmar que está bien ni mal. Si es una "
-                    "versión nueva de un texto de la MESA, la reemplaza, revisa solo lo que cambió y devuelve también "
-                    "qué corrigió (corrigio)."),
+    "description": ("Abre en la MESA un ejercicio sobre una oración o un texto del estudiante, con lo visto del curso "
+                    "hasta hoy, y trae la ayuda que toca. Sirve para corregirlo (sus errores) o para analizarlo "
+                    "(identificar una parte, una función o la clase de una palabra). Al corregir: si está bien "
+                    "escrito, dice con qué se revisó; si no hay errores seguros, lo dice sin afirmar que está bien ni "
+                    "mal; si es una versión nueva de un texto de la MESA, la reemplaza, revisa solo lo que cambió y "
+                    "devuelve también qué corrigió (corrigio)."),
     "parameters": {
         "type": "object",
         "properties": {

@@ -68,6 +68,8 @@ def ayuda_para(punto: dict, nivel, oracion: str) -> dict:
         raise SinOracion("ayuda_para necesita la oración del punto")
     punto = _limpio(punto)
     ayuda = {"nivel": nivel, "tipo": punto["tipo"], "oracion": oracion}
+    if nivel == "solucion" and not punto["correccion"].strip():   # análisis sin respuesta segura (tarea 18)
+        return {**ayuda, "regla": punto["cita"], "pagina": punto["pagina"], "sin_respuesta_segura": True}
     if nivel == "solucion":
         return {**ayuda, "regla": punto["cita"], "lugar": punto["fragmento"], "correccion": punto["correccion"],
                 "por_que": punto["por_que"], "pagina": punto["pagina"]}

@@ -233,6 +233,30 @@ def prueba_resolver_analisis_directo() -> None:
     assert hecho["punto"]["correccion"] == RESPUESTA and hecho["punto"]["fragmento"] == ORACION
 
 
+# --- Arreglos de la prueba real -----------------------------------------------------------------------------------
+
+def prueba_las_descripciones_separan_teoria_de_ejercicio() -> None:
+    """Luna buscaba en el manual y respondía el sujeto: las descripciones dicen qué hace cada una."""
+    from tutor import herramientas
+    revisa = herramientas.REVISAR_TEXTO["description"].lower()
+    assert "ejercicio" in revisa and "analiz" in revisa and "clase de una palabra" in revisa and "ayuda" in revisa
+    busca = herramientas.BUSCAR_MANUAL["description"].lower()
+    assert "teoría" in busca and "general" in busca and "no trae la respuesta" in busca
+
+
+def prueba_sin_respuesta_la_escalera_no_inventa_solucion() -> None:
+    salida, _, _ = abrir(LEIDA, {**LEIDA, "respuesta": "fútbol"})
+    prueba = salida["prueba"]
+    for _ in range(3):
+        luna = con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Pensemos.")), Objeto())
+        otra = turno_de(charla(PIDE, "Veamos.", "no sé"), prueba)
+        prueba = otra["prueba"]
+    ayuda = salidas(luna.pedidos[1])[0]
+    assert ayuda["nivel"] == "solucion" and ayuda.get("sin_respuesta_segura") is True, ayuda
+    assert not ({"correccion", "por_que", "lugar"} & set(ayuda)), "nada que afirmar ni inventar"
+    assert ayuda["regla"] == LEIDA["cita"] and ayuda["pagina"] == 98, "guía con la teoría"
+
+
 if __name__ == "__main__":
     pruebas = [v for k, v in sorted(globals().items()) if k.startswith("prueba_")]
     fallas = 0
