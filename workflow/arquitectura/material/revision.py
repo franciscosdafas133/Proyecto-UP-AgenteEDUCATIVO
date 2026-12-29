@@ -992,6 +992,8 @@ def nota_revision(estado: dict, usuarios: list[str], politica: str, texto_explic
         if politica == "explicar_solucion":
             lineas.append("- Con esta política, muéstrale ese error, su corrección y la regla.")
         else:
+            if politica == "pista":
+                actual.setdefault("pasos", 0)
             lineas.append(
                 "- No le digas la corrección todavía: invítalo a encontrarlo; si le cuesta, acota la búsqueda a esa oración. "
                 "Si citas la oración, no resaltes (ni en negrita) la palabra del error: eso le da la respuesta."
@@ -1080,8 +1082,13 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
             lineas.append("- Explica el error solo con esa regla del manual y cita su pasaje con su [P#]. No agregues reglas, "
                           "excepciones ni explicaciones que no estén en esa regla o en su pasaje, aunque las sepas.")
         if politica == "explicar_solucion":
-            lineas.append("- Con esta política, muéstrale ese error, su corrección y la regla.")
+            if actual.get("respaldo") == "no":
+                lineas.append("- Con esta política, muéstrale ese error y su corrección, sin inventar reglas ni citar páginas.")
+            else:
+                lineas.append("- Con esta política, muéstrale ese error, su corrección y la regla.")
         else:
+            if politica == "pista":
+                actual.setdefault("pasos", 0)
             lineas.append(
                 "- No le digas la corrección todavía: invítalo a encontrarlo; si le cuesta, acota la búsqueda a esa oración. "
                 "No nombres la palabra ni el fragmento del error (eso le da la respuesta): da el dato y la regla, y "
@@ -1160,11 +1167,11 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
 
 
 def marcar_mostrado(estado: dict | None, usuarios: list[str]) -> dict | None:
-    """Con explicar_solucion el error actual queda mostrado y el siguiente pasa a ser el actual."""
+    """Con explicar_solucion el error actual queda mostrado solo si ya se había trabajado."""
     if not estado:
         return estado
     actual = error_actual(estado, usuarios)
-    if actual is not None:
+    if actual is not None and "pasos" in actual:
         actual["estado"] = "mostrado"
     return estado
 

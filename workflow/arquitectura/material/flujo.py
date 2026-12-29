@@ -561,7 +561,7 @@ def con_razon_correcta(felicitacion: str, corregidos: list[dict]) -> str:
     return f"{primera}. {razon} {resto}".strip() if resto else f"{felicitacion} {razon}"
 
 
-def nota_de_lectura(ficha: dict) -> str:
+def nota_de_lectura(ficha: dict, explicar: bool = False) -> str:
     """Para quien redacta: lo que leyó la IA en su mensaje y las correcciones que no quedaron escritas."""
     if not ficha.get("de_agente"):
         return ""
@@ -575,10 +575,11 @@ def nota_de_lectura(ficha: dict) -> str:
     if ficha.get("razon_falsa"):
         lineas.append("La forma que escribió está bien, pero la razón que dio es falsa: reconoce la forma y corrige la "
                       "razón con la regla del manual (sin darle la razón en lo falso).")
-    for error in ficha.get("sin_confirmar") or []:
-        lineas.append("Quiso corregir el error de " + saneo.citar(error.get("fragmento"), 80) + ", pero lo que escribió "
-                      "no es la corrección: no se lo des por corregido ni lo felicites por eso. Dile con respeto qué "
-                      "parte sí está bien (si la hay) y guíalo con lo que falta, sin escribir la corrección.")
+    if not explicar:
+        for error in ficha.get("sin_confirmar") or []:
+            lineas.append("Quiso corregir el error de " + saneo.citar(error.get("fragmento"), 80) + ", pero lo que escribió "
+                          "no es la corrección: no se lo des por corregido ni lo felicites por eso. Dile con respeto qué "
+                          "parte sí está bien (si la hay) y guíalo con lo que falta, sin escribir la corrección.")
     return "\n".join(lineas)
 
 
@@ -1470,6 +1471,9 @@ def fluir(data: dict):
               and not casi_igual_al_anterior(messages) and avances_en_tarea(messages, sesion) < MAX_AVANCES)
     intentos = 0 if avance else intentos_seguidos(messages, sesion, ficha, logro)
     politica, soporte = decidir(ficha, parecido, previos, intentos, mensaje)
+    actual_rev = revision.error_actual(estado_rev, usuarios) if estado_rev else None
+    if tipo_tarea == "texto" and actual_rev is not None and "pasos" not in actual_rev and politica == "explicar_solucion":
+        politica = "pista"
     sys.stderr.write(f"flujo nuevo: parecido {parecido:.3f} politica {politica} soporte {soporte}\n")
     if politica == "no_tengo_soporte":
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
@@ -1744,6 +1748,52 @@ def frase_sin_pendientes(estado: dict) -> str:
     return f"No encontré errores de {_nombres(elegidos)} en {donde}. ¿Quieres que revise otro tema?"
 
 
+def _describio_sin_escribir(actual: dict, ficha: dict) -> bool:
+    """Identificó o describió bien el cambio de este error sin escribir la corrección."""
+    if ficha.get("respuesta") == "correcta":
+        return True
+    frag = actual.get("fragmento")
+    return any(e.get("fragmento") == frag for e in ficha.get("sin_confirmar") or [])
+
+
+def ayuda_de_parrafo(actual: dict, ficha: dict, mensaje: str, messages: list[dict],
+                     corregidos: list[dict] = ()) -> tuple[str, str, bool]:
+    """(política, nota de ayuda, da dos opciones) para un error del párrafo.
+
+    Cada error lleva su propio conteo («pasos» e «intentos»): nunca regala un error que no se había trabajado.
+    """
+    if corregidos or "pasos" not in actual:
+        return "pista", "", False
+    quiere = ficha.get("quiere")
+    pasos = int(actual.get("pasos") or 0)
+    intentos = int(actual.get("intentos") or 0)
+    es_intento = quiere == "intento" and pedagogia.es_intento_real(mensaje)
+    if not es_intento:
+        return "pista", "", False
+    if _describio_sin_escribir(actual, ficha):
+        if not actual.get("guia") and pasos < 2:
+            actual["guia"] = True
+            return "pista", "", False   # primera vez que lo describe sin escribir: no cuenta como fallo
+        return "explicar_solucion", "", False
+    intentos += 1
+    actual["intentos"] = intentos
+    if intentos >= 2:
+        return "explicar_solucion", "", False
+    pasos += 1
+    actual["pasos"] = pasos
+    if pasos >= 3:
+        return "explicar_solucion", "", False
+    return "pista", "", False
+
+
+def _con_correccion(cuerpo: str, error: dict) -> str:
+    """Al explicar una solución, la corrección escrita siempre aparece en el mensaje."""
+    muestra = " ".join(saneo.neutralizar(str(error.get("correccion") or "")).split())
+    if muestra and not correccion_escrita(error, cuerpo) and muestra.casefold() not in _nfc(cuerpo).casefold():
+        return f"{cuerpo.rstrip()} Queda así: «{muestra}».".strip()
+    return cuerpo
+
+
 def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: dict, ficha: dict, mensaje: str,
                      rev: dict, corregidos: list[dict], logro: bool):
     estado = rev["estado"]
@@ -1766,7 +1816,7 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         if revision.error_actual(estado, usuarios) is None and (vuelta or not por_comprobar(estado)):
             break
         materiales = respaldar(estado)
-        if materiales:
+        if materiales or (revision.error_actual(estado, usuarios) or {}).get("respaldo") == "no":
             break
     actual = revision.error_actual(estado, usuarios)
     sys.stderr.write(f"flujo nuevo: revision por tema {json.dumps({'elegidos': estado.get('elegidos'), 'errores': len(estado.get('errores') or []), 'visibles': len(errores_del_texto(estado)), 'actual': bool(actual)})}\n")
@@ -1794,26 +1844,39 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         materiales, parecido, previos = buscar_ancho(ficha, sesion)
     else:
         parecido, previos = 1.0, materiales
-    politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
-    if actual is not None and politica == "explicar":
-        # Con un error abierto se guía siempre (después de corregir uno, el siguiente no se regala).
-        politica = "pista"
+    nota_ayuda, opciones = "", False
+    if actual is not None:
+        if not corregidos and ficha.get("quiere") == "objeta":
+            politica, soporte = "revisar_material", True
+        elif not corregidos and ficha.get("quiere") == "aclarar":
+            politica, soporte = "pedir_precision", False
+        else:
+            politica, nota_ayuda, opciones = ayuda_de_parrafo(actual, ficha, mensaje, messages, corregidos)
+            soporte = True
+    else:
+        politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
     if politica == "no_tengo_soporte":
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
-    nota = nota_de_tarea(ficha, corregidos)
-    if actual is not None and not corregidos and ficha.get("respuesta") == "correcta":
+    explico = actual is not None and politica == "explicar_solucion"
+    nota = "" if (explico and not corregidos) else nota_de_tarea(ficha, corregidos)
+    if actual is not None and not corregidos and not explico and _describio_sin_escribir(actual, ficha):
         # Prueba real del 28/12: «¿qué palabra debería llevar tilde?» → «mama». Respondió bien la pregunta (encontró el
         # error), pero el error sigue sin corregir: se le reconoce y se le pide el paso que falta, no se sigue de largo.
         nota = IDENTIFICO_SIN_CORREGIR
-    if nota_de_lectura(ficha):
-        nota = (nota + "\n" if nota else "") + nota_de_lectura(ficha)
+    lectura_nota = nota_de_lectura(ficha, explicar=explico)
+    if lectura_nota:
+        nota = (nota + "\n" if nota else "") + lectura_nota
+    if nota_ayuda:
+        nota = (nota + "\n" if nota else "") + nota_ayuda
     if todos:
         nota = (nota + "\n" if nota else "") + AVISO_TODOS
     if fuera:
         nota = (nota + "\n" if nota else "") + AVISO_FUERA.format(fuera=saneo.citar(ficha.get("revisar_fuera"), 120))
     prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota)
+    if explico:
+        prep["completar"] = lambda cuerpo: _con_correccion(cuerpo, actual)
     if actual is not None and politica == "pista" and config.GUARDIA_REVISION:
         # T30: la guardia también mira el método: que reconozca lo que corrigió o encontró y no repita la pista.
         logro_txt = ("corrigió " + "; ".join(f"{e['fragmento']} → {e['correccion']}" for e in corregidos) if corregidos else

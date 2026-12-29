@@ -2,18 +2,25 @@
 """Pruebas sin red de la ficha parrafos-union: las seis filas del 28/12."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 os.environ["PLUMA_SIN_RED"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import calendario_curso  # noqa: E402
 import config  # noqa: E402
+import entender  # noqa: E402
 import flujo  # noqa: E402
+import responder_pluma as RP  # noqa: E402
+import respaldo  # noqa: E402
 import revision  # noqa: E402
+import temas_manual  # noqa: E402
 
 
 def _err(fragmento: str, correccion: str, tipo: str = "otro", tema: str = "nexos", **extra) -> dict:
@@ -141,6 +148,154 @@ class Fila3UnionDeLecturas(unittest.TestCase):
             self.assertEqual(len(estado["errores"]), 1)
         finally:
             config.DETECCIONES_TEXTO = antes
+
+
+class _BaseConversacion(unittest.TestCase):
+    """Doble mínimo sin red para correr turnos reales de flujo.fluir con estado guardado."""
+
+    CORPUS = {f"m:p{n}:{n:04d}": {"id": f"m:p{n}:{n:04d}", "page": n, "title": f"Página {n}",
+                                  "text": f"Regla oficial de la página {n} del manual."} for n in range(1, 170)}
+
+    def setUp(self):
+        self.hoy = calendario_curso.hoy
+        calendario_curso.hoy = lambda: date(2027, 2, 13)
+        self.orig = {n: getattr(RP, n) for n in ("pedir", "pedir_flujo", "recuperar", "indice",
+                                                 "version_del_indice", "generar_revision", "consulta_rae")}
+        self.cfg = (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION,
+                    config.DETECCIONES_TEXTO, config.SIN_REGLA)
+        config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ = "nuevo", "0.40", 8, False
+        config.GUARDIA_REVISION, config.DETECCIONES_TEXTO, config.SIN_REGLA = False, 1, "rae"
+        RP.indice = lambda: {"corpus": self.CORPUS, "version_indice": "prueba"}
+        RP.version_del_indice = lambda: "prueba"
+        RP.consulta_rae = lambda p: ""
+        RP.recuperar = lambda q, k=5: []
+        RP._cache_busqueda.clear()
+        self.pedidos_pluma: list[dict] = []
+        self.mensajes: list[dict] = []
+        self.prueba: dict = {}
+
+    def tearDown(self):
+        calendario_curso.hoy = self.hoy
+        for n, v in self.orig.items():
+            setattr(RP, n, v)
+        (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION,
+         config.DETECCIONES_TEXTO, config.SIN_REGLA) = self.cfg
+
+    def fijar_pluma(self, respuestas):
+        cola = list(respuestas) if isinstance(respuestas, list) else None
+
+        def flujo_pluma(body):
+            self.pedidos_pluma.append(body)
+            texto = cola.pop(0) if cola is not None else respuestas
+            yield {"text": texto}
+            yield {"fin": "STOP", "uso": {}}
+
+        RP.pedir_flujo = flujo_pluma
+
+    def turno(self, mensaje: str, lectura: dict | None = None) -> dict:
+        self.mensajes.append({"role": "user", "content": mensaje})
+        data = {"messages": list(self.mensajes), "prueba": self.prueba}
+        if lectura is not None:
+            data["lectura_agente"] = lectura
+        fin = [e for e in flujo.fluir(data) if e.get("tipo") == "fin"][-1]
+        self.mensajes.append({"role": "assistant", "content": fin["texto"]})
+        if fin.get("prueba") is not None:
+            self.prueba = fin["prueba"]
+        return fin
+
+    def estado_inicial(self, texto: str, errores: list[dict]) -> None:
+        primero = f"Revisa mi párrafo: {texto}"
+        self.mensajes = [
+            {"role": "user", "content": primero},
+            {"role": "assistant", "content": "Revisemos el primer error: ¿te parece correcto? (p. 81)"},
+        ]
+        self.prueba = {
+            "revision": {
+                "huella": revision.huella(primero),
+                "por_tema": True,
+                "elegidos": ["todos"],
+                "detectados": temas_manual.temas_detectables(),
+                "errores": [dict(e) for e in errores],
+            },
+            "flujo": {
+                "intenciones": {entender.huella(primero): {"quiere": "revisar", "sigue_tema": False}},
+                "tema": None, "pasajes": [], "cerradas": [], "retos_vistos": [],
+            },
+        }
+
+
+class Fila4ConteoPorError(_BaseConversacion):
+    """Fila 4: cada error lleva su conteo (pasos, intentos); tras explicar uno, el siguiente empieza con pista."""
+
+    def test_tras_explicar_un_error_el_siguiente_recibe_pista_no_solucion(self):
+        # Caso real: 2-se-equivoca turnos 2 a 4.
+        texto = "Los alumnos, llegaron temprano al museo. Una niña se sentó detrás mío durante la charla."
+        self.estado_inicial(texto, [
+            _err("Los alumnos, llegaron", "Los alumnos llegaron", tipo="puntuacion", tema="coma",
+                 pagina=81, pasaje_id="m:p81:0081", cita="Entre sujeto y núcleo del predicado", pasos=0),
+            _err("detrás mío", "detrás de mí", tipo="otro", tema="adverbio",
+                 pagina=45, pasaje_id="m:p45:0045", cita="Los pronombres posesivos no modifican adverbios"),
+        ])
+        self.fijar_pluma([
+            "Revisa la coma entre sujeto y verbo. [P1]",
+            "Aquí no va coma entre el sujeto y el verbo. [P1]",
+            "Revisemos la segunda oración: ¿te parece correcto «detrás mío»? [P1]",
+        ])
+        # 1.er fallo
+        t2 = self.turno("No, creo que esa coma sobra y debería ir después de «llegaron».",
+                        {"accion": "responde_ejercicio", "lectura": "propone otra coma",
+                         "texto_revision": [{"n": 1, "hizo": "intenta"}]})
+        self.assertEqual(t2["politica"], "pista")
+        e1 = self.prueba["revision"]["errores"][0]
+        self.assertEqual((e1.get("intentos"), e1.get("pasos")), (1, 1))
+        # 2.º fallo → explica la solución mostrando la corrección escrita
+        t3 = self.turno("¿Debería ir un punto y coma entre «alumnos» y «llegaron»?",
+                        {"accion": "responde_ejercicio", "lectura": "propone punto y coma",
+                         "texto_revision": [{"n": 1, "hizo": "intenta"}]})
+        self.assertEqual(t3["politica"], "explicar_solucion")
+        self.assertIn("Los alumnos llegaron", t3["texto"])
+        self.assertEqual(self.prueba["revision"]["errores"][0]["estado"], "mostrado")
+        # Siguiente mensaje (error 2): empieza con pista, no con su solución
+        t4 = self.turno("Ah, ya entendí: ahí no va ningún signo, solo «Los alumnos llegaron».",
+                        {"accion": "responde_ejercicio", "lectura": "confirma lo anterior", "texto_revision": []})
+        self.assertEqual(t4["politica"], "pista")
+        self.assertEqual(self.prueba["revision"]["errores"][1]["estado"], "pendiente")
+        self.assertEqual(self.prueba["revision"]["errores"][1].get("pasos"), 0)
+
+    def test_describir_sin_escribir_primera_vez_no_falla_y_si_repite_explica_con_correccion(self):
+        # Caso real: D-describe turnos 5 a 7.
+        texto = "Me dijeron de que aprobará el curso. La economia le resulta difícil."
+        self.estado_inicial(texto, [
+            _err("dijeron de que aprobará", "dijeron que aprobará", tipo="otro", tema="nexos",
+                 pagina=72, pasaje_id="m:p72:0072", cita="El dequeísmo ocurre al añadir de antes de que", pasos=0),
+            _err("economia", "economía", tipo="tilde", tema="acentuacion", clase="hiato",
+                 pagina=13, pasaje_id="m:p13:0013", cita="Hiato acentual lleva tilde siempre"),
+        ])
+        self.fijar_pluma([
+            "¡Bien, lo identificaste! Ahora escríbela corregida. [P1]",
+            "Faltó quitar «de» en la oración: «Me dijeron ___ aprobará el curso». [P1]",  # PLUMA olvida escribirla
+            "Revisemos la siguiente oración: hay una palabra con hiato. [P1]",
+        ])
+        # 1.ª vez que describe sin escribir (aunque la IA diga corrige sin confirmar): no cuenta como fallo
+        t5 = self.turno("No, sobra el «de».",
+                        {"accion": "responde_ejercicio", "lectura": "dice que sobra de",
+                         "texto_revision": [{"n": 1, "hizo": "corrige"}]})
+        self.assertEqual(t5["politica"], "pista")
+        e1 = self.prueba["revision"]["errores"][0]
+        self.assertEqual((e1.get("intentos", 0), e1.get("pasos")), (0, 0))
+        self.assertTrue(e1.get("guia"))
+        # 2.ª vez que describe sin escribir: explica mostrando la corrección escrita (aunque PLUMA la omitiera)
+        t6 = self.turno("Hay que quitar «de».",
+                        {"accion": "responde_ejercicio", "lectura": "repite que hay que quitar de",
+                         "texto_revision": [{"n": 1, "hizo": "corrige"}]})
+        self.assertEqual(t6["politica"], "explicar_solucion")
+        self.assertIn("dijeron que aprobará", t6["texto"])
+        self.assertEqual(self.prueba["revision"]["errores"][0]["estado"], "mostrado")
+        # Siguiente turno: error 2 recibe pista, no solución
+        t7 = self.turno("Se elimina «de» y queda el nexo adecuado.",
+                        {"accion": "explica_con_sus_palabras", "lectura": "resume la regla", "texto_revision": []})
+        self.assertEqual(t7["politica"], "pista")
+        self.assertEqual(self.prueba["revision"]["errores"][1]["estado"], "pendiente")
 
 
 if __name__ == "__main__":

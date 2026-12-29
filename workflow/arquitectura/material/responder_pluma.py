@@ -1868,6 +1868,8 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
                 return
             corte_explicito = True
     cuerpo, cierre = cerrar(prep, crudo)
+    if prep.get("completar") and not prep.get("bloqueo") and not cuerpo.startswith(FRASE_SIN_SOPORTE):
+        cuerpo = prep["completar"](cuerpo)   # lo que esta ayuda o explicación tiene que llevar aunque el modelo no lo escriba
     if corte_explicito and not cuerpo.startswith(FRASE_SIN_SOPORTE):
         cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
     if cuerpo.startswith(enviado):
