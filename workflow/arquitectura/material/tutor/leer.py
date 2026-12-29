@@ -32,7 +32,7 @@ from tutor.revisar import oraciones
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "revisar.txt").read_text(encoding="utf-8")
 TIPOS = ["tilde", "signo", "concordancia", "otro"]
 CAMPOS = ["oracion", "fragmento", "correccion", "tipo", "tema", "pagina", "cita", "por_que"]
-PLAZO_S = 30.0       # la tarea 21 fija 45 s por turno, con las dos lecturas de la 09 a la vez
+PLAZO_S = 15.0       # medido: una lectura tarda 3–7 s; a 15 s, una lectura cortada cabe reintentarse una vez en el turno de 45 s (tarea 21)
 MAX_SALIDA = 16000   # el razonamiento cuenta dentro de la salida
 FALLOS = (modelo.SinTiempo, modelo.Limite, modelo.Caida, manual.IndiceCaido, manual.TemaDesconocido)
 # Secciones de temas_manual.secciones() que enseña cada subtema del calendario, en los temas que el calendario parte en

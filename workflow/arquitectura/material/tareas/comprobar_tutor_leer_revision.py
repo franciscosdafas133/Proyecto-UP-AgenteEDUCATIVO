@@ -128,7 +128,7 @@ def prueba_el_alumno_no_abre_ni_cierra_etiquetas() -> None:
 def prueba_plazo_de_una_lectura() -> None:
     lectura, _ = preparar()
     leer.leer("Ayer llego mi tío.", ENERO_20)
-    assert lectura.pedidos[0]["opciones"]["plazo"] == 30.0
+    assert lectura.pedidos[0]["opciones"]["plazo"] == 15.0   # 29/12: a 15 s una lectura cortada se reintenta dentro del turno (21)
 
 
 def prueba_tema_desconocido_es_no_se_pudo() -> None:
