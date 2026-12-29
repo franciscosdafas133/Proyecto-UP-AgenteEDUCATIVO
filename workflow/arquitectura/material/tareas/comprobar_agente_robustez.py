@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agente  # noqa: E402
 import comprobar_revision_tema as CRT  # noqa: E402
+import doble_revisor  # noqa: E402
 import config  # noqa: E402
 import entender  # noqa: E402
 import flujo  # noqa: E402
@@ -55,11 +56,13 @@ class Base(unittest.TestCase):
         agente.errores_del_caso = lambda caso: []
         self.revisados = []
         agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (self.revisados.append(texto) or False, "")
+        self.revisar_real, agente.revisar = agente.revisar, doble_revisor.adaptador(agente)
         self.llamadas = 0
 
     def tearDown(self):
         (RP.pedir_flujo, agente.buscar, agente.revela_solucion, config.JUEZ, agente.juzgar,
          agente.errores_del_caso, config.PLAZO_TURNO_S) = self.guardado
+        agente.revisar = self.revisar_real
 
     def guion(self, *rondas, fin="STOP"):
         """Cada ronda devuelve sus partes; la última termina con `fin` (las demás con STOP)."""
@@ -167,8 +170,10 @@ class A3RevisorCaido(Base):
         def caido(body, reintentos=None, url=None):
             raise RuntimeError("OpenAI no responde")
         RP.pedir = caido
+        agente.revisar = self.revisar_real          # la real, no el doble de las demás pruebas
         try:
             self.assertEqual(self.guardado[2]("ejercicio", "texto", "clave"), (None, ""))
+            self.assertEqual(agente.revisar("ejercicio", "texto", "clave", metodo={})["revela"], None)
         finally:
             RP.pedir = original
 

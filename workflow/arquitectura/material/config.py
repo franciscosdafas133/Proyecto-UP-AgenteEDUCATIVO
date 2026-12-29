@@ -52,7 +52,8 @@ PENSAMIENTO = os.environ.get("PLUMA_PENSAMIENTO", "low").strip()
 # nuevo | main | agente (experimento: la IA decide, el código vigila; documentacion/ia-decide)
 FLUJO = os.environ.get("PLUMA_FLUJO", "nuevo").strip().lower()
 # Razonamiento del agente (flujo agente): entiende la conversación y decide; se mide en T8 de ia-decide.
-PENSAMIENTO_AGENTE = os.environ.get("PLUMA_PENSAMIENTO_AGENTE", "low").strip()
+# Fase 2 (28/12, Francisco): sube de «low» a «medium», de a poco y con el mismo modelo, para que lea mejor al alumno.
+PENSAMIENTO_AGENTE = os.environ.get("PLUMA_PENSAMIENTO_AGENTE", "medium").strip()
 # Páginas que la búsqueda le entrega a PLUMA; PLUMA lee y elige.
 K_PASAJES = int(os.environ.get("PLUMA_K_PASAJES", "8"))
 # Plazo de la llamada 1 (entender). Si se pasa, sigue con la ficha mínima.
@@ -67,6 +68,10 @@ PLAZO_JUEZ_S = float(os.environ.get("PLUMA_PLAZO_JUEZ", "12"))
 # T9 (documentacion/ia-decide/tareas.md): la guardia de T5 también revisa la pista de un texto del alumno antes de
 # enviarla. 0 la apaga sin tocar código.
 GUARDIA_REVISION = os.environ.get("PLUMA_GUARDIA_REVISION", "1").strip() != "0"
+# Errores que el revisor encontró pero cuya regla el manual no trae (b/v, h, verbos irregulares). «rae» (Francisco,
+# 28/12/2026): se marcan y se explican sin atribuirle una regla al manual. «ocultar»: la decisión del 26/12 (T11): no se
+# marcan y se le dice que hubo puntos que el manual no explica.
+SIN_REGLA = os.environ.get("PLUMA_SIN_REGLA", "rae").strip().lower()
 # Piso de parecido: lo calibra calibrar_piso.py y viaja en extraido/embeddings-meta.json (clave «piso»).
 # Esta variable solo lo reemplaza a mano.
 PISO = os.environ.get("PLUMA_PISO", "").strip()

@@ -351,6 +351,8 @@ class Base(unittest.TestCase):
             n = len(re.findall(r"^\d+\. ", usuario.split("<<<ERRORES>>>")[-1], re.M))
             ref, texto = refs[0] if refs else (None, None)
             return json.dumps({"reglas": [{"n": i, "pasaje": ref, "cita": texto} for i in range(1, n + 1)]}, ensure_ascii=False)
+        if sistema == respaldo.SISTEMA_CONFIRMAR:      # T27: confirmar lo que el manual no explica no es detectar
+            return json.dumps({"errores": []})
         self.detecciones += 1
         if self.caido or (self.cae_segunda and sistema == revision.SISTEMA_TILDES):
             raise error_proveedor.ErrorProveedor("HTTP 503")

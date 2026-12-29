@@ -240,3 +240,26 @@ Orden: T13 → T14 → T15 → T16 → T17 → T18 → T19 → T20, y T21 al fin
 a propósito: la objeción ya no da la solución en el acto (T16), el rechazo lo escribe la IA (T19), sin tema
 nombrado no hay menú (T15: las de párrafos nombran el tema al pegar o prueban la pregunta del calendario aparte).
 Pendiente: T21 con el modelo real.
+
+## Fase 3 · Que piense con el método (plan, 28/12/2026)
+
+Sale de la ronda 2 del banco (15 de 55; consultas de alumnos T, P, G y M: 8 de 44). Regla: la IA piensa y decide con el
+método; el código solo da hechos comprobados (qué errores hay, si la corrección está escrita, cuántas ayudas van). Mismo
+modelo; costo bajo: el razonamiento sube de a poco y la revisión va en la llamada que ya existe. Se conserva todo lo de
+T13-T20 y las decisiones anteriores; lo que cambia una decisión queda con su interruptor.
+
+| Id | Qué falla (ronda 2) | Causa | Cambio | Quién decide | Estado |
+|---|---|---|---|---|---|
+| T22 | Lee mal y explica de memoria (G10, P08, T08) | La IA piensa en «low» | Razonamiento del agente «medium» (`PLUMA_PENSAMIENTO_AGENTE`); se mide tiempo y costo antes de subir más | IA | hecho, sin probar |
+| T23 | Corrige bien su texto y sale «Revisé tu caso…» (T03, G03) | La IA tomó la oración corregida como un ejercicio nuevo (lo causó T13) | Si su mensaje trae escrita la corrección de un error pendiente, es una corrección | hecho del código | hecho, sin probar |
+| T24 | Dice que «andó» está bien (G04) | La nota le decía «solo estos existen; lo demás está bien» (lo causó T13) | Lo que no está en la lista no se marca, pero tampoco se declara correcto: la IA lo busca en el manual | IA | hecho, sin probar |
+| T25 | Suelta la respuesta en un análisis (G08, G09) o cuando el revisor no vio el error (M10) | «Sin errores» se tomaba como «responde directo» (lo causó T17) | La IA dice si es corregir o analizar y si ve un error; directo solo si es corregir, el revisor no ve errores y la IA tampoco; si no coinciden, se guía. Sin vuelta extra al modelo | IA + hecho | hecho, sin probar |
+| T26 | «¿lleva tilde…?» sobre algo bien escrito se vuelve ejercicio (T04, T07, T09) | La instrucción decía que siempre es ejercicio | La instrucción distingue: mal escrito, se guía; bien escrito, se responde directo (con T25) | IA | hecho, sin probar |
+| T27 | No marca b/v, h ni verbos irregulares (T11, G04) | Decisión del 26/12 (T11): sin regla en el manual no se marca. Esa regla también frena los errores que el detector inventa | Se marcan solo si una segunda revisión que razona confirma que son errores seguros (`respaldo.confirmar_sin_regla`); se explican sin inventarle una regla al manual. Sin confirmación, siguen escondidos. `PLUMA_SIN_REGLA=ocultar` vuelve a la decisión anterior | IA + hecho | hecho, sin probar |
+| T28 | «Concordancia» no revisa el adjetivo (G03) | La IA elegía solo sujeto | «La concordancia» = sujeto, verbo y adjetivo (decisión del equipo, auditoría 1) | definición del curso | hecho, sin probar |
+| T29 | Señala la oración equivocada (T05) | Buscaba «mi» dentro de «amigo» | Se busca la palabra entera | hecho del código | hecho, sin probar |
+| T30 | No reconoce lo que el alumno hizo, repite la pista, no responde lo que preguntó (T01, P07, M01, M03, G04, P06); explica fuera del manual (P08, P04, G10) | El revisor solo mira si se escapa la solución | El revisor que ya existe (misma llamada) también revisa el método: reconoce lo que acertó o corrigió, no repite la ayuda anterior, responde lo que preguntó, cita la página de la regla. Una falla de método pide una sola reescritura (nunca la pista fija). La teoría se compara con las páginas leídas (una revisión, una reescritura) y no se transmite antes de revisarse | IA | hecho, sin probar |
+| T31 | Cita páginas equivocadas (T02, G01, M05, M07, P02) | La página sale de la búsqueda | El revisor del método (T30) frena una página distinta de la de la regla del error | IA | hecho, sin probar |
+| T32 | Medición | — | Pruebas sin red de T22-T31; banco de 55 con el modelo real, solo y en local (corredor de T21); se compara contra la ronda 2 y se revisa que no vuelva ninguna falla ya arreglada (T13-T20) | — | por hacer |
+
+Fuera de esta fase: que la misma IA escriba también en los párrafos (unificar), después de la clase del 4/1.

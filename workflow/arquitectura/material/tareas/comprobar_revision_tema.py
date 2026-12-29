@@ -372,9 +372,12 @@ class GuardiaDeLaPista(RevisionPorTema):
             self.revisiones.append({"tarea": tarea, "texto": texto, "clave": clave, "pregunta": pregunta})
             return ("dos palabras" in texto, "dice que hay dos palabras y la lista no lo dice" if "dos palabras" in texto else "")
         agente.revela_solucion = revisor
+        import doble_revisor
+        self.revisar_real, agente.revisar = agente.revisar, doble_revisor.adaptador(agente)
 
     def tearDown(self):
         self.agente.revela_solucion = self.revela
+        self.agente.revisar = self.revisar_real
         super().tearDown()
 
     def turnos(self, pluma):
@@ -770,13 +773,15 @@ class IdentificaOCorrige(RevisionPorTema):
     def test_la_guardia_deja_confirmar_lo_que_el_ya_nombro(self):
         import agente
         tareas = []
-        revela = agente.revela_solucion
+        revela, real = agente.revela_solucion, agente.revisar
         agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (tareas.append((tarea, pregunta)) and False, "")
+        import doble_revisor
+        agente.revisar = doble_revisor.adaptador(agente)
         config.GUARDIA_REVISION = True
         try:
             self.tercer_turno({**ficha("intento", sigue=True), "respuesta": "correcta"}, "mama")
         finally:
-            agente.revela_solucion = revela
+            agente.revela_solucion, agente.revisar = revela, real
         tarea, pregunta = tareas[-1]
         self.assertIn("confirmarle que es ese", tarea)
         self.assertIn("que él todavía no dijo", tarea)
