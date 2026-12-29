@@ -446,6 +446,17 @@ NO_RESPONDE = ("aclarar", "explicar", "social", "pista", "solucion")   # ahí «
 _PAR = re.compile(r"(?:\*{0,2})[«“\"]([^«»“”\"\n]{1,300})[»”\"](?:\*{0,2})\s+[ou]\s+(?:\*{0,2})[«“\"]([^«»“”\"\n]{1,300})[»”\"](?:\*{0,2})")
 
 
+def _escribe_correccion(error: dict, opcion: str, texto: str) -> bool:
+    """¿Esta opción trae el error ya corregido, entero o recortado («dijeron que» de «dijeron que la banda»)?"""
+    antes, despues, dicho = _fichas(error["fragmento"], True), _fichas(error["correccion"], True), _fichas(opcion, True)
+    corto = min(len(antes), len(despues))
+    ini = next((i for i in range(corto) if antes[i] != despues[i]), corto)
+    fin = next((i for i in range(corto - ini) if antes[-1 - i] != despues[-1 - i]), corto - ini)
+    sitio = [t[max(ini - 1, 0):len(t) - fin + 1] for t in (antes, despues)]   # el cambio con una vecina a cada lado
+    sigue_mal = _seguidas(sitio[0], dicho) and not _seguidas(sitio[0], sitio[1])
+    return not sigue_mal and (_seguidas(sitio[1], dicho) or correccion_escrita(error, opcion, texto))
+
+
 def _opciones(texto: str, error: dict) -> tuple[str, str] | None:
     """El par «…» o «…» con la corrección que EDÜKA ofreció, en el orden en que lo mostró."""
     corr = _nfc(error["correccion"]).casefold()
@@ -462,18 +473,62 @@ def _seguidas(parte: list[str], todo: list[str]) -> bool:
     return bool(parte) and any(todo[i:i + largo] == parte for i in range(len(todo) - largo + 1))
 
 
-def _nombrada(pieza: list[str], mensaje: str) -> bool:
-    """La palabra se menciona, no se usa en una oración: la sigue pegado un signo, el final o «y», «o», «porque»."""
-    return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, pieza)) + r"(?:\s*$|[^\w\s«“¿¡(\[]|\s+(?:y|o|porque)\b)",
-                          _nfc(mensaje).casefold(), re.M))
+# Palabras de enlace y vocabulario de la escritura, sin tildes. No son frases del alumno, y lo que no está aquí no
+# rechaza por sí solo.
+_ENLAZA = frozenset("con sin no ni si de del por para en a al que como es era son seria ser esta va ir lleva tiene debe deberia se "
+                    "siempre nunca tambien solo ya aqui asi creo entonces pues".split())
+_TRAS_ENLACE = frozenset("el la los las lo un una ese esa palabra".split())   # «sin la tilde», «es la palabra»
+_LETRA = frozenset("vez lugar be ve uve ce zeta ceta ge jota equis".split())   # «en vez de», «con be»
+_CIERRA = frozenset("y e o u porque pues cuando pero sino aunque".split())
+_DE_ESCRITURA = re.compile(r"(?:tild|acent|letra|hache|escri[bt]|separad|junt[oa]s?$|pegad|mayuscul|minuscul|correct|corrig"
+                           r"|verbo|haber$|posesiv|articulo|preposici|pronombre|conjunci|contracci|sustantiv|adverbi)")
+# Justo después de la palabra corta, muestran que acompaña a otra cosa: «En el…», «fue el…», «hay muchas…».
+_ACOMPANADA = frozenset("el la los las lo un una unos unas mi mis tu tus su sus este esta estos estas ese esa eso esos esas otro "
+                        "otra otros otras mucho mucha muchos muchas algún alguna algunos algunas".split())
+
+
+def _nombrada(resto: str, quitadas: set[str]) -> bool:
+    """La palabra se menciona, no se usa: ahí termina la frase, o lo que sigue habla de cómo se escribe («hay con h»)."""
+    if re.match(r"[^\w\s«“¿¡(\[]", resto):
+        return True
+    enlazada = False
+    for t in map(acentuacion.sin_tildes, re.findall(r"\w+|\n|[^\w\s«»“”\"'‘’¿¡()\[\]*]", resto)):
+        if not t[0].isalnum() or t in _CIERRA or _DE_ESCRITURA.match(t):
+            return True
+        if enlazada and (t in quitadas or t in _LETRA or len(t) == 1):   # «al en vez de a el», «hay con h»
+            return True
+        if t in _ENLAZA and t not in quitadas:   # «está en «de»» señala la palabra vieja
+            enlazada = True
+        elif not (enlazada and t in _TRAS_ENLACE):
+            return False
+    return True
+
+
+def _de_otra_oracion(antes: str, resto: str, quitadas: set[str]) -> bool:
+    """Una palabra corta que no se nombra aparece por casualidad si acompaña a lo que sigue («En el antiguo museo»), va
+    entre palabras ajenas («no entiendo mi error») o abre una frase de tres o más («El guía pidió silencio»)."""
+
+    def ajenas(palabras: list[str]) -> list[str]:
+        return [p for t in palabras if (p := acentuacion.sin_tildes(t)) not in _ENLAZA | _TRAS_ENLACE | _CIERRA | quitadas
+                or t in _CONVERSACION]   # «no sé si…», «no entiendo en qué…»
+
+    antes, sigue = (re.findall(r"\w+", t) for t in (re.split(r"[.,;:?!\n]", antes)[-1], re.split(r"[.,;:?!\n]", resto)[0]))
+    if not sigue:
+        return False
+    if sigue[0] in _ACOMPANADA:
+        return True
+    if ajenas(antes) and (ajenas(sigue[:1]) or acentuacion.sin_tildes(sigue[0]) in quitadas):   # «el error está en «de»»
+        return True
+    despues = ajenas(sigue)
+    return len(despues) >= 3 and not any(map(_DE_ESCRITURA.match, despues))
 
 
 def correccion_escrita(error: dict, mensaje: str, texto: str = "") -> bool:
     """¿El mensaje trae escrita la corrección del error? Tal cual, con sus tildes y signos (sin mayúsculas).
 
-    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»). Una
-    palabra larga o con tilde vale en cualquier parte, salvo que venga copiada de otra oración de su texto; una corta
-    («en», «al») no, porque sale en cualquier oración.
+    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»,
+    «hay con h»). Si no, vale donde esté, salvo que venga copiado de otra oración de su texto; una palabra corta («en»,
+    «mi») tampoco vale si se ve que es de otra oración (_de_otra_oracion). La IA ya leyó una corrección: en la duda, vale.
     Signos: la corrección completa, seguida.
     Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida.
     """
@@ -495,6 +550,9 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "") -> bool:
         return _seguidas(despues, dicho)
 
     suyo = _fichas(texto, False)
+    llano = _nfc(mensaje).casefold()
+    lugares = [m.span() for m in re.finditer(r"\w+", llano)]
+    quitadas = {acentuacion.sin_tildes(t) for t in antes if t not in despues}
 
     def en_su_sitio(ini: int, fin: int) -> bool:
         pieza = despues[ini:fin]
@@ -503,13 +561,17 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "") -> bool:
         vecinas = ([despues[ini - 1:fin]] if ini > 0 else []) + ([despues[ini:fin + 1]] if fin < len(despues) else [])
         if any(_seguidas(v, dicho) for v in vecinas):
             return True
-        if _nombrada(pieza, mensaje):
-            return True
-        if not any(len(t) > 3 or acentuacion.sin_tildes(t) != t for t in pieza):
-            return False
+        corta = not any(len(t) > 3 or acentuacion.sin_tildes(t) != t for t in pieza)
         largo = len(pieza)
-        return any(dicho[i:i + largo] == pieza and not _seguidas(dicho[max(0, i - 1):i + largo + 1], suyo)
-                   for i in range(len(dicho)))
+        for i, (inicio, _) in enumerate(lugares):
+            if dicho[i:i + largo] != pieza:
+                continue
+            previo, resto = llano[:inicio], llano[lugares[i + largo - 1][1]:]
+            if _nombrada(resto, quitadas):
+                return True
+            if not _seguidas(dicho[max(0, i - 1):i + largo + 1], suyo) and not (corta and _de_otra_oracion(previo, resto, quitadas)):
+                return True
+        return False
 
     return all(en_su_sitio(ini, fin) for ini, fin in cambios)
 
@@ -1820,13 +1882,10 @@ def ayuda_de_parrafo(actual: dict, ficha: dict, mensaje: str, messages: list[dic
         return "pista", "", False   # habló de otro error: el conteo de este no se mueve
     describio = any(h != "intenta" for h in hizo) if hizo else ficha.get("respuesta") == "correcta"
     if es_intento and describio and not actual.get("guia") and pasos < 2:
-        actual["guia"] = "corrige" if "corrige" in hizo else True
+        actual["guia"] = True
         return "pista", "", False   # primera vez que lo describe sin escribir: todavía no cuenta como fallo
     if es_intento:
-        # Si quiso corregirlo y vuelve a fallar, aquella primera vez sí era un intento.
-        intentos += 2 if actual.get("guia") == "corrige" and "encuentra" not in hizo else 1
-        if actual.get("guia"):
-            actual["guia"] = True
+        intentos += 1
         actual["intentos"] = intentos
         if intentos >= 2:
             return "explicar_solucion", "", False
@@ -2039,10 +2098,17 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, message
     metodo = {"anterior": agente.mensaje_anterior(messages or []), "logro": logro}
     propias = set(_fichas(f"{actual['fragmento']} {actual['correccion']}", False))
 
+    otros = [e for e in pendientes if (e["fragmento"], e.get("tema")) != (actual["fragmento"], actual.get("tema"))]
+
+    def tapar(par: re.Match) -> str:
+        suyo = set(_fichas(f"{par[1]} {par[2]}", False)) <= propias or (
+            any(_escribe_correccion(actual, o, texto) for o in par.groups())
+            and not any(_escribe_correccion(e, o, texto) for e in otros for o in par.groups()))
+        return "«…» o «…»" if suyo else par[0]
+
     def sin_par(visible: str) -> str:
-        """Tapa solo las dos opciones del error actual: un par con palabras de otro error sí lo ve la guardia."""
-        return _PAR.sub(lambda m: "«…» o «…»" if set(_fichas(f"{m[1]} {m[2]}", False)) <= propias else m[0],
-                        visible) if opciones else visible
+        """Tapa las dos opciones del error actual, también con contexto; si corrigen otro error, la guardia las ve."""
+        return _PAR.sub(tapar, visible) if opciones else visible
 
     def revisar_metodo(visible: str):
         # T30: la primera revisión mira también el método (RP.con_guardia: una sola reescritura por método).

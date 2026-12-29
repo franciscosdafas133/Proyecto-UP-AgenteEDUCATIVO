@@ -261,7 +261,7 @@ class Fila4ConteoPorError(_BaseConversacion):
         self.assertEqual(self.prueba["revision"]["errores"][1]["estado"], "pendiente")
         self.assertEqual(self.prueba["revision"]["errores"][1].get("pasos"), 0)
 
-    def test_describir_sin_escribir_primera_vez_no_falla_y_si_repite_explica_con_correccion(self):
+    def test_describir_sin_escribir_primera_vez_no_cuenta_y_despues_recibe_ayudas(self):
         # Caso real: D-describe turnos 5 a 7.
         texto = "Me dijeron de que aprobará el curso. La economia le resulta difícil."
         self.estado_inicial(texto, [
@@ -272,28 +272,30 @@ class Fila4ConteoPorError(_BaseConversacion):
         ])
         self.fijar_pluma([
             "¡Bien, lo identificaste! Ahora escríbela corregida. [P1]",
+            "La regla dice que «decir» no lleva «de» antes de «que». [P1]",
             "Faltó quitar «de» en la oración: «Me dijeron ___ aprobará el curso». [P1]",  # PLUMA olvida escribirla
             "Revisemos la siguiente oración: hay una palabra con hiato. [P1]",
         ])
+        describe = {"accion": "responde_ejercicio", "lectura": "dice que sobra de", "texto_revision": [{"n": 1, "hizo": "corrige"}]}
+
+        def cuenta():
+            e = self.prueba["revision"]["errores"][0]
+            return e.get("intentos", 0), e["pasos"], e["estado"]
         # 1.ª vez que describe sin escribir (aunque la IA diga corrige sin confirmar): no cuenta como fallo
-        t5 = self.turno("No, sobra el «de».",
-                        {"accion": "responde_ejercicio", "lectura": "dice que sobra de",
-                         "texto_revision": [{"n": 1, "hizo": "corrige"}]})
-        self.assertEqual(t5["politica"], "pista")
-        e1 = self.prueba["revision"]["errores"][0]
-        self.assertEqual((e1.get("intentos", 0), e1.get("pasos")), (0, 0))
-        self.assertTrue(e1.get("guia"))
-        # 2.ª vez que describe sin escribir: explica mostrando la corrección escrita (aunque PLUMA la omitiera)
-        t6 = self.turno("Hay que quitar «de».",
-                        {"accion": "responde_ejercicio", "lectura": "repite que hay que quitar de",
-                         "texto_revision": [{"n": 1, "hizo": "corrige"}]})
-        self.assertEqual(t6["politica"], "explicar_solucion")
-        self.assertIn("dijeron que aprobará", t6["texto"])
-        self.assertEqual(self.prueba["revision"]["errores"][0]["estado"], "mostrado")
+        self.assertEqual(self.turno("No, sobra el «de».", describe)["politica"], "pista")
+        self.assertEqual(cuenta(), (0, 0, "pendiente"))
+        # 2.ª vez: suma un intento y recibe la primera ayuda, no la solución (auditoría 2, decisión 4)
+        self.assertEqual(self.turno("Hay que quitar «de».", describe)["politica"], "pista")
+        self.assertEqual(cuenta(), (1, 1, "pendiente"))
+        # 3.ª vez: segundo intento; explica mostrando la corrección escrita (aunque PLUMA la omitiera)
+        t7 = self.turno("Ya dije, se quita «de».", describe)
+        self.assertEqual(t7["politica"], "explicar_solucion")
+        self.assertIn("dijeron que aprobará", t7["texto"])
+        self.assertEqual(cuenta()[2], "mostrado")
         # Siguiente turno: error 2 recibe pista, no solución
-        t7 = self.turno("Se elimina «de» y queda el nexo adecuado.",
+        t8 = self.turno("Se elimina «de» y queda el nexo adecuado.",
                         {"accion": "explica_con_sus_palabras", "lectura": "resume la regla", "texto_revision": []})
-        self.assertEqual(t7["politica"], "pista")
+        self.assertEqual(t8["politica"], "pista")
         self.assertEqual(self.prueba["revision"]["errores"][1]["estado"], "pendiente")
 
 
@@ -451,6 +453,43 @@ class Auditoria1Correcciones(unittest.TestCase):
         self.assertTrue(flujo.correccion_escrita(fria, "le falta la tilde a está, la a lleva tilde porque es aguda"))
         self.assertFalse(flujo.correccion_escrita(fria, "le falta la tilde a esta"))
 
+    def test_hablar_de_la_palabra_corta_vale_y_usarla_en_otra_oracion_no(self):
+        """Auditoría 2, hallazgo 1."""
+        casos = {
+            ("ahi un problema", "hay un problema"): (
+                ("es hay con h", "hay con h", "se escribe hay con hache", "hay, del verbo haber", "hay es del verbo haber",
+                 "hay en vez de ahi", "es hay profe", "hay siempre va con h"),
+                ("En el museo también hay cuadros.", "no sé si hay errores", "hay muchas cosas que no entiendo")),
+            ("a mí hermano", "a mi hermano"): (
+                ("es mi sin tilde", "mi sin tilde", "mi no lleva tilde", "es mi sin tilde porque es posesivo",
+                 "mi es un posesivo", "es mi así sin tilde", "mi no necesita ninguna tilde", "mi queda mejor", "mi acompaña al nombre", "es mi, obvio", "mi ok", "le pondría mi sin nada encima", "mi, sin la tilde", "le quito la tilde a mi", "mi debe ir sin tilde"),
+                ("no entiendo mi error", "¿cuál es mi error?")),
+            ("para tí es", "para ti es"): (("ti sin tilde", "es ti sin tilde", "ti no lleva tilde"), ("no entiendo lo que ti significa ahí",)),
+            ("tú casa es", "tu casa es"): (("es tu sin tilde", "tu no lleva tilde"), ("no entiendo tu pregunta",)),
+            ("él libro es", "el libro es"): (
+                ("es el sin tilde", "el es un artículo"), ("no sé cuál es el error", "El guía pidió silencio.")),
+            ("dijo que sí llueve", "dijo que si llueve"): (("si sin tilde", "es si condicional"), ("no sé si estoy bien",)),
+            ("él sé cayó", "él se cayó"): (("es se sin tilde", "se no lleva tilde"), ("se me olvidó la regla",)),
+            ("vino dé Lima", "vino de Lima"): (("es de sin tilde", "de es preposición"), ("no me acuerdo de esa regla",)),
+            ("fué al museo", "fue al museo"): (("fue sin tilde", "es fue, del verbo ir"), ("¿cuál fue el error?",)),
+            ("iva a salir", "iba a salir"): (("es iba con b", "iba con b de burro"), ("yo iba bien hasta ahora",)),
+            ("otra ves llegó", "otra vez llegó"): (("es vez con z", "vez no va con s"), ("tal vez entiendo mejor mañana",)),
+            ("haber si vienes", "a ver si vienes"): (("es a ver separado", "a ver, no haber"), ("voy a pensar",)),
+            ("los niños a llegado", "los niños han llegado"): (("es han con h", "han lleva h"), ("no me han explicado eso",)),
+            ("fui a el mercado", "fui al mercado"): (
+                ("es al junto", "al en vez de a el", "al es una contracción"), ("dame al menos una pista",)),
+            ("insistió de que", "insistió en que"): (
+                ("va en no de", "pondría en en vez de de", "en en lugar de de"),
+                ("En la charla no hablaron.", "Falta tilde en exposición.", "me equivoqué en esa parte", "No entiendo en qué me equivoqué.")),
+            ("voy ha comer", "voy a comer"): (("a sin h", "es a sola, no ha", "es a sin hache"), ("le falta algo a la oración",)),
+        }
+        for (fragmento, correccion), (valen, no_valen) in casos.items():
+            err = _err(fragmento, correccion)
+            for esperado, mensajes in ((True, valen), (False, no_valen)):
+                for mensaje in mensajes:
+                    with self.subTest(correccion=correccion, mensaje=mensaje):
+                        self.assertEqual(flujo.correccion_escrita(err, mensaje), esperado)
+
     def test_copiar_otra_oracion_de_su_texto_no_corrige(self):
         texto = "Los alumnos también llegaron temprano. El guía dijo tambien que esperaran."
         err = _err("dijo tambien que", "dijo también que", tipo="tilde", tema="acentuacion")
@@ -526,6 +565,7 @@ class Auditoria1Conteo(_BaseConversacion):
                         with self.guardia(con_guardia):
                             fin = self.lee("publicó", (1, "intenta")) if intentos else self.lee("no sé", accion="pide_ayuda")
                         self.assertEqual(self.errores(), antes)
+                        self.assertEqual(fin["politica"], "pista")   # el panel cuenta explicar_solucion como «Solución explicada»
                         self.assertNotIn("público", fin["texto"])
                         self.assertNotIn("Mira otro caso", fin["texto"])
 
@@ -565,6 +605,7 @@ class Auditoria1Conteo(_BaseConversacion):
         self.fijar_pluma("Política de este turno. " + flujo.AVISO_PISTA)
         fin = self.lee("no sé", accion="pide_ayuda")
         self.assertIn(filtro_salida.TEXTO_BLOQUEO.split("\n")[0], fin["texto"])
+        self.assertEqual(fin["politica"], "pista")
         self.assertEqual(self.errores(), antes)
 
     def test_la_guardia_ve_las_opciones_de_otro_error(self):
@@ -590,6 +631,33 @@ class Auditoria1Conteo(_BaseConversacion):
         self.assertIn("dijeron que la banda", vistos[0])
         self.assertNotIn("dijeron que la banda", fin["texto"])
         self.assertIn("«público»", fin["texto"])
+
+    def test_las_opciones_con_contexto_se_tapan_salvo_que_corrijan_otro_error(self):
+        """Auditoría 2, hallazgo 2."""
+        self.abrir(pasos=2)
+        estado = self.prueba["revision"]
+        publico, dijeron = estado["errores"]
+        usuarios = [m["content"] for m in self.mensajes if m["role"] == "user"]
+        import agente
+        vistos = []
+        orig = agente.revela_solucion
+        agente.revela_solucion = lambda tarea, visible, clave, pregunta="": vistos.append(visible) or (False, "")
+        try:
+            for resuelto, par, tapa in (
+                (None, "«El publico esperaba» o «El público esperaba»", True),
+                (None, "«...el público esperaba el concierto» o «...el publico esperaba el concierto»", True),
+                (None, "«El publico esperaba. Me dijeron de que» o «El público esperaba. Me dijeron de que»", True),
+                (None, "«El publico esperaba. Me dijeron que» o «El público esperaba. Me dijeron que»", False),
+                (None, "«dijeron de que» o «dijeron que»", False),
+                (publico, "«Me dijeron que» o «Me dijeron de que»", True),
+                (publico, "«Me dijeron que la banda llegaría» o «Me dijeron de que la banda llegaría»", True),
+            ):
+                publico["estado"] = "resuelto" if resuelto else "pendiente"
+                guardia = flujo.guardia_de_revision(estado, usuarios, "no sé", opciones=True)
+                guardia["revisar"](f"¿Cuál va: {par}?")
+                self.assertEqual("«…» o «…»" in vistos[-1], tapa, par)
+        finally:
+            agente.revela_solucion = orig
 
     def test_un_gracias_con_un_error_abierto_es_social_y_no_cuenta(self):
         for mensaje in ("gracias", "hola", "ok"):

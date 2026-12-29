@@ -1908,7 +1908,7 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
         traza = salida["traza_pasajes"]
         traza["citados"] = [c for c in traza["citados"] if c["page"] in quedan]
         traza["citas_quitadas"] = len(prep["citas_quitadas"])
-    salida["politica"] = politica
+    salida["politica"] = _politica_entregada(prep, politica, fallo)
     salida["tipo"] = "fin"
     salida["estado"] = "cortado" if corte_explicito else "ok"
     if prep.get("bloqueo"):
@@ -1924,6 +1924,11 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     yield salida
 
 
+def _politica_entregada(prep: dict, politica: str, fallo: bool) -> str:
+    """La explicación de un error del párrafo que no llegó entera no cuenta como «solución explicada» en el panel."""
+    return "pista" if fallo and prep.get("al_fallar") and politica == "explicar_solucion" else politica
+
+
 def _bloquear(tipo: str, prep: dict, pasajes: list[dict], inicio: float, politica: str, data: dict, rev,
               messages: list[dict], sesion_extra: dict | None):
     """El stream filtró instrucciones internas: se corta y el estudiante recibe solo la frase fija."""
@@ -1935,7 +1940,7 @@ def _bloquear(tipo: str, prep: dict, pasajes: list[dict], inicio: float, politic
     yield {"tipo": "reemplazo", "texto": texto}
     salida = empaquetar(texto, [], inicio)
     salida["traza_pasajes"] = armar_traza("", prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
-    salida.update({"politica": politica, "tipo": "fin", "estado": "ok", "bloqueo": tipo})
+    salida.update({"politica": _politica_entregada(prep, politica, True), "tipo": "fin", "estado": "ok", "bloqueo": tipo})
     if "prueba" in data:
         salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), "pista")   # no llegó a explicar nada
         if sesion_extra:
