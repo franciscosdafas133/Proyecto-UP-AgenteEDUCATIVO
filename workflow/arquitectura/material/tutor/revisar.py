@@ -256,3 +256,8 @@ def oraciones(texto: str) -> list[dict]:
             partes.append({"n": len(partes) + 1, "texto": texto[inicio:fin], "inicio": inicio, "fin": fin})
         desde = corte
     return partes
+
+
+# --- Comprobar lo leído (tarea 09, en seguros.py para no pasar de 300 líneas) ---
+
+from tutor.seguros import comprobar, revisar  # noqa: E402,F401
