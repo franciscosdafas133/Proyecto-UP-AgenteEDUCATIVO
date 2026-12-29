@@ -14,6 +14,7 @@ import { CONSULTA_ADJUNTO_DEFECTO, prepararAdjunto, type AdjuntoPayload } from "
 import { trasReemplazo } from "@/lib/reemplazo";
 import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { enlaceQuiz, PALABRA_QUIZ, pideQuiz, type AperturaQuiz } from "@/lib/quiz-practico";
+import { quizRecordado, recordarQuiz } from "@/lib/quiz-en-curso";
 import { temaDeTexto, temaPorId, SIN_TEMA, type Tema } from "@/lib/temas";
 import { pidePracticaGuiada } from "@/lib/intencion";
 import type { Inicio as DatosInicio } from "@/lib/inicio";
@@ -65,6 +66,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
   const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
   const [contextoQuiz, setContextoQuiz] = useState<{ quizId?: string; preguntaId?: string; tema?: string }>({});
+  const [quizPendiente, setQuizPendiente] = useState<string | null>(null);
+  const recordar = useCallback((id: string | null) => recordarQuiz(usuarioId, id), [usuarioId]);
   const [contextoPractica, setContextoPractica] = useState<{ practicaId?: string }>({});
   const [preparandoAdjunto, setPreparandoAdjunto] = useState(false);
   const [focoAdjuntar, setFocoAdjuntar] = useState(0);
@@ -186,6 +189,30 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     estabaOcupadoRef.current = ocupado;
     if (volvio || seLibero) comprobarDia();
   }, [enInicio, ocupado, comprobarDia]);
+
+  /* El inicio avisa si quedó un quiz con el reloj corriendo. Lo dice el servidor: vale también desde otro equipo. */
+  useEffect(() => {
+    if (!loaded || !enInicio) return;
+    let vigente = true;
+    fetch("/api/quiz", { cache: "no-store" }).then(async (res) => {
+      const { intentos } = await res.json() as {
+        intentos?: { id: string; terminado: boolean; entregado?: boolean; sinEmpezar?: boolean }[];
+      };
+      const abierto = intentos?.find((i) => !i.terminado && !i.entregado && !i.sinEmpezar);
+      if (vigente) setQuizPendiente(abierto?.id ?? null);
+    }).catch(() => {});
+    return () => {
+      vigente = false;
+      setQuizPendiente(null);
+    };
+  }, [loaded, enInicio]);
+
+  // Si el alumno cierra el quiz o pasa a otra vista, al recargar ya no se abre solo.
+  const quizAnterior = useRef(quiz);
+  useEffect(() => {
+    if (quizAnterior.current && quizAnterior.current !== quiz) recordar(null);
+    quizAnterior.current = quiz;
+  }, [quiz, recordar]);
 
   /* Cada cuenta ve solo sus conversaciones. El historial viejo del navegador no se mezcla. */
   useEffect(() => {
@@ -556,6 +583,20 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     setBorrador({ texto: pedido, id: Date.now() });
   }, [loaded]);
 
+  /* Al recargar o volver a EDÜKA se abre el quiz que estaba en pantalla, salvo que el enlace pida otra cosa.
+     Va antes que los efectos que leen y quitan esos parámetros. */
+  useEffect(() => {
+    const parametros = new URLSearchParams(window.location.search);
+    if (["pedir", "practicar", "foto", "quiz", "quizId"].some((p) => parametros.has(p))) {
+      recordar(null);
+      return;
+    }
+    const id = quizRecordado(usuarioId);
+    if (!id) return;
+    usuarioInteractuoRef.current = true;
+    setQuiz({ pedido: "", id, clave: Date.now() });
+  }, [usuarioId, recordar]);
+
   /* «Paso a paso» desde Tu repaso: /?practicar=<tema> abre la práctica guiada. */
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -867,7 +908,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)}
-                  guardarAlCerrar={guardarQuiz} onContexto={setContextoQuiz} />
+                  guardarAlCerrar={guardarQuiz} onContexto={setContextoQuiz} onEnCurso={recordar} />
               </div>
             </div>
           ) : practica ? (
@@ -894,10 +935,15 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             </div>
 
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
-              {messages.length === 0 ? (
+              {messages.length === 0 ? (<>
+                {quizPendiente && <div className="practica-msg info quiz-en-curso" role="status">
+                  <p>Tienes un quiz en curso</p>
+                  <button type="button" className="practica-btn principal"
+                    onClick={() => abrirQuiz({ pedido: "", id: quizPendiente })}>Continuar</button>
+                </div>}
                 <Inicio usuarioId={usuarioId} datos={inicio} listo={historialListo} onPick={send} onPracticar={practicar}
                   onQuiz={(pedido) => abrirQuiz({ pedido })} />
-              ) : (
+              </>) : (
                 <div className="pluma-chat-content space-y-6">
                   {messages.map((m, i) => {
                     const previa = m.role === "assistant" && !m.interrumpido ? messages[i - 1] : undefined;
