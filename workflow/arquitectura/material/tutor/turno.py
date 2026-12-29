@@ -3,8 +3,9 @@
 Contrato con la página en PLAN/2-CONTRATOS.md. Luna conversa, busca en el manual y trabaja un texto (cerebro); la
 fecha del turno (calendario_curso.fecha_del_turno) dice qué se puede corregir. Los archivos todavía
 no se leen (tarea 20): se avisa con una frase fija. Si la IA o el manual fallan, el alumno recibe una respuesta corta
-y honesta, sin contenido inventado, y la mesa queda como estaba. Al regenerar, la página manda `tutor_antes` (la mesa
-del inicio del turno que se regenera, porque la guardada ya lo contó): se parte de ahí y no se devuelve aparte.
+y honesta, sin contenido inventado, y la mesa queda como estaba, con su inicio en `antes` (como todo turno). Al
+regenerar, la página manda `tutor_antes` (la mesa del inicio del turno que se regenera, porque la guardada ya lo
+contó): se parte de ahí y no se devuelve aparte.
 """
 from __future__ import annotations
 
@@ -35,12 +36,12 @@ def _trae_archivo(data: dict) -> bool:
 def _responder(data: dict, abierta: dict, anotar) -> tuple[str, list[dict], str, dict]:
     """(texto de Luna, páginas de este turno, política, mesa nueva)."""
     if _trae_archivo(data):
-        return FRASE_ARCHIVO, [], "conversar", abierta
+        return FRASE_ARCHIVO, [], "conversar", mesa.recordar_antes(abierta)
     try:
         hecho = cerebro.conversar(data.get("messages"), abierta, anotar, calendario_curso.fecha_del_turno(data))
     except cerebro.FALLOS as exc:
         anotar.paso("fallo", None, type(exc).__name__)
-        return FRASE_FALLO, [], "conversar", abierta
+        return FRASE_FALLO, [], "conversar", mesa.recordar_antes(abierta)
     return (hecho.texto, cerebro.paginas(hecho.busquedas, hecho.trabajadas),
             cerebro.politica(hecho.busquedas, hecho.politicas), cerebro.anotar_explicado(hecho.mesa, hecho.busquedas))
 
@@ -50,7 +51,8 @@ def _mesa_de(prueba: dict) -> dict:
     if "tutor_antes" not in prueba:
         return mesa.abrir(prueba.get("tutor"))
     antes = prueba["tutor_antes"] if isinstance(prueba["tutor_antes"], dict) else {}
-    return mesa.abrir({**mesa.vacia(), "abierto": antes.get("abierto"), "pausa": antes.get("pausa")})
+    return mesa.abrir({**mesa.vacia(), **{k: antes[k] for k in ("abierto", "pausa", "explicado", "retos_vistos",
+                                                                 "antes") if k in antes}})
 
 
 def _ficha(p: dict) -> dict:

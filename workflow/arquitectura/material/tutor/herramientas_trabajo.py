@@ -11,8 +11,9 @@ la solución, ni en un campo interno: el `Contexto` guarda solo la mesa, qué se
 - Varios puntos en una respuesta se cuentan contra la mesa del inicio del turno: primero lo que no corrige y después
   lo que corrige, para que cerrar uno no cambie la cuenta de otro. Luna recibe una sola Ayuda: la solución que haya que
   dar o, si no, la del punto actual; lo demás queda en la mesa para el turno siguiente.
-- Cada turno con trabajo guarda la mesa del inicio en `antes`. Deshacer vuelve al `antes` que llegó (el inicio del
-  turno anterior) y olvida lo contado en este turno; los textos del alumno abiertos desde entonces quedan en pausa.
+- Cada turno guarda la mesa del inicio en `antes`. Deshacer vuelve al `antes` que llegó (el inicio del turno anterior)
+  y olvida lo contado en este turno; los textos del alumno abiertos desde entonces quedan en pausa. Revierte todo el
+  turno anterior, también un acierto: cuándo deshacer lo decide Luna. Tras un deshacer, otro seguido no hace nada.
 - Un texto que ya está en la mesa con puntos abiertos no se revisa de nuevo: se retoma, con sus cuentas. Uno casi igual
   al de un trabajo con puntos abiertos es una propuesta para ese trabajo: se comprueba como comprobar_respuesta.
 - `pide: analizar` es la tarea 18: hoy devuelve un aviso.
@@ -49,17 +50,16 @@ class Contexto:
     politicas: list = field(default_factory=list)      # lo que hicieron, para el panel
     revisados: dict = field(default_factory=dict)      # texto del alumno -> lo que recibió Luna
     comparados: dict = field(default_factory=dict)     # respuesta -> lo que recibió Luna
-    antes: dict | None = None                           # la mesa del inicio del turno, para deshacer
+    antes: dict | None = None                           # la mesa del inicio del turno, para deshacer y regenerar
     previo: dict | None = None                          # el `antes` que llegó: el inicio del turno anterior
     subio: bool = False                                 # siguiente_ayuda ya subió un nivel en este turno
 
 
 def nuevo(actual: dict, escrito: list[str], fecha: date) -> Contexto:
-    """El contexto del turno. Si hay trabajo, `antes` es la mesa del inicio, aunque el turno no cambie nada."""
+    """El contexto del turno. `antes` es la mesa del inicio, aunque el turno no cambie nada."""
     ctx = Contexto(M.guardar(actual), [e for e in reversed(escrito) if isinstance(e, str)], fecha)
-    ctx.previo = ctx.mesa["antes"]
-    if _trabajos(ctx.mesa):
-        _poner(ctx, ctx.mesa)
+    ctx.previo, ctx.antes = ctx.mesa["antes"], M.recordar_antes(ctx.mesa)["antes"]
+    _poner(ctx, ctx.mesa)
     return ctx
 
 
@@ -82,9 +82,7 @@ def _trabajo(ctx: Contexto, id_: str) -> dict | None:
 
 
 def _poner(ctx: Contexto, nueva: dict) -> None:
-    """La mesa nueva, con el `antes` del inicio del turno (guardado antes del primer cambio)."""
-    if ctx.antes is None:
-        ctx.antes = M.recordar_antes(ctx.mesa)["antes"]
+    """La mesa nueva, con el `antes` del inicio del turno."""
     nueva = M.guardar(nueva)
     nueva["antes"] = ctx.antes
     ctx.mesa = M.guardar(nueva)
@@ -274,6 +272,8 @@ def siguiente_ayuda(args: dict, ctx: Contexto):
 
 
 def deshacer(args: dict, ctx: Contexto) -> dict:
+    if M.deshacible(ctx.previo):
+        ctx.antes = {**ctx.antes, "deshecho": True}
     _poner(ctx, M.volver(ctx.mesa, ctx.previo))
     ctx.tocados, ctx.abiertos, ctx.politicas, ctx.revisados, ctx.comparados, ctx.subio = [], [], [], {}, {}, False
     return {"hecho": True, "mesa": M.vista(ctx.mesa)}

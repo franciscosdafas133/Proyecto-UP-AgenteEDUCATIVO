@@ -570,7 +570,11 @@ describe("POST /api/chat", () => {
   });
 
   it.each([
-    { antes: { abierto: { id: "t1", puntos: [{ ayudas: 1, fallos: 0 }] }, pausa: [] }, despues: { id: "t1", puntos: [{ ayudas: 2, fallos: 0 }] } },
+    // La mesa entera del inicio de ese turno, con su propio paso atrás: así un deshacer regenerado sigue sirviendo.
+    {
+      antes: { abierto: { id: "t1", puntos: [{ ayudas: 1, fallos: 0 }] }, pausa: [], explicado: [{ duda: "¿Qué es un hiato?", paginas: [13] }], antes: { abierto: null, pausa: [] } },
+      despues: { id: "t1", puntos: [{ ayudas: 2, fallos: 0 }] },
+    },
     { antes: { abierto: null, pausa: [] }, despues: { id: "t1", puntos: [{ ayudas: 1, fallos: 0 }] } },
   ])("al regenerar manda la mesa del tutor de antes de ese turno: %j", async ({ antes, despues }) => {
     const { supabase, turnos } = memoriaTurnos();

@@ -169,7 +169,8 @@ def prueba_bien_escrita() -> None:
     resultado = salidas(luna.pedidos[1])[0]
     assert set(resultado) == {"bien_escrito", "regla"} and resultado["bien_escrito"] is True
     assert "Acentuación" in json.dumps(resultado, ensure_ascii=False), "dice con qué se revisó"
-    assert abierto(salida) is None and salida["prueba"]["tutor"]["antes"] is None, "no abre trabajo"
+    assert abierto(salida) is None and salida["prueba"]["tutor"]["antes"] == {"abierto": None, "pausa": []}, \
+        "no abre trabajo (tarea 15: `antes` guarda el inicio de cada turno)"
     assert salida["politica"] == "felicitar"
 
 
@@ -204,8 +205,10 @@ def prueba_teoria_a_mitad_no_toca_la_mesa() -> None:
     salida = turno_de(charla(*HABLA, "oye, ¿qué es un sustantivo?"), prueba)
     nueva = salida["prueba"]["tutor"]
     assert nueva["abierto"] == prueba["tutor"]["abierto"] and nueva["pausa"] == prueba["tutor"]["pausa"]
-    # Revisión R1: cada turno con trabajo deja en `antes` la mesa de su inicio, aunque no cambie nada.
-    assert nueva["antes"] == {"abierto": prueba["tutor"]["abierto"], "pausa": []}
+    # Revisión R1: cada turno con trabajo deja en `antes` la mesa de su inicio, aunque no cambie nada (desde la 15,
+    # con su propio `antes` de un nivel).
+    assert nueva["antes"] == {"abierto": prueba["tutor"]["abierto"], "pausa": [],
+                              "antes": {"abierto": None, "pausa": []}}
     assert salida["politica"] == "explicar" and salida["texto"].endswith("(p. 20).")
     assert len(luna.pedidos) == 2
 
@@ -327,7 +330,9 @@ def prueba_fallo_del_modelo_deja_la_mesa() -> None:
     prueba = con_trabajo()
     con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), modelo.Caida("x")))
     salida = turno_de(charla(*HABLA, "no sé"), prueba)
-    assert salida["prueba"]["tutor"] == prueba["tutor"] and salida["texto"].startswith(turno.FRASE_FALLO)
+    # Tarea 15: la mesa queda como estaba, con su inicio en `antes` para poder regenerar el turno caído.
+    assert salida["prueba"]["tutor"] == mesa.recordar_antes(prueba["tutor"])
+    assert salida["texto"].startswith(turno.FRASE_FALLO)
 
 
 def prueba_sin_herramientas_conversa() -> None:

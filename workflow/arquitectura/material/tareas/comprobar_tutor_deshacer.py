@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from comprobar_tutor_ensenar import (HABLA, ORACION, PUNTO, Luna, Objeto, Revisar, abierto, charla, con,  # noqa: E402
                                      con_trabajo, escribe, hay_errores, pide, salidas, turno_de)
-from tutor import herramientas, mesa  # noqa: E402
+from tutor import herramientas, mesa, modelo, turno  # noqa: E402
 
 DESHACER = ("deshacer", {})
 OTRA = "Los niño juegan."
@@ -49,7 +49,8 @@ def prueba_falla_y_luego_deshacer_fallos_en_0() -> None:
     assert salida["politica"] == "conversar", "deshacer no enseña nada: conversar"
     assert salida["texto"].endswith("Fuente: ninguna.")
     # Regenerar este turno parte de su inicio: la mesa con el fallo.
-    assert salida["prueba"]["tutor"]["antes"] == {"abierto": abierto(primera), "pausa": []}
+    antes = salida["prueba"]["tutor"]["antes"]
+    assert (antes["abierto"], antes["pausa"]) == (abierto(primera), []) and "deshecho" in antes
 
 
 def prueba_texto_abierto_por_error_queda_en_pausa() -> None:
@@ -108,6 +109,88 @@ def prueba_regenerar_el_primer_mensaje_empieza_sin_trabajo() -> None:
     assert "No hay trabajo abierto." in luna.pedidos[0]["entrada"][-2]["content"], "Luna no ve el trabajo de después"
     assert abierto(salida) is None and salida["prueba"]["tutor"]["pausa"] == []
     assert "tutor_antes" not in salida["prueba"]
+
+
+# --- Arreglos de la revisión R1 ------------------------------------------------------------------------------
+
+def _regenerar(salida):
+    """Lo que manda la página (paraRegenerar) al regenerar el turno de `salida`."""
+    antes = salida["prueba"]["tutor"].get("antes")
+    return {"tutor_antes": antes} if antes else {}
+
+
+def prueba_regenerar_un_turno_caido_da_la_ayuda_siguiente() -> None:
+    con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Otra pista.")))
+    t1 = turno_de(charla(*HABLA, "no sé"), con_trabajo())
+    con(Luna(modelo.Caida("x")))
+    caido = turno_de(charla(*HABLA, "no sé", "Otra pista.", "sigo sin saber"), t1["prueba"])
+    assert _cuentas(caido) == [("pendiente", 2, 0)]
+    luna = con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Pista.")))
+    turno_de(charla(*HABLA, "no sé", "Otra pista.", "sigo sin saber"), _regenerar(caido))
+    assert salidas(luna.pedidos[1])[0]["nivel"] == 3, "parte del inicio del turno caído, no de dos turnos atrás"
+
+
+def prueba_regenerar_un_turno_con_archivo_parte_de_su_inicio() -> None:
+    con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Otra pista.")))
+    t1 = turno_de(charla(*HABLA, "no sé"), con_trabajo())
+    eventos = list(turno.fluir({"messages": charla(*HABLA, "no sé", "Otra pista.", "mira"), "prueba": t1["prueba"],
+                                "adjunto": {"x": 1}, "fecha_prueba": "2027-02-13"}))
+    antes = _regenerar(eventos[-1])["tutor_antes"]
+    assert antes["abierto"]["puntos"][0]["ayudas"] == 2
+
+
+def prueba_turno_sin_trabajo_tambien_guarda_antes() -> None:
+    con(Luna(pide(("buscar_manual", {"duda": "¿Qué es un sustantivo?"})), escribe("Un sustantivo es…")))
+    salida = turno_de(charla("¿qué es un sustantivo?"))
+    assert salida["prueba"]["tutor"]["antes"] == {"abierto": None, "pausa": []}
+    assert salida["prueba"]["tutor"]["explicado"], "la duda queda explicada"
+
+
+def prueba_dos_deshacer_en_turnos_seguidos_no_traen_el_fallo() -> None:
+    primera = _un_fallo()
+    con(Luna(pide(DESHACER), escribe("Perdona.")))
+    t2 = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "no, era otra cosa"), primera["prueba"])
+    con(Luna(pide(DESHACER), escribe("Perdona otra vez.")))
+    t3 = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "no, era otra cosa", "Perdona.", "tampoco"),
+                  t2["prueba"])
+    assert _cuentas(t2) == _cuentas(t3) == [("pendiente", 1, 0)], "el segundo deshacer seguido no hace nada"
+
+
+def prueba_deshacer_tras_un_turno_caido_no_borra_lo_de_antes() -> None:
+    primera = _un_fallo()
+    con(Luna(modelo.Caida("x")))
+    caido = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "x"), primera["prueba"])
+    con(Luna(pide(DESHACER), escribe("Perdona.")))
+    salida = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "x", "falló", "no te pregunté eso"), caido["prueba"])
+    assert _cuentas(salida) == [("pendiente", 2, 1)], "el turno caído no contó nada: no hay qué deshacer"
+
+
+def prueba_regenerar_un_deshacer_tambien_deshace() -> None:
+    primera = _un_fallo()
+    con(Luna(pide(DESHACER), escribe("Perdona.")))
+    t2 = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "no era eso"), primera["prueba"])
+    con(Luna(pide(DESHACER), escribe("Perdona.")))
+    otra = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "no era eso"), _regenerar(t2))
+    assert _cuentas(otra) == [("pendiente", 1, 0)]
+
+
+def prueba_regenerar_conserva_lo_explicado() -> None:
+    con(Luna(pide(("buscar_manual", {"duda": "¿Qué es un sustantivo?"})), escribe("Un sustantivo es…")))
+    t1 = turno_de(charla("¿qué es un sustantivo?"))
+    con(Luna(escribe("Hola de nuevo.")))
+    t2 = turno_de(charla("¿qué es un sustantivo?", "Un sustantivo es…", "gracias"), t1["prueba"])
+    con(Luna(escribe("De nada.")))
+    otra = turno_de(charla("¿qué es un sustantivo?", "Un sustantivo es…", "gracias"), _regenerar(t2))
+    assert otra["prueba"]["tutor"]["explicado"] == t1["prueba"]["tutor"]["explicado"] != []
+
+
+def prueba_antes_guarda_un_solo_nivel() -> None:
+    salida = _un_fallo()
+    for _ in range(3):
+        con(Luna(escribe("Sigamos.")))
+        salida = turno_de(charla(*HABLA, "hola"), salida["prueba"])
+    antes = salida["prueba"]["tutor"]["antes"]
+    assert "antes" in antes and "antes" not in antes["antes"], "sin `antes` anidados más adentro"
 
 
 # --- Más casos -------------------------------------------------------------------------------------------------

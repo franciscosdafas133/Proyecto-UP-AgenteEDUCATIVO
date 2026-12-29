@@ -126,12 +126,14 @@ def prueba_antes_en_cada_turno_con_trabajo() -> None:
     salida = turno_de(charla(*HABLA, "hola de nuevo"), prueba)
     tutor = salida["prueba"]["tutor"]
     assert tutor["abierto"] == prueba["tutor"]["abierto"]
-    assert tutor["antes"] == {"abierto": prueba["tutor"]["abierto"], "pausa": []}, tutor["antes"]
+    assert tutor["antes"] == {"abierto": prueba["tutor"]["abierto"], "pausa": [],
+                              "antes": {"abierto": None, "pausa": []}}, tutor["antes"]   # tarea 15: un nivel
 
 
-def prueba_sin_trabajo_antes_no_cambia() -> None:
+def prueba_sin_trabajo_antes_es_el_inicio() -> None:
     con(Luna(escribe("¡Hola!")))
-    assert turno_de(charla("hola"))["prueba"]["tutor"]["antes"] is None
+    # Tarea 15: también sin trabajo se guarda el inicio, para regenerar ese turno.
+    assert turno_de(charla("hola"))["prueba"]["tutor"]["antes"] == {"abierto": None, "pausa": []}
     assert ORACION   # la oración de los dobles sigue igual
 
 

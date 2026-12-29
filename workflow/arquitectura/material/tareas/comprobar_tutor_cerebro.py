@@ -217,7 +217,8 @@ def prueba_fallo_del_modelo_responde_honesto() -> None:
         assert len(luna.pedidos) == 1, "Luna sí fue llamada"
         assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna.", "la frase honesta sale por el fallo"
         assert salida["politica"] == "conversar" and salida["pasajes"] == []
-        assert salida["prueba"] == {"otra": 1, "tutor": guardada}, "la mesa queda como estaba"
+        # Tarea 15: la mesa queda como estaba, con su inicio en `antes` para poder regenerar el turno caído.
+        assert salida["prueba"] == {"otra": 1, "tutor": mesa.recordar_antes(guardada)}, "la mesa queda como estaba"
 
 
 def prueba_fallo_despues_de_buscar() -> None:

@@ -74,7 +74,8 @@ def prueba_regenerar() -> None:
     # Regenerar: la misma conversación sin la última respuesta, con la sesión que dejó el turno anterior.
     otra = eventos({"messages": [{"role": "user", "content": "hola"}], "prueba": primero["prueba"]})[-1]
     assert otra["estado"] == "ok" and otra["texto"] == primero["texto"]
-    assert otra["prueba"]["tutor"] == primero["prueba"]["tutor"]
+    sin_antes = lambda m: {k: v for k, v in m.items() if k != "antes"}   # tarea 15: `antes` es el inicio de cada turno
+    assert sin_antes(otra["prueba"]["tutor"]) == sin_antes(primero["prueba"]["tutor"])
 
 
 def prueba_archivo_lo_atiende_y_avisa() -> None:

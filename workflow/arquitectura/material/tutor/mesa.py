@@ -77,14 +77,29 @@ def _explicado(crudo) -> dict | None:
     return {"duda": crudo["duda"], "paginas": [p for p in _lista(crudo.get("paginas")) if _entero(p, None) is not None]}
 
 
-def _antes(crudo) -> dict | None:
-    """Un paso atrás con forma válida, o None: un `antes` que no se entiende no puede vaciar la mesa al deshacer."""
+def _explicados(crudo) -> list:
+    return [e for e in map(_explicado, _lista(crudo)) if e][-MAX_EXPLICADO:]
+
+
+def _retos(crudo) -> list:
+    return _ultimos([r for r in _lista(crudo) if _texto(r)], str)[-MAX_RETOS:]
+
+
+def _antes(crudo, hondo: int = 1) -> dict | None:
+    """Un paso atrás con forma válida, o None: un `antes` que no se entiende no puede vaciar la mesa al deshacer.
+
+    Es la mesa del inicio de un turno, con su propio `antes` de un solo nivel (para regenerar ese turno y que deshacer
+    siga sirviendo). Lo vacío no se guarda. `deshecho`: ese turno fue un deshacer, y no se deshace."""
     if not isinstance(crudo, dict) or not {"abierto", "pausa"} <= set(crudo) or not isinstance(crudo["pausa"], list):
         return None
     abierto = _trabajo(crudo["abierto"])
     if abierto is None and crudo["abierto"] is not None:
         return None
-    return {"abierto": abierto, "pausa": _pausa(crudo["pausa"])}
+    paso = {"abierto": abierto, "pausa": _pausa(crudo["pausa"]), "explicado": _explicados(crudo.get("explicado")),
+            "retos_vistos": _retos(crudo.get("retos_vistos")),
+            "antes": _antes(crudo.get("antes"), hondo - 1) if hondo > 0 else None,
+            "deshecho": crudo.get("deshecho") is True}
+    return {k: v for k, v in paso.items() if k in ("abierto", "pausa") or v}
 
 
 def abrir(crudo) -> dict:
@@ -93,9 +108,8 @@ def abrir(crudo) -> dict:
         if not isinstance(crudo, dict) or _entero(crudo.get("version"), None) != VERSION:
             return vacia()
         return {"version": VERSION, "abierto": _trabajo(crudo.get("abierto")), "pausa": _pausa(crudo.get("pausa")),
-                "antes": _antes(crudo.get("antes")),
-                "explicado": [e for e in map(_explicado, _lista(crudo.get("explicado"))) if e][-MAX_EXPLICADO:],
-                "retos_vistos": _ultimos([r for r in _lista(crudo.get("retos_vistos")) if _texto(r)], str)[-MAX_RETOS:]}
+                "antes": _antes(crudo.get("antes")), "explicado": _explicados(crudo.get("explicado")),
+                "retos_vistos": _retos(crudo.get("retos_vistos"))}
     except Exception:  # una mesa rara (recursiva, enorme) no le quita la respuesta al alumno
         return vacia()
 
@@ -108,7 +122,7 @@ def guardar(mesa) -> dict:
 # --- Trabajos ---------------------------------------------------------------------------------------------------
 
 def recordar_antes(mesa) -> dict:
-    """Guarda el trabajo abierto y la pausa como están, para poder deshacer un paso."""
+    """Guarda la mesa como está (con su `antes` de un nivel), para poder deshacer un paso o regenerar el turno."""
     nueva = guardar(mesa)
     nueva["antes"] = _antes(nueva)
     return nueva
@@ -168,11 +182,17 @@ def deshacer(mesa) -> dict:
 SUYOS = ("texto", "analisis")   # trabajos con un texto del alumno: deshacer no los borra
 
 
+def deshacible(antes) -> bool:
+    """Hay un paso atrás y el turno que siguió no fue ya un deshacer."""
+    atras = _antes(antes)
+    return atras is not None and not atras.get("deshecho")
+
+
 def volver(mesa, antes) -> dict:
     """El trabajo abierto y la pausa vuelven a `antes`. Un texto del alumno que no estaba en `antes` no se borra: queda
-    en la pausa. Sin un `antes` válido, la mesa queda igual."""
+    en la pausa. Lo explicado y los retos vistos no se tocan. Si no es `deshacible`, la mesa queda igual."""
     actual, atras = guardar(mesa), _antes(antes)
-    if atras is None:
+    if not deshacible(atras):
         return actual
     estaban = {t["id"] for t in ([atras["abierto"]] if atras["abierto"] else []) + atras["pausa"]}
     nuevos = [t for t in actual["pausa"] + ([actual["abierto"]] if actual["abierto"] else [])
