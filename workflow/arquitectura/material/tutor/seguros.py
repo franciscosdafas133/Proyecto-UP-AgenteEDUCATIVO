@@ -16,7 +16,8 @@ otra palabra. A qué palabra se pega lo que se muestra se elige después de comp
   regla se descarta; la que descarta el léxico del manual es dudosa. Solo cuenta como tilde la propuesta de tipo tilde
   que cambia una sola palabra: la tilde de una reescritura más grande no se separa.
 - Lo demás (diacríticas, signos, concordancia, otros) es seguro solo si lo ven las dos lecturas. No hay una tercera IA.
-- Dos cambios distintos en el mismo lugar se contradicen: los dos son dudosos.
+- Dos cambios distintos en el mismo lugar se contradicen: los dos son dudosos. Salvo signos distintos en el mismo lugar
+  (signos.py): las dos lecturas coinciden en dónde está el error; queda una corrección y la otra es alternativa.
 - Cada signo es un punto; los cambios de una misma propuesta de otro tipo forman uno solo, con su tramo.
 - La cita debe estar en una página enviada a la lectura de su tema (nunca de un subtema aún no visto); si no está en la
   suya, se busca en las otras; si tampoco, el punto queda sin cita ni página.
@@ -34,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 import acentuacion
 import citas
 import temas_manual
-from tutor import manual, modelo
+from tutor import manual, modelo, signos
 
 LECTURAS = 2
 MIN_RELECTURA_S = 6.0   # tiempo del turno que hace falta para releer (una lectura suele tardar de 1 a 4 s)
@@ -145,26 +146,6 @@ def _chocan(una: tuple, otra: tuple) -> bool:
     return una != otra and una[0] == otra[0] and (una[1:3] == otra[1:3] or (una[1] < otra[2] and otra[1] < una[2]))
 
 
-def _grupos(claves: set, propuestas: list[tuple[dict, list]]) -> list[list]:
-    """Las claves juntas por propuesta (salvo los signos: cada uno va solo), en el orden del texto."""
-    padre = {k: k for k in claves}
-
-    def raiz(k):
-        while padre[k] != k:
-            k = padre[k]
-        return k
-
-    for error, suyas in propuestas:
-        dentro = [k for k in suyas if k in claves]
-        if error.get("tipo") != "signo":
-            for k in dentro[1:]:
-                padre[raiz(k)] = raiz(dentro[0])
-    juntas: dict = {}
-    for k in sorted(claves):
-        juntas.setdefault(raiz(k), []).append(k)
-    return list(juntas.values())
-
-
 def _cita(error: dict, paginas: dict) -> tuple[str, int | None]:
     """(cita, página) si la cita está en su página o en otra enviada de su tema; si no, ("", None)."""
     plana = citas.plano(error.get("cita"))
@@ -177,24 +158,31 @@ def _cita(error: dict, paginas: dict) -> tuple[str, int | None]:
     return error["cita"], error["pagina"] if error.get("pagina") in dentro else dentro[0]
 
 
-def _punto(texto: str, cambios: list[dict], paginas: dict) -> dict:
-    """Un punto con su tramo en el texto del alumno y la corrección aplicada en él."""
-    ediciones = sorted(c["edicion"] for c in cambios)
-    desde = min([c["muestra"][0] for c in cambios] + [e[0] for e in ediciones])
-    hasta = max([c["muestra"][1] for c in cambios] + [e[1] for e in ediciones])
+def _aplicar(texto: str, cambios: list[dict], desde: int, hasta: int) -> str:
+    """El tramo desde..hasta del texto con las ediciones de `cambios`."""
     corregido, cursor = [], desde
-    for de, a, nuevo in ediciones:
+    for de, a, nuevo in sorted(c["edicion"] for c in cambios):
         corregido += [texto[cursor:de], nuevo]
         cursor = a
     corregido.append(texto[cursor:hasta])
+    return _ANTES_DE_CIERRE.sub("", "".join(corregido).strip())
+
+
+def _punto(texto: str, cambios: list[dict], paginas: dict, alternos: list = ()) -> dict:
+    """Un punto con su tramo en el texto del alumno y la corrección aplicada en él. `alternos`: otras correcciones
+    válidas del mismo lugar (signos.py); el tramo las abarca y van en `alternativas`."""
+    todos = cambios + [c for otro in alternos for c in otro]
+    desde = min([c["muestra"][0] for c in todos] + [c["edicion"][0] for c in todos])
+    hasta = max([c["muestra"][1] for c in todos] + [c["edicion"][1] for c in todos])
     tramo = texto[desde:hasta]
     inicio, fin = desde + len(tramo) - len(tramo.lstrip()), hasta - (len(tramo) - len(tramo.rstrip()))
     error = cambios[0]["error"]
     cita, pagina = _cita(error, paginas)
-    return {"n": 0, "tipo": error["tipo"], "tema": error.get("tema") or "", "inicio": inicio, "fin": fin,
-            "fragmento": texto[inicio:fin], "correccion": _ANTES_DE_CIERRE.sub("", "".join(corregido).strip()),
-            "cita": cita, "pagina": pagina, "por_que": error.get("por_que") or "", "estado": "pendiente",
-            "ayudas": 0, "fallos": 0}
+    punto = {"n": 0, "tipo": error["tipo"], "tema": error.get("tema") or "", "inicio": inicio, "fin": fin,
+             "fragmento": texto[inicio:fin], "correccion": _aplicar(texto, cambios, desde, hasta),
+             "cita": cita, "pagina": pagina, "por_que": error.get("por_que") or "", "estado": "pendiente",
+             "ayudas": 0, "fallos": 0}
+    return {**punto, "alternativas": [_aplicar(texto, otro, desde, hasta) for otro in alternos]} if alternos else punto
 
 
 # --- Comprobar y revisar ---
@@ -206,6 +194,30 @@ def comprobar(texto: str, lecturas: list[dict], paginas: dict | None = None) -> 
     la lectura: {página: {tema, texto}}."""
     from tutor.revisar import oraciones   # revisar.py importa este módulo al final
     partes = {o["n"]: o for o in oraciones(texto)}
+    seguros, vistos, dudosas, sin_lugar, propuestas, de_leer = _leidas(texto, lecturas, partes)
+    for clave in set.intersection(*map(set, vistos)) if len(vistos) >= LECTURAS else ():
+        seguros.setdefault(clave, vistos[0][clave])
+    pares = signos.mismo_lugar(vistos, paginas or {}, _cita)   # signos distintos en el mismo lugar: seguro
+    for cambio in (c for par in pares for c in par["elegidos"]):
+        seguros.setdefault(cambio["clave"], cambio)
+    todas = dudosas | {k for propios in vistos for k in propios}
+    todas -= {k for par in pares for k in par["claves"]} - set(seguros)   # la otra forma no es una duda
+    for clave in [k for k in seguros if any(_chocan(k, otra) for otra in todas)]:
+        del seguros[clave]
+    alternos = {par["elegidos"][0]["clave"]: par["alternos"] for par in pares}
+    grupos = signos.grupos(set(seguros), propuestas, [[c["clave"] for c in par["elegidos"]] for par in pares])
+    puntos = [_punto(texto, [seguros[k] for k in grupo], paginas or {}, next((alternos[k] for k in grupo
+                                                                              if k in alternos), ()))
+              for grupo in grupos]
+    puntos.sort(key=lambda p: (p["inicio"], p["fin"]))
+    for n, punto in enumerate(puntos, 1):
+        punto["n"] = n
+    dudosos = len(signos.grupos(todas - set(seguros), propuestas)) + len(sin_lugar) + de_leer
+    return {"puntos": puntos, "dudosos": dudosos}
+
+
+def _leidas(texto: str, lecturas: list[dict], partes: dict) -> tuple:
+    """(seguros por el código, lo que vio cada lectura, dudosas, sin lugar, propuestas, dudosos de leer)."""
     seguros, vistos, dudosas, sin_lugar, propuestas, de_leer = {}, [], set(), set(), [], 0
     for lectura in lecturas:
         if not isinstance(lectura, dict) or not isinstance(lectura.get("errores"), list):
@@ -226,17 +238,7 @@ def comprobar(texto: str, lecturas: list[dict], paginas: dict | None = None) -> 
                 if veredicto == "segura":
                     seguros.setdefault(cambio["clave"], cambio)
         vistos.append(propios)
-    for clave in set.intersection(*map(set, vistos)) if len(vistos) >= LECTURAS else ():
-        seguros.setdefault(clave, vistos[0][clave])
-    todas = dudosas | {k for propios in vistos for k in propios}
-    for clave in [k for k in seguros if any(_chocan(k, otra) for otra in todas)]:
-        del seguros[clave]
-    puntos = [_punto(texto, [seguros[k] for k in grupo], paginas or {}) for grupo in _grupos(set(seguros), propuestas)]
-    puntos.sort(key=lambda p: (p["inicio"], p["fin"]))
-    for n, punto in enumerate(puntos, 1):
-        punto["n"] = n
-    dudosos = len(_grupos(todas - set(seguros), propuestas)) + len(sin_lugar) + de_leer
-    return {"puntos": puntos, "dudosos": dudosos}
+    return seguros, vistos, dudosas, sin_lugar, propuestas, de_leer
 
 
 def _leer(texto: str, fecha) -> dict:

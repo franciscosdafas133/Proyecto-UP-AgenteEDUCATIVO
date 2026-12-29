@@ -14,6 +14,7 @@ TIPOS = ("tilde", "signo", "concordancia", "otro", "respuesta")
 ESTADOS = ("pendiente", "encontrado", "resuelto", "explicado")
 ABIERTOS = ("pendiente", "encontrado")
 MAX_AYUDAS, MAX_FALLOS = 3, 2
+MAX_ALTERNATIVAS = 3   # correcciones alternativas de un punto
 MAX_ARCHIVO = 6000   # letras del texto de un archivo adjunto que se guardan en su trabajo (tarea 20)
 
 
@@ -46,7 +47,14 @@ def _punto(crudo) -> dict | None:
             "por_que": _texto(crudo.get("por_que")),
             "estado": crudo.get("estado") if crudo.get("estado") in ESTADOS else "pendiente",
             "ayudas": min(MAX_AYUDAS, max(0, _entero(crudo.get("ayudas")))),
-            "fallos": min(MAX_FALLOS, max(0, _entero(crudo.get("fallos"))))}
+            "fallos": min(MAX_FALLOS, max(0, _entero(crudo.get("fallos")))),
+            **_alternativas(crudo)}
+
+
+def _alternativas(crudo: dict) -> dict:
+    """Otras correcciones válidas del mismo lugar (seguros.py, signos), solo para comprobar: Luna nunca las ve."""
+    validas = [x for x in _lista(crudo.get("alternativas")) if isinstance(x, str)][:MAX_ALTERNATIVAS]
+    return {"alternativas": validas} if validas else {}
 
 
 def _trabajo(crudo) -> dict | None:

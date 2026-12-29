@@ -1,7 +1,8 @@
 """La parte de comprobar.py que lee la IA (prompts/comparar.txt): qué punto pendiente mira y qué le manda.
 
 Va aparte para que comprobar.py no pase de 300 líneas. Una sola llamada, sobre el punto pendiente cuyo error o
-corrección se parece más a lo que escribió, o el actual.
+corrección se parece más a lo que escribió, o el actual. Si el punto tiene correcciones alternativas (signos distintos
+que dos lecturas pusieron en el mismo lugar), también van como correctas.
 """
 from __future__ import annotations
 
@@ -28,7 +29,9 @@ def mas_probable(trabajo: dict, respuesta: str) -> dict:
 def datos(respuesta: str, trabajo: dict, punto: dict) -> str:
     partes = {"TRABAJO": {k: trabajo[k] for k in ("clase", "texto", "pregunta")},
               "PUNTO": {"tipo": punto["tipo"], "lugar": punto["fragmento"], "respuesta_correcta": punto["correccion"],
-                        "regla": punto["cita"], "por_que": punto["por_que"]}, "MENSAJE": respuesta}
+                        "regla": punto["cita"], "por_que": punto["por_que"],
+                        **({"otra_correcta": punto["alternativas"]} if punto.get("alternativas") else {})},
+              "MENSAJE": respuesta}
     return "\n\n".join(f"{k}:\n{json.dumps(v, ensure_ascii=False)}" for k, v in partes.items())
 
 

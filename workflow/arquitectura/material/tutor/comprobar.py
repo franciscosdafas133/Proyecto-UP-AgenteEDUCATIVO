@@ -2,11 +2,11 @@
 
 El código decide solo cuando no hay duda: la propuesta es el texto del trabajo, igual letra por letra fuera del lugar
 de cada error (`inicio` y `fin`; se toleran espacios, comillas, la mayúscula inicial y los signos de los bordes), y en
-ese lugar escribió la corrección o la escribió con la tilde mal. Vale la palabra sola, un tramo o el texto entero,
-varios puntos a la vez u otro que el actual; si no calza con el abierto, prueba los trabajos en pausa. Escribir solo
-lo que está mal es `encuentra`. Si no calza así (reescribió la oración con otro cambio, o hay charla), lugares.py
-mira qué escribió en el lugar de cada punto. Lo demás (repetir su texto, otras palabras, análisis, retos) lo lee la IA
-(comprobar_ia.py) una vez, sobre el punto pendiente que más se parece a lo que escribió, o el actual; ella
+ese lugar escribió la corrección (o una alternativa) o la escribió con la tilde mal. Vale la palabra sola, un tramo o
+el texto entero, varios puntos a la vez u otro que el actual; si no calza con el abierto, prueba los trabajos en pausa.
+Escribir solo lo que está mal es `encuentra`. Si no calza así (reescribió la oración con otro cambio, o hay charla),
+lugares.py mira qué escribió en el lugar de cada punto. Lo demás (repetir su texto, otras palabras, análisis, retos) lo
+lee la IA (comprobar_ia.py) una vez, sobre el punto pendiente que más se parece a lo que escribió, o el actual; ella
 juzga la razón aparte. No cuenta fallos ni ayudas (metodo.py). Un reto: su clave por reto_id.
 """
 from __future__ import annotations
@@ -101,8 +101,9 @@ def _hueco(texto: str, piezas: list, punto: dict) -> dict | None:
     f, c = _solo(texto[lo:hi]), _solo(texto[lo:inicio] + punto["correccion"] + texto[fin:hi])
     if f == c:
         return None   # la corrección no cambia ninguna pieza: el código no la puede ver
+    otras = [_solo(texto[lo:inicio] + x + texto[fin:hi]) for x in punto.get("alternativas") or []]   # signos
     return {"n": punto["n"], "abierto": punto["estado"] in M.ABIERTOS, "f": f, "c": c, "desde": desde,
-            "hasta": hasta, "mayus": [x.lower() for x in f] == [x.lower() for x in c]}
+            "hasta": hasta, "mayus": [x.lower() for x in f] == [x.lower() for x in c], "otras": otras}
 
 
 def _elementos(trabajo: dict) -> list[dict]:
@@ -127,7 +128,8 @@ def _opciones(elem: dict, r: list[str], j: int) -> list[tuple[int, tuple | None]
     if "fija" in elem:
         return [(e, None) for e in _calzar([elem["fija"]], r, j, _exacto(False), elem["vistas"])]
     exacto, casi, vistos, salida = _exacto(elem["mayus"]), _casi(elem["mayus"]), set(), []
-    for clase, patron, igual in (("c", elem["c"], exacto), ("f", elem["f"], exacto), ("duda", None, None),
+    for clase, patron, igual in (("c", elem["c"], exacto), *(("c", x, exacto) for x in elem["otras"] if x != elem["f"]),
+                                 ("f", elem["f"], exacto), ("duda", None, None),
                                  ("casi", elem["c"], casi), ("casi", elem["f"], casi)):
         if clase == "duda":   # solo cambió una mayúscula («LLEGÓ»): no se sabe, no es tilde mal puesta
             vistos |= set() if elem["mayus"] else set().union(*(_calzar(p, r, j, _sin_mayus, elem["vistas"])

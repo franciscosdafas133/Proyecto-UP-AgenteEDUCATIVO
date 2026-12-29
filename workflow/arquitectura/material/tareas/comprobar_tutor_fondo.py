@@ -21,9 +21,10 @@ sys.path.insert(0, str(TAREAS))
 sys.path.insert(0, str(TAREAS.parent))
 
 import comprobar_tutor_comprobar as CC  # noqa: E402
+import comprobar_tutor_comprobar_errores as CE  # noqa: E402
 import comprobar_tutor_parrafo as P  # noqa: E402
 from comprobar_tutor_ensenar import Luna, abierto, charla, con, escribe, pide, salidas, turno_de  # noqa: E402
-from tutor import herramientas, mesa  # noqa: E402
+from tutor import herramientas, mesa, metodo, revisar  # noqa: E402
 
 PROMPT = TAREAS.parent / "tutor" / "prompts" / "eduka.txt"
 
@@ -162,6 +163,67 @@ def prueba_la_regla_del_acierto_tapa_lo_pendiente() -> None:
     assert resultado["resultado"] == "corrige" and "árbol" not in json.dumps(resultado, ensure_ascii=False), resultado
     assert "compré" in resultado["regla"], "lo ya corregido no se tapa"
     assert abierto(salida)["puntos"][1]["estado"] == "pendiente"
+
+
+# --- 3. Dos lecturas coinciden en el lugar del signo -------------------------------------------------------------
+
+CITA_PUNTO = "El punto separa oraciones con sentido completo."
+CITA_PYC = "El punto y coma separa oraciones relacionadas."
+PEGADAS = "Comí temprano, luego salí al parque."
+PAGINAS = {**CE.ENVIADAS, 82: {"tema": "coma", "texto": CITA_PUNTO}, 83: {"tema": "coma", "texto": CITA_PYC}}
+
+
+def _signo(correccion, cita, pagina, fragmento=", luego"):
+    return CE.propuesto(PEGADAS, fragmento, correccion, tipo="signo", tema="coma", pagina=pagina, cita=cita)
+
+
+def _seguros(*lecturas):
+    return revisar.comprobar(PEGADAS, [CE.lectura(x) for x in lecturas], PAGINAS)
+
+
+def prueba_signos_distintos_en_el_mismo_lugar_es_seguro() -> None:
+    CE.preparar()
+    salida = _seguros(_signo("; luego", "Una cita que no está en el manual.", 80), _signo(". Luego", CITA_PUNTO, 82))
+    [punto] = salida["puntos"]
+    assert salida["dudosos"] == 0, salida
+    assert (punto["fragmento"], punto["correccion"], punto["pagina"]) == (", luego", ". Luego", 82), punto
+    assert punto["alternativas"] == ["; luego"], punto
+
+
+def prueba_con_las_dos_citas_gana_la_que_nombra_su_signo() -> None:
+    CE.preparar()
+    salida = _seguros(_signo("; luego", CE.CITA_COMA, 80), _signo(". Luego", CITA_PUNTO, 82))
+    [punto] = salida["puntos"]
+    assert punto["correccion"] == ". Luego" and punto["alternativas"] == ["; luego"], punto
+    salida = _seguros(_signo("; luego", CITA_PYC, 83), _signo(". Luego", CITA_PUNTO, 82))
+    [punto] = salida["puntos"]
+    assert punto["correccion"] == "; luego" and punto["alternativas"] == [". Luego"], "empate: la primera lectura"
+
+
+def prueba_signo_con_otra_palabra_sigue_dudoso() -> None:
+    CE.preparar()
+    salida = _seguros(_signo("; luego", CITA_PYC, 83), _signo(", y luego", CE.CITA_COMA, 80))
+    assert salida["puntos"] == [] and salida["dudosos"] == 2, salida
+
+
+def prueba_la_alternativa_vale_al_comprobar() -> None:
+    CE.preparar()
+    [punto] = _seguros(_signo("; luego", CE.CITA_COMA, 80), _signo(". Luego", CITA_PUNTO, 82))["puntos"]
+    t = CC.trabajo([{**punto, "ayudas": 1}], PEGADAS)
+    CC.es(CC.sin_ia("Comí temprano; luego salí al parque.", CC.mesa(t)), "corrige", [CC.p(1, "corrige")])
+    CC.es(CC.sin_ia("Comí temprano. Luego salí al parque.", CC.mesa(t)), "corrige", [CC.p(1, "corrige")])
+    CC.a_la_ia(PEGADAS, CC.mesa(t), resultado="no")
+
+
+def prueba_la_alternativa_se_guarda_y_no_llega_a_luna() -> None:
+    CE.preparar()
+    [punto] = _seguros(_signo("; luego", CE.CITA_COMA, 80), _signo(". Luego", CITA_PUNTO, 82))["puntos"]
+    guardada = mesa.guardar(mesa.abrir_trabajo(mesa.vacia(), {"clase": "texto", "texto": PEGADAS, "puntos": [punto]}))
+    assert guardada["abierto"]["puntos"][0]["alternativas"] == ["; luego"]
+    assert "; luego" not in mesa.vista(guardada)
+    for nivel in (1, 2, 3):
+        ayuda = metodo.ayuda_para(punto, nivel, PEGADAS)
+        assert "alternativas" not in ayuda and "; luego" not in json.dumps(ayuda, ensure_ascii=False), ayuda
 
 
 if __name__ == "__main__":
