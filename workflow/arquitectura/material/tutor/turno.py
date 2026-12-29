@@ -7,6 +7,10 @@ leer, Luna lo dice y la mesa queda igual. El archivo no se guarda. Si la IA o el
 y honesta, sin contenido inventado, y la mesa queda como estaba, con su inicio en `antes` (como todo turno). Al
 regenerar, la página manda `tutor_antes` (la mesa del inicio del turno que se regenera, porque la guardada ya lo
 contó): se parte de ahí y no se devuelve aparte.
+
+Tarea 21: el turno tiene TURNO_S segundos (modelo.turno); cada llamada a la IA usa a lo más lo que queda. Si una
+herramienta falla, Luna lo sabe y lo dice; si Luna no responde ni al segundo intento, sale FRASE_FALLO con la mesa del
+inicio (no cuenta una ayuda que el alumno no recibió).
 """
 from __future__ import annotations
 
@@ -15,8 +19,9 @@ import time
 import calendario_curso
 import config
 import quiz
-from tutor import archivo, cerebro, mesa, traza
+from tutor import archivo, cerebro, mesa, modelo, traza
 
+TURNO_S = modelo.TURNO_S
 FRASE_FALLO = "Perdona, tuve un problema técnico y no pude responderte esta vez. ¿Me lo escribes de nuevo en un momento?"
 
 
@@ -62,7 +67,8 @@ def fluir(data: dict):
     prueba = data.get("prueba") if isinstance(data.get("prueba"), dict) else {}
     abierta = _mesa_de(prueba)
     prueba = {k: v for k, v in prueba.items() if k != "tutor_antes"}
-    respuesta, halladas, politica, nueva = _responder(data, abierta, anotar)
+    with modelo.turno(TURNO_S):
+        respuesta, halladas, politica, nueva = _responder(data, abierta, anotar)
     texto = respuesta + "\n\n" + cerebro.fuente(halladas)
     yield {"tipo": "trozo", "texto": texto}
     anotar.cerrar(texto)

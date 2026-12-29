@@ -108,8 +108,8 @@ def prueba_instrucciones_iguales_y_orden() -> None:
     primero, segundo = luna.pedidos
     assert primero["instrucciones"] == segundo["instrucciones"] == PROMPT.read_text(encoding="utf-8")
     assert [h["name"] for h in primero["herramientas"]] == ["buscar_manual", "revisar_texto", "comprobar_respuesta",
-                                                             "siguiente_ayuda", "deshacer", "dar_ejercicio"], \
-        "las del plan, hasta la 19"
+                                                             "siguiente_ayuda", "deshacer", "dar_ejercicio",
+                                                             "consultar_rae"], "las del plan, hasta la 21"
     entrada = segundo["entrada"]
     assert entrada[0] == {"role": "user", "content": "hola"} and entrada[1] == {"role": "assistant", "content": "¡Hola!"}
     assert "MESA" in entrada[2]["content"] and "No hay trabajo abierto." in entrada[2]["content"]
@@ -167,11 +167,12 @@ def prueba_pide_sin_parar() -> None:
 
 
 def prueba_herramienta_que_no_existe() -> None:
-    luna = con(Luna(pide("consultar_rae", {"palabra": "baul"}), escribe("Te cuento.")))
-    salida = fin(charla("qué significa baul"))
+    # consultar_rae existe desde la tarea 21: la que no existe es otra.
+    luna = con(Luna(pide("traducir", {"palabra": "baul"}), escribe("Te cuento.")))
+    salida = fin(charla("cómo se dice baul en inglés"))
     assert len(luna.pedidos) == 2
     aviso = salidas(luna.pedidos[1])[0]
-    assert "buscar_manual" in json.dumps(aviso, ensure_ascii=False) and "consultar_rae" in json.dumps(aviso, ensure_ascii=False)
+    assert "buscar_manual" in json.dumps(aviso, ensure_ascii=False) and "traducir" in json.dumps(aviso, ensure_ascii=False)
     assert salida["politica"] == "conversar" and salida["texto"].endswith("Fuente: ninguna.")
 
 
@@ -215,7 +216,8 @@ def prueba_fallo_del_modelo_responde_honesto() -> None:
     for fallo in (modelo.Caida("x"), modelo.SinTiempo("x"), modelo.Limite("x")):
         luna = con(Luna(fallo))
         salida = fin(charla("hola"), {"otra": 1, "tutor": guardada})
-        assert len(luna.pedidos) == 1, "Luna sí fue llamada"
+        # Tarea 21: si se cae o se le acaba el plazo, un segundo intento; un límite de uso no se reintenta.
+        assert len(luna.pedidos) == (1 if isinstance(fallo, modelo.Limite) else 2), "Luna sí fue llamada"
         assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna.", "la frase honesta sale por el fallo"
         assert salida["politica"] == "conversar" and salida["pasajes"] == []
         # Tarea 15: la mesa queda como estaba, con su inicio en `antes` para poder regenerar el turno caído.
@@ -225,25 +227,27 @@ def prueba_fallo_del_modelo_responde_honesto() -> None:
 def prueba_fallo_despues_de_buscar() -> None:
     luna = con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), modelo.SinTiempo("x")))
     salida = fin(charla("qué es un hiato"))
-    assert len(luna.pedidos) == 2 and salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."
+    assert len(luna.pedidos) == 3 and salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."   # tarea 21: 2.º intento
     assert salida["texto"].endswith("Fuente: ninguna.") and salida["pasajes"] == []
     assert salida["politica"] == "conversar" and salida["prueba"]["tutor"]["explicado"] == []
 
 
 def prueba_indice_caido_responde_honesto() -> None:
     buscar = Manual(manual.IndiceCaido("sin índice"))
-    luna = con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), escribe("No está en el material.")), buscar)
+    luna = con(Luna(pide("buscar_manual", {"duda": "¿Qué es un hiato?"}), escribe("Ahora no pude consultar el material.")),
+               buscar)
     salida = fin(charla("qué es un hiato"))
-    assert len(luna.pedidos) == 1 and buscar.dudas == ["¿Qué es un hiato?"]
-    assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."
-    assert "No está en el material" not in salida["texto"], "no se inventa que el manual no lo trata"
+    # Tarea 21: la herramienta que falla le dice a Luna no_se_pudo (no {"encontrado": false}) y Luna lo cuenta.
+    assert len(luna.pedidos) == 2 and buscar.dudas == ["¿Qué es un hiato?"]
+    assert salidas(luna.pedidos[1]) == [{"no_se_pudo": True}], "no se inventa que el manual no lo trata"
+    assert salida["texto"] == "Ahora no pude consultar el material.\n\nFuente: ninguna."
     assert salida["politica"] == "conversar" and salida["texto"].endswith("Fuente: ninguna.")
 
 
 def prueba_ultima_vuelta_vacia_responde_honesto() -> None:
     luna = con(Luna(escribe("\n\nFuente: ninguna.")))
     salida = fin(charla("hola"))
-    assert len(luna.pedidos) == 1 and salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."
+    assert len(luna.pedidos) == 2 and salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna."   # tarea 21
 
 
 def _manual_doble() -> None:
@@ -265,13 +269,14 @@ def prueba_embeddings_caidos_responden_honesto() -> None:
             raise error_proveedor.ErrorProveedor(f"falla de {tipo}", tipo)
         PO.embedir = embedir
         try:
-            luna = con(Luna(pide("buscar_manual", {"duda": f"¿Qué es un hiato? ({tipo})"}), escribe("Un hiato es…")),
-                       BUSCAR_REAL)
+            luna = con(Luna(pide("buscar_manual", {"duda": f"¿Qué es un hiato? ({tipo})"}),
+                            escribe("No pude consultar el material.")), BUSCAR_REAL)
             salida = fin(charla("qué es un hiato"))
         finally:
             PO.embedir = antes
-        assert len(luna.pedidos) == 1, "la búsqueda falló: no se sigue sin el manual"
-        assert salida["texto"] == turno.FRASE_FALLO + "\n\nFuente: ninguna.", salida["texto"]
+        # Tarea 21: Luna sigue, pero sabe que no se pudo buscar (no que el manual no lo trata).
+        assert len(luna.pedidos) == 2 and salidas(luna.pedidos[1]) == [{"no_se_pudo": True}], tipo
+        assert salida["texto"] == "No pude consultar el material.\n\nFuente: ninguna.", salida["texto"]
         assert salida["politica"] == "conversar" and salida["prueba"]["tutor"]["explicado"] == []
 
 

@@ -329,7 +329,8 @@ def prueba_texto_nuevo_deja_el_anterior_en_pausa() -> None:
 
 def prueba_fallo_del_modelo_deja_la_mesa() -> None:
     prueba = con_trabajo()
-    con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), modelo.Caida("x")))
+    # Tarea 21: Luna tiene un segundo intento; aquí cae también.
+    con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), modelo.Caida("x"), modelo.Caida("x")))
     salida = turno_de(charla(*HABLA, "no sé"), prueba)
     # Tarea 15: la mesa queda como estaba, con su inicio en `antes` para poder regenerar el turno caído.
     assert salida["prueba"]["tutor"] == mesa.recordar_antes(prueba["tutor"])

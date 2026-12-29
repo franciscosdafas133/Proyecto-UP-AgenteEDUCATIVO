@@ -5,15 +5,21 @@ deshacer (su ejecución está en herramientas_trabajo.py; la de revisar_texto, c
 en herramientas_texto.py). Cada herramienta se describe por lo que hace, no por frases
 que la activen. Lo que vuelve a Luna sigue la forma del contrato; lo demás (páginas completas, si hubo búsqueda) queda
 para el código. Las del trabajo cambian la mesa del turno, que viaja en un `Contexto`.
+
+Tarea 21: consultar_rae trae la definición de la RAE (responder_pluma.consulta_rae); sin respuesta, `no_se_pudo` y
+ninguna definición. Si una herramienta falla (la IA, el índice o la RAE), Luna recibe {"no_se_pudo": true} y la mesa
+del turno queda como antes de esa herramienta: no se cuenta nada a medias.
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 
+import responder_pluma as RP
 from tutor import herramientas_retos as retos
 from tutor import herramientas_texto as texto
 from tutor import herramientas_trabajo as trabajo
-from tutor import manual
+from tutor import manual, modelo
 
 BUSCAR_MANUAL = {
     "type": "function",
@@ -92,8 +98,25 @@ DESHACER = {
     "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     "strict": True,
 }
-DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA, DESHACER, retos.DAR_EJERCICIO]
-FALLOS = (manual.IndiceCaido,)   # una herramienta que no puede trabajar: el turno no puede seguir con honestidad
+CONSULTAR_RAE = {
+    "type": "function",
+    "name": "consultar_rae",
+    "description": ("Trae del diccionario de la RAE los significados de una palabra y su categoría. No trata la "
+                    "teoría del curso ni revisa textos. Si la RAE no responde o no tiene la palabra, devuelve "
+                    "{\"no_se_pudo\": true}."),
+    "parameters": {
+        "type": "object",
+        "properties": {"palabra": {"type": "string", "description": "Una sola palabra, como se escribe."}},
+        "required": ["palabra"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA, DESHACER, retos.DAR_EJERCICIO,
+                CONSULTAR_RAE]
+# Una herramienta que no pudo trabajar: Luna recibe no_se_pudo y el turno sigue (tarea 21).
+FALLOS = (modelo.SinTiempo, modelo.Limite, modelo.Caida, manual.IndiceCaido, manual.TemaDesconocido)
+NO_SE_PUDO = {"no_se_pudo": True}
 
 
 @dataclass
@@ -112,12 +135,26 @@ def _buscar_manual(args: dict) -> Hecho:
     if not isinstance(duda, str) or not duda.strip():
         return Hecho({"aviso": "Falta «duda»: escribe la duda completa y clara."})
     duda = duda.strip()
-    hallado = manual.buscar(duda)   # IndiceCaido sube: no se puede decir que el manual no lo trata
+    hallado = manual.buscar(duda)   # IndiceCaido sube y sale no_se_pudo: no se puede decir que el manual no lo trata
     if not hallado.get("encontrado") or not hallado.get("paginas"):
         return Hecho({"encontrado": False}, {"duda": duda, "encontrado": False, "paginas": []})
     paginas = hallado["paginas"]
     return Hecho([{"pagina": p["pagina"], "titulo": p["titulo"], "texto": p["texto"]} for p in paginas],
                  {"duda": duda, "encontrado": True, "paginas": paginas})
+
+
+def _consultar_rae(args: dict, contexto) -> Hecho:
+    palabra = args.get("palabra")
+    if not isinstance(palabra, str) or not palabra.strip():
+        return Hecho({"aviso": "Falta «palabra»."})
+    try:
+        definicion = RP.consulta_rae(palabra.strip())
+    except Exception:   # noqa: BLE001 - la RAE caída no tumba el turno: no hay definición
+        definicion = ""
+    if not isinstance(definicion, str) or not definicion.strip():
+        return Hecho(dict(NO_SE_PUDO))
+    contexto.politicas.append("citar_rae")
+    return Hecho({"definicion": definicion})
 
 
 def _del_trabajo(funcion):
@@ -130,7 +167,8 @@ EJECUTAR = {"buscar_manual": lambda args, contexto: _buscar_manual(args),
             "comprobar_respuesta": _del_trabajo(texto.comprobar_respuesta),
             "siguiente_ayuda": _del_trabajo(trabajo.siguiente_ayuda),
             "deshacer": _del_trabajo(trabajo.deshacer),
-            "dar_ejercicio": _del_trabajo(retos.dar_ejercicio)}
+            "dar_ejercicio": _del_trabajo(retos.dar_ejercicio),
+            "consultar_rae": _consultar_rae}
 para_mirar = retos.para_mirar   # la mirada ve la clave de un reto pendiente; la mesa guardada, nunca
 mostrar_completo = retos.mostrar_completo   # el enunciado de un ejercicio dado va completo y tal cual
 para_traza = retos.para_traza   # la clave de un reto no se anota en la traza
@@ -140,5 +178,11 @@ def ejecutar(nombre: str, args: dict, contexto: Contexto) -> Hecho:
     """Ejecuta la herramienta pedida sobre la mesa del turno. Una que no existe devuelve un aviso a Luna, sin fallar."""
     if nombre not in EJECUTAR:
         return Hecho({"aviso": f"La herramienta «{nombre}» no existe. Puedes usar: {', '.join(EJECUTAR)}."})
-    # Mientras corre, la mesa del turno lleva la clave de sus retos (tarea 19); al terminar se saca.
-    return retos.con_clave(lambda: EJECUTAR[nombre](args if isinstance(args, dict) else {}, contexto), contexto)
+    respaldo = copy.deepcopy(vars(contexto))
+    try:
+        # Mientras corre, la mesa del turno lleva la clave de sus retos (tarea 19); al terminar se saca.
+        return retos.con_clave(lambda: EJECUTAR[nombre](args if isinstance(args, dict) else {}, contexto), contexto)
+    except FALLOS:
+        vars(contexto).clear()
+        vars(contexto).update(respaldo)
+        return Hecho(dict(NO_SE_PUDO))

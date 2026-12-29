@@ -176,7 +176,8 @@ def leer(texto: str, fecha: date) -> dict:
 
     {"errores": [{oracion, fragmento, correccion, tipo, tema, pagina, cita, por_que, inicio, fin, veces}],
     "dudosos": int, "temas": [enviados]}; {"sin_temas_vistos": True} si ese día no hay nada que corregir (no se llama
-    a la IA); {"no_se_pudo": True, "motivo": str} si la IA o el manual fallan. `inicio` y `fin` son posiciones en
+    a la IA); {"no_se_pudo": True, "motivo": str, "por_tiempo": bool} si la IA o el manual fallan (`por_tiempo`: se
+    cortó por el plazo; la tarea 21 la relee una vez si queda tiempo). `inicio` y `fin` son posiciones en
     `texto`, o None si el fragmento no está tal cual en su oración; `veces` dice cuántas veces está en ella.
     """
     if not _temas(fecha):
@@ -190,7 +191,8 @@ def leer(texto: str, fecha: date) -> dict:
         respuesta = modelo.objeto(INSTRUCCIONES, [modelo.usuario(de_manual), modelo.usuario(_texto(partes))],
                                   "errores", _esquema(temas), uso="revisar", plazo=PLAZO_S, max_salida=MAX_SALIDA)
     except FALLOS as exc:
-        return {"no_se_pudo": True, "motivo": f"{type(exc).__name__}: {exc}"[:300]}
+        return {"no_se_pudo": True, "motivo": f"{type(exc).__name__}: {exc}"[:300],
+                "por_tiempo": isinstance(exc, modelo.SinTiempo)}
     propuestos = respuesta.get("errores") if isinstance(respuesta, dict) else None
     if not isinstance(propuestos, list):
         return {"no_se_pudo": True, "motivo": "la respuesta no trae la lista de errores"}

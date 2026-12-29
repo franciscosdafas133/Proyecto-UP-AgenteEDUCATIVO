@@ -122,7 +122,7 @@ def _regenerar(salida):
 def prueba_regenerar_un_turno_caido_da_la_ayuda_siguiente() -> None:
     con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Otra pista.")))
     t1 = turno_de(charla(*HABLA, "no sé"), con_trabajo())
-    con(Luna(modelo.Caida("x")))
+    con(Luna(modelo.Caida("x"), modelo.Caida("x")))   # tarea 21: cae también el segundo intento
     caido = turno_de(charla(*HABLA, "no sé", "Otra pista.", "sigo sin saber"), t1["prueba"])
     assert _cuentas(caido) == [("pendiente", 2, 0)]
     luna = con(Luna(pide(("siguiente_ayuda", {"motivo": "se_trabo"})), escribe("Pista.")))
@@ -159,7 +159,7 @@ def prueba_dos_deshacer_en_turnos_seguidos_no_traen_el_fallo() -> None:
 
 def prueba_deshacer_tras_un_turno_caido_no_borra_lo_de_antes() -> None:
     primera = _un_fallo()
-    con(Luna(modelo.Caida("x")))
+    con(Luna(modelo.Caida("x"), modelo.Caida("x")))   # tarea 21: cae también el segundo intento
     caido = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "x"), primera["prueba"])
     con(Luna(pide(DESHACER), escribe("Perdona.")))
     salida = turno_de(charla(*HABLA, "va con mayúscula", "Casi.", "x", "falló", "no te pregunté eso"), caido["prueba"])

@@ -6,12 +6,21 @@ herramienta y otra. El razonamiento no se muestra ni se guarda: solo viaja de un
 
 La conexión, los reintentos y la cuenta del gasto son los de proveedor_openai. Cada pieza elige su modelo con las
 variables de PLAN/2-CONTRATOS.md («Modelos»).
+
+Tiempo del turno (tarea 21): dentro de `turno()` cada llamada tiene como plazo el suyo o lo que queda del turno, lo
+que sea menor; si ya no queda, sale SinTiempo sin llamar. `reservando(s)` guarda `s` segundos para quien sigue (las
+herramientas dejan tiempo para que Luna responda). El tiempo viaja en contextvars: un hilo nuevo lo ve si corre en una
+copia del contexto (contextvars.copy_context). `reloj` se puede cambiar en las pruebas.
 """
 from __future__ import annotations
 
 import http.client
 import json
+import math
 import os
+import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 import error_proveedor
@@ -38,6 +47,43 @@ USOS = {
 }
 PLAZO_S = 30.0
 MAX_SALIDA = 4000
+TURNO_S = 45.0
+reloj = time.monotonic
+_FIN: ContextVar[float | None] = ContextVar("tutor_fin_del_turno", default=None)
+_RESERVA: ContextVar[float] = ContextVar("tutor_reserva", default=0.0)
+
+
+@contextmanager
+def turno(segundos: float = TURNO_S):
+    """Todo lo de adentro comparte un tiempo de `segundos`."""
+    marca = _FIN.set(reloj() + segundos)
+    try:
+        yield
+    finally:
+        _FIN.reset(marca)
+
+
+@contextmanager
+def reservando(segundos: float):
+    """Lo de adentro deja `segundos` sin usar, para lo que viene después."""
+    marca = _RESERVA.set(_RESERVA.get() + segundos)
+    try:
+        yield
+    finally:
+        _RESERVA.reset(marca)
+
+
+def restante() -> float:
+    """Segundos que quedan del turno (menos lo reservado); infinito fuera de un turno."""
+    fin = _FIN.get()
+    return math.inf if fin is None else fin - reloj() - _RESERVA.get()
+
+
+def _plazo(propio: float) -> float:
+    queda = restante()
+    if queda <= 0:
+        raise SinTiempo("se acabó el tiempo del turno")
+    return min(propio, queda)
 
 
 @dataclass
@@ -118,7 +164,7 @@ def _leer(payload: dict) -> Respuesta:
 def vuelta(instrucciones: str, entrada: list[dict], herramientas: list[dict] | None = None, *, uso: str = "cerebro",
            plazo: float = PLAZO_S, max_salida: int = MAX_SALIDA) -> Respuesta:
     """Una vuelta con herramientas: texto, llamadas pedidas e ítems para la vuelta siguiente."""
-    return _leer(_enviar(_pedido(instrucciones, entrada, uso, herramientas, None, max_salida), plazo))
+    return _leer(_enviar(_pedido(instrucciones, entrada, uso, herramientas, None, max_salida), _plazo(plazo)))
 
 
 def texto(instrucciones: str, entrada: list[dict], *, uso: str = "cerebro", plazo: float = PLAZO_S,
@@ -130,7 +176,7 @@ def objeto(instrucciones: str, entrada: list[dict], nombre: str, esquema: dict, 
            plazo: float = PLAZO_S, max_salida: int = MAX_SALIDA) -> dict:
     """JSON con esquema estricto. Un objeto que no cumple el esquema sale como Caida."""
     formato = {"type": "json_schema", "name": nombre, "strict": True, "schema": esquema}
-    crudo = _leer(_enviar(_pedido(instrucciones, entrada, uso, None, formato, max_salida), plazo)).texto
+    crudo = _leer(_enviar(_pedido(instrucciones, entrada, uso, None, formato, max_salida), _plazo(plazo))).texto
     try:
         valor = json.loads(crudo)
     except json.JSONDecodeError as exc:
@@ -144,4 +190,4 @@ def pedir_formato_viejo(body: dict) -> dict:
     """Para foto.transcribir (tarea 20), que arma el pedido con la forma anterior ({"contents": …}): lo manda
     proveedor_openai.completar con el modelo de «revisar». Un fallo sube como ErrorProveedor: adjuntos lo toma como
     una foto que no se pudo leer."""
-    return PO.completar(body, _elegir("revisar")[0], 0, PLAZO_S)
+    return PO.completar(body, _elegir("revisar")[0], 0, _plazo(PLAZO_S))

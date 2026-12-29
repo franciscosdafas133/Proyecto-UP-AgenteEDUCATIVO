@@ -20,9 +20,12 @@ otra palabra. A qué palabra se pega lo que se muestra se elige después de comp
 - Cada signo es un punto; los cambios de una misma propuesta de otro tipo forman uno solo, con su tramo.
 - La cita debe estar en una página enviada a la lectura de su tema (nunca de un subtema aún no visto); si no está en la
   suya, se busca en las otras; si tampoco, el punto queda sin cita ni página.
+- Si una de las dos lecturas se cortó por el plazo, la otra respondió y queda tiempo en el turno, se relee una sola
+  vez (tarea 21): una lectura lenta no vuelve dudoso un error que las dos verían.
 """
 from __future__ import annotations
 
+import contextvars
 import difflib
 import re
 import unicodedata
@@ -31,9 +34,10 @@ from concurrent.futures import ThreadPoolExecutor
 import acentuacion
 import citas
 import temas_manual
-from tutor import manual
+from tutor import manual, modelo
 
 LECTURAS = 2
+MIN_RELECTURA_S = 6.0   # tiempo del turno que hace falta para releer (una lectura suele tardar de 1 a 4 s)
 FALLOS_MANUAL = (manual.IndiceCaido, manual.TemaDesconocido)
 _PIEZA = re.compile(r"[\w\u0300-\u036f]+|[^\w\s]")
 _ANTES_DE_CIERRE = re.compile(r"\s+(?=[,.;:!?)\]»”…])")   # en español no va espacio antes de estos signos
@@ -241,7 +245,21 @@ def _leer(texto: str, fecha) -> dict:
     try:
         return leer.leer(texto, fecha)
     except Exception as exc:   # noqa: BLE001 - una lectura rota no tumba la revisión
-        return {"no_se_pudo": True, "motivo": f"{type(exc).__name__}: {exc}"[:300]}
+        return {"no_se_pudo": True, "motivo": f"{type(exc).__name__}: {exc}"[:300],
+                "por_tiempo": isinstance(exc, modelo.SinTiempo)}
+
+
+def _lecturas(texto: str, fecha) -> list[dict]:
+    """Las dos lecturas a la vez, cada una con el tiempo del turno; la que se cortó por el plazo se relee una vez si
+    la otra respondió y queda tiempo."""
+    with ThreadPoolExecutor(max_workers=LECTURAS) as hilos:
+        lecturas = list(hilos.map(lambda ctx: ctx.run(_leer, texto, fecha),
+                                  [contextvars.copy_context() for _ in range(LECTURAS)]))
+    cortadas = [i for i, lectura in enumerate(lecturas) if lectura.get("por_tiempo")]
+    otras_bien = all(isinstance(x.get("errores"), list) for i, x in enumerate(lecturas) if i not in cortadas)
+    if len(cortadas) == 1 and otras_bien and modelo.restante() >= MIN_RELECTURA_S:
+        lecturas[cortadas[0]] = _leer(texto, fecha)
+    return lecturas
 
 
 def _paginas(fecha) -> dict:
@@ -258,8 +276,7 @@ def revisar(texto: str, fecha) -> dict:
     {"hay_que_trabajar": True, "puntos", "dudosos"}; {"bien_escrito": True, "temas"} solo si las dos lecturas
     respondieron sin errores ni dudosos; {"sin_errores_seguros": True, "motivo": "duda", "dudosos"} o
     {"sin_errores_seguros": True, "motivo": "tema_no_visto"}; {"no_se_pudo": True, "motivo"} si fallaron las dos."""
-    with ThreadPoolExecutor(max_workers=LECTURAS) as hilos:
-        lecturas = list(hilos.map(lambda _: _leer(texto, fecha), range(LECTURAS)))
+    lecturas = _lecturas(texto, fecha)
     if any(lectura.get("sin_temas_vistos") for lectura in lecturas):
         return {"sin_errores_seguros": True, "motivo": "tema_no_visto"}
     buenas = [lectura for lectura in lecturas if isinstance(lectura.get("errores"), list)]
