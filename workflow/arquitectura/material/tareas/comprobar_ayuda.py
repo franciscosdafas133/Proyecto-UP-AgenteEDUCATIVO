@@ -43,7 +43,9 @@ class Base(unittest.TestCase):
         for objeto, nombre, doble in (
                 (config, "JUEZ", False), (agente, "tildes_propuestas", lambda mensaje: []),
                 (agente, "errores_del_caso", lambda caso: self.comprobados.append(caso) or self.errores), (agente, "buscar", self.buscar),
-                (agente, "revela_solucion", lambda *a: (self.revela.pop(0) if self.revela else False, ""))):
+                (agente, "revela_solucion", lambda *a: (self.revela.pop(0) if self.revela else False, "")),
+                (agente, "revisar", lambda *a, **k: {"revela": (r := agente.revela_solucion(*a[:4]))[0], "que": r[1],
+                                                     "metodo_ok": True, "falla": ""})):
             parche = patch.object(objeto, nombre, doble)
             parche.start()
             self.addCleanup(parche.stop)
@@ -106,7 +108,8 @@ class Regenerar(Base):
                   ("porque es llana y acaba en r", "explica_con_sus_palabras", "correcta")], ["pista", "pista", "explicar_solucion", "felicitar"]),
                 ([abre, ("cóndor y más llevan tilde", "responde_ejercicio", "correcta")], ["pista", "felicitar"]),
                 ([abre, ("Corrige: «Ana vino ayer y trajo pan»", "abre_ejercicio", "no_aplica"), ayuda], ["pista"] * 3),
-                ([abre, ("eso está mal", "objeta", "no_aplica")], ["pista", "revisar_material"])):
+                # T16: insistir con una razón es un intento fallido; la primera vez, otra ayuda (no la solución).
+                ([abre, ("eso está mal", "objeta", "no_aplica")], ["pista", "pista"])):
             turnos = self.jugar(pasos)
             self.assertEqual([t[4] for t in turnos], politicas)
             for mensajes, accion, juicio, guardada, politica, nota in turnos:
@@ -128,7 +131,9 @@ class Regenerar(Base):
             self.assertNotIn("antes", guardada["agente"]["antes"])
         largos = [len(json.dumps(t[3])) for t in turnos[2:]]
         self.assertLess(max(largos) - min(largos), 5)
-        self.assertNotIn("condor", json.dumps(turnos[-1][3]))
+        # A4: el único texto del alumno en la memoria es el enunciado del ejercicio abierto; nada más.
+        sin_enunciado = json.loads(json.dumps(turnos[-1][3]), object_hook=lambda d: {k: v for k, v in d.items() if k != "enunciado"})
+        self.assertNotIn("condor", json.dumps(sin_enunciado))
 
     def test_la_copia_de_otro_mensaje_o_sin_copia_no_vale(self):
         turnos = self.jugar([(CONDOR, "abre_ejercicio", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica"), ("otra pista", "pide_ayuda", "no_aplica")])

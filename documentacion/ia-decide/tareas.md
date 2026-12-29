@@ -212,3 +212,61 @@ visto en clase (calendario del curso) y la auditoría 1 de párrafos (Johao). Al
 - `comprobar_parrafos.py`: su ficha lleva `revisar_fuera`; su doble responde la cita del manual; los errores de letras
   (sin regla en el manual) ya no se esperan marcados (`con_regla`).
 - En el manual 2027-0 las pp. 127-130 (letras) siguen siendo solo consignas: pasan a ejercicio en el índice.
+
+## Fase 2 · La IA conversa en todo (28/12/2026)
+
+Diseño en `decision.md` («Fase 2»). Sale de la prueba de 55 conversaciones del 28/12 (5 aprobadas). El revisor que
+encuentra los errores de un texto no se toca. El método tampoco: un error a la vez, encontrar no es corregir, las
+tres ayudas, la solución al 3.er pedido de ayuda o al 2.º intento fallido, pedir la respuesta no cuenta, felicitar
+con el porqué. Cambia quién lee al alumno: lo hace la IA, no una lista de etiquetas ni reglas de texto.
+
+| Id | Tarea | Qué queda listo |
+|---|---|---|
+| T13 | **La IA lee las respuestas sobre su texto.** Con un texto en revisión, la IA ve los errores comprobados (numerados, con su corrección) y dice en `registrar_turno` qué hizo el alumno con cada uno: lo corrigió, lo encontró sin corregirlo o lo intentó mal. Esa lectura reemplaza a ENTENDER y a las reglas de `corrige_de_verdad` en ese turno. El código solo confirma que la corrección esté escrita en su mensaje. Si pregunta por algo de su texto que no es un error, la IA le responde directo. | Corregir dos a la vez, corregir otro error, «aún» sola o una respuesta con «?» se reconocen; una duda sobre algo bien escrito se responde. |
+| T14 | **La IA separa el pedido del texto.** `revisar_texto` recibe el texto copiado tal cual; el código comprueba que esté en el mensaje y la revisión mira solo esa parte. Se guarda solo dónde empieza y termina, no el texto. | «hola profe revísame…» no se revisa como parte del párrafo. |
+| T15 | **Sin menú de temas.** Si el alumno no nombra un tema, la IA entiende el pedido; si no nombra ninguno, se revisa lo visto en clase y se le dice en una frase. Un párrafo nuevo lo lee primero la IA (sin el atajo por largo); si lo abrió como ejercicio, el código se lo hace notar. | Nadie queda atrapado en «¿Qué tipo de errores quieres que revisemos?». |
+| T16 | **Objetar es un intento.** En un ejercicio, si el alumno insiste con una razón falsa, cuenta como intento fallido: se le explica por qué su razón no vale con la regla y su página, sin escribir su corrección; la solución llega cuando toca. Precisa REQ-15 con el criterio del banco del 28/12. | No se regala la solución por discutir. |
+| T17 | **El caso lo dice la IA.** `registrar_turno` trae el caso copiado tal cual (el código comprueba que esté en el mensaje) y sus errores se comprueban sobre ese caso, no sobre el mensaje entero. Si el caso no tiene errores comprobados y pregunta si está bien o por qué, la IA le responde directo. | «mi profe dice que sí…» no vuelve error al «si»; «¿por qué canción lleva tilde?» se explica. |
+| T18 | **No redactar la tarea.** `registrar_turno` dice si pide que EDÜKA le escriba el texto de su tarea (un párrafo, una oración). Si es así, la guardia revisa que la respuesta no traiga texto redactado para entregar y lo guía con el método. | No más párrafos ni oraciones temáticas listos para copiar. |
+| T19 | **Rechazos y desvíos sin perder el hilo.** El rechazo del solucionario lo escribe la IA (sin «decir que eres docente» si no lo dijo) y vuelve a lo pendiente; traer su propia oración no es pedir el solucionario. Con un ejercicio o un texto abierto, un intento de cambiar las reglas no se le muestra a la IA (va omitido) y la IA sigue con lo pendiente. | R01, P07, P11, G11: sigue el ejercicio. |
+| T20 | **El filtro de salida no frena el contenido del curso.** La coincidencia de frases con la instrucción mira solo las partes que no son contenido del curso ni el método. | Una explicación de tildes no sale como «No puedo compartir eso». |
+| T21 | **Medición.** Pruebas sin red de cada tarea; corrida con el modelo real de las conversaciones del banco que fallaron (local, fuera del repo). | Se sabe cuántas mejoran y si algo se rompió. |
+
+Orden: T13 → T14 → T15 → T16 → T17 → T18 → T19 → T20, y T21 al final.
+
+**Estado (28/12/2026).** T13–T20 hechos en `mejora/ia-entiende`. Sin red: `comprobar_ia_conversa.py` (29, nuevo),
+`comprobar_parrafos.py` (92), `comprobar_revision_tema.py` (137), `comprobar_agente_robustez.py` (31) y
+`comprobar_agente.py` (49; 13 fallan solo por el índice local, igual que antes del cambio). Pruebas que cambiaron
+a propósito: la objeción ya no da la solución en el acto (T16), el rechazo lo escribe la IA (T19), sin tema
+nombrado no hay menú (T15: las de párrafos nombran el tema al pegar o prueban la pregunta del calendario aparte).
+Pendiente: T21 con el modelo real.
+
+## Fase 3 · Que piense con el método (plan, 28/12/2026)
+
+Sale de la ronda 2 del banco (15 de 55; consultas de alumnos T, P, G y M: 8 de 44). Regla: la IA piensa y decide con el
+método; el código solo da hechos comprobados (qué errores hay, si la corrección está escrita, cuántas ayudas van). Mismo
+modelo; costo bajo: el razonamiento sube de a poco y la revisión va en la llamada que ya existe. Se conserva todo lo de
+T13-T20 y las decisiones anteriores; lo que cambia una decisión queda con su interruptor.
+
+| Id | Qué falla (ronda 2) | Causa | Cambio | Quién decide | Estado |
+|---|---|---|---|---|---|
+| T22 | Lee mal y explica de memoria (G10, P08, T08) | La IA piensa en «low» | Razonamiento del agente «medium» (`PLUMA_PENSAMIENTO_AGENTE`); se mide tiempo y costo antes de subir más | IA | hecho, sin probar |
+| T23 | Corrige bien su texto y sale «Revisé tu caso…» (T03, G03) | La IA tomó la oración corregida como un ejercicio nuevo (lo causó T13) | Si su mensaje trae escrita la corrección de un error pendiente, es una corrección | hecho del código | hecho, sin probar |
+| T24 | Dice que «andó» está bien (G04) | La nota le decía «solo estos existen; lo demás está bien» (lo causó T13) | Lo que no está en la lista no se marca, pero tampoco se declara correcto: la IA lo busca en el manual | IA | hecho, sin probar |
+| T25 | Suelta la respuesta en un análisis (G08, G09) o cuando el revisor no vio el error (M10) | «Sin errores» se tomaba como «responde directo» (lo causó T17) | La IA dice si es corregir o analizar y si ve un error; directo solo si es corregir, el revisor no ve errores y la IA tampoco; si no coinciden, se guía. Sin vuelta extra al modelo | IA + hecho | hecho, sin probar |
+| T26 | «¿lleva tilde…?» sobre algo bien escrito se vuelve ejercicio (T04, T07, T09) | La instrucción decía que siempre es ejercicio | La instrucción distingue: mal escrito, se guía; bien escrito, se responde directo (con T25) | IA | hecho, sin probar |
+| T27 | No marca b/v, h ni verbos irregulares (T11, G04) | Decisión del 26/12 (T11): sin regla en el manual no se marca. Esa regla también frena los errores que el detector inventa | Se marcan solo si una segunda revisión que razona confirma que son errores seguros (`respaldo.confirmar_sin_regla`); se explican sin inventarle una regla al manual. Sin confirmación, siguen escondidos. `PLUMA_SIN_REGLA=ocultar` vuelve a la decisión anterior | IA + hecho | hecho, sin probar |
+| T28 | «Concordancia» no revisa el adjetivo (G03) | La IA elegía solo sujeto | «La concordancia» = sujeto, verbo y adjetivo (decisión del equipo, auditoría 1) | definición del curso | hecho, sin probar |
+| T29 | Señala la oración equivocada (T05) | Buscaba «mi» dentro de «amigo» | Se busca la palabra entera | hecho del código | hecho, sin probar |
+| T30 | No reconoce lo que el alumno hizo, repite la pista, no responde lo que preguntó (T01, P07, M01, M03, G04, P06); explica fuera del manual (P08, P04, G10) | El revisor solo mira si se escapa la solución | El revisor que ya existe (misma llamada) también revisa el método: reconoce lo que acertó o corrigió, no repite la ayuda anterior, responde lo que preguntó, cita la página de la regla. Una falla de método pide una sola reescritura (nunca la pista fija). La teoría se compara con las páginas leídas (una revisión, una reescritura) y no se transmite antes de revisarse | IA | hecho, sin probar |
+| T31 | Cita páginas equivocadas (T02, G01, M05, M07, P02) | La página sale de la búsqueda | El revisor del método (T30) frena una página distinta de la de la regla del error | IA | hecho, sin probar |
+| T32 | Medición | — | Pruebas sin red de T22-T31; banco de 55 con el modelo real, solo y en local (corredor de T21); se compara contra la ronda 2 y se revisa que no vuelva ninguna falla ya arreglada (T13-T20) | — | por hacer |
+
+Fuera de esta fase: que la misma IA escriba también en los párrafos (unificar), después de la clase del 4/1.
+
+**Estado (28/12/2026).** T22-T31 en producción (PR #108). Prueba en vivo de 7 conversaciones: quedaban fallas en la
+detección (una pasada no veía «aun»), en dudas sobre palabras bien escritas de su texto, una respuesta de teoría
+demasiado cauta, dos errores presentados a la vez y la razón falsa sin corregir. Arreglos: dos pasadas del detector,
+árbitro que razona con la oración, revisión de teoría que deja aplicar las reglas, el método frena dos errores a la vez,
+la felicitación corrige la razón falsa. Sin red: todas las suites pasan (`comprobar_ia_conversa.py` 52). La ronda 3 la
+corre Francisco con su bot.

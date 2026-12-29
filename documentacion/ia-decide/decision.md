@@ -53,3 +53,20 @@ Gana si acierta más y no rompe ninguna regla de la tabla. Si gana, se lleva a `
 ## Pendiente
 
 - Confirmar el modelo que razona y con qué esfuerzo (tiempo y costo por turno).
+
+## Fase 2: la IA conversa en todo (28/12/2026)
+
+La prueba de 55 conversaciones del 28/12 aprobó 5. El revisor que encuentra los errores de un texto funciona y no se toca. Lo que falla es la conversación: quién lee lo que responde el alumno y quién decide qué decirle. En los párrafos eso lo hacen todavía reglas de texto (un largo, una lista de palabras, un «?», frases fijas). Francisco confirmó la decisión: **la IA es el motor; el código solo vigila**.
+
+**Se queda igual:** el revisor de errores (detecta y verifica), lo visto en clase según la fecha, la página de la regla de cada error, el guardado de la revisión y la guardia que revisa que no se escape una corrección.
+
+**Pasa a la IA (la misma que atiende los ejercicios):**
+
+1. Leer el mensaje: separar el pedido del texto o del caso (lo copia tal cual; el código comprueba que esté en el mensaje) y entender qué temas pide. Si de verdad no se entiende, pregunta una vez.
+2. Con un texto en revisión, la IA ve los errores comprobados y dice qué hizo el alumno con cada uno: lo encontró, lo corrigió, lo intentó mal, duda, objeta o pide otra cosa. El código confirma que la corrección esté escrita en su mensaje y lleva la cuenta de ayudas por error.
+3. La IA escribe la respuesta: felicita, guía el error que toca, responde la duda (directo si pregunta por algo que está bien) o vuelve a lo pendiente. Sin frases fijas.
+4. En un ejercicio, objetar es un intento: se explica la regla sin escribir su corrección y la solución llega cuando toca.
+
+**Lo único que hace el código:** que no salga la solución antes de tiempo (ni una tarea redactada por EDÜKA), que solo se señalen errores comprobados, la cuenta de ayudas e intentos y los hechos (texto copiado tal cual, sílabas, página de la regla).
+
+**Cómo se mide:** las pruebas del repo dejan de exigir frases exactas y comprueban la conducta. Cada cambio se mide volviendo a correr el banco de 55 (es privado: no entra al repo). Base: 5 de 55.

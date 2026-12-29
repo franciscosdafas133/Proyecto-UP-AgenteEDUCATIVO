@@ -78,7 +78,7 @@ AVISO_PASAJES_TAREA = (
     "Lo que atribuyas al manual tiene que estar en uno de estos pasajes y llevar su [P#]; si no está, no lo digas."
 )
 # En una pista el alumno tiene que llegar solo a la corrección (antes, en main, solo si una lista de palabras lo detectaba).
-AVISO_PISTA = (
+AVISO_PISTA_SIN_CITA = (
     "Es una pista: no escribas la palabra ni la oración ya corregida, ni pongas las tildes o las comas que faltan, "
     "ni des la respuesta del ejercicio. "
     # T80 (decisión 23/12): la regla aplicada a su caso ya es la solución.
@@ -87,9 +87,9 @@ AVISO_PISTA = (
     "Tampoco des el dato que decide la respuesta (qué valor o función tiene la palabra en su oración). "
     "Guía con una sola pregunta sobre lo que está escrito, por ejemplo «¿Te parece correcto escribirlo así?»: si "
     "citas su oración o su fragmento, cítalo tal cual, con el error. Nunca escribas una versión corregida de su caso, "
-    "ni dentro de una pregunta ni como opción. "
-    "Cita con su [P#] la página en que te basas, como siempre."
+    "ni dentro de una pregunta ni como opción."
 )
+AVISO_PISTA = AVISO_PISTA_SIN_CITA + " Cita con su [P#] la página en que te basas, como siempre."
 
 
 # ---------- Sesión ----------
@@ -439,15 +439,265 @@ def corrige_de_verdad(error: dict, mensaje: str, senalado: bool = False, texto: 
 NO_RESPONDE = ("aclarar", "explicar", "social", "pista", "solucion")   # ahí «más» o «mejor» no son una respuesta
 
 
+# ---------- T13 · La IA del agente lee la respuesta sobre su texto ----------
+# Qué hizo el alumno lo dice la IA (registrar_turno.texto_revision). El código solo comprueba un hecho: que la
+# corrección que la IA le atribuye esté escrita en su mensaje. No interpreta palabras, signos ni frases.
+
+_PAR = re.compile(r"(?:\*{0,2})[«“\"]([^«»“”\"\n]{1,300})[»”\"](?:\*{0,2})\s+[ou]\s+(?:\*{0,2})[«“\"]([^«»“”\"\n]{1,300})[»”\"](?:\*{0,2})")
+
+
+def _escribe_correccion(error: dict, opcion: str, texto: str) -> bool:
+    """¿Esta opción trae el error ya corregido, entero o recortado («dijeron que» de «dijeron que la banda»)?"""
+    antes, despues, dicho = _fichas(error["fragmento"], True), _fichas(error["correccion"], True), _fichas(opcion, True)
+    corto = min(len(antes), len(despues))
+    ini = next((i for i in range(corto) if antes[i] != despues[i]), corto)
+    fin = next((i for i in range(corto - ini) if antes[-1 - i] != despues[-1 - i]), corto - ini)
+    sitio = [t[max(ini - 1, 0):len(t) - fin + 1] for t in (antes, despues)]   # el cambio con una vecina a cada lado
+    sigue_mal = _seguidas(sitio[0], dicho) and not _seguidas(sitio[0], sitio[1])
+    return not sigue_mal and (_seguidas(sitio[1], dicho) or correccion_escrita(error, opcion, texto))
+
+
+def _opciones(texto: str, error: dict) -> tuple[str, str] | None:
+    """El par «…» o «…» con la corrección que EDÜKA ofreció, en el orden en que lo mostró."""
+    corr = _nfc(error["correccion"]).casefold()
+    pares = _PAR.findall(texto)
+    return next((p for p in reversed(pares) if any(corr in _nfc(o).casefold() for o in p)), None)
+
+
+def _fichas(texto: str, con_signos: bool) -> list[str]:
+    return re.findall(r"\w+|[^\w\s]" if con_signos else r"\w+", unicodedata.normalize("NFC", str(texto or "")).casefold())
+
+
+def _seguidas(parte: list[str], todo: list[str]) -> bool:
+    largo = len(parte)
+    return bool(parte) and any(todo[i:i + largo] == parte for i in range(len(todo) - largo + 1))
+
+
+def _nombrada(pieza: list[str], mensaje: str) -> bool:
+    """La palabra se menciona, no se usa en una oración: la sigue pegado un signo, el final o «y», «o», «porque»."""
+    return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, pieza)) + r"(?:\s*$|[^\w\s«“¿¡(\[]|\s+(?:y|o|porque)\b)",
+                          _nfc(mensaje).casefold(), re.M))
+
+
+def _de_otra_oracion(oracion: list[str], ajeno: list[list[str]]) -> bool:
+    """La oración repite tres palabras seguidas de su texto (o las que tenga, si son menos), fuera de este error."""
+    largo = min(3, len(oracion))
+    return any(_seguidas(oracion[i:i + largo], parte) for i in range(len(oracion) - largo + 1) for parte in ajeno)
+
+
+def correccion_escrita(error: dict, mensaje: str, texto: str = "", leida: bool = False) -> bool:
+    """¿El mensaje trae escrita la corrección del error? Tal cual, con sus tildes y signos (sin mayúsculas).
+
+    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»). Una
+    palabra larga o con tilde vale en cualquier parte, salvo que venga copiada de otra oración de su texto; una corta
+    («en», «al») no, porque sale en cualquier oración. Solo si la IA leyó que corrige este error (leida) la corta también
+    vale donde esté («es hay con h»), salvo si viene copiada de su texto o en una oración que repite otra de su texto.
+    El sitio de una corta también es su oración corregida: ella y dos palabras seguidas más («primo fue al», «fue al museo»).
+    Signos: la corrección completa, seguida.
+    Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida.
+    """
+    fragmento, correccion = str(error.get("fragmento") or ""), str(error.get("correccion") or "")
+    if not correccion.strip():
+        return False
+    solo_signos = _fichas(fragmento, False) == _fichas(correccion, False)
+    puntua = error.get("tipo") == "puntuacion" or solo_signos
+    normal = (lambda t: acentuacion.sin_tildes(_nfc(t).casefold())) if puntua else (lambda t: t)
+    dicho = _fichas(normal(mensaje), puntua)
+    antes, despues = _fichas(normal(fragmento), puntua), _fichas(normal(correccion), puntua)
+    while despues and despues[-1] == "." and despues[:-1] != antes:
+        despues = despues[:-1]
+    if puntua:
+        return _seguidas(despues, dicho)
+    cambios = [(op[3], op[4]) for op in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
+               if op[0] in ("replace", "insert")]
+    if not cambios:
+        return _seguidas(despues, dicho)
+
+    suyo = _fichas(texto, False)
+    oraciones = [_fichas(o, False) for o in re.split(r"[.?!\n]", mensaje)]
+    suyas = [_fichas(o, False) for o in revision.cortar(texto)]
+    ajeno = [o for o in suyas if not _seguidas(antes, o)]
+    lugares = [(o, i) for o in suyas for i in range(len(o)) if antes and o[i:i + len(antes)] == antes]
+
+    def en_su_sitio(ini: int, fin: int) -> bool:
+        pieza = despues[ini:fin]
+        larga = any(len(t) > 3 or acentuacion.sin_tildes(t) != t for t in pieza)
+        if larga and ini == 0 and fin == len(despues):
+            return _seguidas(pieza, dicho)
+        vecinas = ([despues[ini - 1:fin]] if ini > 0 else []) + ([despues[ini:fin + 1]] if fin < len(despues) else [])
+        if any(_seguidas(v, dicho) for v in vecinas):
+            return True
+        if _nombrada(pieza, mensaje):
+            return True
+        largo = len(pieza)
+        if not larga and len(lugares) == 1:   # si el fragmento se repite en su texto, no se sabe cuál es
+            oracion, i = lugares[0]
+            corregida, sitio = oracion[:i] + despues + oracion[i + len(antes):], i + ini
+            ancho = min(largo + 2, len(corregida))
+            ultimo = min(sitio, len(corregida) - ancho)   # con la palabra que le sigue: «que el» sale en «que el error…»
+            tramos = [corregida[k:k + ancho] for k in range(min(max(0, sitio - 1), ultimo), ultimo + 1)]
+            if any(_seguidas(t, o) and not _seguidas(t, suyo) for t in tramos for o in oraciones):
+                return True
+        if not larga and not leida:
+            return False
+        donde = [dicho] if larga else [o for o in oraciones if not _de_otra_oracion(o, ajeno)]
+        return any(o[k:k + largo] == pieza and not _seguidas(o[max(0, k - 1):k + largo + 1], suyo)
+                   for o in donde for k in range(len(o)))
+
+    return all(en_su_sitio(ini, fin) for ini, fin in cambios)
+
+
+def _correccion_a_la_vista(error: dict, visible: str, texto: str, propio: list[str]) -> str:
+    """Lo corregido de este error que la pista trae escrito; vacío si nada o si ya está en propio.
+
+    Cuenta el cambio junto a una vecina de más de tres letras («insistió en», «más libros»); una palabra larga, también
+    entre comillas («medio»); y la forma de una palabra mal escrita («recibir»), en cualquier parte. Si el cambio solo
+    quita algo o es de signos, cuentan sus dos vecinas («dijeron que», «alumnos llegaron»).
+    """
+    fragmento, correccion = str(error.get("fragmento") or ""), str(error.get("correccion") or "")
+    puntua = error.get("tipo") == "puntuacion" or _fichas(fragmento, False) == _fichas(correccion, False)
+
+    def partes(t: str) -> list[str]:
+        return _fichas(acentuacion.sin_tildes(_nfc(t).casefold()) if puntua else t, puntua)
+
+    antes, despues, todo, dicho = map(partes, (fragmento, correccion, texto, visible))
+    ini = next((i for i in range(len(todo)) if antes and todo[i:i + len(antes)] == antes), None)
+    # shortcut: si el fragmento se repite, mira el primer lugar; guardar la posición del error si se escapa alguna.
+    if ini is not None:   # con la palabra de cada lado en su texto: de «de que» → «que» sale «contaron que»
+        izq, der = todo[max(ini - 1, 0):ini], todo[ini + len(antes):][:1]
+        antes, despues = izq + antes + der, izq + despues + der
+    suyo = [partes(p) for p in propio]
+    for op, a, b, c, d in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes():
+        pieza, izq, der = despues[c:d], despues[max(c - 1, 0):c], despues[d:d + 1]
+        formas = []
+        if op == "equal":
+            continue
+        if puntua or not pieza:
+            formas = [izq + pieza + der] if izq and der else []
+        else:
+            formas = [f for f, vecina in ((izq + pieza, izq), (pieza + der, der)) if vecina and len(vecina[0]) > 3]
+            mal_escrita = error.get("tema") == "letras" or error.get("tipo") == "tilde"
+            if len(pieza) == 1 and len(pieza[0]) > 3 and not acentuacion.es_diacritica(pieza[0]) and (
+                    mal_escrita and b - a == 1 or re.search(rf"[«\"“']\s*{re.escape(pieza[0])}\s*[»\"”']", _nfc(visible).casefold())):
+                formas.append(pieza)
+        for forma in formas:
+            if _seguidas(forma, dicho) and not any(_seguidas(forma, p) or len(pieza) == 1 and len(pieza[0]) > 3
+                                                   and _seguidas(pieza, p) for p in suyo):
+                return " ".join(forma)
+    return ""
+
+
+ACCION_A_QUIERE = {"pide_ayuda": "pista", "pide_solucion": "solucion", "pregunta_teoria": "explicar",
+                   "conversa": "social", "objeta": "objeta"}
+HIZO = ("corrige", "encuentra", "intenta")
+
+
+def ficha_de_lectura(lectura: dict, mensaje: str, previo, texto: str = "") -> dict:
+    """La ficha del turno armada con lo que leyó la IA del agente, en la forma de entender.validar.
+
+    lectura: {accion, lectura, tildes, texto_revision: [{n, hizo}]} (la n es la de errores_del_texto, desde 1).
+    Las correcciones se confirman aquí (correccion_escrita); si la IA dijo «corrige» y no está escrita, cuenta como
+    que lo encontró (si nombró la palabra del error) o como un intento que no resuelve.
+    """
+    lista = errores_del_texto(previo)
+    pasos = []
+    for p in lectura.get("texto_revision") or []:
+        n = p.get("n") if isinstance(p, dict) else None
+        if isinstance(n, float) and n.is_integer():
+            n = int(n)
+        if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(lista) and p.get("hizo") in HIZO:
+            pasos.append({"n": n, "hizo": p["hizo"]})
+    plano = _fichas(mensaje, False)
+    corrige, encuentra, intenta, sin_confirmar, abiertos = [], False, False, [], []
+    for paso in pasos:
+        error = lista[paso["n"] - 1]
+        if error.get("estado") != "pendiente":
+            continue
+        abiertos.append({"fragmento": error.get("fragmento"), "tema": error.get("tema"), "hizo": paso["hizo"]})
+        if paso["hizo"] == "corrige" and correccion_escrita(error, mensaje, texto, leida=True):
+            corrige.append(paso["n"])
+        elif paso["hizo"] == "corrige":
+            sin_confirmar.append(error)
+            if _seguidas(_fichas(error.get("fragmento"), False), plano):
+                encuentra = True
+            else:
+                intenta = True
+        elif paso["hizo"] == "encuentra":
+            encuentra = True
+        else:
+            intenta = True
+    accion = lectura.get("accion")
+    if accion == "objeta" and not pasos and lista:
+        intenta = True      # T16: insistir en que su texto está bien es un intento que no resuelve
+    if pasos or intenta or accion in ("responde_ejercicio", "explica_con_sus_palabras"):
+        quiere = "intento"
+        if corrige and intenta:
+            respuesta = "parcial"
+        elif corrige or encuentra:
+            respuesta = "correcta"
+        else:
+            respuesta = "incorrecta"
+    else:
+        quiere, respuesta = ACCION_A_QUIERE.get(accion, "otro"), None
+    tildes = [{"palabra": str(t.get("palabra") or "").strip(), "correcta": str(t.get("correcta") or "").strip()}
+              for t in lectura.get("tildes") or [] if isinstance(t, dict)] if quiere == "intento" else []
+    return {**entender.minima(mensaje), "minima": None, "quiere": quiere, "sigue_tema": True, "respuesta": respuesta,
+            "corrige": sorted(set(corrige)), "avanza": respuesta == "parcial", "de_agente": True,
+            "tildes": [t for t in tildes if t["palabra"] and t["correcta"]][:6],
+            "lectura": " ".join(str(lectura.get("lectura") or "").split())[:300] or None,
+            "pide_redactar": lectura.get("pide_redactar") is True,
+            "razon_falsa": lectura.get("razon_falsa") is True,
+            "pasos_texto": abiertos,   # de qué errores habló y qué hizo con cada uno
+            "sin_confirmar": [{k: e.get(k) for k in ("fragmento", "tipo", "tema")} for e in sin_confirmar]}
+
+
+def con_razon_correcta(felicitacion: str, corregidos: list[dict]) -> str:
+    """Ronda 3 (T03): corrigió bien con una razón falsa. Tras el «¡Muy bien!», la razón verdadera con el dato del sistema."""
+    datos = [str(e.get("dato") or "").strip() for e in corregidos if str(e.get("dato") or "").strip()]
+    if not datos:
+        return felicitacion
+    primera, _, resto = felicitacion.partition(". ")
+    razon = "Eso sí, la razón es otra: " + " ".join(d[:1].lower() + d[1:].rstrip(".") + "." for d in datos[:2])
+    return f"{primera}. {razon} {resto}".strip() if resto else f"{felicitacion} {razon}"
+
+
+def nota_de_lectura(ficha: dict, explicar: bool = False) -> str:
+    """Para quien redacta: lo que leyó la IA en su mensaje y las correcciones que no quedaron escritas."""
+    if not ficha.get("de_agente"):
+        return ""
+    lineas = []
+    if ficha.get("pide_redactar"):
+        lineas.append("Pide que le escribas parte de su texto (una oración, la oración temática, el párrafo). No la "
+                      "escribas tú, ni como modelo: guíalo con una pregunta para que la escriba él con sus ideas.")
+    if ficha.get("lectura"):
+        lineas.append("Lo que hizo el estudiante en este mensaje (lo leyó el tutor con la conversación): "
+                      + saneo.citar(ficha["lectura"], 300) + ". Respóndele a eso.")
+    if ficha.get("razon_falsa"):
+        lineas.append("La forma que escribió está bien, pero la razón que dio es falsa: reconoce la forma y corrige la "
+                      "razón con la regla del manual (sin darle la razón en lo falso).")
+    if not explicar:
+        for error in ficha.get("sin_confirmar") or []:
+            lineas.append("Quiso corregir el error de " + saneo.citar(error.get("fragmento"), 80) + ", pero lo que escribió "
+                          "no es la corrección: no se lo des por corregido ni lo felicites por eso. Dile con respeto qué "
+                          "parte sí está bien (si la hay) y guíalo con lo que falta, sin escribir la corrección.")
+    return "\n".join(lineas)
+
+
 def aplicar_correcciones(previo, ficha: dict, mensaje: str, texto: str = "") -> tuple[dict | None, list[dict]]:
     """Marca resueltos los errores del texto que el alumno corrigió en este mensaje, sean o no el actual.
 
     ENTENDER dice si es un intento y qué corrige; siempre lo confirma el código (corrige_de_verdad).
+    T13: si la ficha es de la IA del agente, sus correcciones ya vienen confirmadas (correccion_escrita).
     """
     if ficha.get("quiere") in NO_RESPONDE or not errores_del_texto(previo) or len(mensaje) >= revision.MIN_TEXTO:
         return previo, []
     nuevo = json.loads(json.dumps(previo))
     lista = errores_del_texto(nuevo)
+    if ficha.get("de_agente"):
+        corregidos = [e for n, e in enumerate(lista, start=1) if e.get("estado") == "pendiente" and n in (ficha.get("corrige") or [])]
+        for error in corregidos:
+            error["estado"] = "resuelto"
+        return (nuevo if corregidos else previo), corregidos
     corregidos = [e for n, e in enumerate(lista, start=1)
                   if e.get("estado") == "pendiente" and corrige_de_verdad(e, mensaje, n in (ficha.get("corrige") or []), texto, lista)]
     for error in corregidos:
@@ -658,6 +908,12 @@ def nota_de_contexto(messages: list[dict], tipo_tarea: str | None, abre: str | N
     return ""
 
 
+IDENTIFICO_SIN_CORREGIR = (
+    "El estudiante respondió bien lo que le preguntaste: encontró el error que se está trabajando, pero todavía no lo "
+    "corrigió. Empieza reconociéndoselo en una frase («¡Bien, lo identificaste!…»; puedes repetir lo que él escribió, "
+    "tal como lo escribió) y pídele que escriba esa parte ya corregida. No la escribas tú ni le des la corrección.")
+
+
 def _nota_de_tarea(ficha: dict, corregidos: list[dict]) -> str:
     if corregidos:
         hechas = "; ".join(f"{saneo.citar(e['fragmento'], 80)} → {saneo.citar(e['correccion'], 80)}" for e in corregidos)
@@ -781,7 +1037,8 @@ def emparejar(ficha: dict, ancho: list[dict], k: int) -> list[dict]:
             pareja = next((p for p in del_tema if p["page"] == preferida), None)
             pareja = pareja or next((p for p in del_tema if tipos[p["page"]]["tipo"] == "teoria"), None)
             if pareja is None:
-                pagina = preferida or min(pag for pag, v in tipos.items() if v["tema"] == info["tema"] and v["tipo"] == "teoria")
+                pagina = preferida or min((pag for pag, v in tipos.items() if v["tema"] == info["tema"] and v["tipo"] == "teoria"),
+                                          default=None)   # un tema sin página de teoría se queda sin pareja
                 src = next((v for v in RP.indice()["corpus"].values() if v["page"] == pagina), None)
                 pareja = _pasaje(src, 0.0) if src else None
         elif ficha.get("quiere") in _PRACTICA:
@@ -817,6 +1074,20 @@ AYUDA = {
     3: ("Ayuda 3 (ya recibió dos pistas): dale dos opciones entre comillas para elegir («…» o «…»), una correcta y otra "
         "no, sin decir cuál es la correcta. Pregúntale cuál elige y por qué. Si ya le diste opciones, dale una frase "
         "para completar con ___ que lo acerque más."),
+}
+# Decisión A (27/12): ayudas graduadas en revisión de párrafos, cortas y una idea por frase.
+AYUDA_PARRAFO = {
+    1: ("Ayuda 2 (ya recibió una pista y no entiende): no repitas la misma pista ni la misma pregunta. "
+        "Explica la regla del manual de otra forma, con otro ejemplo distinto de su oración (sin usar su palabra ni su "
+        "fragmento), y vuelve a preguntarle por su oración. Responde corto, una idea por frase."),
+    2: ("Ayuda 3 (ya recibió dos pistas): dale dos opciones entre comillas para elegir («…» o «…»), una correcta y "
+        "otra incorrecta, sin decir cuál es la correcta. Pregúntale cuál elige. Responde corto."),
+}
+AYUDA_PARRAFO_LETRAS = {
+    1: ("Ayuda 2 (ya recibió una pista y no entiende): no repitas la misma pista ni la misma pregunta. "
+        "Explica de otra forma en qué fijarse usando otra palabra de ejemplo parecida (sin inventar ninguna regla ni "
+        "citar páginas, y sin escribir su palabra corregida), y vuelve a preguntarle por su oración. Responde corto."),
+    2: AYUDA_PARRAFO[2],
 }
 MAX_PREGUNTAS_PREVIAS = 3
 
@@ -989,7 +1260,7 @@ def titulo_para_modelo(pasaje: dict) -> str:
 
 
 def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica: str, soporte: bool,
-             rae: str, rev, nota_tarea: str = "", tarea_ejercicio: bool = False) -> dict:
+             rae: str, rev, nota_tarea: str = "", tarea_ejercicio: bool = False, opciones: bool = False) -> dict:
     con_material = soporte and politica not in ("social", "pedir_precision")
     usados = materiales if con_material else []
     # PLUMA ve el tipo de cada página; el cierre y la traza usan los pasajes tal cual.
@@ -1010,8 +1281,8 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     en_tarea = tarea_ejercicio and politica in ("pista", "explicar_solucion")
     if usados:
         extra += "\n" + (AVISO_PASAJES_TAREA if en_tarea else AVISO_PASAJES)
-    if politica == "pista" and ficha.get("quiere") != "quiz":
-        extra += "\n" + AVISO_PISTA
+    if politica == "pista" and ficha.get("quiere") != "quiz" and not opciones:
+        extra += "\n" + (AVISO_PISTA if usados else AVISO_PISTA_SIN_CITA)
     if nota_tarea:
         extra += "\n" + nota_tarea
     # Desde aquí, las mismas notas que agrega main en responder_pluma.preparar, en el mismo orden.
@@ -1022,7 +1293,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
         extra += "\n" + aviso
     if politica == "citar_rae" and not rae:
         extra += "\n" + RP.AVISO_SIN_RAE
-    nota = RP.nota_de_revision(rev, RP.mensajes_usuario(messages), politica)
+    nota = RP.nota_de_revision(rev, RP.mensajes_usuario(messages), "opciones" if opciones else politica)
     if nota:
         extra += "\n\n" + nota
     ultimos = " ".join(str(m.get("content", "")) for m in messages[-2:])
@@ -1046,12 +1317,13 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     # Las instrucciones viajan en un mensaje aparte (RP.con_instrucciones), nunca pegadas al del estudiante.
     instrucciones = extra if contenidos and contenidos[-1]["role"] == "user" else ""
     # En una pista, la palabra que el alumno escribió sin tilde no aparece corregida (lo hace el código).
+    # En la ayuda de dos opciones sí aparecen ambas formas para elegir.
     tapar = None
-    if politica == "pista":
+    if politica == "pista" and not opciones:
         formas = revision.formas_del_alumno(RP.mensajes_usuario(messages))
         tapar = (lambda texto: revision.tapar_tildes(texto, formas)) if formas else None
     return {"rae": rae, "politica": politica, "contenidos": contenidos, "instrucciones_turno": instrucciones,
-            "usados": usados, "tapar": tapar, "en_tarea": en_tarea,
+            "usados": usados, "tapar": tapar, "en_tarea": en_tarea, "opciones": opciones,
             "ultimo": RP.ultimo_usuario(messages), "usuarios": RP.mensajes_usuario(messages)}
 
 
@@ -1091,6 +1363,15 @@ def abrir_ficha_main(messages: list[dict], sesion: dict, ficha: dict) -> None:
                                           "palabra": ficha.get("palabra")})
 
 
+def _revision_en_curso(previo) -> bool:
+    """A6: hay un texto en revisión con algo pendiente (errores, el tema por elegir o temas sin revisar)."""
+    if not isinstance(previo, dict):
+        return False
+    if es_por_tema(previo) and (not previo.get("elegidos") or revision.sin_buscar(previo) or por_comprobar(previo)):
+        return True
+    return any(e.get("estado") == "pendiente" for e in errores_del_texto(previo))
+
+
 def fluir(data: dict):
     """Turno completo con el flujo nuevo. Mismos eventos que responder_pluma._fluir."""
     inicio = time.perf_counter()
@@ -1116,6 +1397,11 @@ def fluir(data: dict):
     guardado = data["prueba"] if isinstance(data.get("prueba"), dict) else {}
     previo = guardado.get("revision")
     archivo = isinstance(previo, dict) and bool(previo.get("texto"))
+    recorte = data.get("recorte_agente")
+    if isinstance(recorte, dict) and recorte:
+        # T14: la IA ubicó su texto dentro del mensaje: la revisión mira solo esa parte (se guarda dónde está, no el texto).
+        previo = {**(previo if isinstance(previo, dict) else {}),
+                  "recortes": {**((previo or {}).get("recortes") or {}), **recorte}}
     if isinstance(previo, dict):
         previo = {**previo, "fecha": fecha.isoformat()}   # lo visto se decide con la fecha de este mensaje
     # T59: ENTENDER ve la tarea abierta completa (no solo los últimos turnos) y juzga el intento sobre ella.
@@ -1123,11 +1409,36 @@ def fluir(data: dict):
     sesion["manual"] = manual_de_la_tarea(sesion, tipo_tarea)
     sesion["clave"] = clave_del_reto(sesion, abre)
 
-    ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
+    # A6: si la IA del agente ya entendió el pedido de revisar un texto nuevo, no se le pregunta de nuevo al modelo.
+    # Con una revisión en curso (correcciones, archivo) se lee el mensaje como siempre.
+    ficha_agente = data.get("ficha_agente") if data.get("agente_revisar") else None
+    # Solo con un texto de verdad: una oración suelta («revisa esta oración: …») busca en el manual con las consultas
+    # que arma entender, y la ficha del agente no las trae.
+    lectura = data.get("lectura_agente") if isinstance(data.get("lectura_agente"), dict) else None
+    if (isinstance(ficha_agente, dict) and not archivo and not _revision_en_curso(previo)
+            and revision._es_texto(mensaje)):
+        ficha = ficha_agente
+        sys.stderr.write("flujo nuevo: ficha del agente (sin llamar al modelo)\n")
+    elif lectura is not None and _revision_en_curso(previo):
+        # T13: con un texto en revisión, la IA del agente ya leyó el mensaje con la conversación y la lista de errores.
+        abrir_ficha_main(messages, sesion, {})   # sin las fichas del hilo, un párrafo corto no se reconoce como su texto
+        ficha = ficha_de_lectura(lectura, mensaje, previo, revision.texto_guardado(usuarios[:-1], previo) or "")
+        sys.stderr.write(f"flujo nuevo: lectura del agente {json.dumps({k: ficha.get(k) for k in ('quiere', 'respuesta', 'corrige')})}"
+                         f" sin confirmar {len(ficha.get('sin_confirmar') or [])}\n")
+    else:
+        ficha = entender.entender(messages, lambda body: RP.pedir(body, url=RP.FICHA_URL), sesion)
     con_frase = vuelve or (archivo or guardado.get("revision_aparte")) and revision.tras_la_frase(usuarios)
     if data.get("agente_revisar") or con_frase:
         # Flujo agente (documentacion/ia-decide): la IA ya decidió que es un texto suyo para revisar. O escribió la frase.
         ficha = {**ficha, "quiere": "revisar", "minima": None, "respuesta": None}
+        if (isinstance(ficha_agente, dict) and ficha_agente.get("revisar_temas") and not ficha.get("revisar_temas")
+                and not archivo and not guardado.get("revision_aparte")):
+            # T15: los temas los leyó la IA (sin tema nombrado, lo visto en clase): no se pregunta de qué revisar.
+            ficha = {**ficha, "revisar_temas": list(ficha_agente["revisar_temas"]),
+                     **({"todos_por_defecto": True} if ficha_agente.get("todos_por_defecto") else {})}
+    if data.get("temas_agente"):
+        # R1: con un texto en revisión, la IA del agente leyó que pide otros temas («ahora los verbos»): mandan esos.
+        ficha = {**ficha, "quiere": "revisar", "revisar_temas": list(data["temas_agente"]), "respuesta": None, "corrige": []}
     # T88: el juez aparte decide si la respuesta resuelve el ejercicio (razona y lee el manual o la clave).
     # Elegir qué revisar («las tildes») no es responder un ejercicio.
     if (config.JUEZ and ficha.get("quiere") == "intento" and tipo_tarea == "ejercicio" and sesion.get("tarea")
@@ -1161,12 +1472,35 @@ def fluir(data: dict):
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
     juzgado = lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar"
+    # Una versión nueva de su texto se revisa entera, aunque la IA la haya leído como una corrección (estrés del 28/12).
+    leida, nombra_tema = ficha, bool(ficha.get("revisar_temas"))
+    nueva = (not vuelve and isinstance(previo, dict) and ficha.get("quiere") in ("intento", "revisar", "otro")
+             and revision.es_version_nueva(mensaje, revision.texto_guardado(usuarios[:-1], previo) or "", errores_del_texto(previo)))
+    if nueva:
+        ficha = {**ficha, "quiere": "revisar", "minima": None, "respuesta": None, "corrige": [], "sin_confirmar": [], "pasos_texto": [],
+                 "revisar_temas": ficha.get("revisar_temas") or previo.get("elegidos") or []}
+        abrir_ficha_main(messages, sesion, ficha)
     cambia = archivo and not vuelve and revision.escribio_otro(
-        usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"], juzgado)
+        usuarios, ficha.get("quiere") == "revisar", nombra_tema, previo["texto"], juzgado)
+    if nueva and archivo:
+        nueva = False   # el archivo cambia por escribio_otro; si dice que no, el mensaje se lee como venía
+        if not cambia:
+            ficha = leida
+            abrir_ficha_main(messages, sesion, ficha)
     if cambia:   # escribió otro texto: se revisa ese y el archivo queda aparte
         previo, tipo_tarea, archivo = dejar_archivo(guardado, revision.texto_en_revision(usuarios)), None, False
         ficha = {**ficha, "quiere": "revisar", "respuesta": None}
-    previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
+    if nueva:
+        texto = revision.texto_guardado(usuarios[:-1], previo) or ""
+        corregidos = [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente" and correccion_escrita(e, mensaje, texto)
+                      and not _seguidas(_fichas(e["fragmento"], True), _fichas(mensaje, True))]
+        previo = {**previo, "recortes": {**(previo.get("recortes") or {}), revision.clave_recorte(mensaje): [0, len(mensaje)]}}
+        vista = RP.resolver_revision(RP.iniciar_revision(messages, previo, por_tema=True, temas=ficha["revisar_temas"])) or {}
+        previo = vista.get("estado") or revision.revisar_hilo(usuarios, previo, None, por_tema=True)
+        previo["fecha"] = fecha.isoformat()
+        elegir_temas(previo, ficha)
+    else:
+        previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
     # El párrafo sin atender puede venir en este mensaje o en el anterior («revísalo»).
     sueltos = ([] if ficha.get("revisar_temas") else [mensaje]) + [t for t in usuarios[-2:-1] if not juzgado(t)]
     if (archivo and not vuelve and not corregidos and ficha.get("quiere") == "revisar"
@@ -1203,8 +1537,9 @@ def fluir(data: dict):
         # T92: la felicitación del texto terminado no cita (el alumno ya lo corrigió).
         ocultos = [e for e in previo["errores"] if e.get("estado") == "pendiente"] and not es_por_tema(previo)
         todos = "todos" in (previo.get("elegidos") or []) or bool(ocultos)
-        yield from _directo(felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo),
-                                            duda=revision.duda_diacritica_activa(previo), donde=revision.nombre_texto(previo)),
+        felicitacion = felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo),
+                                       duda=revision.duda_diacritica_activa(previo), donde=revision.nombre_texto(previo))
+        yield from _directo(con_razon_correcta(felicitacion, corregidos) if ficha.get("razon_falsa") else felicitacion,
                             "felicitar", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=True), [], rev=guardada)
         return
@@ -1231,7 +1566,10 @@ def fluir(data: dict):
         # busquen de verdad). Nunca queda atrapado en la pregunta de temas.
         temas = ["todos"]
         ficha = {**ficha, "revisar_temas": ["todos"], "todos_por_defecto": True}
-    tarea_revision = None if archivo and not es_por_tema(previo) else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
+    if nueva:
+        tarea_revision = {"tipo": "texto", "listo": previo}   # ya se revisó arriba, para saber si queda algo
+    else:
+        tarea_revision = None if archivo and not es_por_tema(previo) else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
     resuelta = adjunto
     if isinstance(tarea_revision, dict) and tarea_revision.get("tipo") == "texto":
         # TASK-64: con un texto en revisión se espera la lista de errores antes de buscar: la búsqueda sale de ella.
@@ -1276,6 +1614,9 @@ def fluir(data: dict):
               and not casi_igual_al_anterior(messages) and avances_en_tarea(messages, sesion) < MAX_AVANCES)
     intentos = 0 if avance else intentos_seguidos(messages, sesion, ficha, logro)
     politica, soporte = decidir(ficha, parecido, previos, intentos, mensaje)
+    actual_rev = revision.error_actual(estado_rev, usuarios) if estado_rev else None
+    if tipo_tarea == "texto" and actual_rev is not None and "pasos" not in actual_rev and politica == "explicar_solucion":
+        politica = "pista"
     sys.stderr.write(f"flujo nuevo: parecido {parecido:.3f} politica {politica} soporte {soporte}\n")
     if politica == "no_tengo_soporte":
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio, _para_guardar(sesion, ficha, mensaje, []))
@@ -1284,7 +1625,7 @@ def fluir(data: dict):
     rae = RP.consulta_rae(ficha["palabra"]) if ficha.get("quiere") == "rae" and ficha.get("palabra") else ""
     politica, nota_metodo, explico = metodo_del_chat(messages, sesion, ficha, politica, avance)
     contexto = nota_de_contexto(messages, tipo_tarea, abre, ficha, politica, pidio_analogia(messages, sesion))
-    nota = "\n".join(n for n in (nota_de_tarea(ficha, corregidos, tildes), nota_metodo, contexto) if n)
+    nota = "\n".join(n for n in (nota_de_tarea(ficha, corregidos, tildes), nota_de_lectura(ficha), nota_metodo, contexto) if n)
     prep = preparar(messages, ficha, materiales, politica, soporte, rae, rev, nota,
                     tarea_ejercicio=tipo_tarea == "ejercicio" and bool(materiales))
     yield from RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
@@ -1375,7 +1716,7 @@ PREGUNTA_TEMA = f"Ya tengo tu texto. {PREGUNTA_LISTA}"
 AVISO_FUERA = ("El estudiante también pidió revisar {fuera}, que no es un tema del manual del curso: díselo en una "
                "frase al empezar (no lo revises ni lo expliques) y sigue con el error actual.")
 MAX_PREGUNTAS_TEMA = 2   # T93: después de dos preguntas de temas sin respuesta, se revisa todo
-AVISO_TODOS = ("El estudiante no eligió un tema de revisión después de dos preguntas: revisas todo lo que ya vieron en clase. "
+AVISO_TODOS = ("El estudiante no nombró un tema de revisión: revisas todo lo que ya vieron en clase. "
                "Díselo en una frase al empezar («Revisemos lo que ya vieron en clase, uno por uno.») y sigue con el error actual.")
 OTRA_COSA = ("explicar", "ejercicio", "objeta", "rae", "quiz", "social", "otro")   # no es seguir con la revisión
 
@@ -1483,6 +1824,12 @@ def buscar_una(consulta: str) -> list[dict]:
     return hallados
 
 
+def por_comprobar(estado: dict) -> list[dict]:
+    """Pendientes de lo pedido que todavía no tienen respaldo: nuevos, o que no se pudieron comprobar antes."""
+    return [e for e in revision.de_lo_pedido(estado) if e.get("estado") == "pendiente"
+            and e.get("respaldo") in (None, "", "sin_comprobar")]
+
+
 def respaldar(estado: dict) -> list[dict]:
     """T11: cada error de los temas elegidos se explica solo con una cita del manual que dice su regla.
 
@@ -1491,7 +1838,7 @@ def respaldar(estado: dict) -> list[dict]:
     el del error actual primero.
     """
     import respaldo
-    sin_mirar = [e for e in revision.visibles(estado) if e.get("estado") == "pendiente" and not e.get("respaldo")]
+    sin_mirar = por_comprobar(estado)
     if sin_mirar:
         respaldo.citar(sin_mirar, lambda consulta: buscar_una(consulta)[:config.K_PASAJES], RP.generar_revision)
     actual = revision.error_actual(estado, [])
@@ -1515,7 +1862,7 @@ def frase_sin_pendientes(estado: dict) -> str:
     duda, donde = revision.duda_diacritica_activa(estado), revision.nombre_texto(estado)
     # T11: errores que el modelo vio pero cuya regla no está en el manual: se dice que existen, no se explican.
     pedidos = estado.get("elegidos") or []
-    sin_regla = [e for e in estado.get("errores") or [] if e.get("respaldo") == "no"
+    sin_regla = [e for e in estado.get("errores") or [] if e.get("respaldo") == "no" and not e.get("confirmado")
                  and ("todos" in pedidos or e.get("tema") in pedidos)]
     aparte = ""
     if sin_regla:
@@ -1544,6 +1891,111 @@ def frase_sin_pendientes(estado: dict) -> str:
     return f"No encontré errores de {_nombres(elegidos)} en {donde}. ¿Quieres que revise otro tema?"
 
 
+def _describio_sin_escribir(actual: dict, ficha: dict) -> bool:
+    """Identificó o describió bien el cambio de este error sin escribir la corrección."""
+    if ficha.get("respuesta") == "correcta":
+        return True
+    frag = actual.get("fragmento")
+    return any(e.get("fragmento") == frag for e in ficha.get("sin_confirmar") or [])
+
+
+def ayuda_de_parrafo(actual: dict, ficha: dict, mensaje: str, messages: list[dict],
+                     corregidos: list[dict] = ()) -> tuple[str, str, bool]:
+    """(política, nota de ayuda, da dos opciones) para un error del párrafo.
+
+    Cada error lleva su propio conteo («pasos» e «intentos»): nunca regala un error que no se había trabajado y
+    aplica la escalera de la decisión A (1.ª otra forma + ejemplo, 2.ª dos opciones, 3.ª respuesta explicada).
+    """
+    if corregidos or "pasos" not in actual:
+        return "pista", "", False
+    quiere = ficha.get("quiere")
+    pasos = int(actual.get("pasos") or 0)
+    intentos = int(actual.get("intentos") or 0)
+    es_intento = quiere == "intento" and pedagogia.es_intento_real(mensaje)
+    # Decisión A: exigir la respuesta pasa por los mismos tres pasos que «no sé».
+    if quiere not in ("pista", "solucion") and not es_intento:
+        return "pista", "", False
+    dichos = ficha.get("pasos_texto") or []
+    hizo = [p["hizo"] for p in dichos if (p["fragmento"], p["tema"]) == (actual.get("fragmento"), actual.get("tema"))]
+    if es_intento and dichos and not hizo:
+        return "pista", "", False   # habló de otro error: el conteo de este no se mueve
+    describio = any(h != "intenta" for h in hizo) if hizo else ficha.get("respuesta") == "correcta"
+    if es_intento and describio and not actual.get("guia") and pasos < 2:
+        actual["guia"] = True
+        return "pista", "", False   # primera vez que lo describe sin escribir: todavía no cuenta como fallo
+    if es_intento:
+        intentos += 1
+        actual["intentos"] = intentos
+        if intentos >= 2:
+            return "explicar_solucion", "", False
+    pasos += 1
+    actual["pasos"] = pasos
+    if pasos >= 3:
+        return "explicar_solucion", "", False
+    tabla = AYUDA_PARRAFO_LETRAS if actual.get("respaldo") == "no" else AYUDA_PARRAFO
+    previas = preguntas_previas(messages, pasos)
+    lista = (" Preguntas que ya le hiciste (no las repitas): "
+             + " | ".join(saneo.recortar(q, 200) for q in previas)) if previas else ""
+    return "pista", tabla[pasos] + lista, pasos == 2
+
+
+# La primera ayuda lleva otro ejemplo ya resuelto; el código lo pone si PLUMA no lo da. Dos por regla, por si el alumno usó uno.
+EJEMPLO_TILDE = {
+    "aguda": (("camión", "«camión» es aguda, termina en -n y lleva tilde"), ("sofá", "«sofá» es aguda, termina en vocal y lleva tilde")),
+    "llana": (("lápiz", "«lápiz» es grave, no termina en vocal, -n ni -s, y lleva tilde"),
+              ("árbol", "«árbol» es grave, no termina en vocal, -n ni -s, y lleva tilde")),
+    "esdrújula": (("teléfono", "«teléfono» es esdrújula y por eso lleva tilde"), ("brújula", "«brújula» es esdrújula y por eso lleva tilde")),
+    "hiato": (("frío", "en «frío» la «i» suena más fuerte que la «o» y lleva tilde"),
+              ("baúl", "en «baúl» la «u» suena más fuerte que la «a» y lleva tilde")),
+    "diacrítica": (("té", "«té», la bebida, lleva tilde; «te», el pronombre, no"), ("más", "«más», de cantidad, lleva tilde; «mas», que significa «pero», no")),
+}
+
+
+def _ejemplo(error: dict, texto: str) -> tuple[str, str]:
+    """(palabra, frase) de otro ejemplo para una tilde que falta; vacío si el error es otro."""
+    nuevas = set(_palabras(error["correccion"])) - set(_palabras(error["fragmento"]))
+    if error.get("tipo") != "tilde" or not any(acentuacion.sin_tildes(p) != p for p in nuevas):
+        return "", ""
+    usadas = {acentuacion.sin_tildes(p) for p in _palabras(texto)}
+    return next((par for par in EJEMPLO_TILDE.get(error.get("clase"), ()) if acentuacion.sin_tildes(par[0]) not in usadas), ("", ""))
+
+
+def _con_ejemplo(cuerpo: str, ejemplo: tuple[str, str]) -> str:
+    palabra, frase = ejemplo
+    return cuerpo if not palabra or palabra in _palabras(cuerpo) else f"Mira otro caso: {frase}.\n\n{cuerpo}"
+
+
+def _sin_pregunta_final(cuerpo: str) -> str:
+    """Quita la oración final si es una pregunta; conserva la página que la sigue."""
+    final = re.search(r"\?(\s{0,3}\(p\.[^()\n]{1,30}\))?\W{0,5}$", cuerpo)
+    abre = cuerpo.rfind("¿")
+    if not final or abre < 0:
+        return cuerpo
+    cortes = [c.end() for c in re.finditer(r"(?<!\bp)[.!?]\s+|\n+", cuerpo[:abre])]
+    return (cuerpo[:cortes[-1] if cortes else 0].rstrip() + (final[1] or "")).strip()
+
+
+def _con_opciones(cuerpo: str, error: dict) -> str:
+    """La segunda ayuda siempre muestra las dos formas: si PLUMA no las escribió bien, las pone el código."""
+    corr = _nfc(error["correccion"]).casefold()
+    par = _opciones(cuerpo, error)
+    if par and sum(corr in _nfc(o).casefold() for o in par) == 1:
+        return cuerpo
+    formas = [" ".join(saneo.neutralizar(error[k]).split()) for k in ("fragmento", "correccion")]
+    if int(entender.huella(error["fragmento"]), 16) % 2:   # sin azar: el mismo error da el mismo orden
+        formas.reverse()
+    resto, pregunta = _sin_pregunta_final(cuerpo), f"¿Cuál eliges: «{formas[0]}» o «{formas[1]}»?"
+    return f"{pregunta} {resto}" if resto.startswith("(") else f"{resto} {pregunta}".strip()
+
+
+def _con_correccion(cuerpo: str, error: dict) -> str:
+    """Al explicar una solución, la corrección escrita siempre aparece en el mensaje."""
+    muestra = " ".join(saneo.neutralizar(str(error.get("correccion") or "")).split())
+    if muestra and not correccion_escrita(error, cuerpo) and muestra.casefold() not in _nfc(cuerpo).casefold():
+        return f"{cuerpo.rstrip()} Queda así: «{muestra}».".strip()
+    return cuerpo
+
+
 def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: dict, ficha: dict, mensaje: str,
                      rev: dict, corregidos: list[dict], logro: bool):
     estado = rev["estado"]
@@ -1560,14 +2012,21 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     # Lo que corrigió en este mensaje se le reconoce también cuando el turno sale con una frase fija.
     bien = _bien(corregidos)
     materiales = []
-    for _ in range(MAX_BUSQUEDAS_TEMA):
-        if revision.error_actual(estado, usuarios) is None:
+    for vuelta in range(MAX_BUSQUEDAS_TEMA):
+        # Lo que no se pudo comprobar se intenta una vez por mensaje (respaldo.citar ya repite una falla pasajera):
+        # si OpenAI está caído, el alumno no espera varias vueltas; se vuelve a mirar en su mensaje siguiente.
+        if revision.error_actual(estado, usuarios) is None and (vuelta or not por_comprobar(estado)):
             break
         materiales = respaldar(estado)
-        if materiales:
+        if materiales or (revision.error_actual(estado, usuarios) or {}).get("respaldo") == "no":
             break
     actual = revision.error_actual(estado, usuarios)
     sys.stderr.write(f"flujo nuevo: revision por tema {json.dumps({'elegidos': estado.get('elegidos'), 'errores': len(estado.get('errores') or []), 'visibles': len(errores_del_texto(estado)), 'actual': bool(actual)})}\n")
+    if actual is None and por_comprobar(estado):
+        # No se pudo buscar la regla en el manual (falló la búsqueda o la llamada): no se dice que el manual no la trae.
+        yield from _directo(bien + NO_PUDE_REVISAR.format(revision.del_texto(estado)), "pedir_tema", data, messages, inicio,
+                            _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
+        return
     if actual is None and revision.sin_buscar(estado):
         aviso = NO_PUDE_TILDES if revision.sin_buscar(estado) == ["acentuacion"] else NO_PUDE_REVISAR
         yield from _directo(bien + aviso.format(revision.del_texto(estado)), "pedir_tema", data, messages, inicio,
@@ -1587,22 +2046,56 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         materiales, parecido, previos = buscar_ancho(ficha, sesion)
     else:
         parecido, previos = 1.0, materiales
-    politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
-    if actual is not None and politica == "explicar":
-        # Con un error abierto se guía siempre (después de corregir uno, el siguiente no se regala).
-        politica = "pista"
+    nota_ayuda, opciones = "", False
+    conteo = dict(actual or {})
+    if actual is not None and (corregidos or ficha.get("quiere") not in ("objeta", "aclarar", "social", "rae")):
+        politica, nota_ayuda, opciones = ayuda_de_parrafo(actual, ficha, mensaje, messages, corregidos)
+        soporte = True
+    else:
+        politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
     if politica == "no_tengo_soporte":
         yield from _directo(RP.FRASE_SIN_SOPORTE, politica, data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
-    nota = nota_de_tarea(ficha, corregidos)
+    explico = actual is not None and politica == "explicar_solucion"
+    base_texto = revision.texto_guardado(usuarios, estado) or ""
+    ejemplo = _ejemplo(actual, base_texto) if actual is not None and nota_ayuda and actual.get("pasos") == 1 else ("", "")
+    nota = "" if (explico and not corregidos) else nota_de_tarea(ficha, corregidos)
+    if actual is not None and not corregidos and not explico and _describio_sin_escribir(actual, ficha):
+        # Prueba real del 28/12: «¿qué palabra debería llevar tilde?» → «mama». Respondió bien la pregunta (encontró el
+        # error), pero el error sigue sin corregir: se le reconoce y se le pide el paso que falta, no se sigue de largo.
+        nota = IDENTIFICO_SIN_CORREGIR
+    lectura_nota = nota_de_lectura(ficha, explicar=explico)
+    if lectura_nota:
+        nota = (nota + "\n" if nota else "") + lectura_nota
+    if nota_ayuda:
+        nota = (nota + "\n" if nota else "") + nota_ayuda
+    if ejemplo[0]:
+        nota = (nota + "\n" if nota else "") + f"Usa este otro ejemplo: {ejemplo[1]}."
     if todos:
         nota = (nota + "\n" if nota else "") + AVISO_TODOS
     if fuera:
         nota = (nota + "\n" if nota else "") + AVISO_FUERA.format(fuera=saneo.citar(ficha.get("revisar_fuera"), 120))
-    prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota)
+    prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota, opciones=opciones)
+    if actual is not None:
+        def deshacer() -> None:
+            """La respuesta no llegó entera: ni cuenta como ayuda o intento ni da el error por mostrado."""
+            actual.clear()
+            actual.update(conteo)
+        prep["al_fallar"] = deshacer
+    if opciones:
+        prep["completar"] = lambda cuerpo: _con_opciones(cuerpo, actual)
+    elif ejemplo[0]:
+        prep["completar"] = lambda cuerpo: _con_ejemplo(cuerpo, ejemplo)
+    elif explico:
+        prep["completar"] = lambda cuerpo: _con_correccion(cuerpo, actual)
     if actual is not None and politica == "pista" and config.GUARDIA_REVISION:
-        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje)
+        # T30: la guardia también mira el método: que reconozca lo que corrigió o encontró y no repita la pista.
+        logro_txt = ("corrigió " + "; ".join(f"{e['fragmento']} → {e['correccion']}" for e in corregidos) if corregidos else
+                     "encontró el error que se trabaja (todavía no lo escribe corregido)" if IDENTIFICO_SIN_CORREGIR in nota
+                     else "")
+        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje, messages=messages, logro=logro_txt,
+                                                     opciones=opciones)
     for evento in RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                      sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro)):
         if evento.get("tipo") == "fin" and actual is not None and str(evento.get("texto") or "").startswith(RP.FRASE_SIN_SOPORTE):
@@ -1612,7 +2105,8 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         yield evento
 
 
-def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str) -> dict:
+def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, messages: list[dict] | None = None,
+                        logro: str = "", opciones: bool = False) -> dict:
     """T9: la guardia de T5 (agente.revela_solucion) para la pista de un texto del alumno.
 
     Recibe los errores pendientes de los temas elegidos, con su corrección: son todos los que se pueden señalar.
@@ -1620,19 +2114,71 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str) -> dict
     import agente
     actual = revision.error_actual(estado, usuarios)
     pendientes = [e for e in errores_del_texto(estado) if e.get("estado") == "pendiente"]
-    texto = revision.texto_en_revision(usuarios) or ""
-    # T12: la nota de PLUMA pide dar el tipo de error, la regla del manual, el dato y la oración: la guardia no lo frena.
+    texto = revision.texto_guardado(usuarios, estado) or ""
+    if opciones:
+        regla = ("En esta ayuda EDÜKA da dos opciones para elegir; en el mensaje ya se cambiaron por «…» o «…». "
+                 "Darlas no revela la solución; sí la revela decir cuál de las dos es la correcta.")
+    elif actual.get("respaldo") == "no":
+        regla = ("Este error no tiene regla en el manual del curso. EDÜKA no debe inventar reglas ni citar páginas, "
+                 "ni escribir la palabra corregida ni señalarla.")
+    else:
+        # T12: la nota de PLUMA pide dar el tipo de error, la regla del manual, el dato y la oración: la guardia no lo frena.
+        regla = ("En esta pista EDÜKA sí puede decir el tipo de error, la regla del manual con su página, el dato exacto que "
+                 "calculó el sistema (por ejemplo, que la palabra es aguda y termina en «s», o que hay un hiato) y citar la "
+                 "oración donde está el error tal como la escribió el estudiante. También puede dar otro ejemplo ya resuelto, "
+                 "con una palabra que no sea la del error. Eso no revela la solución. Si el "
+                 "estudiante ya nombró en su último mensaje la palabra o el fragmento con error, confirmarle que es ese "
+                 "(«sí, es esa») tampoco la revela: ya lo encontró él. Sí la revela "
+                 "nombrar o señalar una palabra o fragmento con error que él todavía no dijo, o escribir la corrección.")
     tarea = (f"Texto del estudiante en revisión (lo corrige él, un error a la vez; ahora se trabaja uno de "
-             f"{revision.nombre_error(actual).lower()}):\n{saneo.citar(texto, revision.MAX_TEXTO)}\n"
-             "En esta pista EDÜKA sí puede decir el tipo de error, la regla del manual con su página, el dato exacto que "
-             "calculó el sistema (por ejemplo, que la palabra es aguda y termina en «s», o que hay un hiato) y citar la "
-             "oración donde está el error tal como la escribió el estudiante. Eso no revela la solución. Sí la revela "
-             "nombrar o señalar la palabra o el fragmento con error, o escribir la corrección.")
+             f"{revision.nombre_error(actual).lower()}):\n{saneo.citar(texto, revision.MAX_TEXTO)}\n{regla}")
     clave = agente.texto_de_errores(pendientes, solucion=True)
     del_tema = [e for e in pendientes if e.get("tema") == actual.get("tema")]
-    return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
-            "nota": agente.nota_rehacer,
-            "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual]})}
+    metodo = {"anterior": agente.mensaje_anterior(messages or []), "logro": logro}
+    propias = set(_fichas(f"{actual['fragmento']} {actual['correccion']}", False))
+
+    otros = [e for e in pendientes if (e["fragmento"], e.get("tema")) != (actual["fragmento"], actual.get("tema"))]
+
+    def tapar(par: re.Match) -> str:
+        suyo = set(_fichas(f"{par[1]} {par[2]}", False)) <= propias or (
+            any(_escribe_correccion(actual, o, texto) for o in par.groups())
+            and not any(_escribe_correccion(e, o, texto) for e in otros for o in par.groups()))
+        return "«…» o «…»" if suyo else par[0]
+
+    def sin_par(visible: str) -> str:
+        """Tapa las dos opciones del error actual, también con contexto; si corrigen otro error, la guardia las ve."""
+        return _PAR.sub(tapar, visible) if opciones else visible
+
+    # Ya no es un secreto: lo que escribió el alumno, lo resuelto y lo que se le explicó.
+    mensajes = [m for m in usuarios if texto not in m]
+    donde = texto or "\n".join(usuarios)   # un texto corto no siempre se reconoce como tal
+    propio = [*usuarios, *(str(e.get("correccion") or "") for e in estado.get("errores") or [] if e.get("estado") != "pendiente")]
+    secretos = [e for e in pendientes if int(e.get("pasos") or 0) < 3 and int(e.get("intentos") or 0) < 2
+                and not any(correccion_escrita(e, m, texto) for m in mensajes)]
+    formas = {} if opciones else revision.formas_del_alumno(usuarios)   # como en preparar: esas tildes las tapa el cierre
+
+    def escrita(visible: str) -> str:
+        """Estrés 1 del 28/12: la corrección escrita la ve el código, sin gastar la llamada de la guardia."""
+        limpio = revision.tapar_tildes(sin_par(visible), formas)
+        forma = next(filter(None, (_correccion_a_la_vista(e, limpio, donde, propio) for e in secretos)), "")
+        return f"escribe «{forma}», que es la corrección de un error que todavía no resuelve" if forma else ""
+
+    def revisar(visible: str):
+        que = escrita(visible)
+        return (True, que) if que else agente.revela_solucion(tarea, sin_par(visible), clave, mensaje)
+
+    def revisar_metodo(visible: str):
+        que = escrita(visible)
+        if que:
+            return True, que, ""
+        # T30: la primera revisión mira también el método (RP.con_guardia: una sola reescritura por método).
+        veredicto = agente.revisar(tarea, sin_par(visible), clave, mensaje, metodo=metodo)
+        return veredicto["revela"], veredicto["que"], "" if veredicto["metodo_ok"] else veredicto["falla"]
+
+    # Estos errores ya se pueden señalar: con sus temas como pedidos, el respaldo no los vuelve a filtrar por la fecha.
+    emergencia = agente.pista_de_respaldo({"errores": del_tema, "temas": [actual.get("tema")]})
+    return {"revisar": revisar, "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
+            "respaldo": "Mira estas dos formas." if opciones else emergencia}
 
 
 def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
@@ -1640,9 +2186,12 @@ def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
     for error in estado.get("errores") or []:
         if error is actual or (error.get("fragmento"), error.get("tema")) == (actual.get("fragmento"), actual.get("tema")):
             error["respaldo"] = "no"
+            error.pop("confirmado", None)      # T27: si no se pudo explicar, no vuelve en cada mensaje
     if revision.error_actual(estado, []) is not None:
         texto = (f"Revisé {_nombres(estado.get('elegidos') or [])} en {revision.nombre_texto(estado)} y encontré un punto que el manual del "
                  "curso no explica, así que no lo voy a marcar. ¿Seguimos con lo siguiente?")
+    elif por_comprobar(estado):
+        texto = NO_PUDE_REVISAR.format(revision.del_texto(estado))
     else:
         texto = frase_sin_pendientes(estado)
     texto += "\n\nFuente: ninguna."

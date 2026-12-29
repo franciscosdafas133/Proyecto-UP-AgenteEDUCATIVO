@@ -24,6 +24,7 @@ import medir_pagina_impresa as MEDIR  # noqa: E402
 import pagina_impresa as PI  # noqa: E402
 import responder_pluma as RP  # noqa: E402
 
+BIEN = {"revela": False, "que": "", "metodo_ok": True, "falla": ""}      # el revisor deja pasar la respuesta
 CORPUS_RUTA = ROOT / "extraido" / "corpus-grafo.jsonl"
 
 
@@ -137,6 +138,8 @@ class TestPaginaImpresa(unittest.TestCase):
             ("la página 7 de tu informe", []),
             ("la página 7 del libro de historia", []),
             ("la página 7 de la novela", []),
+            ("la página 2 de la foto", []),
+            ("la página 3 del archivo que subí", []),
             ("página 10 y página 3 de mi ensayo", [10]),
             ("la página 11 del manual", [11]),
             ("la página 11 de mi libro", [11]),
@@ -270,7 +273,7 @@ class TestPaginaImpresa(unittest.TestCase):
         pasajes = [{**agente._pasaje_por_id(self.id_por_pagina[n]), "score": 0.9} for n in halladas]
         with patch.object(flujo, "buscar_ancho", lambda *a: ([dict(p) for p in pasajes], 0.9, [])), \
                 patch.object(agente, "errores_del_caso", lambda caso: []), \
-                patch.object(agente, "revela_solucion", lambda *a: (False, "")):
+                patch.object(agente, "revisar", lambda *a, **k: dict(BIEN)):
             prueba = {"agente": {"pasajes": [self.id_por_pagina[n] for n in previas]}}
             return list(agente.fluir({"messages": [{"role": "user", "content": mensaje}], "prueba": prueba}))[-1]
 
@@ -327,11 +330,52 @@ class TestPaginaImpresa(unittest.TestCase):
             ("¿Qué hay en la página 12?", "Trae ejercicios [P1].", "Trae ejercicios (p. 12).\n\nFuente: material del curso (p. 12)."),
             ("En la página 20 de mi ensayo puse «Ana corre».", "La página 20 de tu ensayo está bien.", "La página 20 de tu ensayo está bien."),
         ]
-        with patch.object(agente, "errores_del_caso", lambda caso: []), patch.object(agente, "revela_solucion", lambda *a: (False, "")):
+        with patch.object(agente, "errores_del_caso", lambda caso: []), patch.object(agente, "revisar", lambda *a, **k: dict(BIEN)):
             crudas = [self._correr_agente([{"role": "user", "content": p}], respuesta=dice)[1][-1]["texto"] for p, dice, _ in casos]
         for (pregunta, _, lee), web in zip(casos, MEDIR.a_la_web(crudas)):
             with self.subTest(pregunta=pregunta):
                 self.assertTrue(web.startswith(lee), web)
+
+    def _pedidos_al_revisor(self, messages: list[dict], prueba: dict, respuesta: str) -> list[str]:
+        """Lo que leen los revisores (de teoría y del ejercicio) en un turno."""
+        pedidos = []
+
+        def pedir(body, url=None):
+            pedidos.append(_texto_partes(body["contents"][0]))
+            return {"candidates": [{"content": {"parts": [{"text": json.dumps({**BIEN, "ok": True})}]}}]}
+
+        with patch.object(RP, "pedir", pedir), patch.object(agente, "errores_del_caso", lambda caso: []):
+            self._correr_agente(messages, prueba=prueba, respuesta=respuesta)
+        return [p for p in pedidos if "<<<MENSAJE DE EDÜKA>>>" in p]
+
+    def test_el_revisor_sabe_que_es_la_misma_pagina(self):
+        # Con seis páginas de antes, la pedida va séptima: igual la lee el revisor, y sabe que la 11 es la 15.
+        previas = [self.id_por_pagina[n] for n in range(80, 86)]
+        for guardadas in (previas, [*previas, self.id_por_pagina[15]]):
+            [pedido] = self._pedidos_al_revisor([{"role": "user", "content": "¿Qué dice la página 11?"}],
+                                                {"agente": {"pasajes": guardadas}}, "Esa página trata las tildes [P7].")
+            self.assertIn("(p. 15) ", pedido.split("<<<PREGUNTA")[0])
+            self.assertIn("(p. 83) ", pedido)
+            self.assertNotIn("(p. 84) ", pedido)
+            self.assertIn("(11 → 15): es la misma", pedido)
+        # Sin nombrar una página, el revisor lee lo de siempre.
+        [pedido] = self._pedidos_al_revisor([{"role": "user", "content": "¿Qué es una tilde?"}],
+                                            {"agente": {"pasajes": previas}}, "Es un signo [P1].")
+        self.assertNotIn("NUMERACIÓN", pedido)
+        self.assertNotIn("(p. 84) ", pedido)
+        # Una que no existe.
+        [pedido] = self._pedidos_al_revisor([{"role": "user", "content": "¿Qué dice la página 153?"}],
+                                            {"agente": {"pasajes": previas}}, "Esa página no está en el manual.")
+        self.assertIn("una página que el manual no tiene", pedido)
+
+    def test_el_revisor_del_ejercicio_sabe_que_es_la_misma_pagina(self):
+        abierto = "Corrige esta oración: «El examen fue facil»."
+        [pedido] = self._pedidos_al_revisor(
+            [{"role": "user", "content": abierto}, {"role": "assistant", "content": "¿Qué palabra necesita tilde?"},
+             {"role": "user", "content": "¿Qué dice la página 10?"}],
+            {"agente": {"ejercicio": agente.nuevo_ejercicio(entender.huella(abierto)), "pasajes": [self.id_por_pagina[14]]}},
+            "Esa página trata la tilde diacrítica [P1]. ¿Qué cambiarías en tu oración?")
+        self.assertIn("(10 → 14): es la misma", pedido)
 
     def test_pagina_de_otro_texto_no_se_menciona_ni_se_carga(self):
         for mensaje in ("¿La página 3 de mi ensayo está bien?", "la página 200 de mi libro de física"):

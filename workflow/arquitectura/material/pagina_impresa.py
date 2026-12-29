@@ -20,8 +20,9 @@ _DIGITOS = re.compile(r"[0-9]+")
 _PALABRA = re.compile(r"[^\W\d]+")
 _FIN_FRASE = re.compile(r"[.,;:?!\n]")
 
-_TEXTOS = {"ensayo", "informe", "tesis", "novela", "cuento", "revista", "diccionario", "monografia", "cuaderno"}
-_LIBROS = {"libro", "manual", "texto", "documento", "archivo", "pdf"}
+_TEXTOS = {"ensayo", "informe", "tesis", "novela", "cuento", "revista", "diccionario", "monografia", "cuaderno", "archivo", "foto",
+           "word", "redaccion", "trabajo"}
+_LIBROS = {"libro", "manual", "texto", "documento", "pdf"}
 _DEL_CURSO = {"manual", "material", "libro", "curso", "clase", "guia", "lenguaje", "propedeutico", "ejercicios", "universidad",
               "profesora", "profesor"}
 _SUYOS = {"mi", "mis", "tu", "tus", "su", "sus", "otro", "otra", "un", "una"}

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import calendario_curso  # noqa: E402
 import config  # noqa: E402
+import error_proveedor  # noqa: E402
 import flujo  # noqa: E402
 import responder_pluma as RP  # noqa: E402
 import respaldo  # noqa: E402
@@ -106,6 +107,8 @@ class RevisionPorTema(unittest.TestCase):
         self.originales = {n: getattr(RP, n) for n in ("pedir", "pedir_flujo", "recuperar", "indice", "version_del_indice",
                                                       "generar_revision", "consulta_rae")}
         self.config = (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION)
+        # Estas pruebas cuentan las detecciones: una pasada (la unión de dos se prueba en comprobar_ia_conversa).
+        self.detecciones_texto, config.DETECCIONES_TEXTO = config.DETECCIONES_TEXTO, 1
         # T88: el juez aparte se prueba en comprobar_contexto.py; aquí los dobles solo contestan la ficha.
         # T9: la guardia de la pista se prueba en GuardiaDeLaPista (abajo).
         config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION = "nuevo", "0.40", 8, False, False
@@ -115,6 +118,7 @@ class RevisionPorTema(unittest.TestCase):
         RP._cache_busqueda.clear()
 
     def tearDown(self):
+        config.DETECCIONES_TEXTO = self.detecciones_texto
         for nombre, valor in self.originales.items():
             setattr(RP, nombre, valor)
         config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION = self.config
@@ -371,9 +375,12 @@ class GuardiaDeLaPista(RevisionPorTema):
             self.revisiones.append({"tarea": tarea, "texto": texto, "clave": clave, "pregunta": pregunta})
             return ("dos palabras" in texto, "dice que hay dos palabras y la lista no lo dice" if "dos palabras" in texto else "")
         agente.revela_solucion = revisor
+        import doble_revisor
+        self.revisar_real, agente.revisar = agente.revisar, doble_revisor.adaptador(agente)
 
     def tearDown(self):
         self.agente.revela_solucion = self.revela
+        self.agente.revisar = self.revisar_real
         super().tearDown()
 
     def turnos(self, pluma):
@@ -399,7 +406,7 @@ class GuardiaDeLaPista(RevisionPorTema):
         self.assertNotIn("habían", revision_["clave"])            # el tema no elegido no entra
         self.assertEqual(revision_["pregunta"], "las tildes")
         self.assertIn("EDÜKA sí puede decir el tipo de error, la regla del manual", revision_["tarea"])   # T12
-        self.assertIn("Sí la revela nombrar o señalar la palabra", revision_["tarea"])
+        self.assertIn("Sí la revela nombrar o señalar una palabra", revision_["tarea"])
 
     def test_si_sigue_inventando_sale_la_pista_de_respaldo(self):
         doble, (_, segundo) = self.turnos([INVENTA, INVENTA, INVENTA])
@@ -497,13 +504,17 @@ class SoloLoQueDiceElManual(unittest.TestCase):
         self.assertNotIn("cita", errores[0])
 
     def test_null_un_pasaje_que_no_llego_o_un_modelo_que_falla_no_respaldan(self):
-        for respuesta in ([{"n": 1, "pasaje": None, "cita": None}], [{"n": 1, "pasaje": "P9", "cita": REGLA_P120}], []):
+        for respuesta in ([{"n": 1, "pasaje": None, "cita": None}], []):
             errores = [self.error()]
             self.citar(errores, [_pasaje(120, REGLA_P120)], respuesta)
             self.assertEqual(errores[0]["respaldo"], "no")
+        # Un pasaje que no se le mandó rompe el formato: no se pudo comprobar (tampoco se presenta).
         errores = [self.error()]
+        self.citar(errores, [_pasaje(120, REGLA_P120)], [{"n": 1, "pasaje": "P9", "cita": REGLA_P120}])
+        self.assertEqual(errores[0]["respaldo"], respaldo.SIN_COMPROBAR)
+        errores = [self.error()]   # respuesta ilegible: no se pudo comprobar, que no es lo mismo que «no está»
         respaldo.citar(errores, lambda c: [_pasaje(120, REGLA_P120)], lambda s, u, esquema=None: "no es json")
-        self.assertEqual(errores[0]["respaldo"], "no")
+        self.assertEqual(errores[0]["respaldo"], respaldo.SIN_COMPROBAR)
 
     def test_solo_paginas_de_teoria_y_la_busqueda_es_en_todo_el_manual(self):
         # p. 16 es ejercicio de acentuación y p. 160 repaso: no son reglas. p. 120 (voz pasiva) sí, aunque el
@@ -648,6 +659,136 @@ class TemaFueraDelManualEnLaConversacion(RevisionPorTema):
         mensajes = [{"role": "assistant", "content": "«x» no es un tema del manual del curso, así que no puedo revisarlo. "
                      + pregunta}, {"role": "user", "content": "y"}]
         self.assertEqual(flujo.preguntas_de_tema(mensajes), 1)
+
+
+class NoPoderBuscarNoEsNoEncontrar(RevisionPorTema):
+    """Si la búsqueda o la llamada fallan, se intenta otra vez; si sigue fallando, el error queda «sin_comprobar»:
+    no se muestra, no se dice que el manual no lo explica y se vuelve a mirar en el mensaje siguiente."""
+
+    def setUp(self):
+        super().setUp()
+        self.pausa, respaldo.PAUSA_S = respaldo.PAUSA_S, 0
+
+    def tearDown(self):
+        respaldo.PAUSA_S = self.pausa
+        super().tearDown()
+
+    def error(self):
+        return {"tema": "verbo", "caso": "concordancia sujeto y verbo", "tipo": "concordancia", "fragmento": "ayuda",
+                "correccion": "ayudan", "regla": "x", "estado": "pendiente"}
+
+    def test_una_falla_pasajera_se_intenta_otra_vez(self):
+        llamadas = []
+
+        def generar(sistema, usuario, esquema=None):
+            llamadas.append(1)
+            if len(llamadas) == 1:
+                raise error_proveedor.ErrorProveedor("corte de red", tipo="red")
+            return json.dumps({"reglas": [{"n": 1, "pasaje": "P1", "cita": REGLA_P120}]})
+        errores = [self.error()]
+        respaldo.citar(errores, lambda c: [_pasaje(120, REGLA_P120)], generar)
+        self.assertEqual(len(llamadas), 2)
+        self.assertEqual((errores[0]["respaldo"], errores[0]["pagina"]), ("si", 120))
+
+    def test_si_vuelve_a_fallar_queda_sin_comprobar_y_no_como_que_el_manual_no_lo_trae(self):
+        def generar(sistema, usuario, esquema=None):
+            raise error_proveedor.ErrorProveedor("red caída", tipo="red")
+        errores = [self.error()]
+        respaldo.citar(errores, lambda c: [_pasaje(120, REGLA_P120)], generar)
+        self.assertEqual(errores[0]["respaldo"], respaldo.SIN_COMPROBAR)
+        self.assertNotIn("cita", errores[0])
+
+    def test_no_se_repite_lo_que_ya_repite_el_proveedor_ni_lo_que_tardo_demasiado(self):
+        for tipo in ("limite", "sobrecarga", "plazo", "saldo"):
+            llamadas = []
+
+            def generar(sistema, usuario, esquema=None):
+                llamadas.append(1)
+                raise error_proveedor.ErrorProveedor(tipo, tipo=tipo)
+            errores = [self.error()]
+            respaldo.citar(errores, lambda c: [_pasaje(120, REGLA_P120)], generar)
+            self.assertEqual(len(llamadas), 1, tipo)
+            self.assertEqual(errores[0]["respaldo"], respaldo.SIN_COMPROBAR)
+
+    def test_una_busqueda_que_falla_no_es_una_busqueda_sin_teoria(self):
+        def buscar(consulta):
+            raise error_proveedor.ErrorProveedor("embeddings", tipo="red")
+        errores = [self.error()]
+        respaldo.citar(errores, buscar, lambda s, u, esquema=None: "{}")
+        self.assertEqual(errores[0]["respaldo"], respaldo.SIN_COMPROBAR)
+        errores = [self.error()]
+        respaldo.citar(errores, lambda c: [], lambda s, u, esquema=None: "{}")   # buscó y no hay teoría: «no»
+        self.assertEqual(errores[0]["respaldo"], "no")
+
+    def test_sin_comprobar_no_se_muestra_y_se_vuelve_a_mirar(self):
+        estado = {"por_tema": True, "elegidos": ["acentuacion"], "errores": [
+            {"tema": "acentuacion", "fragmento": "mama", "estado": "pendiente", "respaldo": "sin_comprobar"},
+            {"tema": "acentuacion", "fragmento": "gusto", "estado": "pendiente", "respaldo": "no"}]}
+        self.assertEqual(revision.visibles(estado), [])
+        self.assertEqual([e["fragmento"] for e in flujo.por_comprobar(estado)], ["mama"])
+        self.assertNotIn("manual del curso no explica", flujo.frase_sin_pendientes({**estado, "errores": estado["errores"][:1]}))
+
+    def test_en_la_conversacion_dice_que_no_pudo_y_en_el_siguiente_mensaje_guia(self):
+        doble = Doble([ficha(), ficha("intento", ["acentuacion"], sigue=True, dice="las tildes"),
+                       ficha("intento", ["acentuacion"], sigue=True, dice="las tildes")])
+        generar_bien, caidas = doble.generar_revision, []
+
+        def generar(sistema, usuario, esquema=None):
+            if sistema == respaldo.SISTEMA and len(caidas) < respaldo.INTENTOS:   # todo el segundo mensaje falla
+                caidas.append(1)
+                raise error_proveedor.ErrorProveedor("corte de red", tipo="red")
+            return generar_bien(sistema, usuario, esquema)
+        doble.generar_revision = generar
+        _, segundo, tercero = self.conversar(doble, [TEXTO, "las tildes", "las tildes"])
+        self.assertTrue(segundo["texto"].startswith("No pude revisar ahora"), segundo["texto"])
+        self.assertNotIn("no explica", segundo["texto"])
+        self.assertEqual(len(doble.pedidos_pluma), 1)           # el tercero ya guía con la regla del manual
+        self.assertEqual(tercero["politica"], "pista")
+
+
+class IdentificaOCorrige(RevisionPorTema):
+    """Prueba real del 28/12: «¿qué palabra debería llevar tilde?» → «mama». Encontrar el error no es corregirlo:
+    se le reconoce y se le pide escribirlo corregido. Si lo corrige («mamá»), se le felicita y se sigue como siempre."""
+
+    def tercer_turno(self, ficha_tercera, mensaje):
+        doble = Doble([ficha(), ficha("intento", ["acentuacion"], sigue=True, dice="las tildes"), ficha_tercera])
+        fines = self.conversar(doble, [TEXTO, "las tildes", mensaje])
+        return doble, fines[-1]
+
+    def test_la_encontro_pero_no_la_corrigio(self):
+        doble, fin = self.tercer_turno({**ficha("intento", sigue=True), "respuesta": "correcta",
+                                        "motivo": "Es la palabra aguda que termina en vocal."}, "mama")
+        pedido = json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False)
+        self.assertIn("encontró el error que se está trabajando, pero todavía no lo corrigió", pedido)
+        self.assertIn("pídele que escriba esa parte ya corregida", pedido)
+        self.assertEqual(fin["politica"], "pista")
+        pendientes = [e["fragmento"] for e in fin["prueba"]["revision"]["errores"] if e["estado"] == "pendiente"]
+        self.assertIn("mama", pendientes)                      # sigue pendiente hasta que la escriba corregida
+
+    def test_la_corrigio_se_felicita_y_sigue(self):
+        doble, fin = self.tercer_turno({**ficha("intento", sigue=True, corrige=[1]), "respuesta": "correcta"}, "mamá")
+        pedido = json.dumps(doble.pedidos_pluma[-1], ensure_ascii=False)
+        self.assertIn("acaba de corregir bien", pedido)
+        self.assertNotIn("todavía no lo corrigió", pedido)
+        pendientes = [e["fragmento"] for e in fin["prueba"]["revision"]["errores"] if e["estado"] == "pendiente"]
+        self.assertNotIn("mama", pendientes)
+
+    def test_la_guardia_deja_confirmar_lo_que_el_ya_nombro(self):
+        import agente
+        tareas = []
+        revela, real = agente.revela_solucion, agente.revisar
+        agente.revela_solucion = lambda tarea, texto, clave, pregunta="": (tareas.append((tarea, pregunta)) and False, "")
+        import doble_revisor
+        agente.revisar = doble_revisor.adaptador(agente)
+        config.GUARDIA_REVISION = True
+        try:
+            self.tercer_turno({**ficha("intento", sigue=True), "respuesta": "correcta"}, "mama")
+        finally:
+            agente.revela_solucion, agente.revisar = revela, real
+        tarea, pregunta = tareas[-1]
+        self.assertIn("confirmarle que es ese", tarea)
+        self.assertIn("que él todavía no dijo", tarea)
+        self.assertEqual(pregunta, "mama")                     # el revisor ve lo que escribió el estudiante
 
 
 if __name__ == "__main__":
