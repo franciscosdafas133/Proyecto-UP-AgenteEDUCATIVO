@@ -249,7 +249,7 @@ def _armar(trabajo: dict, veredicto: dict) -> dict:
     return _salida(veredicto.get(actual, puntos[0]["resultado"]), "ninguna", puntos)
 
 
-def comprobar(respuesta, mesa) -> dict:
+def comprobar(respuesta, mesa, pregunta: str = "") -> dict:
     """{"resultado", "razon", "puntos": [{"trabajo", "n", "resultado"}]} para `respuesta` (solo lo que propone).
 
     No cambia la mesa ni cuenta nada. Si decide el código, no llama a la IA; si hacía falta y falla, "no_se_pudo"."""
@@ -268,4 +268,4 @@ def comprobar(respuesta, mesa) -> dict:
     punto = comprobar_ia.mas_probable(m["abierto"], respuesta)
     if punto["tipo"] == "respuesta" and not punto["correccion"].strip():
         return _salida("no_se_pudo")   # análisis sin respuesta comprobada (tarea 18): nadie sabe si acierta
-    return comprobar_ia.con_ia(respuesta, m["abierto"], punto)
+    return comprobar_ia.con_ia(respuesta, m["abierto"], punto, pregunta)

@@ -26,18 +26,18 @@ def mas_probable(trabajo: dict, respuesta: str) -> dict:
     return mejor if trabajo["clase"] == "texto" and parecido(mejor) >= C.PARECIDO else pendientes[0]
 
 
-def datos(respuesta: str, trabajo: dict, punto: dict) -> str:
+def datos(respuesta: str, trabajo: dict, punto: dict, pregunta: str = "") -> str:
     partes = {"TRABAJO": {k: trabajo[k] for k in ("clase", "texto", "pregunta")},
               "PUNTO": {"tipo": punto["tipo"], "lugar": punto["fragmento"], "respuesta_correcta": punto["correccion"],
                         "regla": punto["cita"], "por_que": punto["por_que"],
                         **({"otra_correcta": punto["alternativas"]} if punto.get("alternativas") else {})},
-              "MENSAJE": respuesta}
+              **({"PREGUNTA_DEL_TUTOR": pregunta[-600:]} if pregunta else {}), "MENSAJE": respuesta}
     return "\n\n".join(f"{k}:\n{json.dumps(v, ensure_ascii=False)}" for k, v in partes.items())
 
 
-def con_ia(respuesta: str, trabajo: dict, punto: dict) -> dict:
+def con_ia(respuesta: str, trabajo: dict, punto: dict, pregunta: str = "") -> dict:
     try:
-        leido = modelo.objeto(C.INSTRUCCIONES, [modelo.usuario(datos(respuesta, trabajo, punto))], "comparar",
+        leido = modelo.objeto(C.INSTRUCCIONES, [modelo.usuario(datos(respuesta, trabajo, punto, pregunta))], "comparar",
                               C.ESQUEMA, uso="revisar")
     except (modelo.SinTiempo, modelo.Limite, modelo.Caida):
         return C._salida("no_se_pudo")

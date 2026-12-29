@@ -47,6 +47,7 @@ class Contexto:
     previo: dict | None = None                          # el `antes` que llegó: el inicio del turno anterior
     subio: bool = False                                 # siguiente_ayuda ya subió un nivel en este turno
     archivo: str = ""                                   # el texto del archivo que adjuntó en este turno (tarea 20)
+    pregunta: str = ""                                  # lo último que le dijo EDÜKA: el contexto de su respuesta
 
 
 def nuevo(actual: dict, escrito: list[str], fecha: date, archivo: str = "") -> Contexto:
@@ -155,7 +156,7 @@ def regla_de(ctx: Contexto, corregidos: list[tuple[str, int]]) -> dict:
 
 def _comprobar(ctx: Contexto, respuesta: str, para_leer: dict) -> dict:
     """Comprueba sobre `para_leer` (la mesa, o la mesa con el trabajo de la propuesta abierto) y cuenta en el turno."""
-    leido = comprobar.comprobar(respuesta, para_leer)
+    leido = comprobar.comprobar(respuesta, para_leer, ctx.pregunta)
     contados = _contar(ctx, leido["puntos"])
     for id_, _, _ in contados:   # volvió a un trabajo en pausa que sigue abierto: se retoma
         if (ctx.mesa["abierto"] or {}).get("id") != id_ and _abierto_de(_trabajo(ctx, id_)):

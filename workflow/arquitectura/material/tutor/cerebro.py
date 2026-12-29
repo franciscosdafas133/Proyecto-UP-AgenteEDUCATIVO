@@ -99,6 +99,15 @@ class _Luna:
             self.anotar.paso("reintento", None, type(fallo).__name__)
 
 
+def _ultimo_de_eduka(messages) -> str:
+    """Lo último que dijo EDÜKA (sin la Fuente): la respuesta del alumno se entiende con eso (29/12: «creo que es
+    llego» respondía a «¿qué palabra crees que necesita tilde?» y se tomaba como un intento fallido)."""
+    for m in reversed(messages if isinstance(messages, list) else []):
+        if isinstance(m, dict) and m.get("role") == "assistant" and isinstance(m.get("content"), str):
+            return sin_fuente(m["content"])
+    return ""
+
+
 def conversar(messages, actual: dict, anotar, fecha: date | None = None, leido: dict | None = None) -> Resultado:
     """Las vueltas con Luna. Un fallo del modelo sube como uno de FALLOS (tras un segundo intento); el de una
     herramienta llega a Luna como no_se_pudo. `fecha`: la del turno. `leido`: el archivo de este turno (archivo.leer)
@@ -106,6 +115,7 @@ def conversar(messages, actual: dict, anotar, fecha: date | None = None, leido: 
     pedido, busquedas, luna = entrada(messages, actual, leido), [], _Luna(anotar)
     texto_archivo = (leido or {}).get("texto") or ""
     del_turno = herramientas.contexto(actual, escrito(messages), fecha or calendario_curso.hoy(), texto_archivo)
+    del_turno.pregunta = _ultimo_de_eduka(messages)
     for n in range(MAX_VUELTAS):
         vuelta, final = luna.vuelta(pedido, n == MAX_VUELTAS - 1)
         if final:
