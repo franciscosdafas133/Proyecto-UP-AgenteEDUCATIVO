@@ -43,7 +43,9 @@ def dar_ejercicio(args: dict, ctx) -> dict:
     m["retos_vistos"] = m["retos_vistos"] + [item["id"]]
     m["antes"] = ctx.antes
     ctx.mesa = M.guardar(m)
-    ctx.mostrar = [*getattr(ctx, "mostrar", []), mostrado["enunciado"]]   # lo que su respuesta debe traer tal cual
+    # Lo que la respuesta de Luna debe traer: si le falta algo, el código agrega el ejercicio completo.
+    ctx.mostrar = [*getattr(ctx, "mostrar", []), {"completo": retos.completo(mostrado),
+                                                  "necesario": retos.necesario(item)}]
     return mostrado
 
 
@@ -64,6 +66,13 @@ def para_mirar(mesa) -> dict:
 
 
 def mostrar_completo(texto: str, ctx) -> str:
-    """La respuesta de Luna con el enunciado de cada ejercicio dado en el turno: si no lo trae tal cual, va al final."""
+    """La respuesta de Luna con cada ejercicio dado en el turno: si le falta algo necesario, va completo al final."""
     faltan = retos.falta_mostrar(texto, getattr(ctx, "mostrar", []))
     return "\n\n".join([texto.rstrip(), *faltan]) if faltan else texto
+
+
+def para_traza(pide, devuelve, ctx) -> tuple:
+    """(pide, devuelve) con la clave de los retos tapada: la traza no la guarda, ni en la solución."""
+    if not retos.hay_reto(ctx.mesa):
+        return pide, devuelve
+    return retos.tapar(pide, ctx.mesa), retos.tapar(devuelve, ctx.mesa)

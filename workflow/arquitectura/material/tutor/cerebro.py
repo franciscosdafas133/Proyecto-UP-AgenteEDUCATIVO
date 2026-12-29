@@ -89,7 +89,7 @@ def conversar(messages, actual: dict, anotar, fecha: date | None = None, leido: 
         pedido = [*pedido, *vuelta.items]
         for llamada in vuelta.llamadas:
             hecho = herramientas.ejecutar(llamada["nombre"], llamada["args"], del_turno)
-            anotar.paso(llamada["nombre"], llamada["args"], hecho.para_luna)
+            anotar.paso(llamada["nombre"], *herramientas.para_traza(llamada["args"], hecho.para_luna, del_turno))
             if hecho.busqueda:
                 busquedas.append(hecho.busqueda)
             pedido.append(modelo.resultado(llamada["id"], hecho.para_luna))

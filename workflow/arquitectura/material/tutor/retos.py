@@ -12,8 +12,11 @@ antes de guardar. `por_codigo` compara con la clave cuando no hay duda; lo demá
 """
 from __future__ import annotations
 
+import json
 import os
 import random
+import re
+import unicodedata
 from datetime import date
 
 import calendario_curso
@@ -63,37 +66,75 @@ def _temas(pedido: str, fecha: date) -> list[str]:
 
 
 def elegir(pedido: str, fecha: date, dados: list[str]) -> dict | None:
-    """Un ejercicio del banco que no esté en `dados`, o None. Primero los que usan solo lo visto en clase."""
-    vistos = calendario_curso.vistos(fecha)
+    """Un ejercicio del banco que no esté en `dados`, o None. Primero los que usan solo lo visto en clase. Sin tema
+    pedido, el tema sale al azar entre los vistos que tienen ejercicios sin usar."""
+    vistos, con_ejercicios = calendario_curso.vistos(fecha), []
     for tema in _temas(pedido, fecha):
         quedan = [i for i in _del_banco(tema) if i["id"] not in dados]
-        if quedan:
-            ya_vistos = [i for i in quedan if ejercicios.entra(i, vistos)]
-            return _azar.choice(ya_vistos or quedan)
-    return None
+        if quedan and pedido.strip():
+            return _uno(quedan, vistos)
+        con_ejercicios += [quedan] if quedan else []
+    return _uno(_azar.choice(con_ejercicios), vistos) if con_ejercicios else None
+
+
+def _uno(quedan: list[dict], vistos) -> dict:
+    ya_vistos = [i for i in quedan if ejercicios.entra(i, vistos)]
+    return _azar.choice(ya_vistos or quedan)
+
+
+LETRAS = "abcdefghij"
+_LETRA = re.compile(r"([a-j])\) (.+)")
+_ELIGE = re.compile(r"(?:es\s+)?(?:la\s+)?(?:opci[oó]n\s+)?\(?([a-j])\)?[\s.!]*")
 
 
 def mostrar(item: dict) -> dict:
-    """{"enunciado", "opciones"}: lo público del ejercicio, tal cual. Varios campos van nombrados en el enunciado."""
+    """{"enunciado", "opciones"}: lo público del ejercicio, tal cual; las opciones con su letra, en el orden del banco.
+
+    La etiqueta de un campo puede traer la palabra o la oración a responder: va en el enunciado, salvo la de un único
+    campo con opciones («Elige una»), que es solo formato."""
     visto = ejercicios.publico(item)
     partes = [visto["enunciado"]] + ([visto["texto"]] if visto["texto"] else [])
-    campos = visto["campos"]   # la etiqueta de un campo puede traer la palabra o la oración a responder
+    campos = visto["campos"]
     if len(campos) > 1:
         partes += [f"- {c['etiqueta']}" + (f" ({' / '.join(c['opciones'])})" if c["opciones"] else "")
                    for c in campos]
-    elif campos[0]["etiqueta"].strip():
+    elif campos[0]["etiqueta"].strip() and not campos[0]["opciones"]:
         partes.append(f"- {campos[0]['etiqueta'].strip()}")
-    return {"enunciado": "\n\n".join(partes), "opciones": list(campos[0]["opciones"]) if len(campos) == 1 else []}
+    opciones = list(campos[0]["opciones"]) if len(campos) == 1 else []
+    return {"enunciado": "\n\n".join(partes), "opciones": [f"{LETRAS[k]}) {o}" for k, o in enumerate(opciones)]}
+
+
+def completo(mostrado: dict) -> str:
+    """El ejercicio como se muestra: el enunciado y, debajo, una opción por línea."""
+    return "\n\n".join([mostrado["enunciado"], *(["\n".join(mostrado["opciones"])] if mostrado["opciones"] else [])])
+
+
+def necesario(item: dict) -> list[str]:
+    """Lo que el alumno necesita ver para responder: la consigna, el texto, cada opción y, si no hay texto, la etiqueta
+    de cada campo que se escribe (ahí va la palabra). Las demás etiquetas son formato."""
+    visto = ejercicios.publico(item)
+    piezas = [visto["enunciado"]] + ([visto["texto"]] if visto["texto"] else [])
+    for c in visto["campos"]:
+        piezas += list(c["opciones"]) + ([c["etiqueta"]] if not c["opciones"] and not visto["texto"] else [])
+    return [p for p in piezas if p.strip()]
 
 
 def trabajo(item: dict, mostrado: dict) -> dict:
-    """El trabajo `reto` para la mesa: el enunciado mostrado y `reto_id`, sin la clave."""
-    texto = mostrado["enunciado"] + ("\n\nOpciones: " + " / ".join(mostrado["opciones"]) if mostrado["opciones"]
-                                     else "")
+    """El trabajo `reto` para la mesa: el ejercicio como se mostró (con las letras) y `reto_id`, sin la clave."""
+    texto = completo(mostrado)
     punto = {"n": 1, "tipo": "respuesta", "tema": item["tema"], "inicio": 0, "fin": len(texto), "fragmento": texto,
              "correccion": "", "cita": "", "pagina": None, "por_que": "", "estado": "pendiente", "ayudas": 0,
              "fallos": 0}
     return {"clase": "reto", "texto": texto, "tema": item["tema"], "reto_id": item["id"], "puntos": [punto]}
+
+
+def opcion_elegida(trabajo_, respuesta):
+    """«es la a», «la b», «opción c»: la opción de esa letra tal como se mostró; si no, la respuesta igual."""
+    if not isinstance(trabajo_, dict) or trabajo_.get("clase") != "reto" or not isinstance(respuesta, str):
+        return respuesta
+    letra = _ELIGE.fullmatch(respuesta.strip().casefold())
+    opciones = dict(m.groups() for m in map(_LETRA.fullmatch, trabajo_.get("texto", "").splitlines()) if m)
+    return opciones.get(letra.group(1), respuesta) if letra else respuesta
 
 
 # --- La clave, solo al comprobar ---------------------------------------------------------------------------------
@@ -167,9 +208,29 @@ def por_codigo(trabajo_: dict, respuesta: str) -> dict | None:
 
 
 def _plano(texto: str) -> str:
-    return " ".join(texto.split())
+    return " ".join(unicodedata.normalize("NFC", texto).casefold().split())
 
 
-def falta_mostrar(respuesta: str, enunciados: list[str]) -> list[str]:
-    """Los enunciados dados en el turno que no están completos, tal cual, en la respuesta de Luna."""
-    return [e for e in enunciados if _plano(e) not in _plano(respuesta)]
+def falta_mostrar(respuesta: str, dados: list[dict]) -> list[str]:
+    """El ejercicio completo de cada uno dado en el turno al que le falta algo necesario en la respuesta de Luna.
+
+    `dados`: [{"completo", "necesario"}]. Se compara sin mayúsculas ni espacios de más."""
+    plana = _plano(respuesta)
+    return [d["completo"] for d in dados if any(_plano(p) not in plana for p in d["necesario"])]
+
+
+def tapar(valor, mesa):
+    """`valor` con la clave y el porqué de cada reto de la mesa tapados, para anotarlo en la traza."""
+    secretos = set()
+    for t in _trabajos(M.guardar(mesa)):
+        item = buscar(t)
+        if item is not None:
+            secretos |= {clave(item), item.get("explicacion") or ""}
+            secretos |= {v for s in item["soluciones"] for v in s.values() if isinstance(v, str)}
+    secretos = sorted((x for x in secretos if len(x.strip()) > 1), key=len, reverse=True)
+    if not secretos:
+        return valor
+    texto = json.dumps(valor, ensure_ascii=False)
+    for secreto in secretos:
+        texto = texto.replace(json.dumps(secreto, ensure_ascii=False)[1:-1], "[clave]")
+    return json.loads(texto)

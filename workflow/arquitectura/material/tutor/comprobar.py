@@ -6,8 +6,7 @@ ese lugar escribió la corrección o la escribió con la tilde mal. Vale la pala
 varios puntos a la vez u otro que el actual; si no calza con el abierto, prueba los trabajos en pausa. Escribir solo
 lo que está mal es `encuentra`. Todo lo demás (repetir su texto, otras palabras, análisis, retos, explicaciones) lo
 lee la IA con prompts/comparar.txt, una vez, sobre el punto pendiente cuyo error se parece a lo que escribió, o el
-actual; ella juzga la razón aparte de la forma. No cuenta fallos ni ayudas (eso es de metodo.py). Un reto se compara
-con su clave (retos.py, por `reto_id`); si no se pudo buscar, "no_se_pudo".
+actual; ella juzga la razón aparte de la forma. No cuenta fallos ni ayudas (metodo.py). Un reto: su clave por reto_id.
 """
 from __future__ import annotations
 
@@ -285,6 +284,7 @@ def comprobar(respuesta, mesa) -> dict:
 
     No cambia la mesa ni cuenta nada. Si decide el código, no llama a la IA; si hacía falta y falla, "no_se_pudo"."""
     m = M.guardar(mesa)
+    respuesta = retos.opcion_elegida(m["abierto"], respuesta)   # «es la a»: la opción a de un reto
     if not isinstance(respuesta, str) or not respuesta.strip():
         return _salida("no_responde")
     trabajos = ([m["abierto"]] if m["abierto"] else []) + m["pausa"][::-1]
@@ -294,8 +294,6 @@ def comprobar(respuesta, mesa) -> dict:
             return _armar(trabajo, veredicto)
     if M.punto_actual(m) is None:
         return _salida("no_responde")
-    if m["abierto"]["clase"] == "reto" and not M.punto_actual(m)["correccion"]:
-        return _salida("no_se_pudo")   # la clave del reto no se pudo buscar: no se compara a ciegas
     punto = _mas_probable(m["abierto"], respuesta)
     if punto["tipo"] == "respuesta" and not punto["correccion"].strip():
         return _salida("no_se_pudo")   # análisis sin respuesta comprobada (tarea 18): nadie sabe si acierta

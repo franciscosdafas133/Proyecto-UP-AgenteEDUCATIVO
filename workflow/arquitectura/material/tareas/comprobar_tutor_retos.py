@@ -151,7 +151,7 @@ def prueba_la_mesa_guardada_no_tiene_la_clave() -> None:
     sin_clave(dado, "resultado de dar_ejercicio")
     sin_clave(salida["prueba"], "mesa guardada")
     coma, salida = dar("coma")
-    assert coma["opciones"] == ["Ana, ven acá.", "Ana ven, acá."], coma
+    assert coma["opciones"] == ["a) Ana, ven acá.", "b) Ana ven, acá."], coma
     assert all(p["correccion"] == "" and p["por_que"] == "" for p in salida["prueba"]["tutor"]["abierto"]["puntos"])
 
 
