@@ -835,42 +835,11 @@ _FLECHAS = (
 )
 
 
-# E9: «(p. 72) (p. 72)»: el modelo escribe la página y además el marcador [P#].
-_CITA_REPETIDA = re.compile(r"(\(p\. \d{1,3}(?:, p\. \d{1,3}){0,5}\))([.,;]?)(?:\s{0,3}\1)+")
+# E9: «(p. 72) (p. 72)»: el modelo escribe la página y además el marcador [P#]. Solo si van seguidas, sin texto en medio.
+_CITA_REPETIDA = re.compile(r"(\(p\. \d{1,3}(?:, p\. \d{1,3}){0,5}\))(?:\s{0,3}\1)+")
+_CITA_TRAS_SIGNO = re.compile(r"(\(p\. \d{1,3}(?:, p\. \d{1,3}){0,5}\))([.,;])\s{0,3}\1(?:(\.|\2)|(?=\s*$))", re.M)   # «(p. 72). (p. 72)» al cerrar
 _CITA_YA_DICHA = re.compile(r"\b((?:p\.|pág\.|página) (\d{1,3})) {0,3}\(p\. \2\)")   # «en la p. 45 (p. 45)»
 _CITA_ANIDADA = re.compile(r"\(\s*\(p\. (\d{1,3})\)\s*(?:,\s*(?:p\.\s*)?\1)?\s*\)")  # «((p. 37), p. 37)»
-_CITA_TRAS_COMILLAS = re.compile(r"«([^«»\n]{1,600})»[.,]?\s{0,3}(\(p\. \d{1,3}\))")
-_CITA_SOLA = re.compile(r"\(p\. (\d{1,3})\)")
-_PREC_PREPOSICION = re.compile(r"(?:\b(?:en|de|la)\s+|\()$", re.I)
-
-
-def _pagina_una_vez(cuerpo: str, del_alumno: list[str]) -> str:
-    """E9: dentro de un mensaje la misma página se cita una vez; las citas de varias páginas no se tocan.
-
-    Si la página ya se nombra fuera de un paréntesis («en la p. 72»), sobran los paréntesis sueltos (salvo que
-    quitarlos rompa la frase, como tras «en/de/la» o «(»). Si no, queda el primero que no va pegado a una oración
-    del alumno: ese es el que acompaña a la regla.
-    """
-    alumno = [citas.plano(t) for t in del_alumno]
-    pegadas = {m.start(2) for m in _CITA_TRAS_COMILLAS.finditer(cuerpo)
-               if len(citas.plano(m[1]).split()) >= citas.MIN_PALABRAS and any(citas.plano(m[1]) in t for t in alumno)}
-    solas, sobran = list(_CITA_SOLA.finditer(cuerpo)), []
-    sueltas = set(_PAGINA_CITADA.findall(_CITA_DE_APOYO.sub("", cuerpo)))   # fuera de un paréntesis de cita
-    for pagina in {m[1] for m in solas}:
-        suyas = [m for m in solas if m[1] == pagina]
-        if pagina in sueltas:
-            sobran += [m for m in suyas if not _PREC_PREPOSICION.search(cuerpo[:m.start()])]
-        else:
-            queda = next((m for m in suyas if _PREC_PREPOSICION.search(cuerpo[:m.start()])), None)
-            if queda is None:
-                queda = next((m for m in suyas if m.start() not in pegadas), suyas[0])
-            sobran += [m for m in suyas if m is not queda and not _PREC_PREPOSICION.search(cuerpo[:m.start()])]
-    for m in sorted(sobran, key=lambda m: m.start(), reverse=True):
-        antes = cuerpo[:m.start()].rstrip(" \t")
-        if antes.endswith(":") and not cuerpo[m.end():].split("\n")[0].strip():
-            antes = antes[:-1] + "."   # «en la p. 72: (p. 72)»: los dos puntos ya no anuncian nada
-        cuerpo = antes + cuerpo[m.end():]
-    return cuerpo
 
 
 def texto_visible(texto: str, pasajes: list[dict] | None = None) -> str:
@@ -898,7 +867,8 @@ def texto_visible(texto: str, pasajes: list[dict] | None = None) -> str:
     texto = re.sub(r"[ \t]{2,}", " ", texto)
     texto = re.sub(r" +([.,;:])", r"\1", texto)
     texto = _CITA_ANIDADA.sub(r"(p. \1)", texto)
-    texto = _CITA_YA_DICHA.sub(r"\1", _CITA_REPETIDA.sub(r"\1\2", texto))
+    texto = _CITA_TRAS_SIGNO.sub(lambda m: m[1] + (m[3] or m[2]), _CITA_REPETIDA.sub(r"\1", texto))
+    texto = _CITA_YA_DICHA.sub(r"\1", texto)
     # La barra del manual marca la sílaba: tic|tacs se lee tictacs.
     return re.sub(r"(?<=\w)\|(?=\w)", "", texto).strip()
 
@@ -1427,7 +1397,6 @@ def cerrar(prep: dict, crudo: str) -> tuple[str, str]:
         cuerpo = prep["tapar"](cuerpo)
     # T75: una frase entre comillas con «(p. N)» tiene que estar en esa página (o en lo que escribió el alumno).
     cuerpo, quitadas = citas.quitar_sin_respaldo(cuerpo, prep.get("usados") or [], prep.get("usuarios") or [])
-    cuerpo = _pagina_una_vez(cuerpo, prep.get("usuarios") or [])
     if quitadas:
         sys.stderr.write(f"cierre: {len(quitadas)} cita(s) sin respaldo en la página, quitadas\n")
         prep["citas_quitadas"] = quitadas
