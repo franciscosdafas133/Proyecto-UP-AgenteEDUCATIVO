@@ -39,8 +39,8 @@ ERRORES = [("tilde", "acentuacion", r"\b(tia)\b", "tía", 13), ("tilde", "acentu
 class Lector:
     """Doble de revisar.revisar: halla cada error de ERRORES en el texto que recibe, con su lugar en ese texto."""
 
-    def __init__(self, dudosos=0, salida=None):
-        self.pedidos, self.dudosos, self.salida = [], dudosos, salida
+    def __init__(self, dudosos=0, salida=None, errores=None):
+        self.pedidos, self.dudosos, self.salida, self.errores = [], dudosos, salida, errores or ERRORES
 
     def __call__(self, texto, fecha):
         self.pedidos.append(texto)
@@ -48,7 +48,7 @@ class Lector:
         if self.salida is not None:
             return dict(self.salida)
         puntos = []
-        for tipo, tema, forma, correccion, pagina in ERRORES:
+        for tipo, tema, forma, correccion, pagina in self.errores:
             for m in re.finditer(forma, texto):
                 puntos.append({"n": 0, "tipo": tipo, "tema": tema, "inicio": m.start(1), "fin": m.end(1),
                                "fragmento": m.group(1), "correccion": correccion, "cita": f"Regla de {tema}.",
@@ -293,6 +293,50 @@ def prueba_comparar_versiones() -> None:
     assert revisar.comparar_versiones(TEXTO, junta)["texto"] == junta, "unir dos oraciones sigue siendo el mismo texto"
     otra_mitad = f"{S1} Hoy hace frío en la ciudad. Mañana vamos a la playa con mi abuela."
     assert revisar.comparar_versiones(TEXTO, otra_mitad) is None, "menos de la mitad de sus oraciones"
+
+
+# --- Arreglos de la prueba real ---------------------------------------------------------------------------------
+
+REAL = ("El sabado fuimos al parque con mis primos. Llevamos pan queso y jugo para compartir. Las hojas de los árboles "
+        "se cayó con el viento.")
+REAL_V2 = ("El sábado fuímos al parque con mis primos. Llevamos pan, queso y jugo para compartir. Las hojas de los "
+           "árboles se cayeron con el viento.")
+PEDIDO = "listo profe aca va de nuevo: "
+ERRORES_REAL = [("tilde", "acentuacion", r"\b(sabado)\b", "sábado", 12), ("tilde", "acentuacion", r"\b(fuímos)\b",
+                                                                       "fuimos", 12),
+                ("signo", "coma", r"\b(pan)(?= queso)", "pan,", 30), ("signo", "coma", r"\b(profe)(?= aca)", "profe,", 30),
+                ("concordancia", "verbo", r"\b(se cayó)", "se cayeron", 40)]
+
+
+def _real_abierto():
+    lector = Lector(errores=ERRORES_REAL)
+    con(Luna(_revisar(REAL), escribe("Vamos por partes.")), lector)
+    return turno_de(charla(f"hola profe me revisas este parrafo porfa: {REAL}"))
+
+
+def prueba_el_pedido_del_chat_no_entra_en_la_version() -> None:
+    primera = _real_abierto()
+    lector = Lector(errores=ERRORES_REAL)
+    for herramienta, args in (("revisar_texto", {"texto": PEDIDO + REAL_V2, "pide": "corregir", "pregunta": None}),
+                              ("comprobar_respuesta", {"respuesta": PEDIDO + REAL_V2})):
+        lector.pedidos.clear()
+        luna = con(Luna(pide((herramienta, args)), escribe("Sigamos.")), lector)
+        salida = turno_de(charla(REAL, "Mira.", PEDIDO + REAL_V2), primera["prueba"])
+        assert abierto(salida)["texto"] == REAL_V2, abierto(salida)["texto"]
+        assert all("profe" not in t for t in lector.pedidos), lector.pedidos
+        tipos = [(p["tipo"], p["estado"], abierto(salida)["texto"][p["inicio"]:p["fin"]]) for p in abierto(salida)["puntos"]]
+        assert ("tilde", "pendiente", "fuímos") in tipos, tipos
+        assert ("signo", "resuelto", "pan,") in tipos and ("tilde", "resuelto", "sábado") in tipos, tipos
+        assert "corrigio" in json.dumps(salidas(luna.pedidos[1]))
+
+
+def prueba_recortar_lo_que_sobra_en_los_bordes() -> None:
+    assert revisar.comparar_versiones(REAL, PEDIDO + REAL_V2)["texto"] == REAL_V2
+    assert revisar.comparar_versiones(REAL, REAL_V2 + " gracias profe")["texto"] == REAL_V2
+    sin_punto = REAL[:-1]
+    assert revisar.comparar_versiones(sin_punto, REAL)["texto"] == REAL, "un signo agregado al final es parte"
+    parte = revisar.comparar_versiones(REAL, "la ultima seria Las hojas de los árboles se cayeron con el viento.")
+    assert parte["texto"] == REAL.replace("se cayó", "se cayeron") and parte["parte"], parte
 
 
 if __name__ == "__main__":

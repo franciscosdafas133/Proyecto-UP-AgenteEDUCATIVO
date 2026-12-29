@@ -16,6 +16,10 @@ Regla de parecido (general: no mira frases ni temas, solo cuánto se conserva):
   versión nueva es el trabajo con esas oraciones cambiadas. Lo que no mandó queda como estaba (nada se da por resuelto
   por faltar).
 
+Lo que rodea al texto en el chat (`recortar`): si el texto anterior calza justo desde el inicio (o hasta el final) de
+lo copiado, las palabras que sobran antes (o después) no son del texto. Así un pedido pegado a la primera oración
+(«listo profe aca va de nuevo: El sábado…») no se revisa como si fuera del alumno. Un signo solo sí cuenta.
+
 Los puntos (`rehacer`): uno cuya oración no cambió, o cuyo lugar no se tocó, sigue igual, con sus cuentas. Uno cuyo
 lugar cambió queda resuelto si ahí está su corrección o si la revisión de su oración, segura, ya no lo ve; si la
 revisión lo ve de nuevo en ese lugar es el mismo punto (con sus cuentas; si cambió lo que estaba mal y sigue mal, es un
@@ -24,6 +28,7 @@ fallo). Lo que la revisión vea fuera de los puntos de antes es un punto nuevo.
 from __future__ import annotations
 
 import difflib
+import re
 import unicodedata
 
 PARECIDA = 0.7          # parte de las letras que deben coincidir para que dos oraciones sean la misma
@@ -64,29 +69,56 @@ def alinear(viejas: list[str], nuevas: list[str]) -> list[tuple[int, int]]:
     return pares
 
 
+_PIEZA = re.compile(r"[\w\u0300-\u036f]+|[^\w\s]")
+
+
+def recortar(anterior: str, nueva: str) -> str:
+    """`nueva` sin las palabras que sobran en sus bordes: si el texto anterior empieza (o termina) justo donde calza, lo
+    que va antes (o después) y tiene alguna palabra no es del texto, es lo que lo rodea en el chat («listo profe…»).
+    Un signo solo sí es del texto (un punto final que agregó), y un borde que cambió no se toca."""
+    viejas = [_plano(m.group()) for m in _PIEZA.finditer(anterior)]
+    nuevas = list(_PIEZA.finditer(nueva))
+    bloques = difflib.SequenceMatcher(None, viejas, [_plano(m.group()) for m in nuevas],
+                                      autojunk=False).get_matching_blocks()[:-1]
+    if not bloques:
+        return nueva
+    palabra = lambda piezas: any(m.group()[:1].isalnum() for m in piezas)  # noqa: E731
+    desde, hasta = 0, len(nueva)
+    a, b, _ = bloques[0]
+    if a == 0 and b > 0 and palabra(nuevas[:b]):
+        desde = nuevas[b].start()
+    a, b, largo = bloques[-1]
+    if a + largo == len(viejas) and b + largo < len(nuevas) and palabra(nuevas[b + largo:]):
+        hasta = nuevas[b + largo - 1].end()
+    return nueva[desde:hasta]
+
+
 def _empalmar(anterior: str, viejas: list[dict], nuevas: list[dict], pares: list) -> str:
-    """El trabajo con cada oración enviada en el lugar de la suya."""
+    """El trabajo con cada oración enviada en el lugar de la suya, sin lo que la rodea en el chat."""
     texto = anterior
     for i, j in sorted(pares, reverse=True):
-        texto = texto[:viejas[i]["inicio"]] + nuevas[j]["texto"] + texto[viejas[i]["fin"]:]
+        texto = texto[:viejas[i]["inicio"]] + recortar(viejas[i]["texto"], nuevas[j]["texto"]) + texto[viejas[i]["fin"]:]
     return texto
 
 
 def comparar_versiones(anterior: str, nueva: str) -> dict | None:
-    """None si `nueva` es otro texto. Si es el mismo: {"texto": la versión completa, "oraciones": [{"n", "texto",
-    "inicio", "fin", "antes": la oración de `anterior` con que se alinea o None, "cambio": si no está tal cual}]}."""
+    """None si `nueva` es otro texto. Si es el mismo: {"texto": la versión completa, "parte": si llegó solo una parte,
+    "oraciones": [{"n", "texto", "inicio", "fin", "antes": la oración de `anterior` con que se alinea o None, "cambio":
+    si no está tal cual}]}. Lo que rodea al texto en el chat no entra (`recortar`)."""
     from tutor.revisar import UMBRAL, oraciones   # revisar.py importa este módulo al final
     if not isinstance(anterior, str) or not isinstance(nueva, str):
         return None
+    nueva = recortar(anterior, nueva)
     viejas, nuevas = oraciones(anterior), oraciones(nueva)
     if not viejas or not nuevas:
         return None
     pocas = len(viejas) <= TOPE_ORACIONES and len(nuevas) <= TOPE_ORACIONES
     pares = alinear([o["texto"] for o in viejas], [o["texto"] for o in nuevas]) if pocas else []
+    parte = False
     if _parecido(anterior, nueva) >= UMBRAL:
         completo = nueva
     elif pares and len(pares) == len(nuevas) < len(viejas):
-        completo = _empalmar(anterior, viejas, nuevas, pares)
+        completo, parte = _empalmar(anterior, viejas, nuevas, pares), True
     elif len(pares) >= MISMA * max(len(viejas), len(nuevas)):
         completo = nueva
     else:
@@ -98,7 +130,7 @@ def comparar_versiones(anterior: str, nueva: str) -> dict | None:
     for j, o in enumerate(finales):
         antes = viejas[con[j]] if j in con else None
         salida.append({**o, "antes": antes, "cambio": antes is None or antes["texto"] != o["texto"]})
-    return {"texto": completo, "oraciones": salida}
+    return {"texto": completo, "parte": parte, "oraciones": salida}
 
 
 # --- Revisar solo lo que cambió ---------------------------------------------------------------------------------

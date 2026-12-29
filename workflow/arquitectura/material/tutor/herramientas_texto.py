@@ -187,7 +187,7 @@ def comprobar_respuesta(args: dict, ctx: Contexto) -> dict:
     respuesta = args.get("respuesta") if isinstance(args.get("respuesta"), str) else ""
     texto = _ubicar(ctx, respuesta) if respuesta.strip() and respuesta.strip() not in ctx.comparados else None
     hallado = _version_de(ctx, texto) if texto else None
-    if hallado and hallado[1]["texto"] == texto and hallado[0]["texto"] != texto:   # entero, no una parte
+    if hallado and not hallado[1]["parte"] and hallado[0]["texto"] != hallado[1]["texto"]:   # entero, no una parte
         hecho = ctx.revisados.get(texto) or _nueva_version(ctx, *hallado)
         if hecho:
             ctx.revisados[texto] = hecho
