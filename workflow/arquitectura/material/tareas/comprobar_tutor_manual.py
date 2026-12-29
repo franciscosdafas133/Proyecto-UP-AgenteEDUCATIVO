@@ -43,12 +43,12 @@ DUDAS = {
 class Embeber:
     """Doble de RP.embeber: guarda lo que se le pidió embeber."""
 
-    def __init__(self):
-        self.pedidos = []
+    def __init__(self, vectores=None):
+        self.pedidos, self.vectores = [], vectores or DUDAS
 
     def __call__(self, textos):
         self.pedidos.append(list(textos))
-        return [DUDAS[t] for t in textos]
+        return [self.vectores[t] for t in textos]
 
 
 def indice_doble() -> dict:
@@ -73,6 +73,23 @@ def preparar(ruta_meta: Path | None = None) -> Embeber:
     RP.embeber = Embeber()
     manual.META = ruta_meta or meta()
     return RP.embeber
+
+
+def con_parecidos(parecidos: dict[int, float]) -> str:
+    """Índice doble en que la duda «x» se parece a cada página exactamente lo indicado. Devuelve la duda."""
+    preparar()
+    n = len(parecidos)
+    corpus, filas = {}, []
+    for i, (pagina, parecido) in enumerate(parecidos.items()):
+        corpus[f"m:p{pagina:03d}"] = {"id": f"m:p{pagina:03d}", "page": pagina, "title": f"Título {pagina}",
+                                      "text": f"Texto de la página {pagina}."}
+        fila = np.zeros(n + 1, dtype=np.float32)
+        fila[0], fila[i + 1] = parecido, (1 - parecido ** 2) ** 0.5
+        filas.append(fila)
+    ids = list(corpus)
+    RP._indice = {"corpus": corpus, "passage_ids": ids, "pmatrix": np.asarray(filas), "version_indice": "doble"}
+    RP.embeber = Embeber({"x": [1.0] + [0.0] * n})
+    return "x"
 
 
 def paginas(resultado: dict) -> list[int]:
@@ -145,6 +162,71 @@ def prueba_teoria_de_tildes() -> None:
     assert [p["pagina"] for p in teoria] == [12, 13, 14, 15]
     assert all(p["tipo"] == "teoria" and p["texto"] == f"Texto de la página {p['pagina']}." for p in teoria)
     assert [p["pagina"] for p in manual.teoria_de(["coma", "acentuacion"])] == [12, 13, 14, 15, 80], "en orden"
+
+
+def temas(resultado: dict) -> set:
+    import temas_manual
+    tipos = temas_manual.paginas()
+    return {tipos[p]["tema"] for p in paginas(resultado)}
+
+
+def prueba_teoria_lejana_no_deja_al_tema_sin_pagina() -> None:
+    # Ejercicios de adjetivo arriba y su teoría (p. 26) en el puesto 10.
+    duda = con_parecidos({28: .95, 29: .9, 39: .85, 116: .8, 31: .75, 145: .7, 122: .65, 22: .6, 93: .55, 26: .5})
+    hallado = manual.buscar(duda)
+    assert "adjetivo" in temas(hallado) and 26 in paginas(hallado), paginas(hallado)
+    # Ejercicios de la coma arriba y su teoría (p. 80) en el puesto 9.
+    duda = con_parecidos({84: .95, 87: .9, 88: .85, 82: .8, 83: .75, 48: .7, 32: .65, 24: .6, 80: .55, 69: .5})
+    hallado = manual.buscar(duda)
+    assert 80 in paginas(hallado) and paginas(hallado)[0] == 80, paginas(hallado)
+
+
+def prueba_repaso_es_ejercicio() -> None:
+    hallado = manual.buscar(con_parecidos({150: .9, 16: .8}))
+    assert [(p["pagina"], p["tipo"]) for p in hallado["paginas"]] == [(150, "ejercicio"), (16, "ejercicio")]
+
+
+def prueba_nunca_mas_de_cuatro() -> None:
+    teoria = [12, 20, 25, 33, 37, 43, 51, 64, 70, 80, 85, 90]
+    hallado = manual.buscar(con_parecidos({p: .9 - i * .02 for i, p in enumerate(teoria)}))
+    assert paginas(hallado) == teoria[:4], paginas(hallado)
+
+
+def prueba_piso_invalido_es_error_con_nombre() -> None:
+    preparar()
+    config.PISO = "no es un número"
+    try:
+        manual.buscar("¿Cuándo lleva tilde una palabra aguda?")
+    except manual.IndiceCaido:
+        return
+    finally:
+        config.PISO = ""
+    raise AssertionError("un PLUMA_PISO inválido es IndiceCaido")
+
+
+def prueba_camino_o_prefijo_distintos_del_piso() -> None:
+    for camino, prefijo in (("grafo", False), ("dpr", True)):
+        embeber = preparar()
+        config.CAMINO, config.PREFIJO_EMBED = camino, prefijo
+        try:
+            manual.buscar("¿Cuándo lleva tilde una palabra aguda?")
+        except manual.IndiceCaido:
+            assert embeber.pedidos == [], "no se embebe si el piso no vale"
+            continue
+        finally:
+            config.CAMINO, config.PREFIJO_EMBED = "dpr", False
+        raise AssertionError(f"el piso no vale con camino {camino} y prefijo {prefijo}")
+
+
+def prueba_teoria_de_pide_temas_conocidos() -> None:
+    preparar()
+    for malo in ("coma", ["tildes"], ["acentuacion", "no-existe"]):
+        try:
+            manual.teoria_de(malo)
+        except manual.TemaDesconocido:
+            continue
+        raise AssertionError(f"teoria_de({malo!r}) debe fallar con nombre")
+    assert manual.teoria_de(["letras"]) == [], "tema conocido sin páginas de teoría"
 
 
 if __name__ == "__main__":
