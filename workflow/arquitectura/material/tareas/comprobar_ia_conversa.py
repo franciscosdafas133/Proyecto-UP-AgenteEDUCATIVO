@@ -394,30 +394,11 @@ class Ronda3EnVivo(unittest.TestCase):
         finally:
             revision.detectar, config.DETECCIONES_TEXTO = original, antes
 
-    def test_la_duda_sobre_una_palabra_de_su_texto_toma_su_oracion(self):
+    def test_la_duda_sobre_una_palabra_de_su_texto_no_es_un_error_pendiente(self):
         previo = revision_con(error("lapiz", "lápiz"))
-        mensaje = "Revisa mi texto: Uso el lapiz. Esto lo hago por ti."
         previo["recortes"] = {}
-        self.assertEqual(agente.contexto_del_caso("ti", {**previo, "texto": "Uso el lapiz. Esto lo hago por ti."}, [mensaje], "¿ti lleva tilde?"),
-                         "Esto lo hago por ti.")
         self.assertTrue(agente.en_errores_pendientes("lapiz", previo, "2027-02-13"))
         self.assertFalse(agente.en_errores_pendientes("ti", previo, "2027-02-13"))
-
-    def test_el_arbitro_sin_respuesta_no_decide(self):
-        original = RP.generar_revision
-        RP.generar_revision = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("caído"))
-        try:
-            self.assertIsNone(agente.arbitrar_caso("rio", "mi papá rio a carcajadas"))
-        finally:
-            RP.generar_revision = original
-
-    def test_el_arbitro_lee_el_veredicto(self):
-        original = RP.generar_revision
-        RP.generar_revision = lambda sistema, usuario, esquema=None: '{"error": false, "por_que": "rio, del verbo reír"}'
-        try:
-            self.assertIs(agente.arbitrar_caso("rio", "mi papá rio a carcajadas"), False)
-        finally:
-            RP.generar_revision = original
 
     def test_razon_falsa_se_corrige_con_el_dato_del_sistema(self):
         texto = flujo.con_razon_correcta("¡Muy bien! Corregiste «difíciles». Ya no quedan errores.",

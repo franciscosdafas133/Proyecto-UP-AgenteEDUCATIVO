@@ -270,3 +270,37 @@ demasiado cauta, dos errores presentados a la vez y la razón falsa sin corregir
 árbitro que razona con la oración, revisión de teoría que deja aplicar las reglas, el método frena dos errores a la vez,
 la felicitación corrige la razón falsa. Sin red: todas las suites pasan (`comprobar_ia_conversa.py` 52). La ronda 3 la
 corre Francisco con su bot.
+
+## Fase 4 · Un cerebro, un plan, un vigilante (28/12/2026)
+
+Sale del diagnóstico del 28/12 (rondas 1-3 del banco, radiografía del turno e historia de cambios): la IA principal
+suele entender bien al alumno; fallan las capas de alrededor (revisores que vetan y se contradicen, mensajes fijos de
+respaldo, reglas por frase). La ronda 3 (fase 3, PR #108 y #109) dio 2 de 22 en tildes y puntuación, igual que la
+ronda 2. Regla de esta fase: **ningún cambio agrega un revisor, una nota o una regla para una frase; cada cambio quita
+o simplifica.** Cada paso se mide con el programa real (13 conversaciones del banco que fallaron, corredor local fuera
+del repo, tope total 2 USD) y entra solo si no empeora.
+
+**Paso A · errores comprobados del código (cambios chicos)**
+
+| Id | Qué pasa | Causa | Cambio |
+|---|---|---|---|
+| T33 | Dice «no encontré errores» con errores pendientes (T03) | El respaldo de la guardia de textos se arma sin fecha ni temas y usa la fecha real (antes del curso) | El respaldo recibe los temas de los errores que se trabajan |
+| T34 | La teoría se vuelve rara a mitad de la charla | Con 8 páginas guardadas, las nuevas no se guardan y el revisor de teoría mira las viejas | Se guardan primero las páginas del turno |
+| T35 | El mismo error aparece dos veces (P06, P09) | Las dos pasadas del detector se unen por tema y fragmento | Se unen por lugar del texto y tipo de error |
+| T36 | Encuentra el error con sus palabras y cuenta como intento fallido (P01, P07) | El código exige el fragmento tal cual | Si la IA lee que lo corrigió pero no está escrito, cuenta como encontrado y se le pide escribirlo |
+| T37 | El tutor escribe «parrafo», «oracion» | Se tapan todas las palabras que el alumno escribió sin tilde | Solo se tapan las de errores pendientes |
+| T38 | «No se pudo obtener respuesta» (T11, rondas 1-3) | Por confirmar con el programa real | Según la causa |
+
+**Paso B · simplificar**
+
+| Id | Qué pasa | Cambio |
+|---|---|---|
+| T39 | No responde preguntas directas (T04, T07, T09) | Una sola regla: una pregunta sobre una palabra se responde con la regla y la página, salvo que sea el error pendiente de un ejercicio o texto y todavía no toque la solución. Sale el árbitro y «un análisis siempre es ejercicio» |
+| T40 | Revisores que se contradicen | Un solo vigilante: que no se escape la solución. Salen el revisor de teoría y el del método |
+| T41 | Mensajes fijos fuera de lugar | Ningún respaldo afirma hechos («no hay errores»); si el vigilante no responde, no se tapa una pregunta del alumno |
+| T42 | Pista que se contradice (T05, T10) | Las mismas órdenes en todas partes, por nivel de ayuda |
+| T43 | Responde temas ajenos con un ejercicio abierto (T09) | La regla de temas ajenos vale siempre |
+| T44 | Prompt largo con reglas repetidas | Se quitan duplicados y ejemplos que contradicen T39 |
+| T45 | Medición | 13 conversaciones del banco con el programa real antes y después de cada paso; pruebas sin red de siempre |
+
+Después del 4/1: que la misma IA escriba también en la revisión de textos (un solo redactor).

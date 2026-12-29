@@ -211,14 +211,29 @@ def detectar_varias(texto: str, generar_json, por_tema: bool = False, temas=None
     listas = [lista for lista in listas if lista is not None]
     if not listas:
         return None
-    union, vistos = [], set()
-    for lista in listas:
-        for error in lista:
-            clave = (str(error.get("tema") or error.get("tipo") or ""), str(error.get("fragmento") or "").casefold())
-            if clave not in vistos:
-                vistos.add(clave)
-                union.append(error)
-    return union
+    return sin_repetidos([error for lista in listas for error in lista])
+
+
+def _palabras_del_fragmento(error: dict) -> str:
+    return " ".join(_PALABRA.findall(acentuacion.sin_tildes(str(error.get("fragmento") or "").casefold())))
+
+
+def sin_repetidos(errores: list[dict]) -> list[dict]:
+    """T35: el mismo error propuesto dos veces (dos pasadas del detector) queda una vez.
+
+    Es el mismo si es del mismo tipo y está en el mismo lugar: las palabras de un fragmento están seguidas dentro del
+    otro («grave, Las» y «grave Las fábricas»), aunque el tema o la corrección cambien («;» o «.»). Antes se unían por
+    tema y fragmento, y la misma coma quedaba dos veces: el alumno corregía una y la otra seguía pendiente.
+    """
+    salida: list[dict] = []
+    for error in errores:
+        tipo, palabras = error.get("tipo") or error.get("tema"), _palabras_del_fragmento(error)
+        if any((e.get("tipo") or e.get("tema")) == tipo and palabras and _palabras_del_fragmento(e)
+               and (f" {palabras} " in f" {_palabras_del_fragmento(e)} " or f" {_palabras_del_fragmento(e)} " in f" {palabras} ")
+               for e in salida):
+            continue
+        salida.append(error)
+    return salida
 
 
 def _revisar_con_duda(texto: str, generar_json, temas=None) -> tuple[list[dict], list[str], list[dict]] | None:
@@ -1137,6 +1152,14 @@ def formas_del_alumno(textos: list[str]) -> dict[str, str]:
             if clave == palabra.casefold() and len(clave) > 2 and clave not in acentuacion.DIACRITICAS:
                 formas.setdefault(clave, palabra.casefold())
     return formas
+
+
+def formas_pendientes(textos: list[str], errores: list[dict] | None) -> dict[str, str]:
+    """T37: de las palabras que el alumno escribió sin tilde, solo las que son un error pendiente (su corrección lleva la
+    tilde). Antes se tapaban todas y el tutor escribía «parrafo» u «oracion» en su propia explicación."""
+    claves = {acentuacion.sin_tildes(w.casefold()) for e in errores or [] if e.get("estado", "pendiente") == "pendiente"
+              for w in _PALABRA.findall(str(e.get("correccion") or "")) if acentuacion.sin_tildes(w.casefold()) != w.casefold()}
+    return {k: v for k, v in formas_del_alumno(textos).items() if k in claves}
 
 
 def tapar_tildes(texto: str, formas: dict[str, str]) -> str:

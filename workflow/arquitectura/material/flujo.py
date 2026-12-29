@@ -486,7 +486,7 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
 
     lectura: {accion, lectura, tildes, texto_revision: [{n, hizo}]} (la n es la de errores_del_texto, desde 1).
     Las correcciones se confirman aquí (correccion_escrita); si la IA dijo «corrige» y no está escrita, cuenta como
-    que lo encontró (si nombró la palabra del error) o como un intento que no resuelve.
+    que lo encontró (T36): se le pide escribirla.
     """
     lista = errores_del_texto(previo)
     pasos = []
@@ -496,7 +496,6 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
             n = int(n)
         if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(lista) and p.get("hizo") in HIZO:
             pasos.append({"n": n, "hizo": p["hizo"]})
-    plano = _fichas(mensaje, False)
     corrige, encuentra, intenta, sin_confirmar = [], False, False, []
     for paso in pasos:
         error = lista[paso["n"] - 1]
@@ -505,11 +504,11 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
         if paso["hizo"] == "corrige" and correccion_escrita(error, mensaje):
             corrige.append(paso["n"])
         elif paso["hizo"] == "corrige":
+            # T36: la IA leyó que lo corrigió y no está escrito: lo encontró (lo dijo con sus palabras, «la coma después
+            # de clase no va»). Se le reconoce y se le pide escribirlo. Antes contaba como intento fallido si no copiaba
+            # el fragmento tal cual.
             sin_confirmar.append(error)
-            if _seguidas(_fichas(error.get("fragmento"), False), plano):
-                encuentra = True
-            else:
-                intenta = True
+            encuentra = True
         elif paso["hizo"] == "encuentra":
             encuentra = True
         else:
@@ -923,7 +922,10 @@ def emparejar(ficha: dict, ancho: list[dict], k: int) -> list[dict]:
             pareja = next((p for p in del_tema if p["page"] == preferida), None)
             pareja = pareja or next((p for p in del_tema if tipos[p["page"]]["tipo"] == "teoria"), None)
             if pareja is None:
-                pagina = preferida or min(pag for pag, v in tipos.items() if v["tema"] == info["tema"] and v["tipo"] == "teoria")
+                # T38: un tema sin página de teoría (las letras, pp. 127-130, son solo ejercicio) no tiene pareja. Antes
+                # min() de nada tumbaba el turno: «No se pudo obtener respuesta» en T11 de las tres rondas.
+                pagina = preferida or min((pag for pag, v in tipos.items() if v["tema"] == info["tema"] and v["tipo"] == "teoria"),
+                                          default=None)
                 src = next((v for v in RP.indice()["corpus"].values() if v["page"] == pagina), None)
                 pareja = _pasaje(src, 0.0) if src else None
         elif ficha.get("quiere") in _PRACTICA:
@@ -1190,7 +1192,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     # En una pista, la palabra que el alumno escribió sin tilde no aparece corregida (lo hace el código).
     tapar = None
     if politica == "pista":
-        formas = revision.formas_del_alumno(RP.mensajes_usuario(messages))
+        formas = revision.formas_pendientes(RP.mensajes_usuario(messages), errores_del_texto(rev.get("estado")) if rev else [])
         tapar = (lambda texto: revision.tapar_tildes(texto, formas)) if formas else None
     return {"rae": rae, "politica": politica, "contenidos": contenidos, "instrucciones_turno": instrucciones,
             "usados": usados, "tapar": tapar, "en_tarea": en_tarea,
@@ -1846,7 +1848,10 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, message
 
     return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
             "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
-            "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual]})}
+            # T33: con los temas de los errores que se trabajan (ya son los visibles). Sin ellos, el respaldo miraba la
+            # fecha real, creía que no habían visto ningún tema y decía «no encontré errores».
+            "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual],
+                                                  "temas": sorted({e.get("tema") for e in (del_tema or [actual]) if e.get("tema")})})}
 
 
 def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
