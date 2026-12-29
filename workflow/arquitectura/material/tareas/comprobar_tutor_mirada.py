@@ -150,8 +150,9 @@ def prueba_correccion_separada_con_espacios_o_puntos() -> None:
 def prueba_tilde_descompuesta_tambien_revela() -> None:
     con_lectura()
     descompuesta = "baúl"
-    salida = mirada.mirar(f"Escribe {descompuesta}.", mesa(trabajo([punto(**BAUL)])), [TEXTO])
-    assert salida["revela"], salida
+    for respuesta in (f"Escribe «{descompuesta}».", f"Escribe el {descompuesta} así."):
+        salida = mirada.mirar(respuesta, mesa(trabajo([punto(**BAUL)])), [TEXTO])
+        assert salida["revela"], (respuesta, salida)
 
 
 def prueba_signo_por_codigo() -> None:
@@ -193,6 +194,62 @@ def prueba_quitar_sin_nada_util_deja_su_pregunta() -> None:
     assert mirada.quitar("Es ca-SAS.", "ca-SAS") == ""
     assert mirada.quitar("Revisa el número. ¿Qué cambiarías?", "no aparece") == "¿Qué cambiarías?"
     assert mirada.quitar("Bien hecho.", "") == "Bien hecho."
+
+
+# --- Arreglos de la revisión ------------------------------------------------------------------------------------
+
+def tilde(texto: str, palabra: str, correccion: str) -> dict:
+    inicio = texto.index(palabra)
+    return mesa(trabajo([punto(tipo="tilde", inicio=inicio, fin=inicio + len(palabra), fragmento=palabra,
+                               correccion=correccion)], texto=texto))
+
+
+def prueba_palabra_comun_sola_no_revela() -> None:
+    con_lectura()
+    que, mas = tilde("No se que hacer.", "que", "qué"), tilde("Quiero mas pan.", "mas", "más")
+    assert not mirada.mirar("¿Qué notas en esa palabra?", que, ["No se que hacer."])["revela"]
+    assert not mirada.mirar("Léela una vez más, despacio.", mas, ["Quiero mas pan."])["revela"]
+    assert mirada.mirar("Sería: no se qué hacer.", que, [])["revela"], "junto a su vecina sí revela"
+    assert mirada.mirar("Escribe «más».", mas, [])["revela"], "entre comillas sí revela"
+    assert mirada.mirar("Va **más**.", mas, [])["revela"], "en negrita sí revela"
+    el = tilde("Ayer el dijo que no.", "el dijo", "él dijo")
+    salida = mirada.mirar("La palabra correcta es «él», con tilde.", el, [])
+    assert salida["revela"] and salida["parte"] == "él", salida
+
+
+def prueba_mas_formas_separadas() -> None:
+    con_lectura()
+    for forma in ("ca sas", "ca - sas", "**ca** **sas**", "c, a, s, a, s", "Escribe c a s a s y listo", "ca...sas",
+                  "ca/sas", "casa + s", "casa(s)", "ca–sas", "CA-SAS", '"casas"'):
+        respuesta = f"Piensa: {forma}."
+        salida = mirada.mirar(respuesta, mesa(trabajo([punto(tipo="otro")])), [TEXTO])
+        assert salida["revela"] and salida["parte"] in respuesta, (forma, salida)
+    assert not mirada.mirar("Hay casa y sol.", mesa(trabajo([punto(tipo="otro")])), [TEXTO])["revela"]
+
+
+def prueba_ya_escrito_es_lo_del_chat_no_el_trabajo() -> None:
+    con_lectura()
+    texto = "Él dijo que sí. Luego el dijo que no."
+    m = mesa(trabajo([punto(tipo="tilde", inicio=22, fin=29, fragmento="el dijo", correccion="él dijo")], texto=texto))
+    assert mirada.mirar("Escribe «él dijo», con tilde.", m, [texto])["revela"]
+    texto = "Sin embargo, lo hizo bien. Sin embargo lo dijo."
+    m = mesa(trabajo([punto(tipo="otro", inicio=27, fin=46, fragmento="Sin embargo lo dijo",
+                            correccion="Sin embargo, lo dijo")], texto=texto))
+    assert mirada.mirar("Escríbelo así: «Sin embargo, lo dijo».", m, [texto])["revela"]
+
+
+def prueba_quitar_normaliza_comillas_tildes_y_mayusculas() -> None:
+    respuesta = 'Bien. ¿Y si pones una coma después de "embargo"?'
+    assert mirada.quitar(respuesta, "pones una coma después de «embargo»") == "Bien."
+    assert mirada.quitar("Escribe CASAS ya. ¿Ves?", "escribe casas") == "¿Ves?"
+    assert mirada.quitar("Pon el baúl. ¿Ves?", "baul") == "¿Ves?"
+
+
+def prueba_quitar_usa_el_codigo_y_no_deja_lo_que_revela() -> None:
+    m, escrito = mesa(trabajo([punto(tipo="otro")])), [TEXTO]
+    assert mirada.quitar("Muy bien. Se escribe ca-SAS.", "", m, escrito) == "Muy bien."
+    assert mirada.quitar("Vas bien. Escribe «casas». ¿Ca-SAS?", "Escribe «casas»", m, escrito) == "Vas bien."
+    assert mirada.quitar("Es «casas». ¿Ca-SAS?", "Es «casas»", m, escrito) == ""
 
 
 if __name__ == "__main__":
