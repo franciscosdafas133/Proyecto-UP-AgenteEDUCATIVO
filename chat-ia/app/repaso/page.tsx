@@ -7,6 +7,7 @@ import { obtenerPerfil } from "@/lib/perfil";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
 import { BotonSugerencia } from "@/components/Sugerencia";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { paginasDeTema, temaPorId } from "@/lib/temas";
 
 // «Mi repaso»: la misma analítica del docente, devuelta al alumno sobre sus propios datos
@@ -137,7 +138,7 @@ export default async function Repaso() {
                       <p className="mt-1">{fallo.enunciado}</p>
                       <p className="mt-2"><span className="text-[#44608f] dark:text-zinc-400">Tu respuesta:</span> {fallo.elegida}</p>
                       <p><span className="text-[#44608f] dark:text-zinc-400">Correcta:</span> <span className="font-semibold">{fallo.correcta}</span></p>
-                      {fallo.porQue && <p className="mt-1 text-[#44608f] dark:text-zinc-400">{fallo.porQue}</p>}
+                      {fallo.porQue && <p className="mt-1 text-[#44608f] dark:text-zinc-400">{paginasImpresasEnTexto(fallo.porQue)}</p>}
                     </li>
                   ))}
                 </ul>

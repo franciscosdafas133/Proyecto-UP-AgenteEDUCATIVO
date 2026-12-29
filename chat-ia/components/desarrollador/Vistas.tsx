@@ -8,6 +8,7 @@ import {
   type Conversacion, type DetalleAlumno, type FilaEjercicio, type FilaEncuesta, type FilaPregunta, type Inicio, type Marcada, type Nombres, type TurnoEquipo,
 } from "@/lib/desarrollador";
 import { hoy } from "@/lib/calendario";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { NOMBRE_POLITICA } from "@/lib/panel";
 import type { Json } from "@/lib/supabase/database.types";
 import { temaPorId } from "@/lib/temas";
@@ -158,13 +159,14 @@ function Texto({ children }: { children: string | null }) {
 
 function Burbuja({ turno }: { turno: TurnoEquipo }) {
   const deAlumno = turno.rol === "user";
+  const texto = deAlumno || !turno.texto ? turno.texto : paginasImpresasEnTexto(turno.texto);
   return (
     <div className={`rounded-3xl px-4 py-4 sm:px-5 ${deAlumno ? "border border-[#d4e1f7] bg-white" : "bg-[#0e1f45] text-white"}`}>
       <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${deAlumno ? "text-[#0061ff]" : "text-[#67e7ff]"}`} style={{ fontFamily: "var(--font-display)" }}>
         {deAlumno ? "Estudiante" : "EDÜKA"}
       </p>
       <div className="prose-chat mt-2 overflow-x-auto text-[15px] leading-7">
-        <Texto>{turno.texto}</Texto>
+        <Texto>{texto}</Texto>
       </div>
     </div>
   );
@@ -222,7 +224,7 @@ export function PorCorregir({ filas, nombres }: { filas: Marcada[]; nombres: Nom
             <span><b className="text-sm text-[#00286b]">{nombreAlumno(fila, nombres)}</b> · {cuando(fila.creado)} · {versionCorta(fila.version)}</span>
             <Link href={`/desarrollador?sesion=${fila.sesion_id}#t-${fila.turno_id}`} className={enlaceTexto}>Ver la conversación</Link>
           </p>
-          <div className="line-clamp-3 text-sm"><div className="prose-chat"><Texto>{fila.texto}</Texto></div></div>
+          <div className="line-clamp-3 text-sm"><div className="prose-chat"><Texto>{fila.texto ? paginasImpresasEnTexto(fila.texto) : fila.texto}</Texto></div></div>
           <Marcar conNota turnoId={fila.turno_id} marca={{ causa: fila.causa, nota: fila.nota, resuelta: fila.resuelta }} />
         </li>
       ))}

@@ -3,6 +3,7 @@
 import { memo, useEffect, useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { paginasImpresasEnTexto } from "@/lib/pagina-impresa";
 import { formatearTamano } from "@/lib/preparar-adjunto";
 import type { Message } from "@/lib/types";
 import { textoParaAlumno } from "@/lib/visible";
@@ -29,7 +30,7 @@ function MessageBubble({ message, streaming, isLast, onRegenerate, turnoValorabl
   const [estadoCopia, setEstadoCopia] = useState<"pendiente" | "copiado" | "error" | null>(null);
   const preguntaValoracionId = useId();
   const isUser = message.role === "user";
-  const visible = isUser ? message.content : textoParaAlumno(message.content, streaming);
+  const visible = isUser ? message.content : paginasImpresasEnTexto(textoParaAlumno(message.content, streaming), streaming);
 
   useEffect(() => {
     if (estadoCopia !== "copiado") return;
