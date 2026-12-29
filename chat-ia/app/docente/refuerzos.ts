@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { FORMAS, type Marca } from "@/lib/refuerzos";
+import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
+import { APAGA_DATOS_PRUEBA, FORMAS, type Marca } from "@/lib/refuerzos";
 import { marcaDe, ultimoRefuerzo } from "@/lib/refuerzos-lectura";
 import { createClient } from "@/lib/supabase/server";
 import { SIN_TEMA, temaPorId } from "@/lib/temas";
@@ -13,7 +14,13 @@ type Resultado = { ok: boolean; mensaje?: string; marca?: Marca | null };
 export async function marcarTrabajado(seccion: string, tema: string, formas: string[]): Promise<Resultado> {
   const elegidas = FORMAS.map(([id]) => id).filter((id) => Array.isArray(formas) && formas.includes(id));
   if (tema === SIN_TEMA.id || !temaPorId(tema) || elegidas.length === 0) return { ok: false, mensaje: "No se pudo guardar." };
-  const { data, error } = await (await createClient()).from("refuerzos")
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  // Con datos inventados en la sala se guardaría un refuerzo real de un tema que no lo es. Si no se sabe, tampoco.
+  const datosPrueba = await datosPruebaActivos(user?.id ?? "");
+  if (datosPrueba) return { ok: false, mensaje: APAGA_DATOS_PRUEBA };
+  if (datosPrueba === null) return { ok: false, mensaje: "No se pudo guardar. Inténtalo de nuevo." };
+  const { data, error } = await supabase.from("refuerzos")
     .insert({ seccion_id: seccion, tema, formas: elegidas }).select("id, fecha");
   if (error && error.code !== "23505") {
     console.error("marcar trabajado", error.code);
@@ -31,7 +38,8 @@ export async function deshacerTrabajado(seccion: string, tema: string, id: strin
     return { ok: false, mensaje: "No se pudo deshacer. Inténtalo de nuevo." };
   }
   revalidatePath("/docente");
-  // Puede quedar la de otro día.
+  // Puede quedar la de otro día, o esta misma si ya pasó la medianoche: la base solo borra lo de hoy.
   const marca = await ultimoRefuerzo(seccion, tema, false);
-  return data.length > 0 ? { ok: true, marca } : { ok: false, mensaje: "No se pudo deshacer.", marca };
+  return data.length > 0 ? { ok: true, marca }
+    : { ok: false, mensaje: marca?.id === id ? "Solo se puede deshacer el mismo día." : "No se pudo deshacer.", marca };
 }

@@ -55,11 +55,12 @@ insert into public.secciones (id, curso_id, nombre, docente_id) values
   (md5('rf-c')::uuid, md5('rf-curso')::uuid, 'C', md5('rf-otra')::uuid),
   (md5('rf-d')::uuid, md5('rf-curso')::uuid, 'D', md5('rf-exdocente')::uuid);
 insert into public.matriculas (seccion_id, correo) values (md5('rf-a')::uuid, 'rf-alumno@up.edu.pe');
--- Uno de otro día y uno de la otra docente, puestos por la administración.
+-- Uno de otro día, uno de la otra docente y uno de quien ya no es docente, puestos por la administración.
 insert into public.refuerzos (id, seccion_id, tema, fecha, formas) values
-  (md5('rf-antes')::uuid, md5('rf-a')::uuid, 'coma', date '2026-12-01', '{explicacion}'),
-  (md5('rf-ajeno')::uuid, md5('rf-c')::uuid, 'coma', date '2026-12-01', '{tarea}'),
-  (md5('rf-ex')::uuid, md5('rf-d')::uuid, 'coma', date '2026-12-01', '{tarea}');
+  (md5('rf-antes')::uuid, md5('rf-a')::uuid, 'coma', date '2026-12-01', '{explicacion}');
+insert into public.refuerzos (id, seccion_id, tema, formas) values
+  (md5('rf-ajeno')::uuid, md5('rf-c')::uuid, 'coma', '{tarea}'),
+  (md5('rf-ex')::uuid, md5('rf-d')::uuid, 'coma', '{tarea}');
 
 -- ---------- La docente, en sus secciones ----------
 select pg_temp.entra('rf-docente');
@@ -77,7 +78,7 @@ select pg_temp.rechaza(format($q$ insert into public.refuerzos (seccion_id, tema
   mensaje, format('tema «%s» con formas «%s»', tema, formas))
 from (values
   ('nexos', '{}', '%check constraint%'), ('nexos', '{otra}', '%check constraint%'), ('nexos', '{tarea,NULL}', '%check constraint%'),
-  ('nexos', '{tarea,tarea,tarea,tarea,tarea}', '%check constraint%'), ('nexos', null, '%not-null constraint%'),
+  ('nexos', '{tarea,tarea,tarea,tarea,tarea}', '%check constraint%'), ('nexos', '{tarea,tarea}', '%check constraint%'), ('nexos', null, '%not-null constraint%'),
   ('', '{tarea}', '%check constraint%'), ('Ana Pérez', '{tarea}', '%check constraint%'), (null, '{tarea}', '%not-null constraint%')) v(tema, formas, mensaje);
 
 -- ---------- Lo que ni ella puede ----------
@@ -89,6 +90,10 @@ select pg_temp.rechaza($q$ update public.refuerzos set tema = 'nexos' $q$, 'perm
 select pg_temp.comprobar(pg_temp.toca($q$ delete from public.refuerzos where id = md5('rf-ajeno')::uuid $q$) = 0, 'deshacer lo de otra docente');
 
 -- ---------- Los demás ----------
+-- Sin la RLS de «secciones», que también mira el rol: así se prueba que esta tabla lo exige por su cuenta.
+reset role;
+alter table public.secciones disable row level security;
+set local role authenticated;
 do $$
 declare
   cuenta text;
@@ -104,6 +109,7 @@ begin
 end;
 $$;
 reset role;
+alter table public.secciones enable row level security;
 select pg_temp.entra('rf-docente');
 do $$
 declare
@@ -129,8 +135,26 @@ $$;
 
 -- ---------- Deshacer ----------
 set local role authenticated;
-select pg_temp.comprobar(pg_temp.toca($q$ delete from public.refuerzos where id = md5('rf-antes')::uuid $q$) = 1, 'la docente deshace lo suyo');
+select pg_temp.comprobar(pg_temp.toca($q$ delete from public.refuerzos where seccion_id = md5('rf-a')::uuid and tema = 'coma' $q$) = 1, 'la docente deshace solo lo de hoy');
+select pg_temp.comprobar((select array_agg(id) = array[md5('rf-antes')::uuid] from public.refuerzos where seccion_id = md5('rf-a')::uuid and tema = 'coma'),
+  'lo de otro día queda fijo y se sigue leyendo');
 reset role;
+
+-- El día es el de Lima a cualquier hora: las dos reglas, calculadas a las 11 p. m. del 6 de enero (en UTC ya es 7).
+do $$
+declare
+  ahora constant text := $q$ timestamptz '2027-01-07 04:00:00+00' $q$;
+  dia date;
+  se_deshacen date[];
+begin
+  execute (select 'select ' || replace(pg_get_expr(adbin, adrelid), 'now()', ahora) from pg_attrdef
+    where adrelid = 'public.refuerzos'::regclass and pg_get_expr(adbin, adrelid) like '%::date') into dia;
+  perform pg_temp.comprobar(dia = '2027-01-06', 'la fecha que pone la base es la de Lima');
+  execute (select 'select array_agg(fecha) from generate_series(date ''2027-01-05'', ''2027-01-08'', ''1 day'') d, date(d) fecha where '
+    || replace(qual, 'now()', ahora) from pg_policies where tablename = 'refuerzos' and cmd = 'DELETE') into se_deshacen;
+  perform pg_temp.comprobar(se_deshacen = array[date '2027-01-06'], 'se deshace solo lo de hoy en Lima');
+end;
+$$;
 
 select pg_temp.comprobar((select relrowsecurity from pg_class where oid = 'public.refuerzos'::regclass), 'RLS activa');
 select pg_temp.comprobar((select count(*) = 0 from information_schema.columns where table_schema = 'public' and table_name = 'refuerzos'

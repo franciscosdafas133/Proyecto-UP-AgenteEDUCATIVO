@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deshacerTrabajado, marcarTrabajado } from "./refuerzos";
 
 const refrescar = vi.hoisted(() => vi.fn());
+const datosPrueba = vi.hoisted(() => vi.fn());
 const escrito: unknown[] = [];
 const filtros: unknown[] = [];
 let error: { code: string } | null;
@@ -10,10 +11,12 @@ let borradas: { id: string }[];
 let ultima: { id: string; fecha: string } | null;
 
 vi.mock("next/cache", () => ({ revalidatePath: refrescar }));
+vi.mock("@/lib/datos-prueba-estado", () => ({ datosPruebaActivos: datosPrueba }));
 // Solo existe la sesión: si alguna acción usara la clave del servidor, fallaría.
 vi.mock("@/lib/supabase/servicio", () => ({ crearServicio: () => { throw new Error("marcar no usa la clave del servidor"); } }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: "docente-1" } } }) },
     from: (tabla: string) => ({
       insert: (fila: unknown) => ({ select: async () => {
         escrito.push([tabla, fila]);
@@ -43,6 +46,7 @@ beforeEach(() => {
   error = null;
   borradas = [{ id: "r1" }];
   refrescar.mockClear();
+  datosPrueba.mockReset().mockResolvedValue(false);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -78,6 +82,22 @@ describe("marcar un refuerzo", () => {
     expect(await marcarTrabajado("s1", "coma", ["tarea"])).toEqual({ ok: false, mensaje: "No se pudo guardar. Inténtalo de nuevo." });
     expect((await deshacerTrabajado("s1", "coma", "r1")).ok).toBe(false);
     expect(refrescar).not.toHaveBeenCalled();
+  });
+
+  it.each([[true, "Apaga los datos de prueba para marcar."], [null, "No se pudo guardar. Inténtalo de nuevo."]])(
+    "con los datos de prueba en %s no se guarda, aunque el pedido llegue; deshacer sí se puede", async (activos, mensaje) => {
+      datosPrueba.mockResolvedValue(activos);
+      expect(await marcarTrabajado("s1", "coma", ["tarea"])).toEqual({ ok: false, mensaje });
+      expect(datosPrueba).toHaveBeenCalledWith("docente-1");
+      expect(escrito).toEqual([]);
+      expect((await deshacerTrabajado("s1", "coma", "r1")).ok).toBe(true);
+    });
+
+  it("si la marca ya es de ayer, dice que solo se deshace el mismo día y la devuelve", async () => {
+    borradas = [];
+    ultima = { id: "r0", fecha: "2027-01-03" };
+    expect(await deshacerTrabajado("s1", "coma", "r0")).toEqual({ ok: false, mensaje: "Solo se puede deshacer el mismo día.", marca: DE_OTRO_DIA });
+    expect(refrescar).toHaveBeenCalledWith("/docente");
   });
 
   it("deshacer borra ese registro, y si la base no borró nada no dice que sí", async () => {

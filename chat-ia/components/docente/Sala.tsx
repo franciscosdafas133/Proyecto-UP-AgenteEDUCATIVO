@@ -77,6 +77,8 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
     periodo: persistentes.periodo,
   };
   const pestana = vista === "alumno" ? "alumnos" : vista;
+  // El equipo no tiene interruptor, y la ficha de un alumno no lo muestra.
+  const datosPrueba = usuario && vista !== "alumno" ? await datosPruebaActivos(usuario) ?? false : false;
   // Al equipo la cabecera y el título se los pone el marco de /desarrollador.
   const Barra = usuario ? "header" : "div";
 
@@ -155,10 +157,10 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
                   </Link>
                 ))}
               </div>
-              {usuario && <InterruptorPrueba activo={await datosPruebaActivos(usuario)} />}
+              {usuario && <InterruptorPrueba activo={datosPrueba} />}
             </div>
             <Suspense key={`${vista}-${seccion ?? ""}-${periodo.id}`} fallback={<Cargando />}>
-              {vista === "resumen" ? <VistaResumen contexto={contexto} dias={periodo.dias} unica={secciones.length === 1 ? secciones[0].id : undefined} />
+              {vista === "resumen" ? <VistaResumen contexto={contexto} dias={periodo.dias} unica={secciones.length === 1 ? secciones[0].id : undefined} datosPrueba={datosPrueba} />
                 : vista === "temas" ? <VistaTemas contexto={contexto} dias={periodo.dias} />
                   : vista === "alumnos" ? <VistaAlumnos contexto={contexto} dias={periodo.dias} />
                     : <VistaActividad contexto={contexto} dias={periodo.dias} />}
@@ -272,14 +274,14 @@ function pct(valor: number) {
 }
 
 /** Lo marcado en el tema de la próxima clase. El equipo solo lo lee: la base no le deja marcar ni deshacer. */
-async function RefuerzoDelTema({ seccion, tema, soloLeer }: { seccion?: string; tema: string; soloLeer: boolean }) {
+async function RefuerzoDelTema({ seccion, tema, soloLeer, datosPrueba }: { seccion?: string; tema: string; soloLeer: boolean; datosPrueba: boolean }) {
   const marca = seccion ? await ultimoRefuerzo(seccion, tema, soloLeer) : null;
   if (soloLeer) return marca && <p className="text-sm font-semibold">Trabajado el {marca.dia}</p>;
-  return <Refuerzo key={`${seccion ?? ""}-${tema}`} seccion={seccion} tema={tema} marca={marca} />;
+  return <Refuerzo key={`${seccion ?? ""}-${tema}`} seccion={seccion} tema={tema} marca={marca} datosPrueba={datosPrueba} />;
 }
 
 /** `unica`: la sección de quien tiene una sola, aunque no la haya elegido. */
-async function VistaResumen({ contexto, dias, unica }: { contexto: Contexto; dias: number; unica?: string }) {
+async function VistaResumen({ contexto, dias, unica, datosPrueba }: { contexto: Contexto; dias: number; unica?: string; datosPrueba: boolean }) {
   const sala = await cargarSala(contexto.persistentes.seccion, dias, contexto.docente);
   if ("error" in sala) return <TarjetaError titulo="Resumen" nombre={sala.error ?? "los datos"} />;
   const { datos, avisos } = sala;
@@ -310,7 +312,7 @@ async function VistaResumen({ contexto, dias, unica }: { contexto: Contexto; dia
     <>
       <Avisos avisos={avisos} />
       <Resumen datos={datos} enlace={ir} refuerzo={foco && (
-        <RefuerzoDelTema seccion={contexto.persistentes.seccion ?? unica} tema={foco.tema.id} soloLeer={Boolean(contexto.docente)} />
+        <RefuerzoDelTema seccion={contexto.persistentes.seccion ?? unica} tema={foco.tema.id} soloLeer={Boolean(contexto.docente)} datosPrueba={datosPrueba} />
       )} />
       {/* Le habla a la docente: al equipo no le sale. */}
       {!contexto.docente && <AvisoSemanal clave={claveSemana(ahora)} saludo={saludo(ahora)} puntos={puntos} />}

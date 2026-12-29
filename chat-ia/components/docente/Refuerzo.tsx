@@ -2,16 +2,18 @@
 
 import { useRef, useState } from "react";
 import { deshacerTrabajado, marcarTrabajado } from "@/app/docente/refuerzos";
-import { FORMAS, type Marca } from "@/lib/refuerzos";
+import { APAGA_DATOS_PRUEBA, FORMAS, type Marca } from "@/lib/refuerzos";
 
 const boton = "min-h-11 w-full rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60";
 
 /** «Marcar como trabajado». `leida` es la última vez que se hizo, según la sala; si fue hoy, no se marca otra vez. */
-export function Refuerzo({ seccion, tema, marca: leida }: {
+export function Refuerzo({ seccion, tema, marca: leida, datosPrueba }: {
   /** Sin ella hay varias y falta elegir. */
   seccion?: string;
   tema: string;
   marca: Marca | null;
+  /** «Datos de prueba» está encendido: no se marca. */
+  datosPrueba: boolean;
 }) {
   const [abierto, setAbierto] = useState(false);
   const [formas, setFormas] = useState<string[]>([]);
@@ -46,24 +48,25 @@ export function Refuerzo({ seccion, tema, marca: leida }: {
       <div role="status">
         {marca && <p className="font-semibold">Trabajado el {marca.dia}</p>}
       </div>
-      {marca && seccion && (
+      {marca?.deHoy && seccion && (
         <button type="button" disabled={pendiente} onClick={() => enviar(() => deshacerTrabajado(seccion, tema, marca.id))}
           className="min-h-11 self-start font-semibold text-[#67e7ff] underline disabled:opacity-60">
           Deshacer
         </button>
       )}
-      {!marca?.deHoy && (
+      {!marca?.deHoy && datosPrueba && <p>{APAGA_DATOS_PRUEBA}</p>}
+      {!marca?.deHoy && !datosPrueba && (
         <button type="button" aria-expanded={abierto} disabled={pendiente}
           onClick={() => { setAviso(seccion ? "" : "Elige una sección primero."); setAbierto(Boolean(seccion) && !abierto); }}
           className={`${boton} border border-white/30 text-white hover:bg-white/10`}>
           Marcar como trabajado
         </button>
       )}
-      {!marca?.deHoy && abierto && seccion && (
+      {!marca?.deHoy && !datosPrueba && abierto && seccion && (
         <fieldset disabled={pendiente}>
           <legend className="py-1 font-semibold">¿Cómo lo reforzaste?</legend>
           {FORMAS.map(([id, nombre]) => (
-            <label key={id} className="flex items-center gap-2 py-1.5">
+            <label key={id} className="flex min-h-11 items-center gap-2">
               <input type="checkbox" checked={formas.includes(id)} className="h-4 w-4"
                 onChange={() => setFormas((antes) => antes.includes(id) ? antes.filter((otra) => otra !== id) : [...antes, id])} />
               {nombre}

@@ -30,7 +30,7 @@ afterEach(async () => {
 });
 
 const pintar = (props: Partial<ComponentProps<typeof Refuerzo>> = {}) =>
-  act(async () => raiz.render(h(Refuerzo, { seccion: "s1", tema: "coma", marca: null, ...props })));
+  act(async () => raiz.render(h(Refuerzo, { seccion: "s1", tema: "coma", marca: null, datosPrueba: false, ...props })));
 const boton = (nombre: string) => [...contenedor.querySelectorAll("button")].find((b) => b.textContent === nombre);
 const pulsar = (nombre: string) => act(async () => boton(nombre)!.click());
 const elegir = (nombre: string) => act(async () => [...contenedor.querySelectorAll("label")].find((l) => l.textContent === nombre)!.click());
@@ -63,10 +63,37 @@ it("marcado hoy, se ve el día y solo se puede deshacer", async () => {
   expect(boton("Marcar como trabajado")!.disabled).toBe(false);
 });
 
-it("marcado otro día, se puede marcar de nuevo", async () => {
+it("marcado otro día, se puede marcar de nuevo y ya no deshacer", async () => {
   await pintar({ marca: { id: "r1", dia: "6 de enero", deHoy: false } });
   expect(contenedor.textContent).toContain("Trabajado el 6 de enero");
   expect(boton("Marcar como trabajado")).toBeDefined();
+  expect(boton("Deshacer")).toBeUndefined();
+});
+
+it("en una pestaña abierta desde ayer, deshacer avisa y deja la marca de ayer", async () => {
+  acciones.deshacerTrabajado.mockResolvedValue({ ok: false, mensaje: "Solo se puede deshacer el mismo día.", marca: { ...HOY, deHoy: false } });
+  await pintar({ marca: HOY });
+  await pulsar("Deshacer");
+  expect(alerta()).toBe("Solo se puede deshacer el mismo día.");
+  expect(estado()).toBe("Trabajado el 6 de enero");
+  expect(boton("Deshacer")).toBeUndefined();
+  expect(boton("Marcar como trabajado")!.disabled).toBe(false);
+});
+
+it("con los datos de prueba encendidos no se marca, y al apagarlos sí", async () => {
+  const frase = "Apaga los datos de prueba para marcar.";
+  await pintar();
+  await pulsar("Marcar como trabajado");
+  await pintar({ datosPrueba: true });
+  expect(contenedor.textContent).toBe(frase);
+  expect(contenedor.querySelector("button, fieldset")).toBeNull();
+  await pintar({ datosPrueba: true, marca: OTRO_DIA });
+  expect(contenedor.textContent).toBe(`Trabajado el 3 de enero${frase}`);
+  await pintar({ datosPrueba: true, marca: HOY });
+  expect(contenedor.textContent).toBe("Trabajado el 6 de eneroDeshacer");
+  await pintar();
+  expect(contenedor.textContent).not.toContain(frase);
+  expect(boton("Marcar como trabajado")!.disabled).toBe(false);
 });
 
 it("sin sección pide elegir una y no abre las opciones", async () => {
@@ -97,7 +124,7 @@ it("si la sala nunca termina de repintarse, guardar y deshacer igual se confirma
     const [sala, setSala] = useState<Promise<null> | null>(null);
     refrescar = () => startTransition(() => setSala(new Promise(() => {})));
     if (sala) use(sala);
-    return h(Refuerzo, { seccion: "s1", tema: "coma", marca: null });
+    return h(Refuerzo, { seccion: "s1", tema: "coma", marca: null, datosPrueba: false });
   }
   acciones.marcarTrabajado.mockImplementation(async () => { refrescar(); return { ok: true, marca: HOY }; });
   acciones.deshacerTrabajado.mockImplementation(async () => { refrescar(); return { ok: true, marca: OTRO_DIA }; });
@@ -149,7 +176,9 @@ it("si no se pudo deshacer, la marca sigue y se reintenta", async () => {
 
 it("mientras guarda no se puede tocar otra vez", async () => {
   let terminar!: (valor: unknown) => void;
-  acciones.marcarTrabajado.mockReturnValue(new Promise((listo) => { terminar = listo; }));
+  const espera = () => new Promise((listo) => { terminar = listo; });
+  acciones.marcarTrabajado.mockImplementation(espera);
+  acciones.deshacerTrabajado.mockImplementation(espera);
   await pintar();
   await pulsar("Marcar como trabajado");
   await elegir("Tarea");
@@ -158,4 +187,7 @@ it("mientras guarda no se puede tocar otra vez", async () => {
   expect(contenedor.querySelector("fieldset")!.disabled).toBe(true);
   await act(async () => terminar({ ok: true, marca: HOY }));
   expect(acciones.marcarTrabajado).toHaveBeenCalledTimes(1);
+  await pulsar("Deshacer");
+  expect(boton("Deshacer")!.disabled).toBe(true);
+  await act(async () => terminar({ ok: true, marca: null }));
 });

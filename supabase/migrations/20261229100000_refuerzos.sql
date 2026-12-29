@@ -12,6 +12,7 @@ create table public.refuerzos (
   fecha date not null default (now() at time zone 'America/Lima')::date,
   formas text[] not null check (
     cardinality(formas) between 1 and 4 and formas <@ array['explicacion', 'ejercicios', 'grupo', 'tarea']
+    and cardinality(formas) = length(array_to_tsvector(formas)) -- sin repetidas: un tsvector guarda cada una una vez
   ),
   creado timestamptz not null default now(),
   unique (seccion_id, tema, fecha)
@@ -26,6 +27,9 @@ create policy refuerzos_de_la_docente on public.refuerzos to authenticated
   using ((select privado.es_docente()) and exists (
     select 1 from public.secciones s where s.id = seccion_id and s.docente_id = (select auth.uid())
   ));
+-- Se suma a la anterior: solo se deshace lo de hoy en Lima. Lo de otros días se lee, pero queda fijo.
+create policy refuerzos_se_deshacen_el_mismo_dia on public.refuerzos as restrictive for delete to authenticated
+  using (fecha = (now() at time zone 'America/Lima')::date);
 
 notify pgrst, 'reload schema';
 commit;
