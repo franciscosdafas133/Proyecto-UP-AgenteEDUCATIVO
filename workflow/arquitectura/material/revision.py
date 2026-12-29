@@ -580,6 +580,38 @@ def mismo_parrafo(uno: str, otro: str) -> bool:
     return sin_frase(uno) == sin_frase(otro)
 
 
+def es_version_nueva(mensaje: str, texto: str, errores: list[dict]) -> bool:
+    """¿El mensaje es su texto vuelto a escribir? Trae la mayor parte de sus oraciones y alguna distinta.
+
+    Quien solo corrige escribe las oraciones con error: una versión trae además alguna que estaba bien, o todas.
+    """
+    def oraciones(crudo: str) -> list[str]:
+        sin_pedido = re.sub(r"^[^.?!\n:]*:\s+", "", crudo.strip())
+        return [o for o in cortar(sin_pedido) if re.search(r"\w", o) and not re.search(r"[¿?]", o)]
+
+    def palabras(oracion: str) -> set[str]:
+        return set(re.findall(r"\w+", acentuacion.sin_tildes(oracion.casefold())))
+
+    def tal_cual(oracion: str) -> str:
+        return " ".join(oracion.strip("«»“”\"' ").split())
+
+    suyas, dichas = oraciones(texto), oraciones(mensaje)
+    if len(dichas) < 2:
+        return False
+    bolsas = [palabras(o) for o in suyas]
+    conservadas, distinta = set(), False
+    for oracion in dichas:
+        bolsa = palabras(oracion)
+        parecido, cual = max(((2 * len(bolsa & b) / (len(bolsa) + len(b)), -i) for i, b in enumerate(bolsas)), default=(0, 0))
+        if parecido >= 0.6:
+            conservadas.add(-cual)
+            distinta = distinta or tal_cual(oracion) != tal_cual(suyas[-cual])
+        elif len(bolsa) > 4:   # «Ya lo corregí.» o «Gracias.» no son una oración nueva de su texto
+            distinta = True
+    con_error = {i for i, o in enumerate(suyas) if any(str(e.get("fragmento") or "") in o for e in errores)}
+    return distinta and 2 * len(conservadas) > len(suyas) and bool(conservadas - con_error or len(conservadas) == len(suyas))
+
+
 def _pide_revision(mensaje: str) -> bool:
     if al_inicio(CORRIGE_MI_PARRAFO, mensaje):
         return True
@@ -608,10 +640,12 @@ def texto_en_revision(usuarios: list[str], recortes=None) -> str | None:
 
     Con la intención conocida (comprension.py) vale cualquier forma de pedirlo y un texto corto;
     sin ella, como antes: un texto de MIN_TEXTO caracteres y un pedido con las palabras de PIDE_REVISION.
-    recortes (T14): si la IA ubicó el texto dentro del mensaje, solo esa parte.
+    recortes (T14): si la IA ubicó el texto dentro del mensaje, solo esa parte. Un recorte del mensaje entero lo pone
+    flujo.fluir en una versión nueva: es su texto aunque no lleve «:» tras el pedido.
     """
     textos = [i for i, t in enumerate(usuarios) if _es_texto(t) or tras_la_frase(usuarios[: i + 1])
-              or i and len(t) >= MIN_TEXTO_CORTO and _anuncia_texto(usuarios[i - 1]) and not t.startswith("[Adjunto: ")]
+              or i and len(t) >= MIN_TEXTO_CORTO and _anuncia_texto(usuarios[i - 1]) and not t.startswith("[Adjunto: ")
+              or isinstance(recortes, dict) and recortes.get(clave_recorte(t)) == [0, len(t)]]
     if not textos:
         return None
     i = textos[-1]

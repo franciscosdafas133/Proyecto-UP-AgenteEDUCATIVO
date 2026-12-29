@@ -894,6 +894,127 @@ class PistaQueSeEscapa(unittest.TestCase):
         self.assertTrue(self.frena(par + " Recuerda que recibir va con b.", self.PRIMOS, letras, opciones=True))
 
 
+class SinPaginaDeTeoria(unittest.TestCase):
+    """Estrés 2, punto 1 (9-sin-regla#3, A-corrige-otro#2): un ejercicio de un tema sin teoría no tumba la búsqueda."""
+
+    def test_emparejar_sin_pareja_sigue(self):
+        original = temas_manual.paginas
+        temas_manual.paginas = lambda: {30: {"tema": "x", "tipo": "ejercicio"}, 31: {"tema": "x", "tipo": "ejercicio"},
+                                        81: {"tema": "coma", "tipo": "teoria"}}
+        try:
+            ancho = [{"page": 30}, {"page": 31}, {"page": 81}]
+            self.assertEqual(flujo.emparejar({}, ancho, 8), ancho)
+        finally:
+            temas_manual.paginas = original
+
+
+class VersionNueva(_BaseConversacion):
+    """Estrés 2, punto 2 (7-cambia-el-texto#1): una versión nueva se revisa entera aunque la IA la lea como corrección."""
+
+    TEXTO = "El café peruano es muy conocido. Los agricultores, trabajan desde temprano. El clima de la selva es humedo."
+    CORREGIDO = "El café peruano es muy conocido. Los agricultores trabajan desde temprano. El clima de la selva es húmedo."
+    AGREGADA = "Ayer un vendedor de café se sentó detrás mío en el bus."
+    DETRAS = {"tema": "adverbio", "tipo": "otro", "fragmento": "detrás mío", "correccion": "detrás de mí",
+              "caso": "posesivo", "regla": "x"}
+
+    def abrir(self, coma="resuelto", **extra):
+        self.estado_inicial(self.TEXTO, [
+            _err("Los agricultores, trabajan", "Los agricultores trabajan", tipo="puntuacion", tema="coma", pagina=81,
+                 pasaje_id="m:p81:0081", cita="Entre sujeto y núcleo del predicado", estado=coma),
+            _err("humedo", "húmedo", tipo="tilde", tema="acentuacion", clase="esdrújula", pagina=12,
+                 pasaje_id="m:p12:0012", cita="Las esdrújulas llevan tilde siempre"),
+        ])
+        self.prueba["revision"].update(extra)
+        self.fijar_pluma("Mira esa oración otra vez. ¿Qué cambiarías? [P1]")
+        self.revisados = []
+
+    def manda(self, mensaje, *errores, accion="responde_ejercicio", corrige=(2,)):
+        def falso(texto, *a, **k):
+            self.revisados.append(texto)
+            return [dict(e) for e in errores]
+
+        def citar(lista, *a, **k):
+            for e in lista:
+                e.update(respaldo="si", pagina=45, pasaje_id="m:p45:0045", cita="Los posesivos")
+
+        originales = revision.detectar, respaldo.citar
+        revision.detectar, respaldo.citar = falso, citar
+        try:
+            return self.turno(mensaje, {"accion": accion, "lectura": "x",
+                                        "texto_revision": [{"n": n, "hizo": "corrige"} for n in corrige]})
+        finally:
+            revision.detectar, respaldo.citar = originales
+
+    def pendientes(self):
+        return [e["fragmento"] for e in self.prueba["revision"]["errores"] if e["estado"] == "pendiente"]
+
+    def test_se_revisa_entera_con_cualquier_presentacion(self):
+        version = f"{self.CORREGIDO} {self.AGREGADA}"
+        larga = version + " Me contó que su familia cultiva la tierra desde hace muchos años en Chanchamayo."
+        for mensaje in (f"Lo reescribí, revisa esta versión: {version}", version, f"Revisa otra vez. {version}",
+                        f"Aquí va:\n{version}", f"{version} ¿Ahora sí está bien?", larga):
+            for accion in ("responde_ejercicio", "abre_ejercicio"):
+                with self.subTest(mensaje=mensaje, accion=accion):
+                    self.abrir()
+                    fin = self.manda(mensaje, self.DETRAS, accion=accion)
+                    self.assertEqual(self.revisados, [mensaje])
+                    self.assertEqual(self.pendientes(), ["detrás mío"])
+                    self.assertNotIn("terminamos", fin["texto"])
+                    # La revisión sigue sobre la versión nueva y cierra al corregirla.
+                    fin = self.manda("detrás de mí", corrige=(1,))
+                    self.assertEqual(self.revisados, [mensaje])
+                    self.assertIn("terminamos", fin["texto"])
+
+    def test_si_la_version_no_trae_errores_cierra_despues_de_revisarla(self):
+        for mensaje in (self.CORREGIDO, f"{self.CORREGIDO} Mis abuelos venden sus granos en la feria del pueblo todos los "
+                                        "domingos y conversan con los vecinos que llegan de otras provincias."):
+            self.abrir(coma="pendiente")
+            fin = self.manda(mensaje, corrige=(1, 2))
+            self.assertEqual(self.revisados, [mensaje])
+            self.assertEqual(self.pendientes(), [])
+            self.assertIn("Con eso terminamos", fin["texto"])
+            self.assertIn("húmedo", fin["texto"])
+
+    def test_si_la_revision_falla_no_cierra(self):
+        self.abrir()
+        original = revision.detectar_varias
+        revision.detectar_varias = lambda *a, **k: None
+        try:
+            fin = self.turno(f"{self.CORREGIDO} {self.AGREGADA}",
+                             {"accion": "responde_ejercicio", "texto_revision": [{"n": 2, "hizo": "corrige"}]})
+        finally:
+            revision.detectar_varias = original
+        self.assertNotIn("terminamos", fin["texto"])
+        self.assertTrue(revision.sin_buscar(self.prueba["revision"]))
+
+    def test_correcciones_y_preguntas_no_son_una_version(self):
+        casos = [("El clima de la selva es húmedo.", "responde_ejercicio"),
+                 ("húmedo", "responde_ejercicio"),
+                 ("Los agricultores trabajan desde temprano. El clima de la selva es húmedo.", "responde_ejercicio"),
+                 ("Ya las corregí. Los agricultores trabajan desde temprano. El clima de la selva es húmedo. Gracias.",
+                  "responde_ejercicio"),
+                 ("«Los agricultores trabajan»; «húmedo».", "responde_ejercicio"),
+                 (f"¿En «{self.TEXTO}» qué está mal?", "responde_ejercicio"),
+                 (f"{self.TEXTO} No entiendo qué tengo que cambiar ahí.", "pregunta_teoria"),
+                 (f"{self.CORREGIDO} ¿Por qué se quita la coma?", "pregunta_teoria")]
+        for mensaje, accion in casos:
+            with self.subTest(mensaje=mensaje):
+                self.abrir(coma="pendiente")
+                huella = self.prueba["revision"]["huella"]
+                self.manda(mensaje, self.DETRAS, accion=accion, corrige=())
+                self.assertEqual(self.revisados, [])
+                self.assertEqual(self.prueba["revision"]["huella"], huella)
+
+    def test_la_version_nueva_del_archivo_se_revisa_y_el_archivo_queda_aparte(self):
+        self.abrir(texto=self.TEXTO, huella=revision.huella(self.TEXTO))
+        self.mensajes[0]["content"] = "[Adjunto: foto.jpg]"
+        mensaje = f"Lo reescribí, revisa esta versión: {self.CORREGIDO} {self.AGREGADA}"
+        self.manda(mensaje, self.DETRAS)
+        self.assertEqual(self.revisados, [mensaje])
+        self.assertEqual(self.pendientes(), ["detrás mío"])
+        self.assertEqual(self.prueba["revision_aparte"]["texto"], self.TEXTO)
+
+
 class Fila6PaginaUnaVez(unittest.TestCase):
     """Fila 6: no cita la misma página dos veces; ante la duda no rompe la frase."""
 

@@ -1037,7 +1037,8 @@ def emparejar(ficha: dict, ancho: list[dict], k: int) -> list[dict]:
             pareja = next((p for p in del_tema if p["page"] == preferida), None)
             pareja = pareja or next((p for p in del_tema if tipos[p["page"]]["tipo"] == "teoria"), None)
             if pareja is None:
-                pagina = preferida or min(pag for pag, v in tipos.items() if v["tema"] == info["tema"] and v["tipo"] == "teoria")
+                pagina = preferida or min((pag for pag, v in tipos.items() if v["tema"] == info["tema"] and v["tipo"] == "teoria"),
+                                          default=None)   # un tema sin página de teoría se queda sin pareja
                 src = next((v for v in RP.indice()["corpus"].values() if v["page"] == pagina), None)
                 pareja = _pasaje(src, 0.0) if src else None
         elif ficha.get("quiere") in _PRACTICA:
@@ -1471,12 +1472,35 @@ def fluir(data: dict):
     abrir_ficha_main(messages, sesion, ficha)
     # T59: cualquier error pendiente del texto que el alumno corrigió queda resuelto, no solo el actual.
     juzgado = lambda t: (sesion["intenciones"].get(entender.huella(t)) or {}).get("quiere") == "revisar"
+    # Una versión nueva de su texto se revisa entera, aunque la IA la haya leído como una corrección (estrés del 28/12).
+    leida, nombra_tema = ficha, bool(ficha.get("revisar_temas"))
+    nueva = (not vuelve and isinstance(previo, dict) and ficha.get("quiere") in ("intento", "revisar", "otro")
+             and revision.es_version_nueva(mensaje, revision.texto_guardado(usuarios[:-1], previo) or "", errores_del_texto(previo)))
+    if nueva:
+        ficha = {**ficha, "quiere": "revisar", "minima": None, "respuesta": None, "corrige": [], "sin_confirmar": [], "pasos_texto": [],
+                 "revisar_temas": ficha.get("revisar_temas") or previo.get("elegidos") or []}
+        abrir_ficha_main(messages, sesion, ficha)
     cambia = archivo and not vuelve and revision.escribio_otro(
-        usuarios, ficha.get("quiere") == "revisar", bool(ficha.get("revisar_temas")), previo["texto"], juzgado)
+        usuarios, ficha.get("quiere") == "revisar", nombra_tema, previo["texto"], juzgado)
+    if nueva and archivo:
+        nueva = False   # el archivo cambia por escribio_otro; si dice que no, el mensaje se lee como venía
+        if not cambia:
+            ficha = leida
+            abrir_ficha_main(messages, sesion, ficha)
     if cambia:   # escribió otro texto: se revisa ese y el archivo queda aparte
         previo, tipo_tarea, archivo = dejar_archivo(guardado, revision.texto_en_revision(usuarios)), None, False
         ficha = {**ficha, "quiere": "revisar", "respuesta": None}
-    previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
+    if nueva:
+        texto = revision.texto_guardado(usuarios[:-1], previo) or ""
+        corregidos = [e for e in errores_del_texto(previo) if e.get("estado") == "pendiente" and correccion_escrita(e, mensaje, texto)
+                      and not _seguidas(_fichas(e["fragmento"], True), _fichas(mensaje, True))]
+        previo = {**previo, "recortes": {**(previo.get("recortes") or {}), revision.clave_recorte(mensaje): [0, len(mensaje)]}}
+        vista = RP.resolver_revision(RP.iniciar_revision(messages, previo, por_tema=True, temas=ficha["revisar_temas"])) or {}
+        previo = vista.get("estado") or revision.revisar_hilo(usuarios, previo, None, por_tema=True)
+        previo["fecha"] = fecha.isoformat()
+        elegir_temas(previo, ficha)
+    else:
+        previo, corregidos = (previo, []) if vuelve or cambia else aplicar_correcciones(previo, ficha, mensaje, revision.texto_guardado(usuarios, previo) or "")
     # El párrafo sin atender puede venir en este mensaje o en el anterior («revísalo»).
     sueltos = ([] if ficha.get("revisar_temas") else [mensaje]) + [t for t in usuarios[-2:-1] if not juzgado(t)]
     if (archivo and not vuelve and not corregidos and ficha.get("quiere") == "revisar"
@@ -1542,7 +1566,10 @@ def fluir(data: dict):
         # busquen de verdad). Nunca queda atrapado en la pregunta de temas.
         temas = ["todos"]
         ficha = {**ficha, "revisar_temas": ["todos"], "todos_por_defecto": True}
-    tarea_revision = None if archivo and not es_por_tema(previo) else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
+    if nueva:
+        tarea_revision = {"tipo": "texto", "listo": previo}   # ya se revisó arriba, para saber si queda algo
+    else:
+        tarea_revision = None if archivo and not es_por_tema(previo) else RP.iniciar_revision(messages, previo, por_tema=True, temas=temas)
     resuelta = adjunto
     if isinstance(tarea_revision, dict) and tarea_revision.get("tipo") == "texto":
         # TASK-64: con un texto en revisión se espera la lista de errores antes de buscar: la búsqueda sale de ella.
