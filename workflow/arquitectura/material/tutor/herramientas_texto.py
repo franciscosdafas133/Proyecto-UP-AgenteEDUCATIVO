@@ -10,6 +10,10 @@ que se trabaja de a uno, en el orden del texto, cada uno con su cuenta (metodo.p
   lecturas, como siempre); las demás no gastan IA. Un punto que ya no está queda resuelto, uno igual conserva sus
   cuentas y uno nuevo se agrega (versiones.rehacer). Lo corregido se le cuenta a metodo.py y Luna recibe qué corrigió
   (`corrigio`: tipo, lo que estaba y lo que escribió ahora), para reconocérselo; nunca lo pendiente.
+  Por eso una oración corregida y pegada entera hace dos lecturas (las de su oración), no cero: es el precio de ver
+  también lo nuevo que traiga. Un punto cuya oración desapareció queda resuelto en silencio (no va en `corrigio`).
+- Si lo copiado trae, en sus bordes, un tramo con palabras que no estaba en el texto, la primera vez Luna recibe un
+  aviso para copiar solo el texto del estudiante; si lo manda igual en ese turno, se toma entero (lo decide ella).
 - Si Luna propone como respuesta (comprobar_respuesta) un texto entero que es una versión nueva, se trabaja igual, y
   Luna recibe la forma de comprobar_respuesta con `corrigio`. Una parte del texto se comprueba como siempre.
 - Otro texto se revisa entero y se abre; el trabajo que estaba abierto pasa a la pausa.
@@ -29,6 +33,8 @@ MOTIVOS_SIN_ERRORES = ("duda", "tema_no_visto")
 AVISO_TEXTO = "Falta «texto»: copia el texto del estudiante tal cual está en su mensaje."
 AVISO_NO_ESTA = "Ese texto no está en lo que escribió el estudiante: cópialo tal cual de su mensaje."
 AVISO_PIDE = "«pide» debe ser corregir o analizar."
+AVISO_SOBRA = ("Lo copiado trae, al inicio o al final, algo que no estaba en su texto: «{}». Copia solo el texto del "
+               "estudiante, sin saludo ni pedido. Si eso también es parte de su texto, vuelve a mandarlo igual.")
 
 
 def _ubicar(ctx: Contexto, copiado: str) -> str | None:
@@ -65,8 +71,9 @@ def _retomar(ctx: Contexto, trabajo: dict) -> dict:
 
 
 def _ya_en_la_mesa(ctx: Contexto, texto: str) -> dict | None:
-    """Si el texto ya es un trabajo con puntos abiertos, se retoma con sus cuentas, sin revisarlo de nuevo."""
-    trabajo = next((t for t in _trabajos(ctx.mesa) if t["texto"] == texto and _abierto_de(t)), None)
+    """Si el texto ya es un trabajo de clase texto con puntos abiertos, se retoma con sus cuentas, sin revisarlo de nuevo."""
+    trabajo = next((t for t in _trabajos(ctx.mesa) if t["clase"] == "texto" and t["texto"] == texto and _abierto_de(t)),
+                   None)   # un análisis de la misma oración no es este trabajo: corregirla se revisa (revisión R1)
     return _retomar(ctx, trabajo) if trabajo else None
 
 
@@ -87,10 +94,11 @@ def _de_revision(ctx: Contexto, texto: str, hallado: dict) -> dict:
 
 def _version_de(ctx: Contexto, texto: str) -> tuple[dict, dict] | None:
     """(trabajo, versión) del primer texto de la mesa del que `texto` es una versión: el abierto y luego la pausa,
-    del más reciente al más viejo."""
-    abierto = [ctx.mesa["abierto"]] if ctx.mesa["abierto"] else []
+    del más reciente al más viejo. Si Luna ya mandó este texto con lo que sobraba en sus bordes, va entero."""
+    abierto, con_bordes = [ctx.mesa["abierto"]] if ctx.mesa["abierto"] else [], ("sobra", texto) in ctx.revisados
     for trabajo in abierto + ctx.mesa["pausa"][::-1]:
-        version = revisar.comparar_versiones(trabajo["texto"], texto) if trabajo["clase"] == "texto" else None
+        version = revisar.comparar_versiones(trabajo["texto"], texto, con_bordes) if trabajo["clase"] == "texto" \
+            else None
         if version:
             return trabajo, version
     return None
@@ -166,6 +174,9 @@ def revisar_texto(args: dict, ctx: Contexto) -> dict:
         hecho = _ya_en_la_mesa(ctx, texto)
         if hecho is None:
             version = _version_de(ctx, texto)
+            if version and version[1]["sobra"]:   # la primera vez se pregunta; si lo manda igual, va entero
+                ctx.revisados[("sobra", texto)] = True
+                return {"aviso": AVISO_SOBRA.format(" / ".join(version[1]["sobra"]))}
             hecho = _nueva_version(ctx, *version) if version else None
         ctx.revisados[texto] = hecho or _de_revision(ctx, texto, revisar.revisar(texto, ctx.fecha))
     return ctx.revisados[texto]
@@ -187,7 +198,7 @@ def comprobar_respuesta(args: dict, ctx: Contexto) -> dict:
     respuesta = args.get("respuesta") if isinstance(args.get("respuesta"), str) else ""
     texto = _ubicar(ctx, respuesta) if respuesta.strip() and respuesta.strip() not in ctx.comparados else None
     hallado = _version_de(ctx, texto) if texto else None
-    if hallado and not hallado[1]["parte"] and hallado[0]["texto"] != hallado[1]["texto"]:   # entero, no una parte
+    if hallado and not hallado[1]["sobra"] and hallado[0]["texto"] != hallado[1]["texto"]:
         hecho = ctx.revisados.get(texto) or _nueva_version(ctx, *hallado)
         if hecho:
             ctx.revisados[texto] = hecho

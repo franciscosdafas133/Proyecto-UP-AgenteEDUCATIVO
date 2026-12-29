@@ -7,21 +7,22 @@ Regla de parecido (general: no mira frases ni temas, solo cuánto se conserva):
 - Dos oraciones son la misma si coinciden en al menos PARECIDA (70 %) de sus letras, sin tildes, mayúsculas ni espacios
   repetidos. Corregir una tilde, una coma o una concordancia toca pocas letras (más del 90 % sigue igual); otra oración,
   aunque hable de lo mismo, queda cerca de la mitad o menos.
-- Las oraciones se alinean en orden, con la mayor cantidad de pares. El texto es el mismo si se alinean al menos MISMA
-  (la mitad) de las oraciones del más largo de los dos: una versión nueva conserva la mayoría de sus oraciones, y con
-  menos de la mitad es otro texto que comparte alguna oración.
-- Unir o partir oraciones baja la alineación: por eso, antes que nada, es el mismo texto entero si se parece en
+- Las oraciones se alinean en orden, con la mayor cantidad de pares. Es el mismo texto si se alinean al menos MISMA
+  (2/3) de las oraciones del texto ANTERIOR: la versión nueva conserva casi todo lo que había (puede agregar
+  oraciones). Con dos oraciones hacen falta las dos: compartir una sola es otro texto (revisión R1). Una oración suelta
+  de un párrafo es otro texto, o una respuesta para comprobar_respuesta.
+- Unir o partir oraciones baja la alineación: por eso también es el mismo texto si el texto entero se parece en
   revisar.UMBRAL (85 %), el mismo parecido con que se ubica lo que copia Luna.
-- Si no, y todas las oraciones enviadas se alinean pero son menos que las del trabajo, es una parte del trabajo: la
-  versión nueva es el trabajo con esas oraciones cambiadas. Lo que no mandó queda como estaba (nada se da por resuelto
-  por faltar).
 
-Lo que rodea al texto en el chat (`recortar`): si el texto anterior calza justo desde el inicio (o hasta el final) de
-lo copiado, las palabras que sobran antes (o después) no son del texto. Así un pedido pegado a la primera oración
-(«listo profe aca va de nuevo: El sábado…») no se revisa como si fuera del alumno. Un signo solo sí cuenta.
+Lo que sobra en los bordes (`bordes`): si el texto anterior calza justo desde el inicio (o hasta el final) de lo
+copiado, y antes (o después) queda un tramo con palabras que no corresponde a nada del texto anterior, la versión no se
+usa todavía: `sobra` lo nombra y herramientas_texto le pide a Luna que copie solo el texto del estudiante. Si Luna lo
+manda igual otra vez en ese turno, el tramo es del texto (decide ella). El código no adivina qué es charla.
 
 Los puntos (`rehacer`): uno cuya oración no cambió, o cuyo lugar no se tocó, sigue igual, con sus cuentas. Uno cuyo
-lugar cambió queda resuelto si ahí está su corrección o si la revisión de su oración, segura, ya no lo ve; si la
+lugar cambió queda resuelto si ahí está su corrección o si la revisión de su oración ya no lo ve y no dudó (hoy la
+revisión no dice dónde dudó: cualquier duda lo deja abierto). Uno cuya oración desapareció queda resuelto en silencio:
+no va en `corrigio` ni cuenta como acierto; si la
 revisión lo ve de nuevo en ese lugar es el mismo punto (con sus cuentas; si cambió lo que estaba mal y sigue mal, es un
 fallo). Lo que la revisión vea fuera de los puntos de antes es un punto nuevo.
 """
@@ -32,7 +33,7 @@ import re
 import unicodedata
 
 PARECIDA = 0.7          # parte de las letras que deben coincidir para que dos oraciones sean la misma
-MISMA = 0.5             # parte de las oraciones (del texto más largo) que deben alinearse
+MISMA = 2 / 3           # parte de las oraciones del texto anterior que deben alinearse
 TOPE_ORACIONES = 200    # con más, solo se mira el parecido del texto entero
 SEPARA = "\n\n"         # entre las oraciones que cambiaron, al revisarlas juntas: siempre corta la oración
 ABIERTOS = ("pendiente", "encontrado")
@@ -72,65 +73,50 @@ def alinear(viejas: list[str], nuevas: list[str]) -> list[tuple[int, int]]:
 _PIEZA = re.compile(r"[\w\u0300-\u036f]+|[^\w\s]")
 
 
-def recortar(anterior: str, nueva: str) -> str:
-    """`nueva` sin las palabras que sobran en sus bordes: si el texto anterior empieza (o termina) justo donde calza, lo
-    que va antes (o después) y tiene alguna palabra no es del texto, es lo que lo rodea en el chat («listo profe…»).
-    Un signo solo sí es del texto (un punto final que agregó), y un borde que cambió no se toca."""
+def bordes(anterior: str, nueva: str) -> tuple[int, int]:
+    """(desde, hasta) de `nueva` sin los tramos con palabras que sobran en sus bordes (ver arriba). Un signo solo, como
+    un punto final agregado, no sobra; un borde que cambió (el texto anterior no calza justo ahí) tampoco."""
     viejas = [_plano(m.group()) for m in _PIEZA.finditer(anterior)]
     nuevas = list(_PIEZA.finditer(nueva))
     bloques = difflib.SequenceMatcher(None, viejas, [_plano(m.group()) for m in nuevas],
                                       autojunk=False).get_matching_blocks()[:-1]
-    if not bloques:
-        return nueva
-    palabra = lambda piezas: any(m.group()[:1].isalnum() for m in piezas)  # noqa: E731
     desde, hasta = 0, len(nueva)
+    if not bloques:
+        return desde, hasta
+    palabra = lambda piezas: any(m.group()[:1].isalnum() for m in piezas)  # noqa: E731
     a, b, _ = bloques[0]
     if a == 0 and b > 0 and palabra(nuevas[:b]):
         desde = nuevas[b].start()
     a, b, largo = bloques[-1]
     if a + largo == len(viejas) and b + largo < len(nuevas) and palabra(nuevas[b + largo:]):
         hasta = nuevas[b + largo - 1].end()
-    return nueva[desde:hasta]
+    return desde, hasta
 
 
-def _empalmar(anterior: str, viejas: list[dict], nuevas: list[dict], pares: list) -> str:
-    """El trabajo con cada oración enviada en el lugar de la suya, sin lo que la rodea en el chat."""
-    texto = anterior
-    for i, j in sorted(pares, reverse=True):
-        texto = texto[:viejas[i]["inicio"]] + recortar(viejas[i]["texto"], nuevas[j]["texto"]) + texto[viejas[i]["fin"]:]
-    return texto
-
-
-def comparar_versiones(anterior: str, nueva: str) -> dict | None:
-    """None si `nueva` es otro texto. Si es el mismo: {"texto": la versión completa, "parte": si llegó solo una parte,
-    "oraciones": [{"n", "texto", "inicio", "fin", "antes": la oración de `anterior` con que se alinea o None, "cambio":
-    si no está tal cual}]}. Lo que rodea al texto en el chat no entra (`recortar`)."""
+def comparar_versiones(anterior: str, nueva: str, con_bordes: bool = False) -> dict | None:
+    """None si `nueva` es otro texto. Si es el mismo: {"texto": la versión, "sobra": [tramos de los bordes que no son
+    del texto anterior; si hay, la versión no se usa], "oraciones": [{"n", "texto", "inicio", "fin", "antes": la
+    oración de `anterior` con que se alinea o None, "cambio": si no está tal cual}]}. `con_bordes`: Luna ya confirmó
+    los tramos de los bordes, son parte del texto."""
     from tutor.revisar import UMBRAL, oraciones   # revisar.py importa este módulo al final
     if not isinstance(anterior, str) or not isinstance(nueva, str):
         return None
-    nueva = recortar(anterior, nueva)
+    desde, hasta = (0, len(nueva)) if con_bordes else bordes(anterior, nueva)
+    sobra = [t.strip() for t in (nueva[:desde], nueva[hasta:]) if t.strip()]
+    nueva = nueva[desde:hasta]
     viejas, nuevas = oraciones(anterior), oraciones(nueva)
     if not viejas or not nuevas:
         return None
     pocas = len(viejas) <= TOPE_ORACIONES and len(nuevas) <= TOPE_ORACIONES
     pares = alinear([o["texto"] for o in viejas], [o["texto"] for o in nuevas]) if pocas else []
-    parte = False
-    if _parecido(anterior, nueva) >= UMBRAL:
-        completo = nueva
-    elif pares and len(pares) == len(nuevas) < len(viejas):
-        completo, parte = _empalmar(anterior, viejas, nuevas, pares), True
-    elif len(pares) >= MISMA * max(len(viejas), len(nuevas)):
-        completo = nueva
-    else:
+    if _parecido(anterior, nueva) < UMBRAL and len(pares) < MISMA * len(viejas):
         return None
-    finales = oraciones(completo)
-    pocas = len(finales) <= TOPE_ORACIONES
-    con = dict((j, i) for i, j in alinear([o["texto"] for o in viejas], [o["texto"] for o in finales])) if pocas else {}
+    con = {j: i for i, j in pares}
     salida = []
-    for j, o in enumerate(finales):
+    for j, o in enumerate(nuevas):
         antes = viejas[con[j]] if j in con else None
         salida.append({**o, "antes": antes, "cambio": antes is None or antes["texto"] != o["texto"]})
-    return {"texto": completo, "parte": parte, "oraciones": salida}
+    return {"texto": nueva, "sobra": sobra, "oraciones": salida}
 
 
 # --- Revisar solo lo que cambió ---------------------------------------------------------------------------------
@@ -218,7 +204,10 @@ def _seguir(p: dict, donde, nuevos: list[dict], completo: str, segura: bool) -> 
         return {**igual, **{k: p[k] for k in ("n", "estado", "ayudas", "fallos")}}, "no" if cambio else None
     if igual is None and lugar and ahora.strip() != p["correccion"].strip() and not segura:
         return {**p, "inicio": lugar[0], "fin": lugar[1], "fragmento": ahora}, None   # la revisión dudó: sigue
-    inicio, fin = lugar or (0, 0)
+    if lugar is None:   # su oración ya no está: queda resuelto en silencio (no se corrigió en su lugar)
+        return {**p, "inicio": 0, "fin": 0, "correccion": "",
+                "estado": "resuelto" if p["estado"] in ABIERTOS else p["estado"]}, None
+    inicio, fin = lugar
     # Ahí ya no hay nada que corregir. Un punto cerrado que se escribió mal otra vez queda cerrado: el nuevo se agrega.
     cerrado = {**p, "inicio": inicio, "fin": fin, "correccion": ahora}
     return cerrado, "corrige" if igual is None and p["estado"] != "resuelto" else None

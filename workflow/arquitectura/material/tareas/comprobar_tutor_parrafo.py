@@ -59,6 +59,8 @@ class Lector:
             p["n"] = n
         if puntos:
             return {"hay_que_trabajar": True, "puntos": puntos, "dudosos": self.dudosos}
+        if self.dudosos:
+            return {"sin_errores_seguros": True, "motivo": "duda", "dudosos": self.dudosos}
         return {"bien_escrito": True, "temas": ["acentuacion"]}
 
 
@@ -256,13 +258,13 @@ def prueba_version_de_un_trabajo_en_pausa() -> None:
     assert lector.pedidos == [S3_BIEN]
 
 
-def prueba_una_oracion_del_parrafo_es_una_parte() -> None:
+def prueba_una_oracion_del_parrafo_es_otro_texto() -> None:
+    # Revisión R1: es el mismo texto solo si se alinean 2/3 de las oraciones del anterior. Una suelta es otro texto.
     primera, _, _ = _abierto_el_parrafo()
-    salida, luna, lector = _con(primera["prueba"], f"la última quedaría: {S3_BIEN}", _revisar(S3_BIEN))
+    salida, luna, lector = _con(primera["prueba"], S3_BIEN, _revisar(S3_BIEN))
     assert lector.pedidos == [S3_BIEN]
-    assert abierto(salida)["texto"] == f"{S1} {S2} {S3_BIEN}", "las otras oraciones siguen como estaban"
-    assert _cuentas(salida) == [("tilde", "pendiente", 1, 0), ("signo", "pendiente", 0, 0),
-                                ("concordancia", "resuelto", 0, 0)]
+    tutor = salida["prueba"]["tutor"]
+    assert tutor["abierto"]["texto"] == TEXTO and _cuentas(salida)[2][1] == "pendiente", "el párrafo sigue igual"
 
 
 def prueba_la_misma_version_no_se_revisa() -> None:
@@ -287,12 +289,16 @@ def prueba_comparar_versiones() -> None:
     assert revisar.comparar_versiones(TEXTO, OTRO) is None, "otro párrafo"
     assert revisar.comparar_versiones("Ayer compre pan.", "Mañana iré al cine.") is None
     assert revisar.comparar_versiones("Ayer compre pan.", "Ayer compré pan.")["texto"] == "Ayer compré pan."
-    parte = revisar.comparar_versiones(TEXTO, S3_BIEN)
-    assert parte["texto"] == f"{S1} {S2} {S3_BIEN}", "una parte se pone en su lugar"
+    assert revisar.comparar_versiones(TEXTO, S3_BIEN) is None, "una oración suelta no es el párrafo"
     junta = "Mi tia vive en el campo, cuando llueve el río crece mucho. " + S3
     assert revisar.comparar_versiones(TEXTO, junta)["texto"] == junta, "unir dos oraciones sigue siendo el mismo texto"
     otra_mitad = f"{S1} Hoy hace frío en la ciudad. Mañana vamos a la playa con mi abuela."
-    assert revisar.comparar_versiones(TEXTO, otra_mitad) is None, "menos de la mitad de sus oraciones"
+    assert revisar.comparar_versiones(TEXTO, otra_mitad) is None, "menos de 2/3 de sus oraciones"
+    dos = "Mi tia vive en el campo. Los niños del pueblo juega en la plaza."
+    assert revisar.comparar_versiones(dos, "Mi tia vive en el campo. Ayer la pelicula fue muy larga.") is None, \
+        "con dos oraciones, compartir una es otro texto (R1, E2)"
+    agrega = revisar.comparar_versiones(TEXTO, f"{TEXTO} Al final volvimos a casa.", con_bordes=True)
+    assert [o["cambio"] for o in agrega["oraciones"]] == [False, False, False, True], "agregar oraciones vale"
 
 
 # --- Arreglos de la prueba real ---------------------------------------------------------------------------------
@@ -314,29 +320,71 @@ def _real_abierto():
     return turno_de(charla(f"hola profe me revisas este parrafo porfa: {REAL}"))
 
 
-def prueba_el_pedido_del_chat_no_entra_en_la_version() -> None:
+def prueba_lo_que_sobra_en_los_bordes_se_pregunta() -> None:
     primera = _real_abierto()
     lector = Lector(errores=ERRORES_REAL)
-    for herramienta, args in (("revisar_texto", {"texto": PEDIDO + REAL_V2, "pide": "corregir", "pregunta": None}),
-                              ("comprobar_respuesta", {"respuesta": PEDIDO + REAL_V2})):
-        lector.pedidos.clear()
-        luna = con(Luna(pide((herramienta, args)), escribe("Sigamos.")), lector)
-        salida = turno_de(charla(REAL, "Mira.", PEDIDO + REAL_V2), primera["prueba"])
-        assert abierto(salida)["texto"] == REAL_V2, abierto(salida)["texto"]
-        assert all("profe" not in t for t in lector.pedidos), lector.pedidos
-        tipos = [(p["tipo"], p["estado"], abierto(salida)["texto"][p["inicio"]:p["fin"]]) for p in abierto(salida)["puntos"]]
-        assert ("tilde", "pendiente", "fuímos") in tipos, tipos
-        assert ("signo", "resuelto", "pan,") in tipos and ("tilde", "resuelto", "sábado") in tipos, tipos
-        assert "corrigio" in json.dumps(salidas(luna.pedidos[1]))
+    copia = {"texto": PEDIDO + REAL_V2, "pide": "corregir", "pregunta": None}
+    luna = con(Luna(pide(("revisar_texto", copia)), pide(("revisar_texto", {**copia, "texto": REAL_V2})),
+                    escribe("Sigamos.")), lector)
+    salida = turno_de(charla(REAL, "Mira.", PEDIDO + REAL_V2), primera["prueba"])
+    aviso = salidas(luna.pedidos[1])[0]
+    assert "aviso" in aviso and "listo profe aca va de nuevo" in aviso["aviso"], aviso
+    assert lector.pedidos == ["El sábado fuímos al parque con mis primos.\n\nLlevamos pan, queso y jugo para compartir."
+                              "\n\nLas hojas de los árboles se cayeron con el viento."], "solo después de copiarlo bien"
+    assert abierto(salida)["texto"] == REAL_V2
+    tipos = [(p["tipo"], p["estado"], REAL_V2[p["inicio"]:p["fin"]]) for p in abierto(salida)["puntos"]]
+    assert ("tilde", "pendiente", "fuímos") in tipos and ("signo", "resuelto", "pan,") in tipos, tipos
 
 
-def prueba_recortar_lo_que_sobra_en_los_bordes() -> None:
-    assert revisar.comparar_versiones(REAL, PEDIDO + REAL_V2)["texto"] == REAL_V2
-    assert revisar.comparar_versiones(REAL, REAL_V2 + " gracias profe")["texto"] == REAL_V2
-    sin_punto = REAL[:-1]
-    assert revisar.comparar_versiones(sin_punto, REAL)["texto"] == REAL, "un signo agregado al final es parte"
-    parte = revisar.comparar_versiones(REAL, "la ultima seria Las hojas de los árboles se cayeron con el viento.")
-    assert parte["texto"] == REAL.replace("se cayó", "se cayeron") and parte["parte"], parte
+def prueba_si_luna_lo_manda_igual_es_del_texto() -> None:
+    # Revisión R1 (E4): una oración nueva al inicio es del alumno: Luna la confirma mandándola igual.
+    primera, _, _ = _abierto_el_parrafo()
+    nuevo = "Mi pelicula favorita. " + TEXTO
+    salida, luna, lector = _con(primera["prueba"], nuevo, _revisar(nuevo), _revisar(nuevo))
+    assert "aviso" in salidas(luna.pedidos[1])[0]
+    assert lector.pedidos == ["Mi pelicula favorita."], lector.pedidos
+    assert abierto(salida)["texto"] == nuevo and _cuentas(salida)[0] == ("tilde", "pendiente", 1, 0)
+    assert abierto(salida)["texto"][abierto(salida)["puntos"][0]["inicio"]:].startswith("pelicula")
+
+
+def prueba_bordes_un_signo_no_sobra() -> None:
+    assert revisar.comparar_versiones(REAL[:-1], REAL)["sobra"] == [], "un punto final agregado es del texto"
+    assert revisar.comparar_versiones(REAL, PEDIDO + REAL_V2)["sobra"] == [PEDIDO.strip()]
+    assert revisar.comparar_versiones(REAL, REAL_V2 + " gracias profe")["sobra"] == ["gracias profe"]
+    assert revisar.comparar_versiones(REAL, "Ese" + REAL_V2[2:])["sobra"] == [], "un borde cambiado no sobra"
+
+
+def prueba_oracion_que_desaparece_se_resuelve_en_silencio() -> None:
+    # Revisión R1 (E5): su error no se corrigió en su lugar: no va en corrigio ni felicita.
+    primera, _, _ = _abierto_el_parrafo()
+    version = f"{S1} {S2} En la plaza hay muchos árboles."
+    salida, luna, lector = _con(primera["prueba"], version, _revisar(version))
+    resultado = salidas(luna.pedidos[1])[0]
+    assert "corrigio" not in resultado and resultado["ayuda"]["nivel"] == 1, resultado
+    assert ("concordancia", "resuelto", 0, 0) in _cuentas(salida) and salida["politica"] == "pista"
+
+
+def prueba_reescrita_con_dudas_sigue_abierta() -> None:
+    # Revisión R1: el error ya no se ve, pero la revisión de esa oración dudó: no cuenta como corregido.
+    primera, _, _ = _abierto_el_parrafo()
+    version = f"{S1} {S2} Los niños del pueblo corren en la plaza."
+    salida, luna, lector = _con(primera["prueba"], version, _revisar(version), lector=Lector(dudosos=1))
+    assert ("concordancia", "pendiente", 0, 0) in _cuentas(salida), _cuentas(salida)
+    assert "corrigio" not in salidas(luna.pedidos[1])[0]
+    salida, luna, lector = _con(primera["prueba"], version, _revisar(version))
+    assert ("concordancia", "resuelto", 0, 0) in _cuentas(salida), "sin dudas, sí"
+
+
+def prueba_corregir_la_oracion_de_un_analisis_la_revisa() -> None:
+    # Revisión R1 (A1): un análisis abierto sobre la misma oración no es un trabajo de texto: corregirla la revisa.
+    import comprobar_tutor_analisis as A
+    abierta, _, _ = A.abrir(A.LEIDA, A.LEIDA)
+    lector = Lector()
+    luna = A.con(A.Luna(_revisar(A.ORACION), A.escribe("ok")), A.Objeto())
+    revisar.revisar = lector
+    salida = A.turno_de(A.charla(A.PIDE, "Veamos.", f"¿y está bien escrita? {A.ORACION}"), abierta["prueba"])
+    assert lector.pedidos == [A.ORACION] and salidas(luna.pedidos[1])[0]["bien_escrito"] is True
+    assert salida["politica"] == "felicitar"
 
 
 if __name__ == "__main__":
