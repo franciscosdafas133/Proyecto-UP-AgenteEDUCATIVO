@@ -319,10 +319,8 @@ describe("página impresa en todas las pantallas (sin doble conversión)", () =>
 
     await act(async () => raiz.render(h(Resumen, {
       datos,
-      practica: null,
-      directorio: {},
       enlace: (v) => `/docente?vista=${v}`,
-      enlaceAlumno: (id) => `/docente?alumno=${id}`,
+      refuerzo: null,
     })));
 
     const texto = contenedor.textContent ?? "";
