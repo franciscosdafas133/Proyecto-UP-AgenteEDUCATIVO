@@ -700,6 +700,7 @@ def _cabeceras() -> dict:
 
 # T19: el tope vive en config.TOPES (PLUMA_TOPE_CHAT); ver tareas/medir_topes.py.
 MAX_SALIDA = config.TOPES["chat"]
+FRASE_INCOMPLETA = "No pude completar la respuesta; reformula tu pregunta, por favor."
 AVISO_CORTE = "(Se me cortó la respuesta. Escribe «sigue» y la completo.)"
 
 
@@ -1034,7 +1035,7 @@ def cuerpo_seguro(crudo: str, pasajes: list[dict], politica: str) -> str:
     if solo_etiqueta or not bajo or rechazo_total:
         if rechazo_total or not pasajes:
             return FRASE_SIN_SOPORTE
-        return "No pude completar la respuesta; reformula tu pregunta, por favor."
+        return FRASE_INCOMPLETA
     return visible
 
 
@@ -1785,6 +1786,8 @@ def con_guardia(prep: dict) -> tuple[str, str | None]:
     """
     guardia = prep["guardia_salida"]
     crudo, motivo = _completa(prep)
+    if not crudo.strip():
+        return crudo, motivo   # no hay nada que revisar: la pista de respaldo haría pasar una falla por una ayuda
     if guardia.get("revisar_metodo"):
         # T30: la primera revisión mira también el método. Una falla de método pide una sola reescritura; si la nueva
         # no pasa limpia (revela o sin veredicto), sale la versión que ya no revelaba nada: nunca la pista de respaldo.
@@ -1878,7 +1881,12 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
                 return
             corte_explicito = True
     cuerpo, cierre = cerrar(prep, crudo)
-    if prep.get("completar") and not prep.get("bloqueo") and not cuerpo.startswith(FRASE_SIN_SOPORTE):
+    if prep.get("al_fallar") and not prep.get("bloqueo") and not texto_visible(crudo, prep["usados"]) and not declara_sin_soporte(crudo):
+        cuerpo = FRASE_INCOMPLETA   # sin páginas, una respuesta vacía no es «no está en el material»
+    fallo = bool(corte_explicito or prep.get("bloqueo") or cuerpo.startswith(FRASE_INCOMPLETA))
+    if fallo and prep.get("al_fallar"):
+        prep["al_fallar"]()
+    if prep.get("completar") and not fallo and not cuerpo.startswith(FRASE_SIN_SOPORTE):
         cuerpo = prep["completar"](cuerpo)   # lo que esta ayuda o explicación tiene que llevar aunque el modelo no lo escriba
     if corte_explicito and not cuerpo.startswith(FRASE_SIN_SOPORTE):
         cuerpo = f"{cuerpo}\n\n{AVISO_CORTE}"
@@ -1908,7 +1916,7 @@ def responder_turno(prep: dict, data: dict, messages: list[dict], pasajes: list[
     if corte_explicito and motivo:
         salida["fin_modelo"] = motivo
     if "prueba" in data:
-        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
+        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), "pista" if fallo else prep["politica"])
         if sesion_extra:
             base = dict(salida["prueba"]) if isinstance(salida.get("prueba"), dict) else {}
             base.update(sesion_extra)
@@ -1921,13 +1929,15 @@ def _bloquear(tipo: str, prep: dict, pasajes: list[dict], inicio: float, politic
     """El stream filtró instrucciones internas: se corta y el estudiante recibe solo la frase fija."""
 
     filtro_salida.registrar_bloqueo(tipo, camino="stream", politica=str(prep.get("politica") or ""))
+    if prep.get("al_fallar"):
+        prep["al_fallar"]()
     texto = filtro_salida.TEXTO_BLOQUEO
     yield {"tipo": "reemplazo", "texto": texto}
     salida = empaquetar(texto, [], inicio)
     salida["traza_pasajes"] = armar_traza("", prep["usados"], str(prep.get("ultimo") or ""), prep["politica"])
     salida.update({"politica": politica, "tipo": "fin", "estado": "ok", "bloqueo": tipo})
     if "prueba" in data:
-        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), prep["politica"])
+        salida["prueba"] = estado_sesion(rev, mensajes_usuario(messages), "pista")   # no llegó a explicar nada
         if sesion_extra:
             base = dict(salida["prueba"]) if isinstance(salida.get("prueba"), dict) else {}
             base.update(sesion_extra)

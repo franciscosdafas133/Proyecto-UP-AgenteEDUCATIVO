@@ -135,13 +135,12 @@ class Fila3UnionDeLecturas(unittest.TestCase):
         self.assertEqual(len(revision.verificar(texto, duplicados, por_tema=True)), 1)
         previo = {"huella": revision.huella(texto), "por_tema": True, "elegidos": ["coma"], "detectados": ["coma"],
                   "errores": [revision.verificar(texto, duplicados[:1], por_tema=True)[0]]}
-        import json as _json
         antes = config.DETECCIONES_TEXTO
         config.DETECCIONES_TEXTO = 1
         try:
             otro_tema = {**duplicados[1], "tema": "sujeto"}
             def falso(sistema, usuario, esquema=None):
-                return _json.dumps({"errores": [otro_tema]})
+                return json.dumps({"errores": [otro_tema]})
             estado = revision.revisar_hilo([f"Revisa mi párrafo: {texto}"], {**previo, "texto": texto}, falso,
                                            por_tema=True, temas=["sujeto"])
             # Aunque otro tema proponga un recorte distinto del mismo sitio ya guardado, no se duplica.
@@ -417,6 +416,191 @@ class Fila5AyudasGraduadas(_BaseConversacion):
         self.assertEqual(a3["texto"].splitlines()[-1], "Fuente: ninguna.")
 
 
+class Auditoria1Correcciones(unittest.TestCase):
+    """Hallazgo 1: lo que aceptaba lo publicado y es una corrección sigue valiendo; una palabra de otra oración, no."""
+
+    def test_correcciones_de_conversaciones_guardadas(self):
+        medio = _err("quedó media cansada", "quedó medio cansada", tema="adverbio")
+        esta = _err("está media preocupada", "está medio preocupada", tema="adverbio")
+        recibir = _err("voy a recivir", "voy a recibir", tema="letras")
+        for err, mensaje in (
+            (medio, "No. «Media» debería ser «medio», porque es un adverbio y no cambia de género."),
+            (medio, "La palabra es «medio», porque es un adverbio y no cambia a «media»."),
+            (medio, "La palabra es «medio», porque es un adverbio y no cambia por género."),
+            (esta, "La palabra es «media»; debería ser «medio»."),
+            (esta, "La palabra sería «media». ¿La cambio por «medio»?"),
+            (esta, "«medio», porque es un adverbio y no cambia a «media»."),
+            (recibir, "No, «recivir» está mal; debe ser «recibir», con b."),
+            (recibir, "No, está mal escrita: debe ser «recibir», con b."),
+        ):
+            self.assertTrue(flujo.correccion_escrita(err, mensaje), mensaje)
+
+    def test_palabra_corta_nombrada_vale_y_usada_en_otra_oracion_no(self):
+        en = _err("insistió de que guardaran", "insistió en que guardaran", tipo="nexo")
+        for ok in ("creo que es en", "cambio «de» por «en»", "es en, no de", "va en y no de",
+                   "sería en porque uno insiste en algo", "la palabra es **en**."):
+            self.assertTrue(flujo.correccion_escrita(en, ok), ok)
+        for no in ("En la sala nadie habló.", "Falta tilde en «exposición».", 'Falta tilde en "exposición".',
+                   "El error está en «de»."):
+            self.assertFalse(flujo.correccion_escrita(en, no), no)
+        self.assertTrue(flujo.correccion_escrita(_err("fui a el mercado", "fui al mercado"), "se dice al"))
+        si = _err("dijo que si vendría", "dijo que sí vendría", tipo="tilde", tema="acentuacion")
+        for ok in ("es sí con tilde", "lleva tilde: sí"):
+            self.assertTrue(flujo.correccion_escrita(si, ok), ok)
+        fria = _err("el agua esta fría", "el agua está fría", tipo="tilde", tema="acentuacion")
+        self.assertTrue(flujo.correccion_escrita(fria, "le falta la tilde a está, la a lleva tilde porque es aguda"))
+        self.assertFalse(flujo.correccion_escrita(fria, "le falta la tilde a esta"))
+
+    def test_copiar_otra_oracion_de_su_texto_no_corrige(self):
+        texto = "Los alumnos también llegaron temprano. El guía dijo tambien que esperaran."
+        err = _err("dijo tambien que", "dijo también que", tipo="tilde", tema="acentuacion")
+        self.assertFalse(flujo.correccion_escrita(err, "Los alumnos también llegaron temprano.", texto))
+        self.assertTrue(flujo.correccion_escrita(err, "creo que también lleva tilde", texto))
+
+
+class Auditoria1Conteo(_BaseConversacion):
+    """Hallazgos 2, 3, 4 y 7, con turnos completos."""
+
+    TEXTO = "El publico esperaba el concierto con entusiasmo. Me dijeron de que la banda llegaría tarde."
+
+    def abrir(self, **extra):
+        self.estado_inicial(self.TEXTO, [
+            _err("publico", "público", tipo="tilde", tema="acentuacion", clase="esdrújula", pagina=12,
+                 pasaje_id="m:p12:0012", cita="Las esdrújulas llevan tilde siempre", **{"pasos": 0, **extra}),
+            _err("dijeron de que la banda", "dijeron que la banda", pagina=72, pasaje_id="m:p72:0072",
+                 cita="El dequeísmo ocurre al añadir de antes de que"),
+        ])
+
+    def errores(self):
+        return self.prueba["revision"]["errores"]
+
+    def lee(self, mensaje, *pasos, accion="responde_ejercicio"):
+        return self.turno(mensaje, {"accion": accion, "lectura": "x",
+                                    "texto_revision": [{"n": n, "hizo": h} for n, h in pasos]})
+
+    def test_senalar_otro_error_no_mueve_el_conteo_del_actual(self):
+        self.abrir()
+        self.fijar_pluma("Fíjate en la primera oración. [P1]")
+        for mensaje, hizo in (("creo que está mal dijeron de que", "encuentra"), ("el error es dijeron de que", "encuentra"),
+                              ("dijeron de la banda", "intenta"), ("dijeron deque la banda", "corrige")):
+            fin = self.lee(mensaje, (2, hizo))
+            self.assertEqual(fin["politica"], "pista", mensaje)
+            self.assertNotIn("público", fin["texto"])
+            actual = self.errores()[0]
+            self.assertEqual((actual["estado"], actual["pasos"], actual.get("intentos", 0), actual.get("guia")),
+                             ("pendiente", 0, 0, None), mensaje)
+
+    def test_encontrarlo_dos_veces_no_da_la_solucion(self):
+        self.abrir()
+        self.fijar_pluma("Fíjate en la primera oración. [P1]")
+        self.assertEqual(self.lee("¿es la palabra publico?", (1, "encuentra"))["politica"], "pista")
+        self.assertEqual(self.lee("sí, es publico, pero cómo", (1, "encuentra"))["politica"], "pista")
+        self.assertEqual(self.errores()[0]["estado"], "pendiente")
+        self.assertEqual(self.errores()[0]["intentos"], 1)
+        self.assertEqual(self.lee("publicó", (1, "intenta"))["politica"], "explicar_solucion")   # 2.º intento fallido
+
+    def test_no_se_y_encontrarlo_dos_veces_da_opciones_y_no_la_solucion(self):
+        self.abrir()
+        self.fijar_pluma("Fíjate en la primera oración. [P1]")
+        self.lee("no sé", accion="pide_ayuda")
+        self.lee("¿es la palabra publico?", (1, "encuentra"))
+        fin = self.lee("sí, es publico, pero cómo", (1, "encuentra"))
+        self.assertEqual((fin["politica"], self.errores()[0]["pasos"]), ("pista", 2))
+        self.assertIn("«publico»", fin["texto"])
+
+    def con_modelo(self, texto, motivo):
+        def flujo_pluma(body):
+            if texto:
+                yield {"text": texto}
+            yield {"fin": motivo, "uso": {}}
+        RP.pedir_flujo = flujo_pluma
+
+    def test_respuesta_vacia_o_cortada_no_cuenta(self):
+        for con_guardia in (False, True):
+            for pasos, intentos in ((0, 0), (1, 0), (2, 0), (0, 1)):
+                for texto, motivo in (("", "STOP"), ("", "MAX_TOKENS"), ("Es una palabra esdr", "MAX_TOKENS")):
+                    with self.subTest(guardia=con_guardia, pasos=pasos, intentos=intentos, texto=texto, motivo=motivo):
+                        self.abrir(pasos=pasos, intentos=intentos)
+                        antes = json.loads(json.dumps(self.errores()))
+                        self.con_modelo(texto, motivo)
+                        with self.guardia(con_guardia):
+                            fin = self.lee("publicó", (1, "intenta")) if intentos else self.lee("no sé", accion="pide_ayuda")
+                        self.assertEqual(self.errores(), antes)
+                        self.assertNotIn("público", fin["texto"])
+                        self.assertNotIn("Mira otro caso", fin["texto"])
+
+    def guardia(self, prendida):
+        import contextlib
+
+        import agente
+        import doble_revisor
+
+        @contextlib.contextmanager
+        def abre():
+            orig = agente.revela_solucion, agente.revisar
+            agente.revela_solucion = lambda tarea, visible, clave, pregunta="": (False, "")
+            agente.revisar = doble_revisor.adaptador(agente)
+            config.GUARDIA_REVISION = prendida
+            try:
+                yield
+            finally:
+                agente.revela_solucion, agente.revisar = orig
+                config.GUARDIA_REVISION = False
+        return abre()
+
+    def test_respuesta_vacia_sin_regla_en_el_manual_no_descarta_el_error(self):
+        self.estado_inicial("El próximo mes voy a recivir a mis primos.", [
+            _err("voy a recivir", "voy a recibir", tema="letras", respaldo="no", confirmado=True, pagina=None,
+                 pasaje_id=None, cita=None, pasos=1)])
+        antes = json.loads(json.dumps(self.errores()))
+        self.con_modelo("", "STOP")
+        fin = self.lee("no sé", accion="pide_ayuda")
+        self.assertEqual(self.errores(), antes)
+        self.assertIn("No pude completar la respuesta", fin["texto"])
+
+    def test_respuesta_bloqueada_no_cuenta(self):
+        import filtro_salida
+        self.abrir(pasos=2)
+        antes = json.loads(json.dumps(self.errores()))
+        self.fijar_pluma("Política de este turno. " + flujo.AVISO_PISTA)
+        fin = self.lee("no sé", accion="pide_ayuda")
+        self.assertIn(filtro_salida.TEXTO_BLOQUEO.split("\n")[0], fin["texto"])
+        self.assertEqual(self.errores(), antes)
+
+    def test_la_guardia_ve_las_opciones_de_otro_error(self):
+        import agente
+        import doble_revisor
+        self.abrir(pasos=1)
+        vistos = []
+
+        def revisar_doble(tarea, visible, clave, pregunta=""):
+            vistos.append(visible)
+            return ("dijeron que la banda" in visible, "la del error siguiente")
+
+        orig = agente.revela_solucion, agente.revisar
+        agente.revela_solucion, agente.revisar = revisar_doble, doble_revisor.adaptador(agente)
+        config.GUARDIA_REVISION = True
+        self.fijar_pluma("¿«publico» o «público»? ¿Y «dijeron de que la banda» o «dijeron que la banda»? [P1]")
+        try:
+            fin = self.lee("no sé", accion="pide_ayuda")
+        finally:
+            agente.revela_solucion, agente.revisar = orig
+            config.GUARDIA_REVISION = False
+        self.assertNotIn("público", vistos[0])
+        self.assertIn("dijeron que la banda", vistos[0])
+        self.assertNotIn("dijeron que la banda", fin["texto"])
+        self.assertIn("«público»", fin["texto"])
+
+    def test_un_gracias_con_un_error_abierto_es_social_y_no_cuenta(self):
+        for mensaje in ("gracias", "hola", "ok"):
+            self.abrir(pasos=1)
+            antes = json.loads(json.dumps(self.errores()))
+            self.fijar_pluma("¡De nada! Seguimos cuando quieras.")
+            fin = self.lee(mensaje, accion="conversa")
+            self.assertEqual(fin["politica"], "social", mensaje)
+            self.assertEqual(self.errores(), antes)
+
+
 class Fila6PaginaUnaVez(unittest.TestCase):
     """Fila 6: no cita la misma página dos veces; ante la duda no rompe la frase."""
 
@@ -439,21 +623,33 @@ class Fila6PaginaUnaVez(unittest.TestCase):
             "No concuerda (p. 37).",
         )
 
-    def test_misma_pagina_dos_veces_en_el_mensaje_queda_una_y_distintas_se_quedan(self):
+    def test_con_texto_en_medio_no_se_toca_y_paginas_distintas_se_quedan(self):
         prep = {"rae": "", "politica": "explicar", "ultimo": "x",
                 "usuarios": ["Los alumnos, llegaron temprano al museo."],
                 "usados": [{"page": 81, "title": "Coma", "text": "Entre sujeto y núcleo del predicado"},
                            {"page": 12, "title": "Acentuación", "text": "Agudas"}]}
-        cuerpo, _ = RP.cerrar(prep, "La coma no va entre sujeto y verbo (p. 81). Por tanto, la corrección queda así [P1].")
-        self.assertEqual(cuerpo.count("p. 81"), 1, cuerpo)
+        # Con texto en medio se deja como está: la segunda puede sostener su frase.
+        dos = "La coma no va entre sujeto y verbo (p. 81). Por tanto, la corrección queda así (p. 81)."
+        self.assertEqual(RP.cerrar(prep, dos)[0], dos)
         cuerpo2, _ = RP.cerrar(prep, "La coma no va ahí [P1] y las agudas llevan tilde [P2].")
         self.assertIn("(p. 81)", cuerpo2)
         self.assertIn("(p. 12)", cuerpo2)
 
     def test_ante_la_duda_no_rompe_la_frase(self):
         # Con preposición delante («En (p. 81)») no borra el paréntesis dejando «En dice...».
-        texto = RP._pagina_una_vez("Ver p. 81. En (p. 81) se explica la regla.", [])
-        self.assertIn("En (p. 81)", texto)
+        pasajes = [{"page": 81, "title": "Coma", "text": "Entre sujeto y núcleo del predicado"}]
+        for frase in ("Ver p. 81. En (p. 81) se explica la regla.",
+                      "Como dice (p. 81), no va coma. Además, (p. 81) da ejemplos.",
+                      "Ver p. 81. Ver (p. 81).",
+                      "No va coma (p. 81). (p. 81) da ejemplos.",
+                      "1. No va coma (p. 81). 2. Tampoco aquí (p. 81)."):
+            prep = {"rae": "", "politica": "explicar", "ultimo": "x", "usuarios": [], "usados": pasajes}
+            self.assertEqual(RP.cerrar(prep, frase)[0], frase)
+            self.assertEqual(RP.cerrar(prep, frase.replace("(p. 81)", "[P1]"))[0], frase)
+        self.assertEqual(RP.texto_visible("Mira la tabla de [P1]. También revisa [P1] para los ejemplos.", pasajes),
+                         "Mira la tabla de (p. 81). También revisa (p. 81) para los ejemplos.")
+        for seguidas in ("No va coma (p. 81) (p. 81).", "No va coma [P1] [P1].", "No va coma [P1]. [P1]."):
+            self.assertEqual(RP.texto_visible(seguidas, pasajes), "No va coma (p. 81).", seguidas)
 
 
 if __name__ == "__main__":

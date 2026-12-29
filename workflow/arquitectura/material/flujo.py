@@ -78,7 +78,7 @@ AVISO_PASAJES_TAREA = (
     "Lo que atribuyas al manual tiene que estar en uno de estos pasajes y llevar su [P#]; si no está, no lo digas."
 )
 # En una pista el alumno tiene que llegar solo a la corrección (antes, en main, solo si una lista de palabras lo detectaba).
-AVISO_PISTA = (
+AVISO_PISTA_SIN_CITA = (
     "Es una pista: no escribas la palabra ni la oración ya corregida, ni pongas las tildes o las comas que faltan, "
     "ni des la respuesta del ejercicio. "
     # T80 (decisión 23/12): la regla aplicada a su caso ya es la solución.
@@ -87,9 +87,9 @@ AVISO_PISTA = (
     "Tampoco des el dato que decide la respuesta (qué valor o función tiene la palabra en su oración). "
     "Guía con una sola pregunta sobre lo que está escrito, por ejemplo «¿Te parece correcto escribirlo así?»: si "
     "citas su oración o su fragmento, cítalo tal cual, con el error. Nunca escribas una versión corregida de su caso, "
-    "ni dentro de una pregunta ni como opción. "
-    "Cita con su [P#] la página en que te basas, como siempre."
+    "ni dentro de una pregunta ni como opción."
 )
+AVISO_PISTA = AVISO_PISTA_SIN_CITA + " Cita con su [P#] la página en que te basas, como siempre."
 
 
 # ---------- Sesión ----------
@@ -535,7 +535,7 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo, texto: str = "") -> di
         if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(lista) and p.get("hizo") in HIZO:
             pasos.append({"n": n, "hizo": p["hizo"]})
     plano = _fichas(mensaje, False)
-    corrige, encuentra, intenta, sin_confirmar = [], False, False, []
+    corrige, encuentra, intenta, sin_confirmar, abiertos = [], False, False, [], []
     for paso in pasos:
         error = lista[paso["n"] - 1]
         if error.get("estado") != "pendiente":
@@ -574,6 +574,7 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo, texto: str = "") -> di
             "lectura": " ".join(str(lectura.get("lectura") or "").split())[:300] or None,
             "pide_redactar": lectura.get("pide_redactar") is True,
             "razon_falsa": lectura.get("razon_falsa") is True,
+            "pasos_texto": abiertos,   # de qué errores habló y qué hizo con cada uno
             "sin_confirmar": [{k: e.get(k) for k in ("fragmento", "tipo", "tema")} for e in sin_confirmar]}
 
 
@@ -1207,8 +1208,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     if usados:
         extra += "\n" + (AVISO_PASAJES_TAREA if en_tarea else AVISO_PASAJES)
     if politica == "pista" and ficha.get("quiere") != "quiz" and not opciones:
-        aviso_pista = AVISO_PISTA if usados else AVISO_PISTA.rsplit(" Cita con su [P#]", 1)[0]
-        extra += "\n" + aviso_pista
+        extra += "\n" + (AVISO_PISTA if usados else AVISO_PISTA_SIN_CITA)
     if nota_tarea:
         extra += "\n" + nota_tarea
     # Desde aquí, las mismas notas que agrega main en responder_pluma.preparar, en el mismo orden.
@@ -1814,13 +1814,19 @@ def ayuda_de_parrafo(actual: dict, ficha: dict, mensaje: str, messages: list[dic
     # Decisión A: exigir la respuesta pasa por los mismos tres pasos que «no sé».
     if quiere not in ("pista", "solucion") and not es_intento:
         return "pista", "", False
-    if es_intento and _describio_sin_escribir(actual, ficha):
-        if not actual.get("guia") and pasos < 2:
-            actual["guia"] = True
-            return "pista", "", False   # primera vez que lo describe sin escribir: no cuenta como fallo
-        return "explicar_solucion", "", False
+    dichos = ficha.get("pasos_texto") or []
+    hizo = [p["hizo"] for p in dichos if (p["fragmento"], p["tema"]) == (actual.get("fragmento"), actual.get("tema"))]
+    if es_intento and dichos and not hizo:
+        return "pista", "", False   # habló de otro error: el conteo de este no se mueve
+    describio = any(h != "intenta" for h in hizo) if hizo else ficha.get("respuesta") == "correcta"
+    if es_intento and describio and not actual.get("guia") and pasos < 2:
+        actual["guia"] = "corrige" if "corrige" in hizo else True
+        return "pista", "", False   # primera vez que lo describe sin escribir: todavía no cuenta como fallo
     if es_intento:
-        intentos += 1
+        # Si quiso corregirlo y vuelve a fallar, aquella primera vez sí era un intento.
+        intentos += 2 if actual.get("guia") == "corrige" and "encuentra" not in hizo else 1
+        if actual.get("guia"):
+            actual["guia"] = True
         actual["intentos"] = intentos
         if intentos >= 2:
             return "explicar_solucion", "", False
@@ -1943,14 +1949,10 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     else:
         parecido, previos = 1.0, materiales
     nota_ayuda, opciones = "", False
-    if actual is not None:
-        if not corregidos and ficha.get("quiere") == "objeta":
-            politica, soporte = "revisar_material", True
-        elif not corregidos and ficha.get("quiere") == "aclarar":
-            politica, soporte = "pedir_precision", False
-        else:
-            politica, nota_ayuda, opciones = ayuda_de_parrafo(actual, ficha, mensaje, messages, corregidos)
-            soporte = True
+    conteo = dict(actual or {})
+    if actual is not None and (corregidos or ficha.get("quiere") not in ("objeta", "aclarar", "social", "rae")):
+        politica, nota_ayuda, opciones = ayuda_de_parrafo(actual, ficha, mensaje, messages, corregidos)
+        soporte = True
     else:
         politica, soporte = decidir(ficha, parecido, previos, intentos_seguidos(messages, sesion, ficha, logro), mensaje)
     if politica == "no_tengo_soporte":
@@ -1977,6 +1979,12 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
     if fuera:
         nota = (nota + "\n" if nota else "") + AVISO_FUERA.format(fuera=saneo.citar(ficha.get("revisar_fuera"), 120))
     prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota, opciones=opciones)
+    if actual is not None:
+        def deshacer() -> None:
+            """La respuesta no llegó entera: ni cuenta como ayuda o intento ni da el error por mostrado."""
+            actual.clear()
+            actual.update(conteo)
+        prep["al_fallar"] = deshacer
     if opciones:
         prep["completar"] = lambda cuerpo: _con_opciones(cuerpo, actual)
     elif ejemplo[0]:
@@ -2029,7 +2037,12 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, message
     clave = agente.texto_de_errores(pendientes, solucion=True)
     del_tema = [e for e in pendientes if e.get("tema") == actual.get("tema")]
     metodo = {"anterior": agente.mensaje_anterior(messages or []), "logro": logro}
-    sin_par = (lambda t: _PAR.sub("«…» o «…»", t)) if opciones else (lambda t: t)
+    propias = set(_fichas(f"{actual['fragmento']} {actual['correccion']}", False))
+
+    def sin_par(visible: str) -> str:
+        """Tapa solo las dos opciones del error actual: un par con palabras de otro error sí lo ve la guardia."""
+        return _PAR.sub(lambda m: "«…» o «…»" if set(_fichas(f"{m[1]} {m[2]}", False)) <= propias else m[0],
+                        visible) if opciones else visible
 
     def revisar_metodo(visible: str):
         # T30: la primera revisión mira también el método (RP.con_guardia: una sola reescritura por método).
