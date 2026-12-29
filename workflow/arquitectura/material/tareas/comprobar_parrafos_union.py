@@ -417,5 +417,44 @@ class Fila5AyudasGraduadas(_BaseConversacion):
         self.assertEqual(a3["texto"].splitlines()[-1], "Fuente: ninguna.")
 
 
+class Fila6PaginaUnaVez(unittest.TestCase):
+    """Fila 6: no cita la misma página dos veces; ante la duda no rompe la frase."""
+
+    def test_cita_repetida_seguida_y_con_marcador_se_muestra_una_vez(self):
+        pasajes = [{"page": 81, "title": "Coma", "text": "Entre sujeto y núcleo del predicado"}]
+        self.assertEqual(
+            RP.texto_visible("Error común (p. 81) [P1].", pasajes),
+            "Error común (p. 81).",
+        )
+        self.assertEqual(
+            RP.texto_visible("Error común (p. 81). [P1]", pasajes),
+            "Error común (p. 81).",
+        )
+        self.assertEqual(
+            RP.texto_visible("Según la p. 81 [P1], no va coma.", pasajes),
+            "Según la p. 81, no va coma.",
+        )
+        self.assertEqual(
+            RP.texto_visible("No concuerda ([P1], p. 37).", [{"page": 37, "title": "Adverbio", "text": "x"}]),
+            "No concuerda (p. 37).",
+        )
+
+    def test_misma_pagina_dos_veces_en_el_mensaje_queda_una_y_distintas_se_quedan(self):
+        prep = {"rae": "", "politica": "explicar", "ultimo": "x",
+                "usuarios": ["Los alumnos, llegaron temprano al museo."],
+                "usados": [{"page": 81, "title": "Coma", "text": "Entre sujeto y núcleo del predicado"},
+                           {"page": 12, "title": "Acentuación", "text": "Agudas"}]}
+        cuerpo, _ = RP.cerrar(prep, "La coma no va entre sujeto y verbo (p. 81). Por tanto, la corrección queda así [P1].")
+        self.assertEqual(cuerpo.count("p. 81"), 1, cuerpo)
+        cuerpo2, _ = RP.cerrar(prep, "La coma no va ahí [P1] y las agudas llevan tilde [P2].")
+        self.assertIn("(p. 81)", cuerpo2)
+        self.assertIn("(p. 12)", cuerpo2)
+
+    def test_ante_la_duda_no_rompe_la_frase(self):
+        # Con preposición delante («En (p. 81)») no borra el paréntesis dejando «En dice...».
+        texto = RP._pagina_una_vez("Ver p. 81. En (p. 81) se explica la regla.", [])
+        self.assertIn("En (p. 81)", texto)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
