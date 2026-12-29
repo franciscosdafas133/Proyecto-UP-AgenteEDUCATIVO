@@ -60,6 +60,25 @@ def _acierta(texto: str, punto: dict, error: dict, otras: list[str]) -> bool:
     return False
 
 
+def _juntos(texto: str, puntos: list[dict], libres: list[int], error: dict, otras: list[str]) -> list[int]:
+    """Los puntos libres que tocan el tramo esperado y que, aplicados juntos, dejan la corrección esperada en su lugar
+    (una concordancia puede llegar partida en una palabra por punto). [] si no alcanzan."""
+    esperado = texto.find(error["fragmento"])
+    if esperado < 0:
+        return []
+    fin_esperado = esperado + len(error["fragmento"])
+    tocan = [i for i in libres if (l := _lugar(texto, puntos[i])) and l[0] < fin_esperado and esperado < l[1]]
+    if len(tocan) < 2:
+        return []
+    queda, desde, hasta = texto, esperado, fin_esperado
+    for i in sorted(tocan, key=lambda i: _lugar(texto, puntos[i])[0], reverse=True):
+        a, b = _lugar(texto, puntos[i])
+        cambio = str(puntos[i].get("correccion") or "")
+        queda, hasta = queda[:a] + cambio + queda[b:], hasta + len(cambio) - (b - a)
+    tramo = queda[min(desde, hasta):max(desde, hasta)]
+    return tocan if any(buscado and buscado in tramo for buscado in [error["correccion"], *otras]) else []
+
+
 def puntuar(dato: dict, resultado: dict) -> dict:
     """Una vuelta de una oración: qué errores esperados halló, qué puntos sobran, dudosos y si no se pudo."""
     errores = dato.get("errores") or []
@@ -72,8 +91,10 @@ def puntuar(dato: dict, resultado: dict) -> dict:
     for error in errores:
         cual = next((i for i, p in enumerate(puntos)
                      if i not in usados and _acierta(dato["texto"], p, error, otras)), None)
-        (omitidos if cual is None else hallados).append(error)
-        usados.add(cual)
+        grupo = [cual] if cual is not None else _juntos(dato["texto"], puntos,
+                                                        [i for i in range(len(puntos)) if i not in usados], error, otras)
+        (hallados if grupo else omitidos).append(error)
+        usados.update(grupo)
     return {"hallados": hallados, "omitidos": omitidos, "dudosos": int(resultado.get("dudosos") or 0),
             "inventados": [p for i, p in enumerate(puntos) if i not in usados], "no_se_pudo": None}
 

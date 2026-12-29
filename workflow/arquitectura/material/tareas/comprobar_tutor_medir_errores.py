@@ -111,6 +111,22 @@ def prueba_la_otra_correccion_de_la_nota_vale() -> None:
     assert (g["encontrados"], g["inventados"]) == (2, 0), g
 
 
+def prueba_correccion_partida_en_dos_puntos_es_un_acierto() -> None:
+    """Medición del 29/12: «está abierta» → «están abiertas» llegó como dos puntos («está»→«están» y «abierta»→
+    «abiertas»). Juntos dejan la corrección esperada en su lugar: es un acierto, no dos inventados."""
+    texto = "La puerta y la ventana está abierta."
+    dato = {"id": "P1", "grupo": "concordancia", "texto": texto,
+            "errores": [{"fragmento": "está abierta", "correccion": "están abiertas"}]}
+    partido = {"hay_que_trabajar": True, "dudosos": 0,
+               "puntos": [punto(texto, "está", "están", "concordancia", 1),
+                          punto(texto, "abierta", "abiertas", "concordancia", 2)]}
+    cuenta = M.puntuar(dato, partido)
+    assert len(cuenta["hallados"]) == 1 and cuenta["inventados"] == [] and cuenta["omitidos"] == [], cuenta
+    solo_uno = {**partido, "puntos": partido["puntos"][:1]}
+    cuenta = M.puntuar(dato, solo_uno)
+    assert cuenta["hallados"] == [] and len(cuenta["inventados"]) == 1, "la mitad no es acierto"
+
+
 def prueba_mismo_lugar_otro_cambio_no_es_acierto() -> None:
     def distinto(texto, fecha):
         if texto == "El raton comio queso.":
