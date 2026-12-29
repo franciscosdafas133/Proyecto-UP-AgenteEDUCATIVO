@@ -368,5 +368,69 @@ class T30RevisorDelMetodo(unittest.TestCase):
         self.assertIn("pausa", falla)
 
 
+class Ronda3EnVivo(unittest.TestCase):
+    """Fallas vistas con el modelo real en la ronda 3 (T01, T03, T05, T07, T08)."""
+
+    def test_dos_pasadas_del_detector_se_unen(self):
+        import config
+        antes, config.DETECCIONES_TEXTO = config.DETECCIONES_TEXTO, 2
+        respuestas = [[{"tema": "acentuacion", "fragmento": "dificil"}],
+                      [{"tema": "acentuacion", "fragmento": "aun"}, {"tema": "acentuacion", "fragmento": "Dificil"}]]
+        original = revision.detectar
+        revision.detectar = lambda *a, **k: respuestas.pop(0)
+        try:
+            union = revision.detectar_varias("texto", None, por_tema=True, temas=["acentuacion"])
+        finally:
+            revision.detectar, config.DETECCIONES_TEXTO = original, antes
+        self.assertEqual([e["fragmento"] for e in union], ["dificil", "aun"])
+
+    def test_si_todas_las_pasadas_fallan_no_es_sin_errores(self):
+        import config
+        antes, config.DETECCIONES_TEXTO = config.DETECCIONES_TEXTO, 2
+        original = revision.detectar
+        revision.detectar = lambda *a, **k: None
+        try:
+            self.assertIsNone(revision.detectar_varias("texto", None))
+        finally:
+            revision.detectar, config.DETECCIONES_TEXTO = original, antes
+
+    def test_la_duda_sobre_una_palabra_de_su_texto_toma_su_oracion(self):
+        previo = revision_con(error("lapiz", "lápiz"))
+        mensaje = "Revisa mi texto: Uso el lapiz. Esto lo hago por ti."
+        previo["recortes"] = {}
+        self.assertEqual(agente.contexto_del_caso("ti", {**previo, "texto": "Uso el lapiz. Esto lo hago por ti."}, [mensaje], "¿ti lleva tilde?"),
+                         "Esto lo hago por ti.")
+        self.assertTrue(agente.en_errores_pendientes("lapiz", previo, "2027-02-13"))
+        self.assertFalse(agente.en_errores_pendientes("ti", previo, "2027-02-13"))
+
+    def test_el_arbitro_sin_respuesta_no_decide(self):
+        original = RP.generar_revision
+        RP.generar_revision = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("caído"))
+        try:
+            self.assertIsNone(agente.arbitrar_caso("rio", "mi papá rio a carcajadas"))
+        finally:
+            RP.generar_revision = original
+
+    def test_el_arbitro_lee_el_veredicto(self):
+        original = RP.generar_revision
+        RP.generar_revision = lambda sistema, usuario, esquema=None: '{"error": false, "por_que": "rio, del verbo reír"}'
+        try:
+            self.assertIs(agente.arbitrar_caso("rio", "mi papá rio a carcajadas"), False)
+        finally:
+            RP.generar_revision = original
+
+    def test_razon_falsa_se_corrige_con_el_dato_del_sistema(self):
+        texto = flujo.con_razon_correcta("¡Muy bien! Corregiste «difíciles». Ya no quedan errores.",
+                                         [{"dato": "La palabra es esdrújula (su sílaba fuerte es la antepenúltima): lleva tilde siempre."}])
+        self.assertTrue(texto.startswith("¡Muy bien! Corregiste «difíciles». Eso sí, la razón es otra: la palabra es esdrújula"))
+        self.assertIn("razón que dio es falsa", flujo.nota_de_lectura({"de_agente": True, "razon_falsa": True}))
+
+    def test_el_revisor_frena_dos_errores_a_la_vez_en_un_texto(self):
+        self.assertIn("más de un error a la vez", agente.REVISOR)
+
+    def test_la_teoria_puede_aplicar_una_regla_del_manual(self):
+        self.assertIn("Aplicar bien una regla de las páginas", agente.REVISOR_TEORIA)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

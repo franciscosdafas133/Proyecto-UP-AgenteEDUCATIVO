@@ -107,6 +107,8 @@ class RevisionPorTema(unittest.TestCase):
         self.originales = {n: getattr(RP, n) for n in ("pedir", "pedir_flujo", "recuperar", "indice", "version_del_indice",
                                                       "generar_revision", "consulta_rae")}
         self.config = (config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION)
+        # Estas pruebas cuentan las detecciones: una pasada (la unión de dos se prueba en comprobar_ia_conversa).
+        self.detecciones_texto, config.DETECCIONES_TEXTO = config.DETECCIONES_TEXTO, 1
         # T88: el juez aparte se prueba en comprobar_contexto.py; aquí los dobles solo contestan la ficha.
         # T9: la guardia de la pista se prueba en GuardiaDeLaPista (abajo).
         config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION = "nuevo", "0.40", 8, False, False
@@ -116,6 +118,7 @@ class RevisionPorTema(unittest.TestCase):
         RP._cache_busqueda.clear()
 
     def tearDown(self):
+        config.DETECCIONES_TEXTO = self.detecciones_texto
         for nombre, valor in self.originales.items():
             setattr(RP, nombre, valor)
         config.FLUJO, config.PISO, config.K_PASAJES, config.JUEZ, config.GUARDIA_REVISION = self.config
