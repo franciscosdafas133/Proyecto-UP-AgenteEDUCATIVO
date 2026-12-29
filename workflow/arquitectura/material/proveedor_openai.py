@@ -69,7 +69,7 @@ def cargar_clave() -> str:
 
 
 def _razona(modelo: str) -> bool:
-    return modelo.startswith(("gpt-5", "o1", "o3", "o4"))
+    return modelo.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
 
 
 def _esquema(valor):

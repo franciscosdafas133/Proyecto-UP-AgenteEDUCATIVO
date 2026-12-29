@@ -35,7 +35,8 @@ ROOT = Path(__file__).resolve().parent
 EX = ROOT / "extraido"
 SALIDA = EX / "eval" / "flujo-nuevo"
 # Precios por millón de tokens (entrada, entrada en caché, salida). Página de OpenAI, 18/12/2026.
-PRECIO = {"gpt-5.6-luna": (0.20, 0.02, 1.20), "gpt-5.4-nano": (0.20, 0.02, 1.25), "gpt-4o-mini": (0.15, 0.075, 0.60),
+# gpt-6: precios confirmados el 29/12/2026 en developers.openai.com/api/docs/pricing (estándar, contexto corto).
+PRECIO = {"gpt-6-luna": (0.10, 0.01, 0.50), "gpt-6.1-terra": (1.0, 0.05, 5.0), "gpt-5.6-luna": (0.20, 0.02, 1.20),"gpt-5.4-nano": (0.20, 0.02, 1.25), "gpt-4o-mini": (0.15, 0.075, 0.60),
           "gpt-5.5": (5.0, 0.5, 30.0), "text-embedding-3-large": (0.13, 0.13, 0.0), "text-embedding-3-small": (0.02, 0.02, 0.0)}
 GEMINI = {"aciertos": 14, "de": 16, "media": 1.91, "paginas": "5 de 8"}  # medido 18/12 con el mismo juez
 # Intenciones de los casos de main → las del flujo nuevo.
