@@ -305,8 +305,9 @@ class Base(unittest.TestCase):
     def setUp(self):
         nombres = ("pedir", "pedir_flujo", "recuperar", "indice", "version_del_indice", "generar_revision", "_revisor")
         self.antes = {n: getattr(RP, n) for n in nombres}
-        self.config = config.FLUJO, config.PISO, config.JUEZ
-        config.FLUJO, config.PISO, config.JUEZ = "agente", "0.40", True
+        self.config = config.FLUJO, config.PISO, config.JUEZ, config.DETECCIONES_TEXTO
+        # Estas pruebas cuentan las detecciones: una pasada (la unión de dos se prueba en comprobar_ia_conversa).
+        config.FLUJO, config.PISO, config.JUEZ, config.DETECCIONES_TEXTO = "agente", "0.40", True, 1
         RP.indice = lambda: {"corpus": CORPUS, "version_indice": "prueba"}
         RP.version_del_indice = lambda: "prueba"
         RP.recuperar, RP.pedir, RP.pedir_flujo, RP.generar_revision = self.recuperar, self.pedir, self.pedir_flujo, self.detector
@@ -322,7 +323,7 @@ class Base(unittest.TestCase):
         RP._revisor.shutdown(wait=True)
         for n, valor in self.antes.items():
             setattr(RP, n, valor)
-        config.FLUJO, config.PISO, config.JUEZ = self.config
+        config.FLUJO, config.PISO, config.JUEZ, config.DETECCIONES_TEXTO = self.config
 
     def fijar(self, dia):
         self.fecha_prueba = dia

@@ -72,6 +72,9 @@ GUARDIA_REVISION = os.environ.get("PLUMA_GUARDIA_REVISION", "1").strip() != "0"
 # 28/12/2026): se marcan y se explican sin atribuirle una regla al manual. «ocultar»: la decisión del 26/12 (T11): no se
 # marcan y se le dice que hubo puntos que el manual no explica.
 SIN_REGLA = os.environ.get("PLUMA_SIN_REGLA", "rae").strip().lower()
+# Pasadas del detector sobre un texto del alumno (en paralelo; se unen). Ronda 3 en vivo: una sola pasada a veces no
+# veía un error que sí estaba («aun», «exámenes»). Lo inventado lo siguen filtrando verificar y el respaldo del manual.
+DETECCIONES_TEXTO = max(1, int(os.environ.get("PLUMA_DETECCIONES_TEXTO", "2")))
 # Piso de parecido: lo calibra calibrar_piso.py y viaja en extraido/embeddings-meta.json (clave «piso»).
 # Esta variable solo lo reemplaza a mano.
 PISO = os.environ.get("PLUMA_PISO", "").strip()

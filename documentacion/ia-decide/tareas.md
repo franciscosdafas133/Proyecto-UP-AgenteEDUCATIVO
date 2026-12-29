@@ -263,3 +263,10 @@ T13-T20 y las decisiones anteriores; lo que cambia una decisión queda con su in
 | T32 | Medición | — | Pruebas sin red de T22-T31; banco de 55 con el modelo real, solo y en local (corredor de T21); se compara contra la ronda 2 y se revisa que no vuelva ninguna falla ya arreglada (T13-T20) | — | por hacer |
 
 Fuera de esta fase: que la misma IA escriba también en los párrafos (unificar), después de la clase del 4/1.
+
+**Estado (28/12/2026).** T22-T31 en producción (PR #108). Prueba en vivo de 7 conversaciones: quedaban fallas en la
+detección (una pasada no veía «aun»), en dudas sobre palabras bien escritas de su texto, una respuesta de teoría
+demasiado cauta, dos errores presentados a la vez y la razón falsa sin corregir. Arreglos: dos pasadas del detector,
+árbitro que razona con la oración, revisión de teoría que deja aplicar las reglas, el método frena dos errores a la vez,
+la felicitación corrige la razón falsa. Sin red: todas las suites pasan (`comprobar_ia_conversa.py` 52). La ronda 3 la
+corre Francisco con su bot.

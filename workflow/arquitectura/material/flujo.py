@@ -534,7 +534,18 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo) -> dict:
             "tildes": [t for t in tildes if t["palabra"] and t["correcta"]][:6],
             "lectura": " ".join(str(lectura.get("lectura") or "").split())[:300] or None,
             "pide_redactar": lectura.get("pide_redactar") is True,
+            "razon_falsa": lectura.get("razon_falsa") is True,
             "sin_confirmar": [{k: e.get(k) for k in ("fragmento", "tipo", "tema")} for e in sin_confirmar]}
+
+
+def con_razon_correcta(felicitacion: str, corregidos: list[dict]) -> str:
+    """Ronda 3 (T03): corrigió bien con una razón falsa. Tras el «¡Muy bien!», la razón verdadera con el dato del sistema."""
+    datos = [str(e.get("dato") or "").strip() for e in corregidos if str(e.get("dato") or "").strip()]
+    if not datos:
+        return felicitacion
+    primera, _, resto = felicitacion.partition(". ")
+    razon = "Eso sí, la razón es otra: " + " ".join(d[:1].lower() + d[1:].rstrip(".") + "." for d in datos[:2])
+    return f"{primera}. {razon} {resto}".strip() if resto else f"{felicitacion} {razon}"
 
 
 def nota_de_lectura(ficha: dict) -> str:
@@ -548,6 +559,9 @@ def nota_de_lectura(ficha: dict) -> str:
     if ficha.get("lectura"):
         lineas.append("Lo que hizo el estudiante en este mensaje (lo leyó el tutor con la conversación): "
                       + saneo.citar(ficha["lectura"], 300) + ". Respóndele a eso.")
+    if ficha.get("razon_falsa"):
+        lineas.append("La forma que escribió está bien, pero la razón que dio es falsa: reconoce la forma y corrige la "
+                      "razón con la regla del manual (sin darle la razón en lo falso).")
     for error in ficha.get("sin_confirmar") or []:
         lineas.append("Quiso corregir el error de " + saneo.citar(error.get("fragmento"), 80) + ", pero lo que escribió "
                       "no es la corrección: no se lo des por corregido ni lo felicites por eso. Dile con respeto qué "
@@ -1369,8 +1383,9 @@ def fluir(data: dict):
         # T92: la felicitación del texto terminado no cita (el alumno ya lo corrigió).
         ocultos = [e for e in previo["errores"] if e.get("estado") == "pendiente"] and not es_por_tema(previo)
         todos = "todos" in (previo.get("elegidos") or []) or bool(ocultos)
-        yield from _directo(felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo),
-                                            duda=revision.duda_diacritica_activa(previo), donde=revision.nombre_texto(previo)),
+        felicitacion = felicitar_texto(corregidos, trabajados, paginas, todos, todos and revision.pide_estructura(previo),
+                                       duda=revision.duda_diacritica_activa(previo), donde=revision.nombre_texto(previo))
+        yield from _directo(con_razon_correcta(felicitacion, corregidos) if ficha.get("razon_falsa") else felicitacion,
                             "felicitar", data, messages, inicio,
                             _para_guardar(sesion, ficha, mensaje, [], logro=True), [], rev=guardada)
         return

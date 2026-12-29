@@ -197,11 +197,35 @@ def confirmar_diacriticas(texto: str, errores: list[dict], generar_json) -> tupl
     return confirmados, dudas
 
 
+def detectar_varias(texto: str, generar_json, por_tema: bool = False, temas=None) -> list[dict] | None:
+    """config.DETECCIONES_TEXTO pasadas del detector en paralelo y su unión (un error por tema y fragmento).
+
+    None solo si fallaron todas. Una diacrítica propuesta por una sola pasada la sigue confirmando confirmar_diacriticas.
+    """
+    veces = config.DETECCIONES_TEXTO
+    if veces <= 1:
+        return detectar(texto, generar_json, por_tema=por_tema, temas=temas)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=veces) as pool:
+        listas = list(pool.map(lambda _: detectar(texto, generar_json, por_tema=por_tema, temas=temas), range(veces)))
+    listas = [lista for lista in listas if lista is not None]
+    if not listas:
+        return None
+    union, vistos = [], set()
+    for lista in listas:
+        for error in lista:
+            clave = (str(error.get("tema") or error.get("tipo") or ""), str(error.get("fragmento") or "").casefold())
+            if clave not in vistos:
+                vistos.add(clave)
+                union.append(error)
+    return union
+
+
 def _revisar_con_duda(texto: str, generar_json, temas=None) -> tuple[list[dict], list[str], list[dict]] | None:
     """(errores confirmados, fragmentos en duda, diacríticas sin confirmar por caída de la 2.ª llamada).
     None si falló la 1.ª llamada."""
     por_tema = temas is not None
-    propuestos = detectar(texto, generar_json, por_tema=por_tema, temas=temas)
+    propuestos = detectar_varias(texto, generar_json, por_tema=por_tema, temas=temas)
     if propuestos is None:
         return None
     verificados = verificar(texto, propuestos, por_tema=por_tema, temas=temas)
