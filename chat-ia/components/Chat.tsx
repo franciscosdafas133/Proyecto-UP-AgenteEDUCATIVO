@@ -53,6 +53,8 @@ function activaDeHoy(lista: Conversation[], fechaHoy = hoy(), ahora = Date.now()
   return ultima && sigueActiva(ultima, fechaHoy, ahora) ? ultima.id : null;
 }
 
+const REVISAR_QUIZ_MS = 60_000;
+
 // «Practiquemos el sujeto paso a paso» abre la práctica guiada; «Explícame paso a paso…» va al tutor.
 function pidePasoAPaso(texto: string): Tema | undefined {
   return pidePracticaGuiada(texto) ? temaDeTexto(texto) : undefined;
@@ -190,22 +192,36 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     if (volvio || seLibero) comprobarDia();
   }, [enInicio, ocupado, comprobarDia]);
 
-  /* El inicio avisa si quedó un quiz empezado. Lo dice el servidor: vale también desde otro equipo. */
+  /* El chat avisa si quedó un quiz empezado. Lo dice el servidor: vale también desde otro equipo.
+     Mientras se ve, se vuelve a consultar: puede vencer o entregarse en otra pantalla. */
+  // Con una conversación abierta se pregunta después del historial, que va primero.
+  const enChat = enInicio || (!vista && historialListo);
   useEffect(() => {
-    if (!loaded || !enInicio) return;
+    if (!loaded) return;
+    if (!enChat) {
+      setQuizPendiente(null);
+      return;
+    }
     let vigente = true;
-    fetch("/api/quiz", { cache: "no-store" }).then(async (res) => {
+    let seguir = true;
+    const consultar = () => fetch("/api/quiz", { cache: "no-store" }).then(async (res) => {
       const { intentos } = await res.json() as {
         intentos?: { id: string; terminado: boolean; entregado?: boolean; sinEmpezar?: boolean }[];
       };
-      const abierto = intentos?.find((i) => !i.terminado && !i.entregado && !i.sinEmpezar);
-      if (vigente) setQuizPendiente(abierto?.id ?? null);
+      if (!vigente || !intentos) return;
+      const abierto = intentos.find((i) => !i.terminado && !i.entregado && !i.sinEmpezar);
+      seguir = Boolean(abierto);
+      setQuizPendiente(abierto?.id ?? null);
     }).catch(() => {});
+    void consultar();
+    const reloj = setInterval(() => {
+      if (seguir && document.visibilityState === "visible") void consultar();
+    }, REVISAR_QUIZ_MS);
     return () => {
       vigente = false;
-      setQuizPendiente(null);
+      clearInterval(reloj);
     };
-  }, [loaded, enInicio]);
+  }, [loaded, enChat, enInicio]);
 
   // Si el alumno cierra el quiz o pasa a otra vista, al recargar ya no se abre solo.
   const quizAnterior = useRef(quiz);
@@ -277,6 +293,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     };
   }, [mostrarHistorial, storageKey]);
 
+  // El aviso sobre la conversación achica el área de mensajes: si estaba abajo, sigue abajo.
+  const avisoSobreMensajes = !enInicio && quizPendiente !== null;
   /* ---------- Autoscroll (solo si el usuario está abajo) ---------- */
   useEffect(() => {
     const el = scrollRef.current;
@@ -284,7 +302,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     // El inicio se lee desde arriba: al final quedarían a la vista solo las sugerencias.
     if (!messages.length) el.scrollTop = 0;
     else if (stickToBottom.current) desplazarAlFinal();
-  }, [messages, vista, streamingId, error, desplazarAlFinal]);
+  }, [messages, vista, streamingId, error, avisoSobreMensajes, desplazarAlFinal]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -854,6 +872,19 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
       ? { pantalla: "practica", ...contextoPractica, ...(practica !== "elegir" ? { tema: practica.id } : {}) }
       : { pantalla: "chat", ...(ultimoTurnoId ? { turnoId: ultimoTurnoId } : {}) };
 
+  const continuarQuiz = (id: string) => {
+    // El cuadro se desmonta con el quiz abierto: lo escrito vuelve como borrador.
+    const texto = cajaRef.current?.querySelector("textarea")?.value;
+    if (texto) setBorrador({ texto, id: Date.now() });
+    abrirQuiz({ pedido: "", id });
+  };
+  const avisoQuiz = quizPendiente && (
+    <div className="practica-msg info quiz-en-curso" role="status">
+      <p>Tienes un quiz en curso</p>
+      <button type="button" className="practica-btn principal" onClick={() => continuarQuiz(quizPendiente)}>Continuar</button>
+    </div>
+  );
+
   return (
     <div className="pluma-shell">
       <header className="pluma-header">
@@ -935,13 +966,10 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
               </h1>
             </div>
 
+            {messages.length > 0 && avisoQuiz}
             <div ref={scrollRef} onScroll={onScroll} onClick={enlaceEnChat} className="scroll-thin pluma-chat-scroll">
               {messages.length === 0 ? (<>
-                {quizPendiente && <div className="practica-msg info quiz-en-curso" role="status">
-                  <p>Tienes un quiz en curso</p>
-                  <button type="button" className="practica-btn principal"
-                    onClick={() => abrirQuiz({ pedido: "", id: quizPendiente })}>Continuar</button>
-                </div>}
+                {avisoQuiz}
                 <Inicio usuarioId={usuarioId} datos={inicio} listo={historialListo} onPick={send} onPracticar={practicar}
                   onQuiz={(pedido) => abrirQuiz({ pedido })} />
               </>) : (
