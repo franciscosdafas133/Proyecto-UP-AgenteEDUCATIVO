@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tarea 01 de la versión nueva (tutor): la página habla con ella y recibe una frase fija, sin red.
+"""Tarea 01 de la versión nueva (tutor): la página habla con ella, sin red (desde la 06 responde Luna: aquí, un doble).
 
 Comprueba que se elige solo con PLUMA_FLUJO=tutor, que emite el trozo y el fin del contrato, que conserva las demás
 claves de la sesión y que regenerar responde igual.
@@ -16,7 +16,11 @@ import agente  # noqa: E402
 import config  # noqa: E402
 import quiz  # noqa: E402
 import responder_pluma as RP  # noqa: E402
-from tutor import turno  # noqa: E402
+from tutor import modelo, turno  # noqa: E402
+
+RESPUESTA = "¡Hola! ¿En qué te ayudo?"
+# Luna es un doble: la tarea 06 comprueba lo que recibe y cómo se arman sus respuestas.
+modelo.vuelta = lambda *args, **opciones: modelo.Respuesta(texto=RESPUESTA)
 
 HOLA = {"messages": [{"role": "user", "content": "hola"}], "prueba": {}}
 
@@ -35,7 +39,7 @@ def prueba_hola_con_tutor() -> None:
     salida = eventos(HOLA)
     assert [e["tipo"] for e in salida] == ["trozo", "fin"], salida
     trozo, fin = salida
-    assert "Versión nueva conectada" in trozo["texto"] and fin["texto"] == trozo["texto"]
+    assert trozo["texto"].startswith(RESPUESTA) and fin["texto"] == trozo["texto"]
     assert fin["estado"] == "ok" and fin["texto"].endswith("Fuente: ninguna.")
     for clave in ("pasajes", "latencia_ms", "politica", "traza_pasajes", "prueba"):
         assert clave in fin, clave

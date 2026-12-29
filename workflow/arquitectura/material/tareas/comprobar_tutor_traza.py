@@ -18,7 +18,10 @@ sys.path.insert(0, str(MATERIAL))
 
 import config  # noqa: E402
 import proveedor_openai as PO  # noqa: E402
-from tutor import traza, turno  # noqa: E402
+from tutor import modelo, traza, turno  # noqa: E402
+
+RESPUESTA = "¡Hola! ¿En qué te ayudo?"
+modelo.vuelta = lambda *args, **opciones: modelo.Respuesta(texto=RESPUESTA)   # Luna es un doble
 
 CARPETA = Path(tempfile.mkdtemp(prefix="traza-prueba-"))
 
@@ -66,7 +69,7 @@ def prueba_carpeta_sin_permiso() -> None:
         con_archivo("cerrada/turnos.jsonl")
         config.FLUJO = "tutor"
         eventos = list(turno.fluir({"messages": [{"role": "user", "content": "hola"}], "prueba": {}}))
-        assert eventos[-1]["estado"] == "ok" and "Versión nueva" in eventos[-1]["texto"]
+        assert eventos[-1]["estado"] == "ok" and RESPUESTA in eventos[-1]["texto"]
     finally:
         cerrada.chmod(0o700)
 
@@ -75,7 +78,7 @@ def prueba_turno_real_queda_anotado() -> None:
     archivo = con_archivo("turno.jsonl")
     config.FLUJO = "tutor"
     list(turno.fluir({"messages": [{"role": "user", "content": "hola"}], "prueba": {}}))
-    assert archivo.exists() and "hola" in vista() and "Versión nueva conectada" in vista()
+    assert archivo.exists() and "hola" in vista() and RESPUESTA in vista()
 
 
 def prueba_conserva_200_y_muestra_la_conversacion() -> None:

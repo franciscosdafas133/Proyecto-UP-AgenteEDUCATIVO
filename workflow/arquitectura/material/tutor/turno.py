@@ -1,6 +1,8 @@
 """Entrada de la versión nueva: usa(data) decide si atiende el turno y fluir(data) emite el trozo y el fin.
 
-Contrato con la página en PLAN/2-CONTRATOS.md. Por ahora (tarea 01) responde una frase fija para probar la conexión.
+Contrato con la página en PLAN/2-CONTRATOS.md. Luna conversa y busca en el manual (cerebro). Los archivos todavía
+no se leen (tarea 20): se avisa con una frase fija. Si la IA o el manual fallan, el alumno recibe una respuesta corta
+y honesta, sin contenido inventado, y la mesa queda como estaba.
 """
 from __future__ import annotations
 
@@ -8,10 +10,10 @@ import time
 
 import config
 import quiz
-from tutor import mesa, traza
+from tutor import cerebro, mesa, traza
 
-FRASE = "Versión nueva conectada."
 FRASE_ARCHIVO = "Versión nueva conectada. Esta versión todavía no lee archivos."
+FRASE_FALLO = "Perdona, tuve un problema técnico y no pude responderte esta vez. ¿Me lo escribes de nuevo en un momento?"
 
 
 def usa(data: dict) -> bool:
@@ -27,14 +29,34 @@ def _trae_archivo(data: dict) -> bool:
     return bool(data.get("adjunto"))
 
 
+def _responder(data: dict, abierta: dict, anotar) -> tuple[str, list[dict], str, dict]:
+    """(texto de Luna, páginas de este turno, política, mesa nueva)."""
+    if _trae_archivo(data):
+        return FRASE_ARCHIVO, [], "conversar", abierta
+    try:
+        hecho = cerebro.conversar(data.get("messages"), abierta, anotar)
+    except cerebro.FALLOS as exc:
+        anotar.paso("fallo", None, type(exc).__name__)
+        return FRASE_FALLO, [], "conversar", abierta
+    return (hecho.texto, cerebro.paginas(hecho.busquedas), cerebro.politica(hecho.busquedas),
+            cerebro.anotar_explicado(abierta, hecho.busquedas))
+
+
+def _ficha(p: dict) -> dict:
+    return {"passage_id": p["id"], "page": p["pagina"], "title": p["titulo"]}
+
+
 def fluir(data: dict):
     inicio, anotar = time.perf_counter(), traza.Turno(data.get("messages") or [])
     prueba = data.get("prueba") if isinstance(data.get("prueba"), dict) else {}
     abierta = mesa.abrir(prueba.get("tutor"))
-    texto = (FRASE_ARCHIVO if _trae_archivo(data) else FRASE) + "\n\nFuente: ninguna."
+    respuesta, halladas, politica, nueva = _responder(data, abierta, anotar)
+    texto = respuesta + "\n\n" + cerebro.fuente(halladas)
     yield {"tipo": "trozo", "texto": texto}
     anotar.cerrar(texto)
-    yield {"tipo": "fin", "estado": "ok", "texto": texto, "pasajes": [],
-           "latencia_ms": int((time.perf_counter() - inicio) * 1000), "politica": "conversar",
-           "traza_pasajes": {"recuperados": [], "enviados": [], "citados": []},
-           "prueba": {**prueba, "tutor": mesa.guardar(abierta)}}
+    fichas = [_ficha(p) for p in halladas]
+    yield {"tipo": "fin", "estado": "ok", "texto": texto,
+           "pasajes": [{"page": p["pagina"], "title": p["titulo"]} for p in halladas],
+           "latencia_ms": int((time.perf_counter() - inicio) * 1000), "politica": politica,
+           "traza_pasajes": {"recuperados": fichas, "enviados": list(fichas), "citados": list(fichas)},
+           "prueba": {**prueba, "tutor": mesa.guardar(nueva)}}
