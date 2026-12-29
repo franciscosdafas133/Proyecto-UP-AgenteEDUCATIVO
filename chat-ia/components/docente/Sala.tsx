@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { cache, Suspense } from "react";
+import { AlumnosApoyo } from "@/components/docente/AlumnosApoyo";
 import { AvisoSemanal, type PuntoAviso } from "@/components/docente/AvisoSemanal";
 import { InterruptorPrueba } from "@/components/docente/InterruptorPrueba";
 import { CalidadYTendencia, ComoPidenAyuda, TablaAlumnos, TemasYErrores } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
 import { PanelFotos, PanelQuizzes } from "@/components/docente/PanelFormatos";
 import { Identidad } from "@/components/docente/Identidad";
+import { Refuerzo } from "@/components/docente/Refuerzo";
 import { Resumen } from "@/components/docente/Resumen";
 import { SelectorSeccion } from "@/components/docente/SelectorSeccion";
 import FormSalir from "@/components/FormSalir";
 import { cargarAlias, directorioDe, esIdAlumno, presentar } from "@/lib/alias";
+import { hoy } from "@/lib/calendario";
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
 import {
@@ -19,6 +22,8 @@ import { alumnosRecientes, anuncioLectura, DIAS_FOTO, DIAS_PANEL, mensajeModulo,
 import { armarPanel } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
 import { resumirIntentos } from "@/lib/intentos-panel";
+import { diaTrabajado } from "@/lib/refuerzos";
+import { ultimoRefuerzo } from "@/lib/refuerzos-lectura";
 import { claveSemana, focoDeClase, PERIODOS, periodoDe, saludo } from "@/lib/resumen-docente";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
 
@@ -155,7 +160,7 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
               {usuario && <InterruptorPrueba activo={await datosPruebaActivos(usuario)} />}
             </div>
             <Suspense key={`${vista}-${seccion ?? ""}-${periodo.id}`} fallback={<Cargando />}>
-              {vista === "resumen" ? <VistaResumen contexto={contexto} dias={periodo.dias} />
+              {vista === "resumen" ? <VistaResumen contexto={contexto} dias={periodo.dias} unica={secciones.length === 1 ? secciones[0].id : undefined} />
                 : vista === "temas" ? <VistaTemas contexto={contexto} dias={periodo.dias} />
                   : vista === "alumnos" ? <VistaAlumnos contexto={contexto} dias={periodo.dias} />
                     : <VistaActividad contexto={contexto} dias={periodo.dias} />}
@@ -268,10 +273,19 @@ function pct(valor: number) {
   return `${Math.round(valor * 100)} %`;
 }
 
-async function VistaResumen({ contexto, dias }: { contexto: Contexto; dias: number }) {
+/** Lo marcado en el tema de la próxima clase. El equipo solo lo lee: la base no le deja marcar ni deshacer. */
+async function RefuerzoDelTema({ seccion, tema, soloLeer }: { seccion?: string; tema: string; soloLeer: boolean }) {
+  const ultimo = seccion ? await ultimoRefuerzo(seccion, tema, soloLeer) : null;
+  const marca = ultimo && { id: ultimo.id, dia: diaTrabajado(ultimo.fecha), deHoy: ultimo.fecha === hoy() };
+  if (soloLeer) return marca && <p className="text-sm font-semibold">Trabajado el {marca.dia}</p>;
+  return <Refuerzo key={tema} seccion={seccion} tema={tema} marca={marca} />;
+}
+
+/** `unica`: la sección de quien tiene una sola, aunque no la haya elegido. */
+async function VistaResumen({ contexto, dias, unica }: { contexto: Contexto; dias: number; unica?: string }) {
   const sala = await cargarSala(contexto.persistentes.seccion, dias, contexto.docente);
   if ("error" in sala) return <TarjetaError titulo="Resumen" nombre={sala.error ?? "los datos"} />;
-  const { datos, practica, directorio, avisos } = sala;
+  const { datos, avisos } = sala;
   const ir = (vista: string, ancla?: string) => `${enlace(contexto.ruta, contexto.persistentes, { vista })}${ancla ? `#${ancla}` : ""}`;
   const ahora = new Date();
   const foco = focoDeClase(datos);
@@ -298,7 +312,9 @@ async function VistaResumen({ contexto, dias }: { contexto: Contexto; dias: numb
   return (
     <>
       <Avisos avisos={avisos} />
-      <Resumen datos={datos} practica={practica} directorio={directorio} enlace={ir} enlaceAlumno={enlaceFicha(contexto)} />
+      <Resumen datos={datos} enlace={ir} refuerzo={foco && (
+        <RefuerzoDelTema seccion={contexto.persistentes.seccion ?? unica} tema={foco.tema.id} soloLeer={Boolean(contexto.docente)} />
+      )} />
       {/* Le habla a la docente: al equipo no le sale. */}
       {!contexto.docente && <AvisoSemanal clave={claveSemana(ahora)} saludo={saludo(ahora)} puntos={puntos} />}
     </>
@@ -322,6 +338,7 @@ async function VistaAlumnos({ contexto, dias }: { contexto: Contexto; dias: numb
   return (
     <>
       <Avisos avisos={sala.avisos} />
+      <AlumnosApoyo datos={sala.datos} practica={sala.practica} directorio={sala.directorio} enlaceAlumno={enlaceFicha(contexto)} />
       <TablaAlumnos datos={sala.datos} directorio={sala.directorio} enlaceAlumno={enlaceFicha(contexto)} />
       <ComoPidenAyuda datos={sala.datos} directorio={sala.directorio} enlaceAlumno={enlaceFicha(contexto)} />
     </>

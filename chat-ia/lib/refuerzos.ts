@@ -1,0 +1,16 @@
+/** Cómo se reforzó un tema con el grupo. La base acepta solo estos identificadores. */
+export const FORMAS = [
+  ["explicacion", "Explicación"],
+  ["ejercicios", "Ejercicios en clase"],
+  ["grupo", "Trabajo en grupo"],
+  ["tarea", "Tarea"],
+] as const;
+
+export type Refuerzo = { id: string; fecha: string };
+
+const DIA = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** «6 de enero», de una fecha AAAA-MM-DD que ya es la de Lima. */
+export function diaTrabajado(fecha: string): string {
+  return DIA.format(new Date(fecha));
+}
