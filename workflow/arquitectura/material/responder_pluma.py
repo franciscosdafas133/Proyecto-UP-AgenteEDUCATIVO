@@ -1671,8 +1671,11 @@ def fluir(data: dict):
     emitio = False
     import agente  # experimento (documentacion/ia-decide): la IA decide, el código vigila
     import flujo  # el flujo nuevo importa este módulo; aquí se elige cuál atiende el turno
+    from tutor import turno as tutor  # versión nueva desde cero (PLUMA_FLUJO=tutor), solo en la rama nuevo/tutor
 
-    if agente.usa_agente(data):
+    if tutor.usa(data):
+        turno = tutor.fluir
+    elif agente.usa_agente(data):
         turno = agente.fluir
     else:
         turno = flujo.fluir if flujo.usa_flujo_nuevo(data) else _fluir

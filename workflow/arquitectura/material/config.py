@@ -50,6 +50,7 @@ PENSAMIENTO = os.environ.get("PLUMA_PENSAMIENTO", "low").strip()
 
 # ---------- Flujo nuevo (documentacion/arquitectura-nueva/arquitectura.md) ----------
 # nuevo | main | agente (experimento: la IA decide, el código vigila; documentacion/ia-decide)
+# | tutor (versión nueva desde cero, carpeta tutor/; solo en local mientras se prueba)
 FLUJO = os.environ.get("PLUMA_FLUJO", "nuevo").strip().lower()
 # Razonamiento del agente (flujo agente): entiende la conversación y decide; se mide en T8 de ia-decide.
 # Fase 2 (28/12, Francisco): sube de «low» a «medium», de a poco y con el mismo modelo, para que lea mejor al alumno.
