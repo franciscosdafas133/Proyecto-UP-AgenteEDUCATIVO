@@ -14,7 +14,7 @@ que se trabaja de a uno, en el orden del texto, cada uno con su cuenta (metodo.p
   Luna recibe la forma de comprobar_respuesta con `corrigio`. Una parte del texto se comprueba como siempre.
 - Otro texto se revisa entero y se abre; el trabajo que estaba abierto pasa a la pausa.
 - Luna no recibe cuántos dudosos hubo. Si la revisión no se pudo hacer, la mesa queda como estaba.
-- `pide: analizar` es la tarea 18: hoy devuelve un aviso.
+- `pide: analizar` (tarea 18) lo atiende herramientas_analisis.py: abre un trabajo `analisis`.
 """
 from __future__ import annotations
 
@@ -29,7 +29,6 @@ MOTIVOS_SIN_ERRORES = ("duda", "tema_no_visto")
 AVISO_TEXTO = "Falta «texto»: copia el texto del estudiante tal cual está en su mensaje."
 AVISO_NO_ESTA = "Ese texto no está en lo que escribió el estudiante: cópialo tal cual de su mensaje."
 AVISO_PIDE = "«pide» debe ser corregir o analizar."
-AVISO_ANALIZAR = "Analizar un texto todavía no está disponible en esta versión: no hay respuesta comprobada."
 
 
 def _ubicar(ctx: Contexto, copiado: str) -> str | None:
@@ -156,7 +155,8 @@ def revisar_texto(args: dict, ctx: Contexto) -> dict:
     if not isinstance(copiado, str) or not copiado.strip():
         return {"aviso": AVISO_TEXTO}
     if pide == "analizar":
-        return {"aviso": AVISO_ANALIZAR}   # tarea 18
+        from tutor.herramientas_analisis import analizar   # tarea 18; importa herramientas_trabajo, por eso va aquí
+        return analizar(args, ctx)
     if pide != "corregir":
         return {"aviso": AVISO_PIDE}
     texto = _ubicar(ctx, copiado)

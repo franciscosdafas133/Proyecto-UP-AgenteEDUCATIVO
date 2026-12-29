@@ -191,12 +191,13 @@ def prueba_no_se_pudo_revisar() -> None:
     assert salidas(luna.pedidos[1]) == [{"no_se_pudo": True}] and abierto(salida) is None
 
 
-def prueba_analizar_aun_no() -> None:
+def prueba_analizar_no_busca_errores() -> None:
+    """Analizar es la tarea 18 (comprobar_tutor_analisis.py): aquí solo, que no pasa por la revisión de errores."""
     revisa = Revisar(hay_errores())
-    luna = con(Luna(pide(("revisar_texto", {"texto": ORACION, "pide": "analizar", "pregunta": "¿cuál es el sujeto?"})),
-                    escribe("Eso todavía no lo puedo hacer.")), revisa)
+    con(Luna(pide(("revisar_texto", {"texto": ORACION, "pide": "analizar", "pregunta": "¿cuál es el sujeto?"})),
+             escribe("Veamos.")), revisa)
     turno_de(charla(f"¿cuál es el sujeto de {ORACION}"))
-    assert revisa.pedidos == [] and "aviso" in salidas(luna.pedidos[1])[0]
+    assert revisa.pedidos == []
 
 
 def prueba_teoria_a_mitad_no_toca_la_mesa() -> None:

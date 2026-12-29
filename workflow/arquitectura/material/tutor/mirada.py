@@ -42,6 +42,8 @@ def _toca_leer(pendientes: list, mesa: dict) -> tuple[dict, dict] | None:
     if len(del_abierto) != 1:
         return None
     trabajo, punto = del_abierto[0]
+    if not punto["correccion"].strip():
+        return None   # un análisis sin respuesta comprobada (tarea 18): no hay nada que revelar
     return del_abierto[0] if trabajo["clase"] == CLASE_LECTURA or punto["tipo"] in TIPOS_LECTURA else None
 
 

@@ -292,4 +292,7 @@ def comprobar(respuesta, mesa) -> dict:
             return _armar(trabajo, veredicto)
     if M.punto_actual(m) is None:
         return _salida("no_responde")
-    return _con_ia(respuesta, m["abierto"], _mas_probable(m["abierto"], respuesta))
+    punto = _mas_probable(m["abierto"], respuesta)
+    if punto["tipo"] == "respuesta" and not punto["correccion"].strip():
+        return _salida("no_se_pudo")   # análisis sin respuesta comprobada (tarea 18): nadie sabe si acierta
+    return _con_ia(respuesta, m["abierto"], punto)
