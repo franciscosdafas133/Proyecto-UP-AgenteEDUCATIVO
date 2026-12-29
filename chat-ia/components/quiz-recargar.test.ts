@@ -22,6 +22,7 @@ let pedidos: { accion: string; id: string; version?: number }[];
 /** Lo que espera «abrir» antes de responder. */
 let espera: Promise<void> | null;
 let abrirChoca: number;
+let fallaAbrir: (() => Response) | null;
 
 /** Guarda de verdad y, como la ruta, solo muestra a cada cuenta sus quizzes. */
 async function servidor(ruta: string, opciones: RequestInit = {}) {
@@ -37,6 +38,7 @@ async function servidor(ruta: string, opciones: RequestInit = {}) {
   pedidos.push(pedido);
   if (cuenta !== dueno) return Response.json({ error: "No encontré ese quiz." }, { status: 404 });
   if (pedido.accion === "abrir") {
+    if (fallaAbrir) return fallaAbrir();
     if (abrirChoca-- > 0) return Response.json({ error: QUIZ_CAMBIADO }, { status: 409 });
     await espera;
   } else if (!estado.entregado) {
@@ -109,6 +111,7 @@ beforeEach(() => {
   pedidos = [];
   espera = null;
   abrirChoca = 0;
+  fallaAbrir = null;
   contenedor = document.body.appendChild(document.createElement("div"));
 });
 
@@ -211,6 +214,92 @@ it("si al abrirlo la lista lo cierra a la vez por vencido, lo abre igual", async
   abrirChoca = 1;
   await entrar();
   expect(texto()).toContain("Pregunta 3 de 4");
+});
+
+const noExiste = () => Response.json({ error: "No encontré ese quiz." }, { status: 404 });
+
+it("un quiz recordado que ya no existe se olvida y deja al alumno en el inicio, sin error", async () => {
+  await hastaLaTercera();
+  await irse();
+  fallaAbrir = noExiste;
+  await entrar();
+  expect(contenedor.querySelector("#quiz-titulo")).toBeNull();
+  expect(texto()).not.toContain("No encontré ese quiz.");
+  await irse();
+  pedidos = [];
+  await entrar();
+  sessionStorage.clear();
+  await irse();
+  await entrar();
+  expect(pedidos).toEqual([]);
+});
+
+it.each<[string, () => Response]>([
+  ["no hay internet", () => { throw new TypeError("Failed to fetch"); }],
+  ["la sesión venció", () => Response.json({ error: "Entra con tu correo de la universidad." }, { status: 401 })],
+  ["falla el servidor", () => Response.json({ error: "No pude cargar este quiz." }, { status: 502 })],
+  ["el 404 no es de la ruta", () => new Response("Not Found", { status: 404 })],
+])("si %s, el quiz recordado no se olvida", async (_caso, falla) => {
+  await hastaLaTercera();
+  await irse();
+  fallaAbrir = falla;
+  await entrar();
+  expect(contenedor.querySelector("[role=alert]")).not.toBeNull();
+  await irse();
+  fallaAbrir = null;
+  await entrar();
+  expect(texto()).toContain("Pregunta 3 de 4");
+});
+
+it("un enlace directo a un quiz que no existe muestra su error", async () => {
+  fallaAbrir = noExiste;
+  await abrirQuiz();
+  expect(contenedor.querySelector("[role=alert]")!.textContent).toBe("No encontré ese quiz.");
+});
+
+/** Recarga con algo escrito cuyo guardado sigue en camino; `llegar` lo entrega al servidor. */
+async function recargarEnCamino() {
+  await hastaLaTercera();
+  await escribir("tres y algo");
+  let llegar!: () => Promise<Response>;
+  vi.mocked(fetch).mockImplementationOnce((ruta, opciones) => new Promise((ok) => {
+    llegar = async () => { const res = await servidor(String(ruta), opciones); ok(res); return res; };
+  }));
+  await irse();
+  return () => llegar();
+}
+
+it.each(["antes", "después"])("lo escrito al recargar se ve y se conserva si su guardado llega %s que el de la página nueva", async (caso) => {
+  const llegar = await recargarEnCamino();
+  await entrar();
+  expect(campo().value).toBe("tres y algo");
+  if (caso === "antes") await llegar();
+  await pasar(1_000);
+  if (caso === "después") expect((await llegar()).status).toBe(409);
+  await escribir("tres y más");
+  await pasar(1_000);
+  expect(estado.respuestas.p3.c).toBe("tres y más");
+  expect(boton("Abrir la versión guardada")).toBeUndefined();
+});
+
+it("lo que quedó en camino al recargar no pisa lo que otra pantalla guardó", async () => {
+  await recargarEnCamino();
+  version += 1;
+  estado = { ...estado, posicion: 1, respuestas: { p2: { c: "otra pantalla" } } };
+  await entrar();
+  expect(campo().value).toBe("otra pantalla");
+  await pasar(1_000);
+  expect(estado.respuestas).toEqual({ p2: { c: "otra pantalla" } });
+});
+
+it("si otra pantalla guarda entre abrirlo y el primer guardado, sigue ofreciendo la versión guardada", async () => {
+  await recargarEnCamino();
+  await entrar();
+  version += 1;
+  estado = { ...estado, posicion: 1, respuestas: { p2: { c: "otra pantalla" } } };
+  await pasar(1_000);
+  expect(boton("Abrir la versión guardada")).toBeDefined();
+  expect(estado.respuestas).toEqual({ p2: { c: "otra pantalla" } });
 });
 
 it("«Abrir la versión guardada» muestra lo último guardado y desde ahí se sigue guardando", async () => {

@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { faltaAviso } from "@/lib/aviso-cliente";
 import { desfaseServidor, limpiarRespuestas, modoDelPedido, restanteQuiz, simulacros, type EstadoQuiz, type ItemQuiz, type RespuestasQuiz, type VistaQuiz } from "@/lib/quiz-practico";
-import { QUIZ_CAMBIADO, quizEnCurso } from "@/lib/quiz-en-curso";
+import { dejarEnvio, QUIZ_CAMBIADO, quizEnCurso, tomarEnvio } from "@/lib/quiz-en-curso";
 import { pedirConEspera, textoEspera } from "@/lib/semaforo-cliente";
 import { TEMAS } from "@/lib/temas";
 import RespuestaQuiz from "./RespuestaQuiz";
@@ -64,7 +64,7 @@ type Envio = { accion: Accion | "borrador"; id: string; respuestas: RespuestasQu
 const ESPERA_REINTENTO_MS = 2_000;
 const ESPERA_MAXIMA_MS = 30_000;
 
-export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar, onContexto, onEnCurso }: {
+export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerrar, onContexto, onEnCurso, onNoExiste }: {
   pedido: string;
   idInicial?: string;
   onSalir: () => void;
@@ -72,6 +72,8 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
   onContexto?: (ctx: { quizId?: string; preguntaId?: string; tema?: string }) => void;
   /** El quiz abierto que ya empezó y no se entrega; null si el que se ve no está en curso. */
   onEnCurso?: (id: string | null) => void;
+  /** `idInicial` ya no existe; sin esto, se muestra el error. */
+  onNoExiste?: () => void;
 }) {
   const [modo, setModo] = useState(modoDelPedido(pedido));
   const [temas, setTemas] = useState<string[]>([]);
@@ -298,6 +300,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
     setArmando(cuerpo.accion === "armar");
     setError("");
     let limite = false;
+    const primera = cuerpo.accion === "abrir" && !vistaRef.current;
     try {
       await encolar(async () => {
         const pedido = "version" in cuerpo ? { ...cuerpo, version: versionRef.current || cuerpo.version } : cuerpo;
@@ -305,6 +308,11 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
           pedirConEspera(String(ruta), opciones as Parameters<typeof pedirConEspera>[1], setPuesto));
         if (!respuesta) return;
         const { res, data } = respuesta;
+        // Solo si lo dice la ruta: un 404 sin `error` es del servidor de por medio y puede ser pasajero.
+        if (primera && pedido.id === idInicial && res.status === 404 && data.error && onNoExiste) {
+          onNoExiste();
+          return;
+        }
         if (!res.ok) {
           // «Ya usaste las 3 pausas» no lo resuelve un guardado: se quita al cambiar de pregunta.
           const cambio = res.status === 409 && (pedido.accion !== "pausar" || data.error === QUIZ_CAMBIADO);
@@ -315,6 +323,15 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
         const nueva = data as VistaQuiz;
         // En pausa pudo quedar algo escrito sin guardar. «Reanudar» no manda versión: si saltó más de una, manda lo del servidor.
         aplicarVista(nueva, pedido.accion === "reanudar" && !nueva.entregado && nueva.version === versionRef.current + 1);
+        // La misma versión: lo que esta pestaña mandó al recargar aún no llegaba. Se muestra y se vuelve a guardar.
+        const envio = primera ? tomarEnvio<Envio>(nueva.id) : null;
+        if (envio?.version === nueva.version) {
+          perdidos.current = [envio];
+          respuestasRef.current = envio.respuestas;
+          vistaRef.current = { ...nueva, posicion: envio.posicion };
+          setRespuestas(respuestasRef.current);
+          setVista(vistaRef.current);
+        }
         if (pedido.accion === "armar" || pedido.accion === "abrir") setMinutos(nueva.tiempos[1]);
       });
     } catch (e) {
@@ -473,6 +490,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
       };
       // Con Atrás y Adelante la página puede volver tal como estaba: así reconoce este guardado como suyo.
       perdidos.current.push(envio);
+      dejarEnvio(envio);
       fetch("/api/quiz", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(envio), keepalive: true,
       }).catch(() => {});
@@ -507,7 +525,7 @@ export default function QuizPractico({ pedido, idInicial, onSalir, guardarAlCerr
           <h2 id="quiz-titulo" tabIndex={-1}>{vista?.titulo ?? "Quiz práctico"}</h2></div>
         <button type="button" className="practica-btn" onClick={intentarSalir}>Volver al chat</button>
       </header>
-      {avisoSalida && <div className="practica-msg info" role="status">
+      {avisoSalida && <div className="practica-msg info quiz-salida" role="status">
         <p>{conflicto ? "Si sales, lo último que hiciste en esta pantalla no se guardará."
           : "Hay respuestas sin guardar. Si sales, se guarda el borrador antes de volver al chat."}</p>
         <div className="practica-acciones">

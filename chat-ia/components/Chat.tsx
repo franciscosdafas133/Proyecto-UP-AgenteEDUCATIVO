@@ -64,7 +64,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
   routerRef.current = router;
   const [practica, setPractica] = useState<Tema | "elegir" | null>(null);
   // El quiz se abre dentro del panel del chat; la clave fuerza un quiz nuevo en cada apertura.
-  const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number }) | null>(null);
+  const [quiz, setQuiz] = useState<(AperturaQuiz & { clave: number; recordado?: boolean }) | null>(null);
   const [contextoQuiz, setContextoQuiz] = useState<{ quizId?: string; preguntaId?: string; tema?: string }>({});
   const [quizPendiente, setQuizPendiente] = useState<string | null>(null);
   const recordar = useCallback((id: string | null) => recordarQuiz(usuarioId, id), [usuarioId]);
@@ -594,7 +594,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     const id = quizRecordado(usuarioId);
     if (!id) return;
     usuarioInteractuoRef.current = true;
-    setQuiz({ pedido: "", id, clave: Date.now() });
+    setQuiz({ pedido: "", id, clave: Date.now(), recordado: true });
   }, [usuarioId, recordar]);
 
   /* «Paso a paso» desde Tu repaso: /?practicar=<tema> abre la práctica guiada. */
@@ -908,7 +908,8 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
             <div className="pluma-chat-inner">
               <div className="scroll-thin pluma-chat-scroll">
                 <QuizPractico key={quiz.clave} pedido={quiz.pedido} idInicial={quiz.id} onSalir={() => setQuiz(null)}
-                  guardarAlCerrar={guardarQuiz} onContexto={setContextoQuiz} onEnCurso={recordar} />
+                  guardarAlCerrar={guardarQuiz} onContexto={setContextoQuiz} onEnCurso={recordar}
+                  onNoExiste={quiz.recordado ? () => setQuiz(null) : undefined} />
               </div>
             </div>
           ) : practica ? (

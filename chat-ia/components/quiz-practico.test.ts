@@ -32,6 +32,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => raiz.unmount());
   contenedor.remove();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 

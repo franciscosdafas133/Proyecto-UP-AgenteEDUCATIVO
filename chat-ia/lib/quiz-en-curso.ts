@@ -27,3 +27,20 @@ export function quizRecordado(usuarioId: string): string | null {
     return null;
   }
 }
+
+const claveEnvio = (quizId: string) => `chat-ia:quiz-envio:${quizId}`;
+
+/** Al recargar, la página nueva puede abrir el quiz antes de que llegue este guardado: así lo reconoce como suyo. */
+export function dejarEnvio(envio: { id: string }) {
+  try { sessionStorage.setItem(claveEnvio(envio.id), JSON.stringify(envio)); } catch {}
+}
+
+export function tomarEnvio<T>(quizId: string): T | null {
+  try {
+    const envio = sessionStorage.getItem(claveEnvio(quizId));
+    sessionStorage.removeItem(claveEnvio(quizId));
+    return envio && JSON.parse(envio);
+  } catch {
+    return null;
+  }
+}
