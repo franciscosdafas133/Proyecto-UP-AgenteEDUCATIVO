@@ -94,7 +94,7 @@ def prueba_revision_en_el_hilo() -> None:
     assert "2 error(es)" in nota and "<entrada_estudiante>numero</entrada_estudiante> → <entrada_estudiante>número</entrada_estudiante>" in nota and "oración 1" in nota, nota
     hilo.append("ya sé: número")
     estado = r.revisar_hilo(hilo, estado, contar)
-    assert len(llamadas) == 1
+    assert len(llamadas) == _config_flujo.DETECCIONES_TEXTO
     assert "<entrada_estudiante>tambien</entrada_estudiante> → <entrada_estudiante>también</entrada_estudiante>" in r.nota_revision(estado, hilo, "pista")
     r.marcar_mostrado(estado, hilo)
     assert "No quedan errores" in r.nota_revision(estado, hilo, "pista")
