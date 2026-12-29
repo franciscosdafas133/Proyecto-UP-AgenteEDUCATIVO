@@ -6,7 +6,8 @@ ese lugar escribió la corrección o la escribió con la tilde mal. Vale la pala
 varios puntos a la vez u otro que el actual; si no calza con el abierto, prueba los trabajos en pausa. Escribir solo
 lo que está mal es `encuentra`. Todo lo demás (repetir su texto, otras palabras, análisis, retos, explicaciones) lo
 lee la IA con prompts/comparar.txt, una vez, sobre el punto pendiente cuyo error se parece a lo que escribió, o el
-actual; ella juzga la razón aparte de la forma. No cuenta fallos ni ayudas (eso es de metodo.py). Retos: tarea 19.
+actual; ella juzga la razón aparte de la forma. No cuenta fallos ni ayudas (eso es de metodo.py). Un reto se compara
+con su clave (retos.py, por `reto_id`); si no se pudo buscar, "no_se_pudo".
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from tutor import mesa as M
-from tutor import modelo
+from tutor import modelo, retos
 
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "comparar.txt").read_text(encoding="utf-8")
 RESULTADOS = ("corrige", "encuentra", "parcial", "no", "no_responde")
@@ -226,7 +227,8 @@ def _respuesta_igual(trabajo: dict, texto: str) -> dict | None:
 def _por_codigo(trabajo: dict, texto: str, abierto: bool) -> dict | None:
     """{n: resultado} decidido por el código, o None. De un trabajo en pausa solo vale si corrige algo."""
     actual = next((p["n"] for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS), None)
-    veredicto = _respuesta_igual(trabajo, texto)
+    # Un reto se compara con su clave, que se busca por reto_id: sin plegar tildes ni signos, que pueden ser lo pedido.
+    veredicto = retos.por_codigo(trabajo, texto) if trabajo["clase"] == "reto" else _respuesta_igual(trabajo, texto)
     if veredicto is None and trabajo["clase"] == "texto":
         elementos = _elementos(trabajo)
         if any(e.get("abierto") for e in elementos):
@@ -292,6 +294,8 @@ def comprobar(respuesta, mesa) -> dict:
             return _armar(trabajo, veredicto)
     if M.punto_actual(m) is None:
         return _salida("no_responde")
+    if m["abierto"]["clase"] == "reto" and not M.punto_actual(m)["correccion"]:
+        return _salida("no_se_pudo")   # la clave del reto no se pudo buscar: no se compara a ciegas
     punto = _mas_probable(m["abierto"], respuesta)
     if punto["tipo"] == "respuesta" and not punto["correccion"].strip():
         return _salida("no_se_pudo")   # análisis sin respuesta comprobada (tarea 18): nadie sabe si acierta

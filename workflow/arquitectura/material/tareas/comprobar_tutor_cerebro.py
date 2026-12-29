@@ -108,7 +108,8 @@ def prueba_instrucciones_iguales_y_orden() -> None:
     primero, segundo = luna.pedidos
     assert primero["instrucciones"] == segundo["instrucciones"] == PROMPT.read_text(encoding="utf-8")
     assert [h["name"] for h in primero["herramientas"]] == ["buscar_manual", "revisar_texto", "comprobar_respuesta",
-                                                             "siguiente_ayuda", "deshacer"], "las del plan, hasta la 15"
+                                                             "siguiente_ayuda", "deshacer", "dar_ejercicio"], \
+        "las del plan, hasta la 19"
     entrada = segundo["entrada"]
     assert entrada[0] == {"role": "user", "content": "hola"} and entrada[1] == {"role": "assistant", "content": "¡Hola!"}
     assert "MESA" in entrada[2]["content"] and "No hay trabajo abierto." in entrada[2]["content"]

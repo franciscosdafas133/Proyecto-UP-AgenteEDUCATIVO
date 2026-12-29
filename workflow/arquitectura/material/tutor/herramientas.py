@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tutor import herramientas_retos as retos
 from tutor import herramientas_texto as texto
 from tutor import herramientas_trabajo as trabajo
 from tutor import manual
@@ -90,7 +91,7 @@ DESHACER = {
     "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     "strict": True,
 }
-DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA, DESHACER]
+DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA, DESHACER, retos.DAR_EJERCICIO]
 FALLOS = (manual.IndiceCaido,)   # una herramienta que no puede trabajar: el turno no puede seguir con honestidad
 
 
@@ -127,11 +128,14 @@ EJECUTAR = {"buscar_manual": lambda args, contexto: _buscar_manual(args),
             "revisar_texto": _del_trabajo(texto.revisar_texto),
             "comprobar_respuesta": _del_trabajo(texto.comprobar_respuesta),
             "siguiente_ayuda": _del_trabajo(trabajo.siguiente_ayuda),
-            "deshacer": _del_trabajo(trabajo.deshacer)}
+            "deshacer": _del_trabajo(trabajo.deshacer),
+            "dar_ejercicio": _del_trabajo(retos.dar_ejercicio)}
+para_mirar = retos.para_mirar   # la mirada ve la clave de un reto pendiente; la mesa guardada, nunca
 
 
 def ejecutar(nombre: str, args: dict, contexto: Contexto) -> Hecho:
     """Ejecuta la herramienta pedida sobre la mesa del turno. Una que no existe devuelve un aviso a Luna, sin fallar."""
     if nombre not in EJECUTAR:
         return Hecho({"aviso": f"La herramienta «{nombre}» no existe. Puedes usar: {', '.join(EJECUTAR)}."})
-    return EJECUTAR[nombre](args if isinstance(args, dict) else {}, contexto)
+    # Mientras corre, la mesa del turno lleva la clave de sus retos (tarea 19); al terminar se saca.
+    return retos.con_clave(lambda: EJECUTAR[nombre](args if isinstance(args, dict) else {}, contexto), contexto)
