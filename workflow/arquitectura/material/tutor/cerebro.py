@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tutor import herramientas, mesa, modelo
+from tutor import herramientas, mesa, mirada, modelo
 
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "eduka.txt").read_text(encoding="utf-8")
 MAX_VUELTAS = 4
@@ -68,7 +68,7 @@ def conversar(messages, actual: dict, anotar) -> Resultado:
             texto = sin_fuente(vuelta.texto)
             if not texto:
                 raise SinRespuesta("la última vuelta no trajo texto")
-            return Resultado(texto, busquedas)
+            return Resultado(cuidar(texto, [*pedido, *vuelta.items], actual, messages, anotar), busquedas)
         pedido = [*pedido, *vuelta.items]
         for llamada in vuelta.llamadas:
             hecho = herramientas.ejecutar(llamada["nombre"], llamada["args"])
@@ -77,6 +77,38 @@ def conversar(messages, actual: dict, anotar) -> Resultado:
                 busquedas.append(hecho.busqueda)
             pedido.append(modelo.resultado(llamada["id"], hecho.para_luna))
     raise SinRespuesta("sin vueltas")  # no se llega: la última vuelta siempre devuelve o falla
+
+
+# --- Mirar antes de enviar (tarea 13) ---------------------------------------------------------------------------
+
+NOTA_REVELA = ("Tu respuesta revela la solución pendiente en esta parte: «{parte}». Reescribe tu respuesta para que el "
+               "estudiante llegue solo: sin esa parte ni nada que diga lo mismo de otra forma.")
+
+
+def escrito(messages) -> list[str]:
+    """Lo que escribió el alumno en el chat."""
+    return [m["content"] for m in (messages if isinstance(messages, list) else [])
+            if isinstance(m, dict) and m.get("role") == "user" and isinstance(m.get("content"), str)]
+
+
+def cuidar(texto: str, pedido: list[dict], actual: dict, messages, anotar) -> str:
+    """Si revela un punto pendiente, Luna reescribe una vez en la misma conversación; si insiste, se quita lo que
+    revela. La nota nombra solo la parte de su respuesta, nunca la corrección."""
+    suyo = escrito(messages)
+    visto = mirada.mirar(texto, actual, suyo)
+    if not visto["revela"]:
+        return texto
+    anotar.paso("mirada", {"parte": visto["parte"]}, "revela: reescribe")
+    nota = {"role": "developer", "content": NOTA_REVELA.format(parte=visto["parte"])}
+    otra = sin_fuente(modelo.vuelta(INSTRUCCIONES, [*pedido, nota], None, uso="cerebro").texto)
+    segunda = mirada.mirar(otra, actual, suyo) if otra else {**visto}
+    if otra and not segunda["revela"]:
+        return otra
+    anotar.paso("mirada", {"parte": segunda["parte"]}, "insiste: se quita")
+    quedan = mirada.quitar(otra or texto, segunda["parte"], mesa=actual, escrito=suyo)
+    if not quedan.strip():
+        raise SinRespuesta("no quedó nada que no revele")
+    return quedan
 
 
 # --- Lo que sale de las herramientas ----------------------------------------------------------------------------
