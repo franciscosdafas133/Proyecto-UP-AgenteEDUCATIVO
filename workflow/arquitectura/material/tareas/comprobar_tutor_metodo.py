@@ -175,7 +175,8 @@ def prueba_solucion_y_luego_corrige() -> None:
 
 def prueba_despues_de_la_solucion_el_siguiente_empieza_de_cero() -> None:
     t, ayudas = seguir(trabajo(tres_puntos()[:2]), "abre", "fallo", "fallo", "fallo", "fallo")
-    assert [a["nivel"] for a in ayudas] == [1, 2, "solucion", 2, "solucion"], ayudas
+    # Revisión R1 de la 14: el punto 2 nunca se mostró; su primer fallo cuenta y lo deja en la ayuda 1.
+    assert [a["nivel"] for a in ayudas] == [1, 2, "solucion", 1, "solucion"], ayudas
     assert t["puntos"][1]["fallos"] == 2 and t["puntos"][1]["estado"] == "explicado"
     t, ayudas = seguir(trabajo(tres_puntos()[:2]), "abre", "fallo", "fallo", "se_trabo")
     assert ayudas[-1]["nivel"] == 2 and t["puntos"][1]["ayudas"] == 2 and t["puntos"][1]["fallos"] == 0
@@ -202,7 +203,8 @@ def prueba_n_de_otro_pendiente_cuenta_para_ese() -> None:
     t, _ = seguir(trabajo(tres_puntos()), "abre")
     t, ayuda = avanzar(t, "fallo", n=3)
     assert t["puntos"][0]["fallos"] == 0 and t["puntos"][0]["ayudas"] == 1, t["puntos"][0]
-    assert t["puntos"][2]["fallos"] == 1 and t["puntos"][2]["ayudas"] == 2 and ayuda["nivel"] == 2
+    # Revisión R1 de la 14: un fallo en un punto que nunca se mostró cuenta el fallo y lo abre en la ayuda 1.
+    assert t["puntos"][2]["fallos"] == 1 and t["puntos"][2]["ayudas"] == 1 and ayuda["nivel"] == 1
     assert ayuda["oracion"] == "Leia mucho.", ayuda
     t, ayuda = avanzar(t, "encuentra", n=2)
     assert t["puntos"][1]["estado"] == "encontrado" and t["puntos"][0]["estado"] == "pendiente"

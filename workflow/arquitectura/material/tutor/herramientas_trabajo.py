@@ -6,13 +6,19 @@ solo lo que ese nivel permite (PLAN/2-CONTRATOS.md, «Herramientas» y `Ayuda`).
 la solución, ni en un campo interno: el `Contexto` guarda solo la mesa, qué se tocó, la política y lo ya revisado.
 
 - Un suceso por punto en cada turno: si Luna pide dos veces la ayuda o comprueba dos veces, la segunda recibe la ayuda
-  que ya toca sin contar nada. Corregir sí vale siempre: no suma ni avanza, cierra el punto.
-- Antes del primer cambio del turno se guarda la mesa como estaba (`antes`), para deshacer el turno entero (tarea 15).
-- Un texto que ya está en la mesa con puntos abiertos no se revisa de nuevo: se retoma, con sus cuentas.
+  que ya toca sin contar nada; la misma respuesta no se compara dos veces. Corregir sí vale siempre: cierra el punto.
+  Abrir el punto siguiente (porque el anterior se cerró) no lo cuenta como tocado, pero en ese turno no sube de nivel.
+- Varios puntos en una respuesta se cuentan contra la mesa del inicio del turno: primero lo que no corrige y después
+  lo que corrige, para que cerrar uno no cambie la cuenta de otro. Luna recibe una sola Ayuda: la solución que haya que
+  dar o, si no, la del punto actual; lo demás queda en la mesa para el turno siguiente.
+- Cada turno con trabajo guarda la mesa del inicio en `antes` (un paso atrás, para deshacer en la tarea 15).
+- Un texto que ya está en la mesa con puntos abiertos no se revisa de nuevo: se retoma, con sus cuentas. Uno casi igual
+  al de un trabajo con puntos abiertos es una propuesta para ese trabajo: se comprueba como comprobar_respuesta.
 - `pide: analizar` es la tarea 18: hoy devuelve un aviso.
 """
 from __future__ import annotations
 
+import difflib
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -38,14 +44,20 @@ class Contexto:
     escrito: list[str]                                  # mensajes del alumno, del último al primero
     fecha: date
     tocados: list = field(default_factory=list)        # (trabajo, n) que ya tuvieron su suceso en este turno
+    abiertos: list = field(default_factory=list)       # (trabajo, n) que se abrieron porque otro se cerró
     politicas: list = field(default_factory=list)      # lo que hicieron, para el panel
     revisados: dict = field(default_factory=dict)      # texto del alumno -> lo que recibió Luna
+    comparados: dict = field(default_factory=dict)     # respuesta -> lo que recibió Luna
     antes: dict | None = None                           # la mesa del inicio del turno, para deshacer
-    ayuda_dada: object = None                           # lo que devolvió siguiente_ayuda en este turno
+    subio: bool = False                                 # siguiente_ayuda ya subió un nivel en este turno
 
 
 def nuevo(actual: dict, escrito: list[str], fecha: date) -> Contexto:
-    return Contexto(M.guardar(actual), [e for e in reversed(escrito) if isinstance(e, str)], fecha)
+    """El contexto del turno. Si hay trabajo, `antes` es la mesa del inicio, aunque el turno no cambie nada."""
+    ctx = Contexto(M.guardar(actual), [e for e in reversed(escrito) if isinstance(e, str)], fecha)
+    if _trabajos(ctx.mesa):
+        _poner(ctx, ctx.mesa)
+    return ctx
 
 
 # --- La mesa del turno ------------------------------------------------------------------------------------------
@@ -80,7 +92,10 @@ def _cuentas(punto: dict) -> tuple:
 
 
 def _avanzar(ctx: Contexto, trabajo: dict, suceso: str, n: int | None = None):
-    """Le cuenta el suceso a metodo.py, guarda el trabajo y anota los puntos que cambiaron. Devuelve la Ayuda."""
+    """Le cuenta el suceso a metodo.py y guarda el trabajo. El punto del suceso queda tocado; el que se abrió porque
+    otro se cerró, abierto. Devuelve la Ayuda."""
+    actual = _abierto_de(trabajo)
+    blanco = n if n is not None else (actual["n"] if actual else None)
     nuevo_, ayuda = metodo.avanzar(trabajo, suceso, n=n, oracion_de=lambda p: oracion(trabajo, p))
     m = M.guardar(ctx.mesa)
     if m["abierto"] and m["abierto"]["id"] == trabajo["id"]:
@@ -91,8 +106,9 @@ def _avanzar(ctx: Contexto, trabajo: dict, suceso: str, n: int | None = None):
     cuentas = {p["n"]: _cuentas(p) for p in trabajo["puntos"]}
     for p in nuevo_["puntos"]:
         clave = (trabajo["id"], p["n"])
-        if (_cuentas(p) != cuentas.get(p["n"]) or p["n"] == n) and clave not in ctx.tocados:
-            ctx.tocados.append(clave)
+        lista = ctx.tocados if p["n"] == blanco else ctx.abiertos
+        if (p["n"] == blanco or _cuentas(p) != cuentas.get(p["n"])) and clave not in lista:
+            lista.append(clave)
     return ayuda
 
 
@@ -146,6 +162,21 @@ def _ya_en_la_mesa(ctx: Contexto, texto: str) -> dict | None:
     return {"hay_que_trabajar": True, "ayuda": _ayuda_actual(trabajo)}
 
 
+def _parecido(a: str, b: str) -> float:
+    return difflib.SequenceMatcher(None, " ".join(a.lower().split()), " ".join(b.lower().split()),
+                                   autojunk=False).ratio()
+
+
+def _propuesta(ctx: Contexto, texto: str) -> dict | None:
+    """Un texto casi igual al de un trabajo con puntos abiertos es una propuesta para ese trabajo (el abierto primero)."""
+    cerca = [t for t in _trabajos(ctx.mesa) if _abierto_de(t) and _parecido(t["texto"], texto) >= revisar.UMBRAL]
+    trabajo = cerca[0] if cerca else None
+    if trabajo is None:
+        return None
+    abierto = (ctx.mesa["abierto"] or {}).get("id") == trabajo["id"]
+    return _comprobar(ctx, texto, ctx.mesa if abierto else M.retomar(ctx.mesa, trabajo["id"]))
+
+
 def _de_revision(ctx: Contexto, texto: str, hallado: dict) -> dict:
     if hallado.get("hay_que_trabajar") and hallado.get("puntos"):
         return _abrir(ctx, texto, hallado)
@@ -171,16 +202,17 @@ def revisar_texto(args: dict, ctx: Contexto) -> dict:
     if texto is None:
         return {"aviso": AVISO_NO_ESTA}
     if texto not in ctx.revisados:
-        ctx.revisados[texto] = _ya_en_la_mesa(ctx, texto) or _de_revision(ctx, texto, revisar.revisar(texto, ctx.fecha))
+        ctx.revisados[texto] = (_ya_en_la_mesa(ctx, texto) or _propuesta(ctx, texto)
+                                or _de_revision(ctx, texto, revisar.revisar(texto, ctx.fecha)))
     return ctx.revisados[texto]
 
 
 # --- comprobar_respuesta ----------------------------------------------------------------------------------------
 
 def _contar(ctx: Contexto, puntos: list[dict]) -> list[tuple[str, str, object]]:
-    """Cada punto con su suceso, uno por punto en el turno. [(trabajo, suceso, Ayuda)] de lo que sí contó."""
+    """Cada punto con su suceso, uno por punto en el turno; lo que corrige, al final. [(trabajo, suceso, Ayuda)]."""
     contados = []
-    for p in puntos:
+    for p in sorted(puntos, key=lambda p: SUCESO.get(p.get("resultado")) == "corrige"):
         suceso, trabajo = SUCESO.get(p.get("resultado")), _trabajo(ctx, p.get("trabajo"))
         if suceso is None or trabajo is None or ((trabajo["id"], p.get("n")) in ctx.tocados and suceso != "corrige"):
             continue
@@ -197,19 +229,25 @@ def _politica_de(contados: list) -> str:
     return "felicitar" if any(s == "corrige" for _, s, _ in contados) else "pista"
 
 
-def comprobar_respuesta(args: dict, ctx: Contexto) -> dict:
-    respuesta = args.get("respuesta") if isinstance(args.get("respuesta"), str) else ""
-    leido = comprobar.comprobar(respuesta, ctx.mesa)
+def _comprobar(ctx: Contexto, respuesta: str, para_leer: dict) -> dict:
+    """Comprueba sobre `para_leer` (la mesa, o la mesa con el trabajo de la propuesta abierto) y cuenta en el turno."""
+    leido = comprobar.comprobar(respuesta, para_leer)
     contados = _contar(ctx, leido["puntos"])
     for id_, _, _ in contados:   # volvió a un trabajo en pausa que sigue abierto: se retoma
         if (ctx.mesa["abierto"] or {}).get("id") != id_ and _abierto_de(_trabajo(ctx, id_)):
             _poner(ctx, M.retomar(ctx.mesa, id_))
-    siguiente = contados[-1][2] if contados else "terminado"
-    if siguiente == "terminado":
-        siguiente = _ayuda_actual(ctx.mesa["abierto"])
+    solucion = next((a for _, _, a in contados if isinstance(a, dict) and a["nivel"] == "solucion"), None)
     if contados:
         ctx.politicas.append(_politica_de(contados))
-    return {"resultado": leido["resultado"], "razon": leido["razon"], "siguiente": siguiente}
+    return {"resultado": leido["resultado"], "razon": leido["razon"],
+            "siguiente": solucion or _ayuda_actual(ctx.mesa["abierto"])}
+
+
+def comprobar_respuesta(args: dict, ctx: Contexto) -> dict:
+    respuesta = args.get("respuesta") if isinstance(args.get("respuesta"), str) else ""
+    if respuesta.strip() not in ctx.comparados:
+        ctx.comparados[respuesta.strip()] = _comprobar(ctx, respuesta, ctx.mesa)
+    return ctx.comparados[respuesta.strip()]
 
 
 # --- siguiente_ayuda --------------------------------------------------------------------------------------------
@@ -218,19 +256,17 @@ def siguiente_ayuda(args: dict, ctx: Contexto):
     motivo = args.get("motivo")
     if motivo not in MOTIVOS:
         return {"aviso": AVISO_MOTIVO}
-    if ctx.ayuda_dada is not None:
-        return ctx.ayuda_dada   # una sola ayuda nueva por turno
     trabajo = ctx.mesa["abierto"]
     punto = _abierto_de(trabajo)
     if punto is None:
         return {"aviso": AVISO_SIN_PUNTO}
-    if (trabajo["id"], punto["n"]) in ctx.tocados:
-        ctx.ayuda_dada = _ayuda_actual(trabajo)
-        return ctx.ayuda_dada
+    clave = (trabajo["id"], punto["n"])
+    if punto["ayudas"] and (ctx.subio or clave in ctx.tocados or clave in ctx.abiertos):
+        return _ayuda_actual(trabajo)   # una sola ayuda nueva por turno, y nunca la de un punto ya cerrado
     # Al abrir un punto se da la ayuda 1 (PLAN/1-PROCESO.md): uno que nunca se mostró empieza por ahí.
-    ayuda = _avanzar(ctx, trabajo, "abre" if punto["ayudas"] == 0 else motivo)
+    ayuda = _avanzar(ctx, trabajo, motivo if punto["ayudas"] else "abre")
+    ctx.subio = ctx.subio or punto["ayudas"] > 0
     ctx.politicas.append("explicar_solucion" if ayuda["nivel"] == "solucion" else "pista")
-    ctx.ayuda_dada = ayuda
     return ayuda
 
 
@@ -248,7 +284,7 @@ def _pagina(punto: dict) -> dict:
 def paginas(ctx: Contexto) -> list[dict]:
     """Las páginas de los puntos trabajados en este turno, sin repetir."""
     salida = []
-    for id_, n in ctx.tocados:
+    for id_, n in ctx.tocados + ctx.abiertos:
         punto = next((p for p in (_trabajo(ctx, id_) or {"puntos": []})["puntos"] if p["n"] == n), None)
         if punto and punto["pagina"] is not None and all(s["pagina"] != punto["pagina"] for s in salida):
             salida.append(_pagina(punto))

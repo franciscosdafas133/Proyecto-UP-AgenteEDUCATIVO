@@ -203,7 +203,9 @@ def prueba_teoria_a_mitad_no_toca_la_mesa() -> None:
     luna = con(Luna(pide(("buscar_manual", {"duda": "¿Qué es un sustantivo?"})), escribe("Un sustantivo es…")))
     salida = turno_de(charla(*HABLA, "oye, ¿qué es un sustantivo?"), prueba)
     nueva = salida["prueba"]["tutor"]
-    assert nueva["abierto"] == prueba["tutor"]["abierto"] and nueva["antes"] == prueba["tutor"]["antes"]
+    assert nueva["abierto"] == prueba["tutor"]["abierto"] and nueva["pausa"] == prueba["tutor"]["pausa"]
+    # Revisión R1: cada turno con trabajo deja en `antes` la mesa de su inicio, aunque no cambie nada.
+    assert nueva["antes"] == {"abierto": prueba["tutor"]["abierto"], "pausa": []}
     assert salida["politica"] == "explicar" and salida["texto"].endswith("(p. 20).")
     assert len(luna.pedidos) == 2
 

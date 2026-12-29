@@ -112,7 +112,8 @@ def _subir(punto: dict) -> object:
 def paso(punto: dict, suceso: str) -> tuple[dict, object]:
     """El punto actualizado y el nivel que toca (1-3, "solucion" o None si el punto quedó cerrado).
 
-    Un punto sin abrir se abre primero (ayuda 1, cuentas en cero) y recién ahí cuenta el suceso.
+    Un punto sin abrir se abre primero (ayuda 1, cuentas en cero) y recién ahí cuenta el suceso. Un fallo en un punto
+    que nunca se mostró suma el fallo y lo deja en la ayuda 1: no salta a la 2 sin haber visto la 1 (revisión R1).
     """
     if suceso not in SUCESOS:
         raise SucesoDesconocido(f"suceso desconocido: {suceso!r}")
@@ -124,6 +125,9 @@ def paso(punto: dict, suceso: str) -> tuple[dict, object]:
         return punto, None
     if punto["ayudas"] == 0:
         punto["ayudas"], punto["fallos"] = 1, 0
+        if suceso == "fallo":
+            punto["fallos"] = 1
+            return punto, 1
     if suceso == "se_trabo" or (suceso == "pide_respuesta" and PEDIR_RESPUESTA_AVANZA):
         return punto, _subir(punto)
     if suceso == "fallo":
