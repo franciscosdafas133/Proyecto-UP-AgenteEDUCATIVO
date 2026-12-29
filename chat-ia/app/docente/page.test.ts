@@ -23,6 +23,11 @@ let nombres: Alias[];
 let falloNombres: { code: string } | null;
 /** Lo que se pide con la cuenta de la docente, que ella podría repetir por su cuenta. */
 let pedidas: string[];
+let misSecciones: { id: string; nombre: string }[];
+/** Lo que responde la base al pedir la última marca, y con qué se pidió. */
+let marca: { data: { id: string; fecha: string } | null; error: { code: string } | null };
+let filtros: unknown[][];
+let datosPrueba: boolean | null;
 
 vi.mock("next/navigation", () => ({ redirect: (ruta: string) => { throw new Error(`redirect ${ruta}`); } }));
 // Un componente de cliente recibe sus datos en la página aunque no los pinte: se vuelcan todos.
@@ -30,14 +35,23 @@ const volcar = vi.hoisted(() => (props: unknown) => JSON.stringify(props));
 vi.mock("@/components/docente/AvisoSemanal", () => ({ AvisoSemanal: volcar }));
 vi.mock("@/components/docente/ErrorParaClase", () => ({ ErrorParaClase: volcar }));
 vi.mock("@/components/docente/InterruptorPrueba", () => ({ InterruptorPrueba: volcar }));
+vi.mock("@/components/docente/Refuerzo", () => ({ Refuerzo: (props: unknown) => `⟦Refuerzo ${volcar(props)}⟧` }));
 vi.mock("@/components/docente/SelectorSeccion", () => ({ SelectorSeccion: volcar }));
+vi.mock("@/lib/datos-prueba-estado", () => ({ datosPruebaActivos: async () => datosPrueba }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: "docente-1" } } }) },
-    from: () => {
+    from: (tabla: string) => {
+      if (tabla === "refuerzos") {
+        const lectura = {
+          select: () => lectura, order: () => lectura, limit: () => lectura, maybeSingle: async () => marca,
+          eq: (...filtro: unknown[]) => { filtros.push(filtro); return lectura; },
+        };
+        return lectura;
+      }
       const consulta = {
         select: () => consulta, eq: () => consulta, maybeSingle: async () => ({ data: { rol } }),
-        order: async () => ({ data: [{ id: "s1", nombre: "A" }], error: null }),
+        order: async () => ({ data: misSecciones, error: null }),
       };
       return consulta;
     },
@@ -70,6 +84,10 @@ function pregunta(n: number, alumno: string, datos: Partial<FilaTurno> & { pagin
 beforeEach(() => {
   rol = "docente";
   pedidas = [];
+  misSecciones = [{ id: "s1", nombre: "A" }];
+  marca = { data: null, error: null };
+  filtros = [];
+  datosPrueba = false;
   falloNombres = null;
   nombres = [
     { correo: ANA, alumno: ID_ANA, nombre: "Ana Ejemplo", codigo: "20270001", demo: false },
@@ -164,6 +182,67 @@ describe("sala docente", () => {
     expect(html).not.toContain("alumno=");
     expect(registro.mock.calls).toContainEqual(["nombres alumnos", "PGRST202"]);
     expect(JSON.stringify(registro.mock.calls)).not.toMatch(/@|Ejemplo|2027000/);
+    registro.mockRestore();
+  });
+
+  it("la portada no lleva nombres, códigos, correos ni cuentas de alumnos; la tarjeta de apoyo va arriba en Alumnos", async () => {
+    const [primera] = (pruebas[0].estado as { preguntas: { elegida: string }[] }).preguntas;
+    pruebas = pruebas.map((fila) => ({ ...fila, estado: { ...(fila.estado as object), indice: 4, aciertos: 0, preguntas: [1, 2, 3, 4].map(() => ({ ...primera, elegida: "B" })) } }));
+    for (const conNombres of [true, false]) {
+      if (!conNombres) falloNombres = { code: "PGRST202" };
+      const registro = vi.spyOn(console, "error").mockImplementation(() => {});
+      const portada = await pintar({});
+      expect(portada).toContain("Temas más difíciles");
+      expect(portada).not.toMatch(/Ejemplo|2027000|@|alum\.up|00000000-0000|necesitan apoyo/);
+      const alumnos = texto(await pintar({ vista: "alumnos" }));
+      const [antes, despues] = alumnos.split("|Alumnos que necesitan apoyo|");
+      expect(antes).not.toContain("|Último uso|");
+      expect(despues.split("|Último uso|")[0]).toContain(conNombres ? "Ana Ejemplo|20270001|" : `${ANA}|`);
+      registro.mockRestore();
+    }
+  });
+
+  const refuerzo = (html: string) => JSON.parse(html.match(/⟦Refuerzo (.*?)⟧/)![1].replaceAll("&quot;", '"'));
+
+  it("con una sola sección, el botón recibe esa y lo último que se marcó en el tema de la portada", async () => {
+    marca.data = { id: "r1", fecha: "2027-01-06" };
+    const datos = refuerzo(await pintar({}));
+    expect(datos).toEqual({ seccion: "s1", tema: "acentuacion", marca: { id: "r1", dia: "6 de enero", deHoy: false }, datosPrueba: false });
+    expect(filtros).toEqual([["seccion_id", "s1"], ["tema", "acentuacion"]]);
+  });
+
+  it("«hoy» es el día de Lima: a las 9 p. m. el servidor ya está en mañana", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-07T02:00:00Z") });
+    try {
+      turnos = turnos.map((fila) => ({ ...fila, creado: "2027-01-06T15:00:00Z" }));
+      marca.data = { id: "r1", fecha: "2027-01-06" };
+      expect(refuerzo(await pintar({})).marca.deHoy).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // Si no se sabe, el interruptor se ve apagado y es la acción la que no guarda.
+  it.each([[true, true], [false, false], [null, false]])("con los datos de prueba en %s, el interruptor y la tarjeta reciben %s", async (activos, visto) => {
+    datosPrueba = activos;
+    const html = await pintar({});
+    expect(html.replaceAll("&quot;", '"')).toContain(`{"activo":${visto}}`);
+    expect(refuerzo(html).datosPrueba).toBe(visto);
+  });
+
+  it("con varias secciones hay que elegir una", async () => {
+    misSecciones = [{ id: "s1", nombre: "A" }, { id: "s2", nombre: "B" }];
+    expect(refuerzo(await pintar({}))).toEqual({ tema: "acentuacion", marca: null, datosPrueba: false });
+    expect(filtros).toEqual([]);
+    expect(refuerzo(await pintar({ seccion: "s2" })).seccion).toBe("s2");
+  });
+
+  it("si la tabla aún no existe, la portada se ve igual", async () => {
+    const antes = await pintar({});
+    marca = { data: null, error: { code: "PGRST205" } };
+    const registro = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await pintar({})).toBe(antes);
+    expect(registro).toHaveBeenCalledWith("docente refuerzos", "PGRST205");
     registro.mockRestore();
   });
 

@@ -575,6 +575,13 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["sugerencias"]["Insert"]>
         Relationships: []
       }
+      refuerzos: {
+        Row: { id: string; seccion_id: string; tema: string; fecha: string; formas: string[]; creado: string }
+        // La fecha la pone la base, y lo guardado no se cambia.
+        Insert: { seccion_id: string; tema: string; formas: string[] }
+        Update: Record<string, never>
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
