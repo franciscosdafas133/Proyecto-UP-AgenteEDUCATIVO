@@ -151,6 +151,19 @@ def abrir_trabajo(mesa, trabajo: dict) -> dict:
     return mesa
 
 
+def reemplazar(mesa, trabajo: dict) -> dict:
+    """La versión nueva de un trabajo (mismo id) toma su lugar y queda abierta: no pasa a la pausa. Si el abierto era
+    otro, ese sí va a la pausa (tarea 16)."""
+    nuevo = _trabajo(trabajo)
+    if nuevo is None:
+        raise ValueError("trabajo sin clase válida")
+    actual = guardar(mesa)
+    if actual["abierto"] is None or actual["abierto"]["id"] != nuevo["id"]:
+        actual = _a_pausa(recordar_antes(actual))
+    actual["pausa"], actual["abierto"] = _sin(actual["pausa"], nuevo["id"]), nuevo
+    return actual
+
+
 def pausar(mesa) -> dict:
     """Deja el trabajo abierto en la pausa. Sin trabajo abierto, la mesa queda igual."""
     actual = guardar(mesa)

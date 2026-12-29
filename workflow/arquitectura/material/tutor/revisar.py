@@ -258,6 +258,7 @@ def oraciones(texto: str) -> list[dict]:
     return partes
 
 
-# --- Comprobar lo leído (tarea 09, en seguros.py para no pasar de 300 líneas) ---
+# --- Comprobar lo leído (tarea 09) y comparar versiones (tarea 16), aparte para no pasar de 300 líneas ---
 
 from tutor.seguros import comprobar, revisar  # noqa: E402,F401
+from tutor.versiones import comparar_versiones  # noqa: E402,F401

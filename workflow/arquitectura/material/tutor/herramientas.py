@@ -1,7 +1,8 @@
 """Las herramientas que Luna puede pedir: su definición y su ejecución. Contrato en PLAN/2-CONTRATOS.md («Herramientas»).
 
 Hoy existen buscar_manual; desde la tarea 14, revisar_texto, comprobar_respuesta y siguiente_ayuda, y desde la 15,
-deshacer (su ejecución está en herramientas_trabajo.py). Cada herramienta se describe por lo que hace, no por frases
+deshacer (su ejecución está en herramientas_trabajo.py; la de revisar_texto, con las versiones nuevas de la tarea 16,
+en herramientas_texto.py). Cada herramienta se describe por lo que hace, no por frases
 que la activen. Lo que vuelve a Luna sigue la forma del contrato; lo demás (páginas completas, si hubo búsqueda) queda
 para el código. Las del trabajo cambian la mesa del turno, que viaja en un `Contexto`.
 """
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tutor import herramientas_texto as texto
 from tutor import herramientas_trabajo as trabajo
 from tutor import manual
 
@@ -31,7 +33,9 @@ REVISAR_TEXTO = {
     "name": "revisar_texto",
     "description": ("Revisa un texto que escribió el estudiante con lo visto del curso hasta hoy. Si tiene errores "
                     "seguros, lo abre como trabajo en la MESA y devuelve la primera ayuda; si está bien escrito, dice "
-                    "con qué se revisó; si no hay errores seguros, lo dice sin afirmar que está bien ni mal."),
+                    "con qué se revisó; si no hay errores seguros, lo dice sin afirmar que está bien ni mal. Si es una "
+                    "versión nueva de un texto de la MESA, la reemplaza, revisa solo lo que cambió y devuelve también "
+                    "qué corrigió (corrigio)."),
     "parameters": {
         "type": "object",
         "properties": {
@@ -118,8 +122,8 @@ def _del_trabajo(funcion):
 
 Contexto, contexto = trabajo.Contexto, trabajo.nuevo
 EJECUTAR = {"buscar_manual": lambda args, contexto: _buscar_manual(args),
-            "revisar_texto": _del_trabajo(trabajo.revisar_texto),
-            "comprobar_respuesta": _del_trabajo(trabajo.comprobar_respuesta),
+            "revisar_texto": _del_trabajo(texto.revisar_texto),
+            "comprobar_respuesta": _del_trabajo(texto.comprobar_respuesta),
             "siguiente_ayuda": _del_trabajo(trabajo.siguiente_ayuda),
             "deshacer": _del_trabajo(trabajo.deshacer)}
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tarea 14, arreglos de la revisión R1: varios puntos en una respuesta, un texto casi igual al del trabajo, un fallo
-en un punto que nunca se mostró, una sola comparación por respuesta y `antes` en cada turno con trabajo. Sin red.
+"""Tarea 14, arreglos de la revisión R1: varios puntos en una respuesta, un texto casi igual al del trabajo (desde la
+16, una versión nueva), un fallo en un punto que nunca se mostró, una sola comparación por respuesta y `antes` en cada
+turno con trabajo. Sin red.
 
 Usa los dobles de comprobar_tutor_ensenar.py.
 """
@@ -13,7 +14,7 @@ os.environ.setdefault("PLUMA_SIN_RED", "1")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from comprobar_tutor_ensenar import (HABLA, ORACION, Luna, Objeto, Revisar, abierto, charla, con,  # noqa: E402
+from comprobar_tutor_ensenar import (HABLA, ORACION, PUNTO as PUNTO_ORACION, Luna, Objeto, Revisar, abierto, charla, con,  # noqa: E402
                                      con_trabajo, escribe, hay_errores, pide, salidas, turno_de)
 from tutor import mesa  # noqa: E402
 
@@ -61,25 +62,30 @@ def prueba_fallo_en_un_punto_nunca_mostrado() -> None:
     assert siguiente["nivel"] == 1 and "arbol" in siguiente["oracion"], "el punto actual sigue siendo el 1"
 
 
-def prueba_revisar_la_oracion_corregida_es_comprobar() -> None:
+def prueba_revisar_la_oracion_corregida_es_una_version_nueva() -> None:
+    # Tarea 16: la oración corregida es una versión nueva. Se revisa solo lo que cambió y reemplaza al trabajo.
     revisa = Revisar({"bien_escrito": True, "temas": ["acentuacion"]})
     luna = con(Luna(pide(("revisar_texto", {"texto": "Ayer compré pan en la tienda.", "pide": "corregir",
                                              "pregunta": None})), escribe("¡Muy bien!")), revisa)
     salida = turno_de(charla(*HABLA, "ya la corregí: Ayer compré pan en la tienda."), con_trabajo())
     resultado = salidas(luna.pedidos[1])[0]
-    assert set(resultado) == {"resultado", "razon", "siguiente"} and resultado["resultado"] == "corrige", resultado
-    assert revisa.pedidos == [] and abierto(salida)["puntos"][0]["estado"] == "resuelto"
+    assert resultado == {"bien_escrito": True, "regla": "Revisado con los temas vistos hasta hoy: Acentuación.",
+                         "corrigio": [{"tipo": "tilde", "antes": "compre", "ahora": "compré"}]}, resultado
+    assert [r[0] for r in revisa.pedidos] == ["Ayer compré pan en la tienda."]
+    assert abierto(salida)["puntos"][0]["estado"] == "resuelto" and abierto(salida)["id"] == "t1"
     assert salida["prueba"]["tutor"]["pausa"] == [] and salida["politica"] == "felicitar"
 
 
 def prueba_revisar_la_oracion_mal_cambiada_es_un_fallo() -> None:
-    revisa = Revisar(hay_errores())
+    # Tarea 16: la versión nueva se revisa; el error sigue en el mismo lugar, escrito de otra forma: es un fallo.
+    revisa = Revisar(hay_errores({**PUNTO_ORACION, "fragmento": "cómpre"}))
     luna = con(Luna(pide(("revisar_texto", {"texto": "Ayer cómpre pan en la tienda.", "pide": "corregir",
                                              "pregunta": None})), escribe("Casi.")), revisa)
     salida = turno_de(charla(*HABLA, "así? Ayer cómpre pan en la tienda."), con_trabajo())
     resultado = salidas(luna.pedidos[1])[0]
-    assert resultado["resultado"] == "no" and resultado["siguiente"]["nivel"] == 2, resultado
-    assert revisa.pedidos == [] and salida["prueba"]["tutor"]["pausa"] == []
+    assert resultado["hay_que_trabajar"] and resultado["ayuda"]["nivel"] == 2, resultado
+    assert [r[0] for r in revisa.pedidos] == ["Ayer cómpre pan en la tienda."]
+    assert salida["prueba"]["tutor"]["pausa"] == []
     assert abierto(salida)["puntos"][0]["fallos"] == 1
 
 

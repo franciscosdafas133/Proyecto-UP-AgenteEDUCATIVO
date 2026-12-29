@@ -1,4 +1,5 @@
-"""Las herramientas del trabajo: revisar_texto, comprobar_respuesta y siguiente_ayuda (tarea 14), y deshacer (15).
+"""Las herramientas del trabajo: comprobar_respuesta y siguiente_ayuda (tarea 14), y deshacer (15), con la mesa del
+turno que comparten con revisar_texto (herramientas_texto.py, tarea 16).
 
 Van aparte de herramientas.py para que ningún archivo pase de 300 líneas. Cambian la mesa del turno (`Contexto`), no
 la que llegó: si el turno falla, la página recibe la de antes. El nivel de cada ayuda lo pone metodo.py; Luna recibe
@@ -14,27 +15,18 @@ la solución, ni en un campo interno: el `Contexto` guarda solo la mesa, qué se
 - Cada turno guarda la mesa del inicio en `antes`. Deshacer vuelve al `antes` que llegó (el inicio del turno anterior)
   y olvida lo contado en este turno; los textos del alumno abiertos desde entonces quedan en pausa. Revierte todo el
   turno anterior, también un acierto: cuándo deshacer lo decide Luna. Tras un deshacer, otro seguido no hace nada.
-- Un texto que ya está en la mesa con puntos abiertos no se revisa de nuevo: se retoma, con sus cuentas. Uno casi igual
-  al de un trabajo con puntos abiertos es una propuesta para ese trabajo: se comprueba como comprobar_respuesta.
-- `pide: analizar` es la tarea 18: hoy devuelve un aviso.
+- revisar_texto y las versiones nuevas de un texto están en herramientas_texto.py.
 """
 from __future__ import annotations
 
-import difflib
 from dataclasses import dataclass, field
 from datetime import date
 
-import temas_manual
 from tutor import comprobar, manual, metodo, revisar
 from tutor import mesa as M
 
 SUCESO = {"corrige": "corrige", "encuentra": "encuentra", "parcial": "parcial", "no": "fallo"}
 MOTIVOS = ("se_trabo", "pide_respuesta")
-MOTIVOS_SIN_ERRORES = ("duda", "tema_no_visto")
-AVISO_TEXTO = "Falta «texto»: copia el texto del estudiante tal cual está en su mensaje."
-AVISO_NO_ESTA = "Ese texto no está en lo que escribió el estudiante: cópialo tal cual de su mensaje."
-AVISO_PIDE = "«pide» debe ser corregir o analizar."
-AVISO_ANALIZAR = "Analizar un texto todavía no está disponible en esta versión: no hay respuesta comprobada."
 AVISO_MOTIVO = "«motivo» debe ser se_trabo o pide_respuesta."
 AVISO_SIN_PUNTO = "No hay un punto abierto en la MESA: no hay ayuda que dar."
 
@@ -123,89 +115,6 @@ def _ayuda_actual(trabajo: dict | None):
     if punto is None:
         return "terminado"
     return metodo.ayuda_para(punto, min(metodo.MAX_AYUDAS, max(1, punto["ayudas"])), oracion(trabajo, punto))
-
-
-# --- revisar_texto ----------------------------------------------------------------------------------------------
-
-def _ubicar(ctx: Contexto, copiado: str) -> str | None:
-    """El texto tal como lo escribió el alumno: en su último mensaje o, si no, en uno anterior."""
-    for escrito in ctx.escrito:
-        ubicado = revisar.ubicar(escrito, copiado)
-        if ubicado:
-            return ubicado["texto"]
-    return None
-
-
-def _regla(temas) -> str:
-    nombres = [(temas_manual.tema(t) or {}).get("tema") or t for t in (temas or []) if isinstance(t, str)]
-    return "Revisado con los temas vistos hasta hoy: " + "; ".join(nombres) + "." if nombres else \
-        "Revisado con los temas vistos hasta hoy."
-
-
-def _abrir(ctx: Contexto, texto: str, hallado: dict) -> dict:
-    m = M.abrir_trabajo(ctx.mesa, {"clase": "texto", "texto": texto, "puntos": hallado["puntos"],
-                                   "dudosos": hallado.get("dudosos") or 0})
-    _poner(ctx, m)
-    ctx.politicas.append("pista")
-    return {"hay_que_trabajar": True, "ayuda": _avanzar(ctx, ctx.mesa["abierto"], "abre")}
-
-
-def _ya_en_la_mesa(ctx: Contexto, texto: str) -> dict | None:
-    """Si el texto ya es un trabajo con puntos abiertos, se retoma con sus cuentas, sin revisarlo de nuevo."""
-    trabajo = next((t for t in _trabajos(ctx.mesa) if t["texto"] == texto and _abierto_de(t)), None)
-    if trabajo is None:
-        return None
-    if ctx.mesa["abierto"] is None or ctx.mesa["abierto"]["id"] != trabajo["id"]:
-        _poner(ctx, M.retomar(ctx.mesa, trabajo["id"]))
-    ctx.politicas.append("pista")
-    if _abierto_de(trabajo)["ayudas"] == 0:
-        return {"hay_que_trabajar": True, "ayuda": _avanzar(ctx, trabajo, "abre")}
-    return {"hay_que_trabajar": True, "ayuda": _ayuda_actual(trabajo)}
-
-
-def _parecido(a: str, b: str) -> float:
-    return difflib.SequenceMatcher(None, " ".join(a.lower().split()), " ".join(b.lower().split()),
-                                   autojunk=False).ratio()
-
-
-def _propuesta(ctx: Contexto, texto: str) -> dict | None:
-    """Un texto casi igual al de un trabajo con puntos abiertos es una propuesta para ese trabajo (el abierto primero)."""
-    cerca = [t for t in _trabajos(ctx.mesa) if _abierto_de(t) and _parecido(t["texto"], texto) >= revisar.UMBRAL]
-    trabajo = cerca[0] if cerca else None
-    if trabajo is None:
-        return None
-    abierto = (ctx.mesa["abierto"] or {}).get("id") == trabajo["id"]
-    return _comprobar(ctx, texto, ctx.mesa if abierto else M.retomar(ctx.mesa, trabajo["id"]))
-
-
-def _de_revision(ctx: Contexto, texto: str, hallado: dict) -> dict:
-    if hallado.get("hay_que_trabajar") and hallado.get("puntos"):
-        return _abrir(ctx, texto, hallado)
-    if hallado.get("bien_escrito"):
-        ctx.politicas.append("felicitar")
-        return {"bien_escrito": True, "regla": _regla(hallado.get("temas"))}
-    if hallado.get("sin_errores_seguros"):
-        ctx.politicas.append("no_tengo_soporte")
-        motivo = hallado.get("motivo")
-        return {"sin_errores_seguros": True, "motivo": motivo if motivo in MOTIVOS_SIN_ERRORES else "duda"}
-    return {"no_se_pudo": True}
-
-
-def revisar_texto(args: dict, ctx: Contexto) -> dict:
-    copiado, pide = args.get("texto"), args.get("pide")
-    if not isinstance(copiado, str) or not copiado.strip():
-        return {"aviso": AVISO_TEXTO}
-    if pide == "analizar":
-        return {"aviso": AVISO_ANALIZAR}   # tarea 18
-    if pide != "corregir":
-        return {"aviso": AVISO_PIDE}
-    texto = _ubicar(ctx, copiado)
-    if texto is None:
-        return {"aviso": AVISO_NO_ESTA}
-    if texto not in ctx.revisados:
-        ctx.revisados[texto] = (_ya_en_la_mesa(ctx, texto) or _propuesta(ctx, texto)
-                                or _de_revision(ctx, texto, revisar.revisar(texto, ctx.fecha)))
-    return ctx.revisados[texto]
 
 
 # --- comprobar_respuesta ----------------------------------------------------------------------------------------
