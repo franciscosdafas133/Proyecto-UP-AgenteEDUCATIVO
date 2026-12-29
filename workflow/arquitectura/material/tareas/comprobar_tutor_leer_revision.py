@@ -101,6 +101,31 @@ def prueba_cita_en_otra_pagina_enviada_vale_y_corrige_la_pagina() -> None:
     assert salida["errores"][0]["pagina"] == 12, salida
 
 
+def prueba_con_la_coma_va_la_regla_del_punto_y_seguido() -> None:
+    """29/12: oraciones pegadas con comas en un párrafo salían «bien escrito»: el detector no tenía la regla del
+    punto y seguido (está en «estructura», un tema sin errores de fragmento). Con la coma vista, esa página va."""
+    original = leer.manual.teoria_de
+
+    def teoria(temas):
+        if temas == ["estructura"]:
+            return [{"pagina": 5, "titulo": "Estructura", "texto": "Las oraciones se separan con punto y seguido."},
+                    {"pagina": 6, "titulo": "Subordinación", "texto": "Otra cosa."}]
+        return original(temas)
+
+    lectura, _ = preparar()
+    leer.manual.teoria_de = teoria
+    try:
+        leer.leer("Llegué tarde, el bus no pasó.", date(2027, 2, 13))
+        enviadas = paginas_enviadas(lectura)
+        assert 5 in enviadas and 6 not in enviadas, enviadas
+        lectura, _ = preparar()
+        leer.manual.teoria_de = teoria
+        leer.leer("Ayer llego mi tío.", ENERO_20)
+        assert 5 not in paginas_enviadas(lectura), "sin la coma vista no va"
+    finally:
+        leer.manual.teoria_de = original
+
+
 def prueba_plazo_crece_con_el_largo_del_texto() -> None:
     """29/12: un párrafo largo tardó más de 15 s, una lectura se cortó y todo quedó dudoso."""
     corto = leer.plazo_para("Ayer llego mi tío.")

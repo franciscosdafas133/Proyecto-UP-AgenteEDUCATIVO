@@ -40,6 +40,7 @@ LETRAS_POR_SEGUNDO = 25
 def plazo_para(texto: str) -> float:
     """El plazo de una lectura crece con el largo del texto: 15 s para una oración, hasta 32 s para un párrafo."""
     return min(PLAZO_MAX, max(PLAZO_S, PLAZO_S + (len(texto) - 200) / LETRAS_POR_SEGUNDO))
+ESTRUCTURA = "estructura"   # temas_manual.SIN_FRAGMENTO: la regla del punto y seguido
 MAX_SALIDA = 16000   # el razonamiento cuenta dentro de la salida
 FALLOS = (modelo.SinTiempo, modelo.Limite, modelo.Caida, manual.IndiceCaido, manual.TemaDesconocido)
 # Secciones de temas_manual.secciones() que enseña cada subtema del calendario, en los temas que el calendario parte en
@@ -99,7 +100,21 @@ def _manual(fecha: date) -> tuple[dict[int, dict], str]:
         for p in paginas:
             enviadas[p["pagina"]] = {"tema": tema, "texto": p["texto"]}
             partes.append(f'<pagina numero="{p["pagina"]}" titulo="{p["titulo"]}">\n{p["texto"]}\n</pagina>')
+    if any(v["tema"] == "coma" for v in enviadas.values()):
+        partes += _punto_y_seguido(enviadas)
     return enviadas, "MANUAL\n\n" + "\n\n".join(partes)
+
+
+def _punto_y_seguido(enviadas: dict[int, dict]) -> list[str]:
+    """Quien revisa la puntuación también necesita la regla del punto y seguido, que vive en «estructura» (un tema sin
+    errores de fragmento, que no se detecta solo). Sin ella, unas oraciones pegadas con comas salían «bien escritas»
+    (29/12). Solo las páginas de ese tema que la enseñan."""
+    salida = []
+    for p in manual.teoria_de([ESTRUCTURA]):
+        if "punto y seguido" in p["texto"].lower() and p["pagina"] not in enviadas:
+            enviadas[p["pagina"]] = {"tema": ESTRUCTURA, "texto": p["texto"]}
+            salida.append(f'<pagina numero="{p["pagina"]}" titulo="{p["titulo"]}">\n{p["texto"]}\n</pagina>')
+    return [f"## Tema: {ESTRUCTURA}", *salida] if salida else []
 
 
 def paginas(fecha: date) -> dict[int, dict]:
