@@ -454,8 +454,8 @@ class Auditoria1Correcciones(unittest.TestCase):
         self.assertTrue(flujo.correccion_escrita(fria, "le falta la tilde a está, la a lleva tilde porque es aguda"))
         self.assertFalse(flujo.correccion_escrita(fria, "le falta la tilde a esta"))
 
-    def test_hablar_de_la_palabra_corta_vale_y_usarla_en_otra_oracion_no(self):
-        """Auditoría 2, hallazgo 1. Las que valen, porque la IA leyó que corrige este error."""
+    def test_hablar_de_la_palabra_corta_vale_con_lectura_y_usarla_no_vale_sin_lectura(self):
+        """Auditoría 2, hallazgo 1. Las que valen van con lectura «corrige» de la IA; las que no, sin ella."""
         casos = {
             ("ahi un problema", "hay un problema"): (
                 ("es hay con h", "hay con h", "se escribe hay con hache", "hay, del verbo haber", "hay es del verbo haber",
@@ -522,6 +522,84 @@ class Auditoria1Correcciones(unittest.TestCase):
         for mensaje in ("yo pondria hay ahi", "hay la h es muda"):
             self.assertTrue(flujo.correccion_escrita(hay, mensaje, "Yo ahi un problema vi.", leida=True), mensaje)
 
+    def test_reescribir_su_oracion_corrige_una_palabra_corta_guardada_sola(self):
+        """Auditoría 4, grave 1. Por caso: su oración, la corregida entera, media y con otro cambio de por medio."""
+        cierre = " La exposicion terminó muy tarde."
+        for fragmento, correccion, oracion, *valen in (
+            ("fué", "fue", "Ayer mi primo fué al museo con sus amigos del colegio.",
+             "Ayer mi primo fue al museo con sus amigos del colegio.", "fue al museo con sus amigos",
+             "Ayer, mi primo Luis fue al museo con todos sus amigos del colegio."),
+            ("a el", "al", "El sábado fui a el mercado con mi mamá y mis hermanos.",
+             "El sábado fui al mercado con mi mamá y mis hermanos.", "fui al mercado con mi mamá",
+             "El sábado pasado fui al mercado con mi mamá y con mis hermanos."),
+            ("ahi", "hay", "En mi salón ahi un problema con las carpetas nuevas.",
+             "En mi salón hay un problema con las carpetas nuevas.", "hay un problema con las carpetas",
+             "En mi salón de clase hay un problema con las carpetas."),
+            ("dé", "de", "Mi tía vino dé Lima con una maleta enorme.",
+             "Mi tía vino de Lima con una maleta enorme.", "vino de Lima con una maleta",
+             "Mi tía Rosa vino de Lima con una enorme maleta."),
+            ("tí", "ti", "Compré para tí un cuaderno de tapa dura.",
+             "Compré para ti un cuaderno de tapa dura.", "para ti un cuaderno de tapa",
+             "Ayer compré para ti un cuaderno con tapa dura."),
+            ("él", "el", "Todos dicen que él libro es bueno para leer.",
+             "Todos dicen que el libro es bueno para leer.", "que el libro es bueno",
+             "Todos ellos dicen que el libro es muy bueno para leer."),
+            ("mí", "mi", "Le regalé a mí hermano una pelota de fútbol.",
+             "Le regalé a mi hermano una pelota de fútbol.", "a mi hermano una pelota",
+             "Le regalé ayer a mi hermano una pelota nueva de fútbol."),
+            ("dió", "dio", "La profesora nos dió una lectura para la casa.",
+             "La profesora nos dio una lectura para la casa.", "nos dio una lectura para",
+             "La profesora Ana nos dio una lectura corta para la casa."),
+            ("sé", "se", "El niño sé cayó de la bicicleta roja.",
+             "El niño se cayó de la bicicleta roja.", "se cayó de la bicicleta",
+             "El niño pequeño se cayó de la bicicleta."),
+            ("ha", "a", "Mañana voy ha comer con mis abuelos en su casa.",
+             "Mañana voy a comer con mis abuelos en su casa.", "voy a comer con mis abuelos",
+             "Mañana temprano voy a comer con mis abuelos."),
+        ):
+            err = _err(fragmento, correccion)
+            for mensaje in valen:
+                with self.subTest(correccion=correccion, mensaje=mensaje):
+                    self.assertTrue(flujo.correccion_escrita(err, mensaje, oracion + cierre, leida=True))
+                    self.assertTrue(flujo.correccion_escrita(err, mensaje, oracion + cierre))
+            for leida in (False, True):   # la deja igual: no corrige
+                self.assertFalse(flujo.correccion_escrita(err, oracion, oracion + cierre, leida=leida), oracion)
+
+    def test_la_misma_palabra_corta_copiada_de_su_texto_no_corrige(self):
+        """Otra oración que la contiene, o la suya en otro sitio y con el error intacto, no valen ni con lectura."""
+        for fragmento, correccion, texto, *no_valen in (
+            ("fué", "fue", "La visita fue muy larga para todos. Ayer mi primo fué al museo.",
+             "La visita fue muy larga para todos.", "La visita de ayer fue muy larga para todos.", "Ayer mi primo fué al museo."),
+            ("mí", "mi", "Ayer mi mamá cocinó arroz con pollo. Le regalé a mí hermano una pelota.",
+             "Ayer mi mamá cocinó arroz con pollo.", "Ayer mi mamá Rosa cocinó arroz con pollo."),
+            ("dé", "de", "El bus de la mañana llegó lleno. Mi tía vino dé Lima con una maleta de cuero.",
+             "El bus de la mañana llegó muy lleno.", "con una maleta de cuero", "Mi tía vino dé Lima, con una maleta de cuero."),
+            ("ha", "a", "Mañana voy ha comer junto a mis abuelos.", "Mañana voy ha comer junto a mis abuelos", "comer junto a mis abuelos"),
+        ):
+            for mensaje in no_valen:
+                for leida in (False, True):
+                    with self.subTest(correccion=correccion, mensaje=mensaje, leida=leida):
+                        self.assertFalse(flujo.correccion_escrita(_err(fragmento, correccion), mensaje, texto, leida=leida))
+
+    def test_su_oracion_se_parece_a_otra_o_la_palabra_se_repite(self):
+        fue = _err("fué", "fue")
+        parecida = "Mi primo fue al cine. Ayer mi primo fué al museo con sus amigos."
+        self.assertTrue(flujo.correccion_escrita(fue, "Ayer mi primo fue al museo con sus amigos.", parecida, leida=True))
+        self.assertFalse(flujo.correccion_escrita(fue, "Mi primo fue al cine.", parecida, leida=True))
+        # Dos «mí» en su texto: sin lectura no se elige uno; con lectura vale la oración reescrita.
+        mi, dos = _err("mí", "mi"), "El regalo es para mí solo. Le di a mí hermano una pelota."
+        for mensaje in ("Le di a mi hermano una pelota.", "El regalo es para mi solo."):
+            self.assertFalse(flujo.correccion_escrita(mi, mensaje, dos), mensaje)
+        self.assertTrue(flujo.correccion_escrita(mi, "Le di a mi hermano una pelota.", dos, leida=True))
+
+    def test_sin_lectura_dos_palabras_iguales_a_su_texto_no_bastan(self):
+        for fragmento, correccion, texto, mensaje in (
+            ("mí", "mi", "En mí texto hablo de la contaminación.", "mi texto está bien"),
+            ("él", "el", "Creo que él libro es bueno.", "creo que el error es la tilde"),
+            ("dé", "de", "La casa es dé Lima.", "es de acentuación"),
+        ):
+            self.assertFalse(flujo.correccion_escrita(_err(fragmento, correccion), mensaje, texto), mensaje)
+
     def test_copiar_otra_oracion_de_su_texto_no_corrige(self):
         texto = "Los alumnos también llegaron temprano. El guía dijo tambien que esperaran."
         err = _err("dijo tambien que", "dijo también que", tipo="tilde", tema="acentuacion")
@@ -569,7 +647,9 @@ class Auditoria1Conteo(_BaseConversacion):
                       _err("insistió de que guardaran", "insistió en que guardaran"))
         alumnos = _err("los alumnos, llegaron", "los alumnos llegaron", tipo="puntuacion", tema="coma")
         museo = "En el antiguo museo de la ciudad los alumnos, llegaron temprano a la charla. El guía insistió de que guardaran silencio."
+        paseo = "Ayer mi primo fué al museo con sus amigos del colegio. La exposicion terminó muy tarde."
         for errores, texto, mensaje, leidos, resueltos in (
+            ((_err("fué", "fue", tipo="tilde", tema="acentuacion"),), paseo, "Ayer mi primo fue al museo con sus amigos del colegio.", [1], [1]),
             ((mi, el), "Le di a mí hermano un regalo. Creo que él libro es bueno.", "es mi sin tilde, el acento sobra", [1], [1]),
             ((mi, el), "Le di a mí hermano un regalo. Creo que él libro es bueno.", "es mi sin tilde y es el sin tilde", [1, 2], [1, 2]),
             ((mi, el), "Le di a mí hermano un regalo. Creo que él libro es bueno.", "el error es la tilde", [], []),

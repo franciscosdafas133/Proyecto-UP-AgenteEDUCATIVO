@@ -491,7 +491,8 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "", leida: bool =
     Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»). Una
     palabra larga o con tilde vale en cualquier parte, salvo que venga copiada de otra oración de su texto; una corta
     («en», «al») no, porque sale en cualquier oración. Solo si la IA leyó que corrige este error (leida) la corta también
-    vale donde esté («es hay con h»), salvo en una oración que repite otra parte de su texto.
+    vale donde esté («es hay con h»), salvo si viene copiada de su texto o en una oración que repite otra de su texto.
+    El sitio de una corta también es su oración corregida: ella y dos palabras seguidas más («primo fue al», «fue al museo»).
     Signos: la corrección completa, seguida.
     Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida.
     """
@@ -513,6 +514,10 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "", leida: bool =
         return _seguidas(despues, dicho)
 
     suyo = _fichas(texto, False)
+    oraciones = [_fichas(o, False) for o in re.split(r"[.?!\n]", mensaje)]
+    suyas = [_fichas(o, False) for o in revision.cortar(texto)]
+    ajeno = [o for o in suyas if not _seguidas(antes, o)]
+    lugares = [(o, i) for o in suyas for i in range(len(o)) if antes and o[i:i + len(antes)] == antes]
 
     def en_su_sitio(ini: int, fin: int) -> bool:
         pieza = despues[ini:fin]
@@ -524,13 +529,20 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "", leida: bool =
             return True
         if _nombrada(pieza, mensaje):
             return True
-        if not larga:
-            ajeno = [_fichas(p, False) for p in texto.replace(fragmento, "\n").splitlines()]
-            oraciones = [_fichas(o, False) for o in re.split(r"[.?!\n]", mensaje)]
-            return leida and any(_seguidas(pieza, o) and not _de_otra_oracion(o, ajeno) for o in oraciones)
         largo = len(pieza)
-        return any(dicho[i:i + largo] == pieza and not _seguidas(dicho[max(0, i - 1):i + largo + 1], suyo)
-                   for i in range(len(dicho)))
+        if not larga and len(lugares) == 1:   # si el fragmento se repite en su texto, no se sabe cuál es
+            oracion, i = lugares[0]
+            corregida, sitio = oracion[:i] + despues + oracion[i + len(antes):], i + ini
+            ancho = min(largo + 2, len(corregida))
+            ultimo = min(sitio, len(corregida) - ancho)   # con la palabra que le sigue: «que el» sale en «que el error…»
+            tramos = [corregida[k:k + ancho] for k in range(min(max(0, sitio - 1), ultimo), ultimo + 1)]
+            if any(_seguidas(t, o) and not _seguidas(t, suyo) for t in tramos for o in oraciones):
+                return True
+        if not larga and not leida:
+            return False
+        donde = [dicho] if larga else [o for o in oraciones if not _de_otra_oracion(o, ajeno)]
+        return any(o[k:k + largo] == pieza and not _seguidas(o[max(0, k - 1):k + largo + 1], suyo)
+                   for o in donde for k in range(len(o)))
 
     return all(en_su_sitio(ini, fin) for ini, fin in cambios)
 
