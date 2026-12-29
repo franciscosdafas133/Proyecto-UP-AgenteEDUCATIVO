@@ -73,7 +73,7 @@ def _abrir(ctx: Contexto, texto: str, hallado: dict) -> dict:
                                    "dudosos": hallado.get("dudosos") or 0, **de_archivo(ctx, texto)})
     _poner(ctx, m)
     ctx.politicas.append("pista")
-    return {"hay_que_trabajar": True, "errores": _cuantos(hallado["puntos"]),
+    return {"hay_que_trabajar": True, "revisado": texto, "errores": _cuantos(hallado["puntos"]),
             "ayuda": _avanzar(ctx, ctx.mesa["abierto"], "abre")}
 
 
@@ -110,12 +110,13 @@ def _de_revision(ctx: Contexto, texto: str, hallado: dict) -> dict:
         return _abrir(ctx, texto, hallado)
     if hallado.get("bien_escrito"):
         ctx.politicas.append("felicitar")
-        return {"bien_escrito": True, "regla": _regla(hallado.get("temas"))}
+        return {"bien_escrito": True, "revisado": texto, "regla": _regla(hallado.get("temas"))}
     if hallado.get("sin_errores_seguros"):
         ctx.politicas.append("no_tengo_soporte")
         motivo = hallado.get("motivo")
-        return {"sin_errores_seguros": True, "motivo": motivo if motivo in MOTIVOS_SIN_ERRORES else "duda"}
-    return {"no_se_pudo": True}
+        return {"sin_errores_seguros": True, "revisado": texto,
+                "motivo": motivo if motivo in MOTIVOS_SIN_ERRORES else "duda"}
+    return {"no_se_pudo": True, "revisado": texto}
 
 
 # --- Una versión nueva ------------------------------------------------------------------------------------------

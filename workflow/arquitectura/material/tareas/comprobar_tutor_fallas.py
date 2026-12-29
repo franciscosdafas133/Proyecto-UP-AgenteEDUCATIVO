@@ -135,7 +135,8 @@ def prueba_cae_la_revision_no_dice_bien_ni_mal() -> None:
         luna = con(Luna(pide(REVISA), escribe("No pude revisarla ahora. ¿Me la mandas en un rato?")),
                    Revisar(caida))
         salida = turno_de(charla(ORACION))
-        assert salidas(luna.pedidos[1]) == [{"no_se_pudo": True}], (caida, salidas(luna.pedidos[1]))
+        assert [{k: v for k, v in s.items() if k != "revisado"} for s in salidas(luna.pedidos[1])] == [{"no_se_pudo": True}], \
+        (caida, salidas(luna.pedidos[1]))   # 29/12: también dice qué texto intentó revisar
         assert salida["politica"] == "conversar", "ni felicitar ni no_tengo_soporte: no sabe si está bien o mal"
         assert salida["prueba"]["tutor"]["abierto"] is None, "no se abre un trabajo sin puntos"
         assert salida["texto"].startswith("No pude revisarla")

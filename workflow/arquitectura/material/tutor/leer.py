@@ -32,13 +32,13 @@ from tutor.revisar import oraciones
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "revisar.txt").read_text(encoding="utf-8")
 TIPOS = ["tilde", "signo", "concordancia", "otro"]
 CAMPOS = ["oracion", "fragmento", "correccion", "tipo", "tema", "pagina", "cita", "por_que"]
-PLAZO_S = 15.0       # medido: una oración tarda 3–7 s; a 15 s, una lectura cortada cabe reintentarse en el turno (21)
+PLAZO_S = 25.0       # 29/12: con el MANUAL completo (~20.000 tokens) una lectura de una oración pasó de 15 s; cortarla perdía el error
 PLAZO_MAX = 32.0     # un párrafo largo tarda más (29/12: P09 de 400 letras pasó de 15 s); el turno es de 45 s
 LETRAS_POR_SEGUNDO = 25
 
 
 def plazo_para(texto: str) -> float:
-    """El plazo de una lectura crece con el largo del texto: 15 s para una oración, hasta 32 s para un párrafo."""
+    """El plazo de una lectura crece con el largo del texto: 25 s para una oración, hasta 32 s para un párrafo."""
     return min(PLAZO_MAX, max(PLAZO_S, PLAZO_S + (len(texto) - 200) / LETRAS_POR_SEGUNDO))
 ESTRUCTURA = "estructura"   # temas_manual.SIN_FRAGMENTO: la regla del punto y seguido
 MAX_SALIDA = 16000   # el razonamiento cuenta dentro de la salida

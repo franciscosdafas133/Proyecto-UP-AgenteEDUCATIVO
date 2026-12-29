@@ -134,6 +134,7 @@ def prueba_oracion_con_un_error() -> None:
     salida = turno_de(charla(f"holi profe, me revisas esto porfa {ORACION}"))
     assert revisa.pedidos == [(ORACION, date(2027, 2, 13))], "revisa lo del alumno, tal cual, con la fecha del turno"
     res_abre = salidas(luna.pedidos[1])
+    res_abre[0].pop("revisado", None)
     assert res_abre[0].pop("errores")["total"] >= 1, "dice cuántos errores, no cuáles (29/12)"
     assert res_abre == [{"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": ORACION}}]
     trabajo = abierto(salida)
@@ -168,7 +169,7 @@ def prueba_bien_escrita() -> None:
                     escribe("Está bien escrita.")), Revisar({"bien_escrito": True, "temas": ["acentuacion"]}))
     salida = turno_de(charla("¿está bien? Ayer compré pan."))
     resultado = salidas(luna.pedidos[1])[0]
-    assert set(resultado) == {"bien_escrito", "regla"} and resultado["bien_escrito"] is True
+    assert set(resultado) == {"bien_escrito", "revisado", "regla"} and resultado["bien_escrito"] is True   # 29/12: dice qué revisó
     assert "Acentuación" in json.dumps(resultado, ensure_ascii=False), "dice con qué se revisó"
     assert abierto(salida) is None and salida["prueba"]["tutor"]["antes"] == {"abierto": None, "pausa": []}, \
         "no abre trabajo (tarea 15: `antes` guarda el inicio de cada turno)"
@@ -181,7 +182,8 @@ def prueba_un_dudoso_sin_errores_seguros() -> None:
         luna = con(Luna(pide(("revisar_texto", {"texto": ORACION, "pide": "corregir", "pregunta": None})),
                         escribe("No vi nada claro que corregir.")), Revisar(crudo))
         salida = turno_de(charla(ORACION))
-        assert salidas(luna.pedidos[1]) == [{"sin_errores_seguros": True, "motivo": motivo}]
+        assert [{k: v for k, v in x.items() if k != "revisado"} for x in salidas(luna.pedidos[1])] == \
+            [{"sin_errores_seguros": True, "motivo": motivo}]
         assert abierto(salida) is None and salida["politica"] == "no_tengo_soporte"
 
 
@@ -189,7 +191,8 @@ def prueba_no_se_pudo_revisar() -> None:
     luna = con(Luna(pide(("revisar_texto", {"texto": ORACION, "pide": "corregir", "pregunta": None})),
                     escribe("No pude revisarla ahora.")), Revisar({"no_se_pudo": True, "motivo": "Caida: x"}))
     salida = turno_de(charla(ORACION))
-    assert salidas(luna.pedidos[1]) == [{"no_se_pudo": True}] and abierto(salida) is None
+    assert [{k: v for k, v in x.items() if k != "revisado"} for x in salidas(luna.pedidos[1])] == [{"no_se_pudo": True}] \
+        and abierto(salida) is None
 
 
 def prueba_analizar_no_busca_errores() -> None:

@@ -110,7 +110,7 @@ def prueba_gpt6_razona_sin_temperatura() -> None:
     assert pedido["model"] == "gpt-6-luna" and pedido["reasoning"]["effort"] == "medium"
     assert "temperature" not in pedido
     modelo.texto("x", [modelo.usuario("y")], uso="revisar")
-    assert envio.pedidos[1]["pedido"]["reasoning"]["effort"] == "high"
+    assert envio.pedidos[1]["pedido"]["reasoning"]["effort"] == "medium"   # 29/12: medido, acierta igual y es más rápido
 
 
 def prueba_variables_de_modelo() -> None:

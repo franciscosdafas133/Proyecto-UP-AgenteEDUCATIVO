@@ -42,7 +42,7 @@ class Caida(Exception):
 # uso → (variable del modelo, modelo por defecto, variable del razonamiento, razonamiento por defecto)
 USOS = {
     "cerebro": ("TUTOR_MODELO", "gpt-6-luna", "TUTOR_PENSAMIENTO", "medium"),
-    "revisar": ("TUTOR_MODELO_REVISAR", "gpt-6-luna", "TUTOR_PENSAMIENTO_REVISAR", "high"),
+    "revisar": ("TUTOR_MODELO_REVISAR", "gpt-6-luna", "TUTOR_PENSAMIENTO_REVISAR", "medium"),   # 29/12: medido, acierta igual que «high» (10/10 vs 9/10) y tarda ~30 % menos; con «high» una lectura se cortaba y el error se perdía
     "mirada": ("TUTOR_MODELO_MIRADA", "gpt-6-luna", None, "low"),
 }
 PLAZO_S = 30.0

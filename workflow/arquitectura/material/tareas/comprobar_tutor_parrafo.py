@@ -102,6 +102,7 @@ def prueba_tres_errores_ayuda_1_del_primero() -> None:
     salida, luna, lector = _abierto_el_parrafo(dudosos=2)
     assert lector.pedidos == [TEXTO], "una sola revisión del párrafo entero"
     res_abre = salidas(luna.pedidos[1])
+    res_abre[0].pop("revisado", None)
     assert res_abre[0].pop("errores")["total"] == 3, "dice cuántos errores, no cuáles (29/12)"
     assert res_abre == [{"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": S1}}]
     assert _cuentas(salida) == [("tilde", "pendiente", 1, 0), ("signo", "pendiente", 0, 0),
@@ -194,7 +195,7 @@ def prueba_parrafo_sin_errores() -> None:
     luna = con(Luna(_revisar(bien), escribe("¡Está bien escrito!")), lector)
     salida = turno_de(charla(f"revisa porfa: {bien}"))
     resultado = salidas(luna.pedidos[1])[0]
-    assert set(resultado) == {"bien_escrito", "regla"} and abierto(salida) is None, resultado
+    assert set(resultado) == {"bien_escrito", "revisado", "regla"} and abierto(salida) is None, resultado
     assert salida["prueba"]["tutor"]["pausa"] == [] and salida["politica"] == "felicitar"
 
 
