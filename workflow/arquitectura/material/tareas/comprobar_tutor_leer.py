@@ -22,16 +22,27 @@ PROMPT = MATERIAL / "tutor" / "prompts" / "revisar.txt"
 CAMPOS = ["oracion", "fragmento", "correccion", "tipo", "tema", "pagina", "cita", "por_que"]
 ENERO_20 = date(2027, 1, 20)     # ya se vieron las tildes; las comas, no
 FEBRERO_13 = date(2027, 2, 13)   # ya se vieron las tildes y las comas
+
+
+def _pagina(numero: int, titulo: str, texto: str) -> dict:
+    return {"id": f"m:p{numero}", "pagina": numero, "titulo": titulo, "texto": texto, "tipo": "teoria"}
+
+
+# Los números son los del manual: temas_manual.secciones() dice dónde empieza cada sección.
 PAGINAS = {
-    "acentuacion": [{"id": "m:p12", "pagina": 12, "titulo": "Reglas generales",
-                     "texto": "Las palabras agudas llevan tilde cuando terminan en vocal, n o s.", "tipo": "teoria"},
-                    {"id": "m:p13", "pagina": 13, "titulo": "El hiato", "texto": "Hay hiato cuando…",
-                     "tipo": "teoria"}],
-    "sustantivo": [{"id": "m:p20", "pagina": 20, "titulo": "El sustantivo", "texto": "Nombra seres.",
-                    "tipo": "teoria"}],
-    "coma": [{"id": "m:p80", "pagina": 80, "titulo": "La coma", "texto": "La coma separa los elementos de una "
-              "enumeración.", "tipo": "teoria"}],
+    "acentuacion": [_pagina(12, "Reglas generales", "Las palabras agudas llevan tilde cuando terminan en vocal, n o s."),
+                    _pagina(13, "El hiato", "Hay hiato cuando… Palabras compuestas…"),
+                    _pagina(14, "Tilde diacrítica", "Tú, pronombre personal, lleva tilde."),
+                    _pagina(15, "Más diacríticas", "Sé, del verbo saber.")],
+    "sustantivo": [_pagina(20, "El sustantivo", "Nombra seres.")],
+    "adjetivo": [_pagina(25, "Clases del adjetivo", "Calificativos…"), _pagina(26, "Grados", "Positivo…"),
+                 _pagina(27, "Superlativos", "Absoluto…")],
+    "nexos": [_pagina(70, "Conjunciones", "Unen…"), _pagina(71, "Normativa", "Sino…"),
+              _pagina(72, "Preposiciones", "A, ante…")],
+    "coma": [_pagina(80, "La coma", "La coma separa los elementos de una enumeración.")],
+    "predicativos": [_pagina(115, "Predicativos", "El predicativo subjetivo… el objetivo…")],
 }
+CITA_COMA = "La coma separa los elementos de una enumeración."
 
 
 class Teoria:
@@ -95,7 +106,7 @@ def prueba_error_de_tilde_con_pagina_y_cita() -> None:
 def prueba_texto_bien_escrito_es_lista_vacia() -> None:
     preparar({"errores": []})
     salida = leer.leer("Ayer llegó mi tío.", ENERO_20)
-    assert salida["errores"] == [], salida
+    assert salida["errores"] == [] and salida["dudosos"] == 0, salida
     assert "no_se_pudo" not in salida and "sin_temas_vistos" not in salida, salida
 
 
@@ -106,7 +117,7 @@ def prueba_coma_antes_de_verla_no_aparece() -> None:
     assert "coma" not in teoria.temas(), teoria.pedidos
     assert "coma" not in esquema_del_error(lectura.pedidos[0])["properties"]["tema"]["enum"]
     assert "La coma" not in lectura.pedidos[0]["entrada"][0]["content"], "sin páginas de la coma"
-    assert salida["errores"] == [], "un tema no enviado no se acepta aunque llegue"
+    assert salida["errores"] == [] and salida["dudosos"] == 1, "un tema no enviado no se acepta aunque llegue"
 
 
 def prueba_coma_ya_vista_si_se_envia() -> None:
@@ -180,7 +191,7 @@ def prueba_tema_del_esquema_son_los_temas_enviados() -> None:
     leer.leer("Ayer llego mi tío.", ENERO_20)
     enviados = [t for t in teoria.temas() if PAGINAS.get(t)]
     assert esquema_del_error(lectura.pedidos[0])["properties"]["tema"]["enum"] == enviados == \
-        ["acentuacion", "sustantivo"], (teoria.pedidos, enviados)
+        ["acentuacion", "sustantivo", "adjetivo"], (teoria.pedidos, enviados)
 
 
 def prueba_esquema_estricto_con_los_campos_del_prompt() -> None:
@@ -255,9 +266,10 @@ def prueba_fragmento_repetido_dice_cuantas_veces() -> None:
 def prueba_fragmento_con_otros_espacios() -> None:
     texto = "Compré peras\nmanzanas y uvas."
     preparar({"errores": [error(tipo="signo", tema="coma", fragmento="peras manzanas", correccion="peras, manzanas",
-                                pagina=80)]})
+                                pagina=80, cita=CITA_COMA)]})
     [hallado] = leer.leer(texto, FEBRERO_13)["errores"]
     assert texto[hallado["inicio"]:hallado["fin"]] == "peras\nmanzanas" and hallado["veces"] == 1, hallado
+
 
 
 if __name__ == "__main__":
