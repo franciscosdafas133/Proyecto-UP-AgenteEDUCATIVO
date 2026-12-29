@@ -14,13 +14,15 @@ DAR_EJERCICIO = {
     "type": "function",
     "name": "dar_ejercicio",
     "description": ("Da un ejercicio aprobado del banco del curso sobre un tema y lo abre como trabajo en la MESA. "
-                    "Devuelve su enunciado y sus opciones (vacías si se responde escribiendo), sin la respuesta, para "
-                    "mostrarlos tal cual. No repite los ya dados. Si no hay ejercicios de ese tema, devuelve "
+                    "Devuelve su enunciado completo, con la palabra u oración a responder, y sus opciones (vacías si "
+                    "se responde escribiendo), sin la respuesta. El enunciado se muestra completo y tal cual al "
+                    "estudiante. No repite los ya dados. Si no hay ejercicios del tema pedido, devuelve "
                     "{\"no_hay\": true}."),
     "parameters": {
         "type": "object",
         "properties": {"tema": {"type": "string", "description": (
-            "El tema que quiere practicar, con las palabras del estudiante o el nombre del tema.")}},
+            "El tema que quiere practicar, con las palabras del estudiante o el nombre del tema. Vacío si no "
+            "nombró ninguno.")}},
         "required": ["tema"],
         "additionalProperties": False,
     },
@@ -41,6 +43,7 @@ def dar_ejercicio(args: dict, ctx) -> dict:
     m["retos_vistos"] = m["retos_vistos"] + [item["id"]]
     m["antes"] = ctx.antes
     ctx.mesa = M.guardar(m)
+    ctx.mostrar = [*getattr(ctx, "mostrar", []), mostrado["enunciado"]]   # lo que su respuesta debe traer tal cual
     return mostrado
 
 
@@ -58,3 +61,9 @@ def con_clave(hacer, ctx):
 def para_mirar(mesa) -> dict:
     """La mesa que ve la mirada: con la clave de los retos pendientes, para que tampoco se revele. No se guarda."""
     return retos.con_claves(mesa) if retos.hay_reto(mesa) else M.guardar(mesa)
+
+
+def mostrar_completo(texto: str, ctx) -> str:
+    """La respuesta de Luna con el enunciado de cada ejercicio dado en el turno: si no lo trae tal cual, va al final."""
+    faltan = retos.falta_mostrar(texto, getattr(ctx, "mostrar", []))
+    return "\n\n".join([texto.rstrip(), *faltan]) if faltan else texto

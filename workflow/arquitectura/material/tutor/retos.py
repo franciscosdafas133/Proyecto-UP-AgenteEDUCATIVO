@@ -2,8 +2,9 @@
 
 Solo se dan ejercicios del banco (`quiz_practico.banco_aprobado`), nunca inventados, y se muestran con lo público de
 `ejercicios.publico`. Sirven los que se responden en el chat: formatos escritos o de elección, de uno a cuatro campos,
-sin imagen. No se repite uno de `retos_vistos`; sin un tema reconocible se eligen temas ya vistos en clase a la fecha
-del turno, y dentro de un tema, los ejercicios que usan solo lo visto.
+sin imagen. No se repite uno de `retos_vistos`. Sin tema pedido se eligen temas ya vistos en clase a la fecha del
+turno; un tema que no se reconoce no da ninguno. Dentro de un tema, primero los ejercicios que usan solo lo visto.
+`falta_mostrar` dice qué parte del enunciado dado no está en la respuesta de Luna, para mostrarlo completo.
 
 La clave no va en la mesa: el trabajo guarda `reto_id` y el enunciado que se mostró. `con_claves` arma una copia de
 la mesa con la clave de cada reto, buscada por `reto_id`, para comprobar, dar la ayuda y mirar; `sin_claves` la saca
@@ -53,10 +54,10 @@ def _sirve(item: dict) -> bool:
 
 
 def _temas(pedido: str, fecha: date) -> list[str]:
-    """Los temas que nombra el pedido; si no nombra ninguno, los ya vistos en clase a esa fecha."""
-    nombrados = ejercicios.opciones_tema(pedido) if pedido.strip() else []
-    if nombrados:
-        return nombrados
+    """Los temas que nombra el pedido; un pedido vacío, los ya vistos en clase a esa fecha. Si nombra algo que no es
+    un tema del banco, ninguno: nunca se da otro tema distinto del pedido."""
+    if pedido.strip():
+        return ejercicios.opciones_tema(pedido)
     vistos = {t for t, _ in calendario_curso.vistos(fecha)}
     return [t for t in ejercicios.TEMAS if t in vistos]
 
@@ -76,10 +77,12 @@ def mostrar(item: dict) -> dict:
     """{"enunciado", "opciones"}: lo público del ejercicio, tal cual. Varios campos van nombrados en el enunciado."""
     visto = ejercicios.publico(item)
     partes = [visto["enunciado"]] + ([visto["texto"]] if visto["texto"] else [])
-    campos = visto["campos"]
+    campos = visto["campos"]   # la etiqueta de un campo puede traer la palabra o la oración a responder
     if len(campos) > 1:
         partes += [f"- {c['etiqueta']}" + (f" ({' / '.join(c['opciones'])})" if c["opciones"] else "")
                    for c in campos]
+    elif campos[0]["etiqueta"].strip():
+        partes.append(f"- {campos[0]['etiqueta'].strip()}")
     return {"enunciado": "\n\n".join(partes), "opciones": list(campos[0]["opciones"]) if len(campos) == 1 else []}
 
 
@@ -161,3 +164,12 @@ def por_codigo(trabajo_: dict, respuesta: str) -> dict | None:
     if campo["opciones"] and any(ejercicios.normalizar(o) == literal for o in campo["opciones"]):
         return {punto["n"]: "no"}   # eligió otra opción de la lista
     return None
+
+
+def _plano(texto: str) -> str:
+    return " ".join(texto.split())
+
+
+def falta_mostrar(respuesta: str, enunciados: list[str]) -> list[str]:
+    """Los enunciados dados en el turno que no están completos, tal cual, en la respuesta de Luna."""
+    return [e for e in enunciados if _plano(e) not in _plano(respuesta)]

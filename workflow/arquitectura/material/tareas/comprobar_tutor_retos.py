@@ -234,8 +234,11 @@ def prueba_clave_que_no_se_encuentra() -> None:
 
 
 def prueba_prefiere_temas_vistos() -> None:
-    dado, _ = dar("algo", banco=Banco(crudos={"correo": CRUDOS["correo"], "coma": CRUDOS["coma"]}))
-    assert "coma" in dado["enunciado"], "sin tema reconocible, uno de un tema ya visto"
+    dado, _ = dar("", banco=Banco(crudos={"correo": CRUDOS["correo"], "coma": CRUDOS["coma"]}))
+    assert "coma" in dado["enunciado"], "sin tema nombrado, uno de un tema ya visto"
+    for pedido in ("algo", "las lecturas del curso"):
+        dado, _ = dar(pedido, banco=Banco(crudos={"correo": CRUDOS["correo"], "coma": CRUDOS["coma"]}))
+        assert dado == {"no_hay": True}, (pedido, dado)   # nunca otro tema distinto del pedido
     dado, _ = dar("correo formal", banco=Banco(crudos={"correo": CRUDOS["correo"], "coma": CRUDOS["coma"]}))
     assert "correo" in dado["enunciado"], "si lo pide, se le da aunque no se haya visto"
 
@@ -248,6 +251,26 @@ def prueba_la_mirada_ve_la_clave() -> None:
     assert len(luna.pedidos) == 2 and "camión" not in salida["texto"], salida["texto"]
     sin_clave(salida["prueba"], "mesa tras mirar")
     assert herramientas.para_mirar(mesa.vacia()) == mesa.vacia()
+
+
+CLASIFICAR = {"formato": "texto", "enunciado": "Escribe la palabra como corresponde y clasifícala.", "texto": "",
+              "campos": [{"etiqueta": "pajaro"}], "soluciones": [{"0": "pájaro, esdrújula"}], "explicacion": "."}
+
+
+def prueba_el_enunciado_llega_completo_y_se_muestra() -> None:
+    banco = Banco(crudos={"acentuacion": [CLASIFICAR]})
+    dado, salida = dar("tildes", banco=banco)
+    assert "clasifícala" in dado["enunciado"] and "pajaro" in dado["enunciado"], dado
+    luna = con(Luna(pide("dar_ejercicio", {"tema": "tildes"}),
+                    escribe("¡Vamos! Clasifica la palabra según su acento.")), banco)
+    salida = turno_de(charla("quiero practicar tildes"))
+    assert dado["enunciado"] in salida["texto"], "si Luna no lo mostró tal cual, va completo en su respuesta"
+    assert salida["texto"].startswith("¡Vamos!")
+    luna = con(Luna(pide("dar_ejercicio", {"tema": "tildes"}), escribe("Aquí va:\n\n" + dado["enunciado"])), banco)
+    salida = turno_de(charla("quiero practicar tildes"))
+    assert salida["texto"].count("pajaro") == 1, "si ya lo mostró, no se repite"
+    definicion = next(d for d in herramientas.ofrecer() if d["name"] == "dar_ejercicio")
+    assert "tal cual" in definicion["description"] and "completo" in definicion["description"]
 
 
 def prueba_herramienta_ofrecida() -> None:

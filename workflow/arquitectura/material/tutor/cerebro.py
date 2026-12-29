@@ -77,6 +77,7 @@ def conversar(messages, actual: dict, anotar, fecha: date | None = None) -> Resu
             if not texto:
                 raise SinRespuesta("la última vuelta no trajo texto")
             texto = cuidar(texto, [*pedido, *vuelta.items], herramientas.para_mirar(del_turno.mesa), messages, anotar)
+            texto = herramientas.mostrar_completo(texto, del_turno)
             return Resultado(texto, busquedas, del_turno.mesa, del_turno.politicas,
                              herramientas.trabajo.paginas(del_turno))
         pedido = [*pedido, *vuelta.items]

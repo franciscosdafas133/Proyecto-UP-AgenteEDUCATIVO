@@ -131,6 +131,7 @@ EJECUTAR = {"buscar_manual": lambda args, contexto: _buscar_manual(args),
             "deshacer": _del_trabajo(trabajo.deshacer),
             "dar_ejercicio": _del_trabajo(retos.dar_ejercicio)}
 para_mirar = retos.para_mirar   # la mirada ve la clave de un reto pendiente; la mesa guardada, nunca
+mostrar_completo = retos.mostrar_completo   # el enunciado de un ejercicio dado va completo y tal cual
 
 
 def ejecutar(nombre: str, args: dict, contexto: Contexto) -> Hecho:
