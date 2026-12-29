@@ -26,9 +26,9 @@ TEMAS = {tema["id"]: tema for tema in CURSO["temas"] if tema["id"] != "lecturas"
 SECCIONES = json.loads((ROOT / "temarios_quiz.json").read_text(encoding="utf-8"))["secciones"]
 EVALUACIONES = {ev["id"]: calendario_curso.vistos(date.fromisoformat(ev["fecha"]))
                 for ev in calendario_curso.CALENDARIO["evaluaciones"]}
-# Fuera de los simulacros hasta corregir la rúbrica de redacción y calificar el análisis por grupos.
-# Para que vuelva uno, se quita de aquí y se ajusta la frase de la pantalla (QuizPractico.tsx).
-FUERA_DEL_SIMULACRO = {"redaccion", "sintaxis"}
+# Fuera de los simulacros hasta medir que el modelo califica bien las redacciones.
+# Para que vuelvan, se quitan de aquí y se ajusta la frase de la pantalla (QuizPractico.tsx).
+FUERA_DEL_SIMULACRO = {"redaccion"}
 
 SIGLAS = ("N", "NS", "NP", "MD", "MI", "Ap.", "OD", "OI", "C", "PS", "PO",
           "A", "MP", "M.Imp.", "MD (Ap.)", "MI (c.c.)")
@@ -215,17 +215,11 @@ RUBRICA_CORREO = [
 
 
 def rubrica_del_item(raw: dict, tema: str) -> list[str]:
-    """Párrafo analizante en estructura, repaso y en lo generado sin rúbrica escrita.
-
-    Si el banco ya trae la suya, se conserva. El correo se califica con su propia estructura, no como párrafo.
-    """
-    if tema == "correo":
-        propia = rubrica_escrita(raw.get("rubrica") if isinstance(raw, dict) else None)
-        return propia if propia is not None else list(RUBRICA_CORREO)
-    if tema in TEMAS_PARRAFO:
-        return revision_manual.rubrica_redaccion()
+    """Los criterios escritos en el banco. Sin ellos, el correo usa su propia estructura y lo demás, el párrafo analizante."""
     propia = rubrica_escrita(raw.get("rubrica") if isinstance(raw, dict) else None)
-    return propia if propia is not None else revision_manual.rubrica_redaccion()
+    if propia is not None:
+        return propia
+    return list(RUBRICA_CORREO) if tema == "correo" else revision_manual.rubrica_redaccion()
 
 
 def preparar(raw: dict, tema: str) -> dict | None:
@@ -253,8 +247,7 @@ def preparar(raw: dict, tema: str) -> dict | None:
             return None
         item["texto"] = "\n".join(filas)
     if formato == "redaccion":
-        # Estructura, repaso y lo que no trae rúbrica escrita: criterios fijos del párrafo.
-        # La rúbrica propia del banco (el correo) se conserva; el modelo no la redacta.
+        # La rúbrica que inventa el modelo no llega aquí: generar_ejercicios la quita antes.
         item.update(campos=[campo("respuesta", "Tu redacción")], rubrica=rubrica_del_item(raw, tema))
     elif formato in ("texto", "conjunciones", "normativa", "eleccion"):
         declarados = raw.get("campos")
