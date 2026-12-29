@@ -6,7 +6,8 @@ export const FORMAS = [
   ["tarea", "Tarea"],
 ] as const;
 
-export type Refuerzo = { id: string; fecha: string };
+/** Lo que muestra la tarjeta. `deHoy`: ese día ya no se marca otra vez. */
+export type Marca = { id: string; dia: string; deHoy: boolean };
 
 const DIA = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", timeZone: "UTC" });
 

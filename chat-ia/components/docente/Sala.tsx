@@ -12,7 +12,6 @@ import { Resumen } from "@/components/docente/Resumen";
 import { SelectorSeccion } from "@/components/docente/SelectorSeccion";
 import FormSalir from "@/components/FormSalir";
 import { cargarAlias, directorioDe, esIdAlumno, presentar } from "@/lib/alias";
-import { hoy } from "@/lib/calendario";
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
 import { armarFicha, pasoDeAlumno } from "@/lib/ficha-alumno";
 import {
@@ -22,7 +21,6 @@ import { alumnosRecientes, anuncioLectura, DIAS_FOTO, DIAS_PANEL, mensajeModulo,
 import { armarPanel } from "@/lib/panel";
 import { armarPractica } from "@/lib/practica-panel";
 import { resumirIntentos } from "@/lib/intentos-panel";
-import { diaTrabajado } from "@/lib/refuerzos";
 import { ultimoRefuerzo } from "@/lib/refuerzos-lectura";
 import { claveSemana, focoDeClase, PERIODOS, periodoDe, saludo } from "@/lib/resumen-docente";
 import { AvatarEduka, NombreEduka } from "@/components/Marca";
@@ -275,10 +273,9 @@ function pct(valor: number) {
 
 /** Lo marcado en el tema de la próxima clase. El equipo solo lo lee: la base no le deja marcar ni deshacer. */
 async function RefuerzoDelTema({ seccion, tema, soloLeer }: { seccion?: string; tema: string; soloLeer: boolean }) {
-  const ultimo = seccion ? await ultimoRefuerzo(seccion, tema, soloLeer) : null;
-  const marca = ultimo && { id: ultimo.id, dia: diaTrabajado(ultimo.fecha), deHoy: ultimo.fecha === hoy() };
+  const marca = seccion ? await ultimoRefuerzo(seccion, tema, soloLeer) : null;
   if (soloLeer) return marca && <p className="text-sm font-semibold">Trabajado el {marca.dia}</p>;
-  return <Refuerzo key={tema} seccion={seccion} tema={tema} marca={marca} />;
+  return <Refuerzo key={`${seccion ?? ""}-${tema}`} seccion={seccion} tema={tema} marca={marca} />;
 }
 
 /** `unica`: la sección de quien tiene una sola, aunque no la haya elegido. */

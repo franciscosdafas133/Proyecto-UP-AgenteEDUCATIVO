@@ -1,34 +1,44 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { deshacerTrabajado, marcarTrabajado } from "@/app/docente/refuerzos";
-import { FORMAS } from "@/lib/refuerzos";
+import { FORMAS, type Marca } from "@/lib/refuerzos";
 
-const boton = "w-full rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60";
+const boton = "min-h-11 w-full rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60";
 
-/** «Marcar como trabajado». `marca` es la última vez que se hizo; si fue hoy, no se marca otra vez. */
-export function Refuerzo({ seccion, tema, marca }: {
+/** «Marcar como trabajado». `leida` es la última vez que se hizo, según la sala; si fue hoy, no se marca otra vez. */
+export function Refuerzo({ seccion, tema, marca: leida }: {
   /** Sin ella hay varias y falta elegir. */
   seccion?: string;
   tema: string;
-  marca: { id: string; dia: string; deHoy: boolean } | null;
+  marca: Marca | null;
 }) {
   const [abierto, setAbierto] = useState(false);
   const [formas, setFormas] = useState<string[]>([]);
   const [aviso, setAviso] = useState("");
-  const [pendiente, iniciar] = useTransition();
+  const [pendiente, setPendiente] = useState(false);
+  // Se muestra lo que respondió la acción, sin esperar a que se repinte la sala. Si la sala trae otra marca, manda esa.
+  const [marca, setMarca] = useState(leida);
+  const [previa, setPrevia] = useState(leida);
+  if (leida?.id !== previa?.id || leida?.deHoy !== previa?.deHoy) {
+    setPrevia(leida);
+    setMarca(leida);
+  }
   const zona = useRef<HTMLDivElement>(null);
 
-  const enviar = (accion: () => Promise<{ ok: boolean; mensaje?: string }>) => {
+  // Sin useTransition: quedaría pendiente hasta que Next repinte la sala, y ese repintado a veces no termina.
+  const enviar = async (accion: () => Promise<{ ok: boolean; mensaje?: string; marca?: Marca | null }>) => {
     setAviso("");
-    iniciar(async () => {
-      const resultado = await accion().catch(() => ({ ok: false, mensaje: "No se pudo guardar el cambio. Inténtalo de nuevo." }));
-      if (!resultado.ok) return setAviso(resultado.mensaje ?? "No se pudo guardar.");
-      setAbierto(false);
-      setFormas([]);
-      // El botón pulsado desaparece: el foco se queda en la tarjeta.
-      zona.current?.focus();
-    });
+    setPendiente(true);
+    const resultado = await accion().catch(() => ({ ok: false, mensaje: "No se pudo guardar el cambio. Inténtalo de nuevo.", marca: undefined }));
+    setPendiente(false);
+    if (!resultado.ok) setAviso(resultado.mensaje ?? "No se pudo guardar.");
+    if (resultado.marca === undefined) return;
+    setMarca(resultado.marca);
+    setAbierto(false);
+    setFormas([]);
+    // El botón pulsado desaparece: el foco se queda en la tarjeta.
+    zona.current?.focus();
   };
 
   return (
@@ -36,9 +46,9 @@ export function Refuerzo({ seccion, tema, marca }: {
       <div role="status">
         {marca && <p className="font-semibold">Trabajado el {marca.dia}</p>}
       </div>
-      {marca && (
-        <button type="button" disabled={pendiente} onClick={() => enviar(() => deshacerTrabajado(marca.id))}
-          className="self-start py-1 font-semibold text-[#67e7ff] underline disabled:opacity-60">
+      {marca && seccion && (
+        <button type="button" disabled={pendiente} onClick={() => enviar(() => deshacerTrabajado(seccion, tema, marca.id))}
+          className="min-h-11 self-start font-semibold text-[#67e7ff] underline disabled:opacity-60">
           Deshacer
         </button>
       )}

@@ -65,7 +65,8 @@ insert into public.refuerzos (id, seccion_id, tema, fecha, formas) values
 select pg_temp.entra('rf-docente');
 set local role authenticated;
 select pg_temp.comprobar((select array_agg(id) = array[md5('rf-antes')::uuid] from public.refuerzos), 've lo suyo y nada de otra docente');
-insert into public.refuerzos (seccion_id, tema, formas) values (md5('rf-a')::uuid, 'coma', '{ejercicios,grupo}');
+insert into public.refuerzos (seccion_id, tema, formas) values (md5('rf-a')::uuid, 'coma', '{ejercicios,grupo}')
+returning id, fecha; -- como la página: guarda y lee lo que puso la base
 select pg_temp.comprobar((select count(*) = 2 and max(fecha) = (now() at time zone 'America/Lima')::date from public.refuerzos),
   'el mismo tema otro día es otro registro, con la fecha de Lima');
 select pg_temp.rechaza($q$ insert into public.refuerzos (seccion_id, tema, formas) values (md5('rf-a')::uuid, 'coma', '{tarea}') $q$,
