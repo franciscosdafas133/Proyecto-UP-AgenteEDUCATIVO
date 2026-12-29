@@ -33,8 +33,7 @@ function usosPorPregunta(secciones: unknown): Map<string, string[]> {
  * Entrada: la columna `estado` de cada fila de `quiz_intentos`, sin validar. Quien llama ya eligió de qué alumnos son.
  * Salida: una fila por tema con al menos una respuesta, en el orden en que aparece.
  *
- * - Acierto es el puntaje completo, igual que «✓ Correcto» en el resultado del quiz. Un puntaje parcial («~ A medias»)
- *   cuenta como respuesta y no como acierto.
+ * - Cada respuesta suma a los aciertos su parte del puntaje, entre 0 y 1: una «~ A medias» con 1 de 2 puntos suma 0,5.
  * - No cuentan los quizzes sin entregar, las preguntas pendientes de corregir ni las que quedaron en blanco.
  * - Una pregunta de «repaso» cuenta una vez en cada tema que usa; si no dice cuáles, no cuenta.
  * - Un intento o un resultado ilegible se salta sin afectar a los demás.
@@ -58,7 +57,7 @@ export function quizPorTema(estados: unknown[]): QuizPorTema[] {
         if (!tema || tema.id === SIN_TEMA.id || tema.id === "repaso") continue;
         const fila = filas.get(id) ?? { tema, respuestas: 0, aciertos: 0 };
         fila.respuestas += 1;
-        if (r.puntos >= r.maximo) fila.aciertos += 1;
+        fila.aciertos += Math.min(1, Math.max(0, r.puntos / r.maximo));
         filas.set(id, fila);
       }
     }

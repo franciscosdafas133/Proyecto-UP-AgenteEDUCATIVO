@@ -1,6 +1,7 @@
 import { createElement as h, Fragment, isValidElement, type ReactNode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AlumnosApoyo } from "@/components/docente/AlumnosApoyo";
 import { ComoPidenAyuda, TablaAlumnos } from "@/components/docente/Panel";
 import { PanelPractica } from "@/components/docente/PanelPractica";
 import { Resumen } from "@/components/docente/Resumen";
@@ -24,6 +25,8 @@ let ocultos: boolean;
 let demos: string[];
 /** Lo que se pide con la cuenta de quien mira y lo que pide el servidor con su clave. */
 let conSesion: string[];
+/** Lo último que la docente marcó como trabajado. */
+let marca: { id: string; fecha: string } | null;
 let conClave: { nombre: string; docente?: string; seccion?: string }[];
 
 vi.mock("next/navigation", () => ({ redirect: (ruta: string) => { throw new Error(`redirect ${ruta}`); } }));
@@ -33,6 +36,11 @@ const datos = vi.hoisted(() => (props: unknown) => JSON.stringify(props));
 vi.mock("@/components/docente/AvisoSemanal", () => ({ AvisoSemanal: (props: unknown) => `⟦Aviso semanal ${datos(props)}⟧` }));
 vi.mock("@/components/docente/ErrorParaClase", () => ({ ErrorParaClase: datos }));
 vi.mock("@/components/docente/InterruptorPrueba", () => ({ InterruptorPrueba: (props: unknown) => `⟦Datos de prueba ${datos(props)}⟧` }));
+vi.mock("@/components/docente/Refuerzo", () => ({ Refuerzo: (props: unknown) => `⟦Refuerzo ${datos(props)}⟧` }));
+const refuerzos = () => {
+  const lectura = { select: () => lectura, eq: () => lectura, order: () => lectura, limit: () => lectura, maybeSingle: async () => ({ data: marca, error: null }) };
+  return lectura;
+};
 vi.mock("@/components/docente/SelectorSeccion", async (original) => {
   const { SelectorSeccion } = await original<typeof import("@/components/docente/SelectorSeccion")>();
   return { SelectorSeccion: (props: Parameters<typeof SelectorSeccion>[0]) => h(Fragment, null, datos(props), h(SelectorSeccion, props)) };
@@ -40,7 +48,11 @@ vi.mock("@/components/docente/SelectorSeccion", async (original) => {
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: sesion.id } } }) },
-    from: () => {
+    from: (tabla: string) => {
+      if (tabla === "refuerzos") {
+        conSesion.push(tabla);
+        return refuerzos();
+      }
       const consulta = {
         select: () => consulta, eq: () => consulta, maybeSingle: async () => ({ data: { rol: sesion.rol, es_demo: demos.includes(sesion.id) }, error: null }),
         order: async () => ({ data: secciones.filter((s) => s.docente_id === sesion.id).map(({ id, nombre }) => ({ id, nombre })), error: null }),
@@ -61,6 +73,7 @@ vi.mock("@/lib/supabase/servicio", () => ({
         return { select: () => ({ eq: (_: string, id: string) => ({ maybeSingle: async () => ({ data: { es_demo: demos.includes(id) }, error: null }) }) }) };
       }
       conClave.push({ nombre: tabla });
+      if (tabla === "refuerzos") return refuerzos();
       const consulta = Object.assign(Promise.resolve({ data: secciones, error: null, count: 0 }), {
         select: () => consulta, or: () => consulta, order: () => consulta,
       });
@@ -121,6 +134,7 @@ beforeEach(() => {
   ocultos = false;
   demos = [];
   conSesion = [];
+  marca = null;
   conClave = [];
 });
 
@@ -147,7 +161,7 @@ describe("la sala docente vista por el equipo", () => {
     sesion = { id: DOCENTE, rol: "docente", equipo: false };
     const docente = await pintar("docente", parametros);
     expect(texto(cuerpo(docente))).toMatch(/\d/);
-    expect(texto(docente).includes("|Ana Ejemplo|20270001|")).toBe(parametros.vista !== "temas");
+    expect(texto(docente).includes("|Ana Ejemplo|20270001|")).toBe(parametros.vista !== "temas" && Boolean(parametros.vista || parametros.alumno));
     expect(texto(cuerpo(equipo)).replaceAll("/desarrollador/docente", "/docente")).toBe(texto(cuerpo(docente)));
     // La docente conserva su salida, su lista, su interruptor y su aviso; la ficha del alumno nunca tuvo los dos últimos.
     expect(docente).toMatch(/^<div class="flex h-dvh flex-col [^>]*><header .*<h1 [^>]*>Sala del docente<\/h1>/);
@@ -174,6 +188,15 @@ describe("la sala docente vista por el equipo", () => {
     for (const ruta of enlaces) expect(ruta).toMatch(/^\/desarrollador\/docente(\?|$)/);
     expect(enlaces.join()).not.toMatch(/Ejemplo|2027000/);
     for (const ruta of enlaces.filter((r) => r.includes("?"))) expect(ruta).toContain("seccion=s1");
+  });
+
+  it("el equipo ve lo que la docente marcó, sin el botón para marcar ni deshacer", async () => {
+    marca = { id: "r1", fecha: "2027-01-06" };
+    const html = await pintar("equipo", { seccion: "s1" });
+    expect(texto(html)).toContain("|Trabajado el 6 de enero|");
+    expect(html).not.toMatch(/⟦Refuerzo|Marcar como trabajado|Deshacer|r1/);
+    expect(conSesion).toEqual([]);
+    expect(conClave).toContainEqual({ nombre: "refuerzos" });
   });
 
   it.each(VISTAS)("%j con los nombres ocultos lo dice y no lee la sala", async (parametros) => {
@@ -248,7 +271,8 @@ it("ninguna clave de las listas lleva el correo", () => {
   const enlaceAlumno = (codigo: string) => codigo;
   const directorio = {};
   const listas = [
-    Resumen({ datos: panel, practica, directorio, enlace: (vista) => vista, enlaceAlumno }),
+    Resumen({ datos: panel, enlace: (vista) => vista, refuerzo: null }),
+    AlumnosApoyo({ datos: panel, practica, directorio, enlaceAlumno }),
     TablaAlumnos({ datos: panel, directorio, enlaceAlumno }),
     ComoPidenAyuda({ datos: panel, directorio, enlaceAlumno }),
     PanelPractica({ datos: practica, nota: "", directorio, enlaceAlumno }),

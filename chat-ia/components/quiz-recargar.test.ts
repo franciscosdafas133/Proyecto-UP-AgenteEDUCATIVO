@@ -4,6 +4,7 @@ import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QUIZ_CAMBIADO } from "@/lib/quiz-en-curso";
+import { claveHistorial, guardarConversacion } from "@/lib/conversaciones";
 import { estadoQuiz, vistaQuiz, type EstadoQuiz } from "@/lib/quiz-practico";
 import Chat from "./Chat";
 
@@ -156,6 +157,84 @@ it.each(["con el reloj corriendo", "en pausa"])("al salir %s, el inicio ofrece �
   await pulsar("Continuar");
   expect(texto()).toContain(caso === "en pausa" ? "Quiz en pausa" : "Pregunta 3 de 4");
   expect(pedidos.filter((p) => p.accion === "abrir").at(-1)!.id).toBe(ID);
+});
+
+/** Deja una conversación de hoy con mensajes en el navegador. */
+function conversar() {
+  const ahora = Date.now();
+  guardarConversacion(localStorage, claveHistorial("alumno-1"), {
+    id: "c1", title: "Coma", updatedAt: ahora, sesionId: "5d1f0c3a-2b4e-4f60-8a7b-9c0d1e2f3a4b",
+    messages: [
+      { id: "m1", role: "user", content: "¿Cómo va la coma?", createdAt: ahora - 1_000 },
+      { id: "m2", role: "assistant", content: "Separa el vocativo.", createdAt: ahora },
+    ],
+  });
+}
+const avisos = () => contenedor.querySelectorAll(".quiz-en-curso");
+
+it("con mensajes, el aviso sale una vez, fuera de lo que se desplaza, y «Continuar» abre el quiz sin perder lo escrito", async () => {
+  conversar();
+  await entrar();
+  expect(texto()).toContain("Separa el vocativo.");
+  expect(avisos()).toHaveLength(1);
+  expect(avisos()[0].closest(".pluma-chat-scroll")).toBeNull();
+  const cuadro = () => contenedor.querySelector("textarea")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(cuadro(), "una duda");
+    cuadro().dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await pulsar("Continuar");
+  expect(texto()).toContain("Pregunta 1 de 4");
+  expect(avisos()).toHaveLength(0);
+  await pulsar("Volver al chat");
+  expect(texto()).toContain("Separa el vocativo.");
+  expect(cuadro().value).toBe("una duda");
+  expect(avisos()).toHaveLength(1);
+});
+
+it("en el inicio el aviso sigue dentro de lo que se desplaza, una sola vez", async () => {
+  await entrar();
+  expect(avisos()).toHaveLength(1);
+  expect(avisos()[0].closest(".pluma-chat-scroll")).not.toBeNull();
+});
+
+it("con mensajes, no hay aviso si el quiz ya se entregó o no hay ninguno", async () => {
+  conversar();
+  estado = { ...estado, entregado: true, finaliza: null };
+  await entrar();
+  expect(texto()).toContain("Separa el vocativo.");
+  expect(avisos()).toHaveLength(0);
+  await irse();
+  dueno = "otra cuenta"; // la lista llega vacía
+  await entrar();
+  expect(texto()).toContain("Separa el vocativo.");
+  expect(avisos()).toHaveLength(0);
+});
+
+it("con mensajes, entregar el quiz y volver ya no muestra el aviso", async () => {
+  conversar();
+  await entrar();
+  await pulsar("Continuar");
+  await pulsar("Entregar");
+  await pulsar("Confirmar entrega");
+  await pulsar("Volver al chat");
+  expect(texto()).toContain("Separa el vocativo.");
+  expect(avisos()).toHaveLength(0);
+});
+
+it("si vence o se entrega en otra pantalla, el aviso se va solo; una falla de red no lo quita", async () => {
+  conversar();
+  await entrar();
+  sinRed = true;
+  await pasar(60_000);
+  expect(avisos()).toHaveLength(1);
+  sinRed = false;
+  estado = { ...estado, entregado: true, finaliza: null };
+  await pasar(60_000);
+  expect(avisos()).toHaveLength(0);
+  const antes = vi.mocked(fetch).mock.calls.length;
+  await pasar(180_000);
+  expect(vi.mocked(fetch).mock.calls.length).toBe(antes);
 });
 
 it("un quiz entregado, aunque falte corregirlo, no se anuncia ni se vuelve a abrir solo", async () => {

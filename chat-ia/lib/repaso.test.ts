@@ -128,6 +128,17 @@ describe("Para practicar ahora con quizzes", () => {
     expect(cuenta(armar({ pruebas: { total: 1, temas: [prueba(2, 1)] }, quizTemas: quiz(8, 8) }))).toEqual([]);
   });
 
+  it("si el porcentaje que se muestra llega a 70 %, no lo recomienda", () => {
+    const turnos = [{ ...filaTema(), preguntas: 2 }];
+    for (const datos of [{ quizTemas: quiz(3, 0.7 + 0.7 + 0.7) }, { quizTemas: quiz(23, 16) },
+      { pruebas: { total: 23, temas: [prueba(23, 16)] } }]) {
+      const vista = armar({ turnos, ...datos });
+      expect(vista.porReforzar).toEqual([]);
+      expect(vista.sinPracticar).toEqual([]);
+    }
+    expect(cuenta(armar({ quizTemas: quiz(16, 11) }))).toEqual([["coma", 11, 16]]); // 68,75 %
+  });
+
   it("un tema por ver no entra por el quiz, pero sigue si ya se recomendaba", () => {
     const porVer = { vistos: [], quizTemas: quiz(3, 0) };
     expect(cuenta(armar(porVer))).toEqual([]);
@@ -139,6 +150,7 @@ describe("Para practicar ahora con quizzes", () => {
     const turnos = [{ ...filaTema(), preguntas: 2 }];
     expect(armar({ turnos }).sinPracticar).toHaveLength(1);
     expect(armar({ turnos, quizTemas: quiz(1, 0) }).sinPracticar).toHaveLength(1);
+    expect(armar({ turnos, quizTemas: quiz(1, 0.5) }).sinPracticar).toHaveLength(1);
     expect(armar({ turnos, quizTemas: quiz(1, 1) }).sinPracticar).toEqual([]);
     const fallado = armar({ turnos, quizTemas: quiz(2, 0) });
     expect(fallado.sinPracticar).toEqual([]);
