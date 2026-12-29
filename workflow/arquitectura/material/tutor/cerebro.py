@@ -4,14 +4,18 @@ Recibe siempre las mismas instrucciones (prompts/eduka.txt, para aprovechar la c
 conversación, la MESA y el mensaje: lo variable va al final. Puede pedir herramientas hasta tres veces; en la cuarta
 vuelta no se le ofrecen, para que responda. El código no clasifica el mensaje ni agrega instrucciones según el caso.
 
-Lo que se dice a la página (Fuente, páginas y política) sale de lo que hicieron las herramientas en este turno.
+Lo que se dice a la página (Fuente, páginas y política) sale de lo que hicieron las herramientas en este turno. Las
+herramientas cambian la mesa del turno; la mirada ve la del final (un punto resuelto ya no cuenta como pendiente y los
+de un texto recién abierto sí), y esa es la que vuelve a la página.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
+import calendario_curso
 from tutor import herramientas, mesa, mirada, modelo
 
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "eduka.txt").read_text(encoding="utf-8")
@@ -31,6 +35,9 @@ FALLOS = (modelo.SinTiempo, modelo.Limite, modelo.Caida, SinRespuesta, *herramie
 class Resultado:
     texto: str                                           # lo que escribió Luna, sin línea Fuente
     busquedas: list[dict] = field(default_factory=list)  # las de este turno, en orden
+    mesa: dict | None = None                             # la mesa al final del turno
+    politicas: list[str] = field(default_factory=list)   # lo que hicieron las herramientas del trabajo
+    trabajadas: list[dict] = field(default_factory=list) # páginas de los puntos trabajados en este turno
 
 
 def sin_fuente(texto: str) -> str:
@@ -58,9 +65,10 @@ def entrada(messages, actual: dict) -> list[dict]:
     return [*historia, {"role": "developer", "content": "MESA\n" + mesa.vista(actual)}, modelo.usuario(mensaje)]
 
 
-def conversar(messages, actual: dict, anotar) -> Resultado:
-    """Las vueltas con Luna. Un fallo del modelo o del manual sube como uno de FALLOS."""
+def conversar(messages, actual: dict, anotar, fecha: date | None = None) -> Resultado:
+    """Las vueltas con Luna. Un fallo del modelo o del manual sube como uno de FALLOS. `fecha`: la del turno."""
     pedido, busquedas = entrada(messages, actual), []
+    del_turno = herramientas.contexto(actual, escrito(messages), fecha or calendario_curso.hoy())
     for n in range(MAX_VUELTAS):
         ultima = n == MAX_VUELTAS - 1
         vuelta = modelo.vuelta(INSTRUCCIONES, pedido, None if ultima else herramientas.ofrecer(), uso="cerebro")
@@ -68,10 +76,12 @@ def conversar(messages, actual: dict, anotar) -> Resultado:
             texto = sin_fuente(vuelta.texto)
             if not texto:
                 raise SinRespuesta("la última vuelta no trajo texto")
-            return Resultado(cuidar(texto, [*pedido, *vuelta.items], actual, messages, anotar), busquedas)
+            texto = cuidar(texto, [*pedido, *vuelta.items], del_turno.mesa, messages, anotar)
+            return Resultado(texto, busquedas, del_turno.mesa, del_turno.politicas,
+                             herramientas.trabajo.paginas(del_turno))
         pedido = [*pedido, *vuelta.items]
         for llamada in vuelta.llamadas:
-            hecho = herramientas.ejecutar(llamada["nombre"], llamada["args"])
+            hecho = herramientas.ejecutar(llamada["nombre"], llamada["args"], del_turno)
             anotar.paso(llamada["nombre"], llamada["args"], hecho.para_luna)
             if hecho.busqueda:
                 busquedas.append(hecho.busqueda)
@@ -108,13 +118,13 @@ def cuidar(texto: str, pedido: list[dict], actual: dict, messages, anotar) -> st
     insiste, o si la reescritura no llegó, se quitan las frases que revelan. Si no se puede saber qué quitar, no se
     envía: sube SinRespuesta."""
     suyo = escrito(messages)
-    visto = mirada.mirar(texto, actual, suyo)
+    visto = mirada.mirar(texto, actual, suyo, oracion_de=herramientas.trabajo.oracion)
     if not visto["revela"]:
         return texto
     suya = mirada.en_respuesta(texto, visto["parte"])
     anotar.paso("mirada", {"parte": suya}, "revela: reescribe")
     otra = _reescribir(pedido, suya)
-    segunda = mirada.mirar(otra, actual, suyo, leer=False) if otra else None
+    segunda = mirada.mirar(otra, actual, suyo, leer=False, oracion_de=herramientas.trabajo.oracion) if otra else None
     if segunda is not None and not segunda["revela"]:
         return otra
     base, parte = (otra, segunda["parte"]) if segunda is not None else (texto, suya)
@@ -127,10 +137,10 @@ def cuidar(texto: str, pedido: list[dict], actual: dict, messages, anotar) -> st
 
 # --- Lo que sale de las herramientas ----------------------------------------------------------------------------
 
-def paginas(busquedas: list[dict]) -> list[dict]:
-    """Las páginas encontradas en este turno, sin repetir, en el orden en que llegaron."""
+def paginas(busquedas: list[dict], trabajadas: list[dict] = ()) -> list[dict]:
+    """Las páginas de los puntos trabajados y luego las encontradas en este turno, sin repetir, en orden."""
     vistas, salida = set(), []
-    for b in busquedas:
+    for b in [{"paginas": list(trabajadas)}, *busquedas]:
         for p in b["paginas"]:
             if p["pagina"] not in vistas:
                 vistas.add(p["pagina"])
@@ -144,11 +154,15 @@ def fuente(halladas: list[dict]) -> str:
     return "Fuente: material del curso (" + ", ".join(f"p. {p['pagina']}" for p in halladas) + ")."
 
 
-def politica(busquedas: list[dict]) -> str:
-    """explicar si buscó y encontró; no_tengo_soporte si buscó y no encontró; si no buscó, conversar."""
-    if any(b["encontrado"] for b in busquedas):
-        return "explicar"
-    return "no_tengo_soporte" if busquedas else "conversar"
+ORDEN_POLITICA = ("explicar_solucion", "felicitar", "pista", "explicar", "no_tengo_soporte")
+
+
+def politica(busquedas: list[dict], politicas: list[str] = ()) -> str:
+    """De lo que hicieron las herramientas, lo que más pesa: dar la solución, felicitar, dar una pista, explicar
+    (buscó y encontró), no_tengo_soporte (buscó y no encontró, o no hubo errores seguros). Si nada, conversar."""
+    hechas = set(politicas) | ({"explicar"} if any(b["encontrado"] for b in busquedas) else set())
+    hechas |= {"no_tengo_soporte"} if busquedas and "explicar" not in hechas else set()
+    return next((p for p in ORDEN_POLITICA if p in hechas), "conversar")
 
 
 def anotar_explicado(actual: dict, busquedas: list[dict]) -> dict:

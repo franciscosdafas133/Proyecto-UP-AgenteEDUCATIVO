@@ -107,7 +107,8 @@ def prueba_instrucciones_iguales_y_orden() -> None:
     fin(charla("hola", "¡Hola!", "¿qué es un hiato?"))
     primero, segundo = luna.pedidos
     assert primero["instrucciones"] == segundo["instrucciones"] == PROMPT.read_text(encoding="utf-8")
-    assert [h["name"] for h in primero["herramientas"]] == ["buscar_manual"], "solo buscar_manual"
+    assert [h["name"] for h in primero["herramientas"]] == ["buscar_manual", "revisar_texto", "comprobar_respuesta",
+                                                             "siguiente_ayuda"], "las del plan, hasta la tarea 14"
     entrada = segundo["entrada"]
     assert entrada[0] == {"role": "user", "content": "hola"} and entrada[1] == {"role": "assistant", "content": "¡Hola!"}
     assert "MESA" in entrada[2]["content"] and "No hay trabajo abierto." in entrada[2]["content"]
@@ -165,11 +166,11 @@ def prueba_pide_sin_parar() -> None:
 
 
 def prueba_herramienta_que_no_existe() -> None:
-    luna = con(Luna(pide("revisar_texto", {"texto": "El baul"}), escribe("Te cuento.")))
-    salida = fin(charla("revisa esto: El baul"))
+    luna = con(Luna(pide("consultar_rae", {"palabra": "baul"}), escribe("Te cuento.")))
+    salida = fin(charla("qué significa baul"))
     assert len(luna.pedidos) == 2
     aviso = salidas(luna.pedidos[1])[0]
-    assert "buscar_manual" in json.dumps(aviso, ensure_ascii=False) and "revisar_texto" in json.dumps(aviso, ensure_ascii=False)
+    assert "buscar_manual" in json.dumps(aviso, ensure_ascii=False) and "consultar_rae" in json.dumps(aviso, ensure_ascii=False)
     assert salida["politica"] == "conversar" and salida["texto"].endswith("Fuente: ninguna.")
 
 

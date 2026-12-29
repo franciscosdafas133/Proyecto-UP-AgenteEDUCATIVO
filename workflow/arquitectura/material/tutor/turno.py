@@ -1,6 +1,7 @@
 """Entrada de la versión nueva: usa(data) decide si atiende el turno y fluir(data) emite el trozo y el fin.
 
-Contrato con la página en PLAN/2-CONTRATOS.md. Luna conversa y busca en el manual (cerebro). Los archivos todavía
+Contrato con la página en PLAN/2-CONTRATOS.md. Luna conversa, busca en el manual y trabaja un texto (cerebro); la
+fecha del turno (calendario_curso.fecha_del_turno) dice qué se puede corregir. Los archivos todavía
 no se leen (tarea 20): se avisa con una frase fija. Si la IA o el manual fallan, el alumno recibe una respuesta corta
 y honesta, sin contenido inventado, y la mesa queda como estaba.
 """
@@ -8,6 +9,7 @@ from __future__ import annotations
 
 import time
 
+import calendario_curso
 import config
 import quiz
 from tutor import cerebro, mesa, traza
@@ -34,12 +36,12 @@ def _responder(data: dict, abierta: dict, anotar) -> tuple[str, list[dict], str,
     if _trae_archivo(data):
         return FRASE_ARCHIVO, [], "conversar", abierta
     try:
-        hecho = cerebro.conversar(data.get("messages"), abierta, anotar)
+        hecho = cerebro.conversar(data.get("messages"), abierta, anotar, calendario_curso.fecha_del_turno(data))
     except cerebro.FALLOS as exc:
         anotar.paso("fallo", None, type(exc).__name__)
         return FRASE_FALLO, [], "conversar", abierta
-    return (hecho.texto, cerebro.paginas(hecho.busquedas), cerebro.politica(hecho.busquedas),
-            cerebro.anotar_explicado(abierta, hecho.busquedas))
+    return (hecho.texto, cerebro.paginas(hecho.busquedas, hecho.trabajadas),
+            cerebro.politica(hecho.busquedas, hecho.politicas), cerebro.anotar_explicado(hecho.mesa, hecho.busquedas))
 
 
 def _ficha(p: dict) -> dict:

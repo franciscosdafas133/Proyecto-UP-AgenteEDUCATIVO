@@ -1,12 +1,15 @@
 """Las herramientas que Luna puede pedir: su definición y su ejecución. Contrato en PLAN/2-CONTRATOS.md («Herramientas»).
 
-Hoy solo existe buscar_manual. Cada herramienta se describe por lo que hace, no por frases que la activen. Lo que
-vuelve a Luna sigue la forma del contrato; lo demás (páginas completas, si hubo búsqueda) queda para el código.
+Hoy existen buscar_manual y, desde la tarea 14, revisar_texto, comprobar_respuesta y siguiente_ayuda (su ejecución
+está en herramientas_trabajo.py). Cada herramienta se describe por lo que hace, no por frases que la activen. Lo que
+vuelve a Luna sigue la forma del contrato; lo demás (páginas completas, si hubo búsqueda) queda para el código. Las del
+trabajo cambian la mesa del turno, que viaja en un `Contexto`.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tutor import herramientas_trabajo as trabajo
 from tutor import manual
 
 BUSCAR_MANUAL = {
@@ -23,7 +26,56 @@ BUSCAR_MANUAL = {
     },
     "strict": True,
 }
-DEFINICIONES = [BUSCAR_MANUAL]
+REVISAR_TEXTO = {
+    "type": "function",
+    "name": "revisar_texto",
+    "description": ("Revisa un texto que escribió el estudiante con lo visto del curso hasta hoy. Si tiene errores "
+                    "seguros, lo abre como trabajo en la MESA y devuelve la primera ayuda; si está bien escrito, dice "
+                    "con qué se revisó; si no hay errores seguros, lo dice sin afirmar que está bien ni mal."),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "texto": {"type": "string", "description": (
+                "El texto del estudiante copiado tal cual de su mensaje, sin corregir nada ni agregar comillas.")},
+            "pide": {"type": "string", "enum": ["corregir", "analizar"], "description": (
+                "corregir: buscar sus errores. analizar: responder una pregunta sobre el texto.")},
+            "pregunta": {"type": ["string", "null"], "description": (
+                "Si pide analizar, la pregunta sobre el texto; si no, null.")},
+        },
+        "required": ["texto", "pide", "pregunta"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+COMPROBAR_RESPUESTA = {
+    "type": "function",
+    "name": "comprobar_respuesta",
+    "description": ("Comprueba si lo que propone el estudiante resuelve el punto abierto de la MESA, cuenta lo que "
+                    "pasó y devuelve el resultado, si su razón es correcta y la ayuda que toca, o terminado."),
+    "parameters": {
+        "type": "object",
+        "properties": {"respuesta": {"type": "string", "description": (
+            "Solo lo que el estudiante propone como respuesta, copiado de su mensaje.")}},
+        "required": ["respuesta"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+SIGUIENTE_AYUDA = {
+    "type": "function",
+    "name": "siguiente_ayuda",
+    "description": ("Da la ayuda siguiente del punto abierto de la MESA. El nivel lo pone el sistema según lo que ya "
+                    "se dio."),
+    "parameters": {
+        "type": "object",
+        "properties": {"motivo": {"type": "string", "enum": list(trabajo.MOTIVOS), "description": (
+            "se_trabo: no sabe cómo seguir. pide_respuesta: pide que le den la respuesta.")}},
+        "required": ["motivo"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA]
 FALLOS = (manual.IndiceCaido,)   # una herramienta que no puede trabajar: el turno no puede seguir con honestidad
 
 
@@ -51,11 +103,19 @@ def _buscar_manual(args: dict) -> Hecho:
                  {"duda": duda, "encontrado": True, "paginas": paginas})
 
 
-EJECUTAR = {"buscar_manual": _buscar_manual}
+def _del_trabajo(funcion):
+    return lambda args, contexto: Hecho(funcion(args, contexto))
 
 
-def ejecutar(nombre: str, args: dict) -> Hecho:
-    """Ejecuta la herramienta pedida. Una que no existe devuelve un aviso a Luna, sin fallar."""
+Contexto, contexto = trabajo.Contexto, trabajo.nuevo
+EJECUTAR = {"buscar_manual": lambda args, contexto: _buscar_manual(args),
+            "revisar_texto": _del_trabajo(trabajo.revisar_texto),
+            "comprobar_respuesta": _del_trabajo(trabajo.comprobar_respuesta),
+            "siguiente_ayuda": _del_trabajo(trabajo.siguiente_ayuda)}
+
+
+def ejecutar(nombre: str, args: dict, contexto: Contexto) -> Hecho:
+    """Ejecuta la herramienta pedida sobre la mesa del turno. Una que no existe devuelve un aviso a Luna, sin fallar."""
     if nombre not in EJECUTAR:
         return Hecho({"aviso": f"La herramienta «{nombre}» no existe. Puedes usar: {', '.join(EJECUTAR)}."})
-    return EJECUTAR[nombre](args if isinstance(args, dict) else {})
+    return EJECUTAR[nombre](args if isinstance(args, dict) else {}, contexto)
