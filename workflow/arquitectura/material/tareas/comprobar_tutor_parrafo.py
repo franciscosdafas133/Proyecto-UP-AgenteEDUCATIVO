@@ -128,7 +128,8 @@ def prueba_corrige_el_tercero_en_una_version_nueva() -> None:
     assert lector.pedidos == [S3_BIEN], "solo se revisa la oración que cambió"
     resultado = salidas(luna.pedidos[1])[0]
     assert resultado == {"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": S1},
-                         "corrigio": [{"tipo": "concordancia", "antes": "juega", "ahora": "juegan"}]}, resultado
+                         "corrigio": [{"tipo": "concordancia", "antes": "juega", "ahora": "juegan",
+                                       "regla": "Regla de sustantivo."}]}, resultado   # fondo: con su regla
     assert _cuentas(salida) == [("tilde", "pendiente", 1, 0), ("signo", "pendiente", 0, 0),
                                 ("concordancia", "resuelto", 0, 0)]
     tutor = salida["prueba"]["tutor"]
@@ -152,8 +153,9 @@ def prueba_version_con_dos_corregidos_uno_conserva_su_cuenta() -> None:
     assert lector.pedidos == [f"{S2_BIEN}\n\n{S3_BIEN}"], "una sola revisión, con las dos oraciones que cambiaron"
     resultado = salidas(luna.pedidos[1])[0]
     assert resultado["ayuda"]["nivel"] == 2 and resultado["ayuda"]["oracion"] == S1, "sigue en su ayuda"
-    assert resultado["corrigio"] == [{"tipo": "signo", "antes": "llueve", "ahora": "llueve,"},
-                                     {"tipo": "concordancia", "antes": "juega", "ahora": "juegan"}]
+    assert resultado["corrigio"] == [{"tipo": "signo", "antes": "llueve", "ahora": "llueve,", "regla": "Regla de coma."},
+                                     {"tipo": "concordancia", "antes": "juega", "ahora": "juegan",
+                                      "regla": "Regla de sustantivo."}]   # fondo: con su regla
     assert _cuentas(salida) == [("tilde", "pendiente", 2, 1), ("signo", "resuelto", 0, 0),
                                 ("concordancia", "resuelto", 0, 0)]
     _nada_pendiente(luna, salida)

@@ -219,7 +219,8 @@ def prueba_una_palabra_correcta() -> None:
     luna = con(Luna(pide(("comprobar_respuesta", {"respuesta": "compré"})),
                     escribe("¡Exacto! «compré» lleva tilde porque es aguda y termina en vocal.")), objeto=objeto)
     salida = turno_de(charla(*HABLA, "compré"), con_trabajo())
-    assert salidas(luna.pedidos[1]) == [{"resultado": "corrige", "razon": "ninguna", "siguiente": "terminado"}]
+    assert salidas(luna.pedidos[1]) == [{"resultado": "corrige", "razon": "ninguna", "siguiente": "terminado",
+                                         "regla": PUNTO["cita"]}]   # fondo: el acierto trae su regla
     assert abierto(salida)["puntos"][0]["estado"] == "resuelto"
     assert salida["politica"] == "felicitar" and salida["texto"].startswith("¡Exacto! «compré»")
     assert len(luna.pedidos) == 2 and objeto.veces["comparar"] == 0, "decide el código; la mirada ve la mesa final"
@@ -350,6 +351,8 @@ def _fuera_de_solucion(valor) -> list:
     if isinstance(valor, dict):
         if valor.get("nivel") == "solucion":
             return []
+        if valor.get("resultado") == "corrige":   # fondo: la regla de lo que acaba de corregir ya no adelanta nada
+            valor = {k: v for k, v in valor.items() if k != "regla"}
         malas = [k for k in valor if k in PROHIBIDOS]
         return malas + [m for v in valor.values() for m in _fuera_de_solucion(v)]
     if isinstance(valor, list):

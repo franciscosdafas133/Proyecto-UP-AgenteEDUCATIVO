@@ -10,6 +10,7 @@
    con cita válida (o la que nombra su signo en la regla citada; si empatan, la de la primera lectura) y la otra vale
    como corrección alternativa al comprobar.
 """
+import json
 import os
 import sys
 from pathlib import Path
@@ -21,7 +22,10 @@ sys.path.insert(0, str(TAREAS.parent))
 
 import comprobar_tutor_comprobar as CC  # noqa: E402
 import comprobar_tutor_parrafo as P  # noqa: E402
-from comprobar_tutor_ensenar import pide, salidas  # noqa: E402
+from comprobar_tutor_ensenar import Luna, abierto, charla, con, escribe, pide, salidas, turno_de  # noqa: E402
+from tutor import herramientas, mesa  # noqa: E402
+
+PROMPT = TAREAS.parent / "tutor" / "prompts" / "eduka.txt"
 
 
 # --- 1. Memoria --------------------------------------------------------------------------------------------------
@@ -93,6 +97,71 @@ def prueba_version_con_el_error_aun_no_lo_resuelve() -> None:
     salida, luna, _ = P._con(primera["prueba"], version, P._revisar(version), lector=P.Lector(errores=NADA))
     assert P._cuentas(salida)[0][1] == "pendiente", "las lecturas no lo vieron, pero su lugar sigue con el error"
     assert "corrigio" not in salidas(luna.pedidos[1])[0]
+
+
+# --- 2. Luna no juzga de memoria ---------------------------------------------------------------------------------
+
+def prueba_prompt_dice_que_no_juzga_de_memoria() -> None:
+    lineas = [x for x in PROMPT.read_text(encoding="utf-8").splitlines() if "por tu cuenta" in x]
+    assert len(lineas) == 1 and "herramienta" in lineas[0] and "regla" in lineas[0], lineas
+
+
+def prueba_revisar_texto_dice_que_revisa_una_palabra() -> None:
+    descripcion = herramientas.REVISAR_TEXTO["description"]
+    assert "palabra" in descripcion and "no abre otro" in descripcion, descripcion
+
+
+def _pregunta(texto, prueba, mensaje):
+    return P._con(prueba, mensaje, pide(("revisar_texto", {"texto": texto, "pide": "corregir", "pregunta": None})))
+
+
+def prueba_palabra_de_un_punto_abierto_no_abre_otro_trabajo() -> None:
+    primera, _, _ = P._abierto_el_parrafo()
+    salida, luna, lector = _pregunta("tia", primera["prueba"], "¿tia está bien escrito?")
+    assert lector.pedidos == [], "ya está revisada en la mesa"
+    assert salidas(luna.pedidos[1])[0] == {"hay_que_trabajar": True,
+                                           "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": P.S1}}
+    assert salida["prueba"]["tutor"]["abierto"]["texto"] == P.TEXTO and salida["prueba"]["tutor"]["pausa"] == []
+    P._nada_pendiente(luna, salida)
+
+
+def prueba_palabra_de_un_trabajo_sin_punto_ahi() -> None:
+    primera, _, _ = P._abierto_el_parrafo()
+    salida, luna, lector = _pregunta("crece", primera["prueba"], "¿crece lleva tilde?")
+    assert lector.pedidos == [] and salidas(luna.pedidos[1])[0]["bien_escrito"] is True
+    assert salida["prueba"]["tutor"]["pausa"] == [] and abierto(salida)["texto"] == P.TEXTO
+    dudoso, _, _ = P._abierto_el_parrafo(dudosos=1)
+    salida, luna, lector = _pregunta("crece", dudoso["prueba"], "¿crece lleva tilde?")
+    assert lector.pedidos == [] and salidas(luna.pedidos[1])[0] == {"sin_errores_seguros": True, "motivo": "duda"}
+
+
+def prueba_acierto_trae_la_regla_del_punto() -> None:
+    primera, _, _ = P._abierto_el_parrafo()
+    salida, luna, _ = P._con(primera["prueba"], "juegan", pide(("comprobar_respuesta", {"respuesta": "juegan"})))
+    resultado = salidas(luna.pedidos[1])[0]
+    assert resultado["resultado"] == "corrige" and resultado["regla"] == "Regla de sustantivo.", resultado
+    P._nada_pendiente(luna, salida)
+
+
+def prueba_version_trae_la_regla_de_lo_corregido() -> None:
+    primera, _, _ = P._abierto_el_parrafo()
+    version = f"{P.S1} {P.S2} {P.S3_BIEN}"
+    _, luna, _ = P._con(primera["prueba"], version, P._revisar(version))
+    assert salidas(luna.pedidos[1])[0]["corrigio"] == [{"tipo": "concordancia", "antes": "juega", "ahora": "juegan",
+                                                        "regla": "Regla de sustantivo."}]
+
+
+def prueba_la_regla_del_acierto_tapa_lo_pendiente() -> None:
+    texto = "Ayer compre un arbol."
+    puntos = [CC.punto(1, texto, "compre", "compré", cita="Lleva tilde, como árbol o compré."),
+              CC.punto(2, texto, "arbol", "árbol", ayudas=0)]
+    tutor = mesa.abrir_trabajo(mesa.vacia(), {"id": "t1", "clase": "texto", "texto": texto, "puntos": puntos})
+    luna = con(Luna(pide(("comprobar_respuesta", {"respuesta": "compré"})), escribe("¡Bien!")))
+    salida = turno_de(charla(texto, "¿Qué palabra?", "compré"), {"tutor": mesa.guardar(tutor)})
+    resultado = salidas(luna.pedidos[1])[0]
+    assert resultado["resultado"] == "corrige" and "árbol" not in json.dumps(resultado, ensure_ascii=False), resultado
+    assert "compré" in resultado["regla"], "lo ya corregido no se tapa"
+    assert abierto(salida)["puntos"][1]["estado"] == "pendiente"
 
 
 if __name__ == "__main__":

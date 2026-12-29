@@ -70,7 +70,8 @@ def prueba_revisar_la_oracion_corregida_es_una_version_nueva() -> None:
     salida = turno_de(charla(*HABLA, "ya la corregí: Ayer compré pan en la tienda."), con_trabajo())
     resultado = salidas(luna.pedidos[1])[0]
     assert resultado == {"bien_escrito": True, "regla": "Revisado con los temas vistos hasta hoy: Acentuación.",
-                         "corrigio": [{"tipo": "tilde", "antes": "compre", "ahora": "compré"}]}, resultado
+                         "corrigio": [{"tipo": "tilde", "antes": "compre", "ahora": "compré",
+                                       "regla": PUNTO_ORACION["cita"]}]}, resultado   # fondo: con la regla
     assert [r[0] for r in revisa.pedidos] == ["Ayer compré pan en la tienda."]
     assert abierto(salida)["puntos"][0]["estado"] == "resuelto" and abierto(salida)["id"] == "t1"
     assert salida["prueba"]["tutor"]["pausa"] == [] and salida["politica"] == "felicitar"

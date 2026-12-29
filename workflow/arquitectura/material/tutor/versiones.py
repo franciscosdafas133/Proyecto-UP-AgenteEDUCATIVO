@@ -121,6 +121,17 @@ def comparar_versiones(anterior: str, nueva: str, con_bordes: bool = False) -> d
     return {"texto": nueva, "sobra": sobra, "oraciones": salida}
 
 
+def dentro(anterior: str, fragmento: str) -> list[tuple[int, int]]:
+    """(inicio, fin) en `anterior` de cada aparición de `fragmento` tal cual (las mismas piezas, con tildes y signos;
+    sin mayúsculas ni espacios), si es solo una parte de él."""
+    viejas = [(unicodedata.normalize("NFC", m.group()).lower(), m.start(), m.end()) for m in _PIEZA.finditer(anterior)]
+    nuevas = [unicodedata.normalize("NFC", m.group()).lower() for m in _PIEZA.finditer(fragmento)]
+    claves, n = [v[0] for v in viejas], len(nuevas)
+    if not n or n >= len(viejas):
+        return []
+    return [(viejas[k][1], viejas[k + n - 1][2]) for k in range(len(viejas) - n + 1) if claves[k:k + n] == nuevas]
+
+
 def reescrita(anterior: str, fragmento: str, con_bordes: bool = False) -> dict | None:
     """Si `fragmento` son algunas oraciones seguidas de `anterior` (no todas) escritas de nuevo, con la misma regla de
     parecido: {"texto": `anterior` con esas oraciones reemplazadas, "sobra": [tramos de los bordes que no son de esas
@@ -245,7 +256,7 @@ def rehacer(trabajo: dict, version: dict, nuevos: list[dict], segura: bool) -> d
 
     `nuevos`: lo que vio la revisión de las oraciones que cambiaron, ya en la versión. `segura`: esa revisión respondió
     sin dudas (si dudó, un punto tocado que no tiene su corrección queda como estaba). Los sucesos los cuenta
-    metodo.py; `corrigio` dice, de cada punto corregido, su tipo, lo que estaba y lo que escribió ahora."""
+    metodo.py; `corrigio` dice, de cada punto corregido, su tipo, lo que estaba, lo que escribió ahora y su cita."""
     from tutor import lugares
     from tutor.revisar import oraciones
     completo, viejas, nuevos = version["texto"], oraciones(trabajo["texto"]), list(nuevos)
@@ -258,7 +269,7 @@ def rehacer(trabajo: dict, version: dict, nuevos: list[dict], segura: bool) -> d
             sucesos.append((p["n"], suceso))
         if suceso == "corrige":
             corrigio.append({"inicio": punto["inicio"], "fin": punto["fin"], "tipo": p["tipo"], "antes": p["fragmento"],
-                             "ahora": punto["correccion"]})
+                             "ahora": punto["correccion"], "cita": p["cita"]})
     siguiente = max([p["n"] for p in quedan] + [0]) + 1
     for k, x in enumerate(nuevos):
         quedan.append({**x, "n": siguiente + k, "estado": "pendiente", "ayudas": 0, "fallos": 0})

@@ -15,6 +15,7 @@ la solución, ni en un campo interno: el `Contexto` guarda solo la mesa, qué se
 - Cada turno guarda la mesa del inicio en `antes`. Deshacer vuelve al `antes` que llegó (el inicio del turno anterior)
   y olvida lo contado en este turno; los textos del alumno abiertos desde entonces quedan en pausa. Revierte todo el
   turno anterior, también un acierto: cuándo deshacer lo decide Luna. Tras un deshacer, otro seguido no hace nada.
+- Un acierto trae la regla (cita) de lo corregido, sin nada de lo pendiente: el porqué no sale de la memoria de Luna.
 - revisar_texto y las versiones nuevas de un texto están en herramientas_texto.py.
 """
 from __future__ import annotations
@@ -140,6 +141,18 @@ def _politica_de(contados: list) -> str:
     return "felicitar" if any(s == "corrige" for _, s, _ in contados) else "pista"
 
 
+def regla_de(ctx: Contexto, corregidos: list[tuple[str, int]]) -> dict:
+    """{"regla": las citas de los puntos que acaba de corregir} para que Luna diga por qué está bien con la regla y no
+    de memoria; sin nada de lo que sigue pendiente (metodo.regla_corregida). {} si no hay ninguna."""
+    pendientes = [p for t in _trabajos(ctx.mesa) for p in t["puntos"] if p["estado"] in M.ABIERTOS]
+    reglas = []
+    for id_, n in corregidos:
+        punto = next((p for p in (_trabajo(ctx, id_) or {"puntos": []})["puntos"] if p["n"] == n), None)
+        regla = metodo.regla_corregida(punto, pendientes) if punto and punto["estado"] == "resuelto" else ""
+        reglas += [regla] if regla and regla not in reglas else []
+    return {"regla": " ".join(reglas)} if reglas else {}
+
+
 def _comprobar(ctx: Contexto, respuesta: str, para_leer: dict) -> dict:
     """Comprueba sobre `para_leer` (la mesa, o la mesa con el trabajo de la propuesta abierto) y cuenta en el turno."""
     leido = comprobar.comprobar(respuesta, para_leer)
@@ -150,8 +163,9 @@ def _comprobar(ctx: Contexto, respuesta: str, para_leer: dict) -> dict:
     solucion = next((a for _, _, a in contados if isinstance(a, dict) and a["nivel"] == "solucion"), None)
     if contados:
         ctx.politicas.append(_politica_de(contados))
+    corregidos = [(p["trabajo"], p["n"]) for p in leido["puntos"] if p["resultado"] == "corrige"]
     return {"resultado": leido["resultado"], "razon": leido["razon"],
-            "siguiente": solucion or _ayuda_actual(ctx.mesa["abierto"])}
+            "siguiente": solucion or _ayuda_actual(ctx.mesa["abierto"]), **regla_de(ctx, corregidos)}
 
 
 def comprobar_respuesta(args: dict, ctx: Contexto) -> dict:

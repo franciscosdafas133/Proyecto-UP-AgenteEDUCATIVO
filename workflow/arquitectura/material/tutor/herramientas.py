@@ -44,7 +44,9 @@ REVISAR_TEXTO = {
                     "(identificar una parte, una función o la clase de una palabra). Al corregir: si está bien "
                     "escrito, dice con qué se revisó; si no hay errores seguros, lo dice sin afirmar que está bien ni "
                     "mal; si es una versión nueva de un texto de la MESA, la reemplaza, revisa solo lo que cambió y "
-                    "devuelve también qué corrigió (corrigio)."),
+                    "devuelve también qué corrigió (corrigio). También sirve para saber si una palabra u oración por "
+                    "la que pregunta está bien escrita: copia solo ese fragmento; si ya es parte de un texto de la "
+                    "MESA, responde con lo ya revisado y no abre otro ejercicio."),
     "parameters": {
         "type": "object",
         "properties": {

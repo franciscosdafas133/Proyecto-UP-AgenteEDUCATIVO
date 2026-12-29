@@ -12,6 +12,8 @@ que se trabaja de a uno, en el orden del texto, cada uno con su cuenta (metodo.p
   (`corrigio`: tipo, lo que estaba y lo que escribió ahora), para reconocérselo; nunca lo pendiente.
   Por eso una oración corregida y pegada entera hace dos lecturas (las de su oración), no cero: es el precio de ver
   también lo nuevo que traiga. Un punto cuya oración desapareció queda resuelto en silencio (no va en `corrigio`).
+- Una palabra u oración que ya está tal cual dentro de un texto de la mesa se responde con lo ya revisado, sin abrir
+  otro trabajo (_consulta): así Luna puede comprobar lo que pregunta sin juzgarlo de memoria.
 - Unas oraciones de un texto de la mesa (no todas), escritas de nuevo, son una versión nueva de ese texto: el texto
   entero con ellas (versiones.reescrita). Antes eran otro texto y el punto que corrigió quedaba pendiente.
 - Si lo copiado trae, en sus bordes, un tramo con palabras que no estaba en el texto, la primera vez Luna recibe un
@@ -26,7 +28,7 @@ from __future__ import annotations
 
 import temas_manual
 from tutor import mesa as M
-from tutor import revisar, versiones
+from tutor import metodo, revisar, versiones
 from tutor.archivo import MARCA as MARCA_ARCHIVO
 from tutor.herramientas_trabajo import (Contexto, _abierto_de, _avanzar, _ayuda_actual, _contar, _politica_de, _poner,
                                         _trabajos)
@@ -116,6 +118,30 @@ def _version_de(ctx: Contexto, texto: str) -> tuple[dict, dict] | None:
     return None
 
 
+def _toca(p: dict, inicio: int, fin: int) -> bool:
+    return p["inicio"] < fin and inicio < p["fin"] or (p["inicio"] == p["fin"] and inicio <= p["inicio"] <= fin)
+
+
+def _consulta(ctx: Contexto, texto: str) -> dict | None:
+    """Una palabra u oración que está tal cual dentro de un texto de la mesa (pregunta si está bien): se responde con
+    lo ya revisado, sin otra revisión ni otro trabajo. Si toca un punto abierto, se retoma ese trabajo con la ayuda que
+    toca (nunca dice cuál); si no toca ninguno, está bien o, si la revisión de ese texto dudó, no hay nada seguro. Si
+    toca un punto ya cerrado, None: se revisa como siempre."""
+    for trabajo in (t for t in _trabajos(ctx.mesa) if t["clase"] == "texto"):
+        lugares = versiones.dentro(trabajo["texto"], texto)
+        tocados = [p for p in trabajo["puntos"] if any(_toca(p, *lugar) for lugar in lugares)]
+        if any(p["estado"] in M.ABIERTOS for p in tocados):
+            return _retomar(ctx, trabajo)
+        if not lugares or tocados:
+            continue
+        if trabajo["dudosos"]:
+            ctx.politicas.append("no_tengo_soporte")
+            return {"sin_errores_seguros": True, "motivo": "duda"}
+        ctx.politicas.append("felicitar")
+        return {"bien_escrito": True, "regla": _regla(None)}
+    return None
+
+
 def _parte_de(ctx: Contexto, texto: str) -> tuple[dict, dict] | None:
     """(trabajo, versión) si `texto` son oraciones de un texto de la mesa escritas de nuevo: la versión es el texto
     entero con ellas (versiones.reescrita). Lo que sobra en sus bordes se pregunta como en una versión."""
@@ -129,12 +155,16 @@ def _parte_de(ctx: Contexto, texto: str) -> tuple[dict, dict] | None:
 
 
 def _para_luna(corrigio: list[dict], trabajo: dict) -> list[dict]:
-    """Qué corrigió. Si lo que escribió ahora pisa un punto que sigue abierto, solo el tipo (no adelanta nada)."""
-    abiertos = [(p["inicio"], p["fin"]) for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS]
+    """Qué corrigió, con la regla de cada punto para decir por qué está bien (sin nada de lo pendiente). Si lo que
+    escribió ahora pisa un punto que sigue abierto, solo el tipo (no adelanta nada)."""
+    abiertos = [p for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS]
     salida = []
     for c in corrigio:
-        pisa = any(a < c["fin"] and c["inicio"] < b for a, b in abiertos)
-        salida.append({"tipo": c["tipo"]} if pisa else {k: c[k] for k in ("tipo", "antes", "ahora")})
+        if any(p["inicio"] < c["fin"] and c["inicio"] < p["fin"] for p in abiertos):
+            salida.append({"tipo": c["tipo"]})
+            continue
+        regla = metodo.regla_corregida({"cita": c.get("cita")}, abiertos)
+        salida.append({**{k: c[k] for k in ("tipo", "antes", "ahora")}, **({"regla": regla} if regla else {})})
     return salida
 
 
@@ -195,7 +225,7 @@ def revisar_texto(args: dict, ctx: Contexto) -> dict:
     if texto is None:
         return {"aviso": AVISO_NO_ESTA}
     if texto not in ctx.revisados:
-        hecho = _ya_en_la_mesa(ctx, texto)
+        hecho = _ya_en_la_mesa(ctx, texto) or _consulta(ctx, texto)
         if hecho is None:
             version = _version_de(ctx, texto) or _parte_de(ctx, texto)
             if version and version[1]["sobra"]:   # la primera vez se pregunta; si lo manda igual, va entero

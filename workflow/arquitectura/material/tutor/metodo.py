@@ -82,6 +82,15 @@ def ayuda_para(punto: dict, nivel, oracion: str) -> dict:
     return ayuda
 
 
+def regla_corregida(punto: dict, pendientes: list[dict]) -> str:
+    """La regla (cita) de un punto que acaba de corregir, para decirle por qué está bien sin inventar: tapa lo que
+    adelantaría un punto pendiente (su corrección y lo que cambia)."""
+    cita = _nfc(punto.get("cita") if isinstance(punto, dict) else "")
+    for pendiente in pendientes:
+        cita = _tapar(cita, _limpio(pendiente))
+    return cita.strip()
+
+
 # --- Lo que pasa con un punto -----------------------------------------------------------------------------------
 
 def _entero(valor, tope: int) -> int:
