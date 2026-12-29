@@ -1,9 +1,9 @@
 """La parte de código de la mirada (pasos 1 y 2 de la tarea 13): ¿la respuesta trae la corrección de un punto
 pendiente? Sin IA y sin listas de palabras.
 
-La corrección revela solo si (a) va junto a una palabra vecina de la oración del alumno, o (b) va destacada como
-respuesta: entre comillas, en negrita o cursiva, con mayúsculas en medio de la palabra («bAÚl», «MÁS») o separada en
-trozos seguidos («ca-SAS», «c a s a s», «casa(s)»). Una palabra común suelta («¿Qué notas?») no revela.
+Revela (a) el cambio junto a una palabra vecina de la oración del alumno (así se ven los signos) o (b) la palabra
+corregida en cualquier lugar, sola o separada en trozos seguidos («ca-SAS», «c a s a s», «casa(s)»). Una palabra
+común igual a la corrección («¿Qué notas?» con un punto que→qué) también marca: costo aceptado, una reescritura.
 No cuenta lo que el alumno ya escribió en el chat, comparado de la misma forma; el texto de sus trabajos no cuenta
 como «ya lo escribió», porque ahí está el error.
 """
@@ -17,9 +17,6 @@ from tutor import mesa as M
 ADORNOS = set("«»\"“”'‘’()[]*_")       # no cuentan al comparar palabras y signos seguidos
 SEPARADORES = re.compile(r"[\s\-‐‑–—.,/+()*·_…]*")  # lo que puede haber entre los trozos de una palabra separada
 _FICHA = re.compile(r"[^\W_]+|[^\w\s]|_")
-_DESTACADO = re.compile(r"«[^»]*»|“[^”]*”|‘[^’]*’|\"[^\"\n]*\"|'[^'\n]*'"
-                        r"|\*\*[^*]+\*\*|\*[^*\n]+\*|__[^_]+__|(?<!\w)_[^_\n]+_(?!\w)")
-
 
 def nfc(texto) -> str:
     return unicodedata.normalize("NFC", texto) if isinstance(texto, str) else ""
@@ -90,8 +87,8 @@ def _seguida_en(texto: str, aguja: list[str]) -> tuple[int, int] | None:
     return (todas[i][1], todas[i + len(aguja) - 1][2]) if i >= 0 else None
 
 
-def _trozos_en(texto: str, palabra: str, desde_dos: bool) -> tuple[int, int] | None:
-    """Palabras seguidas, con solo separadores entre ellas, que juntas dan `palabra` (con su tilde)."""
+def _trozos_en(texto: str, palabra: str) -> tuple[int, int] | None:
+    """`palabra` sola, o palabras seguidas con solo separadores entre ellas que juntas la dan (con su tilde)."""
     texto, palabras = nfc(texto), [f for f in fichas(texto) if _es_palabra(f[0])]
     for i, (forma, inicio, fin) in enumerate(palabras):
         junta, j = forma, i
@@ -100,27 +97,15 @@ def _trozos_en(texto: str, palabra: str, desde_dos: bool) -> tuple[int, int] | N
                 break
             j += 1
             junta += palabras[j][0]
-        if junta == palabra and (j > i or not desde_dos):
+        if junta == palabra:
             return inicio, palabras[j][2]
     return None
-
-
-def _destacada_en(texto: str, palabra: str) -> tuple[int, int] | None:
-    texto = nfc(texto)
-    zonas = [(m.start(), m.end()) for m in _DESTACADO.finditer(texto)]
-    for m in _FICHA.finditer(texto):
-        if m.group().lower() != palabra:
-            continue
-        mayuscula_dentro = any(c.isupper() for c in m.group()[1:])
-        if mayuscula_dentro or any(a <= m.start() and m.end() <= b for a, b in zonas):
-            return m.start(), m.end()
-    return _trozos_en(texto, palabra, desde_dos=True)
 
 
 def _ya_escrita(escritos: list[str], aguja: list[str] | None = None, palabra: str = "") -> bool:
     if aguja is not None:
         return any(_seguida_en(e, aguja) for e in escritos)
-    return any(_trozos_en(e, palabra, desde_dos=False) for e in escritos)
+    return any(_trozos_en(e, palabra) for e in escritos)
 
 
 # --- La búsqueda -----------------------------------------------------------------------------------------------
@@ -152,7 +137,7 @@ def encontrar(respuesta: str, pend: list, escritos_: list[str]) -> dict | None:
         lugar = next((s for a in con_vecina if not _ya_escrita(escritos_, aguja=a)
                       for s in [_seguida_en(texto, a)] if s), None)
         lugar = lugar or next((s for p in nuevas if not _ya_escrita(escritos_, palabra=p)
-                               for s in [_destacada_en(texto, p)] if s), None)
+                               for s in [_trozos_en(texto, p)] if s), None)
         if lugar:
             return {"revela": True, "parte": texto[lugar[0]:lugar[1]], "punto": punto["n"], "trabajo": trabajo["id"]}
     return None

@@ -204,11 +204,16 @@ def tilde(texto: str, palabra: str, correccion: str) -> dict:
                                correccion=correccion)], texto=texto))
 
 
-def prueba_palabra_comun_sola_no_revela() -> None:
+def prueba_palabra_corregida_sola_tambien_revela() -> None:
     con_lectura()
     que, mas = tilde("No se que hacer.", "que", "qué"), tilde("Quiero mas pan.", "mas", "más")
-    assert not mirada.mirar("¿Qué notas en esa palabra?", que, ["No se que hacer."])["revela"]
-    assert not mirada.mirar("Léela una vez más, despacio.", mas, ["Quiero mas pan."])["revela"]
+    # Costo aceptado (orquestador, 29/12): una palabra común igual a la corrección marca aunque no la revele en su
+    # sentido. Entre una fuga y una reescritura de más, se elige la reescritura.
+    salida = mirada.mirar("¿Qué notas en esa palabra?", que, ["No se que hacer."])
+    assert salida["revela"] and salida["parte"] == "Qué", salida
+    assert mirada.mirar("Léela una vez más, despacio.", mas, ["Quiero mas pan."])["revela"]
+    assert mirada.mirar("Escribe baúl.", mesa(trabajo([punto(**BAUL)])), [TEXTO])["revela"], "suelta, sin destacar"
+    assert not mirada.mirar("¿Qué notas?", que, ["No se qué hacer."])["revela"], "él ya la escribió en el chat"
     assert mirada.mirar("Sería: no se qué hacer.", que, [])["revela"], "junto a su vecina sí revela"
     assert mirada.mirar("Escribe «más».", mas, [])["revela"], "entre comillas sí revela"
     assert mirada.mirar("Va **más**.", mas, [])["revela"], "en negrita sí revela"

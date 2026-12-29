@@ -2,8 +2,10 @@
 momento 4). No juzga el tono ni el método.
 
 1 y 2. El código (mirada_codigo.py) busca la corrección de cada punto pendiente, del trabajo abierto y de los que
-   están en pausa: junto a una palabra vecina de su oración, o destacada (comillas, negrita, mayúsculas dentro de la
-   palabra, separada en trozos). Lo que el alumno ya escribió en el chat no cuenta.
+   están en pausa: el cambio junto a una palabra vecina de su oración, o la palabra corregida en cualquier lugar,
+   sola o separada en trozos. Lo que el alumno ya escribió en el chat no cuenta.
+   `mirar` no arma ninguna nota: la nota para que Luna reescriba nombra solo `parte` (de su respuesta), nunca la
+   corrección.
 3. Solo si el código no vio nada, hay un único punto pendiente en el trabajo abierto y es de signos, de concordancia
    o de un análisis: una lectura corta con prompts/mirada.txt. Si esa lectura falla, pasa: el código ya miró.
 
