@@ -1,11 +1,12 @@
 """¿Lo que propone el alumno resuelve un punto? Contrato en PLAN/2-CONTRATOS.md (`comprobar_respuesta`).
 
-Primero el código: lee la propuesta como el texto del trabajo con cambios y mira qué quedó en el lugar de cada error
-(`inicio` y `fin`). Vale la palabra sola, un tramo o el texto entero, varios puntos a la vez u otro que el actual; si
-no calza con el trabajo abierto, prueba los que están en pausa. Si el código no puede decidir (análisis, retos,
-explicaciones, otra manera de corregir, una descripción), lee la IA con prompts/comparar.txt, una vez, sobre el punto
-actual; ella juzga la razón aparte de la forma. Cuando decide el código no hay explicación y la razón es "ninguna".
-No cuenta fallos ni ayudas (eso es de metodo.py). `resultado` es el del punto actual si está entre `puntos`.
+El código decide solo cuando no hay duda: la propuesta es el texto del trabajo, igual letra por letra fuera del lugar
+de cada error (`inicio` y `fin`; se toleran espacios, comillas, la mayúscula inicial y los signos de los bordes), y en
+ese lugar escribió la corrección o la escribió con la tilde mal. Vale la palabra sola, un tramo o el texto entero,
+varios puntos a la vez u otro que el actual; si no calza con el abierto, prueba los trabajos en pausa. Escribir solo
+lo que está mal es `encuentra`. Todo lo demás (repetir su texto, otras palabras, análisis, retos, explicaciones) lo
+lee la IA con prompts/comparar.txt, una vez, sobre el punto pendiente cuyo error se parece a lo que escribió, o el
+actual; ella juzga la razón aparte de la forma. No cuenta fallos ni ayudas (eso es de metodo.py). Retos: tarea 19.
 """
 from __future__ import annotations
 
@@ -22,12 +23,10 @@ from tutor import modelo
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "comparar.txt").read_text(encoding="utf-8")
 RESULTADOS = ("corrige", "encuentra", "parcial", "no", "no_responde")
 RAZONES = ("correcta", "falsa", "ninguna")
-NOMBRE = "[nombre]"      # un nombre propio que ocultó la página: vale por el nombre escrito, de hasta MAX_NOMBRE palabras
-MAX_NOMBRE = 3
+NOMBRE = "[nombre]"      # un nombre propio que ocultó la página: vale por una palabra, en mayúscula o minúscula
 MAX_PIEZAS = 400         # una propuesta más larga no se lee pieza a pieza: la lee la IA
 TOPE_LECTURAS = 6        # maneras de leer una misma propuesta que se guardan desde cada lugar
-PARECIDO = 0.6           # una palabra así de parecida a la del error puede ser otra propuesta
-CERCA = 6                # piezas alrededor del error que cuentan como su contexto
+PARECIDO = 0.6           # una palabra así de parecida a la de un error dice que habla de ese lugar
 COMILLAS = "\"'`´“”„‟«»‘’‚‛‹›"
 SEPARA = re.compile(r"[\n;,]+")   # una lista de propuestas: cada parte se lee por separado
 ESQUEMA = {"type": "object", "additionalProperties": False, "required": ["resultado", "razon", "porque"],
@@ -60,25 +59,30 @@ def _es_palabra(pieza: str) -> bool:
     return pieza != NOMBRE and pieza[:1].isalnum()
 
 
-def _mismo(a: str, b: str) -> bool:
-    return _plegar(a) == _plegar(b)
-
-
 def _exacto(mayus: bool):
-    """Con tildes. Las mayúsculas solo cuentan si el punto es justamente de mayúsculas."""
-    return (lambda a, b: a == b) if mayus else (lambda a, b: a.lower() == b.lower())
+    """Letra por letra, con tildes. La primera letra puede cambiar de mayúscula, salvo en un punto de mayúsculas."""
+    return lambda a, b, primera: a == b or (primera and not mayus and a[:1].lower() + a[1:] == b[:1].lower() + b[1:])
 
 
-def _calzar(patron: list[str], r: list[str], j: int, igual) -> set[int]:
-    """Dónde puede terminar `patron` en la propuesta si empieza en la pieza `j`."""
+def _casi(mayus: bool):
+    """Las mismas letras con otra tilde: «bául» por «baúl»."""
+    return lambda a, b, primera: _plegar(a) == _plegar(b) and (a != b if mayus else a.lower() != b.lower())
+
+
+def _sin_mayus(a: str, b: str, primera: bool) -> bool:
+    return a.lower() == b.lower()
+
+
+def _calzar(patron: list[str], r: list[str], j: int, igual, vistas=frozenset()) -> set[int]:
+    """Dónde puede terminar `patron` en la propuesta si empieza en la pieza `j`. `vistas`: palabras del texto."""
     finales = {j}
     for t in patron:
         siguen = set()
         for e in finales:
-            if t == NOMBRE:   # el nombre oculto vale por «[nombre]» o por hasta MAX_NOMBRE palabras
-                siguen |= {e + 1} if e < len(r) and r[e] == NOMBRE else \
-                    {k for k in range(e + 1, min(len(r), e + MAX_NOMBRE) + 1) if all(map(_es_palabra, r[e:k]))}
-            elif e < len(r) and igual(r[e], t):
+            if t == NOMBRE:   # el nombre oculto vale por «[nombre]» o por una palabra que no está a la vista
+                nombre = e < len(r) and (r[e] == NOMBRE or _es_palabra(r[e]) and _plegar(r[e]) not in vistas)
+                siguen |= {e + 1} if nombre else set()
+            elif e < len(r) and igual(r[e], t, e == 0):
                 siguen.add(e + 1)
         finales = siguen
     return finales
@@ -113,23 +117,25 @@ def _elementos(trabajo: dict) -> list[dict]:
             continue
         huecos[hueco["desde"]] = hueco
         ocupadas |= set(range(hueco["desde"], hueco["hasta"]))
-    elementos = []
+    elementos, vistas = [], frozenset(_plegar(p) for p, _, _ in piezas if _es_palabra(p))
     for k in range(len(piezas) + 1):
         elementos += [huecos[k]] if k in huecos else []
         elementos += [{"fija": piezas[k][0]}] if k < len(piezas) and k not in ocupadas else []
-    return elementos
+    return [{**e, "vistas": vistas} for e in elementos]
 
 
 def _opciones(elem: dict, r: list[str], j: int) -> list[tuple[int, tuple | None]]:
-    """(dónde sigue la propuesta, cómo se llenó el hueco) para este elemento. Un signo fijo puede faltar."""
+    """(dónde sigue la propuesta, cómo se llenó el hueco) para este elemento."""
     if "fija" in elem:
-        t = elem["fija"]
-        salida = [(e, None) for e in _calzar([t], r, j, _mismo)]
-        return salida + ([(j, None)] if t != NOMBRE and not _es_palabra(t) else [])
-    exacto, vistos, salida = _exacto(elem["mayus"]), set(), []
-    for clase, patron, igual in (("c", elem["c"], exacto), ("f", elem["f"], exacto),
-                                 ("casi", elem["c"], _mismo), ("casi", elem["f"], _mismo)):
-        for e in sorted(_calzar(patron, r, j, igual) - vistos):
+        return [(e, None) for e in _calzar([elem["fija"]], r, j, _exacto(False), elem["vistas"])]
+    exacto, casi, vistos, salida = _exacto(elem["mayus"]), _casi(elem["mayus"]), set(), []
+    for clase, patron, igual in (("c", elem["c"], exacto), ("f", elem["f"], exacto), ("duda", None, None),
+                                 ("casi", elem["c"], casi), ("casi", elem["f"], casi)):
+        if clase == "duda":   # solo cambió una mayúscula («LLEGÓ»): no se sabe, no es tilde mal puesta
+            vistos |= set() if elem["mayus"] else set().union(*(_calzar(p, r, j, _sin_mayus, elem["vistas"])
+                                                                 for p in (elem["c"], elem["f"])))
+            continue
+        for e in sorted(_calzar(patron, r, j, igual, elem["vistas"]) - vistos):
             vistos.add(e)
             salida.append((e, (elem["n"], clase, elem["abierto"])))
     return salida
@@ -157,23 +163,23 @@ def _lecturas(elementos: list[dict], r: list[str]) -> list[tuple[tuple, bool]]:
     return lecturas
 
 
-def _veredicto(lectura: tuple, solo: bool, actual) -> dict | None:
-    """{n: resultado} de los puntos abiertos que toca. Sin cambiar nada: nombró el error o repitió lo que escribió."""
+def _veredicto(lectura: tuple, solo: bool) -> dict | None:
+    """{n: resultado} de los puntos abiertos que toca. Solo lo que está mal, tal cual: lo nombró. Repetir más: duda."""
     llenos = [(n, clase) for n, clase, abierto in lectura if abierto]
     if not llenos:
         return None
     cambiados = {n: "corrige" if clase == "c" else "no" for n, clase in llenos if clase != "f"}
     if cambiados:
         return cambiados
-    tocados = [n for n, _ in llenos]
-    return {actual if actual in tocados else tocados[0]: "encuentra" if solo else "no"}
+    return {llenos[0][0]: "encuentra"} if solo else None
 
 
-def _decidir(elementos: list[dict], r: list[str], actual) -> dict | None:
-    """El veredicto si las lecturas mejores dicen lo mismo; si no, None."""
+def _decidir(elementos: list[dict], r: list[str], actual, solo_huecos: bool = False) -> dict | None:
+    """El veredicto si las lecturas mejores dicen lo mismo; si no, None. `solo_huecos`: sin nada del texto alrededor."""
     if not r or len(r) > MAX_PIEZAS:
         return None
-    opciones = [v for v in (_veredicto(lectura, solo, actual) for lectura, solo in _lecturas(elementos, r)) if v]
+    lecturas = [(lectura, solo) for lectura, solo in _lecturas(elementos, r) if solo or not solo_huecos]
+    opciones = [v for v in (_veredicto(lectura, solo) for lectura, solo in lecturas) if v]
     if not opciones:
         return None
 
@@ -184,47 +190,29 @@ def _decidir(elementos: list[dict], r: list[str], actual) -> dict | None:
     return mejores[0] if all(v == mejores[0] for v in mejores) else None
 
 
-def _leer(elementos: list[dict], texto: str, actual) -> dict | None:
+def _leer(elementos: list[dict], texto: str, actual, solo_huecos: bool = False) -> dict | None:
     """La propuesta tal cual o, si no calza, sin los signos de los bordes («comen.»)."""
     r = _solo(texto)
     bordes = [k for k, t in enumerate(r) if t == NOMBRE or _es_palabra(t)]
     recortada = r[bordes[0]:bordes[-1] + 1] if bordes else []
-    return _decidir(elementos, r, actual) or (_decidir(elementos, recortada, actual) if recortada != r else None)
+    return _decidir(elementos, r, actual, solo_huecos) or \
+        (_decidir(elementos, recortada, actual, solo_huecos) if recortada != r else None)
 
 
 def _por_partes(elementos: list[dict], texto: str, actual) -> dict | None:
-    """Una lista de propuestas («comen; baúl»): cada parte debe leerse sola y no contradecir a otra."""
+    """Una lista de palabras corregidas («comen, baúl»): cada parte es solo un lugar de error y no contradice a otra.
+
+    Una parte con texto de alrededor no vale: «Ellos comen pan, El baúl» cambió un punto por una coma."""
     partes = [x for x in SEPARA.split(texto) if x.strip()]
     if len(partes) < 2:
         return None
     junto = {}
     for parte in partes:
-        veredicto = _leer(elementos, parte, actual)
+        veredicto = _leer(elementos, parte, actual, solo_huecos=True)
         if veredicto is None or any(junto.get(n, x) != x for n, x in veredicto.items()):
             return None
         junto.update(veredicto)
     return junto
-
-
-def _nombra(elementos: list[dict], r: list[str]) -> dict | None:
-    """Escribe lo que está mal, sin corregirlo, sin reescribir lo de alrededor y sin otra forma parecida: encuentra."""
-    hallados = {}
-    for k, e in enumerate(elementos):
-        if not e.get("abierto") or not any(map(_es_palabra, e["f"])):
-            continue
-        exacto = _exacto(e["mayus"])
-        dentro = sorted((j, fin) for j in range(len(r)) for fin in _calzar(e["f"], r, j, exacto))
-        if not dentro or any(_calzar(e["c"], r, j, exacto) for j in range(len(r) + 1)):
-            continue
-        j, fin = dentro[0]
-        resto = [_plegar(t) for i, t in enumerate(r) if not j <= i < fin and _es_palabra(t)]
-        cerca = {_plegar(x["fija"]) for x in elementos[max(0, k - CERCA):k + CERCA + 1] if "fija" in x}
-        error = [_plegar(t) for t in e["f"] + e["c"] if _es_palabra(t)]
-        if any(t in cerca or any(difflib.SequenceMatcher(None, t, x).ratio() >= PARECIDO for x in error)
-               for t in resto):
-            continue
-        hallados[e["n"]] = "encuentra"
-    return hallados or None
 
 
 def _respuesta_igual(trabajo: dict, texto: str) -> dict | None:
@@ -243,8 +231,6 @@ def _por_codigo(trabajo: dict, texto: str, abierto: bool) -> dict | None:
         elementos = _elementos(trabajo)
         if any(e.get("abierto") for e in elementos):
             veredicto = _leer(elementos, texto, actual) or _por_partes(elementos, texto, actual)
-            if veredicto is None and abierto:
-                veredicto = _nombra(elementos, _solo(texto))
     if veredicto and not abierto and "corrige" not in veredicto.values():
         return None
     return veredicto
@@ -258,6 +244,18 @@ def _armar(trabajo: dict, veredicto: dict) -> dict:
     actual = next((p["n"] for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS), None)
     puntos = [{"trabajo": trabajo["id"], "n": n, "resultado": veredicto[n]} for n in sorted(veredicto)]
     return _salida(veredicto.get(actual, puntos[0]["resultado"]), "ninguna", puntos)
+
+
+def _mas_probable(trabajo: dict, respuesta: str) -> dict:
+    """El punto pendiente cuyo error o corrección se parece más a una palabra que escribió; si ninguno, el actual."""
+    pendientes = [p for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS]
+    palabras = [_plegar(t) for t in _solo(respuesta) if _es_palabra(t)]
+
+    def parecido(p: dict) -> float:
+        del_lugar = [_plegar(t) for t in _solo(p["fragmento"] + " " + p["correccion"]) if _es_palabra(t)]
+        return max((difflib.SequenceMatcher(None, a, b).ratio() for a in palabras for b in del_lugar), default=0.0)
+    mejor = max(pendientes, key=parecido)   # en empate, el primero: el actual
+    return mejor if trabajo["clase"] == "texto" and parecido(mejor) >= PARECIDO else pendientes[0]
 
 
 def _datos(respuesta: str, trabajo: dict, punto: dict) -> str:
@@ -292,7 +290,6 @@ def comprobar(respuesta, mesa) -> dict:
         veredicto = _por_codigo(trabajo, respuesta, abierto=k == 0 and m["abierto"] is not None)
         if veredicto:
             return _armar(trabajo, veredicto)
-    actual = M.punto_actual(m)
-    if actual is None:
+    if M.punto_actual(m) is None:
         return _salida("no_responde")
-    return _con_ia(respuesta, m["abierto"], actual)
+    return _con_ia(respuesta, m["abierto"], _mas_probable(m["abierto"], respuesta))

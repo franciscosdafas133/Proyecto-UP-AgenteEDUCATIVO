@@ -71,6 +71,15 @@ def sin_ia(respuesta, m=None):
     return salida
 
 
+def a_la_ia(respuesta, m=None, resultado="no_responde"):
+    """Lo decide la IA (una llamada), aunque el código pudiera adivinar: devuelve el pedido."""
+    ia = con({"resultado": resultado, "razon": "ninguna", "porque": "doble"})
+    salida = comprobar.comprobar(respuesta, m or mesa())
+    assert len(ia.pedidos) == 1, (respuesta, salida, ia.pedidos)
+    assert salida["resultado"] == resultado, (respuesta, salida)
+    return ia.pedidos[0]
+
+
 def es(salida, resultado, puntos, razon="ninguna"):
     assert salida == {"resultado": resultado, "razon": razon, "puntos": puntos}, salida
 
@@ -110,8 +119,14 @@ def prueba_texto_repetido_elige_el_actual() -> None:
 
 
 def prueba_nombra_la_palabra_encuentra() -> None:
-    es(sin_ia("es come"), "encuentra", [p(1, "encuentra")])
     es(sin_ia("come"), "encuentra", [p(1, "encuentra")])
+    es(sin_ia("«come»"), "encuentra", [p(1, "encuentra")])
+    es(sin_ia("come."), "encuentra", [p(1, "encuentra")])
+
+
+def prueba_nombrar_con_otras_palabras_va_a_la_ia() -> None:
+    for respuesta in ("es come", "come está bien", "no, come está bien", "come es correcto", "yo dejaría come"):
+        a_la_ia(respuesta, resultado="encuentra")
 
 
 def prueba_tilde_en_otra_letra_no() -> None:
@@ -121,8 +136,14 @@ def prueba_tilde_en_otra_letra_no() -> None:
 
 
 def prueba_repite_su_oracion_no_corrige() -> None:
-    es(sin_ia("Ellos come pan."), "no", [p(1, "no")])
-    es(sin_ia("El baul estaba en el rio"), "no", [p(2, "no")])
+    for respuesta in ("Ellos come pan.", "ellos come", "el baul", "El baul estaba en el rio"):
+        a_la_ia(respuesta, resultado="no")
+
+
+def prueba_otra_diferencia_fuera_del_error_va_a_la_ia() -> None:
+    for respuesta in ("Ellos comen pán.", "Éllos comen pan.", "El baúl estába en el río.", "Ellos comen pan El baúl",
+                      "ellos Comen pan", "Ellos comen pan El baúl estaba en el río."):
+        a_la_ia(respuesta, resultado="corrige")
 
 
 def prueba_corrige_dos_puntos() -> None:
@@ -131,6 +152,8 @@ def prueba_corrige_dos_puntos() -> None:
        [p(1, "corrige"), p(2, "corrige"), p(3, "corrige")])
     es(sin_ia("comen; baúl"), "corrige", [p(1, "corrige"), p(2, "corrige")])
     es(sin_ia("baúl\nrío"), "corrige", [p(2, "corrige"), p(3, "corrige")])
+    es(sin_ia("comen, baúl, río"), "corrige", [p(1, "corrige"), p(2, "corrige"), p(3, "corrige")])
+    a_la_ia("Ellos comen pan, El baúl", resultado="corrige")
 
 
 def prueba_corrige_otro_que_el_actual() -> None:
@@ -154,14 +177,18 @@ def prueba_nombre_oculto() -> None:
     es(sin_ia("rosa llegó", mesa(t)), "corrige", [p(1, "corrige")])
     es(sin_ia("Ayer rosa llegó tarde.", mesa(t)), "corrige", [p(1, "corrige")])
     es(sin_ia("[nombre] llegó", mesa(t)), "corrige", [p(1, "corrige")])
-    es(sin_ia("Ayer rosa llego tarde.", mesa(t)), "no", [p(1, "no")])
+    es(sin_ia("ROSA llegó", mesa(t)), "corrige", [p(1, "corrige")])
+    a_la_ia("ROSA LLEGÓ", mesa(t))
+    a_la_ia("COMEN")
+    for respuesta in ("Ayer rosa llego tarde.", "Ayer llegó tarde.", "Ayer ana maría llegó tarde.", "llegó"):
+        a_la_ia(respuesta, mesa(t))
 
 
 def prueba_mayuscula_cuenta_solo_si_es_el_punto() -> None:
     texto = "ayer vino juan."
     t = trabajo([punto(1, texto, "juan", "Juan", tipo="otro")], texto)
     es(sin_ia("Juan", mesa(t)), "corrige", [p(1, "corrige")])
-    es(sin_ia("ayer vino juan", mesa(t)), "no", [p(1, "no")])
+    a_la_ia("ayer vino juan", mesa(t))
     es(sin_ia("Comen"), "corrige", [p(1, "corrige")])
 
 
@@ -170,7 +197,7 @@ def prueba_signo_que_sobra() -> None:
     t = trabajo([punto(1, texto, ",", "", tipo="signo")], texto)
     es(sin_ia("El niño come pan.", mesa(t)), "corrige", [p(1, "corrige")])
     es(sin_ia("niño come", mesa(t)), "corrige", [p(1, "corrige")])
-    es(sin_ia("El niño, come pan.", mesa(t)), "no", [p(1, "no")])
+    a_la_ia("El niño, come pan.", mesa(t))
 
 
 def prueba_signo_que_falta() -> None:
@@ -179,7 +206,7 @@ def prueba_signo_que_falta() -> None:
     t = trabajo([{**punto(1, texto, "Juan", "Juan,", tipo="signo"), "inicio": inicio, "fin": inicio,
                   "fragmento": "", "correccion": ","}], texto)
     es(sin_ia("Juan, ven aquí.", mesa(t)), "corrige", [p(1, "corrige")])
-    es(sin_ia("Juan ven aquí", mesa(t)), "no", [p(1, "no")])
+    a_la_ia("Juan ven aquí", mesa(t))
 
 
 def prueba_trabajo_en_pausa() -> None:
@@ -225,6 +252,17 @@ def prueba_razon_falsa_se_juzga_aparte() -> None:
         assert dato in entrada, (dato, entrada)
     assert "baúl" not in entrada, "solo va el punto actual"
     assert set(pedido["esquema"]["required"]) == {"resultado", "razon", "porque"}
+
+
+def prueba_la_ia_lee_el_punto_de_ese_lugar() -> None:
+    pedido = a_la_ia("el rio va con tilde en la i", resultado="encuentra")
+    entrada = json.dumps(pedido["entrada"], ensure_ascii=False)
+    assert "río" in entrada and "comen" not in entrada, entrada
+    con({"resultado": "encuentra", "razon": "ninguna", "porque": "doble"})
+    es(comprobar.comprobar("el rio va con tilde en la i", mesa()), "encuentra", [p(3, "encuentra")])
+    con({"resultado": "no_responde", "razon": "ninguna", "porque": "doble"})
+    pedido = a_la_ia("no sé")
+    assert "comen" in json.dumps(pedido["entrada"], ensure_ascii=False), "sin pista de lugar, el punto actual"
 
 
 def prueba_sin_la_coma_va_a_la_ia() -> None:
