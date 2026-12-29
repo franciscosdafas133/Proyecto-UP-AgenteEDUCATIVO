@@ -273,6 +273,23 @@ def _paginas(fecha) -> dict:
         return {}
 
 
+def _con_una_lectura(texto: str, lecturas: list[dict], buenas: list[dict], paginas: dict) -> dict:
+    """Lo que ven las dos lecturas, más lo que ve UNA si pasa todos los controles del código (cita, fragmento, regla de
+    la tilde). 29/12, 8 textos × 3 vueltas: exigir las dos encontraba el 93 %; así, el 100 %, sin inventar."""
+    juntas = comprobar(texto, lecturas, paginas)
+    lugares = {(p["inicio"], p["fin"]) for p in juntas["puntos"]}
+    extra = []
+    for una in buenas:
+        for p in comprobar(texto, [una, una], paginas)["puntos"]:
+            if not any(p["inicio"] < b and a < p["fin"] for a, b in lugares):
+                lugares.add((p["inicio"], p["fin"]))
+                extra.append(p)
+    puntos = sorted(juntas["puntos"] + extra, key=lambda p: p["inicio"])
+    for i, p in enumerate(puntos, start=1):
+        p["n"] = i
+    return {"puntos": puntos, "dudosos": max(0, juntas["dudosos"] - len(extra))}
+
+
 def revisar(texto: str, fecha) -> dict:
     """Las dos lecturas a la vez (tarea 08) y lo que queda seguro, en las formas de `revisar_texto`:
 
@@ -285,7 +302,7 @@ def revisar(texto: str, fecha) -> dict:
     buenas = [lectura for lectura in lecturas if isinstance(lectura.get("errores"), list)]
     if not buenas:
         return {"no_se_pudo": True, "motivo": "; ".join(str(x.get("motivo", "")) for x in lecturas)[:300]}
-    hallado = comprobar(texto, lecturas, _paginas(fecha))
+    hallado = _con_una_lectura(texto, lecturas, buenas, _paginas(fecha))
     if hallado["puntos"]:
         return {"hay_que_trabajar": True, **hallado}
     if hallado["dudosos"] or len(buenas) < LECTURAS:

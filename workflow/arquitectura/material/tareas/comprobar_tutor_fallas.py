@@ -377,7 +377,8 @@ def prueba_relectura_que_tambien_se_corta_no_se_repite() -> None:
     doble = _lecturas(BUENA, CORTADA, CORTADA, BUENA, reloj=Reloj())
     with modelo.turno(45):
         hecho = seguros.revisar(QUERIDO, date(2027, 2, 13))
-    assert len(doble.vistos) == 3 and hecho == {"sin_errores_seguros": True, "motivo": "duda", "dudosos": 1}, hecho
+    # 29/12: lo que ve la lectura que respondió y pasa los controles del código se muestra (antes quedaba dudoso).
+    assert len(doble.vistos) == 3 and hecho.get("hay_que_trabajar") and len(hecho["puntos"]) == 1, hecho
 
 
 def prueba_sin_tiempo_no_se_relee() -> None:
@@ -385,7 +386,8 @@ def prueba_sin_tiempo_no_se_relee() -> None:
     doble = _lecturas(BUENA, CORTADA, BUENA, reloj=reloj, tarda=20.0)
     with modelo.turno(45):
         hecho = seguros.revisar(QUERIDO, date(2027, 2, 13))
-    assert len(doble.vistos) == 2 and hecho.get("sin_errores_seguros") is True, hecho
+    # 29/12: sin relectura, lo que ve la lectura que respondió y pasa los controles del código se muestra.
+    assert len(doble.vistos) == 2 and hecho.get("hay_que_trabajar") and len(hecho["puntos"]) == 1, hecho
 
 
 def prueba_si_fallan_las_dos_o_por_otra_cosa_no_se_relee() -> None:
