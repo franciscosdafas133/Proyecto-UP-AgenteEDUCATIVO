@@ -6,6 +6,8 @@ línea y errores) y dónde empieza; que si no está o no es casi igual se devuel
 oraciones con su posición sin cortar en abreviaturas ni números.
 """
 import os
+import random
+import time
 import sys
 from pathlib import Path
 
@@ -146,6 +148,83 @@ def prueba_oraciones_vacio() -> None:
     assert revisar.oraciones("") == []
     assert revisar.oraciones("   \n ") == []
     assert [p["texto"] for p in revisar.oraciones("  sin punto final  ")] == ["sin punto final"]
+
+
+# --- Revisión R1 ---
+
+def prueba_error_en_el_borde_entra_entero() -> None:
+    _comprobar("Corrige: Hechó la basura afuera.", "Echó la basura afuera.", "Hechó la basura afuera.")
+    assert revisar.ubicar("Corrige: Hechó la basura afuera.", "Echó la basura afuera.")["inicio"] == 9
+    _comprobar("Revisa: Hiba a casa de mi tía.", "Iba a casa de mi tía.", "Hiba a casa de mi tía.")
+    _comprobar("Revisa: Ya lo comprendistess", "Ya lo comprendistes", "Ya lo comprendistess")
+
+
+def prueba_no_calza_a_media_palabra() -> None:
+    mensaje = "Fui a la casa. Volví a casa."
+    assert revisar.ubicar(mensaje, "a casa") == {"texto": "a casa", "inicio": mensaje.index("Volví") + 6}
+    assert revisar.ubicar("Hola, la casa es bonita.", "la") == {"texto": "la", "inicio": 6}
+
+
+def prueba_un_pedazo_no_vale() -> None:
+    mensaje = "Revisa: Ayer fui al cine. Hoy fui al parque. Mañana iré al museo."
+    assert revisar.ubicar(mensaje, "Hoy fui al cine.") is None
+
+
+def prueba_borde_distinto_no_se_cuela() -> None:
+    mensaje = "Revisa: el perro come carne y duerme mucho en la tarde"
+    hallado = revisar.ubicar(mensaje, "Hola profe: el perro come carne y duerme mucho en la tarde")
+    assert hallado is None or not hallado["texto"].startswith("Revisa"), hallado
+    _comprobar("Mis amigos llegaron tarde a la fiesta de ayer en la noche.", "Mis amigos llegaron tarde a la fiesta.",
+               "Mis amigos llegaron tarde a la fiesta")
+
+
+def prueba_luna_separo_una_palabra_junta() -> None:
+    _comprobar("Él dijo sinembargo que vendría.", "Él dijo sin embargo que vendría.", "Él dijo sinembargo que vendría.")
+
+
+def _tarda(funcion, tope: float) -> None:
+    antes = time.perf_counter()
+    funcion()
+    tardo = time.perf_counter() - antes
+    assert tardo < tope, (funcion, tardo)
+
+
+def prueba_tiempo_texto_largo_con_palabra_cambiada() -> None:
+    r = random.Random(2)
+    palabras = "el la de que y a en un se no por con su para como le lo todo pero más casa perro niño".split()
+    texto = ""
+    while len(texto) < 6000:
+        texto += " ".join(r.choice(palabras) for _ in range(9)).capitalize() + ". "
+    texto = texto.strip()
+    mensaje = f"Hola profe, revisa: {texto} Gracias."
+    copiado = texto.replace(" casa ", " casas ", 3)
+    _tarda(lambda: _comprobar(mensaje, copiado, texto), 0.3)
+
+
+def prueba_tiempo_textos_repetidos() -> None:
+    _tarda(lambda: revisar.ubicar(" ".join(["ja"] * 3000), " ".join(["ja"] * 1500)), 1.0)
+    _tarda(lambda: revisar.ubicar("Ja" * 3000, "ja" * 2999), 1.0)
+    _tarda(lambda: revisar.ubicar(" ".join(["la"] * 3000), " ".join(["la"] * 700 + ["lo"] + ["la"] * 700)), 1.0)
+
+
+def prueba_tiempo_oraciones_largas() -> None:
+    _tarda(lambda: revisar.oraciones("Hola. " * 35000), 1.0)
+    _tarda(lambda: revisar.oraciones("a. " * 70000), 1.0)
+
+
+def _partes(texto: str) -> list[str]:
+    return [p["texto"] for p in revisar.oraciones(texto)]
+
+
+def prueba_cortes_de_la_revision() -> None:
+    assert _partes("Viajamos a EE. UU. en julio. Fue lindo.") == ["Viajamos a EE. UU. en julio.", "Fue lindo."]
+    assert _partes("Viajó a EE. UU. El viaje fue largo.") == ["Viajó a EE. UU.", "El viaje fue largo."]
+    assert _partes("Lista:\n1. Pan\n2. Leche") == ["Lista:\n1. Pan\n2. Leche"]
+    assert _partes("—¿Qué hora es? —preguntó Juan.") == ["—¿Qué hora es? —preguntó Juan."]
+    assert _partes("Llegó a las 3 p. m. Luego salió.") == ["Llegó a las 3 p. m.", "Luego salió."]
+    assert _partes("Compré pan, leche, etc. Luego volví.") == ["Compré pan, leche, etc.", "Luego volví."]
+    # Ante minúscula no se corta, aunque el alumno haya puesto punto: queda junta a propósito.
+    assert _partes("Fui al cine. vi una película.") == ["Fui al cine. vi una película."]
 
 
 if __name__ == "__main__":
