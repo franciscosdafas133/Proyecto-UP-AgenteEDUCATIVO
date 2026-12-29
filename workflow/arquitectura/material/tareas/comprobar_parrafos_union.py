@@ -283,6 +283,7 @@ class Fila4ConteoPorError(_BaseConversacion):
             return e.get("intentos", 0), e["pasos"], e["estado"]
         # 1.ª vez que describe sin escribir (aunque la IA diga corrige sin confirmar): no cuenta como fallo
         self.assertEqual(self.turno("No, sobra el «de».", describe)["politica"], "pista")
+        self.assertIn(flujo.IDENTIFICO_SIN_CORREGIR[:40], json.dumps(self.pedidos_pluma[-1], ensure_ascii=False))   # que la escriba
         self.assertEqual(cuenta(), (0, 0, "pendiente"))
         # 2.ª vez: suma un intento y recibe la primera ayuda, no la solución (auditoría 2, decisión 4)
         self.assertEqual(self.turno("Hay que quitar «de».", describe)["politica"], "pista")
@@ -454,7 +455,7 @@ class Auditoria1Correcciones(unittest.TestCase):
         self.assertFalse(flujo.correccion_escrita(fria, "le falta la tilde a esta"))
 
     def test_hablar_de_la_palabra_corta_vale_y_usarla_en_otra_oracion_no(self):
-        """Auditoría 2, hallazgo 1."""
+        """Auditoría 2, hallazgo 1. Las que valen, porque la IA leyó que corrige este error."""
         casos = {
             ("ahi un problema", "hay un problema"): (
                 ("es hay con h", "hay con h", "se escribe hay con hache", "hay, del verbo haber", "hay es del verbo haber",
@@ -488,7 +489,38 @@ class Auditoria1Correcciones(unittest.TestCase):
             for esperado, mensajes in ((True, valen), (False, no_valen)):
                 for mensaje in mensajes:
                     with self.subTest(correccion=correccion, mensaje=mensaje):
-                        self.assertEqual(flujo.correccion_escrita(err, mensaje), esperado)
+                        self.assertEqual(flujo.correccion_escrita(err, mensaje, leida=esperado), esperado)
+
+    def test_sin_lectura_de_la_ia_una_palabra_corta_suelta_no_corrige(self):
+        """Auditoría 3, hallazgo 1: también cuando el error guardado es solo la palabra."""
+        for fragmento, correccion, mensaje in (
+            ("él libro es", "el libro es", "el error es la tilde"), ("él", "el", "el error es la tilde"),
+            ("a mí hermano", "a mi hermano", "mi texto está bien"), ("mí", "mi", "mi texto está bien"),
+            ("vino dé Lima", "vino de Lima", "es de acentuación"), ("dé", "de", "es de acentuación"),
+            ("dijo que sí llueve", "dijo que si llueve", "si lleva tilde"), ("sí", "si", "si lleva tilde"),
+            ("tú casa es", "tu casa es", "tu explicación no sirve"), ("tú", "tu", "tu explicación no sirve"),
+            ("que él libro es", "que el libro es", "El verbo conjugado es «trabajan»."), ("haber", "a ver", "vamos a ver qué sale"),
+        ):
+            with self.subTest(correccion=correccion, mensaje=mensaje):
+                self.assertFalse(flujo.correccion_escrita(_err(fragmento, correccion, tipo="tilde", tema="acentuacion"), mensaje))
+        for fragmento, correccion, mensaje in (("él", "el", "es «el»"), ("mí", "mi", "mi"), ("haber", "a ver", "sería a ver")):
+            self.assertTrue(flujo.correccion_escrita(_err(fragmento, correccion), mensaje), mensaje)
+
+    def test_con_lectura_de_la_ia_vale_donde_este_salvo_en_otra_oracion_de_su_texto(self):
+        texto = ("En el antiguo museo de la ciudad los alumnos, llegaron temprano a la charla. El guía insistió de que guardaran "
+                 "silencio en la sala. La exposicion terminó a las seis.")
+        en = _err("insistió de que guardaran", "insistió en que guardaran", tipo="nexo")
+        for mensaje in ("en me suena mejor", "yo pondría en ahí", "en «insistió de que» en suena mejor",
+                        "¿Los alumnos llegaron temprano? Ah no, en me suena mejor"):
+            self.assertFalse(flujo.correccion_escrita(en, mensaje, texto), mensaje)
+            self.assertTrue(flujo.correccion_escrita(en, mensaje, texto, leida=True), mensaje)
+        for mensaje in ("En el antiguo museo de la ciudad, los alumnos llegaron temprano a la charla. ¿Está bien?",
+                        "En la mañana los alumnos llegaron temprano a la charla", "En el antiguo museo",
+                        "El guía insistió de que guardaran silencio en la sala."):
+            self.assertFalse(flujo.correccion_escrita(en, mensaje, texto, leida=True), mensaje)
+        hay = _err("ahi un problema", "hay un problema")
+        for mensaje in ("yo pondria hay ahi", "hay la h es muda"):
+            self.assertTrue(flujo.correccion_escrita(hay, mensaje, "Yo ahi un problema vi.", leida=True), mensaje)
 
     def test_copiar_otra_oracion_de_su_texto_no_corrige(self):
         texto = "Los alumnos también llegaron temprano. El guía dijo tambien que esperaran."
@@ -528,6 +560,28 @@ class Auditoria1Conteo(_BaseConversacion):
             actual = self.errores()[0]
             self.assertEqual((actual["estado"], actual["pasos"], actual.get("intentos", 0), actual.get("guia")),
                              ("pendiente", 0, 0, None), mensaje)
+
+    def test_solo_se_resuelve_el_error_que_la_ia_leyo(self):
+        """Auditoría 3, hallazgo 1, con lo que agrega agente.lectura_con_correcciones."""
+        import agente
+        mi, el, en = (_err("a mí hermano", "a mi hermano", tipo="tilde", tema="acentuacion"),
+                      _err("él libro es", "el libro es", tipo="tilde", tema="acentuacion"),
+                      _err("insistió de que guardaran", "insistió en que guardaran"))
+        alumnos = _err("los alumnos, llegaron", "los alumnos llegaron", tipo="puntuacion", tema="coma")
+        museo = "En el antiguo museo de la ciudad los alumnos, llegaron temprano a la charla. El guía insistió de que guardaran silencio."
+        for errores, texto, mensaje, leidos, resueltos in (
+            ((mi, el), "Le di a mí hermano un regalo. Creo que él libro es bueno.", "es mi sin tilde, el acento sobra", [1], [1]),
+            ((mi, el), "Le di a mí hermano un regalo. Creo que él libro es bueno.", "es mi sin tilde y es el sin tilde", [1, 2], [1, 2]),
+            ((mi, el), "Le di a mí hermano un regalo. Creo que él libro es bueno.", "el error es la tilde", [], []),
+            ((alumnos, en), museo, "En el antiguo museo de la ciudad, los alumnos llegaron temprano a la charla. ¿Está bien?", [1, 2], [1]),
+        ):
+            with self.subTest(mensaje=mensaje, leidos=leidos):
+                self.estado_inicial(texto, [{**e, "pasos": 0} for e in errores])
+                self.fijar_pluma("Sigamos. [P1]")
+                lectura = {"accion": "responde_ejercicio", "lectura": "x", "texto_revision": [{"n": n, "hizo": "corrige"} for n in leidos]}
+                escritas = agente.correcciones_escritas(self.prueba["revision"], "2027-02-13", mensaje)
+                self.turno(mensaje, agente.lectura_con_correcciones(lectura, escritas))
+                self.assertEqual([n for n, e in enumerate(self.errores(), 1) if e["estado"] == "resuelto"], resueltos)
 
     def test_encontrarlo_dos_veces_no_da_la_solucion(self):
         self.abrir()
@@ -643,16 +697,20 @@ class Auditoria1Conteo(_BaseConversacion):
         orig = agente.revela_solucion
         agente.revela_solucion = lambda tarea, visible, clave, pregunta="": vistos.append(visible) or (False, "")
         try:
+            libro = _err("él libro es", "el libro es", tipo="tilde", tema="acentuacion")   # corrección corta (auditoría 3)
             for resuelto, par, tapa in (
                 (None, "«El publico esperaba» o «El público esperaba»", True),
                 (None, "«...el público esperaba el concierto» o «...el publico esperaba el concierto»", True),
                 (None, "«El publico esperaba. Me dijeron de que» o «El público esperaba. Me dijeron de que»", True),
                 (None, "«El publico esperaba. Me dijeron que» o «El público esperaba. Me dijeron que»", False),
                 (None, "«dijeron de que» o «dijeron que»", False),
+                (libro, "«El publico esperaba» o «El público esperaba»", True),
+                (libro, "«El publico esperaba. Él libro es» o «El público esperaba. El libro es»", False),
                 (publico, "«Me dijeron que» o «Me dijeron de que»", True),
                 (publico, "«Me dijeron que la banda llegaría» o «Me dijeron de que la banda llegaría»", True),
             ):
-                publico["estado"] = "resuelto" if resuelto else "pendiente"
+                publico["estado"] = "resuelto" if resuelto is publico else "pendiente"
+                estado["errores"] = [publico, dijeron, *([libro] if resuelto is libro else [])]
                 guardia = flujo.guardia_de_revision(estado, usuarios, "no sé", opciones=True)
                 guardia["revisar"](f"¿Cuál va: {par}?")
                 self.assertEqual("«…» o «…»" in vistos[-1], tapa, par)

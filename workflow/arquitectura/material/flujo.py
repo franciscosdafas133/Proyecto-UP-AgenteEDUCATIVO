@@ -473,62 +473,25 @@ def _seguidas(parte: list[str], todo: list[str]) -> bool:
     return bool(parte) and any(todo[i:i + largo] == parte for i in range(len(todo) - largo + 1))
 
 
-# Palabras de enlace y vocabulario de la escritura, sin tildes. No son frases del alumno, y lo que no está aquí no
-# rechaza por sí solo.
-_ENLAZA = frozenset("con sin no ni si de del por para en a al que como es era son seria ser esta va ir lleva tiene debe deberia se "
-                    "siempre nunca tambien solo ya aqui asi creo entonces pues".split())
-_TRAS_ENLACE = frozenset("el la los las lo un una ese esa palabra".split())   # «sin la tilde», «es la palabra»
-_LETRA = frozenset("vez lugar be ve uve ce zeta ceta ge jota equis".split())   # «en vez de», «con be»
-_CIERRA = frozenset("y e o u porque pues cuando pero sino aunque".split())
-_DE_ESCRITURA = re.compile(r"(?:tild|acent|letra|hache|escri[bt]|separad|junt[oa]s?$|pegad|mayuscul|minuscul|correct|corrig"
-                           r"|verbo|haber$|posesiv|articulo|preposici|pronombre|conjunci|contracci|sustantiv|adverbi)")
-# Justo después de la palabra corta, muestran que acompaña a otra cosa: «En el…», «fue el…», «hay muchas…».
-_ACOMPANADA = frozenset("el la los las lo un una unos unas mi mis tu tus su sus este esta estos estas ese esa eso esos esas otro "
-                        "otra otros otras mucho mucha muchos muchas algún alguna algunos algunas".split())
+def _nombrada(pieza: list[str], mensaje: str) -> bool:
+    """La palabra se menciona, no se usa en una oración: la sigue pegado un signo, el final o «y», «o», «porque»."""
+    return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, pieza)) + r"(?:\s*$|[^\w\s«“¿¡(\[]|\s+(?:y|o|porque)\b)",
+                          _nfc(mensaje).casefold(), re.M))
 
 
-def _nombrada(resto: str, quitadas: set[str]) -> bool:
-    """La palabra se menciona, no se usa: ahí termina la frase, o lo que sigue habla de cómo se escribe («hay con h»)."""
-    if re.match(r"[^\w\s«“¿¡(\[]", resto):
-        return True
-    enlazada = False
-    for t in map(acentuacion.sin_tildes, re.findall(r"\w+|\n|[^\w\s«»“”\"'‘’¿¡()\[\]*]", resto)):
-        if not t[0].isalnum() or t in _CIERRA or _DE_ESCRITURA.match(t):
-            return True
-        if enlazada and (t in quitadas or t in _LETRA or len(t) == 1):   # «al en vez de a el», «hay con h»
-            return True
-        if t in _ENLAZA and t not in quitadas:   # «está en «de»» señala la palabra vieja
-            enlazada = True
-        elif not (enlazada and t in _TRAS_ENLACE):
-            return False
-    return True
+def _de_otra_oracion(oracion: list[str], ajeno: list[list[str]]) -> bool:
+    """La oración repite tres palabras seguidas de su texto (o las que tenga, si son menos), fuera de este error."""
+    largo = min(3, len(oracion))
+    return any(_seguidas(oracion[i:i + largo], parte) for i in range(len(oracion) - largo + 1) for parte in ajeno)
 
 
-def _de_otra_oracion(antes: str, resto: str, quitadas: set[str]) -> bool:
-    """Una palabra corta que no se nombra aparece por casualidad si acompaña a lo que sigue («En el antiguo museo»), va
-    entre palabras ajenas («no entiendo mi error») o abre una frase de tres o más («El guía pidió silencio»)."""
-
-    def ajenas(palabras: list[str]) -> list[str]:
-        return [p for t in palabras if (p := acentuacion.sin_tildes(t)) not in _ENLAZA | _TRAS_ENLACE | _CIERRA | quitadas
-                or t in _CONVERSACION]   # «no sé si…», «no entiendo en qué…»
-
-    antes, sigue = (re.findall(r"\w+", t) for t in (re.split(r"[.,;:?!\n]", antes)[-1], re.split(r"[.,;:?!\n]", resto)[0]))
-    if not sigue:
-        return False
-    if sigue[0] in _ACOMPANADA:
-        return True
-    if ajenas(antes) and (ajenas(sigue[:1]) or acentuacion.sin_tildes(sigue[0]) in quitadas):   # «el error está en «de»»
-        return True
-    despues = ajenas(sigue)
-    return len(despues) >= 3 and not any(map(_DE_ESCRITURA.match, despues))
-
-
-def correccion_escrita(error: dict, mensaje: str, texto: str = "") -> bool:
+def correccion_escrita(error: dict, mensaje: str, texto: str = "", leida: bool = False) -> bool:
     """¿El mensaje trae escrita la corrección del error? Tal cual, con sus tildes y signos (sin mayúsculas).
 
-    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»,
-    «hay con h»). Si no, vale donde esté, salvo que venga copiado de otra oración de su texto; una palabra corta («en»,
-    «mi») tampoco vale si se ve que es de otra oración (_de_otra_oracion). La IA ya leyó una corrección: en la duda, vale.
+    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección) o nombrado («es en»). Una
+    palabra larga o con tilde vale en cualquier parte, salvo que venga copiada de otra oración de su texto; una corta
+    («en», «al») no, porque sale en cualquier oración. Solo si la IA leyó que corrige este error (leida) la corta también
+    vale donde esté («es hay con h»), salvo en una oración que repite otra parte de su texto.
     Signos: la corrección completa, seguida.
     Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida.
     """
@@ -550,28 +513,24 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "") -> bool:
         return _seguidas(despues, dicho)
 
     suyo = _fichas(texto, False)
-    llano = _nfc(mensaje).casefold()
-    lugares = [m.span() for m in re.finditer(r"\w+", llano)]
-    quitadas = {acentuacion.sin_tildes(t) for t in antes if t not in despues}
 
     def en_su_sitio(ini: int, fin: int) -> bool:
         pieza = despues[ini:fin]
-        if ini == 0 and fin == len(despues):
+        larga = any(len(t) > 3 or acentuacion.sin_tildes(t) != t for t in pieza)
+        if larga and ini == 0 and fin == len(despues):
             return _seguidas(pieza, dicho)
         vecinas = ([despues[ini - 1:fin]] if ini > 0 else []) + ([despues[ini:fin + 1]] if fin < len(despues) else [])
         if any(_seguidas(v, dicho) for v in vecinas):
             return True
-        corta = not any(len(t) > 3 or acentuacion.sin_tildes(t) != t for t in pieza)
+        if _nombrada(pieza, mensaje):
+            return True
+        if not larga:
+            ajeno = [_fichas(p, False) for p in texto.replace(fragmento, "\n").splitlines()]
+            oraciones = [_fichas(o, False) for o in re.split(r"[.?!\n]", mensaje)]
+            return leida and any(_seguidas(pieza, o) and not _de_otra_oracion(o, ajeno) for o in oraciones)
         largo = len(pieza)
-        for i, (inicio, _) in enumerate(lugares):
-            if dicho[i:i + largo] != pieza:
-                continue
-            previo, resto = llano[:inicio], llano[lugares[i + largo - 1][1]:]
-            if _nombrada(resto, quitadas):
-                return True
-            if not _seguidas(dicho[max(0, i - 1):i + largo + 1], suyo) and not (corta and _de_otra_oracion(previo, resto, quitadas)):
-                return True
-        return False
+        return any(dicho[i:i + largo] == pieza and not _seguidas(dicho[max(0, i - 1):i + largo + 1], suyo)
+                   for i in range(len(dicho)))
 
     return all(en_su_sitio(ini, fin) for ini, fin in cambios)
 
@@ -603,7 +562,7 @@ def ficha_de_lectura(lectura: dict, mensaje: str, previo, texto: str = "") -> di
         if error.get("estado") != "pendiente":
             continue
         abiertos.append({"fragmento": error.get("fragmento"), "tema": error.get("tema"), "hizo": paso["hizo"]})
-        if paso["hizo"] == "corrige" and correccion_escrita(error, mensaje, texto):
+        if paso["hizo"] == "corrige" and correccion_escrita(error, mensaje, texto, leida=True):
             corrige.append(paso["n"])
         elif paso["hizo"] == "corrige":
             sin_confirmar.append(error)
@@ -1409,7 +1368,8 @@ def fluir(data: dict):
         sys.stderr.write("flujo nuevo: ficha del agente (sin llamar al modelo)\n")
     elif lectura is not None and _revision_en_curso(previo):
         # T13: con un texto en revisión, la IA del agente ya leyó el mensaje con la conversación y la lista de errores.
-        ficha = ficha_de_lectura(lectura, mensaje, previo, revision.texto_guardado(usuarios, previo) or "")
+        abrir_ficha_main(messages, sesion, {})   # sin las fichas del hilo, un párrafo corto no se reconoce como su texto
+        ficha = ficha_de_lectura(lectura, mensaje, previo, revision.texto_guardado(usuarios[:-1], previo) or "")
         sys.stderr.write(f"flujo nuevo: lectura del agente {json.dumps({k: ficha.get(k) for k in ('quiere', 'respuesta', 'corrige')})}"
                          f" sin confirmar {len(ficha.get('sin_confirmar') or [])}\n")
     else:
