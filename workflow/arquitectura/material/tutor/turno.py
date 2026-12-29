@@ -8,6 +8,7 @@ import time
 
 import config
 import quiz
+from tutor import traza
 
 FRASE = "Versión nueva conectada."
 FRASE_ARCHIVO = "Versión nueva conectada. Esta versión todavía no lee archivos."
@@ -36,10 +37,11 @@ def _mesa(prueba: dict) -> dict:
 
 
 def fluir(data: dict):
-    inicio = time.perf_counter()
+    inicio, anotar = time.perf_counter(), traza.Turno(data.get("messages") or [])
     prueba = data.get("prueba") if isinstance(data.get("prueba"), dict) else {}
     texto = (FRASE_ARCHIVO if _trae_archivo(data) else FRASE) + "\n\nFuente: ninguna."
     yield {"tipo": "trozo", "texto": texto}
+    anotar.cerrar(texto)
     yield {"tipo": "fin", "estado": "ok", "texto": texto, "pasajes": [],
            "latencia_ms": int((time.perf_counter() - inicio) * 1000), "politica": "conversar",
            "traza_pasajes": {"recuperados": [], "enviados": [], "citados": []},

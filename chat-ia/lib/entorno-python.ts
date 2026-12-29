@@ -29,7 +29,8 @@ export function entornoPython(origen: Entorno = process.env, extra: Record<strin
   };
   BASE.forEach(copiar);
   CLAVES.forEach(copiar);
-  Object.keys(origen).filter((clave) => clave.startsWith("PLUMA_")).forEach(copiar);
+  // TUTOR_*: modelo, razonamiento y traza de la versión nueva (workflow/arquitectura/material/tutor). Ninguna es secreta.
+  Object.keys(origen).filter((clave) => clave.startsWith("PLUMA_") || clave.startsWith("TUTOR_")).forEach(copiar);
   if (usaVertex(origen)) VERTEX.forEach(copiar);
   // quiz_practico.banco_remoto lee el banco de quiz en Supabase con la clave secreta.
   // La URL no es secreta: si solo existe la pública, se pasa como SUPABASE_URL (igual que servicio.ts).
