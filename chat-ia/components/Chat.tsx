@@ -190,7 +190,7 @@ export default function Chat({ usuarioId, inicio }: { usuarioId: string; inicio?
     if (volvio || seLibero) comprobarDia();
   }, [enInicio, ocupado, comprobarDia]);
 
-  /* El inicio avisa si quedó un quiz con el reloj corriendo. Lo dice el servidor: vale también desde otro equipo. */
+  /* El inicio avisa si quedó un quiz empezado. Lo dice el servidor: vale también desde otro equipo. */
   useEffect(() => {
     if (!loaded || !enInicio) return;
     let vigente = true;
