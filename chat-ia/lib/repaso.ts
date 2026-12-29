@@ -46,9 +46,9 @@ export type DatosRepaso = {
   practicas: PracticaRepaso[] | null;
   quizzes: QuizRepaso[] | null;
   // Lo respondido en esos mismos quizzes, por tema. Vacío si no se pudieron leer.
-  quizTemas: QuizPorTema[];
+  quizTemas?: QuizPorTema[];
   // Ids de los temas vistos en clase, con el criterio de la práctica: todos si aún no hay ninguno.
-  vistos: string[];
+  vistos?: string[];
 };
 
 async function cargar<T, U>(
@@ -175,8 +175,8 @@ export function armarVistaRepaso(datos: DatosRepaso) {
       && !conPractica.some((prueba) => prueba.tema.id === fila.tema.id))
     : [];
   // Los quizzes suman a los temas vistos en clase y a los que ya se recomendaban sin ellos; no agregan uno por ver.
-  const recomendables = new Set([...datos.vistos, ...[...conPractica.filter(esFloja), ...consultados].map((fila) => fila.tema.id)]);
-  const practicados = sumarQuizzes(conPractica, datos.quizTemas);
+  const recomendables = new Set([...(datos.vistos ?? []), ...[...conPractica.filter(esFloja), ...consultados].map((fila) => fila.tema.id)]);
+  const practicados = sumarQuizzes(conPractica, datos.quizTemas ?? []);
   const porReforzar = practicados.filter((fila) => esFloja(fila) && recomendables.has(fila.tema.id));
   // Un solo fallo en un quiz no alcanza para «por reforzar»: el tema consultado se sigue ofreciendo.
   const sinPracticar = consultados.filter((fila) => {
