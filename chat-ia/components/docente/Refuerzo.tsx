@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { deshacerTrabajado, marcarTrabajado } from "@/app/docente/refuerzos";
-import { APAGA_DATOS_PRUEBA, FORMAS, type Marca } from "@/lib/refuerzos";
+import { deshacerTrabajado, marcarTrabajado, porQueNoMarcar } from "@/app/docente/refuerzos";
+import { FORMAS, type Marca } from "@/lib/refuerzos";
 
 const boton = "min-h-11 w-full rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60";
 
@@ -12,7 +12,7 @@ export function Refuerzo({ seccion, tema, marca: leida, datosPrueba }: {
   seccion?: string;
   tema: string;
   marca: Marca | null;
-  /** «Datos de prueba» está encendido: no se marca. */
+  /** La sala dice que «Datos de prueba» está encendido: no se marca. */
   datosPrueba: boolean;
 }) {
   const [abierto, setAbierto] = useState(false);
@@ -25,6 +25,12 @@ export function Refuerzo({ seccion, tema, marca: leida, datosPrueba }: {
   if (leida?.id !== previa?.id || leida?.deHoy !== previa?.deHoy) {
     setPrevia(leida);
     setMarca(leida);
+  }
+  const [previosDatos, setPreviosDatos] = useState(datosPrueba);
+  if (datosPrueba !== previosDatos) {
+    setPreviosDatos(datosPrueba);
+    setAviso("");
+    if (datosPrueba) setAbierto(false);
   }
   const zona = useRef<HTMLDivElement>(null);
 
@@ -43,6 +49,18 @@ export function Refuerzo({ seccion, tema, marca: leida, datosPrueba }: {
     zona.current?.focus();
   };
 
+  const abrir = () => {
+    if (!seccion) return setAviso("Elige una sección primero.");
+    setAviso("");
+    if (abierto || !datosPrueba) return setAbierto(!abierto);
+    // Se pregunta otra vez: pueden haberse apagado sin que la sala terminara de repintarse.
+    enviar(async () => {
+      const mensaje = await porQueNoMarcar();
+      setAbierto(!mensaje);
+      return { ok: !mensaje, mensaje };
+    });
+  };
+
   return (
     <div ref={zona} tabIndex={-1} className="flex flex-col gap-2 text-sm outline-none">
       <div role="status">
@@ -54,15 +72,13 @@ export function Refuerzo({ seccion, tema, marca: leida, datosPrueba }: {
           Deshacer
         </button>
       )}
-      {!marca?.deHoy && datosPrueba && <p>{APAGA_DATOS_PRUEBA}</p>}
-      {!marca?.deHoy && !datosPrueba && (
-        <button type="button" aria-expanded={abierto} disabled={pendiente}
-          onClick={() => { setAviso(seccion ? "" : "Elige una sección primero."); setAbierto(Boolean(seccion) && !abierto); }}
+      {!marca?.deHoy && (
+        <button type="button" aria-expanded={abierto} disabled={pendiente} onClick={abrir}
           className={`${boton} border border-white/30 text-white hover:bg-white/10`}>
           Marcar como trabajado
         </button>
       )}
-      {!marca?.deHoy && !datosPrueba && abierto && seccion && (
+      {!marca?.deHoy && abierto && seccion && (
         <fieldset disabled={pendiente}>
           <legend className="py-1 font-semibold">¿Cómo lo reforzaste?</legend>
           {FORMAS.map(([id, nombre]) => (

@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Refuerzo } from "./Refuerzo";
 
-const acciones = vi.hoisted(() => ({ marcarTrabajado: vi.fn(), deshacerTrabajado: vi.fn() }));
+const acciones = vi.hoisted(() => ({ marcarTrabajado: vi.fn(), deshacerTrabajado: vi.fn(), porQueNoMarcar: vi.fn() }));
 vi.mock("@/app/docente/refuerzos", () => acciones);
 
 const HOY = { id: "r1", dia: "6 de enero", deHoy: true };
@@ -20,6 +20,7 @@ beforeEach(() => {
   document.body.append(contenedor);
   raiz = createRoot(contenedor);
   acciones.marcarTrabajado.mockReset().mockResolvedValue({ ok: true, marca: HOY });
+  acciones.porQueNoMarcar.mockReset().mockResolvedValue(undefined);
   acciones.deshacerTrabajado.mockReset().mockResolvedValue({ ok: true, marca: null });
 });
 
@@ -80,20 +81,29 @@ it("en una pestaña abierta desde ayer, deshacer avisa y deja la marca de ayer",
   expect(boton("Marcar como trabajado")!.disabled).toBe(false);
 });
 
-it("con los datos de prueba encendidos no se marca, y al apagarlos sí", async () => {
+it("con los datos de prueba encendidos sale la frase y no se abren las opciones", async () => {
   const frase = "Apaga los datos de prueba para marcar.";
   await pintar();
   await pulsar("Marcar como trabajado");
   await pintar({ datosPrueba: true });
-  expect(contenedor.textContent).toBe(frase);
-  expect(contenedor.querySelector("button, fieldset")).toBeNull();
-  await pintar({ datosPrueba: true, marca: OTRO_DIA });
-  expect(contenedor.textContent).toBe(`Trabajado el 3 de enero${frase}`);
-  await pintar({ datosPrueba: true, marca: HOY });
-  expect(contenedor.textContent).toBe("Trabajado el 6 de eneroDeshacer");
+  expect(contenedor.querySelector("fieldset")).toBeNull();
+  acciones.porQueNoMarcar.mockResolvedValue(frase);
+  await pulsar("Marcar como trabajado");
+  expect(alerta()).toBe(frase);
+  expect(contenedor.querySelector("fieldset")).toBeNull();
   await pintar();
-  expect(contenedor.textContent).not.toContain(frase);
-  expect(boton("Marcar como trabajado")!.disabled).toBe(false);
+  expect(alerta()).toBe("");
+  await pulsar("Marcar como trabajado");
+  expect(contenedor.querySelector("fieldset")).not.toBeNull();
+  expect(acciones.porQueNoMarcar).toHaveBeenCalledTimes(1);
+});
+
+it("si se apagaron los datos y la sala no terminó de repintarse, igual se puede marcar", async () => {
+  await pintar({ datosPrueba: true });
+  await pulsar("Marcar como trabajado");
+  await elegir("Tarea");
+  await pulsar("Guardar");
+  expect(estado()).toBe("Trabajado el 6 de enero");
 });
 
 it("sin sección pide elegir una y no abre las opciones", async () => {

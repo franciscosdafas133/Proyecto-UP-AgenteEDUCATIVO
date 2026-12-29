@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { datosPruebaActivos } from "@/lib/datos-prueba-estado";
-import { APAGA_DATOS_PRUEBA, FORMAS, type Marca } from "@/lib/refuerzos";
+import { FORMAS, type Marca } from "@/lib/refuerzos";
 import { marcaDe, ultimoRefuerzo } from "@/lib/refuerzos-lectura";
 import { createClient } from "@/lib/supabase/server";
 import { SIN_TEMA, temaPorId } from "@/lib/temas";
@@ -10,17 +10,21 @@ import { SIN_TEMA, temaPorId } from "@/lib/temas";
 /** `marca`: lo que quedó en la base. No viene si no se supo. */
 type Resultado = { ok: boolean; mensaje?: string; marca?: Marca | null };
 
+/** Con datos inventados en la sala se guardaría un refuerzo real de un tema que no lo es. Si no se sabe, tampoco se marca. */
+export async function porQueNoMarcar(): Promise<string | undefined> {
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  const datosPrueba = await datosPruebaActivos(user?.id ?? "");
+  if (datosPrueba === null) return "No se pudo guardar. Inténtalo de nuevo.";
+  return datosPrueba ? "Apaga los datos de prueba para marcar." : undefined;
+}
+
 // Las dos usan la sesión de quien toca el botón: la base solo le deja cambiar los de sus secciones, y la fecha la pone ella.
 export async function marcarTrabajado(seccion: string, tema: string, formas: string[]): Promise<Resultado> {
   const elegidas = FORMAS.map(([id]) => id).filter((id) => Array.isArray(formas) && formas.includes(id));
   if (tema === SIN_TEMA.id || !temaPorId(tema) || elegidas.length === 0) return { ok: false, mensaje: "No se pudo guardar." };
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  // Con datos inventados en la sala se guardaría un refuerzo real de un tema que no lo es. Si no se sabe, tampoco.
-  const datosPrueba = await datosPruebaActivos(user?.id ?? "");
-  if (datosPrueba) return { ok: false, mensaje: APAGA_DATOS_PRUEBA };
-  if (datosPrueba === null) return { ok: false, mensaje: "No se pudo guardar. Inténtalo de nuevo." };
-  const { data, error } = await supabase.from("refuerzos")
+  const impedimento = await porQueNoMarcar();
+  if (impedimento) return { ok: false, mensaje: impedimento };
+  const { data, error } = await (await createClient()).from("refuerzos")
     .insert({ seccion_id: seccion, tema, formas: elegidas }).select("id, fecha");
   if (error && error.code !== "23505") {
     console.error("marcar trabajado", error.code);
