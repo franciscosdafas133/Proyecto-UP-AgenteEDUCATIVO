@@ -547,6 +547,46 @@ def correccion_escrita(error: dict, mensaje: str, texto: str = "", leida: bool =
     return all(en_su_sitio(ini, fin) for ini, fin in cambios)
 
 
+def _correccion_a_la_vista(error: dict, visible: str, texto: str, propio: list[str]) -> str:
+    """Lo corregido de este error que la pista trae escrito; vacío si nada o si ya está en propio.
+
+    Cuenta el cambio junto a una vecina de más de tres letras («insistió en», «más libros»); una palabra larga, también
+    entre comillas («medio»); y la forma de una palabra mal escrita («recibir»), en cualquier parte. Si el cambio solo
+    quita algo o es de signos, cuentan sus dos vecinas («dijeron que», «alumnos llegaron»).
+    """
+    fragmento, correccion = str(error.get("fragmento") or ""), str(error.get("correccion") or "")
+    puntua = error.get("tipo") == "puntuacion" or _fichas(fragmento, False) == _fichas(correccion, False)
+
+    def partes(t: str) -> list[str]:
+        return _fichas(acentuacion.sin_tildes(_nfc(t).casefold()) if puntua else t, puntua)
+
+    antes, despues, todo, dicho = map(partes, (fragmento, correccion, texto, visible))
+    ini = next((i for i in range(len(todo)) if antes and todo[i:i + len(antes)] == antes), None)
+    # shortcut: si el fragmento se repite, mira el primer lugar; guardar la posición del error si se escapa alguna.
+    if ini is not None:   # con la palabra de cada lado en su texto: de «de que» → «que» sale «contaron que»
+        izq, der = todo[max(ini - 1, 0):ini], todo[ini + len(antes):][:1]
+        antes, despues = izq + antes + der, izq + despues + der
+    suyo = [partes(p) for p in propio]
+    for op, a, b, c, d in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes():
+        pieza, izq, der = despues[c:d], despues[max(c - 1, 0):c], despues[d:d + 1]
+        formas = []
+        if op == "equal":
+            continue
+        if puntua or not pieza:
+            formas = [izq + pieza + der] if izq and der else []
+        else:
+            formas = [f for f, vecina in ((izq + pieza, izq), (pieza + der, der)) if vecina and len(vecina[0]) > 3]
+            mal_escrita = error.get("tema") == "letras" or error.get("tipo") == "tilde"
+            if len(pieza) == 1 and len(pieza[0]) > 3 and not acentuacion.es_diacritica(pieza[0]) and (
+                    mal_escrita and b - a == 1 or re.search(rf"[«\"“']\s*{re.escape(pieza[0])}\s*[»\"”']", _nfc(visible).casefold())):
+                formas.append(pieza)
+        for forma in formas:
+            if _seguidas(forma, dicho) and not any(_seguidas(forma, p) or len(pieza) == 1 and len(pieza[0]) > 3
+                                                   and _seguidas(pieza, p) for p in suyo):
+                return " ".join(forma)
+    return ""
+
+
 ACCION_A_QUIERE = {"pide_ayuda": "pista", "pide_solucion": "solucion", "pregunta_teoria": "explicar",
                    "conversa": "social", "objeta": "objeta"}
 HIZO = ("corrige", "encuentra", "intenta")
@@ -2082,14 +2122,36 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, message
         """Tapa las dos opciones del error actual, también con contexto; si corrigen otro error, la guardia las ve."""
         return _PAR.sub(tapar, visible) if opciones else visible
 
+    # Ya no es un secreto: lo que escribió el alumno, lo resuelto y lo que se le explicó.
+    mensajes = [m for m in usuarios if texto not in m]
+    donde = texto or "\n".join(usuarios)   # un texto corto no siempre se reconoce como tal
+    propio = [*usuarios, *(str(e.get("correccion") or "") for e in estado.get("errores") or [] if e.get("estado") != "pendiente")]
+    secretos = [e for e in pendientes if int(e.get("pasos") or 0) < 3 and int(e.get("intentos") or 0) < 2
+                and not any(correccion_escrita(e, m, texto) for m in mensajes)]
+    formas = {} if opciones else revision.formas_del_alumno(usuarios)   # como en preparar: esas tildes las tapa el cierre
+
+    def escrita(visible: str) -> str:
+        """Estrés 1 del 28/12: la corrección escrita la ve el código, sin gastar la llamada de la guardia."""
+        limpio = revision.tapar_tildes(sin_par(visible), formas)
+        forma = next(filter(None, (_correccion_a_la_vista(e, limpio, donde, propio) for e in secretos)), "")
+        return f"escribe «{forma}», que es la corrección de un error que todavía no resuelve" if forma else ""
+
+    def revisar(visible: str):
+        que = escrita(visible)
+        return (True, que) if que else agente.revela_solucion(tarea, sin_par(visible), clave, mensaje)
+
     def revisar_metodo(visible: str):
+        que = escrita(visible)
+        if que:
+            return True, que, ""
         # T30: la primera revisión mira también el método (RP.con_guardia: una sola reescritura por método).
         veredicto = agente.revisar(tarea, sin_par(visible), clave, mensaje, metodo=metodo)
         return veredicto["revela"], veredicto["que"], "" if veredicto["metodo_ok"] else veredicto["falla"]
 
-    return {"revisar": lambda visible: agente.revela_solucion(tarea, sin_par(visible), clave, mensaje),
-            "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
-            "respaldo": "Mira estas dos formas." if opciones else agente.pista_de_respaldo({"errores": del_tema or [actual]})}
+    # Estos errores ya se pueden señalar: con sus temas como pedidos, el respaldo no los vuelve a filtrar por la fecha.
+    emergencia = agente.pista_de_respaldo({"errores": del_tema, "temas": [actual.get("tema")]})
+    return {"revisar": revisar, "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
+            "respaldo": "Mira estas dos formas." if opciones else emergencia}
 
 
 def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
@@ -2101,6 +2163,8 @@ def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):
     if revision.error_actual(estado, []) is not None:
         texto = (f"Revisé {_nombres(estado.get('elegidos') or [])} en {revision.nombre_texto(estado)} y encontré un punto que el manual del "
                  "curso no explica, así que no lo voy a marcar. ¿Seguimos con lo siguiente?")
+    elif por_comprobar(estado):
+        texto = NO_PUDE_REVISAR.format(revision.del_texto(estado))
     else:
         texto = frase_sin_pendientes(estado)
     texto += "\n\nFuente: ninguna."

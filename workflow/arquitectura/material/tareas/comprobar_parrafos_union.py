@@ -761,8 +761,7 @@ class Auditoria1Conteo(_BaseConversacion):
         finally:
             agente.revela_solucion, agente.revisar = orig
             config.GUARDIA_REVISION = False
-        self.assertNotIn("público", vistos[0])
-        self.assertIn("dijeron que la banda", vistos[0])
+        self.assertEqual(vistos, [])   # la del error siguiente la frena el código, sin gastar la llamada
         self.assertNotIn("dijeron que la banda", fin["texto"])
         self.assertIn("«público»", fin["texto"])
 
@@ -792,8 +791,10 @@ class Auditoria1Conteo(_BaseConversacion):
                 publico["estado"] = "resuelto" if resuelto is publico else "pendiente"
                 estado["errores"] = [publico, dijeron, *([libro] if resuelto is libro else [])]
                 guardia = flujo.guardia_de_revision(estado, usuarios, "no sé", opciones=True)
-                guardia["revisar"](f"¿Cuál va: {par}?")
-                self.assertEqual("«…» o «…»" in vistos[-1], tapa, par)
+                vistos.clear()
+                frena, _ = guardia["revisar"](f"¿Cuál va: {par}?")
+                self.assertEqual(frena, not tapa, par)   # si corrige otro error, el código la frena
+                self.assertEqual(["«…» o «…»" in v for v in vistos], [True] if tapa else [], par)
         finally:
             agente.revela_solucion = orig
 
@@ -805,6 +806,92 @@ class Auditoria1Conteo(_BaseConversacion):
             fin = self.lee(mensaje, accion="conversa")
             self.assertEqual(fin["politica"], "social", mensaje)
             self.assertEqual(self.errores(), antes)
+
+
+class PistaQueSeEscapa(unittest.TestCase):
+    """Estrés 1 del 28/12, con el modelo real: el mensaje de emergencia y la pista que escribe la corrección."""
+
+    PRIMOS = "El próximo mes voy a recivir a mis primos. Mi madre va a preparar una cena especial. La habitacion ya está lista."
+    MUSEO = "En el museo los alumnos, llegaron temprano a la charla. El guía insistió de que guardaran silencio."
+
+    def guardia(self, texto, *errores, dichos=(), opciones=False, elegidos=("todos",), fecha="2027-02-20"):
+        primero = f"Revisa mi párrafo: {texto}"
+        usuarios = [primero, *dichos]
+        estado = {"huella": revision.huella(primero), "por_tema": True, "elegidos": list(elegidos), "fecha": fecha,
+                  "errores": list(errores)}
+        return flujo.guardia_de_revision(estado, usuarios, usuarios[-1], opciones=opciones)
+
+    def frena(self, pista, *args, **kw):
+        """¿La frena el código? La IA simulada siempre la deja pasar; si el código la frena, no se le pregunta."""
+        import agente
+        llamadas, orig = [], (agente.revela_solucion, agente.revisar)
+        agente.revela_solucion = lambda *a, **k: llamadas.append(1) or (False, "")
+        agente.revisar = lambda *a, **k: llamadas.append(1) or {"revela": False, "que": "", "metodo_ok": True, "falla": ""}
+        try:
+            guardia = self.guardia(*args, **kw)
+            frena, que, _ = guardia["revisar_metodo"](pista)
+            self.assertEqual(guardia["revisar"](pista)[:2], (frena, que))
+        finally:
+            agente.revela_solucion, agente.revisar = orig
+        self.assertEqual(len(llamadas), 0 if frena else 2, pista)
+        return frena
+
+    def test_la_emergencia_nunca_niega_los_errores_pendientes(self):
+        coma = _err("los alumnos, llegaron", "los alumnos llegaron", tipo="puntuacion", tema="coma", pagina=81)
+        for elegidos, fecha in ((("todos",), "2027-02-20"), (("coma",), "2027-01-04")):   # el segundo aún no lo ven
+            texto = self.guardia(self.MUSEO, coma, elegidos=elegidos, fecha=fecha)["respaldo"]
+            self.assertNotIn("no encontré errores", texto)
+            self.assertIn("un error de", texto)
+            self.assertIn("p. 81", texto)
+
+    def test_si_el_manual_no_explica_un_error_no_niega_los_que_faltan_comprobar(self):
+        coma = _err("los alumnos, llegaron", "los alumnos llegaron", tipo="puntuacion", tema="coma")
+        nexo = _err("insistió de que", "insistió en que", respaldo="sin_comprobar")
+        estado = {"por_tema": True, "elegidos": ["todos"], "detectados": [], "fecha": "2027-02-20", "errores": [coma, nexo]}
+        fin = list(flujo.sin_respaldo_de_pluma({"tipo": "fin"}, estado, coma))[-1]
+        self.assertNotIn("no encontré errores", fin["texto"])
+        self.assertIn("No pude revisar", fin["texto"])
+
+    def test_la_pista_no_escribe_la_correccion(self):
+        letras = _err("voy a recivir", "voy a recibir", tipo="otro", tema="letras", respaldo="no", confirmado=True)
+        tilde = _err("habitacion", "habitación", tipo="tilde", tema="acentuacion")
+        real = ("En la primera oración hay un problema de ortografía de letras. ¿Te parece correcto escribir así el verbo que "
+                "significa «dar o recibir a alguien en un lugar»: «El próximo mes voy a recivir a mis primos»?")
+        limpia = real.replace("dar o recibir a alguien", "acoger a alguien")
+        self.assertTrue(self.frena(real, self.PRIMOS, letras, tilde))
+        self.assertTrue(self.frena(real, self.PRIMOS, tilde, letras))          # también si es de otro pendiente
+        self.assertFalse(self.frena(limpia, self.PRIMOS, letras, tilde))
+        self.assertFalse(self.frena(real, self.PRIMOS, {**letras, "estado": "resuelto"}, tilde))
+        self.assertFalse(self.frena(real, self.PRIMOS, letras, tilde, dichos=["creo que es recibir"]))
+        self.assertFalse(self.frena(real, self.PRIMOS + " Quiero recibir a todos.", letras, tilde))
+        self.assertFalse(self.frena(real, self.PRIMOS, {**letras, "pasos": 3}, tilde))   # ya se le explicó
+        # La tilde del alumno la tapa el código al cerrar: no se gasta otra vuelta.
+        self.assertFalse(self.frena("Mira «La habitación ya está lista».", self.PRIMOS, tilde))
+
+    def test_palabras_cortas_y_comunes_solo_cuentan_en_su_sitio(self):
+        coma = _err("los alumnos, llegaron", "los alumnos llegaron", tipo="puntuacion", tema="coma")
+        nexo = _err("insistió de que guardaran", "insistió en que guardaran")
+        self.assertFalse(self.frena("Fíjate en que el verbo no pide esa palabra. ¿Qué cambiarías en la oración?",
+                                    self.MUSEO, nexo, coma))
+        self.assertTrue(self.frena("¿Suena mejor «insistió en que»?", self.MUSEO, coma, nexo))
+        self.assertTrue(self.frena("Lee «los alumnos llegaron temprano». ¿Qué signo quitamos?", self.MUSEO, coma, nexo))
+        self.assertFalse(self.frena("Lee «los alumnos, llegaron temprano». ¿Quiénes llegaron?", self.MUSEO, coma, nexo))
+        media = "Mi madre está media preocupada. Vive en el campo."
+        medio = _err("está media preocupada", "está medio preocupada", tema="adverbio")
+        self.assertFalse(self.frena("Piensa por medio de una pregunta: ¿cómo está ella?", media, medio))
+        self.assertTrue(self.frena("Usa «medio», que no cambia.", media, medio))
+        que = _err("de que", "que")
+        self.assertFalse(self.frena("Creo que hay algo que sobra.", "Me contaron de que su casa es grande. Tiene un patio con muchas flores.", que))
+        self.assertTrue(self.frena("Se dice «contaron que».", "Me contaron de que su casa es grande. Tiene un patio con muchas flores.", que))
+        mas = _err("mas", "más", tipo="tilde", tema="acentuacion")
+        self.assertFalse(self.frena("Mira algo más: ¿qué palabra indica cantidad?", "Quiero mas libros. Leo mucho por las noches en mi casa.", mas))
+        self.assertTrue(self.frena("Se escribe «más libros».", "Quiero mas libros. Leo mucho por las noches en mi casa.", mas))
+
+    def test_las_dos_opciones_pasan(self):
+        letras = _err("voy a recivir", "voy a recibir", tipo="otro", tema="letras", pasos=2)
+        par = "¿Cuál eliges: «voy a recibir» o «voy a recivir»?"
+        self.assertFalse(self.frena(par, self.PRIMOS, letras, opciones=True))
+        self.assertTrue(self.frena(par + " Recuerda que recibir va con b.", self.PRIMOS, letras, opciones=True))
 
 
 class Fila6PaginaUnaVez(unittest.TestCase):
