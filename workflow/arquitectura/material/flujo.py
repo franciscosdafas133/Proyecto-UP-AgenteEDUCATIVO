@@ -455,8 +455,9 @@ def _seguidas(parte: list[str], todo: list[str]) -> bool:
 def correccion_escrita(error: dict, mensaje: str) -> bool:
     """¿El mensaje trae escrita la corrección del error? Tal cual, con sus tildes y signos (sin mayúsculas).
 
-    Palabras: tienen que aparecer las palabras nuevas de la corrección. Signos: la corrección completa, seguida.
-    Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida o que ya no esté el fragmento.
+    Palabras: cada cambio tiene que aparecer en su sitio (con una vecina de la corrección, o solo en una respuesta corta).
+    Signos: la corrección completa, seguida.
+    Si la corrección solo quita algo («conlleva a» → «conlleva»), vale la corrección seguida.
     """
     fragmento, correccion = str(error.get("fragmento") or ""), str(error.get("correccion") or "")
     if not correccion.strip():
@@ -465,15 +466,26 @@ def correccion_escrita(error: dict, mensaje: str) -> bool:
     puntua = error.get("tipo") == "puntuacion" or solo_signos
     dicho = _fichas(mensaje, puntua)
     antes, despues = _fichas(fragmento, puntua), _fichas(correccion, puntua)
-    while despues and despues[-1] == ".":
+    while despues and despues[-1] == "." and despues[:-1] != antes:
         despues = despues[:-1]
     if puntua:
         return _seguidas(despues, dicho)
-    nuevas = [t for op in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
-              if op[0] in ("replace", "insert") for t in despues[op[3]:op[4]]]
-    if not nuevas:
+    cambios = [(op[3], op[4]) for op in SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
+               if op[0] in ("replace", "insert")]
+    if not cambios:
         return _seguidas(despues, dicho)
-    return all(t in dicho for t in nuevas)
+
+    def en_su_sitio(ini: int, fin: int) -> bool:
+        pieza = despues[ini:fin]
+        if ini == 0 and fin == len(despues):
+            return _seguidas(pieza, dicho)
+        vecinas = ([despues[ini - 1:fin]] if ini > 0 else []) + ([despues[ini:fin + 1]] if fin < len(despues) else [])
+        if any(_seguidas(v, dicho) for v in vecinas):
+            return True
+        tope = 6 if len(pieza) > 1 or max(map(len, pieza)) > 3 else 2
+        return len(dicho) <= tope and _seguidas(pieza, dicho)
+
+    return all(en_su_sitio(ini, fin) for ini, fin in cambios)
 
 
 ACCION_A_QUIERE = {"pide_ayuda": "pista", "pide_solucion": "solucion", "pregunta_teoria": "explicar",
