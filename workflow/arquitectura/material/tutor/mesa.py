@@ -5,7 +5,6 @@ una ayuda ni se llama a nadie. Cada función devuelve una mesa nueva y no toca l
 """
 from __future__ import annotations
 
-import copy
 import uuid
 
 VERSION = 1
@@ -58,8 +57,18 @@ def _trabajo(crudo) -> dict | None:
             "dudosos": max(0, _entero(crudo.get("dudosos"))), "reto_id": _texto(crudo.get("reto_id"))}
 
 
+def _ultimos(valores: list, clave) -> list:
+    """Sin repetidos: si dos tienen la misma clave, queda el último, en su lugar."""
+    vistos, quedan = set(), []
+    for valor in reversed(valores):
+        if clave(valor) not in vistos:
+            vistos.add(clave(valor))
+            quedan.append(valor)
+    return quedan[::-1]
+
+
 def _pausa(crudo) -> list:
-    return [t for t in map(_trabajo, _lista(crudo)) if t][-MAX_PAUSA:]
+    return _ultimos([t for t in map(_trabajo, _lista(crudo)) if t], lambda t: t["id"])[-MAX_PAUSA:]
 
 
 def _explicado(crudo) -> dict | None:
@@ -69,9 +78,13 @@ def _explicado(crudo) -> dict | None:
 
 
 def _antes(crudo) -> dict | None:
-    if not isinstance(crudo, dict):
+    """Un paso atrás con forma válida, o None: un `antes` que no se entiende no puede vaciar la mesa al deshacer."""
+    if not isinstance(crudo, dict) or not {"abierto", "pausa"} <= set(crudo) or not isinstance(crudo["pausa"], list):
         return None
-    return {"abierto": _trabajo(crudo.get("abierto")), "pausa": _pausa(crudo.get("pausa"))}
+    abierto = _trabajo(crudo["abierto"])
+    if abierto is None and crudo["abierto"] is not None:
+        return None
+    return {"abierto": abierto, "pausa": _pausa(crudo["pausa"])}
 
 
 def abrir(crudo) -> dict:
@@ -82,14 +95,14 @@ def abrir(crudo) -> dict:
         return {"version": VERSION, "abierto": _trabajo(crudo.get("abierto")), "pausa": _pausa(crudo.get("pausa")),
                 "antes": _antes(crudo.get("antes")),
                 "explicado": [e for e in map(_explicado, _lista(crudo.get("explicado"))) if e][-MAX_EXPLICADO:],
-                "retos_vistos": [r for r in _lista(crudo.get("retos_vistos")) if _texto(r)][-MAX_RETOS:]}
+                "retos_vistos": _ultimos([r for r in _lista(crudo.get("retos_vistos")) if _texto(r)], str)[-MAX_RETOS:]}
     except Exception:  # una mesa rara (recursiva, enorme) no le quita la respuesta al alumno
         return vacia()
 
 
 def guardar(mesa) -> dict:
-    """Lo que vuelve a la página: la misma forma que abre `abrir`, sin nada compartido con la mesa en uso."""
-    return copy.deepcopy(abrir(mesa))
+    """Lo que vuelve a la página. `abrir` ya arma todo de nuevo: no comparte nada con la mesa en uso."""
+    return abrir(mesa)
 
 
 # --- Trabajos ---------------------------------------------------------------------------------------------------
@@ -97,13 +110,17 @@ def guardar(mesa) -> dict:
 def recordar_antes(mesa) -> dict:
     """Guarda el trabajo abierto y la pausa como están, para poder deshacer un paso."""
     nueva = guardar(mesa)
-    nueva["antes"] = {"abierto": copy.deepcopy(nueva["abierto"]), "pausa": copy.deepcopy(nueva["pausa"])}
+    nueva["antes"] = _antes(nueva)
     return nueva
+
+
+def _sin(trabajos: list, id_: str) -> list:
+    return [t for t in trabajos if t["id"] != id_]
 
 
 def _a_pausa(mesa: dict) -> dict:
     if mesa["abierto"] is not None:
-        mesa["pausa"] = (mesa["pausa"] + [mesa["abierto"]])[-MAX_PAUSA:]
+        mesa["pausa"] = (_sin(mesa["pausa"], mesa["abierto"]["id"]) + [mesa["abierto"]])[-MAX_PAUSA:]
         mesa["abierto"] = None
     return mesa
 
@@ -116,15 +133,14 @@ def abrir_trabajo(mesa, trabajo: dict) -> dict:
     if nuevo is None:
         raise ValueError("trabajo sin clase válida")
     mesa = _a_pausa(recordar_antes(mesa))
-    mesa["abierto"] = nuevo
+    mesa["pausa"], mesa["abierto"] = _sin(mesa["pausa"], nuevo["id"]), nuevo
     return mesa
 
 
 def pausar(mesa) -> dict:
     """Deja el trabajo abierto en la pausa. Sin trabajo abierto, la mesa queda igual."""
-    if guardar(mesa)["abierto"] is None:
-        return guardar(mesa)
-    return _a_pausa(recordar_antes(mesa))
+    actual = guardar(mesa)
+    return actual if actual["abierto"] is None else _a_pausa(recordar_antes(actual))
 
 
 def retomar(mesa, id_: str | None = None) -> dict:
@@ -171,17 +187,15 @@ def _oracion(texto: str, inicio: int, fin: int) -> str:
 
 def _vista_puntos(trabajo: dict) -> list[str]:
     lineas = []
-    hechos = [p for p in trabajo["puntos"] if p["estado"] not in ABIERTOS]
-    for p in hechos:
-        lineas.append(f"- Punto {p['n']} ({p['tipo']}, {p['tema'] or 'sin tema'}): {p['estado']}.")
     actual = next((p for p in trabajo["puntos"] if p["estado"] in ABIERTOS), None)
+    for p in (p for p in trabajo["puntos"] if p["estado"] not in ABIERTOS):
+        # Con un punto abierto no se da ningún subtipo: uno ya resuelto del mismo tema lo delataría.
+        tema = f", {p['tema']}" if actual is None and p["tema"] else ""
+        lineas.append(f"- Punto {p['n']} ({p['tipo']}{tema}): {p['estado']}.")
     if actual is not None:
         oracion = _oracion(trabajo["texto"], actual["inicio"], actual["fin"])
         lineas.append(f"Punto actual {actual['n']}: tipo {actual['tipo']}, {actual['estado']}; oración: «{oracion}»; "
                       f"ayudas dadas: {actual['ayudas']}, fallos: {actual['fallos']}.")
-        quedan = sum(p["estado"] in ABIERTOS for p in trabajo["puntos"]) - 1
-        if quedan:
-            lineas.append(f"Quedan {quedan} puntos más después de este.")
     return lineas
 
 
@@ -189,8 +203,6 @@ def _vista_abierto(trabajo: dict) -> list[str]:
     lineas = [f"Trabajo abierto ({trabajo['clase']}):", f"Texto: «{trabajo['texto']}»"]
     if trabajo["pregunta"]:
         lineas.append(f"Pregunta: «{trabajo['pregunta']}»")
-    if trabajo["clase"] == "reto" and trabajo["tema"]:
-        lineas.append(f"Tema del ejercicio: {trabajo['tema']}")
     return lineas + _vista_puntos(trabajo)
 
 

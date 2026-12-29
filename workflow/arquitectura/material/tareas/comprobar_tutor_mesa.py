@@ -173,6 +173,42 @@ def prueba_descarta_lo_que_no_entiende() -> None:
     assert m["retos_vistos"] == ["r1"]
 
 
+def prueba_vista_sin_subtipo_si_queda_pendiente() -> None:
+    texto = "El baul estaba en el rio. Leia mucho."
+    puntos = [punto(1, "resuelto", tipo="tilde", tema="hiato", inicio=3, fin=7),
+              punto(2, "pendiente", tipo="tilde", tema="hiato", inicio=21, fin=24)]
+    v = mesa.vista(mesa.abrir_trabajo(mesa.vacia(), trabajo("a", texto=texto, puntos=puntos)))
+    assert "hiato" not in v, v
+    assert "tilde" in v
+
+
+def prueba_antes_roto_se_descarta() -> None:
+    m = mesa.abrir_trabajo(mesa.vacia(), trabajo("a"))
+    for roto in ({"basura": 1}, {"abierto": 5, "pausa": []}, {"abierto": None, "pausa": "x"}, "x"):
+        abierta = mesa.abrir({**mesa.guardar(m), "antes": roto})
+        assert abierta["antes"] is None, (roto, abierta["antes"])
+        assert mesa.deshacer(abierta)["abierto"]["id"] == "a", roto
+
+
+def prueba_sin_duplicados() -> None:
+    m = mesa.abrir({**mesa.vacia(), "retos_vistos": ["r1", "r2", "r1"],
+                    "pausa": [trabajo("a", texto="viejo"), trabajo("b"), trabajo("a", texto="nuevo")]})
+    assert m["retos_vistos"] == ["r2", "r1"]
+    assert [(t["id"], t["texto"]) for t in m["pausa"]] == [("b", "Tengo dos casa."), ("a", "nuevo")]
+    m = mesa.abrir_trabajo(mesa.vacia(), trabajo("a", texto="viejo"))
+    m = mesa.abrir_trabajo(m, trabajo("b"))
+    m = mesa.abrir_trabajo(m, trabajo("a", texto="nuevo"))
+    assert m["abierto"]["texto"] == "nuevo" and [t["id"] for t in m["pausa"]] == ["b"], m
+    m = mesa.retomar(mesa.pausar(m), "b")
+    assert [t["id"] for t in m["pausa"]] == ["a"]
+
+
+def prueba_vista_sin_lineas_de_mas() -> None:
+    reto = {**trabajo("r", clase="reto", puntos=[punto(1), punto(2)]), "tema": "hiato"}
+    v = mesa.vista(mesa.abrir_trabajo(mesa.vacia(), reto))
+    assert "Quedan" not in v and "Tema del ejercicio" not in v and "hiato" not in v, v
+
+
 def _azar(r: random.Random, hondo: int = 0):
     hojas = [None, True, 0, -3, 7, 2.5, "", "texto", "tilde", "pendiente", "resuelto", "texto", "reto", [], {}]
     if hondo > 3 or r.random() < 0.35:
