@@ -144,6 +144,16 @@ def _pregunta(texto: str, frases: list, tocadas: set) -> str:
     return texto[preguntas[-1][0]:preguntas[-1][1]] if preguntas else ""
 
 
+def en_respuesta(respuesta: str, parte: str) -> str:
+    """Las frases de la respuesta donde está `parte`, con las palabras de la respuesta (no las de quien la marcó);
+    «» si no se encuentra. Así lo que se le dice a Luna sale solo de lo que ella escribió."""
+    texto, parte = C.nfc(respuesta), C.nfc(parte).strip()
+    if not parte:
+        return ""
+    frases = _frases(texto)
+    return " ".join(texto[a:b] for i, (a, b) in enumerate(frases) if i in _tocadas(texto, frases, parte))
+
+
 def quitar(respuesta: str, parte: str, mesa=None, escrito=None) -> str:
     """La respuesta sin las frases que revelan: las que contienen `parte` (comparada sin tildes, mayúsculas ni clase
     de comillas) y las que el código marca con `mesa` y `escrito`, como en `mirar`. Si no queda nada útil, la última

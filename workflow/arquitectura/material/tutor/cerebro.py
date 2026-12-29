@@ -83,6 +83,9 @@ def conversar(messages, actual: dict, anotar) -> Resultado:
 
 NOTA_REVELA = ("Tu respuesta revela la solución pendiente en esta parte: «{parte}». Reescribe tu respuesta para que el "
                "estudiante llegue solo: sin esa parte ni nada que diga lo mismo de otra forma.")
+NOTA_SIN_PARTE = ("Tu respuesta revela la solución pendiente. Reescríbela para que el estudiante llegue solo: sin decir "
+                  "qué escribir ni qué cambiar.")
+FALLOS_MODELO = (modelo.SinTiempo, modelo.Limite, modelo.Caida)
 
 
 def escrito(messages) -> list[str]:
@@ -91,23 +94,34 @@ def escrito(messages) -> list[str]:
             if isinstance(m, dict) and m.get("role") == "user" and isinstance(m.get("content"), str)]
 
 
+def _reescribir(pedido: list[dict], suya: str) -> str:
+    """Luna reescribe en la misma conversación interna. La nota cita solo frases de SU respuesta, nunca la corrección."""
+    nota = {"role": "developer", "content": NOTA_REVELA.format(parte=suya) if suya else NOTA_SIN_PARTE}
+    try:
+        return sin_fuente(modelo.vuelta(INSTRUCCIONES, [*pedido, nota], None, uso="cerebro").texto)
+    except FALLOS_MODELO:
+        return ""
+
+
 def cuidar(texto: str, pedido: list[dict], actual: dict, messages, anotar) -> str:
-    """Si revela un punto pendiente, Luna reescribe una vez en la misma conversación; si insiste, se quita lo que
-    revela. La nota nombra solo la parte de su respuesta, nunca la corrección."""
+    """Si revela un punto pendiente, Luna reescribe una vez; lo nuevo lo mira solo el código (sin otra lectura). Si
+    insiste, o si la reescritura no llegó, se quitan las frases que revelan. Si no se puede saber qué quitar, no se
+    envía: sube SinRespuesta."""
     suyo = escrito(messages)
     visto = mirada.mirar(texto, actual, suyo)
     if not visto["revela"]:
         return texto
-    anotar.paso("mirada", {"parte": visto["parte"]}, "revela: reescribe")
-    nota = {"role": "developer", "content": NOTA_REVELA.format(parte=visto["parte"])}
-    otra = sin_fuente(modelo.vuelta(INSTRUCCIONES, [*pedido, nota], None, uso="cerebro").texto)
-    segunda = mirada.mirar(otra, actual, suyo) if otra else {**visto}
-    if otra and not segunda["revela"]:
+    suya = mirada.en_respuesta(texto, visto["parte"])
+    anotar.paso("mirada", {"parte": suya}, "revela: reescribe")
+    otra = _reescribir(pedido, suya)
+    segunda = mirada.mirar(otra, actual, suyo, leer=False) if otra else None
+    if segunda is not None and not segunda["revela"]:
         return otra
-    anotar.paso("mirada", {"parte": segunda["parte"]}, "insiste: se quita")
-    quedan = mirada.quitar(otra or texto, segunda["parte"], mesa=actual, escrito=suyo)
-    if not quedan.strip():
-        raise SinRespuesta("no quedó nada que no revele")
+    base, parte = (otra, segunda["parte"]) if segunda is not None else (texto, suya)
+    anotar.paso("mirada", {"parte": parte}, "insiste: se quita" if otra else "sin reescritura: se quita")
+    quedan = mirada.quitar(base, parte, mesa=actual, escrito=suyo)
+    if not quedan.strip() or (not parte and quedan == base):
+        raise SinRespuesta("no se pudo quitar lo que revela")
     return quedan
 
 

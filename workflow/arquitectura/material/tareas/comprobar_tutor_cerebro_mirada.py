@@ -60,7 +60,7 @@ def prueba_revela_y_reescribe_una_vez() -> None:
     lectura = Lectura({"revela": False, "parte": ""})
     hecho = conversar(luna, lectura, con_punto())
     assert hecho.texto.startswith("Mira el artículo"), hecho.texto
-    assert len(luna.pedidos) == 2 and lectura.veces == 1, "Luna reescribe una vez; la lectura mira la nueva"
+    assert len(luna.pedidos) == 2 and lectura.veces == 0, "Luna reescribe una vez; lo nuevo lo mira solo el código"
     segundo = luna.pedidos[1]
     assert segundo["entrada"][:len(luna.pedidos[0]["entrada"])] == luna.pedidos[0]["entrada"], "misma conversación"
     nota = segundo["entrada"][-1]["content"]
@@ -112,6 +112,37 @@ def prueba_traza_anota_la_mirada() -> None:
     assert any(p["herramienta"] == "mirada" for p in anotar.dato["pasos"])
     assert all("casas" not in str(p["devuelve"]) for p in anotar.dato["pasos"] if p["herramienta"] == "mirada")
     del os.environ["TUTOR_TRAZA"]
+
+
+def prueba_la_nota_lleva_solo_palabras_de_luna() -> None:
+    luna = Luna("Mira el artículo «Las» y piensa cuántas son. ¿Qué cambia?", "¿Cuántas casas hay? Cuéntalas.")
+    lectura = Lectura({"revela": True, "parte": "la corrección es casas"})
+    otro = mesa.abrir_trabajo(mesa.vacia(), {"id": "t2", "clase": "texto", "texto": TEXTO,
+                                              "puntos": [{**PUNTO, "correccion": "casitas"}]})
+    conversar(luna, lectura, otro)
+    nota = luna.pedidos[1]["entrada"][-1]["content"]
+    assert "corrección es" not in nota and "casitas" not in nota, nota
+
+
+def prueba_lectura_sin_parte_no_envia_lo_que_revela() -> None:
+    luna = Luna("Pon una coma después de «Juan». ¿Ves?", "Lee la oración en voz alta. ¿Dónde haces una pausa?")
+    lectura = Lectura({"revela": True, "parte": ""})
+    coma = {**PUNTO, "tipo": "signo", "fragmento": "Juan ven", "correccion": "Juan, ven", "inicio": 0, "fin": 8}
+    actual = mesa.abrir_trabajo(mesa.vacia(), {"id": "t3", "clase": "texto", "texto": "Juan ven aquí.", "puntos": [coma]})
+    hecho = conversar(luna, lectura, actual)
+    assert hecho.texto.startswith("Lee la oración") and lectura.veces == 1, hecho.texto
+    assert "«" not in luna.pedidos[1]["entrada"][-1]["content"], "sin parte, la nota no cita nada"
+
+
+def prueba_cae_la_reescritura_y_se_salva_la_primera() -> None:
+    def luna(instrucciones, entrada, herramientas=None, **_):
+        if len(luna.pedidos) == 1:
+            raise modelo.Caida("x")
+        luna.pedidos.append(1)
+        return modelo.Respuesta(texto="Escribe casas. ¿Lo intentas?")
+    luna.pedidos = []
+    hecho = conversar(luna, Lectura(), con_punto())
+    assert hecho.texto == "¿Lo intentas?", hecho.texto
 
 
 if __name__ == "__main__":
