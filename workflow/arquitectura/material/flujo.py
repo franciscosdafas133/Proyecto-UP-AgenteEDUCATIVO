@@ -464,8 +464,9 @@ def correccion_escrita(error: dict, mensaje: str) -> bool:
         return False
     solo_signos = _fichas(fragmento, False) == _fichas(correccion, False)
     puntua = error.get("tipo") == "puntuacion" or solo_signos
-    dicho = _fichas(mensaje, puntua)
-    antes, despues = _fichas(fragmento, puntua), _fichas(correccion, puntua)
+    normal = (lambda t: acentuacion.sin_tildes(_nfc(t).casefold())) if puntua else (lambda t: t)
+    dicho = _fichas(normal(mensaje), puntua)
+    antes, despues = _fichas(normal(fragmento), puntua), _fichas(normal(correccion), puntua)
     while despues and despues[-1] == "." and despues[:-1] != antes:
         despues = despues[:-1]
     if puntua:

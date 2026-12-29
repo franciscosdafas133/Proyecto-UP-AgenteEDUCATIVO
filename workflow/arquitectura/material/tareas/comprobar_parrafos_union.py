@@ -53,5 +53,25 @@ class Fila1CorreccionEnSuSitio(unittest.TestCase):
         self.assertTrue(flujo.correccion_escrita(_err("tambien", "también", tipo="tilde", tema="acentuacion"), dos))
 
 
+class Fila2PuntuacionSinExigirTildes(unittest.TestCase):
+    """Fila 2: en un error de puntuación las tildes y mayúsculas no cuentan; los signos sí."""
+
+    def test_tilde_agregada_en_la_correccion_de_coma_si_cierra(self):
+        err = _err("Mi tio, trabaja", "Mi tio trabaja", tipo="puntuacion", tema="coma")
+        self.assertTrue(flujo.correccion_escrita(err, "Mi tío trabaja en una panadería"))
+        self.assertTrue(flujo.correccion_escrita(err, "MI TÍO trabaja en una panadería"))
+        self.assertFalse(flujo.correccion_escrita(err, "Mi tío, trabaja en una panadería"))
+
+    def test_error_de_coma_sin_tipo_puntuacion_explicito_tambien_ignora_tildes(self):
+        err = _err("tio, trabaja", "tio trabaja", tipo="otro", tema="coma")
+        self.assertTrue(flujo.correccion_escrita(err, "Mi tío trabaja en una panadería del centro."))
+        self.assertFalse(flujo.correccion_escrita(err, "Mi tío, trabaja en una panadería del centro."))
+
+    def test_error_de_tilde_si_sigue_exigiendo_tilde(self):
+        err = _err("tio", "tío", tipo="tilde", tema="acentuacion")
+        self.assertFalse(flujo.correccion_escrita(err, "Mi tio trabaja en una panadería"))
+        self.assertTrue(flujo.correccion_escrita(err, "Mi tío trabaja en una panadería"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
