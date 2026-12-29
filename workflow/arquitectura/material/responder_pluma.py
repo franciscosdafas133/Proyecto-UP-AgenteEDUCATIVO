@@ -838,9 +838,9 @@ _FLECHAS = (
 
 # E9: «(p. 72) (p. 72)»: el modelo escribe la página y además el marcador [P#]. Solo si van seguidas, sin texto en medio.
 _CITA_REPETIDA = re.compile(r"(\(p\. \d{1,3}(?:, p\. \d{1,3}){0,5}\))(?:\s{0,3}\1)+")
-_CITA_TRAS_SIGNO = re.compile(r"(\(p\. \d{1,3}(?:, p\. \d{1,3}){0,5}\))([.,;])\s{0,3}\1(?:(\.|\2)|(?=\s*$))", re.M)   # «(p. 72). (p. 72)» al cerrar
+_CITA_TRAS_SIGNO = re.compile(r"(\(p\. \d{1,3}(?:, p\. \d{1,3}){0,5}\))([.,;])\s{0,3}\1(?:(\.|\2)|(?=\s{0,3}$))", re.M)   # «(p. 72). (p. 72)» al cerrar
 _CITA_YA_DICHA = re.compile(r"\b((?:p\.|pág\.|página) (\d{1,3})) {0,3}\(p\. \2\)")   # «en la p. 45 (p. 45)»
-_CITA_ANIDADA = re.compile(r"\(\s*\(p\. (\d{1,3})\)\s*(?:,\s*(?:p\.\s*)?\1)?\s*\)")  # «((p. 37), p. 37)»
+_CITA_ANIDADA = re.compile(r"\(\s{0,3}\(p\. (\d{1,3})\)(?:\s{0,3},\s{0,3}(?:p\.\s{0,3})?\1)?\s{0,3}\)")  # «((p. 37), p. 37)»
 
 
 def texto_visible(texto: str, pasajes: list[dict] | None = None) -> str:

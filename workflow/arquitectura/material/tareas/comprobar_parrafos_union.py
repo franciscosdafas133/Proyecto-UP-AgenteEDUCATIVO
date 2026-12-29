@@ -1037,6 +1037,12 @@ class Fila6PaginaUnaVez(unittest.TestCase):
             "No concuerda (p. 37).",
         )
 
+    def test_muchos_espacios_no_hacen_lenta_la_limpieza(self):
+        # CodeQL en el PR 110: con espacios sin tope, el tiempo crecía con el cuadrado del largo.
+        for patron in (RP._CITA_ANIDADA, RP._CITA_TRAS_SIGNO, RP._CITA_REPETIDA, RP._CITA_YA_DICHA):
+            self.assertNotRegex(patron.pattern, r"\\s[*+]")
+        self.assertEqual(RP.texto_visible("Va sin género ((p. 37), p. 37).", []), "Va sin género (p. 37).")
+
     def test_con_texto_en_medio_no_se_toca_y_paginas_distintas_se_quedan(self):
         prep = {"rae": "", "politica": "explicar", "ultimo": "x",
                 "usuarios": ["Los alumnos, llegaron temprano al museo."],
