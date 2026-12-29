@@ -68,6 +68,8 @@ PLAZO_JUEZ_S = float(os.environ.get("PLUMA_PLAZO_JUEZ", "12"))
 # T9 (documentacion/ia-decide/tareas.md): la guardia de T5 también revisa la pista de un texto del alumno antes de
 # enviarla. 0 la apaga sin tocar código.
 GUARDIA_REVISION = os.environ.get("PLUMA_GUARDIA_REVISION", "1").strip() != "0"
+# T40 (fase 4): la guardia de la pista de un texto mira solo si revela; 1 vuelve a mirar también el método (T30).
+METODO_TEXTO = os.environ.get("PLUMA_METODO_TEXTO", "0").strip() == "1"
 # Errores que el revisor encontró pero cuya regla el manual no trae (b/v, h, verbos irregulares). «rae» (Francisco,
 # 28/12/2026): se marcan y se explican sin atribuirle una regla al manual. «ocultar»: la decisión del 26/12 (T11): no se
 # marcan y se le dice que hubo puntos que el manual no explica.

@@ -360,10 +360,22 @@ class Acento(Base):
 
     def test_lo_rehecho_por_el_acento_pasa_por_la_red_sin_ejercicio_abierto(self):
         resuelve = "Cóndor y más llevan tilde."
-        with patch.object(agente, "revela_solucion", lambda tarea, texto, *_: (texto == resuelve, "")):
+        # T39: la red reabre el ejercicio solo si el caso tiene un error comprobado (aquí, «condor»).
+        con_error = [{"fragmento": "condor", "correccion": "cóndor", "tipo": "tilde", "tema": "acentuacion", "estado": "pendiente"}]
+        with patch.object(agente, "revela_solucion", lambda tarea, texto, *_: (texto == resuelve, "")), \
+                patch.object(agente, "errores_del_caso", lambda caso: con_error):
             fin, _ = self.turno(charla("¿Está bien «El condor vuela mas alto»?"), "pregunta_teoria", "«Cóndor» es aguda.", resuelve, "¿Qué palabra revisarías?")
         self.assertTrue(fin["texto"].startswith("¿Qué palabra revisarías?"), fin["texto"])
         self.assertEqual(fin["politica"], "pista")
+
+
+    def test_una_duda_sobre_algo_bien_escrito_no_se_reabre_como_ejercicio(self):
+        # T39 (ronda 3, T05): «¿ti lleva tilde?» no tiene errores comprobados: manda la respuesta directa de la IA.
+        directo = "No, «ti» no lleva tilde (p. 14)."
+        with patch.object(agente, "revela_solucion", lambda tarea, texto, *_: (True, "")), \
+                patch.object(agente, "errores_del_caso", lambda caso: []):
+            fin, _ = self.turno(charla("¿«ti» lleva tilde?"), "pregunta_teoria", directo)
+        self.assertTrue(fin["texto"].startswith("No, «ti» no lleva tilde"), fin["texto"])
 
 
 if __name__ == "__main__":

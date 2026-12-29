@@ -1847,7 +1847,11 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, message
         return veredicto["revela"], veredicto["que"], "" if veredicto["metodo_ok"] else veredicto["falla"]
 
     return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
-            "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
+            # T40: en la pista de un texto, un solo vigilante: que no revele la corrección. El revisor del método (T30)
+            # frenaba explicaciones correctas cuando la cita del error no era la exacta y terminaba en la pista de
+            # respaldo (P01, prueba con el programa real del 28/12). Queda con PLUMA_METODO_TEXTO=1.
+            **({"revisar_metodo": revisar_metodo} if config.METODO_TEXTO else {}),
+            "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
             # T33: con los temas de los errores que se trabajan (ya son los visibles). Sin ellos, el respaldo miraba la
             # fecha real, creía que no habían visto ningún tema y decía «no encontré errores».
             "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual],

@@ -296,7 +296,7 @@ del repo, tope total 2 USD) y entra solo si no empeora.
 | Id | Qué pasa | Cambio |
 |---|---|---|
 | T39 | No responde preguntas directas (T04, T07, T09) | Una sola regla: una pregunta sobre una palabra se responde con la regla y la página, salvo que sea el error pendiente de un ejercicio o texto y todavía no toque la solución. Sale el árbitro y «un análisis siempre es ejercicio» |
-| T40 | Revisores que se contradicen | Un solo vigilante: que no se escape la solución. Salen el revisor de teoría y el del método |
+| T40 | Revisores que se contradicen | En la pista de un texto, un solo vigilante: que no revele la corrección (`PLUMA_METODO_TEXTO=1` vuelve a mirar el método). El revisor de teoría se queda: sus fallas venían de las páginas viejas (T34) |
 | T41 | Mensajes fijos fuera de lugar | Ningún respaldo afirma hechos («no hay errores»); si el vigilante no responde, no se tapa una pregunta del alumno |
 | T42 | Pista que se contradice (T05, T10) | Las mismas órdenes en todas partes, por nivel de ayuda |
 | T43 | Responde temas ajenos con un ejercicio abierto (T09) | La regla de temas ajenos vale siempre |
@@ -304,3 +304,11 @@ del repo, tope total 2 USD) y entra solo si no empeora.
 | T45 | Medición | 13 conversaciones del banco con el programa real antes y después de cada paso; pruebas sin red de siempre |
 
 Después del 4/1: que la misma IA escriba también en la revisión de textos (un solo redactor).
+
+**Estado (28/12/2026).** Hechos T33-T39, T40 (en textos), T42 y T44; T41 y T43 quedan para la ronda 4.
+Programa real, 13 conversaciones del banco que fallaron en la ronda 3, calificadas a ciegas: aprobadas 2 de 13 en las
+dos versiones; la nueva ya no se cae (T11), no dice «no encontré errores» con errores pendientes y responde directo
+«¿ti lleva tilde?», «aun así» y «canción». Con T40, P01 y P07 reconocen la corrección y siguen. Siguen fallando: «rio»
+como ejercicio (T08), la 1.ª pista de «baul» dice «hiato» (T10), la duda de b/v con un texto abierto sale como espera
+(T11), la coma nueva que mete el alumno no se revisa (P03) y citas de regla equivocadas (P01). Gasto de las pruebas:
+0,67 USD. Sin red: `comprobar_fase4.py` (10, nuevo) y todas las suites pasan.
