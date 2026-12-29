@@ -12,6 +12,8 @@ que se trabaja de a uno, en el orden del texto, cada uno con su cuenta (metodo.p
   (`corrigio`: tipo, lo que estaba y lo que escribió ahora), para reconocérselo; nunca lo pendiente.
   Por eso una oración corregida y pegada entera hace dos lecturas (las de su oración), no cero: es el precio de ver
   también lo nuevo que traiga. Un punto cuya oración desapareció queda resuelto en silencio (no va en `corrigio`).
+- Unas oraciones de un texto de la mesa (no todas), escritas de nuevo, son una versión nueva de ese texto: el texto
+  entero con ellas (versiones.reescrita). Antes eran otro texto y el punto que corrigió quedaba pendiente.
 - Si lo copiado trae, en sus bordes, un tramo con palabras que no estaba en el texto, la primera vez Luna recibe un
   aviso para copiar solo el texto del estudiante; si lo manda igual en ese turno, se toma entero (lo decide ella).
 - Si Luna propone como respuesta (comprobar_respuesta) un texto entero que es una versión nueva, se trabaja igual, y
@@ -114,6 +116,18 @@ def _version_de(ctx: Contexto, texto: str) -> tuple[dict, dict] | None:
     return None
 
 
+def _parte_de(ctx: Contexto, texto: str) -> tuple[dict, dict] | None:
+    """(trabajo, versión) si `texto` son oraciones de un texto de la mesa escritas de nuevo: la versión es el texto
+    entero con ellas (versiones.reescrita). Lo que sobra en sus bordes se pregunta como en una versión."""
+    abierto, con_bordes = [ctx.mesa["abierto"]] if ctx.mesa["abierto"] else [], ("sobra", texto) in ctx.revisados
+    for trabajo in (t for t in abierto + ctx.mesa["pausa"][::-1] if t["clase"] == "texto"):
+        parte = versiones.reescrita(trabajo["texto"], texto, con_bordes)
+        version = revisar.comparar_versiones(trabajo["texto"], parte["texto"], True) if parte else None
+        if version:
+            return trabajo, {**version, "sobra": parte["sobra"]}
+    return None
+
+
 def _para_luna(corrigio: list[dict], trabajo: dict) -> list[dict]:
     """Qué corrigió. Si lo que escribió ahora pisa un punto que sigue abierto, solo el tipo (no adelanta nada)."""
     abiertos = [(p["inicio"], p["fin"]) for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS]
@@ -183,7 +197,7 @@ def revisar_texto(args: dict, ctx: Contexto) -> dict:
     if texto not in ctx.revisados:
         hecho = _ya_en_la_mesa(ctx, texto)
         if hecho is None:
-            version = _version_de(ctx, texto)
+            version = _version_de(ctx, texto) or _parte_de(ctx, texto)
             if version and version[1]["sobra"]:   # la primera vez se pregunta; si lo manda igual, va entero
                 ctx.revisados[("sobra", texto)] = True
                 return {"aviso": AVISO_SOBRA.format(" / ".join(version[1]["sobra"]))}

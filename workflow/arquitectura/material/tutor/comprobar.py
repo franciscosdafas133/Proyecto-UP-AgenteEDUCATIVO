@@ -4,21 +4,20 @@ El código decide solo cuando no hay duda: la propuesta es el texto del trabajo,
 de cada error (`inicio` y `fin`; se toleran espacios, comillas, la mayúscula inicial y los signos de los bordes), y en
 ese lugar escribió la corrección o la escribió con la tilde mal. Vale la palabra sola, un tramo o el texto entero,
 varios puntos a la vez u otro que el actual; si no calza con el abierto, prueba los trabajos en pausa. Escribir solo
-lo que está mal es `encuentra`. Todo lo demás (repetir su texto, otras palabras, análisis, retos, explicaciones) lo
-lee la IA con prompts/comparar.txt, una vez, sobre el punto pendiente cuyo error se parece a lo que escribió, o el
-actual; ella juzga la razón aparte de la forma. No cuenta fallos ni ayudas (metodo.py). Un reto: su clave por reto_id.
+lo que está mal es `encuentra`. Si no calza así (reescribió la oración con otro cambio, o hay charla), lugares.py
+mira qué escribió en el lugar de cada punto. Lo demás (repetir su texto, otras palabras, análisis, retos) lo lee la IA
+(comprobar_ia.py) una vez, sobre el punto pendiente que más se parece a lo que escribió, o el actual; ella
+juzga la razón aparte. No cuenta fallos ni ayudas (metodo.py). Un reto: su clave por reto_id.
 """
 from __future__ import annotations
 
-import difflib
-import json
 import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
 from tutor import mesa as M
-from tutor import modelo, retos
+from tutor import retos
 
 INSTRUCCIONES = (Path(__file__).resolve().parent / "prompts" / "comparar.txt").read_text(encoding="utf-8")
 RESULTADOS = ("corrige", "encuentra", "parcial", "no", "no_responde")
@@ -69,8 +68,7 @@ def _casi(mayus: bool):
     return lambda a, b, primera: _plegar(a) == _plegar(b) and (a != b if mayus else a.lower() != b.lower())
 
 
-def _sin_mayus(a: str, b: str, primera: bool) -> bool:
-    return a.lower() == b.lower()
+_sin_mayus = lambda a, b, primera: a.lower() == b.lower()  # noqa: E731
 
 
 def _calzar(patron: list[str], r: list[str], j: int, igual, vistas=frozenset()) -> set[int]:
@@ -229,9 +227,11 @@ def _por_codigo(trabajo: dict, texto: str, abierto: bool) -> dict | None:
     # Un reto se compara con su clave, que se busca por reto_id: sin plegar tildes ni signos, que pueden ser lo pedido.
     veredicto = retos.por_codigo(trabajo, texto) if trabajo["clase"] == "reto" else _respuesta_igual(trabajo, texto)
     if veredicto is None and trabajo["clase"] == "texto":
+        from tutor import lugares   # usa las piezas de este módulo
         elementos = _elementos(trabajo)
         if any(e.get("abierto") for e in elementos):
-            veredicto = _leer(elementos, texto, actual) or _por_partes(elementos, texto, actual)
+            veredicto = _leer(elementos, texto, actual) or _por_partes(elementos, texto, actual) or \
+                lugares.veredicto(trabajo, texto)
     if veredicto and not abierto and "corrige" not in veredicto.values():
         return None
     return veredicto
@@ -245,38 +245,6 @@ def _armar(trabajo: dict, veredicto: dict) -> dict:
     actual = next((p["n"] for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS), None)
     puntos = [{"trabajo": trabajo["id"], "n": n, "resultado": veredicto[n]} for n in sorted(veredicto)]
     return _salida(veredicto.get(actual, puntos[0]["resultado"]), "ninguna", puntos)
-
-
-def _mas_probable(trabajo: dict, respuesta: str) -> dict:
-    """El punto pendiente cuyo error o corrección se parece más a una palabra que escribió; si ninguno, el actual."""
-    pendientes = [p for p in trabajo["puntos"] if p["estado"] in M.ABIERTOS]
-    palabras = [_plegar(t) for t in _solo(respuesta) if _es_palabra(t)]
-
-    def parecido(p: dict) -> float:
-        del_lugar = [_plegar(t) for t in _solo(p["fragmento"] + " " + p["correccion"]) if _es_palabra(t)]
-        return max((difflib.SequenceMatcher(None, a, b).ratio() for a in palabras for b in del_lugar), default=0.0)
-    mejor = max(pendientes, key=parecido)   # en empate, el primero: el actual
-    return mejor if trabajo["clase"] == "texto" and parecido(mejor) >= PARECIDO else pendientes[0]
-
-
-def _datos(respuesta: str, trabajo: dict, punto: dict) -> str:
-    partes = {"TRABAJO": {k: trabajo[k] for k in ("clase", "texto", "pregunta")},
-              "PUNTO": {"tipo": punto["tipo"], "lugar": punto["fragmento"], "respuesta_correcta": punto["correccion"],
-                        "regla": punto["cita"], "por_que": punto["por_que"]}, "MENSAJE": respuesta}
-    return "\n\n".join(f"{k}:\n{json.dumps(v, ensure_ascii=False)}" for k, v in partes.items())
-
-
-def _con_ia(respuesta: str, trabajo: dict, punto: dict) -> dict:
-    try:
-        leido = modelo.objeto(INSTRUCCIONES, [modelo.usuario(_datos(respuesta, trabajo, punto))], "comparar",
-                              ESQUEMA, uso="revisar")
-    except (modelo.SinTiempo, modelo.Limite, modelo.Caida):
-        return _salida("no_se_pudo")
-    resultado, razon = leido.get("resultado"), leido.get("razon")
-    if resultado not in RESULTADOS or razon not in RAZONES:
-        return _salida("no_se_pudo")
-    puntos = [] if resultado == "no_responde" else [{"trabajo": trabajo["id"], "n": punto["n"], "resultado": resultado}]
-    return _salida(resultado, razon, puntos)
 
 
 def comprobar(respuesta, mesa) -> dict:
@@ -294,7 +262,8 @@ def comprobar(respuesta, mesa) -> dict:
             return _armar(trabajo, veredicto)
     if M.punto_actual(m) is None:
         return _salida("no_responde")
-    punto = _mas_probable(m["abierto"], respuesta)
+    from tutor import comprobar_ia   # usa las piezas de este módulo
+    punto = comprobar_ia.mas_probable(m["abierto"], respuesta)
     if punto["tipo"] == "respuesta" and not punto["correccion"].strip():
         return _salida("no_se_pudo")   # análisis sin respuesta comprobada (tarea 18): nadie sabe si acierta
-    return _con_ia(respuesta, m["abierto"], punto)
+    return comprobar_ia.con_ia(respuesta, m["abierto"], punto)

@@ -140,10 +140,14 @@ def prueba_repite_su_oracion_no_corrige() -> None:
         a_la_ia(respuesta, resultado="no")
 
 
-def prueba_otra_diferencia_fuera_del_error_va_a_la_ia() -> None:
-    for respuesta in ("Ellos comen pán.", "Éllos comen pan.", "El baúl estába en el río.", "Ellos comen pan El baúl",
-                      "ellos Comen pan", "Ellos comen pan El baúl estaba en el río."):
-        a_la_ia(respuesta, resultado="corrige")
+def prueba_otra_diferencia_fuera_del_error_la_ve_el_codigo() -> None:
+    # Arreglo de fondo (memoria): la corrección escrita en el lugar del punto lo resuelve, aunque cambie otra cosa.
+    for respuesta in ("Ellos comen pán.", "Éllos comen pan.", "ellos Comen pan"):
+        es(sin_ia(respuesta), "corrige", [p(1, "corrige")])
+    es(sin_ia("El baúl estába en el río."), "corrige", [p(2, "corrige"), p(3, "corrige")])
+    es(sin_ia("Ellos comen pan El baúl"), "corrige", [p(1, "corrige"), p(2, "corrige")])
+    es(sin_ia("Ellos comen pan El baúl estaba en el río."), "corrige", [p(1, "corrige"), p(2, "corrige"),
+                                                                       p(3, "corrige")])
 
 
 def prueba_corrige_dos_puntos() -> None:
@@ -153,7 +157,7 @@ def prueba_corrige_dos_puntos() -> None:
     es(sin_ia("comen; baúl"), "corrige", [p(1, "corrige"), p(2, "corrige")])
     es(sin_ia("baúl\nrío"), "corrige", [p(2, "corrige"), p(3, "corrige")])
     es(sin_ia("comen, baúl, río"), "corrige", [p(1, "corrige"), p(2, "corrige"), p(3, "corrige")])
-    a_la_ia("Ellos comen pan, El baúl", resultado="corrige")
+    es(sin_ia("Ellos comen pan, El baúl"), "corrige", [p(1, "corrige"), p(2, "corrige")])   # fondo: en su lugar
 
 
 def prueba_corrige_otro_que_el_actual() -> None:

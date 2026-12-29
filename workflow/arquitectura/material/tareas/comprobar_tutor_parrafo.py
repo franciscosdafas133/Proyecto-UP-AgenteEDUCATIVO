@@ -258,13 +258,14 @@ def prueba_version_de_un_trabajo_en_pausa() -> None:
     assert lector.pedidos == [S3_BIEN]
 
 
-def prueba_una_oracion_del_parrafo_es_otro_texto() -> None:
-    # Revisión R1: es el mismo texto solo si se alinean 2/3 de las oraciones del anterior. Una suelta es otro texto.
+def prueba_una_oracion_del_parrafo_corregida_es_una_version() -> None:
+    # Arreglo de fondo (memoria): antes una oración suelta era otro texto y su punto quedaba pendiente. Ahora es una
+    # versión del párrafo con esa oración escrita de nuevo (versiones.reescrita); comparar_versiones no cambia.
     primera, _, _ = _abierto_el_parrafo()
     salida, luna, lector = _con(primera["prueba"], S3_BIEN, _revisar(S3_BIEN))
     assert lector.pedidos == [S3_BIEN]
     tutor = salida["prueba"]["tutor"]
-    assert tutor["abierto"]["texto"] == TEXTO and _cuentas(salida)[2][1] == "pendiente", "el párrafo sigue igual"
+    assert tutor["abierto"]["texto"] == f"{S1} {S2} {S3_BIEN}" and _cuentas(salida)[2][1] == "resuelto"
 
 
 def prueba_la_misma_version_no_se_revisa() -> None:

@@ -20,7 +20,9 @@ usa todavía: `sobra` lo nombra y herramientas_texto le pide a Luna que copie so
 manda igual otra vez en ese turno, el tramo es del texto (decide ella). El código no adivina qué es charla.
 
 Los puntos (`rehacer`): uno cuya oración no cambió, o cuyo lugar no se tocó, sigue igual, con sus cuentas. Uno cuyo
-lugar cambió queda resuelto si ahí está su corrección o si la revisión de su oración ya no lo ve y no dudó (hoy la
+lugar cambió queda resuelto si ahí está su corrección (lugares.py: alineado con el texto anterior, aunque la revisión
+dude o sobre un signo al lado) y sigue abierto si ahí sigue el error (aunque la revisión no lo vea). Si no se sabe qué
+hay en su lugar, queda resuelto si la revisión de su oración ya no lo ve y no dudó (hoy la
 revisión no dice dónde dudó: cualquier duda lo deja abierto). Uno cuya oración desapareció queda resuelto en silencio:
 no va en `corrigio` ni cuenta como acierto; si la
 revisión lo ve de nuevo en ese lugar es el mismo punto (con sus cuentas; si cambió lo que estaba mal y sigue mal, es un
@@ -119,6 +121,25 @@ def comparar_versiones(anterior: str, nueva: str, con_bordes: bool = False) -> d
     return {"texto": nueva, "sobra": sobra, "oraciones": salida}
 
 
+def reescrita(anterior: str, fragmento: str, con_bordes: bool = False) -> dict | None:
+    """Si `fragmento` son algunas oraciones seguidas de `anterior` (no todas) escritas de nuevo, con la misma regla de
+    parecido: {"texto": `anterior` con esas oraciones reemplazadas, "sobra": [tramos de los bordes que no son de esas
+    oraciones]}. None si no lo es o si no cambió nada. Así una oración del párrafo, corregida, es una versión nueva del
+    párrafo y no otro texto (arreglo de fondo: su punto quedaba pendiente)."""
+    from tutor.revisar import oraciones   # revisar.py importa este módulo al final
+    viejas, nuevas = oraciones(anterior), oraciones(fragmento)
+    if not nuevas or len(nuevas) >= len(viejas) or len(viejas) > TOPE_ORACIONES:
+        return None
+    pares = alinear([o["texto"] for o in viejas], [o["texto"] for o in nuevas])
+    if len(pares) != len(nuevas) or any(b[0] != a[0] + 1 for a, b in zip(pares, pares[1:])):
+        return None
+    desde, hasta = viejas[pares[0][0]]["inicio"], viejas[pares[-1][0]]["fin"]
+    a, b = (0, len(fragmento)) if con_bordes else bordes(anterior[desde:hasta], fragmento)
+    texto = anterior[:desde] + fragmento[a:b].strip() + anterior[hasta:]
+    sobra = [t.strip() for t in (fragmento[:a], fragmento[b:]) if t.strip()]
+    return {"texto": texto, "sobra": sobra} if texto != anterior else None
+
+
 # --- Revisar solo lo que cambió ---------------------------------------------------------------------------------
 
 def juntar(cambiadas: list[dict]) -> tuple[str, list[int]]:
@@ -189,11 +210,17 @@ def _donde(p: dict, viejas: list[dict], version: dict, completo: str) -> tuple[s
     return None
 
 
-def _seguir(p: dict, donde, nuevos: list[dict], completo: str, segura: bool) -> tuple[dict, str | None]:
-    """El punto en la versión nueva y su suceso ("corrige", "no" o None). Quita de `nuevos` lo que ya es este punto."""
+def _seguir(p: dict, donde, nuevos: list[dict], completo: str, segura: bool, visto=None) -> tuple[dict, str | None]:
+    """El punto en la versión nueva y su suceso ("corrige", "no" o None). Quita de `nuevos` lo que ya es este punto.
+    `visto`: lo que hay escrito en su lugar (lugares.leer), que manda sobre lo que vio o dudó la revisión."""
     if donde and donde[0] == "igual":
         nuevos[:] = [x for x in nuevos if not _pisa((x["inicio"], x["fin"]), donde[1:])]   # lo vio otra vez
         return {**p, "inicio": donde[1], "fin": donde[2]}, None
+    if visto and visto[0] == "c":   # su corrección está en su lugar
+        return {**p, "inicio": visto[1], "fin": visto[2], "correccion": completo[visto[1]:visto[2]]}, "corrige"
+    if visto and visto[0] == "f":   # su lugar sigue con el error, aunque la revisión no lo viera: sigue abierto
+        nuevos[:] = [x for x in nuevos if not (x["tipo"] == p["tipo"] and _pisa((x["inicio"], x["fin"]), visto[1:]))]
+        return {**p, "inicio": visto[1], "fin": visto[2], "fragmento": completo[visto[1]:visto[2]]}, None
     lugar = donde[1:] if donde else None
     igual = next((x for x in nuevos if lugar and x["tipo"] == p["tipo"] and _pisa((x["inicio"], x["fin"]), lugar)),
                  None)
@@ -219,11 +246,13 @@ def rehacer(trabajo: dict, version: dict, nuevos: list[dict], segura: bool) -> d
     `nuevos`: lo que vio la revisión de las oraciones que cambiaron, ya en la versión. `segura`: esa revisión respondió
     sin dudas (si dudó, un punto tocado que no tiene su corrección queda como estaba). Los sucesos los cuenta
     metodo.py; `corrigio` dice, de cada punto corregido, su tipo, lo que estaba y lo que escribió ahora."""
+    from tutor import lugares
     from tutor.revisar import oraciones
     completo, viejas, nuevos = version["texto"], oraciones(trabajo["texto"]), list(nuevos)
-    quedan, sucesos, corrigio = [], [], []
+    quedan, sucesos, corrigio, vistos = [], [], [], lugares.leer(trabajo, completo)
     for p in trabajo["puntos"]:
-        punto, suceso = _seguir(p, _donde(p, viejas, version, completo), nuevos, completo, segura)
+        visto = vistos.get(p["n"]) if p["estado"] in ABIERTOS else None
+        punto, suceso = _seguir(p, _donde(p, viejas, version, completo), nuevos, completo, segura, visto)
         quedan.append(punto)
         if suceso:
             sucesos.append((p["n"], suceso))
