@@ -17,7 +17,8 @@ otra palabra. A qué palabra se pega lo que se muestra se elige después de comp
   que cambia una sola palabra: la tilde de una reescritura más grande no se separa.
 - Lo demás (diacríticas, signos, concordancia, otros) es seguro solo si lo ven las dos lecturas. No hay una tercera IA.
 - Dos cambios distintos en el mismo lugar se contradicen: los dos son dudosos. Salvo signos distintos en el mismo lugar
-  (signos.py): las dos lecturas coinciden en dónde está el error; queda una corrección y la otra es alternativa.
+  o concordancias (signos.py): las dos lecturas coinciden en dónde está el error; queda una corrección y la otra es
+  alternativa.
 - Cada signo es un punto; los cambios de una misma propuesta de otro tipo forman uno solo, con su tramo.
 - La cita debe estar en una página enviada a la lectura de su tema (nunca de un subtema aún no visto); si no está en la
   suya, se busca en las otras; si tampoco, el punto queda sin cita ni página.
@@ -197,7 +198,7 @@ def comprobar(texto: str, lecturas: list[dict], paginas: dict | None = None) -> 
     seguros, vistos, dudosas, sin_lugar, propuestas, de_leer = _leidas(texto, lecturas, partes)
     for clave in set.intersection(*map(set, vistos)) if len(vistos) >= LECTURAS else ():
         seguros.setdefault(clave, vistos[0][clave])
-    pares = signos.mismo_lugar(vistos, paginas or {}, _cita)   # signos distintos en el mismo lugar: seguro
+    pares = signos.mismo_lugar(vistos, paginas or {}, _cita)   # signos o concordancias en el mismo lugar: seguro
     for cambio in (c for par in pares for c in par["elegidos"]):
         seguros.setdefault(cambio["clave"], cambio)
     todas = dudosas | {k for propios in vistos for k in propios}

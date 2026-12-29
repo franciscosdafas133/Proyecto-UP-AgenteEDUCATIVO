@@ -1,16 +1,21 @@
-"""Juntar los cambios seguros en puntos y, en los signos, dos lecturas que coinciden en el lugar (arreglo de fondo).
+"""Juntar los cambios seguros en puntos y, en signos y concordancia, dos lecturas que coinciden en el lugar (arreglo
+de fondo).
 
 Va aparte de seguros.py para que ningún archivo pase de 300 líneas; seguros.py lo usa al comprobar lo leído.
 
-Dos lecturas que marcan el mismo lugar de una oración (el mismo hueco o tramo de piezas, tras alinear) con signos
-distintos («;» y «.») están de acuerdo en DÓNDE está el error, no en cómo se corrige. Por el principio 5 el error es
-seguro: las dos lo ven. Queda una corrección, la otra vale como alternativa al comprobar la respuesta del alumno:
+Dos lecturas que marcan el mismo lugar de una oración (el mismo hueco o tramo de piezas, tras alinear) con correcciones
+distintas («;» y «.»; «jugaron» y «juegan») están de acuerdo en DÓNDE está el error, no en cómo se corrige. Por el
+principio 5 el error es seguro: las dos lo ven. Queda una corrección, la otra vale como alternativa al comprobar la
+respuesta del alumno:
 - la que tiene su cita en una página enviada;
-- si las dos la tienen, la que nombra su propio signo en la regla que cita (la regla del manual que lo enseña);
+- si las dos la tienen, en un signo, la que nombra su propio signo en la regla que cita (la regla del manual que lo
+  enseña);
 - si empatan, la de la primera lectura.
-Solo cuenta si las dos son de tipo signo y ponen solo signos; con el signo puede ir la mayúscula de la palabra que
-sigue («. Luego»). Una que agrega palabras («, y luego») o quita el signo sin poner otro sigue siendo una duda. Tildes y
-concordancia no cambian: dos correcciones distintas en el mismo lugar se contradicen.
+En los signos solo cuenta si las dos son de tipo signo y ponen solo signos; con el signo puede ir la mayúscula de la
+palabra que sigue («. Luego»). Una que agrega palabras («, y luego») o quita el signo sin poner otro sigue siendo una
+duda. En la concordancia, las dos deben ser de tipo concordancia y cambiar exactamente los mismos tramos (29/12: en vivo
+una lectura dijo «jugaron» y la otra «juegan», y quedaba dudoso); si los lugares no coinciden, sigue siendo duda. Las
+tildes no cambian: dos tildes distintas en el mismo lugar se contradicen.
 """
 from __future__ import annotations
 
@@ -73,19 +78,45 @@ def _preferido(lados: list[list[dict]], paginas: dict, cita) -> int:
     return max(range(len(lados)), key=puntaje)
 
 
+def _concordancia(vista: dict, error: dict) -> list[dict]:
+    """Los cambios de una propuesta de concordancia, en orden."""
+    return sorted((c for c in vista.values() if c["error"] is error), key=lambda c: c["clave"])
+
+
+def _lugares(lado: list[dict]) -> list[tuple]:
+    return [c["clave"][:3] for c in lado]
+
+
+def _parejas(una: dict, otra: dict) -> list[list[list[dict]]]:
+    """[lado de una, lado de otra]: lo mismo cambiado, distinto en cómo (signos sueltos; concordancias enteras)."""
+    pares, vistas = [], []
+    for clave, cambio in una.items():
+        if clave in otra:
+            continue
+        if _solo_signos(cambio):
+            parejas = [[c] for k, c in otra.items() if k[:3] == clave[:3] and k not in una and _solo_signos(c)]
+            lado = _lado(una, cambio)
+            parejas = [_lado(otra, p[0]) for p in parejas]
+        elif cambio["error"].get("tipo") == "concordancia" and not any(cambio["error"] is e for e in vistas):
+            vistas.append(cambio["error"])
+            lado = _concordancia(una, cambio["error"])
+            errores = {id(c["error"]): c["error"] for c in otra.values() if c["error"].get("tipo") == "concordancia"}
+            parejas = [p for p in (_concordancia(otra, e) for e in errores.values())
+                       if _lugares(p) == _lugares(lado) and any(c["clave"] not in una for c in p)]
+        else:
+            continue
+        if len(parejas) == 1:
+            pares.append([lado, parejas[0]])
+    return pares
+
+
 def mismo_lugar(vistos: list[dict], paginas: dict, cita) -> list[dict]:
-    """Signos distintos de las dos lecturas en el mismo lugar: [{"elegidos": [cambios], "alternos": [[cambios]],
-    "claves": todas las de los dos lados}]. `cita(error, paginas)` -> (cita, página), la de seguros.py."""
+    """Signos o concordancias distintos de las dos lecturas en el mismo lugar: [{"elegidos": [cambios], "alternos":
+    [[cambios]], "claves": todas las de los dos lados}]. `cita(error, paginas)` -> (cita, página), la de seguros.py."""
     if len(vistos) < LECTURAS:
         return []
-    una, otra, salida = vistos[0], vistos[1], []
-    for clave, cambio in una.items():
-        if clave in otra or not _solo_signos(cambio):
-            continue
-        parejas = [c for k, c in otra.items() if k[:3] == clave[:3] and k not in una and _solo_signos(c)]
-        if len(parejas) != 1:
-            continue
-        lados = [_lado(una, cambio), _lado(otra, parejas[0])]
+    salida = []
+    for lados in _parejas(vistos[0], vistos[1]):
         elegido = _preferido(lados, paginas, cita)
         salida.append({"elegidos": lados[elegido], "alternos": [lados[1 - elegido]],
                        "claves": {c["clave"] for lado in lados for c in lado}})

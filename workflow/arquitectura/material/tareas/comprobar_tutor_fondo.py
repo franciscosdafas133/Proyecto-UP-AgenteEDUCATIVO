@@ -6,8 +6,8 @@
    mezcle palabras del chat. Nunca se resuelve un punto cuyo lugar todavía tiene el error.
 2. Luna no juzga de memoria: el prompt lo dice en un solo lugar; puede revisar una palabra u oración con revisar_texto
    sin abrir un trabajo repetido; un acierto le trae la regla del punto, para que el porqué no lo invente.
-3. Dos lecturas que marcan un signo en el mismo lugar, con signos distintos, dan un punto seguro: queda la corrección
-   con cita válida (o la que nombra su signo en la regla citada; si empatan, la de la primera lectura) y la otra vale
+3. Dos lecturas que marcan un signo o una concordancia en el mismo lugar, con correcciones distintas, dan un punto
+   seguro: queda la corrección con cita válida (o la que nombra su signo en la regla citada; si empatan, la de la primera lectura) y la otra vale
    como corrección alternativa al comprobar.
 4. Dos oraciones que Luna copia de un mismo mensaje son textos nuevos con solo esas oraciones, aunque en la pausa haya
    un trabajo con esas oraciones y el comentario del alumno pegado; la misma oración reescrita sigue siendo versión.
@@ -228,6 +228,29 @@ def prueba_la_alternativa_se_guarda_y_no_llega_a_luna() -> None:
     for nivel in (1, 2, 3):
         ayuda = metodo.ayuda_para(punto, nivel, PEGADAS)
         assert "alternativas" not in ayuda and "; luego" not in json.dumps(ayuda, ensure_ascii=False), ayuda
+
+
+NINOS = "Los niños jugo en el parque."
+
+
+def prueba_concordancias_distintas_en_el_mismo_lugar_es_seguro() -> None:
+    CE.preparar()
+    salida = CE.comprobar(NINOS, CE.lectura(CE.conc(NINOS, "jugo", "jugaron")),
+                          CE.lectura(CE.conc(NINOS, "niños jugo", "niños juegan")))
+    [punto] = salida["puntos"]
+    assert salida["dudosos"] == 0, salida
+    assert (punto["fragmento"], punto["correccion"], punto["tipo"]) == ("jugo", "jugaron", "concordancia"), punto
+    assert punto["alternativas"] == ["juegan"], "empate de citas: la primera lectura; la otra es alternativa"
+    t = CC.trabajo([{**punto, "ayudas": 1}], NINOS)
+    CC.es(CC.sin_ia("Los niños juegan en el parque.", CC.mesa(t)), "corrige", [CC.p(1, "corrige")])
+    CC.es(CC.sin_ia("Los niños jugaron en el parque.", CC.mesa(t)), "corrige", [CC.p(1, "corrige")])
+
+
+def prueba_concordancias_en_otro_lugar_siguen_dudosas() -> None:
+    CE.preparar()
+    salida = CE.comprobar(NINOS, CE.lectura(CE.conc(NINOS, "jugo", "jugaron")),
+                          CE.lectura(CE.conc(NINOS, "Los niños", "El niño")))
+    assert salida["puntos"] == [] and salida["dudosos"] == 2, salida
 
 
 # --- 4. Dos oraciones de un mismo mensaje (prueba de Francisco, 29/12) ------------------------------------------
