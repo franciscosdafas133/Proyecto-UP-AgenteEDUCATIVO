@@ -197,28 +197,70 @@ def confirmar_diacriticas(texto: str, errores: list[dict], generar_json) -> tupl
     return confirmados, dudas
 
 
+def _posicion(fragmento: str, texto: str) -> int:
+    izq = r"(?<!\w)" if fragmento[0].isalnum() else ""
+    der = r"(?!\w)" if fragmento[-1].isalnum() else ""
+    for flags in (0, re.I):
+        if m := re.search(izq + re.escape(fragmento) + der, texto, flags):
+            return m.start()
+    pos = texto.find(fragmento)
+    return pos if pos >= 0 else texto.casefold().find(fragmento.casefold())
+
+
+def _sitio(error: dict, texto: str) -> tuple[int, int] | None:
+    """El tramo del texto que la corrección cambia: «alumnos, llegaron» y «Los alumnos, llegaron temprano» tocan la misma coma."""
+    frag_raw = str(error.get("fragmento") or "")
+    frag, corr = frag_raw.casefold(), str(error.get("correccion") or "").casefold()
+    if not frag or not corr or frag == corr:
+        return None
+    pos = _posicion(frag_raw, texto)
+    if pos < 0:
+        return None
+    corto = min(len(frag), len(corr))
+    ini = next((i for i, (a, b) in enumerate(zip(frag, corr)) if a != b), corto)
+    fin = next((i for i, (a, b) in enumerate(zip(frag[ini:][::-1], corr[ini:][::-1])) if a != b), corto - ini)
+    return pos + ini, pos + len(frag) - fin
+
+
+def _mismo_sitio(a: tuple[int, int], b: tuple[int, int]) -> bool:
+    return a == b or (a[0] < b[1] and b[0] < a[1])
+
+
+def _unir_lecturas(texto: str, lecturas: list[list[dict]]) -> list[dict]:
+    """Une propuestas sin repetir el mismo sitio del texto (en una pasada, entre pasadas o con lo ya guardado)."""
+    salida, sitios, vistos = [], [], set()
+    for lista in lecturas:
+        for error in lista:
+            sitio = _sitio(error, texto)
+            if sitio is not None:
+                if any(_mismo_sitio(sitio, s) for s in sitios):
+                    continue
+                sitios.append(sitio)
+            else:
+                clave = (str(error.get("tema") or error.get("tipo") or ""), str(error.get("fragmento") or "").casefold())
+                if clave in vistos:
+                    continue
+                vistos.add(clave)
+            salida.append(error)
+    return salida
+
+
 def detectar_varias(texto: str, generar_json, por_tema: bool = False, temas=None) -> list[dict] | None:
-    """config.DETECCIONES_TEXTO pasadas del detector en paralelo y su unión (un error por tema y fragmento).
+    """config.DETECCIONES_TEXTO pasadas del detector en paralelo y su unión (un error por sitio cambiado).
 
     None solo si fallaron todas. Una diacrítica propuesta por una sola pasada la sigue confirmando confirmar_diacriticas.
     """
     veces = config.DETECCIONES_TEXTO
     if veces <= 1:
-        return detectar(texto, generar_json, por_tema=por_tema, temas=temas)
+        lista = detectar(texto, generar_json, por_tema=por_tema, temas=temas)
+        return _unir_lecturas(texto, [lista]) if lista is not None else None
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=veces) as pool:
         listas = list(pool.map(lambda _: detectar(texto, generar_json, por_tema=por_tema, temas=temas), range(veces)))
     listas = [lista for lista in listas if lista is not None]
     if not listas:
         return None
-    union, vistos = [], set()
-    for lista in listas:
-        for error in lista:
-            clave = (str(error.get("tema") or error.get("tipo") or ""), str(error.get("fragmento") or "").casefold())
-            if clave not in vistos:
-                vistos.add(clave)
-                union.append(error)
-    return union
+    return _unir_lecturas(texto, listas)
 
 
 def _revisar_con_duda(texto: str, generar_json, temas=None) -> tuple[list[dict], list[str], list[dict]] | None:
@@ -387,6 +429,7 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
     lex = lexico() if lex is None else lex
     salida: list[dict] = []
     vistos: set[tuple[str, str]] = set()
+    sitios: list[tuple[int, int]] = []
     detectables = set(temas_a_detectar(temas) if temas else temas_manual.temas_detectables()) if por_tema else set()
     limite = (MAX_ERRORES_TEMA if por_tema else MAX_ERRORES) if tope is None else tope
     for crudo in propuestos or []:
@@ -425,10 +468,15 @@ def verificar(texto: str, propuestos: list[dict] | None, lex=None, por_tema: boo
             if " ".join(correccion.split()).casefold() == " ".join(fragmento.split()).casefold():
                 continue
             clase = tipo
+        sitio = _sitio({"fragmento": fragmento, "correccion": correccion}, texto)
+        if sitio is not None and any(_mismo_sitio(sitio, s) for s in sitios):
+            continue
         clave = (tipo, fragmento.casefold())
         if clave in vistos:
             continue
         vistos.add(clave)
+        if sitio is not None:
+            sitios.append(sitio)
         error = {
             "tipo": tipo,
             "fragmento": fragmento,
@@ -1100,10 +1148,11 @@ def revisar_hilo(usuarios: list[str], previo: dict | None, generar_json, por_tem
     res = _revisar_con_duda(texto, generar_json, temas=faltan) if faltan else None
     if res is not None:  # si falló la 1.ª llamada, los temas quedan sin buscar; si falló la 2.ª, solo acentuación
         nuevos, dudas, pendientes = res
-        vistos = {(e.get("tema"), e["fragmento"].casefold()) for e in estado["errores"]}
+        previos_ids = {id(e) for e in estado["errores"]}
+        agregados = [e for e in _unir_lecturas(texto, [estado["errores"], nuevos]) if id(e) not in previos_ids]
         corregidos = estado.get("corregidos") or {}
-        estado["errores"] += [{**e, "estado": corregidos.get(e["fragmento"].casefold(), e["estado"])} for e in nuevos
-                              if (e["tema"], e["fragmento"].casefold()) not in vistos][:MAX_ERRORES_TEMA]
+        estado["errores"] += [{**e, "estado": corregidos.get(e["fragmento"].casefold(), e["estado"])}
+                              for e in agregados][:MAX_ERRORES_TEMA]
         hechos = [t for t in faltan if not (pendientes and t == "acentuacion")]
         estado["detectados"] = [*estado.get("detectados", []), *hechos]
         _actualizar_dudas(estado, dudas)
