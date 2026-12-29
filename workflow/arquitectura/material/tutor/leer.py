@@ -93,6 +93,11 @@ def _manual(fecha: date) -> tuple[dict[int, dict], str]:
     return enviadas, "MANUAL\n\n" + "\n\n".join(partes)
 
 
+def paginas(fecha: date) -> dict[int, dict]:
+    """Las páginas que la lectura envía ese día, {página: {tema, texto}}: con ellas se comprueban las citas (09)."""
+    return _manual(fecha)[0] if _temas(fecha) else {}
+
+
 def _esquema(temas: list[str]) -> dict:
     texto = {"type": "string"}
     error = {"type": "object", "additionalProperties": False, "required": list(CAMPOS), "properties": {
