@@ -1987,8 +1987,9 @@ def main() -> None:
     if not mensajes_usuario(messages):
         raise SystemExit("no hay pregunta")
     import flujo
+    from tutor import turno as tutor   # versión nueva: también por este camino (sin el servidor persistente)
 
-    if flujo.usa_flujo_nuevo(data):
+    if flujo.usa_flujo_nuevo(data) or tutor.usa(data):
         # Sin streaming: se consume el turno entero y se entrega el último evento, como antes.
         cerrar_peticion()
         final = {}
