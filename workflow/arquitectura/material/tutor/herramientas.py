@@ -1,9 +1,9 @@
 """Las herramientas que Luna puede pedir: su definición y su ejecución. Contrato en PLAN/2-CONTRATOS.md («Herramientas»).
 
-Hoy existen buscar_manual y, desde la tarea 14, revisar_texto, comprobar_respuesta y siguiente_ayuda (su ejecución
-está en herramientas_trabajo.py). Cada herramienta se describe por lo que hace, no por frases que la activen. Lo que
-vuelve a Luna sigue la forma del contrato; lo demás (páginas completas, si hubo búsqueda) queda para el código. Las del
-trabajo cambian la mesa del turno, que viaja en un `Contexto`.
+Hoy existen buscar_manual; desde la tarea 14, revisar_texto, comprobar_respuesta y siguiente_ayuda, y desde la 15,
+deshacer (su ejecución está en herramientas_trabajo.py). Cada herramienta se describe por lo que hace, no por frases
+que la activen. Lo que vuelve a Luna sigue la forma del contrato; lo demás (páginas completas, si hubo búsqueda) queda
+para el código. Las del trabajo cambian la mesa del turno, que viaja en un `Contexto`.
 """
 from __future__ import annotations
 
@@ -75,7 +75,16 @@ SIGUIENTE_AYUDA = {
     },
     "strict": True,
 }
-DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA]
+DESHACER = {
+    "type": "function",
+    "name": "deshacer",
+    "description": ("Deshace lo que se anotó en la MESA con el mensaje anterior del estudiante y con este: las ayudas, "
+                    "fallos y puntos vuelven a como estaban antes. Un texto suyo que se abrió en ese tiempo no se "
+                    "borra: queda en pausa. Devuelve {\"hecho\": true} y la MESA como quedó."),
+    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+    "strict": True,
+}
+DEFINICIONES = [BUSCAR_MANUAL, REVISAR_TEXTO, COMPROBAR_RESPUESTA, SIGUIENTE_AYUDA, DESHACER]
 FALLOS = (manual.IndiceCaido,)   # una herramienta que no puede trabajar: el turno no puede seguir con honestidad
 
 
@@ -111,7 +120,8 @@ Contexto, contexto = trabajo.Contexto, trabajo.nuevo
 EJECUTAR = {"buscar_manual": lambda args, contexto: _buscar_manual(args),
             "revisar_texto": _del_trabajo(trabajo.revisar_texto),
             "comprobar_respuesta": _del_trabajo(trabajo.comprobar_respuesta),
-            "siguiente_ayuda": _del_trabajo(trabajo.siguiente_ayuda)}
+            "siguiente_ayuda": _del_trabajo(trabajo.siguiente_ayuda),
+            "deshacer": _del_trabajo(trabajo.deshacer)}
 
 
 def ejecutar(nombre: str, args: dict, contexto: Contexto) -> Hecho:

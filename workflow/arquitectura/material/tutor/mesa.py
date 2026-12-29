@@ -165,6 +165,22 @@ def deshacer(mesa) -> dict:
     return nueva
 
 
+SUYOS = ("texto", "analisis")   # trabajos con un texto del alumno: deshacer no los borra
+
+
+def volver(mesa, antes) -> dict:
+    """El trabajo abierto y la pausa vuelven a `antes`. Un texto del alumno que no estaba en `antes` no se borra: queda
+    en la pausa. Sin un `antes` válido, la mesa queda igual."""
+    actual, atras = guardar(mesa), _antes(antes)
+    if atras is None:
+        return actual
+    estaban = {t["id"] for t in ([atras["abierto"]] if atras["abierto"] else []) + atras["pausa"]}
+    nuevos = [t for t in actual["pausa"] + ([actual["abierto"]] if actual["abierto"] else [])
+              if t["id"] not in estaban and t["clase"] in SUYOS]
+    actual["abierto"], actual["pausa"] = atras["abierto"], _pausa(atras["pausa"] + nuevos)
+    return guardar(actual)
+
+
 def punto_actual(mesa) -> dict | None:
     """El primer punto todavía abierto (pendiente o encontrado) del trabajo abierto, o None."""
     abierto = guardar(mesa)["abierto"]

@@ -1,4 +1,4 @@
-"""Las herramientas del trabajo: revisar_texto, comprobar_respuesta y siguiente_ayuda (tarea 14).
+"""Las herramientas del trabajo: revisar_texto, comprobar_respuesta y siguiente_ayuda (tarea 14), y deshacer (15).
 
 Van aparte de herramientas.py para que ningún archivo pase de 300 líneas. Cambian la mesa del turno (`Contexto`), no
 la que llegó: si el turno falla, la página recibe la de antes. El nivel de cada ayuda lo pone metodo.py; Luna recibe
@@ -11,7 +11,8 @@ la solución, ni en un campo interno: el `Contexto` guarda solo la mesa, qué se
 - Varios puntos en una respuesta se cuentan contra la mesa del inicio del turno: primero lo que no corrige y después
   lo que corrige, para que cerrar uno no cambie la cuenta de otro. Luna recibe una sola Ayuda: la solución que haya que
   dar o, si no, la del punto actual; lo demás queda en la mesa para el turno siguiente.
-- Cada turno con trabajo guarda la mesa del inicio en `antes` (un paso atrás, para deshacer en la tarea 15).
+- Cada turno con trabajo guarda la mesa del inicio en `antes`. Deshacer vuelve al `antes` que llegó (el inicio del
+  turno anterior) y olvida lo contado en este turno; los textos del alumno abiertos desde entonces quedan en pausa.
 - Un texto que ya está en la mesa con puntos abiertos no se revisa de nuevo: se retoma, con sus cuentas. Uno casi igual
   al de un trabajo con puntos abiertos es una propuesta para ese trabajo: se comprueba como comprobar_respuesta.
 - `pide: analizar` es la tarea 18: hoy devuelve un aviso.
@@ -49,12 +50,14 @@ class Contexto:
     revisados: dict = field(default_factory=dict)      # texto del alumno -> lo que recibió Luna
     comparados: dict = field(default_factory=dict)     # respuesta -> lo que recibió Luna
     antes: dict | None = None                           # la mesa del inicio del turno, para deshacer
+    previo: dict | None = None                          # el `antes` que llegó: el inicio del turno anterior
     subio: bool = False                                 # siguiente_ayuda ya subió un nivel en este turno
 
 
 def nuevo(actual: dict, escrito: list[str], fecha: date) -> Contexto:
     """El contexto del turno. Si hay trabajo, `antes` es la mesa del inicio, aunque el turno no cambie nada."""
     ctx = Contexto(M.guardar(actual), [e for e in reversed(escrito) if isinstance(e, str)], fecha)
+    ctx.previo = ctx.mesa["antes"]
     if _trabajos(ctx.mesa):
         _poner(ctx, ctx.mesa)
     return ctx
@@ -268,6 +271,12 @@ def siguiente_ayuda(args: dict, ctx: Contexto):
     ctx.subio = ctx.subio or punto["ayudas"] > 0
     ctx.politicas.append("explicar_solucion" if ayuda["nivel"] == "solucion" else "pista")
     return ayuda
+
+
+def deshacer(args: dict, ctx: Contexto) -> dict:
+    _poner(ctx, M.volver(ctx.mesa, ctx.previo))
+    ctx.tocados, ctx.abiertos, ctx.politicas, ctx.revisados, ctx.comparados, ctx.subio = [], [], [], {}, {}, False
+    return {"hecho": True, "mesa": M.vista(ctx.mesa)}
 
 
 # --- Lo que sale para la página ---------------------------------------------------------------------------------

@@ -3,7 +3,8 @@
 Contrato con la página en PLAN/2-CONTRATOS.md. Luna conversa, busca en el manual y trabaja un texto (cerebro); la
 fecha del turno (calendario_curso.fecha_del_turno) dice qué se puede corregir. Los archivos todavía
 no se leen (tarea 20): se avisa con una frase fija. Si la IA o el manual fallan, el alumno recibe una respuesta corta
-y honesta, sin contenido inventado, y la mesa queda como estaba.
+y honesta, sin contenido inventado, y la mesa queda como estaba. Al regenerar, la página manda `tutor_antes` (la mesa
+del inicio del turno que se regenera, porque la guardada ya lo contó): se parte de ahí y no se devuelve aparte.
 """
 from __future__ import annotations
 
@@ -44,6 +45,14 @@ def _responder(data: dict, abierta: dict, anotar) -> tuple[str, list[dict], str,
             cerebro.politica(hecho.busquedas, hecho.politicas), cerebro.anotar_explicado(hecho.mesa, hecho.busquedas))
 
 
+def _mesa_de(prueba: dict) -> dict:
+    """La mesa de la que parte el turno: la de `tutor_antes` si se regenera; si no, la guardada."""
+    if "tutor_antes" not in prueba:
+        return mesa.abrir(prueba.get("tutor"))
+    antes = prueba["tutor_antes"] if isinstance(prueba["tutor_antes"], dict) else {}
+    return mesa.abrir({**mesa.vacia(), "abierto": antes.get("abierto"), "pausa": antes.get("pausa")})
+
+
 def _ficha(p: dict) -> dict:
     return {"passage_id": p["id"], "page": p["pagina"], "title": p["titulo"]}
 
@@ -51,7 +60,8 @@ def _ficha(p: dict) -> dict:
 def fluir(data: dict):
     inicio, anotar = time.perf_counter(), traza.Turno(data.get("messages") or [])
     prueba = data.get("prueba") if isinstance(data.get("prueba"), dict) else {}
-    abierta = mesa.abrir(prueba.get("tutor"))
+    abierta = _mesa_de(prueba)
+    prueba = {k: v for k, v in prueba.items() if k != "tutor_antes"}
     respuesta, halladas, politica, nueva = _responder(data, abierta, anotar)
     texto = respuesta + "\n\n" + cerebro.fuente(halladas)
     yield {"tipo": "trozo", "texto": texto}
