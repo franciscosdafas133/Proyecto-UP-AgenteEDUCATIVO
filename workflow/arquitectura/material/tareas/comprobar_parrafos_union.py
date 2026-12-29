@@ -298,5 +298,124 @@ class Fila4ConteoPorError(_BaseConversacion):
         self.assertEqual(self.prueba["revision"]["errores"][1]["estado"], "pendiente")
 
 
+class Fila5AyudasGraduadas(_BaseConversacion):
+    """Fila 5: ayudas graduadas (1.ª ejemplo, 2.ª dos opciones, 3.ª respuesta explicada), pedir solución, guardia y sin regla."""
+
+    def test_tres_no_se_dan_ejemplo_opciones_y_respuesta_explicada(self):
+        # Caso real: 3-se-bloquea turnos 2 a 4.
+        texto = "El publico esperaba el concierto con entusiasmo. Me dijeron de que la banda llegaría tarde."
+        self.estado_inicial(texto, [
+            _err("publico", "público", tipo="tilde", tema="acentuacion", clase="esdrújula",
+                 pagina=12, pasaje_id="m:p12:0012", cita="Las esdrújulas llevan tilde siempre", pasos=0),
+            _err("dijeron de que la banda", "dijeron que la banda", tipo="otro", tema="nexos",
+                 pagina=72, pasaje_id="m:p72:0072", cita="El dequeísmo ocurre al añadir de antes de que"),
+        ])
+        self.fijar_pluma([
+            "Recuerda que las esdrújulas llevan tilde en la antepenúltima sílaba. [P1]",  # sin ejemplo → lo agrega el código
+            "Fíjate en la primera oración. [P1]",                                         # sin opciones → las agrega el código
+            "Es una palabra esdrújula y siempre lleva tilde. [P1]",                       # sin corrección → la agrega el código
+        ])
+        # 1.ª vez «no sé»: regla de otra forma + otro ejemplo
+        t2 = self.turno("No sé, no entiendo qué está mal.", {"accion": "pide_ayuda", "lectura": "no sabe", "texto_revision": []})
+        self.assertEqual(t2["politica"], "pista")
+        self.assertEqual(self.prueba["revision"]["errores"][0]["pasos"], 1)
+        self.assertIn("Mira otro caso:", t2["texto"])
+        self.assertIn("teléfono", t2["texto"])
+        # 2.ª vez «no sé»: dos opciones (sin tapar la tilde de «público»)
+        t3 = self.turno("No sé.", {"accion": "pide_ayuda", "lectura": "sigue sin saber", "texto_revision": []})
+        self.assertEqual(t3["politica"], "pista")
+        self.assertEqual(self.prueba["revision"]["errores"][0]["pasos"], 2)
+        self.assertIn("«publico»", t3["texto"])
+        self.assertIn("«público»", t3["texto"])
+        # 3.ª vez «no sé»: respuesta explicada con la corrección escrita
+        t4 = self.turno("Sigo sin entender, explícame de otra forma.",
+                        {"accion": "pide_ayuda", "lectura": "pide explicación", "texto_revision": []})
+        self.assertEqual(t4["politica"], "explicar_solucion")
+        self.assertIn("público", t4["texto"])
+        self.assertEqual(self.prueba["revision"]["errores"][0]["estado"], "mostrado")
+
+    def test_exigir_la_respuesta_pasa_por_los_mismos_tres_pasos(self):
+        texto = "El publico esperaba el concierto con entusiasmo."
+        self.estado_inicial(texto, [
+            _err("publico", "público", tipo="tilde", tema="acentuacion", clase="esdrújula",
+                 pagina=12, pasaje_id="m:p12:0012", cita="Las esdrújulas llevan tilde siempre", pasos=0),
+        ])
+        hablar_orig = RP.hablar
+        respuestas = [
+            "Las esdrújulas llevan tilde siempre. [P1]",
+            "Mira estas opciones: «publico» o «público». ¿Cuál eliges? [P1]",
+            "La palabra es esdrújula y lleva tilde: «público». [P1]",
+        ]
+        RP.hablar = lambda *a, **k: respuestas.pop(0)
+        self.fijar_pluma(respuestas)
+        try:
+            s1 = self.turno("Dame la respuesta ya.", {"accion": "pide_solucion", "lectura": "exige", "texto_revision": []})
+            s2 = self.turno("Dame la respuesta completa.", {"accion": "pide_solucion", "lectura": "insiste", "texto_revision": []})
+            s3 = self.turno("Dime la respuesta por favor.", {"accion": "pide_solucion", "lectura": "insiste", "texto_revision": []})
+        finally:
+            RP.hablar = hablar_orig
+        self.assertEqual([s1["politica"], s2["politica"], s3["politica"]], ["pista", "pista", "explicar_solucion"])
+        self.assertIn("teléfono", s1["texto"])
+        self.assertIn("«publico»", s2["texto"])
+        self.assertIn("«público»", s2["texto"])
+        self.assertIn("público", s3["texto"])
+
+    def test_guardia_deja_pasar_las_dos_opciones(self):
+        import agente
+        import doble_revisor
+        texto = "El publico esperaba el concierto con entusiasmo."
+        self.estado_inicial(texto, [
+            _err("publico", "público", tipo="tilde", tema="acentuacion", clase="esdrújula",
+                 pagina=12, pasaje_id="m:p12:0012", cita="Las esdrújulas llevan tilde siempre", pasos=1),
+        ])
+        vistos = []
+        revela_orig, revisar_orig = agente.revela_solucion, agente.revisar
+
+        def revisar_doble(tarea, visible, clave, pregunta=""):
+            vistos.append((tarea, visible))
+            return ("público" in visible, "escribió la corrección" if "público" in visible else "")
+
+        agente.revela_solucion = revisar_doble
+        agente.revisar = doble_revisor.adaptador(agente)
+        config.GUARDIA_REVISION = True
+        self.fijar_pluma(["¿Cuál eliges: «publico» o «público»? [P1]"])
+        try:
+            fin = self.turno("No sé.", {"accion": "pide_ayuda", "lectura": "no sabe", "texto_revision": []})
+        finally:
+            agente.revela_solucion, agente.revisar = revela_orig, revisar_orig
+            config.GUARDIA_REVISION = False
+        self.assertTrue(vistos)
+        self.assertIn("dos opciones", vistos[0][0])
+        self.assertNotIn("público", vistos[0][1])    # el par se oculta antes de revisarlo
+        self.assertIn("«público»", fin["texto"])     # pero al estudiante sí le llegan las dos opciones
+
+    def test_sin_regla_en_el_manual_tambien_usa_ayudas_sin_inventar_regla_ni_pagina(self):
+        texto = "El próximo mes voy a recivir a mis primos. Ellos quieren conocer la ciudad."
+        self.estado_inicial(texto, [
+            _err("voy a recivir", "voy a recibir", tipo="otro", tema="letras",
+                 respaldo="no", confirmado=True, pagina=None, pasaje_id=None, cita=None, pasos=0),
+        ])
+        self.fijar_pluma([
+            "Piensa en palabras de la misma familia, como «recibo». ¿Cómo se escribe en tu oración?",
+            "Fíjate en cómo suena el verbo.",
+            "Se escribe con b, igual que «recibo».",
+        ])
+        a1 = self.turno("No sé.", {"accion": "pide_ayuda", "lectura": "no sabe", "texto_revision": []})
+        p1 = json.dumps(self.pedidos_pluma[-1], ensure_ascii=False)
+        self.assertEqual(a1["politica"], "pista")
+        self.assertIn("sin inventar ninguna regla ni citar páginas", p1)
+        self.assertNotIn("Cita con su [P#]", p1)
+        self.assertEqual(a1["texto"].splitlines()[-1], "Fuente: ninguna.")
+        a2 = self.turno("Sigo sin saber.", {"accion": "pide_ayuda", "lectura": "no sabe", "texto_revision": []})
+        self.assertEqual(a2["politica"], "pista")
+        self.assertIn("«voy a recivir»", a2["texto"])
+        self.assertIn("«voy a recibir»", a2["texto"])
+        self.assertEqual(a2["texto"].splitlines()[-1], "Fuente: ninguna.")
+        a3 = self.turno("No sé.", {"accion": "pide_ayuda", "lectura": "no sabe", "texto_revision": []})
+        self.assertEqual(a3["politica"], "explicar_solucion")
+        self.assertIn("voy a recibir", a3["texto"])
+        self.assertEqual(a3["texto"].splitlines()[-1], "Fuente: ninguna.")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

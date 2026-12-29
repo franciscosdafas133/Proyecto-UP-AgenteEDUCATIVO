@@ -1090,6 +1090,8 @@ def _nota_por_tema(estado: dict, usuarios: list[str], politica: str, texto: str)
             if politica == "pista":
                 actual.setdefault("pasos", 0)
             lineas.append(
+                "- Esta vez sí escribe las dos opciones: su fragmento tal como lo escribió y la forma corregida, sin decir cuál es "
+                "la correcta." if politica == "opciones" else
                 "- No le digas la corrección todavía: invítalo a encontrarlo; si le cuesta, acota la búsqueda a esa oración. "
                 "No nombres la palabra ni el fragmento del error (eso le da la respuesta): da el dato y la regla, y "
                 "que él la encuentre. Si citas la oración, no resaltes (ni en negrita) el fragmento del error."

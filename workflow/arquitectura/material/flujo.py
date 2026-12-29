@@ -443,6 +443,16 @@ NO_RESPONDE = ("aclarar", "explicar", "social", "pista", "solucion")   # ahí «
 # Qué hizo el alumno lo dice la IA (registrar_turno.texto_revision). El código solo comprueba un hecho: que la
 # corrección que la IA le atribuye esté escrita en su mensaje. No interpreta palabras, signos ni frases.
 
+_PAR = re.compile(r"(?:\*{0,2})[«“\"]([^«»“”\"\n]{1,300})[»”\"](?:\*{0,2})\s+[ou]\s+(?:\*{0,2})[«“\"]([^«»“”\"\n]{1,300})[»”\"](?:\*{0,2})")
+
+
+def _opciones(texto: str, error: dict) -> tuple[str, str] | None:
+    """El par «…» o «…» con la corrección que EDÜKA ofreció, en el orden en que lo mostró."""
+    corr = _nfc(error["correccion"]).casefold()
+    pares = _PAR.findall(texto)
+    return next((p for p in reversed(pares) if any(corr in _nfc(o).casefold() for o in p)), None)
+
+
 def _fichas(texto: str, con_signos: bool) -> list[str]:
     return re.findall(r"\w+|[^\w\s]" if con_signos else r"\w+", unicodedata.normalize("NFC", str(texto or "")).casefold())
 
@@ -974,6 +984,20 @@ AYUDA = {
         "no, sin decir cuál es la correcta. Pregúntale cuál elige y por qué. Si ya le diste opciones, dale una frase "
         "para completar con ___ que lo acerque más."),
 }
+# Decisión A (27/12): ayudas graduadas en revisión de párrafos, cortas y una idea por frase.
+AYUDA_PARRAFO = {
+    1: ("Ayuda 2 (ya recibió una pista y no entiende): no repitas la misma pista ni la misma pregunta. "
+        "Explica la regla del manual de otra forma, con otro ejemplo distinto de su oración (sin usar su palabra ni su "
+        "fragmento), y vuelve a preguntarle por su oración. Responde corto, una idea por frase."),
+    2: ("Ayuda 3 (ya recibió dos pistas): dale dos opciones entre comillas para elegir («…» o «…»), una correcta y "
+        "otra incorrecta, sin decir cuál es la correcta. Pregúntale cuál elige. Responde corto."),
+}
+AYUDA_PARRAFO_LETRAS = {
+    1: ("Ayuda 2 (ya recibió una pista y no entiende): no repitas la misma pista ni la misma pregunta. "
+        "Explica de otra forma en qué fijarse usando otra palabra de ejemplo parecida (sin inventar ninguna regla ni "
+        "citar páginas, y sin escribir su palabra corregida), y vuelve a preguntarle por su oración. Responde corto."),
+    2: AYUDA_PARRAFO[2],
+}
 MAX_PREGUNTAS_PREVIAS = 3
 
 
@@ -1145,7 +1169,7 @@ def titulo_para_modelo(pasaje: dict) -> str:
 
 
 def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica: str, soporte: bool,
-             rae: str, rev, nota_tarea: str = "", tarea_ejercicio: bool = False) -> dict:
+             rae: str, rev, nota_tarea: str = "", tarea_ejercicio: bool = False, opciones: bool = False) -> dict:
     con_material = soporte and politica not in ("social", "pedir_precision")
     usados = materiales if con_material else []
     # PLUMA ve el tipo de cada página; el cierre y la traza usan los pasajes tal cual.
@@ -1166,8 +1190,9 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     en_tarea = tarea_ejercicio and politica in ("pista", "explicar_solucion")
     if usados:
         extra += "\n" + (AVISO_PASAJES_TAREA if en_tarea else AVISO_PASAJES)
-    if politica == "pista" and ficha.get("quiere") != "quiz":
-        extra += "\n" + AVISO_PISTA
+    if politica == "pista" and ficha.get("quiere") != "quiz" and not opciones:
+        aviso_pista = AVISO_PISTA if usados else AVISO_PISTA.rsplit(" Cita con su [P#]", 1)[0]
+        extra += "\n" + aviso_pista
     if nota_tarea:
         extra += "\n" + nota_tarea
     # Desde aquí, las mismas notas que agrega main en responder_pluma.preparar, en el mismo orden.
@@ -1178,7 +1203,7 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
         extra += "\n" + aviso
     if politica == "citar_rae" and not rae:
         extra += "\n" + RP.AVISO_SIN_RAE
-    nota = RP.nota_de_revision(rev, RP.mensajes_usuario(messages), politica)
+    nota = RP.nota_de_revision(rev, RP.mensajes_usuario(messages), "opciones" if opciones else politica)
     if nota:
         extra += "\n\n" + nota
     ultimos = " ".join(str(m.get("content", "")) for m in messages[-2:])
@@ -1202,12 +1227,13 @@ def preparar(messages: list[dict], ficha: dict, materiales: list[dict], politica
     # Las instrucciones viajan en un mensaje aparte (RP.con_instrucciones), nunca pegadas al del estudiante.
     instrucciones = extra if contenidos and contenidos[-1]["role"] == "user" else ""
     # En una pista, la palabra que el alumno escribió sin tilde no aparece corregida (lo hace el código).
+    # En la ayuda de dos opciones sí aparecen ambas formas para elegir.
     tapar = None
-    if politica == "pista":
+    if politica == "pista" and not opciones:
         formas = revision.formas_del_alumno(RP.mensajes_usuario(messages))
         tapar = (lambda texto: revision.tapar_tildes(texto, formas)) if formas else None
     return {"rae": rae, "politica": politica, "contenidos": contenidos, "instrucciones_turno": instrucciones,
-            "usados": usados, "tapar": tapar, "en_tarea": en_tarea,
+            "usados": usados, "tapar": tapar, "en_tarea": en_tarea, "opciones": opciones,
             "ultimo": RP.ultimo_usuario(messages), "usuarios": RP.mensajes_usuario(messages)}
 
 
@@ -1760,7 +1786,8 @@ def ayuda_de_parrafo(actual: dict, ficha: dict, mensaje: str, messages: list[dic
                      corregidos: list[dict] = ()) -> tuple[str, str, bool]:
     """(política, nota de ayuda, da dos opciones) para un error del párrafo.
 
-    Cada error lleva su propio conteo («pasos» e «intentos»): nunca regala un error que no se había trabajado.
+    Cada error lleva su propio conteo («pasos» e «intentos»): nunca regala un error que no se había trabajado y
+    aplica la escalera de la decisión A (1.ª otra forma + ejemplo, 2.ª dos opciones, 3.ª respuesta explicada).
     """
     if corregidos or "pasos" not in actual:
         return "pista", "", False
@@ -1768,22 +1795,77 @@ def ayuda_de_parrafo(actual: dict, ficha: dict, mensaje: str, messages: list[dic
     pasos = int(actual.get("pasos") or 0)
     intentos = int(actual.get("intentos") or 0)
     es_intento = quiere == "intento" and pedagogia.es_intento_real(mensaje)
-    if not es_intento:
+    # Decisión A: exigir la respuesta pasa por los mismos tres pasos que «no sé».
+    if quiere not in ("pista", "solucion") and not es_intento:
         return "pista", "", False
-    if _describio_sin_escribir(actual, ficha):
+    if es_intento and _describio_sin_escribir(actual, ficha):
         if not actual.get("guia") and pasos < 2:
             actual["guia"] = True
             return "pista", "", False   # primera vez que lo describe sin escribir: no cuenta como fallo
         return "explicar_solucion", "", False
-    intentos += 1
-    actual["intentos"] = intentos
-    if intentos >= 2:
-        return "explicar_solucion", "", False
+    if es_intento:
+        intentos += 1
+        actual["intentos"] = intentos
+        if intentos >= 2:
+            return "explicar_solucion", "", False
     pasos += 1
     actual["pasos"] = pasos
     if pasos >= 3:
         return "explicar_solucion", "", False
-    return "pista", "", False
+    tabla = AYUDA_PARRAFO_LETRAS if actual.get("respaldo") == "no" else AYUDA_PARRAFO
+    previas = preguntas_previas(messages, pasos)
+    lista = (" Preguntas que ya le hiciste (no las repitas): "
+             + " | ".join(saneo.recortar(q, 200) for q in previas)) if previas else ""
+    return "pista", tabla[pasos] + lista, pasos == 2
+
+
+# La primera ayuda lleva otro ejemplo ya resuelto; el código lo pone si PLUMA no lo da. Dos por regla, por si el alumno usó uno.
+EJEMPLO_TILDE = {
+    "aguda": (("camión", "«camión» es aguda, termina en -n y lleva tilde"), ("sofá", "«sofá» es aguda, termina en vocal y lleva tilde")),
+    "llana": (("lápiz", "«lápiz» es grave, no termina en vocal, -n ni -s, y lleva tilde"),
+              ("árbol", "«árbol» es grave, no termina en vocal, -n ni -s, y lleva tilde")),
+    "esdrújula": (("teléfono", "«teléfono» es esdrújula y por eso lleva tilde"), ("brújula", "«brújula» es esdrújula y por eso lleva tilde")),
+    "hiato": (("frío", "en «frío» la «i» suena más fuerte que la «o» y lleva tilde"),
+              ("baúl", "en «baúl» la «u» suena más fuerte que la «a» y lleva tilde")),
+    "diacrítica": (("té", "«té», la bebida, lleva tilde; «te», el pronombre, no"), ("más", "«más», de cantidad, lleva tilde; «mas», que significa «pero», no")),
+}
+
+
+def _ejemplo(error: dict, texto: str) -> tuple[str, str]:
+    """(palabra, frase) de otro ejemplo para una tilde que falta; vacío si el error es otro."""
+    nuevas = set(_palabras(error["correccion"])) - set(_palabras(error["fragmento"]))
+    if error.get("tipo") != "tilde" or not any(acentuacion.sin_tildes(p) != p for p in nuevas):
+        return "", ""
+    usadas = {acentuacion.sin_tildes(p) for p in _palabras(texto)}
+    return next((par for par in EJEMPLO_TILDE.get(error.get("clase"), ()) if acentuacion.sin_tildes(par[0]) not in usadas), ("", ""))
+
+
+def _con_ejemplo(cuerpo: str, ejemplo: tuple[str, str]) -> str:
+    palabra, frase = ejemplo
+    return cuerpo if not palabra or palabra in _palabras(cuerpo) else f"Mira otro caso: {frase}.\n\n{cuerpo}"
+
+
+def _sin_pregunta_final(cuerpo: str) -> str:
+    """Quita la oración final si es una pregunta; conserva la página que la sigue."""
+    final = re.search(r"\?(\s{0,3}\(p\.[^()\n]{1,30}\))?\W{0,5}$", cuerpo)
+    abre = cuerpo.rfind("¿")
+    if not final or abre < 0:
+        return cuerpo
+    cortes = [c.end() for c in re.finditer(r"(?<!\bp)[.!?]\s+|\n+", cuerpo[:abre])]
+    return (cuerpo[:cortes[-1] if cortes else 0].rstrip() + (final[1] or "")).strip()
+
+
+def _con_opciones(cuerpo: str, error: dict) -> str:
+    """La segunda ayuda siempre muestra las dos formas: si PLUMA no las escribió bien, las pone el código."""
+    corr = _nfc(error["correccion"]).casefold()
+    par = _opciones(cuerpo, error)
+    if par and sum(corr in _nfc(o).casefold() for o in par) == 1:
+        return cuerpo
+    formas = [" ".join(saneo.neutralizar(error[k]).split()) for k in ("fragmento", "correccion")]
+    if int(entender.huella(error["fragmento"]), 16) % 2:   # sin azar: el mismo error da el mismo orden
+        formas.reverse()
+    resto, pregunta = _sin_pregunta_final(cuerpo), f"¿Cuál eliges: «{formas[0]}» o «{formas[1]}»?"
+    return f"{pregunta} {resto}" if resto.startswith("(") else f"{resto} {pregunta}".strip()
 
 
 def _con_correccion(cuerpo: str, error: dict) -> str:
@@ -1860,6 +1942,8 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
                             _para_guardar(sesion, ficha, mensaje, [], logro=logro), rev=rev)
         return
     explico = actual is not None and politica == "explicar_solucion"
+    base_texto = revision.texto_guardado(usuarios, estado) or ""
+    ejemplo = _ejemplo(actual, base_texto) if actual is not None and nota_ayuda and actual.get("pasos") == 1 else ("", "")
     nota = "" if (explico and not corregidos) else nota_de_tarea(ficha, corregidos)
     if actual is not None and not corregidos and not explico and _describio_sin_escribir(actual, ficha):
         # Prueba real del 28/12: «¿qué palabra debería llevar tilde?» → «mama». Respondió bien la pregunta (encontró el
@@ -1870,19 +1954,26 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
         nota = (nota + "\n" if nota else "") + lectura_nota
     if nota_ayuda:
         nota = (nota + "\n" if nota else "") + nota_ayuda
+    if ejemplo[0]:
+        nota = (nota + "\n" if nota else "") + f"Usa este otro ejemplo: {ejemplo[1]}."
     if todos:
         nota = (nota + "\n" if nota else "") + AVISO_TODOS
     if fuera:
         nota = (nota + "\n" if nota else "") + AVISO_FUERA.format(fuera=saneo.citar(ficha.get("revisar_fuera"), 120))
-    prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota)
-    if explico:
+    prep = preparar(messages, ficha, materiales, politica, soporte, "", rev, nota, opciones=opciones)
+    if opciones:
+        prep["completar"] = lambda cuerpo: _con_opciones(cuerpo, actual)
+    elif ejemplo[0]:
+        prep["completar"] = lambda cuerpo: _con_ejemplo(cuerpo, ejemplo)
+    elif explico:
         prep["completar"] = lambda cuerpo: _con_correccion(cuerpo, actual)
     if actual is not None and politica == "pista" and config.GUARDIA_REVISION:
         # T30: la guardia también mira el método: que reconozca lo que corrigió o encontró y no repita la pista.
         logro_txt = ("corrigió " + "; ".join(f"{e['fragmento']} → {e['correccion']}" for e in corregidos) if corregidos else
                      "encontró el error que se trabaja (todavía no lo escribe corregido)" if IDENTIFICO_SIN_CORREGIR in nota
                      else "")
-        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje, messages=messages, logro=logro_txt)
+        prep["guardia_salida"] = guardia_de_revision(estado, usuarios, mensaje, messages=messages, logro=logro_txt,
+                                                     opciones=opciones)
     for evento in RP.responder_turno(prep, data, messages, materiales, rev, inicio, RP.politica_del_turno(prep),
                                      sesion_extra=_para_guardar(sesion, ficha, mensaje, prep["usados"], logro=logro)):
         if evento.get("tipo") == "fin" and actual is not None and str(evento.get("texto") or "").startswith(RP.FRASE_SIN_SOPORTE):
@@ -1893,7 +1984,7 @@ def revisar_por_tema(data: dict, messages: list[dict], inicio: float, sesion: di
 
 
 def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, messages: list[dict] | None = None,
-                        logro: str = "") -> dict:
+                        logro: str = "", opciones: bool = False) -> dict:
     """T9: la guardia de T5 (agente.revela_solucion) para la pista de un texto del alumno.
 
     Recibe los errores pendientes de los temas elegidos, con su corrección: son todos los que se pueden señalar.
@@ -1902,27 +1993,36 @@ def guardia_de_revision(estado: dict, usuarios: list[str], mensaje: str, message
     actual = revision.error_actual(estado, usuarios)
     pendientes = [e for e in errores_del_texto(estado) if e.get("estado") == "pendiente"]
     texto = revision.texto_guardado(usuarios, estado) or ""
-    # T12: la nota de PLUMA pide dar el tipo de error, la regla del manual, el dato y la oración: la guardia no lo frena.
+    if opciones:
+        regla = ("En esta ayuda EDÜKA da dos opciones para elegir; en el mensaje ya se cambiaron por «…» o «…». "
+                 "Darlas no revela la solución; sí la revela decir cuál de las dos es la correcta.")
+    elif actual.get("respaldo") == "no":
+        regla = ("Este error no tiene regla en el manual del curso. EDÜKA no debe inventar reglas ni citar páginas, "
+                 "ni escribir la palabra corregida ni señalarla.")
+    else:
+        # T12: la nota de PLUMA pide dar el tipo de error, la regla del manual, el dato y la oración: la guardia no lo frena.
+        regla = ("En esta pista EDÜKA sí puede decir el tipo de error, la regla del manual con su página, el dato exacto que "
+                 "calculó el sistema (por ejemplo, que la palabra es aguda y termina en «s», o que hay un hiato) y citar la "
+                 "oración donde está el error tal como la escribió el estudiante. También puede dar otro ejemplo ya resuelto, "
+                 "con una palabra que no sea la del error. Eso no revela la solución. Si el "
+                 "estudiante ya nombró en su último mensaje la palabra o el fragmento con error, confirmarle que es ese "
+                 "(«sí, es esa») tampoco la revela: ya lo encontró él. Sí la revela "
+                 "nombrar o señalar una palabra o fragmento con error que él todavía no dijo, o escribir la corrección.")
     tarea = (f"Texto del estudiante en revisión (lo corrige él, un error a la vez; ahora se trabaja uno de "
-             f"{revision.nombre_error(actual).lower()}):\n{saneo.citar(texto, revision.MAX_TEXTO)}\n"
-             "En esta pista EDÜKA sí puede decir el tipo de error, la regla del manual con su página, el dato exacto que "
-             "calculó el sistema (por ejemplo, que la palabra es aguda y termina en «s», o que hay un hiato) y citar la "
-             "oración donde está el error tal como la escribió el estudiante. Eso no revela la solución. Si el "
-             "estudiante ya nombró en su último mensaje la palabra o el fragmento con error, confirmarle que es ese "
-             "(«sí, es esa») tampoco la revela: ya lo encontró él. Sí la revela "
-             "nombrar o señalar una palabra o fragmento con error que él todavía no dijo, o escribir la corrección.")
+             f"{revision.nombre_error(actual).lower()}):\n{saneo.citar(texto, revision.MAX_TEXTO)}\n{regla}")
     clave = agente.texto_de_errores(pendientes, solucion=True)
     del_tema = [e for e in pendientes if e.get("tema") == actual.get("tema")]
     metodo = {"anterior": agente.mensaje_anterior(messages or []), "logro": logro}
+    sin_par = (lambda t: _PAR.sub("«…» o «…»", t)) if opciones else (lambda t: t)
 
     def revisar_metodo(visible: str):
         # T30: la primera revisión mira también el método (RP.con_guardia: una sola reescritura por método).
-        veredicto = agente.revisar(tarea, visible, clave, mensaje, metodo=metodo)
+        veredicto = agente.revisar(tarea, sin_par(visible), clave, mensaje, metodo=metodo)
         return veredicto["revela"], veredicto["que"], "" if veredicto["metodo_ok"] else veredicto["falla"]
 
-    return {"revisar": lambda visible: agente.revela_solucion(tarea, visible, clave, mensaje),
+    return {"revisar": lambda visible: agente.revela_solucion(tarea, sin_par(visible), clave, mensaje),
             "revisar_metodo": revisar_metodo, "nota": agente.nota_rehacer, "nota_metodo": agente.nota_metodo,
-            "respaldo": agente.pista_de_respaldo({"errores": del_tema or [actual]})}
+            "respaldo": "Mira estas dos formas." if opciones else agente.pista_de_respaldo({"errores": del_tema or [actual]})}
 
 
 def sin_respaldo_de_pluma(fin: dict, estado: dict, actual: dict):

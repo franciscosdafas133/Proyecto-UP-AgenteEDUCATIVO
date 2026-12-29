@@ -1451,7 +1451,7 @@ def _cerrar(prep: dict, crudo: str) -> tuple[str, str]:
     # Sin ficha de la RAE ni pasajes, «según la RAE» solo puede venir de la memoria del modelo.
     if politica == "citar_rae" and not rae and not usados and atribuye_rae(cuerpo):
         return FRASE_SIN_RAE, "Fuente: ninguna."
-    if politica == "pista":
+    if politica == "pista" and not prep.get("opciones"):
         ultimo = str(prep.get("ultimo") or "").strip()
         usuarios = [str(t).strip() for t in (prep.get("usuarios") or []) if str(t).strip()]
         if not ultimo and usuarios:
