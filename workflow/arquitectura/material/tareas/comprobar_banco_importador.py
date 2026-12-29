@@ -491,6 +491,9 @@ def probar_formatos_de_revision() -> None:
     assert uno["enunciado"] == "Señale si el siguiente enunciado presenta una oración completa.", uno["enunciado"]
     # El correo se califica con la estructura del correo formal, no como párrafo analizante.
     assert e.rubrica_del_item({}, "correo") == e.RUBRICA_CORREO
+    # Los criterios escritos en el banco mandan en todos los temas.
+    escrita = ["Uno del banco", "Dos del banco", "Tres del banco"]
+    assert all(e.rubrica_del_item({"rubrica": escrita}, tema) == escrita for tema in e.TEMAS)
     # Un requisito que ya está en la consigna no se repite debajo.
     convertido, _, _ = imp.convertir({"formato": "redaccion", "enunciado": "Redacte un correo y solicite la prueba.",
                                       "requisitos": ["y solicite la prueba", "cinco oraciones"]})

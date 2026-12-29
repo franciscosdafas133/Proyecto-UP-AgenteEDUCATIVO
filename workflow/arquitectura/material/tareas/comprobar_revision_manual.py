@@ -128,22 +128,25 @@ def prueba_foto() -> None:
 
 
 def prueba_rubrica() -> None:
+    escrita = ["Criterio del banco uno", "Criterio del banco dos", "Criterio del banco tres"]
     inventada = ["criterio inventado uno", "criterio inventado dos", "criterio inventado tres"]
     item = e.preparar({
         "formato": "redaccion",
         "enunciado": "Redacta un párrafo analizante de cinco o seis oraciones.",
         "texto": "La biblioteca abrió un espacio de lectura.",
-        "rubrica": inventada,
+        "rubrica": escrita,
     }, "estructura")
-    assert item["rubrica"] == revision_manual.rubrica_redaccion()
-    assert "inventado" not in " ".join(item["rubrica"])
+    assert item["rubrica"] == escrita
     repaso = e.preparar({
         "formato": "redaccion",
         "enunciado": "Redacta un párrafo analizante de cinco o seis oraciones.",
         "texto": "La biblioteca abrió un espacio de lectura.",
-        "rubrica": inventada,
+        "rubrica": escrita,
     }, "repaso")
-    assert repaso["rubrica"] == revision_manual.rubrica_redaccion()
+    assert repaso["rubrica"] == escrita
+    # Sin tres criterios bien escritos, los del párrafo analizante.
+    for mala in (None, escrita[:2], [*escrita[:2], " "], " ".join(escrita)):
+        assert e.rubrica_del_item({"rubrica": mala}, "estructura") == revision_manual.rubrica_redaccion(), mala
 
     def generar(sistema, pedido):
         if "Crea ejercicios" in sistema:
@@ -168,9 +171,7 @@ def prueba_rubrica() -> None:
     hechos = e.generar_ejercicios("estructura", ["redaccion"], [{"page": 7, "title": "P", "text": "analizante"}], generar)
     assert hechos and hechos[0]["rubrica"] == revision_manual.rubrica_redaccion()
     nota = quiz_practico.corregir_redaccion(
-        {"formato": "redaccion", "tema": "estructura", "id": "x", "rubrica": inventada,
-         "enunciado": "Redacta.", "texto": "",
-         "campos": [{"id": "respuesta", "etiqueta": "Tu redacción", "opciones": []}]},
+        hechos[0],
         "La lectura ayuda. Ordena ideas. Cierra el párrafo. Suma un ejemplo. Resume el tema.",
         [],
         generar,
@@ -178,6 +179,20 @@ def prueba_rubrica() -> None:
     assert "NO DEBE APARECER" not in nota["explicacion"]
     assert "inventado" not in nota["explicacion"]
     assert "p. 7" in nota["explicacion"]
+
+    # Una pregunta del banco se califica con sus criterios, no con los del párrafo analizante.
+    visto = {}
+
+    def generar_banco(sistema, pedido):
+        if "rubrica" in json.loads(pedido):
+            visto.update(sistema=sistema, rubrica=json.loads(pedido)["rubrica"])
+            return json.dumps({"motivo": "", "fuera_de_tema": False,
+                               "criterios": [{"puntaje": 1, "observacion": "cumple"}] * 3})
+        return json.dumps({"errores": []})
+
+    nota = quiz_practico.corregir_redaccion(item, "La lectura ayuda.", [], generar_banco)
+    assert visto["rubrica"] == escrita and "por los del párrafo analizante" in visto["sistema"]
+    assert all(criterio in nota["explicacion"] for criterio in escrita) and "p. 7" not in nota["explicacion"]
 
 
 def prueba_rubrica_correo() -> None:

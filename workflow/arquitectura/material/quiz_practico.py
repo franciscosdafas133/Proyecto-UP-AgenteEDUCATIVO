@@ -145,6 +145,12 @@ def armar(modo: str, temas: list[str], anteriores: list[str], generar=None, corp
             disponibles.sort(key=lambda item: item["id"] in excluir)
             turnos.append(disponibles)
         random.shuffle(turnos)
+        # Si entra el análisis sintáctico, sale siempre al menos uno: primero, uno que no salió antes.
+        analisis = [(turno, i) for turno in turnos for i in turno if i["formato"] == "sintaxis" and i["id"] not in reservados]
+        if modo in e.EVALUACIONES and analisis:
+            turno, item = min(analisis, key=lambda par: par[1]["id"] in excluir)
+            turno.remove(item)
+            turno.insert(0, item)
         items = []
         # Una pregunta de cada tema por turno: así salen todos los temas de la sección.
         while turnos and len(items) < regla["cantidad"]:
