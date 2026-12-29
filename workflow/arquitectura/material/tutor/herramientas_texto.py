@@ -71,7 +71,17 @@ def _abrir(ctx: Contexto, texto: str, hallado: dict) -> dict:
                                    "dudosos": hallado.get("dudosos") or 0, **de_archivo(ctx, texto)})
     _poner(ctx, m)
     ctx.politicas.append("pista")
-    return {"hay_que_trabajar": True, "ayuda": _avanzar(ctx, ctx.mesa["abierto"], "abre")}
+    return {"hay_que_trabajar": True, "errores": _cuantos(hallado["puntos"]),
+            "ayuda": _avanzar(ctx, ctx.mesa["abierto"], "abre")}
+
+
+def _cuantos(puntos: list[dict]) -> dict:
+    """Cuántos errores confirmados hay y de qué tipo, nunca cuáles (29/12: sin el número, Luna decía «un detalle de
+    tilde» cuando eran dos). Lo mismo que dice la vista de la mesa en los turnos siguientes."""
+    tipos: dict[str, int] = {}
+    for p in puntos:
+        tipos[p["tipo"]] = tipos.get(p["tipo"], 0) + 1
+    return {"total": len(puntos), "por_tipo": tipos}
 
 
 def _retomar(ctx: Contexto, trabajo: dict) -> dict:

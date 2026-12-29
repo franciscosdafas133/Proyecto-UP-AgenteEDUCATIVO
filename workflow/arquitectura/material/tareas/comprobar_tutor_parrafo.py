@@ -101,8 +101,9 @@ def _nada_pendiente(luna, salida):
 def prueba_tres_errores_ayuda_1_del_primero() -> None:
     salida, luna, lector = _abierto_el_parrafo(dudosos=2)
     assert lector.pedidos == [TEXTO], "una sola revisión del párrafo entero"
-    assert salidas(luna.pedidos[1]) == [{"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde",
-                                                                             "oracion": S1}}]
+    res_abre = salidas(luna.pedidos[1])
+    assert res_abre[0].pop("errores")["total"] == 3, "dice cuántos errores, no cuáles (29/12)"
+    assert res_abre == [{"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": S1}}]
     assert _cuentas(salida) == [("tilde", "pendiente", 1, 0), ("signo", "pendiente", 0, 0),
                                 ("concordancia", "pendiente", 0, 0)], "un punto a la vez, cada uno con su cuenta"
     assert abierto(salida)["clase"] == "texto" and salida["politica"] == "pista"

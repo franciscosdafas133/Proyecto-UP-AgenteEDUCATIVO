@@ -133,8 +133,9 @@ def prueba_oracion_con_un_error() -> None:
                     escribe("¡Hola! Mira tu oración: hay una palabra a la que le falta algo. ¿La buscas?")), revisa)
     salida = turno_de(charla(f"holi profe, me revisas esto porfa {ORACION}"))
     assert revisa.pedidos == [(ORACION, date(2027, 2, 13))], "revisa lo del alumno, tal cual, con la fecha del turno"
-    assert salidas(luna.pedidos[1]) == [{"hay_que_trabajar": True,
-                                         "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": ORACION}}]
+    res_abre = salidas(luna.pedidos[1])
+    assert res_abre[0].pop("errores")["total"] >= 1, "dice cuántos errores, no cuáles (29/12)"
+    assert res_abre == [{"hay_que_trabajar": True, "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": ORACION}}]
     trabajo = abierto(salida)
     assert trabajo["clase"] == "texto" and trabajo["texto"] == ORACION
     assert trabajo["puntos"][0]["ayudas"] == 1 and trabajo["puntos"][0]["estado"] == "pendiente"
@@ -416,6 +417,15 @@ def prueba_al_azar_nada_se_adelanta() -> None:
             for p in (prueba["tutor"]["abierto"] or {"puntos": []})["puntos"]:
                 assert 0 <= p["ayudas"] <= 3 and 0 <= p["fallos"] <= 2
     assert {1, 2, 3, "solucion", "terminado"} <= niveles, niveles
+
+
+def prueba_revisar_dice_cuantos_errores_sin_decir_cuales() -> None:
+    """29/12: con dos tildes, Luna dijo «un detalle de tilde» porque la herramienta no decía cuántos."""
+    from tutor import herramientas_texto as X
+    salida = X._cuantos([{"tipo": "tilde", "correccion": "mamá"}, {"tipo": "tilde", "correccion": "cocinó"},
+                         {"tipo": "signo", "correccion": "pollo."}])
+    assert salida == {"total": 3, "por_tipo": {"tilde": 2, "signo": 1}}, salida
+    assert "mamá" not in str(salida) and "cocinó" not in str(salida)
 
 
 if __name__ == "__main__":
