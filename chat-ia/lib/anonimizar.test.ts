@@ -224,6 +224,17 @@ describe("anonimizarSesion: la mesa del motor nuevo (prueba.tutor)", () => {
     expect(abierto.texto.slice(p.inicio, p.fin)).toBe(p.fragmento);
   });
 
+  it("la pregunta y las dudas no dejan ver el nombre tapado en el texto", () => {
+    const m = mesa();
+    m.abierto.pregunta = "¿Por qué Carranza dictaron está mal? Me dijo mi tía Rosa.";
+    m.explicado = [{ duda: "¿Carranza va con tilde?", paginas: [3] }];
+    Object.assign(m.antes, { explicado: [{ duda: "¿y Carranza?", paginas: [] }] });
+    const g = guardar(m);
+    expect(g.abierto.pregunta).toBe("¿Por qué [nombre] dictaron está mal? Me dijo mi tía [nombre].");
+    expect(g.explicado[0].duda).toBe("¿[nombre] va con tilde?");
+    expect(JSON.stringify(g)).not.toMatch(/Carranza|Rosa/);
+  });
+
   it("las demás claves siguen con el filtro de siempre", () => {
     expect(anonimizarSesion({ fase: "x", correo: "a@b.pe", otra: { id: "12345678" }, tutor: null }))
       .toEqual({ fase: "x", correo: "[correo]", otra: { id: "[dni]" }, tutor: null });

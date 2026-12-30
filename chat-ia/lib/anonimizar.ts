@@ -254,7 +254,13 @@ function marcasDe(original: string): { texto: string; tramos: Marca[] } {
 
 /** Frases del revisor: ahí el nombre del texto puede ir entero, por partes o ya con su tilde. */
 function quitarNombres(original: string, tramos: Marca[]): (frase: string) => string {
-  const nombres = tramos.filter(({ marca }) => marca === "[nombre]").map(({ desde, hasta }) => original.slice(desde, hasta).trim());
+  return tapar(nombresDe(original, tramos));
+}
+
+const nombresDe = (original: string, tramos: Marca[]) =>
+  tramos.filter(({ marca }) => marca === "[nombre]").map(({ desde, hasta }) => original.slice(desde, hasta).trim());
+
+function tapar(nombres: string[]): (frase: string) => string {
   const partesDeNombre = nombres.flatMap((nombre) => [nombre, ...(nombre.match(/\p{Lu}[\p{L}'’-]+/gu) ?? [])]).filter(Boolean);
   return (frase) => partesDeNombre.reduce((salida, nombre) => {
     const plano = new RegExp(`(?<![\\p{L}\\p{N}])${escapar(sinTilde(nombre))}(?![\\p{L}\\p{N}])`, "gu");
@@ -340,16 +346,26 @@ function buscarCerca(texto: string, aguja: string, cerca: number): number {
  * La mesa del motor nuevo: el texto de cada trabajo se filtra como el de una revisión y cada punto se vuelve a ubicar
  * en ese texto, para que `texto.slice(inicio, fin)` siga siendo su fragmento. Id, números y estados quedan igual.
  */
-function anonimizarMesa(crudo: unknown, guardada: unknown, hondo = 3): unknown {
+function anonimizarMesa(crudo: unknown, guardada: unknown, hondo = 3, heredados: string[] = []): unknown {
   if (!esFicha(crudo) || !esFicha(guardada)) return guardada;
   try {
     const mesa = { ...guardada };
-    if ("abierto" in crudo) mesa.abierto = anonimizarTrabajo(crudo.abierto, guardada.abierto);
+    // Los nombres tapados en los textos de la mesa también se tapan en sus dudas.
+    const nombres = [...heredados];
+    if ("abierto" in crudo) mesa.abierto = anonimizarTrabajo(crudo.abierto, guardada.abierto, nombres);
     if (Array.isArray(crudo.pausa) && Array.isArray(guardada.pausa)) {
       const pausa = guardada.pausa;
-      mesa.pausa = crudo.pausa.map((trabajo, i) => anonimizarTrabajo(trabajo, pausa[i]));
+      mesa.pausa = crudo.pausa.map((trabajo, i) => anonimizarTrabajo(trabajo, pausa[i], nombres));
     }
-    if ("antes" in crudo && hondo > 0) mesa.antes = anonimizarMesa(crudo.antes, guardada.antes, hondo - 1);
+    if (Array.isArray(crudo.explicado) && Array.isArray(guardada.explicado)) {
+      const explicado = guardada.explicado;
+      const sinNombres = tapar(nombres);
+      mesa.explicado = crudo.explicado.map((fila, i) => {
+        if (!esFicha(fila) || !esFicha(explicado[i]) || typeof fila.duda !== "string") return explicado[i];
+        return { ...explicado[i], duda: sinNombres(anonimizar(fila.duda)) };
+      });
+    }
+    if ("antes" in crudo && hondo > 0) mesa.antes = anonimizarMesa(crudo.antes, guardada.antes, hondo - 1, nombres);
     if (Array.isArray(crudo.retos_vistos) && Array.isArray(guardada.retos_vistos)) {
       const vistos = guardada.retos_vistos;
       mesa.retos_vistos = crudo.retos_vistos.map((id, i) => sinTocar(id, vistos[i]));
@@ -360,18 +376,23 @@ function anonimizarMesa(crudo: unknown, guardada: unknown, hondo = 3): unknown {
   }
 }
 
-function anonimizarTrabajo(crudo: unknown, guardado: unknown): unknown {
+/** `nombres` recibe los nombres tapados en su texto, para las dudas de la mesa. */
+function anonimizarTrabajo(crudo: unknown, guardado: unknown, nombres: string[]): unknown {
   if (!esFicha(crudo) || !esFicha(guardado)) return guardado;
   const trabajo = { ...guardado };
   for (const campo of ["id", "reto_id", "clase", "tema"]) if (campo in crudo) trabajo[campo] = sinTocar(crudo[campo], guardado[campo]);
   if (typeof crudo.archivo === "string") trabajo.archivo = anonimizar(crudo.archivo);
-  if (typeof crudo.texto !== "string") return trabajo;
-  const original = crudo.texto;
-  const { texto, tramos } = marcasDe(original);
+  const original = typeof crudo.texto === "string" ? crudo.texto : null;
+  const { texto, tramos } = original === null ? { texto: "", tramos: [] } : marcasDe(original);
+  const propios = original === null ? [] : nombresDe(original, tramos);
+  nombres.push(...propios);
+  // La pregunta habla del texto: mismo filtro que él, y sin los nombres que en él se taparon.
+  if (typeof crudo.pregunta === "string") trabajo.pregunta = tapar(propios)(anonimizar(crudo.pregunta));
+  if (original === null) return trabajo;
   trabajo.texto = texto;
   if (Array.isArray(crudo.puntos) && Array.isArray(guardado.puntos)) {
     const puntos = guardado.puntos;
-    const sinNombres = quitarNombres(original, tramos);
+    const sinNombres = tapar(propios);
     trabajo.puntos = crudo.puntos.map((punto, i) => anonimizarPunto(punto, puntos[i], original, texto, tramos, sinNombres));
   }
   return trabajo;
