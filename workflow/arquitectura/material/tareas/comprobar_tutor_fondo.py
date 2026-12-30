@@ -284,6 +284,7 @@ def prueba_dos_oraciones_de_un_mensaje_son_textos_nuevos() -> None:
     for prueba in ({}, _con_el_trozo_en_pausa()):
         salida, (uno, dos), lector = _dos_llamadas(prueba)
         assert lector.pedidos == [EX, NI], lector.pedidos
+        assert uno.pop("revisado") == EX and dos.pop("revisado") == NI   # 29/12: dice qué texto revisó
         assert uno == {"hay_que_trabajar": True, "errores": {"total": 1, "por_tipo": {"tilde": 1}},
                        "ayuda": {"nivel": 1, "tipo": "tilde", "oracion": EX}}, uno
         assert dos == {"hay_que_trabajar": True, "errores": {"total": 1, "por_tipo": {"concordancia": 1}},
