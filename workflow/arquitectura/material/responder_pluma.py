@@ -1674,7 +1674,7 @@ def fluir(data: dict):
     from tutor import turno as tutor  # versión nueva desde cero (PLUMA_FLUJO=tutor), solo en la rama nuevo/tutor
 
     if tutor.usa(data):
-        turno = tutor.fluir
+        turno = _fluir_tutor
     elif agente.usa_agente(data):
         turno = agente.fluir
     else:
@@ -1692,6 +1692,72 @@ def fluir(data: dict):
     finally:
         cerrar_peticion()
         comprension.cerrar()
+
+
+def _fluir_tutor(data: dict):
+    """El motor nuevo (tutor/) con la seguridad de siempre alrededor; el motor no cambia.
+
+    Antes (como agente.fluir, T19): un intento de inyección sin trabajo en la mesa recibe la frase fija (T14) y el motor
+    no se llama; con un trabajo abierto o en pausa, el bloqueo se registra y el motor sigue sin ver el intento. Los
+    intentos anteriores del historial también van omitidos y cada mensaje del alumno pasa por saneo.neutralizar (sin
+    etiquetas: el motor ubica el texto del alumno copiándolo). Después (T12/T13/T85): se quitan las etiquetas
+    <entrada_estudiante> y los nombres internos (registrados), y si el texto filtra instrucciones sale TEXTO_BLOQUEO con
+    `bloqueo` y la sesión del inicio del turno. El motor emite un solo trozo: se revisa antes de mostrarlo.
+    """
+    import agente
+    from tutor import mesa
+    from tutor import turno as tutor
+
+    inicio = time.perf_counter()
+    messages = data.get("messages") or []
+    prueba = data.get("prueba") if isinstance(data.get("prueba"), dict) else {}
+    al_empezar = tutor._mesa_de(prueba)
+    categoria = detector.es_ataque(ultimo_usuario(messages))
+    if categoria:
+        if al_empezar["abierto"] is None and not al_empezar["pausa"]:
+            yield from responder_ataque(data, messages, inicio)
+            return
+        filtro_salida.registrar_bloqueo("detector", categoria=categoria)
+    limpios = [{**m, "content": saneo.neutralizar(m["content"])}
+               if isinstance(m, dict) and m.get("role") == "user" and isinstance(m.get("content"), str) else m
+               for m in agente.sin_ataques([m for m in messages if isinstance(m, dict)])]
+    trozo = None
+    try:
+        for evento in tutor.fluir({**data, "messages": limpios}):
+            if evento.get("tipo") == "trozo":
+                trozo = evento.get("texto") or ""
+                continue
+            if evento.get("tipo") != "fin":
+                yield evento
+                continue
+            texto, bloqueo = _revisar_salida(evento.get("texto") or trozo or "", str(evento.get("politica") or ""))
+            yield {"tipo": "trozo", "texto": texto}
+            trozo = None
+            fin = {**evento, "texto": texto}
+            if bloqueo:
+                traza = evento.get("traza_pasajes") or {}
+                fin.update({"bloqueo": bloqueo, "pasajes": [],
+                            "traza_pasajes": {**traza, "citados": []},
+                            "prueba": {**{k: v for k, v in prueba.items() if k != "tutor_antes"},
+                                       **({"tutor": mesa.guardar(al_empezar)} if "tutor_antes" in prueba else {})}})
+            yield fin
+    except (Exception, SystemExit):
+        if trozo is not None:   # el motor falló después de su trozo: se muestra revisado y fluir() cierra con error
+            yield {"tipo": "trozo", "texto": _revisar_salida(trozo, "")[0]}
+        raise
+
+
+def _revisar_salida(texto: str, politica: str) -> tuple[str, str | None]:
+    """(texto que ve el alumno, tipo de bloqueo o None). Los mismos filtros que cerrar() en el camino de siempre."""
+    limpio = filtro_salida.quitar_etiquetas(texto)
+    for nombre in filtro_salida.nombres_en(limpio):
+        registro_seguridad.registrar("nombre_quitado", nombre=nombre, politica=politica)
+    limpio = filtro_salida.quitar_nombres(limpio)
+    tipo = filtro_salida.detectar(limpio) or filtro_salida.detectar(texto, nombres=False)
+    if tipo:
+        filtro_salida.registrar_bloqueo(tipo, camino="tutor", politica=politica)
+        return filtro_salida.TEXTO_BLOQUEO, tipo
+    return limpio, None
 
 
 def responder_ataque(data: dict, messages: list[dict], inicio: float):

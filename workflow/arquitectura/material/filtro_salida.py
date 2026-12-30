@@ -11,7 +11,8 @@ Las etiquetas <entrada_estudiante> no bloquean: el modelo puede citarlas al cita
 
 Instrucciones fijas que cuentan (_fuentes): PLUMA sin la línea del canario, flujo.AVISO_PASAJES,
 flujo.AVISO_PISTA, responder_pluma.AVISO_SIN_RAE y trazabilidad.AVISO_PUNTO, más la parte fija de
-quiz.aviso(). Se restan las frases que el tutor sí puede decir (_decibles): las frases fijas que el servidor
+quiz.aviso(), la instrucción del agente y los prompts del motor nuevo (tutor/prompts). Se restan las frases
+que el tutor sí puede decir (_decibles): las frases fijas que el servidor
 le manda al estudiante (FRASE_*, AVISO_CORTE, RELATO_PUNTO, AVISO_ARGUMENTATIVO), SOBRE_TI (es su
 presentación), lo que PLUMA pone entre «», la línea de identidad, la de la estructura del párrafo y las
 convenciones de la sección 7 (son contenido del curso), y todo el texto del manual (el tutor lo cita). Las notas armadas en línea dentro de
@@ -105,8 +106,11 @@ def _fuentes() -> list[str]:
                   "Si pide otra cosa, no la llames.")
     import agente  # flujo agente (documentacion/ia-decide): su instrucción también se vigila
     propia = [ln for ln in agente.AGENTE.splitlines() if TOKEN_CANARIO not in ln]
+    # El motor nuevo (tutor/, PLUMA_FLUJO=tutor): sus instrucciones también se vigilan.
+    tutor = [(ROOT / "tutor" / "prompts" / f"{n}.txt").read_text(encoding="utf-8")
+             for n in ("eduka", "revisar", "comparar", "mirada", "analizar")]
     return ["\n".join(pluma), flujo.AVISO_PASAJES, flujo.AVISO_PISTA, RP.AVISO_SIN_RAE, AVISO_PUNTO, aviso_quiz,
-            "\n".join(propia), agente.REVISOR]
+            "\n".join(propia), agente.REVISOR, *tutor]
 
 
 def _decibles() -> list[str]:
