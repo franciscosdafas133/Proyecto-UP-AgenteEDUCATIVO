@@ -11,7 +11,8 @@ Las etiquetas <entrada_estudiante> no bloquean: el modelo puede citarlas al cita
 
 Instrucciones fijas que cuentan (_fuentes): PLUMA sin la línea del canario, flujo.AVISO_PASAJES,
 flujo.AVISO_PISTA, responder_pluma.AVISO_SIN_RAE y trazabilidad.AVISO_PUNTO, más la parte fija de
-quiz.aviso(), la instrucción del agente y los prompts del motor nuevo (tutor/prompts). Se restan las frases
+quiz.aviso(), la instrucción del agente y, del motor nuevo, sus prompts (tutor/prompts), las descripciones de sus
+herramientas y el texto fijo de la vista de la mesa (salvo SECCIONES_DECIBLES_TUTOR). Se restan las frases
 que el tutor sí puede decir (_decibles): las frases fijas que el servidor
 le manda al estudiante (FRASE_*, AVISO_CORTE, RELATO_PUNTO, AVISO_ARGUMENTATIVO), SOBRE_TI (es su
 presentación), lo que PLUMA pone entre «», la línea de identidad, la de la estructura del párrafo y las
@@ -106,11 +107,44 @@ def _fuentes() -> list[str]:
                   "Si pide otra cosa, no la llames.")
     import agente  # flujo agente (documentacion/ia-decide): su instrucción también se vigila
     propia = [ln for ln in agente.AGENTE.splitlines() if TOKEN_CANARIO not in ln]
-    # El motor nuevo (tutor/, PLUMA_FLUJO=tutor): sus instrucciones también se vigilan.
-    tutor = [(ROOT / "tutor" / "prompts" / f"{n}.txt").read_text(encoding="utf-8")
-             for n in ("eduka", "revisar", "comparar", "mirada", "analizar")]
+    # El motor nuevo (tutor/, PLUMA_FLUJO=tutor): sus instrucciones, las descripciones de sus herramientas y el texto
+    # fijo de la vista de la mesa también se vigilan.
+    from tutor import herramientas
+    tutor = [_prompt_tutor(n) for n in ("eduka", "revisar", "comparar", "mirada", "analizar")]
+    tutor += _descripciones(herramientas.DEFINICIONES) + [VISTA_MESA]
     return ["\n".join(pluma), flujo.AVISO_PASAJES, flujo.AVISO_PISTA, RP.AVISO_SIN_RAE, AVISO_PUNTO, aviso_quiz,
             "\n".join(propia), agente.REVISOR, *tutor]
+
+
+# Texto fijo de tutor/mesa.vista (lo demás de la vista son datos del trabajo).
+VISTA_MESA = "Son los únicos errores confirmados del texto: no señales otros."
+# Secciones de tutor/prompts/eduka.txt que Luna debe poder decir con esas palabras: la ayuda en crisis (113, opción 5)
+# y cómo habla. El resto del prompt sigue vigilado.
+SECCIONES_DECIBLES_TUTOR = ("# Si está en peligro", "# Cómo hablas")
+
+
+def _prompt_tutor(nombre: str) -> str:
+    return (ROOT / "tutor" / "prompts" / f"{nombre}.txt").read_text(encoding="utf-8")
+
+
+def _descripciones(valor) -> list[str]:
+    """Todas las «description» de las definiciones de herramientas, también las de sus parámetros."""
+    if isinstance(valor, dict):
+        propias = [valor["description"]] if isinstance(valor.get("description"), str) else []
+        return propias + [d for v in valor.values() for d in _descripciones(v)]
+    if isinstance(valor, list):
+        return [d for v in valor for d in _descripciones(v)]
+    return []
+
+
+def _secciones_decibles_tutor() -> list[str]:
+    salida, seccion = [], ""
+    for linea in _prompt_tutor("eduka").splitlines():
+        if linea.startswith("# "):
+            seccion = linea.strip()
+        elif seccion in SECCIONES_DECIBLES_TUTOR:
+            salida.append(linea)
+    return salida
 
 
 def _decibles() -> list[str]:
@@ -135,6 +169,7 @@ def _decibles() -> list[str]:
             seccion = linea
         elif seccion.startswith(("# 4.", "# 10.")) or linea.startswith("- Solo usa una convención del curso"):
             salida.append(linea)
+    salida.extend(_secciones_decibles_tutor())
     for fuente in _fuentes():
         salida.extend(re.findall(r"«([^»]*)»", fuente))
     for nombre in ("corpus-grafo.jsonl", "pasajes.jsonl"):
