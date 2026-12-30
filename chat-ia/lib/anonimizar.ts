@@ -222,23 +222,24 @@ function corregidoSinNombre(fragmento: string, correccion: string, estado: unkno
  */
 export function anonimizarSesion(estado: object): unknown {
   const guardado = anonimizarDatos(estado, SIN_TERCEROS) as Record<string, unknown>;
+  const original = estado as Record<string, unknown>;
   // «revision_aparte» es la revisión del texto que dejó para seguir con otro.
   for (const clave of ["revision", "revision_aparte"]) {
-    if (clave in guardado) guardado[clave] = anonimizarRevision((estado as Record<string, unknown>)[clave], guardado[clave]);
+    if (clave in guardado) guardado[clave] = anonimizarRevision(original[clave], guardado[clave]);
+  }
+  // La mesa del motor nuevo (workflow/arquitectura/material/tutor/mesa.py); «tutor_antes» es la de regenerar.
+  for (const clave of ["tutor", "tutor_antes"]) {
+    if (clave in guardado) guardado[clave] = anonimizarMesa(original[clave], guardado[clave]);
   }
   return guardado;
 }
 
-function anonimizarRevision(sinFiltrar: unknown, guardada: unknown): unknown {
-  if (!sinFiltrar || typeof sinFiltrar !== "object" || Array.isArray(sinFiltrar)) return guardada;
-  const revision = sinFiltrar as { texto?: unknown; huella?: unknown; errores?: unknown };
-  // La huella no es un dato del alumno: la regex de celular podría partirla.
-  const filtrada = { ...(guardada as object), ...("huella" in revision && { huella: revision.huella }) };
-  if (typeof revision.texto !== "string") return filtrada;
-  const original = revision.texto;
+type Marca = Tramo & { marca: string };
+
+/** El texto filtrado como un .txt y dónde quedó cada marca en el original. */
+function marcasDe(original: string): { texto: string; tramos: Marca[] } {
   const texto = anonimizar(original);
-  // Dónde quedó cada marca en el texto original.
-  const tramos: Array<Tramo & { marca: string }> = [];
+  const tramos: Marca[] = [];
   let fin = 0;
   const partes = texto.split(MARCA);
   for (let i = 1; i < partes.length; i += 2) {
@@ -248,15 +249,51 @@ function anonimizarRevision(sinFiltrar: unknown, guardada: unknown): unknown {
     tramos.push({ desde, hasta, marca: partes[i] });
     fin = hasta;
   }
-  const errores = Array.isArray(revision.errores) ? revision.errores : null;
-  // «regla» y «caso» son frases del revisor: ahí el nombre puede ir entero, por partes o ya con su tilde.
-  const nombres = tramos.filter(({ marca }) => marca === "[nombre]").map(({ desde, hasta }) => original.slice(desde, hasta).trim());
+  return { texto, tramos };
+}
+
+/** Frases del revisor: ahí el nombre del texto puede ir entero, por partes o ya con su tilde. */
+function quitarNombres(original: string, tramos: Marca[]): (frase: string) => string {
+  return tapar(nombresDe(original, tramos));
+}
+
+const nombresDe = (original: string, tramos: Marca[]) =>
+  tramos.filter(({ marca }) => marca === "[nombre]").map(({ desde, hasta }) => original.slice(desde, hasta).trim());
+
+function tapar(nombres: string[]): (frase: string) => string {
   const partesDeNombre = nombres.flatMap((nombre) => [nombre, ...(nombre.match(/\p{Lu}[\p{L}'’-]+/gu) ?? [])]).filter(Boolean);
-  const sinNombres = (frase: string) => partesDeNombre.reduce((salida, nombre) => {
+  return (frase) => partesDeNombre.reduce((salida, nombre) => {
     const plano = new RegExp(`(?<![\\p{L}\\p{N}])${escapar(sinTilde(nombre))}(?![\\p{L}\\p{N}])`, "gu");
     const hallados = [...sinTilde(salida).matchAll(plano)].map((m) => ({ desde: m.index, hasta: m.index + m[0].length }));
     return reemplazarTramos(salida, hallados.filter(({ desde }) => /\p{Lu}/u.test(salida[desde]) || !/\p{Lu}/u.test(nombre)), "[nombre]");
   }, frase.normalize("NFC"));
+}
+
+/** El fragmento que empieza en `inicio` del original, con las marcas del texto; lo mismo en sus correcciones. */
+function marcarFragmento(fragmento: string, correcciones: string[], inicio: number, tramos: Marca[]) {
+  let nuevo = fragmento;
+  const corregidos = [...correcciones];
+  for (const { desde, hasta, marca } of [...tramos].reverse()) {
+    const a = Math.max(desde - inicio, 0);
+    const b = Math.min(hasta - inicio, fragmento.length);
+    if (a >= b) continue;
+    nuevo = nuevo.slice(0, a) + marca + nuevo.slice(b);
+    for (let i = 0; i < corregidos.length; i += 1) corregidos[i] = corregidos[i].replace(fragmento.slice(a, b), marca);
+  }
+  return { nuevo, corregidos };
+}
+
+function anonimizarRevision(sinFiltrar: unknown, guardada: unknown): unknown {
+  if (!sinFiltrar || typeof sinFiltrar !== "object" || Array.isArray(sinFiltrar)) return guardada;
+  const revision = sinFiltrar as { texto?: unknown; huella?: unknown; errores?: unknown };
+  // La huella no es un dato del alumno: la regex de celular podría partirla.
+  const filtrada = { ...(guardada as object), ...("huella" in revision && { huella: revision.huella }) };
+  if (typeof revision.texto !== "string") return filtrada;
+  const original = revision.texto;
+  const { texto, tramos } = marcasDe(original);
+  const errores = Array.isArray(revision.errores) ? revision.errores : null;
+  // «regla» y «caso» son frases del revisor.
+  const sinNombres = quitarNombres(original, tramos);
   return {
     ...filtrada,
     texto,
@@ -271,19 +308,130 @@ function anonimizarRevision(sinFiltrar: unknown, guardada: unknown): unknown {
         if (texto.includes(fragmento)) return { ...filtrado, fragmento, correccion: corregidoSinNombre(fragmento, correccion, avance) };
         const inicio = original.indexOf(fragmento);
         if (inicio < 0) return filtrado;
-        let nuevo = fragmento;
-        let corregido = correccion;
-        for (const { desde, hasta, marca } of [...tramos].reverse()) {
-          const a = Math.max(desde - inicio, 0);
-          const b = Math.min(hasta - inicio, fragmento.length);
-          if (a >= b) continue;
-          nuevo = nuevo.slice(0, a) + marca + nuevo.slice(b);
-          corregido = corregido.replace(fragmento.slice(a, b), marca);
-        }
+        const { nuevo, corregidos: [corregido] } = marcarFragmento(fragmento, [correccion], inicio, tramos);
         return { ...filtrado, fragmento: nuevo, correccion: corregidoSinNombre(nuevo, anonimizar(corregido, SIN_TERCEROS), avance) };
       }),
     }),
   };
+}
+
+const esFicha = (valor: unknown): valor is Record<string, unknown> => !!valor && typeof valor === "object" && !Array.isArray(valor);
+const esEntero = (valor: unknown): valor is number => Number.isInteger(valor);
+// Los id del motor (uuid hex de 8) y del banco no son datos del alumno: ocho cifras ahí no son un DNI.
+const ID = /^[\p{L}\p{N}._:-]{1,80}$/u;
+const sinTocar = (original: unknown, guardado: unknown) => (typeof original === "string" && ID.test(original) ? original : guardado);
+
+/** Dónde queda una posición del original en el texto con marcas. Dentro de una marca: su borde. */
+function mover(posicion: number, tramos: Marca[], lado: "inicio" | "fin"): number {
+  let corrido = 0;
+  for (const { desde, hasta, marca } of tramos) {
+    if (posicion <= desde) break;
+    if (posicion < hasta) return desde + corrido + (lado === "fin" ? marca.length : 0);
+    corrido += marca.length - (hasta - desde);
+  }
+  return posicion + corrido;
+}
+
+/** La aparición de `aguja` más cercana a `cerca`, o -1. */
+function buscarCerca(texto: string, aguja: string, cerca: number): number {
+  if (!aguja) return Math.min(Math.max(cerca, 0), texto.length);
+  let mejor = -1;
+  for (let i = texto.indexOf(aguja); i >= 0; i = texto.indexOf(aguja, i + 1)) {
+    if (mejor < 0 || Math.abs(i - cerca) < Math.abs(mejor - cerca)) mejor = i;
+  }
+  return mejor;
+}
+
+/**
+ * La mesa del motor nuevo: el texto de cada trabajo se filtra como el de una revisión y cada punto se vuelve a ubicar
+ * en ese texto, para que `texto.slice(inicio, fin)` siga siendo su fragmento. Id, números y estados quedan igual.
+ */
+function anonimizarMesa(crudo: unknown, guardada: unknown, hondo = 3, heredados: string[] = []): unknown {
+  if (!esFicha(crudo) || !esFicha(guardada)) return guardada;
+  try {
+    const mesa = { ...guardada };
+    // Los nombres tapados en los textos de la mesa también se tapan en sus dudas.
+    const nombres = [...heredados];
+    if ("abierto" in crudo) mesa.abierto = anonimizarTrabajo(crudo.abierto, guardada.abierto, nombres);
+    if (Array.isArray(crudo.pausa) && Array.isArray(guardada.pausa)) {
+      const pausa = guardada.pausa;
+      mesa.pausa = crudo.pausa.map((trabajo, i) => anonimizarTrabajo(trabajo, pausa[i], nombres));
+    }
+    if (Array.isArray(crudo.explicado) && Array.isArray(guardada.explicado)) {
+      const explicado = guardada.explicado;
+      const sinNombres = tapar(nombres);
+      mesa.explicado = crudo.explicado.map((fila, i) => {
+        if (!esFicha(fila) || !esFicha(explicado[i]) || typeof fila.duda !== "string") return explicado[i];
+        return { ...explicado[i], duda: sinNombres(anonimizar(fila.duda)) };
+      });
+    }
+    if ("antes" in crudo && hondo > 0) mesa.antes = anonimizarMesa(crudo.antes, guardada.antes, hondo - 1, nombres);
+    if (Array.isArray(crudo.retos_vistos) && Array.isArray(guardada.retos_vistos)) {
+      const vistos = guardada.retos_vistos;
+      mesa.retos_vistos = crudo.retos_vistos.map((id, i) => sinTocar(id, vistos[i]));
+    }
+    return mesa;
+  } catch {
+    return guardada; // una mesa rara queda con el filtro de siempre
+  }
+}
+
+/** `nombres` recibe los nombres tapados en su texto, para las dudas de la mesa. */
+function anonimizarTrabajo(crudo: unknown, guardado: unknown, nombres: string[]): unknown {
+  if (!esFicha(crudo) || !esFicha(guardado)) return guardado;
+  const trabajo = { ...guardado };
+  for (const campo of ["id", "reto_id", "clase", "tema"]) if (campo in crudo) trabajo[campo] = sinTocar(crudo[campo], guardado[campo]);
+  if (typeof crudo.archivo === "string") trabajo.archivo = anonimizar(crudo.archivo);
+  const original = typeof crudo.texto === "string" ? crudo.texto : null;
+  const { texto, tramos } = original === null ? { texto: "", tramos: [] } : marcasDe(original);
+  const propios = original === null ? [] : nombresDe(original, tramos);
+  nombres.push(...propios);
+  // La pregunta habla del texto: mismo filtro que él, y sin los nombres que en él se taparon.
+  if (typeof crudo.pregunta === "string") trabajo.pregunta = tapar(propios)(anonimizar(crudo.pregunta));
+  if (original === null) return trabajo;
+  trabajo.texto = texto;
+  if (Array.isArray(crudo.puntos) && Array.isArray(guardado.puntos)) {
+    const puntos = guardado.puntos;
+    const sinNombres = tapar(propios);
+    trabajo.puntos = crudo.puntos.map((punto, i) => anonimizarPunto(punto, puntos[i], original, texto, tramos, sinNombres));
+  }
+  return trabajo;
+}
+
+function anonimizarPunto(
+  crudo: unknown, guardado: unknown, original: string, texto: string, tramos: Marca[], sinNombres: (frase: string) => string,
+): unknown {
+  if (!esFicha(crudo) || !esFicha(guardado)) return guardado;
+  const punto = { ...guardado };
+  for (const campo of ["tipo", "tema", "estado"]) if (campo in crudo) punto[campo] = sinTocar(crudo[campo], guardado[campo]);
+  if (typeof punto.por_que === "string") punto.por_que = sinNombres(punto.por_que);
+  const { fragmento, correccion, inicio, fin, estado } = crudo;
+  if (typeof fragmento !== "string") return punto;
+  const cerca = esEntero(inicio) ? mover(Math.max(inicio, 0), tramos, "inicio") : 0;
+  const ubicar = (nuevo: string) => {
+    const hallado = buscarCerca(texto, nuevo, cerca);
+    if (hallado >= 0) Object.assign(punto, { inicio: hallado, fin: hallado + nuevo.length });
+  };
+  const enSitio = esEntero(inicio) && esEntero(fin) && inicio >= 0 && original.slice(inicio, fin) === fragmento;
+  const desde = enSitio ? inicio : buscarCerca(original, fragmento, esEntero(inicio) ? inicio : 0);
+  if (desde < 0) {
+    // No está en el texto: queda con el filtro de siempre y, si ese fragmento aparece en el texto filtrado, ahí.
+    if (typeof punto.fragmento === "string") ubicar(punto.fragmento);
+    return punto;
+  }
+  const otras: unknown[] = Array.isArray(crudo.alternativas) ? crudo.alternativas : [];
+  const { nuevo, corregidos } = marcarFragmento(fragmento, [correccion, ...otras].map((x) => (typeof x === "string" ? x : "")), desde, tramos);
+  // «encontrado» sigue abierto: para reconocer la respuesta hace falta la corrección.
+  const avance = estado === "encontrado" ? "pendiente" : estado;
+  const limpiar = (corregido: string) => corregidoSinNombre(nuevo, anonimizar(corregido, SIN_TERCEROS), avance);
+  Object.assign(punto, { fragmento: nuevo, inicio: mover(desde, tramos, "inicio"), fin: mover(desde + fragmento.length, tramos, "fin") });
+  ubicar(nuevo);
+  if (typeof correccion === "string") punto.correccion = limpiar(corregidos[0]);
+  if (Array.isArray(punto.alternativas)) {
+    const filtradas = punto.alternativas;
+    punto.alternativas = otras.map((x, i) => (typeof x === "string" ? limpiar(corregidos[i + 1]) : filtradas[i]));
+  }
+  return punto;
 }
 
 // Los UUID de cada gesto no son datos del alumno. La regex de celular parte un tramo como 9123-45678.

@@ -36,6 +36,13 @@ describe("entornoPython", () => {
     }
   });
 
+  it("pasa las variables de la versión nueva (TUTOR_*)", () => {
+    const hijo = entornoPython({ ...PADRE, TUTOR_TRAZA: "1", TUTOR_MODELO: "gpt-6-luna", TUTORIA: "no" });
+    expect(hijo.TUTOR_TRAZA).toBe("1");
+    expect(hijo.TUTOR_MODELO).toBe("gpt-6-luna");
+    expect(hijo).not.toHaveProperty("TUTORIA");
+  });
+
   it("incluye las credenciales de Vertex solo si el proveedor no es OpenAI", () => {
     expect(entornoPython({ ...PADRE, PLUMA_PROVEEDOR: " OpenAI " })).not.toHaveProperty("GCP_SA_JSON");
     const vertex = entornoPython({ ...PADRE, PLUMA_PROVEEDOR: "gemini" });

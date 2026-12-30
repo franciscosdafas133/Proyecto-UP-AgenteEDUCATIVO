@@ -569,7 +569,26 @@ describe("POST /api/chat", () => {
     expect(servicio.rpc).toHaveBeenCalledOnce();
   });
 
-  it.each([{ agente: { ejercicio: { pasos: 2 } } }, { agente: null }, { preguntas: [1] }])("al regenerar con un avance sin copia no manda nada: %j", async (estado) => {
+  it.each([
+    // La mesa entera del inicio de ese turno, con su propio paso atrás: así un deshacer regenerado sigue sirviendo.
+    {
+      antes: { abierto: { id: "t1", puntos: [{ ayudas: 1, fallos: 0 }] }, pausa: [], explicado: [{ duda: "¿Qué es un hiato?", paginas: [13] }], antes: { abierto: null, pausa: [] } },
+      despues: { id: "t1", puntos: [{ ayudas: 2, fallos: 0 }] },
+    },
+    { antes: { abierto: null, pausa: [] }, despues: { id: "t1", puntos: [{ ayudas: 1, fallos: 0 }] } },
+  ])("al regenerar manda la mesa del tutor de antes de ese turno: %j", async ({ antes, despues }) => {
+    const { supabase, turnos } = memoriaTurnos();
+    const turnoId = "11111111-1111-4111-8111-111111111111";
+    turnos.unshift({ id: turnoId, rol: "user", texto_anonimizado: "no sé" });
+    const estado = { preguntas: [1], tutor: { version: 1, abierto: despues, pausa: [], antes, explicado: [], retos_vistos: [] } };
+    createClient.mockResolvedValue({ ...supabase, rpc: async (nombre: string) => ({ data: nombre === "leer_prueba" ? { estado, version: 1 } : true, error: null }) });
+    ejecutarPython.mockResolvedValue({ code: 0, stdout: JSON.stringify({ texto: "ok" }), stderr: "" });
+    await (await postChat({ messages: [{ role: "user", content: "no sé" }], sesionId: "22222222-2222-4222-8222-222222222222", turnoId, regenerar: true })).text();
+    // La mesa guardada ya trae lo de ese turno: mandarla lo contaría dos veces.
+    expect(JSON.parse(ejecutarPython.mock.calls[0][1] as string).prueba).toEqual({ tutor_antes: antes });
+  });
+
+  it.each([{ agente: { ejercicio: { pasos: 2 } } }, { agente: null }, { preguntas: [1] }, { tutor: { abierto: null, antes: null } }])("al regenerar con un avance sin copia no manda nada: %j", async (estado) => {
     const { supabase, turnos } = memoriaTurnos();
     const turnoId = "11111111-1111-4111-8111-111111111111";
     turnos.unshift({ id: turnoId, rol: "user", texto_anonimizado: "otra pista" });

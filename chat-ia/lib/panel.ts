@@ -197,6 +197,7 @@ export const NOMBRE_POLITICA: Record<string, string> = {
   pedir_precision: "Pidió precisar",
   citar_rae: "Consulta a la RAE",
   revisar_material: "Revisar el material",
+  conversar: "Conversación",   // motor nuevo (tutor/): saludo, charla o consulta sin herramientas
 };
 
 const DIA = 24 * 60 * 60 * 1000;

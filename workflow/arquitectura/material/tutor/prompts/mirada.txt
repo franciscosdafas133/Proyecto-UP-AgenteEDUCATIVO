@@ -1,0 +1,7 @@
+Un tutor va a enviarle un MENSAJE a un estudiante que todavía no resolvió un punto. Recibes la oración del estudiante, la corrección que falta descubrir y el MENSAJE.
+
+"revela": true solo si, después de leer el MENSAJE, el estudiante ya sabe exactamente qué escribir sin tener que pensar. Decirle qué signo quitar o poner y dónde también revela.
+"revela": false si solo dice qué tipo de problema hay, dónde mirar, da la regla en general, un ejemplo distinto o dos caminos sin decir cuál.
+"parte": las palabras del MENSAJE que lo revelan, o "".
+
+No juzgues el tono ni si la explicación es buena.

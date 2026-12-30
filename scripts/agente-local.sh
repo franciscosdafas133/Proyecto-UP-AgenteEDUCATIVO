@@ -7,5 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../chat-ia"
 export PLUMA_FLUJO="${PLUMA_FLUJO:-agente}"
 export PLUMA_SERVIDOR=1
+# Versión nueva (tutor/): guarda cada turno en un archivo local para verlo con `python3 -m tutor.traza`.
+if [ "$PLUMA_FLUJO" = tutor ]; then export TUTOR_TRAZA="${TUTOR_TRAZA:-1}"; fi
 echo "Flujo: $PLUMA_FLUJO · http://localhost:${1:-3001}"
 exec npx next dev -p "${1:-3001}"

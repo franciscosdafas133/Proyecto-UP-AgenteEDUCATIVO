@@ -482,14 +482,15 @@ function estadoDe(prueba: unknown): unknown {
 
 /**
  * Al regenerar, el motor recibe el texto en revisión y el que quedó aparte (el del archivo no está en ningún otro lado) y la
- * memoria del ejercicio de antes de ese turno: la de después lo contaría dos veces. El quiz no.
+ * memoria del ejercicio de antes de ese turno (la del agente y la mesa del tutor): la de después lo contaría dos veces. El quiz no.
  */
 function paraRegenerar(estado: unknown): unknown {
   if (!estado || typeof estado !== "object") return null;
-  const { agente } = estado as { agente?: { antes?: unknown } | null };
+  const { agente, tutor } = estado as { agente?: { antes?: unknown } | null; tutor?: { antes?: unknown } | null };
   const pedido = {
     ...("revision" in estado && { revision: estado.revision, ...("revision_aparte" in estado && { revision_aparte: estado.revision_aparte }) }),
     ...(agente?.antes ? { agente_antes: agente.antes } : {}),
+    ...(tutor?.antes ? { tutor_antes: tutor.antes } : {}),
   };
   return Object.keys(pedido).length ? pedido : null;
 }
