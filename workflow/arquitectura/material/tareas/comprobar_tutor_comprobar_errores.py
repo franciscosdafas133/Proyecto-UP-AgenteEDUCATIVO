@@ -136,7 +136,7 @@ def prueba_solo_una_ve_la_coma_es_dudosa() -> None:
     con_lecturas(lectura(coma(texto, "Juan ven", "Juan, ven")), lectura())
     # 29/12 (352575a): en `revisar`, la coma que ve una lectura y pasa los controles del código se muestra.
     hecho = revisar.revisar(texto, FEBRERO_13)
-    assert hecho["hay_que_trabajar"] is True and vistos(hecho) == [("Juan ven", "Juan, ven")], hecho
+    assert hecho["hay_que_trabajar"] is True and vistos(hecho) == [("Juan", "Juan,")], hecho
 
 
 def prueba_tilde_que_no_cumple_la_regla_se_descarta() -> None:
@@ -197,7 +197,7 @@ def prueba_falla_una_lectura_vale_lo_que_comprueba_el_codigo() -> None:
     hecho = revisar.revisar(texto, FEBRERO_13)
     # 29/12 (352575a): lo que ve UNA lectura cuenta si pasa los controles del código; la coma citada también va.
     assert hecho["hay_que_trabajar"] is True and hecho["dudosos"] == 0, hecho
-    assert vistos(hecho) == [("dió", "dio"), ("Juan Pedro", "Juan, Pedro")], hecho
+    assert vistos(hecho) == [("dió", "dio"), ("Juan", "Juan,")], hecho
 
 
 # --- Tildes: el código sabe si una forma es válida, no si va en ese contexto ---
