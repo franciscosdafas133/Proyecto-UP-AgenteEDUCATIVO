@@ -7,22 +7,50 @@ terminar se saca, así la mesa que se guarda nunca la tiene (PLAN/2-CONTRATOS.md
 """
 from __future__ import annotations
 
+import ejercicios
 from tutor import mesa as M
 from tutor import retos
+
+# Qué abarca cada tema, para que Luna traduzca a un tema del banco lo que pide el alumno, como lo diga.
+ABARCA = {
+    "estructura": "párrafo, idea principal, unidad temática, oración completa, punto y seguido",
+    "acentuacion": "tildes, acentos, agudas, graves o llanas, esdrújulas, diptongos, hiatos, tilde diacrítica, "
+                   "palabras compuestas",
+    "sustantivo": "sustantivos, género y número, plurales",
+    "adjetivo": "adjetivos, clases, grados, superlativos, numerales, gentilicios",
+    "articulo": "artículos, «el» ante a tónica, contracciones",
+    "adverbio": "adverbios",
+    "pronombres": "pronombres, relativos como «cuyo», leísmo, laísmo, loísmo",
+    "verbo": "verbos, tiempos y modos, conjugación irregular, «haber»",
+    "verboides": "gerundio, participio, infinitivo",
+    "nexos": "conjunciones, preposiciones, conectores, porque y por qué, sino y si no, dequeísmo y queísmo",
+    "coma": "coma, vocativo, enumeraciones",
+    "punto-y-coma": "punto y coma, dos puntos",
+    "oracion": "oración, proposición, locución, oraciones simples y compuestas",
+    "sujeto": "sujeto, núcleo, modificadores, aposición",
+    "objetos": "objeto directo e indirecto, predicado",
+    "circunstancial": "complemento circunstancial",
+    "predicativos": "predicativo subjetivo y objetivo",
+    "voz-pasiva": "voz pasiva y activa, «se» impersonal",
+    "letras": "ortografía de letras: b y v, c, s y z, g y j, homófonas",
+    "correo": "correo electrónico formal",
+}
+TEMAS = [t for t in ejercicios.TEMAS if t in ABARCA]
 
 DAR_EJERCICIO = {
     "type": "function",
     "name": "dar_ejercicio",
     "description": ("Da un ejercicio aprobado del banco del curso sobre un tema y lo abre como trabajo en la MESA. "
                     "Devuelve su enunciado completo, con la palabra u oración a responder, y sus opciones (vacías si "
-                    "se responde escribiendo), sin la respuesta. El enunciado se muestra completo y tal cual al "
-                    "estudiante. No repite los ya dados. Si no hay ejercicios del tema pedido, devuelve "
-                    "{\"no_hay\": true}."),
+                    "se responde escribiendo), sin la respuesta. El sistema muestra el ejercicio completo y tal cual "
+                    "debajo de tu mensaje: no lo copies ni lo cuentes con tus palabras; preséntalo en una frase. "
+                    "No repite los ya dados. Si no hay ejercicios del tema pedido, devuelve {\"no_hay\": true}."),
     "parameters": {
         "type": "object",
-        "properties": {"tema": {"type": "string", "description": (
-            "El tema que quiere practicar, con las palabras del estudiante o el nombre del tema. Vacío si no "
-            "nombró ninguno.")}},
+        "properties": {"tema": {"type": "string", "enum": ["", *TEMAS], "description": (
+            "El tema del banco que corresponde a lo que quiere practicar, aunque lo escriba con errores o con "
+            "otras palabras. Vacío si no nombró ninguno. Temas: "
+            + "; ".join(f"{t} = {ABARCA[t]}" for t in TEMAS) + ".")}},
         "required": ["tema"],
         "additionalProperties": False,
     },

@@ -280,6 +280,28 @@ def prueba_herramienta_ofrecida() -> None:
     assert definicion["parameters"]["required"] == ["tema"]
 
 
+def prueba_tema_de_lista_cerrada() -> None:
+    """31/12: «quiero practicar tildacion» daba no_hay. Luna elige el tema de la lista (lo traduce ella); el código
+    lo usa tal cual. Así ningún modo de escribir el tema depende de una lista de palabras."""
+    definicion = next(d for d in herramientas.ofrecer() if d["name"] == "dar_ejercicio")
+    lista = definicion["parameters"]["properties"]["tema"]["enum"]
+    assert lista[0] == "" and set(lista[1:]) == set(ejercicios.TEMAS) - {"repaso"}, lista
+    for tema in lista[1:]:
+        assert tema in definicion["parameters"]["properties"]["tema"]["description"], tema
+    con(Luna(pide("dar_ejercicio", {"tema": "acentuacion"}), escribe("Te dejo uno de tildes.")))
+    salida = turno_de(charla("quiero practicar tildacion"))
+    assert salida["prueba"]["tutor"]["abierto"]["tema"] == "acentuacion", salida["prueba"]["tutor"]
+    assert salida["texto"].count("Escribe la palabra con su tilde.") == 1, "el ejercicio va una sola vez"
+
+
+def prueba_luna_cita_el_ejercicio_con_otros_signos() -> None:
+    """31/12: Luna lo citó entre comillas o cerró la consigna con dos puntos, y el código lo pegaba otra vez.
+    Las comillas y el signo final no cuentan; los signos de adentro sí (en un ejercicio de comas son la pregunta)."""
+    necesario = [{"completo": "X", "necesario": ["Indique el sujeto de la oración.", "Mi abuela recibirá una multa."]}]
+    assert retos.falta_mostrar("Indique el sujeto de la oración: «Mi abuela recibirá una multa».", necesario) == []
+    assert retos.falta_mostrar("a) Ana ven acá", [{"completo": "Y", "necesario": ["Ana, ven acá."]}]) == ["Y"]
+
+
 if __name__ == "__main__":
     BANCO, OBJETO = retos.banco if hasattr(retos, "banco") else None, modelo.objeto
     pruebas = [v for k, v in sorted(globals().items()) if k.startswith("prueba_")]

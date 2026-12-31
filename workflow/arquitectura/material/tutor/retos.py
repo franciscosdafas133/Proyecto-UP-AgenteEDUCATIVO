@@ -16,6 +16,7 @@ import json
 import os
 import random
 import re
+import sys
 import unicodedata
 from datetime import date
 
@@ -32,7 +33,7 @@ def _banco_aprobado(tema: str) -> list[dict]:
     if os.environ.get("PLUMA_SIN_RED") == "1":   # las pruebas sin red ponen su propio banco
         return []
     import quiz_practico   # tarda en cargar: solo cuando hace falta el banco
-    return quiz_practico.banco_aprobado(tema)
+    return quiz_practico.banco_tutor(tema)
 
 
 banco = _banco_aprobado   # las pruebas lo reemplazan por un doble
@@ -42,7 +43,8 @@ def _del_banco(tema: str) -> list[dict]:
     """Los ejercicios aprobados del tema que se responden en el chat. Banco caído o tema vacío: []."""
     try:
         items = banco(tema) or []
-    except Exception:  # un banco caído o roto no tumba el turno: no hay ejercicio
+    except Exception as exc:  # un banco caído o roto no tumba el turno: no hay ejercicio, pero queda anotado
+        sys.stderr.write(f"tutor retos: el banco de «{tema}» no se pudo leer ({type(exc).__name__})\n")
         return []
     return [i for i in items if isinstance(i, dict) and _sirve(i)]
 
@@ -59,6 +61,8 @@ def _sirve(item: dict) -> bool:
 def _temas(pedido: str, fecha: date) -> list[str]:
     """Los temas que nombra el pedido; un pedido vacío, los ya vistos en clase a esa fecha. Si nombra algo que no es
     un tema del banco, ninguno: nunca se da otro tema distinto del pedido."""
+    if pedido.strip() in ejercicios.TEMAS:   # lo que elige Luna de la lista cerrada de dar_ejercicio
+        return [pedido.strip()]
     if pedido.strip():
         return ejercicios.opciones_tema(pedido)
     vistos = {t for t, _ in calendario_curso.vistos(fecha)}
@@ -207,16 +211,27 @@ def por_codigo(trabajo_: dict, respuesta: str) -> dict | None:
     return None
 
 
+_COMILLAS = str.maketrans("", "", "«»“”\"'‘’")
+
+
 def _plano(texto: str) -> str:
-    return " ".join(unicodedata.normalize("NFC", texto).casefold().split())
+    """Sin mayúsculas, comillas ni espacios de más: Luna puede citar el ejercicio entre comillas («Mi abuela materna
+    recibirá una multa».) y sigue siendo el mismo texto (31/12). Los demás signos cuentan: en un ejercicio de comas
+    son lo que se pregunta."""
+    return " ".join(unicodedata.normalize("NFC", texto).casefold().translate(_COMILLAS).split())
 
 
 def falta_mostrar(respuesta: str, dados: list[dict]) -> list[str]:
     """El ejercicio completo de cada uno dado en el turno al que le falta algo necesario en la respuesta de Luna.
 
-    `dados`: [{"completo", "necesario"}]. Se compara sin mayúsculas ni espacios de más."""
+    `dados`: [{"completo", "necesario"}]. Se compara sin mayúsculas, comillas ni espacios de más (_plano)."""
     plana = _plano(respuesta)
-    return [d["completo"] for d in dados if any(_plano(p) not in plana for p in d["necesario"])]
+    return [d["completo"] for d in dados if any(_pieza(p) not in plana for p in d["necesario"])]
+
+
+def _pieza(texto: str) -> str:
+    """Una parte del ejercicio sin el signo final: Luna puede cerrar la consigna con dos puntos en vez de punto."""
+    return _plano(texto).rstrip(".:;")
 
 
 def tapar(valor, mesa):
