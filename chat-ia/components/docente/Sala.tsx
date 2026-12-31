@@ -143,6 +143,25 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
       ) : (
         <main className="scroll-thin flex-1 overflow-y-auto">
           <div className={`mx-auto max-w-6xl space-y-5 ${usuario ? "px-8" : "px-4 sm:px-8"} py-6`}>
+            {vista === "resumen" && (
+              <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#0061ff] bg-white p-6" aria-labelledby="prueba-entrada-titulo">
+                <div className="max-w-2xl">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#0061ff]">Antes de la primera clase</p>
+                  <h2 id="prueba-entrada-titulo" className="mt-1 text-lg font-bold">Revise la prueba de entrada</h2>
+                  <p className="mt-1 text-sm leading-6 text-[#44608f]">
+                    Véala tal como la verán sus alumnos, con las versiones A y B, y díganos si el contenido y el diseño están bien.
+                  </p>
+                </div>
+                {/* El equipo ve la misma tarjeta, sin enlace: la revisión es de la cuenta docente. */}
+                {usuario ? (
+                  <Link href="/docente/prueba" className="rounded-full bg-[#0061ff] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0050d4]">
+                    Revisar la prueba
+                  </Link>
+                ) : (
+                  <span className="rounded-full bg-[#d4e1f7] px-5 py-2.5 text-sm font-semibold text-[#44608f]">Revisar la prueba</span>
+                )}
+              </section>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="mr-1 text-[#44608f]">Periodo</span>

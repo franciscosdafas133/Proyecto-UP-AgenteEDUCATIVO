@@ -122,7 +122,7 @@ function Marco({ momento, estado, children }: { momento: string | null; estado?:
   );
 }
 
-function Tarjeta({ titulo, kicker, enfocar = false, children }: { titulo: string; kicker?: string; enfocar?: boolean; children: ReactNode }) {
+export function Tarjeta({ titulo, kicker, enfocar = false, children }: { titulo: string; kicker?: string; enfocar?: boolean; children: ReactNode }) {
   const encabezado = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (enfocar) encabezado.current?.focus(); }, [enfocar]);
   return (
@@ -442,7 +442,7 @@ function Avisos({ estado, reintentar }: { estado: EstadoGuardado; reintentar: ()
 
 // Sin corrector del navegador: subrayaría las faltas que la prueba quiere medir. La caja crece con lo escrito (el texto
 // va también en data-texto, que le da el alto en el CSS): con una parte escondida habría errores que nadie ve.
-function CajaTexto({ etiqueta, valor, maximo, cambiar }: {
+export function CajaTexto({ etiqueta, valor, maximo, cambiar }: {
   etiqueta: string; valor: string; maximo: number; cambiar: (valor: string) => void;
 }) {
   const id = useId();
@@ -475,7 +475,7 @@ function Opciones({ nombre, tipo, opciones, elegidas, numeros = false, cambiar }
   ));
 }
 
-function Responder({ pregunta, valor, cambiar }: {
+export function Responder({ pregunta, valor, cambiar }: {
   pregunta: Pregunta; valor: string | undefined; cambiar: (valor: string) => void;
 }) {
   return (
@@ -499,7 +499,7 @@ type PropsHabito = {
   pregunta: PreguntaEncuesta; valor: string | string[] | undefined; falta: boolean; cambiar: (valor: string | string[] | undefined) => void;
 };
 
-function Habito({ pregunta, valor, falta, cambiar }: PropsHabito) {
+export function Habito({ pregunta, valor, falta, cambiar }: PropsHabito) {
   const consigna = <>{pregunta.consigna}{falta && <span className="prueba-error"> Falta responder.</span>}</>;
   if (pregunta.tipo === "numero") return <Numero pregunta={pregunta} valor={valor} falta={falta} cambiar={cambiar} consigna={consigna} />;
   const opciones = pregunta.opciones ?? [];

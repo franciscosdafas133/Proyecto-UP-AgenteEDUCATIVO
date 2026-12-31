@@ -582,6 +582,19 @@ export type Database = {
         Update: Record<string, never>
         Relationships: []
       }
+      prueba_revision: {
+        Row: {
+          docente: string; parte: string; item: string; contenido: string | null; diseno: string | null
+          comentario: string; actualizado: string
+        }
+        // La docente la pone la base (auth.uid()): nadie escribe por otra.
+        Insert: {
+          parte: string; item: string; contenido?: string | null; diseno?: string | null; comentario?: string
+          actualizado?: string
+        }
+        Update: { contenido?: string | null; diseno?: string | null; comentario?: string; actualizado?: string }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

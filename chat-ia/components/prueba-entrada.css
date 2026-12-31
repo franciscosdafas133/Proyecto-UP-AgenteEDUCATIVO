@@ -129,3 +129,60 @@
 .prueba-original summary { cursor: pointer; font-weight: 600; color: var(--p-acento); }
 .prueba-original p { margin-top: .6rem; }
 @media (prefers-reduced-motion: reduce) { .prueba * { transition: none !important; } }
+
+/* Revisión de la docente (/docente/prueba): la pantalla del alumno a la izquierda y su revisión a la derecha. */
+.revision .revision-ancho { width: min(100%, 72rem); }
+.revision-volver { margin-left: auto; min-height: 40px; padding-block: .35rem; font-size: .9rem; }
+.revision-menu { display: flex; gap: .35rem; overflow-x: auto; margin-inline: auto; padding: 0 clamp(1rem, 4vw, 1.5rem) .6rem; scrollbar-width: thin; }
+.revision-menu button {
+  display: inline-flex; align-items: center; gap: .45rem; flex: none; min-height: 40px; padding: .35rem 1rem;
+  border: 1.5px solid var(--p-linea); border-radius: 999px; background: var(--p-tarjeta); color: var(--p-tinta); font-weight: 600; cursor: pointer;
+}
+.revision-menu button:hover { border-color: var(--p-acento); }
+.revision-menu button[aria-current="page"] { border-color: var(--p-acento); background: var(--p-acento); color: var(--p-sobre); }
+.revision-cuenta { padding: 0 .45rem; border-radius: 999px; background: var(--p-relleno); color: var(--p-suave); font-size: .78rem; }
+.revision-menu [aria-current="page"] .revision-cuenta { background: color-mix(in srgb, var(--p-sobre) 22%, transparent); color: inherit; }
+.revision-cuenta[data-completa] { background: #dcfce7; color: #166534; }
+
+.revision-pasos { display: grid; gap: .55rem; padding-left: 1.3rem; list-style: decimal; }
+.revision-avance { display: grid; gap: .4rem; }
+.revision-avance li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .8rem; border-radius: .75rem; background: var(--p-relleno); }
+
+.revision-indice { display: flex; flex-wrap: wrap; gap: .35rem; }
+.revision-indice button {
+  min-width: 2.5rem; min-height: 40px; padding: .25rem .7rem; border: 1.5px solid var(--p-linea); border-radius: .7rem;
+  background: var(--p-tarjeta); color: var(--p-tinta); font-weight: 600; cursor: pointer;
+}
+.revision-indice button[data-revisada] { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+.revision-indice button[data-revisada]::after { content: " ✓"; }
+.revision-indice button[aria-current="step"] { border-color: var(--p-acento); box-shadow: 0 0 0 2px var(--p-acento); }
+
+.revision-dos { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 60rem) { .revision-dos { grid-template-columns: minmax(0, 1fr) 22rem; } .revision-panel { position: sticky; top: 7.5rem; } }
+.revision-alumno { display: grid; gap: 1rem; min-width: 0; padding: 1rem; border: 2px dashed var(--p-linea); border-radius: 1.75rem; }
+.revision-rotulo { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--p-suave); }
+
+.revision-panel {
+  display: grid; gap: 1rem; padding: 1.1rem; border: 1.5px solid var(--p-aviso-linea); border-radius: 1.25rem;
+  background: var(--p-aviso);
+}
+.revision-clave { border-radius: .9rem; background: var(--p-tarjeta); padding: .75rem .9rem; }
+.revision-clave summary { cursor: pointer; font-weight: 700; color: var(--p-acento); }
+.revision-clave > div { display: grid; gap: .5rem; margin-top: .6rem; font-size: .95rem; }
+.revision-mide { font-size: .85rem; color: var(--p-suave); }
+.revision-errores { display: grid; gap: .3rem; padding-left: 1.2rem; list-style: decimal; }
+.revision-errores span { color: var(--p-suave); font-size: .85rem; }
+.revision-grupo { display: grid; gap: .45rem; min-width: 0; border: 0; padding: 0; margin: 0; }
+.revision-grupo legend, .revision-grupo > span { padding: 0; margin-bottom: .45rem; font-weight: 600; }
+.revision-botones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.revision-botones button {
+  min-height: 44px; padding: .45rem 1rem; border: 1.5px solid var(--p-borde); border-radius: 999px;
+  background: var(--p-tarjeta); color: var(--p-tinta); font-weight: 600; cursor: pointer;
+}
+.revision-botones button:hover { border-color: var(--p-acento); }
+.revision-botones button[aria-pressed="true"][data-v="si"] { border-color: #16a34a; background: #16a34a; color: #fff; }
+.revision-botones button[aria-pressed="true"][data-v="cambiar"] { border-color: #d97706; background: #d97706; color: #fff; }
+.revision-botones button[aria-pressed="true"][data-v="quitar"] { border-color: var(--p-error); background: var(--p-error); color: #fff; }
+.revision-estado { margin-left: 0; }
+.revision-consulta { display: grid; gap: .6rem; padding: 1rem; border: 1px solid var(--p-linea); border-radius: 1rem; }
+.revision-consulta h3 { font-weight: 700; }
