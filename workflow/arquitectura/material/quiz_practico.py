@@ -26,18 +26,21 @@ import temas_manual
 # El banco sale de los solucionarios del curso, que no pueden ir al repositorio (es público).
 # En producción se lee de un bucket privado de Supabase; en local, de una carpeta.
 OBJETO_BANCO = "solucionarios/banco-quiz.json"
+# El tutor (chat) tiene su propio banco, más grande: el chat y el quiz se responden de forma distinta (31/12).
+OBJETO_BANCO_TUTOR = "solucionarios/banco-tutor.json"
 REINTENTO_BANCO_S = 300
 _remoto: dict = {"banco": None, "intento": 0.0}
+_remoto_tutor: dict = {"banco": None, "intento": 0.0}
 _candado_remoto = threading.Lock()
 _hilos = ThreadPoolExecutor(max_workers=config.HILOS_PRACTICA)
 
 
-def _descargar_banco() -> dict | None:
+def _descargar_banco(objeto: str | None = None) -> dict | None:
     url = (os.environ.get("SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or "").strip().rstrip("/")
     clave = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
     if not url or not clave:
         return None
-    objeto = os.environ.get("PLUMA_BANCO_QUIZ_OBJETO", OBJETO_BANCO)
+    objeto = objeto or os.environ.get("PLUMA_BANCO_QUIZ_OBJETO", OBJETO_BANCO)
     req = urllib.request.Request(f"{url}/storage/v1/object/{objeto}",
                                  headers={"apikey": clave, "Authorization": f"Bearer {clave}"})
     try:
@@ -45,7 +48,8 @@ def _descargar_banco() -> dict | None:
         with urllib.request.urlopen(req, timeout=config.PLAZO_BANCO_S) as resp:
             datos = json.loads(resp.read().decode())
     except (OSError, ValueError, http.client.HTTPException) as exc:  # sin banco, el quiz sigue con la generación en vivo
-        sys.stderr.write(f"banco quiz: no se pudo descargar ({type(exc).__name__})\n")
+        quien = "tutor" if objeto != os.environ.get("PLUMA_BANCO_QUIZ_OBJETO", OBJETO_BANCO) else "quiz"
+        sys.stderr.write(f"banco {quien}: no se pudo descargar ({type(exc).__name__})\n")
         return None
     temas = datos.get("temas") if isinstance(datos, dict) else None
     return temas if isinstance(temas, dict) else None
@@ -60,13 +64,37 @@ def banco_remoto() -> dict:
         return _remoto["banco"] or {}
 
 
+def _aprobados(banco: dict, tema: str) -> list[dict]:
+    if banco.get("estado") != "aprobado" or banco.get("tema") != tema:
+        return []
+    return [item for crudo in banco.get("ejercicios", []) if (item := e.preparar(crudo, tema))]
+
+
 def banco_aprobado(tema: str) -> list[dict]:
     carpeta = Path(os.environ.get("PLUMA_BANCO_QUIZ", str(e.ROOT / "practicas" / e.CURSO["id"] / "quiz")))
     ruta = carpeta / f"{tema}.json"
     banco = e.objeto(ruta.read_text(encoding="utf-8")) if ruta.is_file() else banco_remoto().get(tema) or {}
-    if banco.get("estado") != "aprobado" or banco.get("tema") != tema:
-        return []
-    return [item for crudo in banco.get("ejercicios", []) if (item := e.preparar(crudo, tema))]
+    return _aprobados(banco, tema)
+
+
+def banco_tutor_remoto() -> dict:
+    """El banco del tutor desde Supabase. Una descarga por proceso; si falla, se reintenta cada 5 minutos."""
+    with _candado_remoto:
+        if _remoto_tutor["banco"] is None and time.monotonic() - _remoto_tutor["intento"] >= REINTENTO_BANCO_S:
+            _remoto_tutor["intento"] = time.monotonic()
+            _remoto_tutor["banco"] = _descargar_banco(os.environ.get("PLUMA_BANCO_TUTOR_OBJETO", OBJETO_BANCO_TUTOR))
+        return _remoto_tutor["banco"] or {}
+
+
+def banco_tutor(tema: str) -> list[dict]:
+    """Los ejercicios del tema para el tutor: su banco propio; sin él, o sin ese tema, los del quiz."""
+    carpeta = os.environ.get("PLUMA_BANCO_TUTOR")
+    if carpeta:
+        ruta = Path(carpeta) / f"{tema}.json"
+        banco = e.objeto(ruta.read_text(encoding="utf-8")) if ruta.is_file() else {}
+    else:
+        banco = banco_tutor_remoto().get(tema) or {}
+    return _aprobados(banco, tema) or banco_aprobado(tema)
 
 
 def formatos_para(tema: str) -> tuple[str, ...]:
