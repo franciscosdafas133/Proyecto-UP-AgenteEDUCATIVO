@@ -60,3 +60,13 @@ describe("revisión de la prueba por la docente", () => {
     expect(ver({ contenido: null })).toContain("La prueba todavía no está lista para revisar");
   });
 });
+
+describe("vista del equipo", () => {
+  it("se ve igual que la de la docente, avisa que no se guarda y vuelve a la sala del equipo", () => {
+    const html = ver({ soloMirar: true });
+    expect(html).toContain("Vista del equipo.");
+    expect(html).toContain("no se guarda");
+    expect(html).toContain('href="/desarrollador/docente"');
+    expect(html).toContain("Así verán la prueba sus alumnos");
+  });
+});

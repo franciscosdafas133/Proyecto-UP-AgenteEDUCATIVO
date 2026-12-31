@@ -152,14 +152,10 @@ export async function Sala({ ruta, usuario, docente, secciones, errorSecciones, 
                     Véala tal como la verán sus alumnos, con las versiones A y B, y díganos si el contenido y el diseño están bien.
                   </p>
                 </div>
-                {/* El equipo ve la misma tarjeta, sin enlace: la revisión es de la cuenta docente. */}
-                {usuario ? (
-                  <Link href="/docente/prueba" className="rounded-full bg-[#0061ff] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0050d4]">
-                    Revisar la prueba
-                  </Link>
-                ) : (
-                  <span className="rounded-full bg-[#d4e1f7] px-5 py-2.5 text-sm font-semibold text-[#44608f]">Revisar la prueba</span>
-                )}
+                {/* El equipo abre la misma revisión, solo para mirar: lo suyo no se guarda. */}
+                <Link href={usuario ? "/docente/prueba" : enlace(ruta, persistentes, { vista: "prueba" })} className="rounded-full bg-[#0061ff] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0050d4]">
+                  Revisar la prueba
+                </Link>
               </section>
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
