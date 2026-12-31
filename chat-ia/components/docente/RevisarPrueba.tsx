@@ -28,8 +28,10 @@ function pantallasDe(forma: FormaRevision) {
   return ["instrucciones", ...forma.preguntas.map((p) => p.id), "parrafo"];
 }
 
-export default function RevisarPrueba({ contenido, revision, sinGuardar, abrirEn }: {
+export default function RevisarPrueba({ contenido, revision, sinGuardar, abrirEn, soloMirar = false }: {
   contenido: ContenidoPrueba | null; revision: Revision; sinGuardar: boolean;
+  /** El equipo la mira igual que la docente, pero lo que marca no se guarda. */
+  soloMirar?: boolean;
   /** Dónde abre (por omisión, el inicio). Sirve para las capturas de prueba. */
   abrirEn?: { seccion: Seccion; paso?: number };
 }) {
@@ -41,6 +43,7 @@ export default function RevisarPrueba({ contenido, revision, sinGuardar, abrirEn
   const guardar: Guardar = (parte, item, marca) => {
     const clave = claveDe(parte, item);
     setMarcas((m) => ({ ...m, [clave]: marca }));
+    if (soloMirar) return;
     setEstados((e) => ({ ...e, [clave]: "guardando" }));
     void guardarMarca(parte, item, marca).then((r) => {
       setEstados((e) => ({ ...e, [clave]: r.ok ? "guardado" : "fallo" }));
@@ -50,7 +53,7 @@ export default function RevisarPrueba({ contenido, revision, sinGuardar, abrirEn
 
   if (!contenido) {
     return (
-      <Cascaron seccion={seccion} ir={setSeccion} sinMenu>
+      <Cascaron seccion={seccion} ir={setSeccion} sinMenu soloMirar={soloMirar}>
         <Tarjeta titulo="La prueba todavía no está lista para revisar">
           <p>Avise al equipo de EDÜKA: falta subir las preguntas.</p>
         </Tarjeta>
@@ -68,7 +71,8 @@ export default function RevisarPrueba({ contenido, revision, sinGuardar, abrirEn
   const enviada = marcas[claveDe("general", "envio")]?.contenido === "si";
 
   return (
-    <Cascaron seccion={seccion} ir={setSeccion} progreso={progreso}>
+    <Cascaron seccion={seccion} ir={setSeccion} progreso={progreso} soloMirar={soloMirar}>
+      {soloMirar && <p role="note" className="prueba-aviso"><b>Vista del equipo.</b> Así la ve la docente. Lo que marque aquí no se guarda.</p>}
       {error && <p role="alert" className="prueba-aviso">{error}</p>}
       {seccion === "inicio" && <Inicio progreso={progreso} enviada={enviada} ir={setSeccion} />}
       {(seccion === "A" || seccion === "B") && (
@@ -94,8 +98,8 @@ export default function RevisarPrueba({ contenido, revision, sinGuardar, abrirEn
 type Progreso = Record<"A" | "B" | "encuesta" | "consultas", readonly [number, number]>;
 const MENU: [Seccion, string][] = [["inicio", "Inicio"], ["A", "Versión A"], ["B", "Versión B"], ["encuesta", "Encuesta"], ["consultas", "Consultas"], ["enviar", "Enviar"]];
 
-function Cascaron({ seccion, ir, progreso, sinMenu = false, children }: {
-  seccion: Seccion; ir: (s: Seccion) => void; progreso?: Progreso; sinMenu?: boolean; children: ReactNode;
+function Cascaron({ seccion, ir, progreso, sinMenu = false, soloMirar = false, children }: {
+  seccion: Seccion; ir: (s: Seccion) => void; progreso?: Progreso; sinMenu?: boolean; soloMirar?: boolean; children: ReactNode;
 }) {
   return (
     <main className="prueba revision">
@@ -106,7 +110,7 @@ function Cascaron({ seccion, ir, progreso, sinMenu = false, children }: {
             <NombreEduka className="h-3.5" />
             <h1>Revisión de la prueba de entrada</h1>
           </div>
-          <Link href="/docente" className="prueba-btn revision-volver">Volver a mi sala</Link>
+          <Link href={soloMirar ? "/desarrollador/docente" : "/docente"} className="prueba-btn revision-volver">{soloMirar ? "Volver a la sala" : "Volver a mi sala"}</Link>
         </div>
         {!sinMenu && (
           <nav className="revision-menu revision-ancho" aria-label="Partes de la revisión">
